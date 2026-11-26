@@ -175,7 +175,7 @@ const anatomy: AnatomyRow[] = [
     element: 'a with an href, or a button',
     required: false,
     purpose:
-      'The question mark. Its projected content is its label, clipped in the bar and shown as a row in the panel below 480 pixels; the family’s message when there is none.',
+      'The question mark. Its projected content is its label, clipped in the bar and shown as a row in the panel below 480 pixels; the default message when there is none.',
   },
   {
     part: 'notifications',
@@ -188,7 +188,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The number of what is waiting, drawn by the family over the bell’s top-end corner as tabular figures on an accent disc that becomes a pill from two digits, out of the flow so the control keeps the bell’s width. Inside the button, so inside its name.',
+      'The number of what is waiting, drawn by the bar over the bell’s top-end corner as tabular figures on an accent disc that becomes a pill from two digits, out of the flow so the control keeps the bell’s width. Inside the button, so inside its name.',
   },
   {
     part: 'account',
@@ -238,7 +238,7 @@ const scenes: ReferenceSceneMeta[] = [
     </div>
   </div>
   <div slTopNavigationActions>
-    <a slTopNavigationHelp routerLink="/ajuda"></a>
+    <a slTopNavigationHelp routerLink="/help"></a>
     <button slTopNavigationNotifications><span slTopNavigationCount>3</span></button>
     <button slTopNavigationAccount>
       <span slAvatar size="xs"><span slAvatarFallback>AB</span></span>
@@ -294,8 +294,8 @@ const scenes: ReferenceSceneMeta[] = [
     <a slTopNavigationLink href="/dashboard">Dashboard</a>
   </li>
   <li slTopNavigationItem value="routes"><a slTopNavigationLink href="/routes">Routes</a></li>
-  <li slTopNavigationItem value="faturacao" priority="low">
-    <a slTopNavigationLink href="/faturacao">Billing</a>
+  <li slTopNavigationItem value="billing" priority="low">
+    <a slTopNavigationLink href="/billing">Billing</a>
   </li>
 </ul>`,
     }),
@@ -324,7 +324,12 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<div slTopNavigationSearch>
   <div slTextField variant="subtle">
     <span slTextFieldStart><ng-icon name="lucideSearch" size="16" /></span>
-    <input slTextFieldInput type="search" aria-label="Procurar" placeholder="Procurar cargas…" />
+    <input
+      slTextFieldInput
+      type="search"
+      aria-label="Search"
+      placeholder="Search loads, customers, routes…"
+    />
     <span slTextFieldEnd><kbd slShortcut keys="mod+k" size="sm" variant="soft"></kbd></span>
   </div>
 </div>`,
@@ -333,13 +338,13 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'sections',
     title: 'A section that opens a panel of destinations',
-    note: 'Frota is a section of the navigation menu the nav part already is: its panel opens on the shared surface under the bar, a resting pointer opens it after a delay, and a second section switches without one. Folded into the panel, the section opens its links in line.',
+    note: 'A section of the navigation menu the nav part already is: its panel opens on the shared surface under the bar, a resting pointer opens it after a delay, and a second section switches without one. Folded into the panel, the section opens its links in line.',
     snippet: defineSnippet({
       id: 'top-navigation-angular-sections',
       language: 'angular',
       label: 'A section and its panel',
-      source: `<li slTopNavigationItem value="frota">
-  <button slTopNavigationTrigger>Frota</button>
+      source: `<li slTopNavigationItem value="fleet">
+  <button slTopNavigationTrigger>Fleet</button>
   <div slNavigationMenuContent>
     <ul slNavigationMenuLinks>
       <li><a slNavigationMenuLink routerLink="/fleet/vehicles">Vehicles</a></li>
@@ -368,7 +373,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Notifications, approvals and the account as triggers',
       source: `<div slTopNavigationActions>
-  <a slTopNavigationHelp href="/ajuda"></a>
+  <a slTopNavigationHelp href="/help"></a>
   <ng-container slPopover>
     <button slTopNavigationAction slPopoverTrigger [label]="'Approvals, ' + pending() + ' pending'">
       <ng-icon name="lucideClipboardCheck" />
@@ -426,14 +431,14 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'top-navigation-angular-states',
       language: 'angular',
       label: 'A disabled destination',
-      source: `<li slTopNavigationItem value="faturacao" disabled>
-  <a slTopNavigationLink href="/faturacao">Billing</a>
+      source: `<li slTopNavigationItem value="billing" disabled>
+  <a slTopNavigationLink href="/billing">Billing</a>
 </li>`,
     }),
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the bar does not choose',
     note: 'A product name of nine words, cut with an ellipsis and, when the room runs out, given up before any control; destinations of four words each; a count of three characters; the account with a name beside the avatar; and the same bar in a right-to-left document.',
     snippet: defineSnippet({
       id: 'top-navigation-angular-content',
@@ -476,8 +481,8 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'top-navigation-angular-standalone',
       language: 'angular',
       label: 'A framed header with a skip link',
-      source: `<header slTopNavigation skipTo="conteudo">…</header>
-<main id="conteudo" tabindex="-1">…</main>`,
+      source: `<header slTopNavigation skipTo="content">…</header>
+<main id="content" tabindex="-1">…</main>`,
     }),
   },
   {
@@ -503,9 +508,9 @@ export class Shell {}`,
       id: 'top-navigation-angular-composition',
       language: 'angular',
       label: 'The router’s link as the destination',
-      source: `<li slTopNavigationItem value="cargas">
-  <a slTopNavigationLink routerLink="/cargas" routerLinkActive ariaCurrentWhenActive="page">
-    Cargas
+      source: `<li slTopNavigationItem value="orders">
+  <a slTopNavigationLink routerLink="/orders" routerLinkActive ariaCurrentWhenActive="page">
+    Orders
   </a>
 </li>`,
     }),
@@ -537,7 +542,7 @@ export class Shell {}`,
       language: 'angular',
       label: 'The landmarks’ names',
       source: `<header slTopNavigation aria-label="Aurora">
-  <nav slTopNavigationNav aria-label="Principal">…</nav>
+  <nav slTopNavigationNav aria-label="Main">…</nav>
 </header>`,
     }),
   },
@@ -570,7 +575,7 @@ const events: EventRow[] = [
   {
     name: '(click), (focus), (keydown) on every control',
     payload: 'the element’s own events',
-    when: 'Whenever the a or button fires them, on the consumer’s own element. preventDefault() in (click) refuses the family’s part.',
+    when: 'Whenever the a or button fires them, on the consumer’s own element. preventDefault() in (click) refuses the bar’s own action.',
   },
 ];
 
@@ -668,9 +673,9 @@ export const ANGULAR_TOP_NAVIGATION_DOCS = {
       [
         'aria-label',
         'string',
-        'the family’s message',
+        'the default message',
         'slTopNavigationNav, slTopNavigationHelp, slTopNavigationNotifications, slTopNavigationAccount',
-        'The name the consumer writes on the element, read before the family writes its own',
+        'The name the consumer writes on the element, read before the bar writes its own',
       ],
     ]),
     composition: apiRows([
@@ -715,7 +720,7 @@ export const ANGULAR_TOP_NAVIGATION_DOCS = {
       'The destinations follow the WAI-ARIA APG’s Disclosure Navigation Menu example (w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/): nav > ul > li > a, so a reader hears a list of so many links, one of them aria-current="page". The Navigation Menubar example’s own caution — that menubar demands functionality a site’s navigation does not need — is why nothing here is a menubar, nothing writes tabindex and no arrow key moves focus: every control is a tab stop.',
       'more is a button with aria-expanded and aria-controls pointing at the panel, and its name carries the count of what folded — More, 3, the moreCount message. The panel is built right after the nav, so Tab from more enters it, the way the disclosure pattern assumes; closed, it is visibility: hidden and its rows leave the tab sequence. Escape closes it and returns focus to more.',
       'The folded destinations are the consumer’s own elements, moved into the panel and back, so a section keeps its panel and a link keeps its badge, its href and the router’s aria-current. Below 480 pixels the name is clipped rather than removed, so the home link keeps its name; help’s label is clipped in the bar and shown in the panel, so help has one name in both places.',
-      'Every icon-only control — the magnifier, the cross, help, the bell, the account, more — carries an accessible name from the family’s messages or the consumer’s aria-label, read with HostAttributeToken before the family writes its own, and repeats it in a tooltip on hover and on visible focus. The count stands inside the bell’s button, so a reader hears Notifications, 3 without the family composing a string.',
+      'Every icon-only control — the magnifier, the cross, help, the bell, the account, more — carries an accessible name from the default messages or the consumer’s aria-label, read with HostAttributeToken before TopNavigation writes its own, and repeats it in a tooltip on hover and on visible focus. The count stands inside the bell’s button, so a reader hears Notifications, 3 without TopNavigation composing a string.',
       'Below 600 pixels the open search moves focus into the field and the closed search returns it to the magnifier, unless focus already went somewhere else — which is what closed it. A disabled destination is aria-disabled with its href kept: perceivable, focusable, refused on press. The item carries data-disabled and never aria-disabled, which ARIA 1.2 deprecates on listitem.',
     ],
     snippets: [
@@ -724,7 +729,7 @@ export const ANGULAR_TOP_NAVIGATION_DOCS = {
         language: 'angular',
         label: 'Anatomy, as it reaches the DOM',
         source: `<header data-ui="top-navigation" data-part="root" data-size="md" data-frame>
-  <a data-part="skip" href="#conteudo">Skip to content</a>
+  <a data-part="skip" href="#content">Skip to content</a>
   <div data-part="brand">
     <a data-part="home" href="/">
       <span data-part="mark" aria-hidden="true">…</span>
@@ -754,7 +759,7 @@ export const ANGULAR_TOP_NAVIGATION_DOCS = {
   </div>
   <div data-part="actions">
     <button data-part="search-toggle" aria-label="Search"></button>
-    <a data-part="help" href="/ajuda">Help</a>
+    <a data-part="help" href="/help">Help</a>
     <button data-part="notifications" aria-label="Notifications">
       <span data-part="count">3</span>
     </button>
@@ -765,7 +770,7 @@ export const ANGULAR_TOP_NAVIGATION_DOCS = {
       defineSnippet({
         id: 'top-navigation-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the bar for an application',
         source: `[data-ui='top-navigation'] {
   --slotted-top-navigation-surface: var(--slotted-surface-inverse);
   --slotted-top-navigation-color: var(--slotted-text-inverse);

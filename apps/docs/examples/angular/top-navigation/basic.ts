@@ -1,0 +1,106 @@
+import { Component } from '@angular/core';
+import { SlAvatar } from '@slotted/angular/avatar';
+import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
+import {
+  SlTopNavigation,
+  SlTopNavigationAccount,
+  SlTopNavigationActions,
+  SlTopNavigationBrand,
+  SlTopNavigationCount,
+  SlTopNavigationHelp,
+  SlTopNavigationHome,
+  SlTopNavigationItem,
+  SlTopNavigationLink,
+  SlTopNavigationList,
+  SlTopNavigationMark,
+  SlTopNavigationName,
+  SlTopNavigationNav,
+  SlTopNavigationNotifications,
+  SlTopNavigationSearch,
+} from '@slotted/angular/top-navigation';
+
+@Component({
+  selector: 'app-top-navigation-basic',
+  imports: [
+    SlAvatar,
+    SlTextField,
+    SlTextFieldInput,
+    SlTopNavigation,
+    SlTopNavigationAccount,
+    SlTopNavigationActions,
+    SlTopNavigationBrand,
+    SlTopNavigationCount,
+    SlTopNavigationHelp,
+    SlTopNavigationHome,
+    SlTopNavigationItem,
+    SlTopNavigationLink,
+    SlTopNavigationList,
+    SlTopNavigationMark,
+    SlTopNavigationName,
+    SlTopNavigationNav,
+    SlTopNavigationNotifications,
+    SlTopNavigationSearch,
+  ],
+  template: `
+    <header slTopNavigation value="dashboard">
+      <div slTopNavigationBrand>
+        <a slTopNavigationHome href="#home">
+          <span slTopNavigationMark>
+            <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+              <rect
+                fill="var(--slotted-tone-accent-solid)"
+                height="18"
+                rx="5"
+                width="18"
+                x="3"
+                y="3"
+              />
+              <path
+                d="M7 15.5 12 7l5 8.5"
+                stroke="var(--slotted-tone-accent-on-solid)"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.2"
+              />
+            </svg>
+          </span>
+          <span slTopNavigationName>Northwind Traders</span>
+        </a>
+      </div>
+      <nav slTopNavigationNav>
+        <ul slTopNavigationList>
+          <li slTopNavigationItem value="dashboard">
+            <a slTopNavigationLink href="#dashboard">Dashboard</a>
+          </li>
+          <li slTopNavigationItem value="orders">
+            <a slTopNavigationLink href="#orders">Orders</a>
+          </li>
+          <li slTopNavigationItem value="inventory">
+            <a slTopNavigationLink href="#inventory">Inventory</a>
+          </li>
+          <li slTopNavigationItem value="suppliers">
+            <a slTopNavigationLink href="#suppliers">Suppliers</a>
+          </li>
+        </ul>
+      </nav>
+      <div slTopNavigationSearch>
+        <div slTextField variant="subtle">
+          <input
+            slTextFieldInput
+            type="search"
+            aria-label="Search"
+            placeholder="Search orders, products, suppliers…"
+          />
+        </div>
+      </div>
+      <div slTopNavigationActions>
+        <a slTopNavigationHelp href="#help"></a>
+        <button slTopNavigationNotifications><span slTopNavigationCount>3</span></button>
+        <button slTopNavigationAccount>
+          <span slAvatar decorative name="Maria Chen" size="xs"></span>
+        </button>
+      </div>
+    </header>
+  `,
+})
+export class TopNavigationBasic {}

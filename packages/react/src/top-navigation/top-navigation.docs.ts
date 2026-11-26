@@ -171,7 +171,7 @@ const anatomy: AnatomyRow[] = [
     element: 'a with an href, or a button, or the element render returns',
     required: false,
     purpose:
-      'The question mark. Its children are its label, clipped in the bar and shown as a row in the panel below 480 pixels; the family’s message when there are none.',
+      'The question mark. Its children are its label, clipped in the bar and shown as a row in the panel below 480 pixels; the default message when there are none.',
   },
   {
     part: 'notifications',
@@ -184,7 +184,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The number of what is waiting, drawn by the family over the bell’s top-end corner as tabular figures on an accent disc that becomes a pill from two digits, out of the flow so the control keeps the bell’s width. Inside the button, so inside its name.',
+      'The number of what is waiting, drawn by the bar over the bell’s top-end corner as tabular figures on an accent disc that becomes a pill from two digits, out of the flow so the control keeps the bell’s width. Inside the button, so inside its name.',
   },
   {
     part: 'account',
@@ -234,7 +234,7 @@ const scenes: ReferenceSceneMeta[] = [
     <TextField placeholder="Search loads, customers, routes…" type="search" />
   </TopNavigationSearch>
   <TopNavigationActions>
-    <TopNavigationHelp href="/ajuda" />
+    <TopNavigationHelp href="/help" />
     <TopNavigationNotifications>
       <TopNavigationCount>3</TopNavigationCount>
     </TopNavigationNotifications>
@@ -295,10 +295,10 @@ const scenes: ReferenceSceneMeta[] = [
     <TopNavigationLink href="/dashboard">Dashboard</TopNavigationLink>
   </TopNavigationItem>
   <TopNavigationItem value="routes">
-    <TopNavigationLink href="/rotas">Rotas</TopNavigationLink>
+    <TopNavigationLink href="/routes">Routes</TopNavigationLink>
   </TopNavigationItem>
-  <TopNavigationItem priority="low" value="faturacao">
-    <TopNavigationLink href="/faturacao">Billing</TopNavigationLink>
+  <TopNavigationItem priority="low" value="billing">
+    <TopNavigationLink href="/billing">Billing</TopNavigationLink>
   </TopNavigationItem>
 </TopNavigationList>;`,
     }),
@@ -341,13 +341,13 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'sections',
     title: 'A section that opens a panel of destinations',
-    note: 'Frota is a section of the navigation menu the nav part already is: its panel opens on the shared surface under the bar, a resting pointer opens it after a delay, and a second section switches without one. Folded into the panel, the section opens its links in line.',
+    note: 'A section of the navigation menu the nav part already is: its panel opens on the shared surface under the bar, a resting pointer opens it after a delay, and a second section switches without one. Folded into the panel, the section opens its links in line.',
     snippet: defineSnippet({
       id: 'top-navigation-react-sections',
       language: 'tsx',
       label: 'A section and its panel',
-      source: `<TopNavigationItem value="frota">
-  <TopNavigationTrigger>Frota</TopNavigationTrigger>
+      source: `<TopNavigationItem value="fleet">
+  <TopNavigationTrigger>Fleet</TopNavigationTrigger>
   <NavigationMenuContent>
     <NavigationMenuLinks>
       <li>
@@ -381,9 +381,9 @@ const press = (to: string) => (event: MouseEvent) => {
 <TopNavigation value={selected ?? null}>
   <TopNavigationNav>
     <TopNavigationList>
-      <TopNavigationItem value="/cargas">
-        <TopNavigationLink href="/cargas" onClick={press('/cargas')}>
-          Cargas
+      <TopNavigationItem value="/orders">
+        <TopNavigationLink href="/orders" onClick={press('/orders')}>
+          Orders
         </TopNavigationLink>
       </TopNavigationItem>
     </TopNavigationList>
@@ -400,7 +400,7 @@ const press = (to: string) => (event: MouseEvent) => {
       language: 'tsx',
       label: 'Notifications, approvals and the account as triggers',
       source: `<TopNavigationActions>
-  <TopNavigationHelp href="/ajuda" />
+  <TopNavigationHelp href="/help" />
   <Popover>
     <PopoverTrigger
       render={(props) => (
@@ -485,14 +485,14 @@ const press = (to: string) => (event: MouseEvent) => {
       id: 'top-navigation-react-states',
       language: 'tsx',
       label: 'A disabled destination',
-      source: `<TopNavigationItem disabled value="faturacao">
-  <TopNavigationLink href="/faturacao">Billing</TopNavigationLink>
+      source: `<TopNavigationItem disabled value="billing">
+  <TopNavigationLink href="/billing">Billing</TopNavigationLink>
 </TopNavigationItem>;`,
     }),
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the bar does not choose',
     note: 'A product name of nine words, cut with an ellipsis and, when the room runs out, given up before any control; destinations of four words each; a count of three characters; the account with a name beside the avatar; and the same bar in a right-to-left document.',
     snippet: defineSnippet({
       id: 'top-navigation-react-content',
@@ -536,8 +536,8 @@ const press = (to: string) => (event: MouseEvent) => {
       language: 'tsx',
       label: 'A framed header with a skip link',
       source: `<>
-  <TopNavigation skipTo="conteudo">…</TopNavigation>
-  <main id="conteudo" tabIndex={-1}>
+  <TopNavigation skipTo="content">…</TopNavigation>
+  <main id="content" tabIndex={-1}>
     …
   </main>
 </>;`,
@@ -564,9 +564,9 @@ const press = (to: string) => (event: MouseEvent) => {
       id: 'top-navigation-react-composition',
       language: 'tsx',
       label: 'A router link as the destination',
-      source: `<TopNavigationItem value="cargas">
-  <TopNavigationLink render={(props) => <NavLink {...props} to="/cargas" />}>
-    Cargas
+      source: `<TopNavigationItem value="orders">
+  <TopNavigationLink render={(props) => <NavLink {...props} to="/orders" />}>
+    Orders
   </TopNavigationLink>
 </TopNavigationItem>;`,
     }),
@@ -591,13 +591,13 @@ const press = (to: string) => (event: MouseEvent) => {
   {
     id: 'accessibility',
     title: 'What a reader hears',
-    note: 'A banner landmark holding a navigation landmark with a list of links, one of them current; a button named Mais that expands a panel; a search; and three buttons named for what they open. Nothing is a menubar and nothing writes tabindex.',
+    note: 'A banner landmark holding a navigation landmark with a list of links, one of them current; a button named More that expands a panel; a search; and three buttons named for what they open. Nothing is a menubar and nothing writes tabindex.',
     snippet: defineSnippet({
       id: 'top-navigation-react-accessibility',
       language: 'tsx',
       label: 'The landmarks’ names',
       source: `<TopNavigation aria-label="Aurora">
-  <TopNavigationNav aria-label="Principal">…</TopNavigationNav>
+  <TopNavigationNav aria-label="Main">…</TopNavigationNav>
 </TopNavigation>;`,
     }),
   },
@@ -630,7 +630,7 @@ const events: EventRow[] = [
   {
     name: 'onClick, onFocus, onKeyDown on every control',
     payload: 'the element’s own events',
-    when: 'Whenever the a or button fires them. The consumer’s handler runs first, and preventDefault() in onClick refuses the family’s part.',
+    when: 'Whenever the a or button fires them. The consumer’s handler runs first, and preventDefault() in onClick refuses the bar’s own action.',
   },
 ];
 
@@ -770,9 +770,9 @@ export const REACT_TOP_NAVIGATION_DOCS = {
       [
         'aria-label',
         'string',
-        'the family’s message',
+        'the default message',
         'TopNavigationHelp, TopNavigationNotifications, TopNavigationAccount, TopNavigationAction, TopNavigationNav',
-        'The name the consumer writes, kept over the family’s own',
+        'The name the consumer writes, kept over the default one',
       ],
     ]),
     composition: apiRows([
@@ -824,7 +824,7 @@ export const REACT_TOP_NAVIGATION_DOCS = {
       'The destinations follow the WAI-ARIA APG’s Disclosure Navigation Menu example (w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/): nav > ul > li > a, so a reader hears a list of so many links, one of them aria-current="page". The Navigation Menubar example’s own caution — that menubar demands functionality a site’s navigation does not need — is why nothing here is a menubar, nothing writes tabindex and no arrow key moves focus: every control is a tab stop.',
       'more is a button with aria-expanded and aria-controls pointing at the panel, and its name carries the count of what folded — More, 3, the moreCount message. The panel stands in the DOM right after the nav, so Tab from more enters it, the way the disclosure pattern assumes; closed, it is visibility: hidden and its rows leave the tab sequence. Escape closes it and returns focus to more.',
       'The folded destinations are the consumer’s own elements rendered into the panel, so a section keeps its panel and a link keeps its badge, its href and its aria-current. Below 480 pixels the name is clipped rather than removed, so the home link keeps its name; help’s label is clipped in the bar and shown in the panel, so help has one name in both places.',
-      'Every icon-only control — the magnifier, the cross, help, the bell, the account, more — carries an accessible name from the family’s messages or the consumer’s aria-label, and repeats it in a tooltip on hover and on visible focus. The count stands inside the bell’s button, so a reader hears Notifications, 3 without the family composing a string.',
+      'Every icon-only control — the magnifier, the cross, help, the bell, the account, more — carries an accessible name from the default messages or the consumer’s aria-label, and repeats it in a tooltip on hover and on visible focus. The count stands inside the bell’s button, so a reader hears Notifications, 3 without TopNavigation composing a string.',
       'Below 600 pixels the open search moves focus into the field and the closed search returns it to the magnifier, unless focus already went somewhere else — which is what closed it. A disabled destination is aria-disabled with its href kept: perceivable, focusable, refused on press. The item carries data-disabled and never aria-disabled, which ARIA 1.2 deprecates on listitem.',
     ],
     snippets: [
@@ -833,7 +833,7 @@ export const REACT_TOP_NAVIGATION_DOCS = {
         language: 'tsx',
         label: 'Anatomy, as it reaches the DOM',
         source: `<header data-ui="top-navigation" data-part="root" data-size="md" data-frame>
-  <a data-part="skip" href="#conteudo">
+  <a data-part="skip" href="#content">
     Skip to content
   </a>
   <div data-part="brand">
@@ -851,7 +851,7 @@ export const REACT_TOP_NAVIGATION_DOCS = {
           Dashboard
         </a>
       </li>
-      <li data-part="item" data-value="faturacao" data-priority="low" data-collapsed>
+      <li data-part="item" data-value="billing" data-priority="low" data-collapsed>
         …
       </li>
       <li data-part="item">
@@ -873,7 +873,7 @@ export const REACT_TOP_NAVIGATION_DOCS = {
   </div>
   <div data-part="actions">
     <button data-part="search-toggle" aria-label="Search" />
-    <a data-part="help" href="/ajuda">
+    <a data-part="help" href="/help">
       Help
     </a>
     <button data-part="notifications" aria-label="Notifications">
@@ -888,7 +888,7 @@ export const REACT_TOP_NAVIGATION_DOCS = {
       defineSnippet({
         id: 'top-navigation-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the bar for an application',
         source: `[data-ui='top-navigation'] {
   --slotted-top-navigation-surface: var(--slotted-surface-inverse);
   --slotted-top-navigation-color: var(--slotted-text-inverse);
