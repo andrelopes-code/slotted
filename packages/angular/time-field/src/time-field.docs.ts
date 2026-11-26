@@ -142,7 +142,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'hour-cycle',
     title: 'Four hour cycles, not a boolean',
-    note: 'Intl resolves h11, h12, h23 and h24, and a boolean can say two of them. Ask for 12 in ja-JP and the hour runs from zero beside 午前, because that is what the locale writes. The public axis stays 12 | 24.',
+    note: 'Intl resolves h11, h12, h23 and h24, and a boolean can say two of them. Ask for 12 in ja-JP and the hour runs from 0 to 11 beside the day period, because that is what the locale writes. The public axis stays 12 | 24.',
     snippet: defineSnippet({
       id: 'time-field-angular-hour-cycle',
       label: 'The axis, and what the locale does with it',
@@ -168,7 +168,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'relative',
     title: 'A time written as a duration',
-    note: 'Press +, - or = on any segment and the field takes an expression instead: +40m, 1h30, -15, 0. What it resolves to is drawn beside it before Enter commits anything, and Escape puts the segments back untouched. No surveyed implementation offers it.',
+    note: 'Press +, - or = on any segment and the field takes an expression instead: +40m, 1h30, -15, 0. What it resolves to is drawn beside it before Enter commits anything, and Escape puts the segments back untouched.',
     snippet: defineSnippet({
       id: 'time-field-angular-relative',
       label: 'The expression',
@@ -179,7 +179,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'midnight',
     title: 'A duration that crosses midnight',
-    note: '+90m at 23:00 is 00:30 the next day, and this library holds no day beside a time. The preview changes tone, says so in words, and the request carries crossesMidnight — so a consumer holding a PlainDateTime knows to add one. Nothing else surveyed says anything at all.',
+    note: '+90m at 23:00 is 00:30 the next day, and TimeField holds no day beside a time. The preview says so in words, and the request carries crossesMidnight, so a consumer holding a PlainDateTime knows to add one.',
     snippet: defineSnippet({
       id: 'time-field-angular-midnight',
       label: 'The crossing, in the request',
@@ -187,7 +187,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<div
   slTimeField
   locale="pt-BR"
-  [messages]="{ nextDay: '{time} no dia seguinte' }"
+  [messages]="{ nextDay: '{time} the day after' }"
   [referenceTime]="late"
   (valueChange)="save($event.value, $event.crossesMidnight)"
 ></div>`,
@@ -233,7 +233,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'unavailable',
     title: 'Times the product refuses',
-    note: 'isTimeUnavailable answers a lunch break, a booked slot, a closed shop — anything a pair of bounds cannot say. A predicate reaches every time; three lists of numbers reach only the ones on a unit boundary.',
+    note: 'isTimeUnavailable receives the time and returns true to refuse it. It answers a lunch break, a booked slot or a closed shop: anything a pair of bounds cannot say.',
     snippet: defineSnippet({
       id: 'time-field-angular-unavailable',
       label: 'A lunch break',
@@ -244,7 +244,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'States',
-    note: 'Read-only stays focusable and copyable and never looks disabled; disabled answers no key and no pointer; invalid keeps its focus ring and retargets its color. Tab through the row to see each one answer.',
+    note: 'Read-only stays focusable and copyable and does not look disabled. Disabled answers no key and no pointer. Invalid keeps the focus ring and retargets its color. Required reaches the group as aria-required. Tab through the row to see each one answer.',
     snippet: defineSnippet({
       id: 'time-field-angular-states',
       label: 'The four states',
@@ -263,7 +263,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'time-field-angular-clear',
       label: 'Clearing',
       language: 'angular',
-      source: `<div slTimeField clearable [messages]="{ clear: 'Limpar a hora' }"></div>`,
+      source: `<div slTimeField clearable [messages]="{ clear: 'Clear pickup time' }"></div>`,
     }),
   },
   {
@@ -283,7 +283,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'forms',
     title: 'In a form',
-    note: 'The value reaches a plain form post as an HH:mm:ss string through a hidden input, so a server reads it without any JavaScript touching the control. A half-typed time posts nothing at all, because it is not a time.',
+    note: 'The value reaches a plain form post as an HH:mm:ss string through a hidden input, so a server reads it without any JavaScript touching the control. A half-typed time posts an empty value, because it is not a time.',
     snippet: defineSnippet({
       id: 'time-field-angular-forms',
       label: 'A plain post',
@@ -298,7 +298,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content TimeField did not choose',
     note: 'A day period written as a word rather than as two letters, a second granularity in a narrow column, and a right-to-left document — where the sequence still reads 14:30 rather than 30:14, because a clock time is a numeric run and bidi renders one left to right.',
     snippet: defineSnippet({
       id: 'time-field-angular-content',
@@ -310,14 +310,14 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Composition and escape hatches',
-    note: 'The provider sets the clock once for everything under it, provideSlotted the language; render substitutes the frame’s element; and the ref carries focus(), clear() and which field holds focus.',
+    note: 'provideTimeFieldDefaults sets the clock once for everything under it, and provideSlotted sets the language. The exportAs reference reaches focus() and clear().',
     snippet: defineSnippet({
       id: 'time-field-angular-composition',
       label: 'The three surfaces',
       language: 'angular',
-      source: `<div slTimeField #hora="slTimeField" locale="pt-BR"></div>
-<button type="button" (click)="hora.focus()">Focar</button>
-<button type="button" (click)="hora.clear()">Limpar</button>`,
+      source: `<div slTimeField #pickup="slTimeField" locale="pt-BR"></div>
+<button type="button" (click)="pickup.focus()">Focus</button>
+<button type="button" (click)="pickup.clear()">Clear</button>`,
     }),
   },
   {
@@ -402,7 +402,7 @@ const api: ApiRow[] = apiRows([
     'PlainTime',
     'now',
     'SlTimeField',
-    'What an empty segment steps from and what a duration resolves against. Stating it is what makes a story and a spec deterministic.',
+    'What an empty segment steps from and what a duration resolves against. Stating it makes a story and a spec deterministic.',
   ],
   [
     'size',
@@ -494,7 +494,7 @@ const events: EventRow[] = [
   {
     name: 'valueChange',
     payload: 'TimeFieldChangeRequest',
-    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the segments, whether a duration crossed midnight, the reason and the originating event. It arrives when a run of typed digits ends — never on every keystroke inside one, because typing 23 into an hour passes through 2 on the way. There is no two-way [(value)]: one slot could carry none of that, and a form gets the same movement through ControlValueAccessor.',
+    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the segments, whether a duration crossed midnight, the reason and the originating event. It arrives when a run of typed digits ends — never on every keystroke inside one, because typing 23 into an hour passes through 2 on the way. There is no two-way [(value)], because one binding cannot carry the request. A form receives the same movement through ControlValueAccessor.',
   },
 ];
 
@@ -504,21 +504,21 @@ const composition: ApiRow[] = apiRows([
     'provider',
     '—',
     'application',
-    'Sets timeZone, hourCycle, granularity, relative, size and variant once for everything under it. A control that states any of them itself still wins. The locale and the words come from provideSlotted.',
+    'Sets timeZone, hourCycle, granularity, relative, size and variant once for everything under it. A control that states any of them itself keeps its own value. The locale and the words come from provideSlotted.',
   ],
   [
     'ControlValueAccessor',
     'interface',
     '—',
     'SlTimeField',
-    'The control belongs in a reactive form and in a template form. It is the integration point React has no equivalent of, and the asymmetry is recorded rather than levelled away.',
+    'SlTimeField binds to a reactive form and to a template form. TimeField in React has no equivalent.',
   ],
   [
     'Validator',
     'interface',
     '—',
     'SlTimeField',
-    'slottedTimeRange and slottedTimeUnavailable are validity this control owns and no other validator can see. required is left to Angular’s own, because a form already has a word for it.',
+    'SlTimeField reports slottedTimeRange and slottedTimeUnavailable, which no other validator can see. The required rule is left to Angular’s Validators.required.',
   ],
   [
     'exportAs',
@@ -532,16 +532,16 @@ const composition: ApiRow[] = apiRows([
     'EventListener',
     '—',
     'SlTimeField',
-    'The family handles the keys on the host, so a consumer’s own listener on the same element runs first — which is the composition React gets by calling the consumer’s handler before acting.',
+    'SlTimeField handles the keys in a keydown listener on its host element. A listener the consumer adds on the same element runs alongside it.',
   ],
 ]);
 
 const accessibility: string[] = [
   'The fields are a role="group" whose accessible name is the whole time in words, which is what the APG’s spin-button example names as the thing that lets a screen-reader user perceive a time without visiting every button and remembering each.',
   'Each field is a role="spinbutton" carrying aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext — and the day period is why aria-valuetext is not optional: aria-valuenow there is 0 or 1, which is not a name in any language.',
-  'Exactly one field is in the tab sequence at a time; the arrows walk between them and mirror in a right-to-left document, because the keys are physical and the order they walk is the writing order.',
+  'Exactly one field is in the tab sequence at a time. ArrowRight and ArrowLeft move between fields in writing order, so in a right-to-left document ArrowLeft moves to the next field.',
   'The expression region is a real input with its own accessible name, and its preview is a polite live region: a reader is being asked to accept a value they did not write, so the resolved time has to be perceivable before Enter — including to a reader who cannot see it.',
-  'A step wraps inside its own field and never carries: 23:59 stepping the minute up reaches 23:00 rather than midnight, which is the example’s stated rule and the difference between one arrow press changing one field and changing two.',
+  'A step wraps inside its own field and never carries: 23:59 stepping the minute up reaches 23:00 rather than midnight, which is the wrapping rule of the spin-button pattern and the difference between one arrow press changing one field and changing two.',
 ];
 
 export const ANGULAR_TIME_FIELD_DOCS = {

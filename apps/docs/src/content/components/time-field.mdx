@@ -1,0 +1,74 @@
+---
+title: Time Field
+description: Takes a time of day as one spin button per field, written in the reader's locale, and accepts a duration from now typed with a plus sign.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Locale and hour cycle
+
+`locale` decides the order of the fields, the separators, the placeholder and whether a day period is drawn. `hourCycle` takes `12` or `24`. When it is unset, the locale decides. A locale that writes midnight as hour 0 on a twelve-hour clock, such as `ja-JP`, keeps that hour when `hourCycle` is `12`. The language set by `SlottedProvider` in React or `provideSlotted` in Angular is the default locale.
+
+<Example name="locale" />
+
+## Granularity
+
+`granularity` sets the smallest unit the field draws and takes: `hour`, `minute`, the default, or `second`. An `hour` field is one spin button. Seconds appear only under `second`.
+
+<Example name="granularity" />
+
+## Duration from now
+
+Pressing `+`, `-` or `=` on a segment replaces the segments with a text input holding that key. The input reads a signed duration: `+40m`, `-15`, `1h30`, `1:30` or `0`. A bare number is minutes, and `=` alone and `0` mean now. The expression resolves against `referenceTime` when it is set, and against the current time otherwise. The resolved time is drawn beside the input as a polite status, before anything commits. Enter commits it, and Escape returns the segments untouched. `relative={false}` in React, or `[relative]="false"` in Angular, turns the three keys off. Both fields here state `referenceTime` as 14:40.
+
+<Example name="relative" />
+
+## Crossing midnight
+
+A time field holds no date. A duration that lands on the next day, such as `+90m` from 23:00, resolves to 00:30. The preview names the next day, and the change request carries `crossesMidnight: true`, so a consumer that holds a date beside the time knows to add one. Here the change handler receives the request in `onValueChange` in React and in `valueChange` in Angular. Press `+`, type `90m` and press Enter.
+
+<Example name="midnight" />
+
+## Appearance
+
+`size` takes `sm`, `md` or `lg`. A control that states no size takes the size of its field. `variant` takes `outline`, the default, `subtle` or `plain`. `plain` draws no frame at rest, which suits a dense table of times.
+
+<Example name="appearance" />
+
+## Bounds and unavailable times
+
+`min` and `max` bound the time and reach each spin button as `aria-valuemin` and `aria-valuemax`. `isTimeUnavailable` receives a time and returns `true` to refuse it, for a lunch break or a booked slot. A time outside the bounds, or refused by the predicate, sets `aria-invalid` on the group and `data-invalid` on the frame, whatever the field around the control states. In Angular, the same two rules reach a reactive form as the `slottedTimeRange` and `slottedTimeUnavailable` errors.
+
+<Example name="bounds" />
+
+## States
+
+`readOnly` keeps the spin buttons focusable and the arrow keys moving between them, and refuses every change. `disabled` takes the spin buttons out of the tab order. `required` sets `aria-required` on the group. `invalid` sets `aria-invalid`. A control inside a field reads these states from the field, so the field states them once, as the third field here states `invalid` for its control.
+
+<Example name="states" />
+
+## Clearing
+
+`clearable` draws a button that empties every segment and returns focus to the first one. The button appears only while a segment holds a value and the reader may change it. `messages.clear` sets its accessible name. The second field here is empty, so it draws no button.
+
+<Example name="clear" />
+
+## Adornments
+
+`start` and `end` hold an icon, a mark or a word before and after the time in the reading direction. They are props in React and the `slTimeFieldStart` and `slTimeFieldEnd` elements inside the frame in Angular. The value itself is a wall-clock time and carries no zone, so a zone label belongs in an adornment.
+
+<Example name="adornments" />
+
+## Forms
+
+A hidden input carries the value under the `name` prop as an `HH:mm:ss` string, so a plain form post reads it without JavaScript. A field without a complete time posts an empty value. In Angular, `formControlName` and `ngModel` bind the control to a `PlainTime` or `null`. Edit a time and save the form.
+
+<Example name="form" />
+
+## Controlled value
+
+Pass `value` to own the state. A change calls `onValueChange` in React and emits `valueChange` in Angular with a request, and the field moves only when the new value is passed back. The request holds `value`, the previous value, the segments, `crossesMidnight` and the `reason`: `keyboard`, `clear`, `blur` or `programmatic`. The request is emitted when a run of typed digits ends, not on every digit. Angular has no two-way `[(value)]`: bind `[value]` and read `$event.value` from `valueChange`.
+
+<Example name="controlled" />
