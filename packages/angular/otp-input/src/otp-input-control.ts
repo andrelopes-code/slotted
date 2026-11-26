@@ -235,12 +235,14 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
      * at once; it is read only while this one holds focus. `capture` because
      * the event does not bubble in every engine.
      */
+    /* The element's own document, which a server render has and the global does not. */
+    const page = this.element.ownerDocument;
     const onSelectionChange = () => {
-      if (this.ownFocused() && document.activeElement === this.element) this.syncSelection();
+      if (this.ownFocused() && page.activeElement === this.element) this.syncSelection();
     };
-    document.addEventListener('selectionchange', onSelectionChange, { capture: true });
+    page.addEventListener('selectionchange', onSelectionChange, { capture: true });
     this.destroyRef.onDestroy(() =>
-      document.removeEventListener('selectionchange', onSelectionChange, { capture: true }),
+      page.removeEventListener('selectionchange', onSelectionChange, { capture: true }),
     );
   }
 
