@@ -1,5 +1,6 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/top-navigation/contract.json';
@@ -145,6 +146,20 @@ describe('TopNavigation', () => {
     // language: pt-BR
     expect(part('skip')).toHaveTextContent('Pular para o conteúdo');
     // language: en-US
+  });
+
+  /** The server runs no effect: a bar with a search already draws its toggle. */
+  it('draws the search toggle in the server render', () => {
+    const html = renderToString(
+      <TopNavigation>
+        <TopNavigationSearch>
+          <input aria-label="Search" type="search" />
+        </TopNavigationSearch>
+        <TopNavigationActions />
+      </TopNavigation>,
+    );
+
+    expect(html).toContain('data-part="search-toggle"');
   });
 
   it('speaks the base catalog without a provider, and lays its own messages over it', () => {

@@ -8,7 +8,9 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
 import { createControllable } from '@slotted/core/state';
 import {
+  Children,
   createContext,
+  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -22,6 +24,7 @@ import {
 import { useAppShellIfPresent } from '../app-shell';
 import { useMessages } from '../i18n';
 import { useTopNavigationDefaults } from './top-navigation-defaults';
+import { TopNavigationSearch } from './top-navigation-parts';
 import type {
   TopNavigationContextValue,
   TopNavigationHandle,
@@ -142,7 +145,13 @@ export function TopNavigation({
   const [moreNode, setMoreNode] = useState<HTMLElement | null>(null);
   const [searchNode, setSearchNode] = useState<HTMLElement | null>(null);
   const [searchToggleNode, setSearchToggleNode] = useState<HTMLElement | null>(null);
-  const [hasSearch, setHasSearch] = useState(false);
+  /* Read from the children too: the server runs no effect, and the toggle in
+     the actions renders before the search registers. */
+  const [hasSearch, setHasSearch] = useState(() =>
+    Children.toArray(children).some(
+      (child) => isValidElement(child) && child.type === TopNavigationSearch,
+    ),
+  );
   const [hasContext, setHasContext] = useState(false);
   const [hasHelp, setHasHelp] = useState(false);
   const [panelStatus, setPanelStatus] = useState<PresenceStatus>('unmounted');
