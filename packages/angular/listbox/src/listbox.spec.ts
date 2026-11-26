@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { SlField, SlFieldDescription, SlFieldLabel } from '@slotted/angular/field';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { describe, expect, it } from 'vitest';
 
@@ -774,5 +775,37 @@ describe('SlListbox, the contract it answers', () => {
     expect(box(fixture).getAttribute('data-orientation')).toBe(declared.orientation);
     expect(box(fixture).getAttribute('data-indicator')).toBe(declared.indicator);
     expect(box(fixture).getAttribute('data-focus-mode')).toBe('roving');
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [SlField, SlFieldLabel, SlFieldDescription, SlListbox, SlListboxOption, SlListboxLabel],
+  template: `<div slField size="sm" disabled invalid required readOnly>
+    <label slFieldLabel>Region</label>
+    <div slListbox aria-label="Region" aria-describedby="own-note">
+      <div slListboxOption value="north"><span slListboxLabel>North</span></div>
+    </div>
+    <p slFieldDescription>Shipments leave from the region chosen.</p>
+  </div>`,
+})
+class FieldHost {}
+
+describe('SlListbox inside a field', () => {
+  it('takes the size, the states and the description from the field', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [FieldHost] });
+    const fixture = TestBed.createComponent(FieldHost);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement.querySelector('[data-ui="listbox"]') as HTMLElement;
+    expect(root.getAttribute('data-size')).toBe('sm');
+    expect(root.getAttribute('aria-disabled')).toBe('true');
+    expect(root.getAttribute('aria-invalid')).toBe('true');
+    expect(root.getAttribute('aria-required')).toBe('true');
+    expect(root.getAttribute('aria-readonly')).toBe('true');
+    const [own, fromField] = root.getAttribute('aria-describedby')?.split(' ') ?? [];
+    expect(own).toBe('own-note');
+    expect(document.getElementById(fromField ?? '')?.textContent).toContain('Shipments leave');
   });
 });

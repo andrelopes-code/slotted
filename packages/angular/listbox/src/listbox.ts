@@ -48,6 +48,7 @@ import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
 import { createTypeahead, isPrintable } from '@slotted/core/typeahead';
 import type { TypeaheadHandle } from '@slotted/core/typeahead';
+import { SlField } from '@slotted/angular/field';
 
 import { SlListboxContext } from './listbox-context';
 import { injectListboxDefaults, SlListboxIdFactory } from './listbox-defaults';
@@ -260,6 +261,7 @@ function sameKeys(a: readonly string[], b: readonly string[]) {
     '[attr.aria-readonly]': 'resolvedReadOnly() ? "true" : null',
     '[attr.aria-required]': 'resolvedRequired() ? "true" : null',
     '[attr.aria-invalid]': 'resolvedInvalid() ? "true" : null',
+    '[attr.aria-describedby]': 'describedBy()',
     '[attr.aria-busy]': 'loading() ? "true" : null',
     '[attr.tabindex]': 'rootTabIndex()',
     '[style.--slotted-listbox-rows]': 'resolvedRows()',
@@ -380,6 +382,10 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
   /* ── Wiring ───────────────────────────────────────────────────────── */
 
   private readonly defaults = injectListboxDefaults();
+  private readonly field = inject(SlField, { optional: true });
+  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
+    optional: true,
+  });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly idPrefix = inject(SlListboxIdFactory).next();
   private readonly destroyRef = inject(DestroyRef);
@@ -397,7 +403,7 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
   private readonly ownKeys = signal<readonly string[]>([]);
   private readonly ownActive = signal<string | null>(null);
   private readonly formKeys = signal<readonly string[] | null>(null);
-  private readonly formDisabled = signal(false);
+  private readonly formDisabled = signal<boolean | undefined>(undefined);
   private readonly anchor = signal<string | undefined>(undefined);
   private typeaheadHandle: TypeaheadHandle | null = null;
   private onChangeFn: (value: ListboxValue) => void = () => {};
@@ -442,7 +448,10 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
 
   /* ── Resolved axes ────────────────────────────────────────────────── */
 
-  readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
+  readonly resolvedSize = computed(
+    () =>
+      this.size() ?? (this.field?.resolvedSize() as ListboxSize | undefined) ?? this.defaults.size,
+  );
   readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
   readonly resolvedOrientation = computed(() => this.orientation() ?? this.defaults.orientation);
   readonly indicatorMode = computed(() => this.indicator() ?? this.defaults.indicator);
@@ -454,10 +463,19 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
   readonly resolvedColumns = computed(() =>
     Math.max(Math.floor(this.columns() ?? this.defaults.columns), 1),
   );
-  readonly resolvedReadOnly = computed(() => (this.readOnly() ?? false) === true);
-  readonly resolvedRequired = computed(() => (this.required() ?? false) === true);
-  readonly resolvedInvalid = computed(() => (this.invalid() ?? false) === true);
-  readonly listboxDisabled = computed(() => (this.disabled() ?? this.formDisabled()) === true);
+  /* Unstated means ask the field around the listbox, as every field control does. */
+  readonly resolvedReadOnly = computed(
+    () => (this.readOnly() ?? this.field?.resolvedReadOnly()) === true,
+  );
+  readonly resolvedRequired = computed(() => (this.required() ?? this.field?.required()) === true);
+  readonly resolvedInvalid = computed(() => (this.invalid() ?? this.field?.invalid()) === true);
+  readonly listboxDisabled = computed(
+    () => (this.disabled() ?? this.formDisabled() ?? this.field?.resolvedDisabled()) === true,
+  );
+  protected readonly describedBy = computed(() => {
+    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    return merged.length === 0 ? null : merged.join(' ');
+  });
 
   readonly windowed = computed(() => this.virtual() && (this.itemSize() ?? 0) > 0);
   readonly mode = computed<'roving' | 'activedescendant'>(() => {
