@@ -64,7 +64,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the element slListboxOption is on',
     required: true,
     purpose:
-      'One choice. It carries data-key, aria-selected, data-selected, data-current and, when the collection is one the family was handed, aria-setsize and aria-posinset.',
+      'One choice. It carries data-key, aria-selected, data-selected, data-current and, when the collection is one the listbox was handed, aria-setsize and aria-posinset.',
   },
   {
     part: 'indicator',
@@ -78,13 +78,14 @@ const anatomy: AnatomyRow[] = [
     element: 'the element slListboxIcon is on',
     required: false,
     purpose:
-      'The option own artwork, in the same column the mark uses and never beside it: a span[slIcon] holding an svg[slGlyph], or an element of the page own. No stylesheet fills it.',
+      'The artwork of the option itself, in the same column the mark uses and never beside it: a span[slIcon] holding an svg[slGlyph], or an element the page supplies. No stylesheet fills it.',
   },
   {
     part: 'label',
     element: 'the element slListboxLabel is on',
     required: true,
-    purpose: 'The option primary text, and the only one of the three columns that gives way.',
+    purpose:
+      'The primary text of the option, and the only one of the three columns that gives way.',
   },
   {
     part: 'description',
@@ -97,7 +98,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the element slListboxMeta is on',
     required: false,
     purpose:
-      'The value beside the name — a count, a price, a status word. Menu calls the same column shortcut, because a menu third column holds a key binding.',
+      'The value beside the name — a count, a price, a status word. Menu calls the same column shortcut, because the third column of a menu holds a key binding.',
   },
   {
     part: 'empty',
@@ -328,7 +329,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the listbox does not control',
     note: 'A label long enough to wrap onto three lines, an unbroken URL, a compound German noun and a right-to-left string. The mark stays on the first line and the value never moves.',
     snippet: defineSnippet({
       id: 'listbox-angular-content',
@@ -345,7 +346,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'forms',
     title: 'A choice a form carries',
-    note: 'The listbox is a ControlValueAccessor and a Validator, so a Reactive Form reads the value and required is the collection own validity rather than any one option.',
+    note: 'The listbox is a ControlValueAccessor and a Validator, so a Reactive Form reads the value and required is the validity of the collection rather than any one option.',
     snippet: defineSnippet({
       id: 'listbox-angular-forms',
       language: 'angular',
@@ -366,7 +367,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'What an application decides once',
-    note: 'provideListboxDefaults sets nineteen axes for every listbox under the injector, and an instance that states one still wins. exportAs reaches the instance from the template.',
+    note: 'provideListboxDefaults sets nineteen defaults for every listbox under the injector, and an instance that states one still wins. exportAs reaches the instance from the template.',
     snippet: defineSnippet({
       id: 'listbox-angular-defaults',
       language: 'ts',
@@ -414,7 +415,7 @@ const events: EventRow[] = [
   {
     name: 'valueChange',
     payload: 'ChangeRequest<string | readonly string[] | null>',
-    when: 'Before the selection moves. The value is one key in single and none, and the set in multiple. The request carries the value it replaces, the reason — pointer, keyboard, select, clear or programmatic — the originating event, and cancel().',
+    when: 'Before the selection moves. The value is one key in single and none, and the set in multiple. The request carries the previous value as previous, the reason — pointer, keyboard, select, clear or programmatic — the originating event, and cancel().',
   },
   {
     name: 'activeKeyChange',
@@ -434,7 +435,7 @@ const composition: ApiRow[] = apiRows([
     '(defaults: Partial<ListboxDefaults>) => Provider',
     '—',
     'an injector',
-    'Sets nineteen axes once for every listbox under it. An explicit input still wins',
+    'Sets the defaults of nineteen axes once for every listbox under it. An explicit input still wins',
   ],
   [
     'exportAs',
@@ -448,7 +449,7 @@ const composition: ApiRow[] = apiRows([
     'ng-template',
     '—',
     'a handed collection',
-    'What one option holds. The family renders the option element around it, so the template never wires anything',
+    'What one option holds. The listbox renders the option element around it, so the template never wires anything',
   ],
   [
     'ng-content',
@@ -717,7 +718,7 @@ const api: ApiRow[] = apiRows([
     'string',
     '—',
     'SlListboxGroup',
-    'The group accessible name, rendered as its own label row',
+    'The accessible name of the group, rendered as its own label row',
   ],
   [
     'groupLabel',
@@ -729,7 +730,7 @@ const api: ApiRow[] = apiRows([
   [
     'columns',
     'number',
-    'the listbox columns',
+    'the columns of the listbox',
     'SlListboxGroup',
     'How many options across inside this group. The arrows step by the count of the group the active option is in, cross from its first or last row into the neighbouring group, and an inline arrow does nothing in a group of one column',
   ],
@@ -743,10 +744,10 @@ const api: ApiRow[] = apiRows([
 ]);
 
 const accessibility = [
-  'The pattern is https://www.w3.org/WAI/ARIA/apg/patterns/listbox/, read on 4 September 2026 from the rendered page and from the pattern source in w3c/aria-practices, so the optional keys and both selection models come from the source rather than from the summary. The root carries role="listbox", every option carries role="option", and a group carries role="group" with the accessible name the pattern requires of it.',
-  'Selection is aria-selected on every selectable option, true or false and never absent, and aria-checked on none of them: the pattern forbids a listbox that carries both. A chosen option says so three ways — a tinted ground, a start-edge bar and a mark — because under forced colors the ground becomes Canvas and a family that spoke only in color would say nothing in the mode that needs it most.',
+  'The listbox follows the WAI-ARIA Authoring Practices pattern at https://www.w3.org/WAI/ARIA/apg/patterns/listbox/, including its optional keys and both selection models. The root carries role="listbox", every option carries role="option", and a group carries role="group" with the accessible name the pattern requires of it.',
+  'Selection is aria-selected on every selectable option, true or false and never absent, and aria-checked on none of them: the pattern forbids a listbox that carries both. A chosen option says so three ways — a tinted ground, a start-edge bar and a mark — because under forced colors the ground becomes Canvas and a listbox that spoke only in color would say nothing in the mode that needs it most.',
   'There is one tab stop for the whole set. Under the roving model it lives on the active option, and under aria-activedescendant it lives on the root; focusMode="auto" chooses the second whenever the set is windowed, because an element carrying tabindex="0" that is recycled out of the DOM takes focus to the body with it. The active option is pinned into the rendered window for the same reason: a property naming an id that is not in the document leaves a reader operating a widget with no focused option.',
-  'aria-setsize and aria-posinset are written on every option of a collection the family was handed and on none written in the template. That is the pattern condition — the pair is required when the complete set is not in the DOM — and with options in the template the whole set is in the DOM and the platform counts it.',
+  'aria-setsize and aria-posinset are written on every option of a collection the listbox was handed and on none written in the template. That is the pattern condition — the pair is required when the complete set is not in the DOM — and with options in the template the whole set is in the DOM and the platform counts it.',
   'A disabled option carries aria-disabled rather than the native attribute, so it keeps its place in the set and can still be reached when navigateDisabled says discoverability matters more. readonly keeps every option reachable and refuses every change; disabled outranks selected, so a chosen option that is disabled keeps its mark and loses the ground that said it was yours to change.',
   'Keyboard: Tab in and out, arrows along the axis, Home and End, PageUp and PageDown, Space and Enter to choose, Shift with an arrow to move and toggle, Shift+Space for a range, Control+Shift+Home or End to select to an end, Control+A to select everything and again to clear, Control with an arrow to move without choosing under the alternative model, and printable characters for typeahead — where a space is a character once a sequence is open, which is what makes an option named in two words reachable.',
   'A role the consumer wrote is read with HostAttributeToken before the host bindings run and is never replaced, so a template wiring the element into something else keeps what it wrote.',

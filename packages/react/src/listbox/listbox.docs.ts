@@ -61,7 +61,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div with role="option"',
     required: true,
     purpose:
-      'One choice. It carries data-key, aria-selected, data-selected, data-current and, when the collection is one the family was handed, aria-setsize and aria-posinset.',
+      'One choice. It carries data-key, aria-selected, data-selected, data-current and, when the collection is one the listbox was handed, aria-setsize and aria-posinset.',
   },
   {
     part: 'indicator',
@@ -75,13 +75,14 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The option own artwork, in the same column the mark uses and never beside it: an Icon holding a Glyph, or an element of the page own. No stylesheet fills it.',
+      'The artwork of the option itself, in the same column the mark uses and never beside it: an Icon holding a Glyph, or an element the page supplies. No stylesheet fills it.',
   },
   {
     part: 'label',
     element: 'span',
     required: true,
-    purpose: 'The option primary text, and the only one of the three columns that gives way.',
+    purpose:
+      'The primary text of the option, and the only one of the three columns that gives way.',
   },
   {
     part: 'description',
@@ -94,7 +95,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The value beside the name — a count, a price, a status word. Menu calls the same column shortcut, because a menu third column holds a key binding.',
+      'The value beside the name — a count, a price, a status word. Menu calls the same column shortcut, because the third column of a menu holds a key binding.',
   },
   {
     part: 'empty',
@@ -322,7 +323,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the listbox does not control',
     note: 'A label long enough to wrap onto three lines, an unbroken URL, a compound German noun and a right-to-left string. The mark stays on the first line and the value never moves.',
     snippet: defineSnippet({
       id: 'listbox-react-content',
@@ -355,7 +356,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'What an application decides once',
-    note: 'The provider sets nineteen axes for every listbox under it, and an instance that states one still wins. The render prop moves the root onto an element the page owns.',
+    note: 'The provider sets nineteen defaults for every listbox under it, and an instance that states one still wins. The render prop moves the root onto an element the page owns.',
     snippet: defineSnippet({
       id: 'listbox-react-defaults',
       language: 'tsx',
@@ -397,7 +398,7 @@ const events: EventRow[] = [
   {
     name: 'onValueChange',
     payload: '(value: string | readonly string[] | null, request: ChangeRequest)',
-    when: 'Before the selection moves. The value is one key in single and none, and the set in multiple. The request carries the value it replaces, the reason — pointer, keyboard, select, clear or programmatic — the originating event, and cancel().',
+    when: 'Before the selection moves. The value is one key in single and none, and the set in multiple. The request carries the previous value as previous, the reason — pointer, keyboard, select, clear or programmatic — the originating event, and cancel().',
   },
   {
     name: 'onActiveKeyChange',
@@ -417,7 +418,7 @@ const composition: ApiRow[] = apiRows([
     '{ size, variant, selectionMode, … }',
     '—',
     'a subtree',
-    'Sets nineteen axes once for every listbox under it. An explicit prop still wins',
+    'Sets the defaults of nineteen axes once for every listbox under it. An explicit prop still wins',
   ],
   [
     'render',
@@ -445,14 +446,14 @@ const composition: ApiRow[] = apiRows([
     'string',
     '—',
     'Listbox',
-    'The listbox own name. The pattern requires one when it is not part of another widget',
+    'The name of the listbox. The pattern requires one when it is not part of another widget',
   ],
   [
     'onKeyDown / onFocus / onBlur / onClick',
     'handler',
     '—',
     'Listbox, ListboxOption',
-    'Runs before the family own, and preventDefault() stops the family from answering',
+    'Runs before the handler of the listbox, and preventDefault() stops the listbox from answering',
   ],
 ]);
 
@@ -644,7 +645,7 @@ const api: ApiRow[] = apiRows([
     '(item: T) => ReactNode',
     '—',
     'Listbox',
-    'The content of one option. The family renders the option around it',
+    'The content of one option. The listbox renders the option element around it',
   ],
   [
     'totalCount',
@@ -709,22 +710,22 @@ const api: ApiRow[] = apiRows([
     'ReactNode',
     '—',
     'ListboxGroup',
-    'The group accessible name, which the pattern requires of every group',
+    'The accessible name of the group, which the pattern requires of every group',
   ],
   [
     'columns',
     'number',
-    'the listbox columns',
+    'the columns of the listbox',
     'ListboxGroup',
     'How many options across inside this group. The arrows step by the count of the group the active option is in, cross from its first or last row into the neighbouring group, and an inline arrow does nothing in a group of one column',
   ],
 ]);
 
 const accessibility = [
-  'The pattern is https://www.w3.org/WAI/ARIA/apg/patterns/listbox/, read on 4 September 2026 from the rendered page and from the pattern source in w3c/aria-practices, so the optional keys and both selection models come from the source rather than from the summary. The root carries role="listbox", every option carries role="option", and a group carries role="group" with the accessible name the pattern requires of it.',
-  'Selection is aria-selected on every selectable option, true or false and never absent, and aria-checked on none of them: the pattern forbids a listbox that carries both. A chosen option says so three ways — a tinted ground, a start-edge bar and a mark — because under forced colors the ground becomes Canvas and a family that spoke only in color would say nothing in the mode that needs it most.',
+  'The listbox follows the WAI-ARIA Authoring Practices pattern at https://www.w3.org/WAI/ARIA/apg/patterns/listbox/, including its optional keys and both selection models. The root carries role="listbox", every option carries role="option", and a group carries role="group" with the accessible name the pattern requires of it.',
+  'Selection is aria-selected on every selectable option, true or false and never absent, and aria-checked on none of them: the pattern forbids a listbox that carries both. A chosen option says so three ways — a tinted ground, a start-edge bar and a mark — because under forced colors the ground becomes Canvas and a listbox that spoke only in color would say nothing in the mode that needs it most.',
   'There is one tab stop for the whole set. Under the roving model it lives on the active option, and under aria-activedescendant it lives on the root; focusMode="auto" chooses the second whenever the set is windowed, because an element carrying tabindex="0" that is recycled out of the DOM takes focus to the body with it. The active option is pinned into the rendered window for the same reason: a property naming an id that is not in the document leaves a reader operating a widget with no focused option.',
-  'aria-setsize and aria-posinset are written on every option of a collection the family was handed and on none written as children. That is the pattern condition — the pair is required when the complete set is not in the DOM — and with children the whole set is in the DOM and the platform counts it.',
+  'aria-setsize and aria-posinset are written on every option of a collection the listbox was handed and on none written as children. That is the pattern condition — the pair is required when the complete set is not in the DOM — and with children the whole set is in the DOM and the platform counts it.',
   'A disabled option carries aria-disabled rather than the native attribute, so it keeps its place in the set and can still be reached when navigateDisabled says discoverability matters more. readonly keeps every option reachable and refuses every change; disabled outranks selected, so a chosen option that is disabled keeps its mark and loses the ground that said it was yours to change.',
   'Keyboard: Tab in and out, arrows along the axis, Home and End, PageUp and PageDown, Space and Enter to choose, Shift with an arrow to move and toggle, Shift+Space for a range, Control+Shift+Home or End to select to an end, Control+A to select everything and again to clear, Control with an arrow to move without choosing under the alternative model, and printable characters for typeahead — where a space is a character once a sequence is open, which is what makes an option named in two words reachable.',
 ];

@@ -1,0 +1,74 @@
+---
+title: Listbox
+description: A list of options the reader chooses from by keyboard or pointer, for one choice or several.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Selection modes
+
+`selectionMode` sets how many options may be chosen. `single`, the default, keeps one key and writes it as a string. `multiple` keeps a set of keys, writes `aria-multiselectable` on the root and takes an array. With `none` no option is selectable, so the listbox only lets the reader move through its options. Every option carries a `value`, the key the listbox holds, and every listbox needs an accessible name, written here as `aria-label`.
+
+<Example name="selection" wide />
+
+## Toggle and replace
+
+`selectionBehavior="toggle"`, the default, is the model the ARIA pattern recommends: a press changes one option and needs no modifier. `replace` is the desktop model: a plain press replaces the selection, and a press with Control extends it. Shift+Space selects the range from the anchor to the active option. `disallowEmptySelection` refuses the press that would leave nothing chosen, and `disallowSelectAll` refuses Control+A. In the second listbox here, the last chosen file cannot be cleared.
+
+<Example name="behavior" wide />
+
+## Groups
+
+`ListboxGroup` in React and `slListboxGroup` in Angular name a run of options with `label`, which the pattern requires of every group. The group carries `role="group"` and is named by its label row. `columns` on a group sets its own column count: the Freight group below arranges its options in two columns, and the arrow keys step by the columns of the group the active option is in.
+
+<Example name="groups" />
+
+## Appearance
+
+`size` sets the type and the geometry of the options: `sm` for dense panels, `md` for most forms, `lg` for sparse layouts. `variant` sets the frame. `framed`, the default, draws the edge, the ground and the shadow of a standalone control. `plain` draws none of them, for a listbox inside a layer that already has an edge, such as the card here.
+
+<Example name="appearance" wide />
+
+## Columns and orientation
+
+`columns` arranges the options in a grid: the arrows step by one across a row and by `columns` down a column, and `pageSize` sets how far PageUp and PageDown travel. `orientation="horizontal"` lays the options along the inline axis, so the arrows that move between them are Left and Right, mirrored in a right-to-left document. A horizontal listbox suits a short filter; `indicator="none"` here leaves the chosen option marked by its ground alone.
+
+<Example name="layout" />
+
+## States
+
+`disabled` writes `aria-disabled` and refuses every key and press. `readOnly` keeps every option reachable and refuses every change. `required` writes `aria-required` and `invalid` writes `aria-invalid` and draws the edge in the danger tone. When the listbox holds nothing, `ListboxEmpty` in React and `slListboxEmpty` in Angular put the message inside the listbox, where a reader hears it as part of the control.
+
+<Example name="states" wide />
+
+## Content of an option
+
+An option has three columns. The first holds the mark that says the option is chosen, or, in its place, the option's own `ListboxIcon`. The second holds `ListboxLabel` and, under it, an optional `ListboxDescription`. The third holds `ListboxMeta`, a value such as a count. The label is the one column that gives way when the box narrows. The icon and the mark share a column and are never drawn together, so this listbox sets `indicator="none"`.
+
+<Example name="content" />
+
+## Keyboard navigation
+
+`loop` wraps the arrows past the first and last option. `selectOnFocus` makes the selection follow the highlight, which the pattern warns costs assistive-technology users; it is off by default. `typeahead` moves the highlight to the option whose text starts with the characters typed, matched against `textValue` when the visible text is not what a reader types, as with the airport codes here. `navigateDisabled` lets the arrows land on a disabled option. Click into the first listbox and type a city; in the second, arrow onto Louisville.
+
+<Example name="navigation" wide />
+
+## Controlled
+
+Selection and highlight are two values. Pass `value` to own the selection and `activeKey` to own the option the keyboard is on. A change calls `onValueChange` in React and emits `valueChange` in Angular with a request: its `reason` is `pointer`, `keyboard`, `select`, `clear` or `programmatic`, and its `value` is the next selection. The highlight changes through `onActiveKeyChange` and `activeKeyChange`. Press an option, then arrow to another.
+
+<Example name="controlled" />
+
+## Large and incremental collections
+
+Hand the listbox the whole collection with `items`, `getKey` and `getLabel`, and give each option its content: `renderOption` in React, an `ng-template` marked `slListboxOptionContent` in Angular. With `virtual` only the options the viewport covers are rendered, so `itemSize` is required. A windowed listbox writes `aria-setsize` and `aria-posinset` on each option, and `totalCount` states how large the whole set is. While `hasMore` is true and `loading` is false, `onLoadMore` fires once the rendered window reaches the end of what has loaded, and the row at the end says the next page is on its way. Scroll to the bottom: each page takes 0.6 seconds.
+
+<Example name="collection" />
+
+## Forms
+
+In React, `name` submits one hidden input per chosen key, so a plain form carries the set. In Angular the listbox is a `ControlValueAccessor` and a `Validator`: `formControl`, `formControlName` and `ngModel` bind its value, and `required` makes an empty selection invalid. Save the form with different regions chosen.
+
+<Example name="forms" />
