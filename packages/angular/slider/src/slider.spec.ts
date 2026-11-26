@@ -324,6 +324,41 @@ describe('SlSlider inside a field', () => {
   });
 });
 
+@Component({
+  standalone: true,
+  imports: [SlSlider],
+  template: `<div
+    slSlider
+    id="discount"
+    name="discount"
+    form="pricing"
+    aria-label="Discount"
+    aria-describedby="discount-help"
+    aria-invalid="true"
+    aria-required="true"
+    [defaultValue]="10"
+  ></div>`,
+})
+class WrittenHost {}
+
+describe('SlSlider with attributes written on its host', () => {
+  /* The input is the control: an identifier or a name left on the root too repeats it. */
+  it('moves them to the input and leaves none behind on the root', () => {
+    TestBed.configureTestingModule({ imports: [WrittenHost] });
+    const fixture = TestBed.createComponent(WrittenHost);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement.querySelector('[data-ui="slider"]') as HTMLElement;
+    const thumb = fixture.nativeElement.querySelector('[data-part="input"]') as HTMLInputElement;
+    const moved = ['id', 'name', 'form', 'aria-label', 'aria-describedby', 'aria-invalid'];
+
+    expect(moved.filter((name) => root.hasAttribute(name))).toEqual([]);
+    expect(root.hasAttribute('aria-required')).toBe(false);
+    expect(thumb.id).toBe('discount');
+    expect(thumb.getAttribute('aria-label')).toBe('Discount');
+  });
+});
+
 /** Nothing here should have to be told the value moved twice. */
 describe('SlSlider under a controlled value', () => {
   it('asks rather than moves when the consumer owns the value', () => {
