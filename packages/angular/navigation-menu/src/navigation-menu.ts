@@ -31,6 +31,7 @@ import {
   input,
   model,
   numberAttribute,
+  type OnInit,
   output,
   signal,
   untracked,
@@ -139,7 +140,7 @@ export interface NavigationMenuCrossing {
     '(pointerleave)': 'onPointerLeave($event)',
   },
 })
-export class SlNavigationMenu {
+export class SlNavigationMenu implements OnInit {
   /** The open section's value, or null. Two-way, so a template may bind it directly. */
   readonly value = model<string | null>(null);
 
@@ -205,6 +206,8 @@ export class SlNavigationMenu {
   private readonly panels = new Map<string, string>();
   private readonly tick = signal(0);
   private opened = false;
+  /* The surface, kept until the list is in the host: a server render holds it too. */
+  private surface: HTMLElement | null = null;
 
   /** The pointer: a delay to open, a switch without one, a delay to close. */
   protected readonly intent = createHoverIntent({
@@ -244,7 +247,7 @@ export class SlNavigationMenu {
       const arrow = document.createElement('span');
       writeSelectorKey(arrow, 'part', 'arrow');
       arrow.setAttribute('aria-hidden', 'true');
-      afterNextRender(() => this.host.appendChild(viewport));
+      this.surface = viewport;
       effect(() => {
         toggle(viewport, 'data-open', this.value() !== null && this.surfaced());
         toggle(viewport, 'data-positioned', this.positioned());
@@ -302,6 +305,11 @@ export class SlNavigationMenu {
         view?.removeEventListener('resize', onResize);
       });
     });
+  }
+
+  /* The host's own nodes exist by now, so the surface lands after the list. */
+  ngOnInit() {
+    if (this.surface !== null) this.host.appendChild(this.surface);
   }
 
   /** A section says where its panel is, wherever another family moves it. */

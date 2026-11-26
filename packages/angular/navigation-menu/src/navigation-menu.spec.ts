@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -274,6 +274,27 @@ describe('SlNavigationMenu', () => {
     const viewport = root().querySelector(':scope > [data-part="viewport"]');
     expect(viewport?.previousElementSibling?.getAttribute('data-part')).toBe('list');
     expect(viewport?.querySelector('[data-part="arrow"]')).not.toBeNull();
+  });
+
+  /* A server render already holds the surface: the page is the same picture before it runs. */
+  it('draws the surface and its arrow in a server render', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [Host],
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    }).compileComponents();
+    const scope = globalThis as { ngServerMode?: boolean };
+    scope.ngServerMode = true;
+    const server = TestBed.createComponent(Host);
+    server.detectChanges();
+    delete scope.ngServerMode;
+
+    const surface = server.nativeElement.querySelector(
+      '[data-ui="navigation-menu"] > [data-part="viewport"]',
+    ) as HTMLElement | null;
+    expect(surface?.previousElementSibling?.getAttribute('data-part')).toBe('list');
+    expect(surface?.querySelector('[data-part="arrow"]')).not.toBeNull();
+    server.destroy();
   });
 
   it('renders a second level as a div with no surface, marking the outer section current', () => {
