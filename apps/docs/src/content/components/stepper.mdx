@@ -1,0 +1,80 @@
+---
+title: Stepper
+description: Shows where the reader is in an ordered flow, which steps are done, and which header can be reached.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Steps and status
+
+A stepper is an ordered list of steps. `complete` is the consumer's statement that the work on a step is done, and only the consumer can make it: reaching a step does not complete the one behind it. `defaultStep` sets the step an uncontrolled stepper starts on, counted from zero, and a press on a reachable header moves to it. The current header carries `aria-current="step"`, and the connector fills for every step the reader has walked past.
+
+The list is named by `messages.label`; without it the name is "Progress". Tab reaches every header, the arrow keys reach the same headers, and Enter or Space moves to the focused step.
+
+## Orientation
+
+`orientation` runs the flow as a row of equal columns, `horizontal`, or as a column, `vertical`. The connector of a vertical stepper runs down the center of the markers and leaves room under each step for a panel. Use the row where the page has the width and the column where a step needs a description or a panel.
+
+<Example name="orientation" wide />
+
+## Label placement
+
+`labelPlacement="end"` puts the name beside the marker and gives the connector the width the name leaves. `labelPlacement="bottom"` centers the marker over its column and puts the name under it, the layout for a row of five or more names.
+
+<Example name="placement" wide />
+
+## Statuses
+
+A step is pending, current or complete, and three more conditions draw on top of those. `invalid` marks failed work: the marker draws a cross and the announcement says "needs attention". `loading` marks a step waiting on something: the header stops answering and the announcement says "checking". `disabled` takes the header out of reach, and the announcement says "unavailable". `description` adds a second line under the name. No status relies on color: each one changes the fill or the shape of the marker.
+
+<Example name="statuses" />
+
+## Navigation
+
+`navigation` decides what a header is. `button`, the default, is a control that moves the step. `link` renders an `a` that carries the `href` of its step, for a flow where each step is a page. `none` renders a `span` nothing can press, which makes the same markup a read-only progress indicator, such as the status of a shipment.
+
+<Example name="navigation" wide />
+
+## Linear flow
+
+With `linear`, a header ahead of the current step is reachable only once every step before it is complete. A header the flow has not opened keeps its place in the tab sequence and carries `aria-disabled`, so a reader finds the step and learns it is not yet available. Steps behind the current one stay reachable. Here the first two steps are complete, so Review variances opens and the last two do not.
+
+<Example name="linear" wide />
+
+## Panels
+
+A panel holds the content of a step and shows only while that step is current. The buttons that move between steps belong to the consumer: `useStepper()` in React returns `canGoNext`, `canGoPrevious`, `next` and `previous`, and in Angular the `slStepperNext` and `slStepperPrevious` directives go on the consumer's own `button` and disable it at each end. `autoComplete` treats every step before the current one as complete, which suits a form where leaving a step means filling it.
+
+<Example name="panels" />
+
+## Controlled and refusing a move
+
+Pass `step` to own the position. A press on a header, or on a button that moves the step, calls `onStepChange(step, request)` in React and emits `stepChange` with the request in Angular, and the stepper moves only when the value passed back changes. The request carries `value`, `previous` and the reason: `pointer`, `keyboard` or `programmatic`. Calling `request.cancel()` refuses the move, which replaces a separate validation hook. Here the switch must be on before the stepper leaves the first step.
+
+<Example name="controlled" />
+
+## Long names and descriptions
+
+The label wraps inside its own column, the marker keeps its size, and the connector takes the width that remains. A description renders inside the label, so the marker lines up with the whole block and not with its first line.
+
+<Example name="content" wide />
+
+## Narrow containers
+
+A horizontal stepper becomes a column when its own container is narrower than 30rem. The container decides, not the viewport, so a stepper in a side panel reflows while the same one on a full page does not. This preview column is 24rem wide, so the stepper below is declared horizontal and drawn as a column.
+
+<Example name="compact" />
+
+## Defaults
+
+`StepperDefaultsProvider` in React and `provideStepperDefaults` in Angular set `orientation`, `labelPlacement`, `navigation` and `linear` once for every stepper below them. A prop or an input on a stepper still wins: the second stepper here sets `labelPlacement` itself.
+
+<Example name="defaults" wide />
+
+## Messages
+
+`messages` replaces the words a stepper says, key by key: `label`, `position`, `complete`, `current`, `invalid`, `loading` and `unavailable`. A header announces its name, then one list of descriptors written in the locale in force, such as "Loading, Stage 2 of 4, in progress". The marker is hidden from assistive technology, so these words are what a reader hears.
+
+<Example name="messages" wide />

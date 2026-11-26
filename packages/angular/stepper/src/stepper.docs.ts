@@ -59,7 +59,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button, a or span',
     required: true,
     purpose:
-      'The step header. navigation decides which of the three it is, and a span is the read-only progress indicator the field ships as a separate component. Carries aria-current="step" and, in a linear flow it has not opened, aria-disabled.',
+      'The step header. navigation decides which of the three it is, and a span is a read-only progress indicator. Carries aria-current="step" and, in a linear flow it has not opened, aria-disabled.',
   },
   {
     part: 'marker',
@@ -157,7 +157,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'navigation',
     title: 'What a header is',
-    note: 'A button moves the step, a link carries a destination of its own, and none is a read-only progress indicator — one family covering what the field ships as two components.',
+    note: 'A button moves the step, a link carries a destination of its own, and none is a read-only progress indicator — one directive covering both an interactive stepper and a read-only progress indicator.',
     snippet: defineSnippet({
       id: 'stepper-angular-navigation',
       language: 'angular',
@@ -199,7 +199,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'css',
       label: 'The container the reflow measures',
       source:
-        "/* The family declares its own container, so a stepper in a narrow panel\n   reflows while the same stepper on a full page does not. */\n[data-ui='stepper'] {\n  container-name: slotted-stepper;\n  container-type: inline-size;\n}",
+        "/* The stepper declares its own container, so a stepper in a narrow panel\n   reflows while the same stepper on a full page does not. */\n[data-ui='stepper'] {\n  container-name: slotted-stepper;\n  container-type: inline-size;\n}",
     }),
   },
   {
@@ -244,7 +244,7 @@ const events: EventRow[] = [
   {
     name: 'stepChange',
     payload: 'ChangeRequest<number>',
-    when: 'Before the step moves. The request carries the value it replaces, the reason — pointer, keyboard or programmatic — and the originating event. Calling request.cancel() commits nothing, which is how a consumer refuses a move and the reason this family ships no isStepValid and no onStepInvalid.',
+    when: 'Before the step moves. The request carries the value it replaces, the reason — pointer, keyboard or programmatic — and the originating event. Calling request.cancel() commits nothing, which is how a consumer refuses a move and the reason the stepper has no isStepValid and no onStepInvalid.',
   },
 ];
 
@@ -260,7 +260,7 @@ export const ANGULAR_STEPPER_DOCS = {
         'number',
         '—',
         'slStepper',
-        'Present means controlled, for the life of the component. The family then only asks to move.',
+        'Present means controlled, for the life of the component. The stepper then only requests a move.',
       ],
       [
         'defaultStep',
@@ -354,7 +354,7 @@ export const ANGULAR_STEPPER_DOCS = {
         'labelPlacement | linear | navigation | orientation',
         '—',
         'Application',
-        'Sets those six once for the whole injector; an input on the stepper still wins',
+        'Sets those four once for the whole injector; an input on the stepper still wins',
       ],
       [
         'exportAs="slStepper"',
@@ -368,7 +368,7 @@ export const ANGULAR_STEPPER_DOCS = {
         'directive',
         '—',
         'The consumer’s button',
-        'Moving one step is a handler on a button you styled, the shape matStepperNext already taught Angular consumers. The directive disables the button at each bound and never paints it.',
+        'Moves one step from a button the consumer styled, the same shape as matStepperNext in Angular Material. The directive disables the button at each bound and never paints it.',
       ],
       [
         'ng-content',
@@ -379,13 +379,13 @@ export const ANGULAR_STEPPER_DOCS = {
       ],
     ]),
     accessibility: [
-      'The family refuses role="tablist". Angular Material gives a horizontal stepper that role and section 7 of docs/component-features.md forbids it in the Tabs entry itself: tabs are for peer views in one context, not for the steps of a process. What replaces it is ol and li for the sequence and the set size, a name on the list, and a status inside every header — the cost is that a screen reader will not announce "tab 2 of 5" or offer tab-specific navigation.',
+      'The stepper does not use role="tablist", which Angular Material gives a horizontal stepper. Tabs are for peer views in one context, not for the steps of a process. What replaces it is ol and li for the sequence and the set size, a name on the list, and a status inside every header — the cost is that a screen reader will not announce "tab 2 of 5" or offer tab-specific navigation.',
       'The current step carries aria-current="step" on its trigger, which is the value the ARIA specification names for a link inside a step indicator. The item mirrors it as data-current, because the marker, the label and the connector are styled from the item and none of them is the trigger.',
       'A step a linear flow has not opened carries aria-disabled rather than disabled, so it keeps its tab stop: a reader can find out the step exists and that it is not yet available, instead of finding nothing at all.',
       'Every header carries a visually hidden status, so what a reader hears is "Cart, Step 2 of 4, current" rather than "2". The marker itself is aria-hidden, because it would otherwise announce the number twice, and the status is prefixed with a comma because nothing separates two elements’ text when a name is computed.',
       'A panel is a group labelled by its own trigger and given tabindex="-1", so a consumer who moves focus after a step change has somewhere to put it. It is not a tabpanel, for the same reason the root is not a tablist.',
       'The arrows reach every header, exactly where Tab reaches — they were added on top of the tab sequence rather than replacing it with a roving tab stop, and they follow the reading direction, so ArrowRight moves to the previous step in a right-to-left document. Home and End go to the ends, and the block arrows answer only a vertical flow.',
-      'No status depends on color alone: a complete step fills its disc and shows a check, a failed one fills and shows a cross, the current one is a ring and a pending one an outline. Section 7 of the feature guide asks for exactly that.',
+      'No status depends on color alone: a complete step fills its disc and shows a check, a failed one fills and shows a cross, the current one is a ring and a pending one an outline.',
     ],
     snippets: [
       defineSnippet({
@@ -398,7 +398,7 @@ export const ANGULAR_STEPPER_DOCS = {
       defineSnippet({
         id: 'stepper-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the stepper for an application',
         source:
           "[data-ui='stepper'] {\n  --slotted-stepper-marker-size: 28px;\n  --slotted-stepper-connector-thickness: 1px;\n  --slotted-stepper-track-gap: 1rem;\n}",
       }),

@@ -97,7 +97,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'The content of the step it is written inside, rendered only while that step is current. A group labelled by its own header rather than a tabpanel, and focusable so a consumer moving focus after a change has somewhere to put it.',
+      'The content of the step it is written inside, shown only while that step is current: the panel of every other step stays in the DOM under the hidden attribute. A group labelled by its own header rather than a tabpanel, and focusable so a consumer moving focus after a change has somewhere to put it.',
   },
 ];
 
@@ -140,7 +140,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'linear',
     title: 'A flow that must be taken in order',
-    note: 'With linear, a header is reachable only once every step before it is complete. The rest keep their place in the tab sequence and say aria-disabled, so a reader can find the step and learn it is not yet open.',
+    note: 'With linear, a header ahead of the current step is reachable only once every step before it is complete. The rest keep their place in the tab sequence and say aria-disabled, so a reader can find the step and learn it is not yet open.',
     snippet: defineSnippet({
       id: 'stepper-react-linear',
       language: 'tsx',
@@ -176,7 +176,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'panels',
     title: 'The content of a step',
-    note: 'A panel renders only while its own step is current, so the flow shows one at a time. It is a group labelled by its header, and the button that advances is yours — this family ships none.',
+    note: 'A panel is shown only while its own step is current, so the flow shows one at a time. It is a group labelled by its header, and the button that advances is yours: Stepper paints none.',
     snippet: defineSnippet({
       id: 'stepper-react-panels',
       language: 'tsx',
@@ -194,7 +194,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'Nothing to write: the container decides',
       source:
-        '// The reflow is a container query on the family itself, so a stepper in a\n// narrow panel becomes a column while the same one on a full page does not.\n<Stepper orientation="horizontal">\n  <StepperList>{steps}</StepperList>\n</Stepper>;',
+        '// The reflow is a container query on Stepper itself, so a stepper in a\n// narrow panel becomes a column while the same one on a full page does not.\n<Stepper orientation="horizontal">\n  <StepperList>{steps}</StepperList>\n</Stepper>;',
     }),
   },
   {
@@ -239,7 +239,7 @@ const events: EventRow[] = [
   {
     name: 'onStepChange',
     payload: '(step: number, request: ChangeRequest<number>)',
-    when: 'Before the step moves. The request carries the step it replaces, the reason — pointer, keyboard or programmatic — and the originating event. Cancelling it commits nothing, and that is how a consumer refuses a move: this family ships no isStepValid, because the request already says the same thing at the same moment.',
+    when: 'Before the step moves. The request carries the step it replaces, the reason — pointer, keyboard or programmatic — and the originating event. Cancelling it commits nothing, and that is how a consumer refuses a move: Stepper has no isStepValid, because the request already says the same thing at the same moment.',
   },
 ];
 
@@ -369,7 +369,7 @@ export const REACT_STEPPER_DOCS = {
       ],
     ]),
     accessibility: [
-      'The family refuses role="tablist" and role="tab", which Angular Material gives a horizontal stepper. Section 7 of the feature guide forbids it in the Tabs entry itself: tabs are for peer views in one context, not for the steps of a process, and a tab list would tell a reader the panels may be taken in any order. What replaces it is an ol and li for the sequence and the set size, a name on the list, and a status in words inside every header.',
+      'Stepper does not use role="tablist" or role="tab", which Angular Material gives a horizontal stepper. Tabs are for peer views in one context, not for the steps of a process, and a tab list would tell a reader the panels may be taken in any order. What replaces it is an ol and li for the sequence and the set size, a name on the list, and a status in words inside every header.',
       'The current header carries aria-current="step", which is the value the ARIA specification names for a link inside a step indicator for a step-based process. The item beside it also carries data-current, because the marker, the label and the connector are all styled from the item and none of them is the trigger.',
       'A step a linear flow has not opened carries aria-disabled rather than disabled, so it keeps its place in the tab sequence. A reader can find out the step exists and that it is not yet available, which a removed tab stop would not tell them.',
       'Each header holds a visually hidden status, so what a reader hears is "Cart, Step 2 of 4, current" rather than "2". The marker is aria-hidden for the same reason: the number is the picture, and the words are the announcement.',
@@ -388,7 +388,7 @@ export const REACT_STEPPER_DOCS = {
       defineSnippet({
         id: 'stepper-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Stepper for an application',
         source:
           "[data-ui='stepper'] {\n  --slotted-stepper-marker-size: 28px;\n  --slotted-stepper-connector-thickness: 1px;\n  --slotted-stepper-track-gap: 1rem;\n}",
       }),
