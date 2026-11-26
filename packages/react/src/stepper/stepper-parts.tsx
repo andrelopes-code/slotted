@@ -292,20 +292,20 @@ export function StepperStep({
  * The content of the step it is written inside. It is a `group` labelled by its
  * own header rather than a `tabpanel`, for the reason the root refuses the tab
  * role, and it is focusable so a consumer moving focus after a step change has
- * somewhere to put it.
+ * somewhere to put it. The panel of every other step stays in the DOM under the
+ * `hidden` attribute, as Angular's does.
  */
 export function StepperPanel({ children, ref, render, ...nativeProps }: StepperPanelProps) {
   const stepper = useStepper();
   const step = useStepperStep();
   const index = step?.index ?? 0;
 
-  if (index !== stepper.step) return null;
-
   const rootProps: StepperPanelRootProps = keyedProps({
     'aria-labelledby': stepper.ids.trigger(index),
     ...nativeProps,
     children,
     'data-part': 'panel',
+    hidden: index !== stepper.step,
     id: nativeProps.id ?? stepper.ids.panel(index),
     role: 'group',
     tabIndex: nativeProps.tabIndex ?? -1,

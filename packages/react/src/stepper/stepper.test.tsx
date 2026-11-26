@@ -432,7 +432,8 @@ describe('Stepper', () => {
 
       const panel = screen.getByRole('group');
       expect(panel).toHaveTextContent('Body of Address');
-      expect(screen.queryByText('Body of Cart')).toBeNull();
+      /* The panel of another step stays in the DOM, hidden by the attribute, as Angular's. */
+      expect(screen.getByText('Body of Cart')).toHaveAttribute('hidden');
       expect(panel).toHaveAttribute('aria-labelledby', trigger(1).id);
       expect(panel).toHaveAttribute('tabindex', '-1');
     });
