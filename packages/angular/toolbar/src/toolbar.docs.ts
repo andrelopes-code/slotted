@@ -105,7 +105,7 @@ const scenes: ReferenceSceneMeta[] = [
   <button slButton variant="ghost">Pencil</button>
   <button slButton variant="ghost">Brush</button>
   <div slToolbarSeparator></div>
-  <button slButton variant="ghost">Borracha</button>
+  <button slButton variant="ghost">Eraser</button>
 </div>`,
     }),
   },
@@ -117,8 +117,8 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toolbar-angular-variant',
       language: 'angular',
       label: 'Plain, and framed',
-      source: `<div slToolbar aria-label="Sem moldura" variant="plain"></div>
-<div slToolbar aria-label="Com moldura" variant="outline"></div>`,
+      source: `<div slToolbar aria-label="Plain" variant="plain"></div>
+<div slToolbar aria-label="Framed" variant="outline"></div>`,
     }),
   },
   {
@@ -129,8 +129,8 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toolbar-angular-sizes',
       language: 'angular',
       label: 'Three steps of bar, one step of control',
-      source: `<div slToolbar aria-label="Compacta" size="sm">
-  <button slButton size="sm" variant="ghost">Recortar</button>
+      source: `<div slToolbar aria-label="Compact" size="sm">
+  <button slButton size="sm" variant="ghost">Crop</button>
 </div>`,
     }),
   },
@@ -144,8 +144,8 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'A named run, a rule, and a spacer',
       source: `<div slToolbar aria-label="Selection" variant="outline">
   <div slToolbarGroup aria-label="Alignment">
-    <button slButton variant="outline">Start</button>
-    <button slButton variant="outline" pressed>Center</button>
+    <button slToggleButton variant="outline">Start</button>
+    <button slToggleButton defaultPressed variant="outline">Center</button>
   </div>
   <div slToolbarSeparator></div>
   <div slToolbarSpacer></div>
@@ -167,7 +167,7 @@ const scenes: ReferenceSceneMeta[] = [
 <div slToolbar aria-label="Formatting">
   <button slButton variant="ghost">Bold</button>
   <span slCheckbox><input slCheckboxControl type="checkbox" /></span>
-  <a slLink href="/ajuda">Ajuda</a>
+  <a slLink href="/help">Help</a>
 </div>`,
     }),
   },
@@ -179,12 +179,12 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toolbar-angular-key-owners',
       language: 'angular',
       label: 'The caret keeps its keys',
-      source: `<div slToolbar aria-label="Filtro">
-  <button slButton variant="outline">Todos</button>
+      source: `<div slToolbar aria-label="Filters">
+  <button slButton variant="outline">All</button>
   <div slToolbarSpacer></div>
   <!-- Inferred from the kind of control; data-toolbar-keys states it where the
        kind cannot say — "none", "inline", "block" or "all". -->
-  <span slTextField><input slTextFieldControl type="search" aria-label="Buscar" /></span>
+  <span slTextField><input slTextFieldControl type="search" aria-label="Search" /></span>
 </div>`,
     }),
   },
@@ -225,23 +225,23 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toolbar-angular-overflow-menu',
       language: 'angular',
       label: 'A bar that gives way from the end',
-      source: `<div slToolbar aria-label="Documento" overflow="menu">
+      source: `<div slToolbar aria-label="Document" overflow="menu">
   <!-- No counterpart, so it is pinned: the primary action stays visible. -->
   <div slToolbarItem>
-    <button slButton tone="accent">Publicar</button>
+    <button slButton tone="accent">Publish</button>
   </div>
   <div slToolbarSeparator></div>
   <div slToolbarItem [slToolbarItemCounterpart]="duplicate">
-    <button slButton variant="ghost">Duplicar</button>
+    <button slButton variant="ghost">Duplicate</button>
   </div>
   <div slToolbarItem [slToolbarItemCounterpart]="archive">
-    <button slButton variant="ghost">Arquivar</button>
+    <button slButton variant="ghost">Archive</button>
   </div>
   <sl-toolbar-overflow />
 </div>
 
-<ng-template #duplicate><button slMenuItem>Duplicar</button></ng-template>
-<ng-template #archive><button slMenuItem>Arquivar</button></ng-template>`,
+<ng-template #duplicate><button slMenuItem>Duplicate</button></ng-template>
+<ng-template #archive><button slMenuItem>Archive</button></ng-template>`,
     }),
   },
   {
@@ -425,7 +425,7 @@ export const ANGULAR_TOOLBAR_DOCS = {
     <button tabindex="-1">Delete</button>
   </div>
   <div data-part="item" data-unit="slotted-toolbar-unit-2" hidden>
-    <button tabindex="-1">Arquivar</button>
+    <button tabindex="-1">Archive</button>
   </div>
   <button data-part="overflow" type="button" tabindex="-1" aria-label="1 more action">
     <span data-ui="icon" data-part="root" aria-hidden="true">

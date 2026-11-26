@@ -1,0 +1,84 @@
+---
+title: Toolbar
+description: Holds a set of controls as one tab stop, moved through with the arrow keys, and can fold what does not fit into a menu.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## One tab stop for many controls
+
+A toolbar is a container for controls that belong to one surface, such as the actions of a purchase order. The bar is a single tab stop: Tab enters it on the control that last had focus, or on the first control that is not disabled, and Tab again leaves it. The arrow keys move between the controls, Home and End reach the first and the last, and the arrows wrap past the ends. Name the bar with `aria-label` or `aria-labelledby`; the toolbar writes no name of its own.
+
+Any focusable descendant is an item, so a `Button`, a link, a checkbox or a text field goes in without a wrapper. The pattern uses the `toolbar` role for three or more controls. The toolbar does not enforce that count, so a bar that loses a button to a permission filter keeps its role.
+
+## Orientation
+
+`orientation` sets the axis the bar runs along and the arrow pair that moves between controls. A horizontal bar, the default, centers its controls on the cross axis. A vertical bar stretches them to one width and writes `aria-orientation`. The separator turns with the bar.
+
+<Example name="orientation" wide />
+
+## Variant
+
+`variant="plain"`, the default, paints nothing, which suits a bar inside a card header or a tab list that already stands on a surface. `variant="outline"` draws a frame and pads the bar by at least the reach of a focus ring, so a focused control never sits on the frame.
+
+<Example name="variant" />
+
+## Sizes
+
+`size` sets the inset of the bar, the gap between controls and the inset of the separator, in three steps: `sm`, `md` and `lg`. It does not resize the controls inside the bar. Set the size on each control as well, so a bar can hold a small icon button beside a medium select.
+
+<Example name="sizes" />
+
+## Groups, separators and spacers
+
+A group names a run of related controls with its own `aria-label`, which a screen reader announces on entry. The distance inside a group is half the bar's gap and the distance around it is one and a half gaps, so the boundary between two groups reads wider than the one between two controls. The arrows do not stop at the edge of a group.
+
+A separator draws a hairline between two runs, with `aria-orientation` perpendicular to the bar. A spacer takes the free space between two runs, so everything after it sits at the end of the bar. Here the destructive action stands apart from the filters at the far end.
+
+<Example name="groups" wide />
+
+## Keyboard
+
+Items are found in the DOM, so controls of different families share one ring. Move to the checkbox, press Tab to reach the second bar, then Shift+Tab: focus returns to the checkbox, the control that last had focus. By default the arrows wrap from the last control to the first and the reverse. `loop={false}` in React and `[loop]="false"` in Angular stop the arrows at the ends; set it on the bar, or for every bar with the defaults described below.
+
+<Example name="keyboard" wide />
+
+## Controls that keep the arrows
+
+A text field needs the left and right arrows to move its caret. The bar leaves those keys to a text entry, a select, a slider, a spin button or a contenteditable element, and focus leaves them with the up and down arrows or with Tab. A control that the kind cannot describe states the keys it keeps in `data-toolbar-keys`, with the value `none`, `inline`, `block` or `all`.
+
+<Example name="key-owners" wide />
+
+## Disabled controls
+
+The toolbar has no `disabled` prop, because a container cannot disable controls it does not own. A natively disabled control cannot be focused, so the arrows skip it, and a bar with no focusable control has no tab stop, as in the first bar. A `fieldset` with `disabled` around the bar disables every control inside it at once. A control that announces `aria-disabled` stays in the ring: `Button` renders that with `focusableWhenDisabled`, which keeps a function discoverable by keyboard.
+
+<Example name="disabled" wide />
+
+## Overflow: wrap and scroll
+
+`overflow` sets what a bar does with more controls than room. `wrap`, the default, keeps every control visible on a second row, and the arrows wrap from row to row. `scroll` keeps the bar to one line and scrolls past its controls rather than squeezing them; the arrows still reach every control.
+
+<Example name="overflow" />
+
+## Overflow: a menu
+
+`overflow="menu"` keeps the bar to one line and folds units from the end into a menu opened by `ToolbarOverflow` in React and `sl-toolbar-overflow` in Angular. A unit is a direct child of the bar. A unit gives way only when it declares what it becomes in the menu: `counterpart` on a `ToolbarItem` in React, `slToolbarItemCounterpart` on a `slToolbarItem` in Angular, which takes a template. A unit with no counterpart is pinned and never folds, which is how the primary action stays visible.
+
+The bar measures its own width, so the container must give it a width that does not come from its content. `onOverflowChange` in React and `(overflowChange)` in Angular report how many units gave way, once per change. A bar with `overflow="menu"` and no overflow part has nothing to fold into, so it scrolls. The line under the bar shows how many units are in the menu.
+
+<Example name="overflow-menu" />
+
+## Overflow: groups and the trigger name
+
+A `ToolbarGroup` takes a `counterpart` too, so a whole run folds together and keeps its place as a set of menu items. A separator hides when no visible unit follows it, and becomes a menu separator when it sits between two folded units. The trigger names itself with the count, such as "3 more actions", in the language in force. `label` replaces that name with a string or with a function of the count.
+
+<Example name="overflow-group" wide />
+
+## Defaults
+
+`ToolbarDefaultsProvider` in React and `provideToolbarDefaults` in Angular set `orientation`, `size`, `variant`, `overflow` and `loop` once for every bar below them. A bar that states a value itself keeps it: the second bar here overrides the size and the variant of the first.
+
+<Example name="defaults" />

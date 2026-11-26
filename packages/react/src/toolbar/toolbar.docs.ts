@@ -101,7 +101,7 @@ const scenes: ReferenceSceneMeta[] = [
   <Button variant="ghost">Pencil</Button>
   <Button variant="ghost">Brush</Button>
   <ToolbarSeparator />
-  <Button variant="ghost">Borracha</Button>
+  <Button variant="ghost">Eraser</Button>
 </Toolbar>;`,
     }),
   },
@@ -113,8 +113,8 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toolbar-react-variant',
       language: 'tsx',
       label: 'Plain, and framed',
-      source: `<Toolbar aria-label="Sem moldura" variant="plain" />;
-<Toolbar aria-label="Com moldura" variant="outline" />;`,
+      source: `<Toolbar aria-label="Plain" variant="plain" />;
+<Toolbar aria-label="Framed" variant="outline" />;`,
     }),
   },
   {
@@ -125,9 +125,9 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toolbar-react-sizes',
       language: 'tsx',
       label: 'Three steps of bar, one step of control',
-      source: `<Toolbar aria-label="Compacta" size="sm">
+      source: `<Toolbar aria-label="Compact" size="sm">
   <Button size="sm" variant="ghost">
-    Recortar
+    Crop
   </Button>
 </Toolbar>;`,
     }),
@@ -142,10 +142,10 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'A named run, a rule, and a spacer',
       source: `<Toolbar aria-label="Selection" variant="outline">
   <ToolbarGroup aria-label="Alignment">
-    <Button variant="outline">Start</Button>
-    <Button pressed variant="outline">
+    <ToggleButton variant="outline">Start</ToggleButton>
+    <ToggleButton defaultPressed variant="outline">
       Center
-    </Button>
+    </ToggleButton>
   </ToolbarGroup>
   <ToolbarSeparator />
   <ToolbarSpacer />
@@ -167,7 +167,7 @@ const scenes: ReferenceSceneMeta[] = [
 <Toolbar aria-label="Formatting">
   <Button variant="ghost">Bold</Button>
   <Checkbox>Grid</Checkbox>
-  <Link href="/ajuda">Ajuda</Link>
+  <Link href="/help">Help</Link>
 </Toolbar>;`,
     }),
   },
@@ -179,12 +179,12 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toolbar-react-key-owners',
       language: 'tsx',
       label: 'The caret keeps its keys',
-      source: `<Toolbar aria-label="Filtro">
-  <Button variant="outline">Todos</Button>
+      source: `<Toolbar aria-label="Filters">
+  <Button variant="outline">All</Button>
   <ToolbarSpacer />
   {/* Inferred from the kind of control; data-toolbar-keys states it where
       the kind cannot say — "none", "inline", "block" or "all". */}
-  <TextField aria-label="Buscar" type="search" />
+  <TextField aria-label="Search" type="search" />
 </Toolbar>;`,
     }),
   },
@@ -225,17 +225,17 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toolbar-react-overflow-menu',
       language: 'tsx',
       label: 'A bar that gives way from the end',
-      source: `<Toolbar aria-label="Documento" overflow="menu">
+      source: `<Toolbar aria-label="Document" overflow="menu">
   {/* No counterpart, so it is pinned: the primary action stays visible. */}
   <ToolbarItem>
-    <Button tone="accent">Publicar</Button>
+    <Button tone="accent">Publish</Button>
   </ToolbarItem>
   <ToolbarSeparator />
-  <ToolbarItem counterpart={<MenuItem>Duplicar</MenuItem>}>
-    <Button variant="ghost">Duplicar</Button>
+  <ToolbarItem counterpart={<MenuItem>Duplicate</MenuItem>}>
+    <Button variant="ghost">Duplicate</Button>
   </ToolbarItem>
-  <ToolbarItem counterpart={<MenuItem>Arquivar</MenuItem>}>
-    <Button variant="ghost">Arquivar</Button>
+  <ToolbarItem counterpart={<MenuItem>Archive</MenuItem>}>
+    <Button variant="ghost">Archive</Button>
   </ToolbarItem>
   <ToolbarOverflow />
 </Toolbar>;`,
@@ -434,7 +434,7 @@ export const REACT_TOOLBAR_DOCS = {
     <button tabindex="-1">Delete</button>
   </div>
   <div data-part="item" data-unit="«r4»" hidden>
-    <button tabindex="-1">Arquivar</button>
+    <button tabindex="-1">Archive</button>
   </div>
   <button data-part="overflow" type="button" tabindex="-1" aria-label="1 more action">
     <span data-ui="icon" data-part="root" aria-hidden="true">
