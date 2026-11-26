@@ -102,7 +102,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'variants',
     title: 'How much frame each box shows',
-    note: 'outline takes the ground it is placed on; subtle sinks into the page. The same two steps text-field draws, with the same tokens, so a code under a text field in one form is one form.',
+    note: 'outline takes the ground it is placed on; subtle sinks into the page. The two steps a text field draws, with the same tokens, so a code under a text field in one form shares its frame.',
     snippet: defineSnippet({
       id: 'otp-input-react-variants',
       language: 'tsx',
@@ -165,11 +165,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'The four states the frame paints',
-    note: 'Invalid keeps its danger edge on every box while the ring says where the cursor is; read-only keeps full-strength ink and only its ground changes; disabled is muted to a measured color rather than faded, so a disabled form still says what it holds.',
+    note: 'Invalid keeps its danger edge on every box while the ring says where the cursor is; read-only keeps full-strength ink and only its ground changes; disabled is muted to a measured color rather than faded, so a disabled form still says what it holds; a full code sets data-complete on the frame.',
     snippet: defineSnippet({
       id: 'otp-input-react-states',
       language: 'tsx',
-      label: 'Every state unset by default, and native where the word means native',
+      label: 'Unset by default, and native where the word means native',
       source: `// Unstated rather than false, so the control defers to its field.
 <OtpInput invalid defaultValue="482910" />;
 <OtpInput readOnly defaultValue="482915" />;
@@ -197,7 +197,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the component did not choose',
     note: 'A value longer than the code is cut; a paste with hyphens and spaces keeps its digits; in a right-to-left page the boxes stay left-to-right, because a code is a number and a number does not mirror; and at 240 pixels the boxes give up width before the row overflows.',
     snippet: defineSnippet({
       id: 'otp-input-react-content',
@@ -225,9 +225,9 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'Native forms, and the SMS that fills them',
       source: `<form onSubmit={submit}>
   <OtpInput name="code" webOtp />
-  <Button type="submit">Confirmar</Button>
+  <Button type="submit">Verify</Button>
   <Button type="reset" variant="ghost">
-    Limpar
+    Clear
   </Button>
 </form>;
 
@@ -237,7 +237,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'In a field, with a resend',
-    note: 'The field names the control, describes it and carries its error; the resend is a button and a countdown the page owns, because the family has no clock. The provider sets the length once for an application whose codes are all four digits.',
+    note: 'The field names the control, describes it and carries its error; the resend is a button and a countdown the page owns, because OtpInput has no clock. The provider sets the length once for an application whose codes are all four digits.',
     snippet: defineSnippet({
       id: 'otp-input-react-composition',
       language: 'tsx',
@@ -293,7 +293,7 @@ const events: EventRow[] = [
   {
     name: 'onChange, onFocus, onBlur, onPaste',
     payload: 'the element’s own events',
-    when: 'Whenever the element fires them. The family composes with a consumer’s handler rather than replacing it: the consumer’s runs first, and always runs.',
+    when: 'Whenever the element fires them. OtpInput composes with a consumer’s handler rather than replacing it: the consumer’s runs first, and always runs.',
   },
 ];
 
@@ -428,7 +428,7 @@ export const REACT_OTP_INPUT_DOCS = {
         'boolean',
         '—',
         'OtpInput',
-        'The element’s own attribute, passed straight through and never written by the family. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation',
+        'The element’s own attribute, passed straight through and never written by OtpInput. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation',
       ],
       [
         'autoComplete',
@@ -477,12 +477,12 @@ export const REACT_OTP_INPUT_DOCS = {
     ]),
     accessibility: [
       'There is no WAI-ARIA APG pattern for a verification code: the APG lists no such entry, so the control is the platform’s own textbox and the sources are the HTML specification for the element, the autocomplete attribute’s one-time-code token, and the WebOTP API.',
-      'One control, one tab stop, one accessible name, one value. Ark, Chakra and Mantine render one input per box and pay for it with N tab stops and no real label; here the boxes are aria-hidden paint over one input, so a screen reader hears "Verification code, edit text, 482" and nothing about boxes.',
-      'The control takes its name from the field’s label, through for pointing at the identifier the field derived, and its description and error through aria-describedby merged after anything the consumer wrote.',
+      'One control, one tab stop, one accessible name, one value. The boxes are aria-hidden paint over one input, so a screen reader hears "Verification code, edit text, 482" and nothing about boxes.',
+      'The control takes its name from the field’s label, through the for attribute, which points at the identifier the field derived, and its description and error through aria-describedby merged after anything the consumer wrote.',
       'aria-required, never the native required: the native attribute engages browser constraint validation and changes submit behavior. disabled and readonly are native, because that is what those two words mean.',
-      'Every key is the browser’s. The family binds nothing — no Escape, no arrow handling — and only normalizes the selection after the fact, so a reader who knows a text field knows this one; WCAG 2.1.4 exists for the class of defect single-key shortcuts produce.',
+      'Every key is the browser’s. OtpInput binds nothing — no Escape, no arrow handling — and only normalizes the selection after the fact, so a reader who knows a text field knows this one; WCAG 2.1.4 exists for the class of defect single-key shortcuts produce.',
       'The focus ring sits on the box where the cursor is, in the theme’s ring color, and the invalid state retargets that color rather than repainting it. Invalid is never color alone: aria-invalid announces it and the field’s error says it in words.',
-      'mask is a platform decision, not paint: the control becomes type="password", so the screen reader counts the characters instead of reading a PIN aloud and the keyboard keeps nothing. The cost is that a password manager may offer to save it; autoComplete on the control decides.',
+      'mask is a platform decision, not paint: the control becomes type="password", so the screen reader counts the characters instead of reading a PIN aloud. The cost is that a password manager may offer to save it; autoComplete on the control decides.',
     ],
     snippets: [
       defineSnippet({
@@ -517,7 +517,7 @@ export const REACT_OTP_INPUT_DOCS = {
       defineSnippet({
         id: 'otp-input-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning OTP Input for an application',
         source: `[data-ui='otp-input'] {
   --slotted-otp-input-radius: var(--slotted-radius-md);
   --slotted-otp-input-current-border-color: var(--slotted-tone-accent-solid);

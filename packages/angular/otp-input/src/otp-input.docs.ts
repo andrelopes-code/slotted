@@ -107,7 +107,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'variants',
     title: 'How much frame each box shows',
-    note: 'outline takes the ground it is placed on; subtle sinks into the page. The same two steps text-field draws, with the same tokens, so a code under a text field in one form is one form.',
+    note: 'outline takes the ground it is placed on; subtle sinks into the page. The two steps a text field draws, with the same tokens, so a code under a text field in one form shares its frame.',
     snippet: defineSnippet({
       id: 'otp-input-angular-variants',
       language: 'angular',
@@ -127,7 +127,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<!-- The sum has to be length; a partition that does not add up draws one group. -->
 <div slOtpInput [groups]="[3, 3]"><input slOtpInputControl /></div>
 <div slOtpInput [groups]="[4, 4]" length="8" attached>
-  <input slOtpInputControl type="alphanumeric" />
+  <input slOtpInputControl [type]="'alphanumeric'" />
 </div>
 <div slOtpInput length="4" attached><input slOtpInputControl /></div>`,
     }),
@@ -140,14 +140,14 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'otp-input-angular-types',
       language: 'angular',
       label: 'Digits, letters, a pattern and a transform',
-      source: `<div slOtpInput><input slOtpInputControl type="numeric" /></div>
-<div slOtpInput length="8"><input slOtpInputControl type="alphanumeric" /></div>
+      source: `<div slOtpInput><input slOtpInputControl [type]="'numeric'" /></div>
+<div slOtpInput length="8"><input slOtpInputControl [type]="'alphanumeric'" /></div>
 
 <!-- A backup code is printed in uppercase with a prefix nobody types. -->
 <div slOtpInput length="8">
   <input
     slOtpInputControl
-    type="alphanumeric"
+    [type]="'alphanumeric'"
     [transform]="stripPrefix"
     (rejected)="hint = $event.text + ' is not part of the code'"
   />
@@ -176,11 +176,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'The four states the frame paints',
-    note: 'Invalid keeps its danger edge on every box while the ring says where the cursor is; read-only keeps full-strength ink and only its ground changes; disabled is muted to a measured color rather than faded, so a disabled form still says what it holds.',
+    note: 'Invalid keeps its danger edge on every box while the ring says where the cursor is; read-only keeps full-strength ink and only its ground changes; disabled is muted to a measured color rather than faded, so a disabled form still says what it holds; a full code sets data-complete on the frame.',
     snippet: defineSnippet({
       id: 'otp-input-angular-states',
       language: 'angular',
-      label: 'Every state unset by default, and native where the word means native',
+      label: 'Unset by default, and native where the word means native',
       source: `<!-- Unstated rather than false, so the control defers to its field. -->
 <div slOtpInput><input slOtpInputControl invalid defaultValue="482910" /></div>
 <div slOtpInput><input slOtpInputControl readOnly defaultValue="482915" /></div>
@@ -210,7 +210,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the component did not choose',
     note: 'A value longer than the code is cut; a paste with hyphens and spaces keeps its digits; in a right-to-left page the boxes stay left-to-right, because a code is a number and a number does not mirror; and at 240 pixels the boxes give up width before the row overflows.',
     snippet: defineSnippet({
       id: 'otp-input-angular-content',
@@ -240,7 +240,7 @@ const scenes: ReferenceSceneMeta[] = [
   <div slOtpInput [groups]="[3, 3]">
     <input slOtpInputControl formControlName="code" webOtp />
   </div>
-  <button slButton type="submit">Confirmar</button>
+  <button slButton type="submit">Verify</button>
 </form>
 
 <!-- form = new FormGroup({ code: new FormControl('', [Validators.minLength(6)]) }) -->`,
@@ -249,7 +249,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'In a field, with a resend',
-    note: 'The field names the control, describes it and carries its error; the resend is a button and a countdown the page owns, because the family has no clock. provideOtpInputDefaults sets the length once for an application whose codes are all four digits.',
+    note: 'The field names the control, describes it and carries its error; the resend is a button and a countdown the page owns, because the directives have no clock. provideOtpInputDefaults sets the length once for an application whose codes are all four digits.',
     snippet: defineSnippet({
       id: 'otp-input-angular-composition',
       language: 'angular',
@@ -393,7 +393,7 @@ export const ANGULAR_OTP_INPUT_DOCS = {
         "'sm' | 'md' | 'lg'",
         'md',
         'slOtpInput, provideOtpInputDefaults',
-        'The step the boxes sit at, read from the field first when there is one, then from the token. The box is the control height at that step; the type is the text scale’s step of the same name',
+        'The step the boxes sit at, read from the field first when there is one, then from provideOtpInputDefaults. The box is the control height at that step; the type is the text scale’s step of the same name',
       ],
       [
         'variant',
@@ -442,7 +442,7 @@ export const ANGULAR_OTP_INPUT_DOCS = {
         'boolean',
         '—',
         'slOtpInputControl',
-        'The element’s own attribute, left where the consumer wrote it and never written by the family. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation',
+        'The element’s own attribute, left where the consumer wrote it and never written by the directive. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation',
       ],
       [
         'autocomplete',
@@ -458,7 +458,7 @@ export const ANGULAR_OTP_INPUT_DOCS = {
         'attribute selector',
         '—',
         'the consumer’s element',
-        'The frame is the consumer’s own element rather than one the family creates, so a div, a fieldset or a label can carry it. The boxes are drawn by its template and are not projectable: they are paint over one input, and their geometry is what a press is mapped to',
+        'The frame is the consumer’s own element rather than one the directive creates, so a div, a fieldset or a label can carry it. The boxes are drawn by its template and are not projectable: they are paint over one input, and their geometry is what a press is mapped to',
       ],
       [
         'input[slOtpInputControl]',
@@ -491,12 +491,12 @@ export const ANGULAR_OTP_INPUT_DOCS = {
     ]),
     accessibility: [
       'There is no WAI-ARIA APG pattern for a verification code: the APG lists no such entry, so the control is the platform’s own textbox and the sources are the HTML specification for the element, the autocomplete attribute’s one-time-code token, and the WebOTP API.',
-      'One control, one tab stop, one accessible name, one value. Ark, Chakra and Mantine render one input per box and pay for it with N tab stops and no real label; here the boxes are aria-hidden paint over one input, so a screen reader hears "Verification code, edit text, 482" and nothing about boxes.',
-      'The control takes its name from the field’s label, through for pointing at the identifier the field derived, and its description and error through aria-describedby merged after anything the consumer wrote.',
+      'One control, one tab stop, one accessible name, one value. The boxes are aria-hidden paint over one input, so a screen reader hears "Verification code, edit text, 482" and nothing about boxes.',
+      'The control takes its name from the field’s label, through the for attribute, which points at the identifier the field derived, and its description and error through aria-describedby merged after anything the consumer wrote.',
       'aria-required, never the native required: the native attribute engages browser constraint validation and changes submit behavior. disabled and readonly are native, because that is what those two words mean, and a form’s setDisabledState reaches the same attribute.',
-      'Every key is the browser’s. The family binds nothing — no Escape, no arrow handling — and only normalizes the selection after the fact, so a reader who knows a text field knows this one; WCAG 2.1.4 exists for the class of defect single-key shortcuts produce.',
+      'Every key is the browser’s. The directives bind nothing — no Escape, no arrow handling — and only normalizes the selection after the fact, so a reader who knows a text field knows this one; WCAG 2.1.4 exists for the class of defect single-key shortcuts produce.',
       'The focus ring sits on the box where the cursor is, in the theme’s ring color, and the invalid state retargets that color rather than repainting it. Invalid is never color alone: aria-invalid announces it and the field’s error says it in words.',
-      'mask is a platform decision, not paint: the control becomes type="password", so the screen reader counts the characters instead of reading a PIN aloud and the keyboard keeps nothing. The cost is that a password manager may offer to save it; the autocomplete the consumer wrote decides.',
+      'mask is a platform decision, not paint: the control becomes type="password", so the screen reader counts the characters instead of reading a PIN aloud. The cost is that a password manager may offer to save it; the autocomplete the consumer wrote decides.',
     ],
     snippets: [
       defineSnippet({
@@ -527,7 +527,7 @@ export const ANGULAR_OTP_INPUT_DOCS = {
       defineSnippet({
         id: 'otp-input-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning OTP Input for an application',
         source: `[data-ui='otp-input'] {
   --slotted-otp-input-radius: var(--slotted-radius-md);
   --slotted-otp-input-current-border-color: var(--slotted-tone-accent-solid);

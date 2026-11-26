@@ -1,0 +1,74 @@
+---
+title: OTP Input
+description: Takes a one-time code in boxes laid over one native input, so the code is one value, one tab stop and one form entry.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Groups and boxes
+
+The boxes are paint. Behind them sits one real text input that holds the value, the `name`, the `autocomplete="one-time-code"` token and the identifier the field label points at, so a screen reader announces one control and the Tab key stops once. `length` sets the number of boxes and the input's `maxlength`; the default is 6. `groups` partitions the boxes the way the code is written, with a separator between two groups, and its sum has to equal `length`: a partition that does not add up draws one group. `attached` joins the boxes of a group along one seam.
+
+<Example name="groups" />
+
+## Sizes
+
+`size` sets the box to the control height of its step: `sm` for dense tables and toolbars, `md` for most forms, `lg` for sparse forms. A code beside a text field of the same step sits on the same row.
+
+<Example name="sizes" />
+
+## Variants
+
+`outline` takes the ground it is placed on and is the default. `subtle` sinks the boxes into the page. Both are the two frames `TextField` draws, so a code under a text field shares its edge.
+
+<Example name="variants" />
+
+## Placeholder
+
+`placeholder` is what an empty box shows. A single character repeats over every box, and a string with one character per box distributes. The text disappears from a box as the box fills.
+
+<Example name="placeholder" />
+
+## Accepted characters
+
+`type="numeric"`, the default, takes digits and asks the phone for the numeric keyboard. `type="alphanumeric"` takes ASCII letters and digits and asks for the text keyboard. `pattern` is a regular expression tested against each character, and it outranks `type` in what is accepted. `transform` runs over every edit before the filter, so a prefix can be stripped and a code uppercased whether it is typed, pasted or autofilled. A character lost to `type`, `pattern` or `length` is reported with `onRejected` in React and `(rejected)` in Angular, before the value moves. Type a hyphen into the third field: the message under it names the character, and stays until the next rejection.
+
+<Example name="types" />
+
+## Masked codes
+
+`mask` makes the input `type="password"` and draws a bullet in each filled box. The platform then treats the value as a secret, and a screen reader counts the characters instead of reading them. A password manager may offer to save the value; `autocomplete` on the control decides, and the example sets it to `off`.
+
+<Example name="mask" />
+
+## States
+
+`invalid`, `readOnly` and `disabled` come from the field with no wiring, or from the control when it states them. Invalid sets `aria-invalid` on the input and draws the danger edge on every box, while the ring still marks the box that holds the cursor. `readOnly` keeps the input focusable, selectable and submitted. `disabled` is the native attribute and mutes the boxes to a measured color instead of fading them, so a disabled form still shows what it holds. A full code sets `data-complete` on the frame.
+
+<Example name="states" />
+
+## Controlled
+
+Pass `value` to own the code. A keyboard edit, including a paste, calls `onValueChange` in React and emits `valueChange` in Angular with a request: the new value, the value it replaces, the reason, and `cancel()`. In Angular the request is a `ChangeRequest`, and the new code is `$event.value`. `onComplete` in React and `(complete)` in Angular report the code the moment it reaches `length`, once per value; a full code edited into another full code reports again. In this example the two buttons write the value from outside.
+
+<Example name="controlled" />
+
+## Forms
+
+The input is one native `input`, so `name` puts the whole code in `FormData` as one entry, and `form` associates it with a form elsewhere in the page. `autoSubmit` calls `requestSubmit()` on the owning form in the moment the code is complete. `webOtp` asks the platform for the code in the SMS where the WebOTP API exists, and delivers it with the reason `programmatic`; it does nothing elsewhere and opens a permission prompt where it runs, so it is opt-in. Type six digits, then reset the form. In Angular, `formControlName` and `formControl` bind a string on the control.
+
+<Example name="forms" />
+
+## Verification step
+
+Inside a field, the label names the input, the description and the error join its accessible description, and `required` sets `aria-required` on the input. The field's `size` reaches the boxes, so the `lg` field here sizes the code with no prop on it. The resend button and its countdown belong to the page, because OtpInput has no clock. Enter 482915 to confirm, or any other six digits to see the error.
+
+<Example name="composition" />
+
+## Defaults
+
+`OtpInputDefaultsProvider` in React and `provideOtpInputDefaults` in Angular set `size`, `variant`, `attached`, `length`, `type` and `placeholder` once for every code under them. A control that states a value of its own keeps it: the second code here takes six boxes and no seam. A field outranks the provider for `size`.
+
+<Example name="defaults" />
