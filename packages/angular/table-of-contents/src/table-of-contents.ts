@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
   booleanAttribute,
@@ -16,6 +16,7 @@ import {
   model,
   numberAttribute,
   output,
+  PLATFORM_ID,
   signal,
   TemplateRef,
   untracked,
@@ -386,12 +387,15 @@ export class SlTableOfContents {
   private pendingFocus = false;
 
   constructor() {
-    /* The headings of `source`, read when it is set and again when its subtree changes. */
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
+
+    /* The headings of `source`, read in the browser when it is set and again when its subtree
+       changes: the server renders an empty list. */
     effect((onCleanup) => {
       const region = element(this.source());
       const levels = this.resolvedLevels();
       const exclude = this.exclude();
-      if (region === null || region === undefined) return;
+      if (!browser || region === null || region === undefined) return;
       const read = () =>
         this.outline.set(
           collectOutline(region, { levels, ...(exclude !== undefined ? { exclude } : {}) }),

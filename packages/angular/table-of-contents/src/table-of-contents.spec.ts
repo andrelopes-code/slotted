@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -362,6 +362,21 @@ describe('SlTableOfContents', () => {
       expect(nav.getAttribute('aria-labelledby')).toBe(
         from.nativeElement.querySelector('[data-part="label"]')?.id,
       );
+    });
+
+    /* The contract's source.ssr: the server renders an empty list, the client fills it. */
+    it('leaves the list empty in a server render', async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FromSource],
+        providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+      }).compileComponents();
+      const server = TestBed.createComponent(FromSource);
+      server.detectChanges();
+
+      expect(server.nativeElement.querySelectorAll('[data-part="link"]')).toHaveLength(0);
+      expect(server.nativeElement.querySelector('h2')?.hasAttribute('id')).toBe(false);
+      server.destroy();
     });
   });
 
