@@ -1,0 +1,74 @@
+---
+title: Currency Field
+description: Takes an amount in a currency, types it from the cent, and reports it in major units together with the exact minor-unit integer.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Entry model
+
+`entry` sets how an amount is typed. `cents`, the default, works like a cash register: digits enter at the minor unit and shift left, the separator is never typed, and Backspace shifts them back. `natural` works like `NumberField`: the text belongs to the reader until a commit, and the separator is typed. Under `natural`, `formatOn="change"`, the default, regroups the text on every keystroke, and `commit` holds it until blur, Enter or a step.
+
+<Example name="entry" />
+
+## Currency and locale
+
+`currency` is an ISO 4217 code. It decides the mark and the minor units, so the same four digits are 12.34 in dollars, 1,234 in yen and 1.234 in dinars. `currencyDisplay` decides how the mark is written: `symbol`, the default, `narrowSymbol`, `code` or `name`. `locale` decides the separators and the numbering system, never the mark: the last field writes euros with German separators.
+
+<Example name="currency" />
+
+## Sizes
+
+`size` sets the height, the padding and the type to one step of the control scale: `sm` for dense tables and toolbars, `md` for most forms, `lg` for sparse forms. Inside a field, a control that states no size takes the field's, as the last control here takes `sm`.
+
+<Example name="sizes" />
+
+## Variants
+
+`variant` sets how much frame the control draws. `outline`, the default, draws a border on the ground it sits on. `subtle` fills the control with a sunken ground. `plain` draws no border at rest and keeps the same box, which suits a table of amounts.
+
+<Example name="variants" />
+
+## Alignment
+
+`align="end"`, the default, sets the amount against the end edge, so the cents of a column of amounts line up. `align="start"` sets the amount against the start edge, for one amount inside a form that reads as a sentence.
+
+<Example name="alignment" />
+
+## Range and clamp
+
+`min` and `max` bound the amount. Home and End move to them. `clamp` decides what happens at a bound: `blur`, the default, returns the amount to the range when the reader leaves the field; `strict` refuses the keystroke that would leave it; `none` keeps what was typed and sets `aria-invalid`. A `min` below zero allows a debit, and `min={0}` refuses one: there is no separate option for the sign. The `-` and `+` keys set the sign without entering a digit.
+
+<Example name="range" />
+
+## Steppers
+
+`stepper` places the two buttons. `none`, the default, draws no button: an invoice total is typed, not nudged. `stacked` puts the two buttons in one column at the inline end. `split` puts decrement before the amount and increment after it. Neither button is in the tab order. Held down, a button repeats. `step` is one major unit, not one cent. ArrowUp and ArrowDown move by `step`, Shift with an arrow and Page Up and Page Down move by `largeStep`, ten steps by default, and Alt with an arrow moves by `smallStep`, a tenth of a step. A button is disabled at its bound. `wheel` lets the mouse wheel step the amount while the control has focus; it is off by default.
+
+<Example name="steppers" />
+
+## Adornments and scrub
+
+`start` and `end` hold text before and after the amount in the reading direction. An adornment is a sibling of the amount: it is never selected, copied or parsed. In Angular the adornments are the `slCurrencyFieldStart` and `slCurrencyFieldEnd` elements inside the frame. With `currencyDisplay="none"` the amount is written without a mark, and the mark moves to an adornment. A scrub placed in an adornment moves the amount when it is dragged sideways: every `sensitivity` pixels, 2 by default, is one step, Shift moves by `largeStep` and Alt by `smallStep`. `CurrencyFieldScrub` is the React part and `slCurrencyFieldScrub` the Angular one. The scrub takes no focus, because the arrow keys in the input do the same.
+
+<Example name="adornments" />
+
+## States
+
+`invalid` sets `aria-invalid` on the control and `data-invalid` on the frame. `readOnly` keeps the amount focusable, selectable and submitted, and disables both steppers. `disabled` sets the native attribute, which takes the control out of the tab order and out of form submission. A control inside a field reads the three states from the field, so the field states them once.
+
+<Example name="states" />
+
+## Controlled
+
+Pass `value` to own the amount. The amount is in major units. A change reaches `onValueChange(value, request)` in React and `valueChange` in Angular, which emits the request with `request.value`. The request carries `minorUnits`, the exact integer a payment API is charged in, so no code multiplies by 100 and rounds. `allowEmpty` lets the control hold nothing and report `null`; without it, a cleared control shows zero and reports 0.
+
+<Example name="controlled" />
+
+## Display appearance
+
+`appearance="display"` draws the headline amount of an entry sheet: the 4xl type step, a rule under the amount instead of a box, and the currency mark drawn apart from the digits on the side the locale writes it. `size` and `variant` do not apply to it. Entry, value and change requests are the same as at the control appearance.
+
+<Example name="appearance" />
