@@ -1,0 +1,74 @@
+---
+title: Date Field
+description: Takes a calendar date typed one segment at a time, in the order and with the separators of the reader's locale.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Locale
+
+`locale` is a BCP 47 tag. It decides the order of the segments, the separators between them and the placeholder each empty segment draws, so no format string is written. The four fields here hold the same date: Brazilian and German readers get the day first, a US reader the month first, a Japanese reader the year first. Without `locale`, the language in force decides.
+
+<Example name="locale" />
+
+## Sizes
+
+`size` sets the height, the padding and the type to one step of the control scale: `sm` for dense tables and toolbars, `md` for most forms, `lg` for sparse forms. Inside a field, a control that states no size takes the field's, as the last control here takes `sm`.
+
+<Example name="sizes" />
+
+## Variants
+
+`variant` sets how much frame the control draws. `outline`, the default, draws a border on the ground it sits on. `subtle` fills the control with a sunken ground. `plain` draws no border at rest and keeps the same box, which suits a table of dates.
+
+<Example name="variants" />
+
+## States
+
+`required` sets `aria-required` on the group. `invalid` sets `aria-invalid` on the group and `data-invalid` on the frame, which draws the danger edge. `readOnly` keeps every segment focusable and copyable and refuses every change; the arrow keys still move between segments, and nothing steps. `disabled` takes the segments out of the tab sequence and sets `aria-disabled`. Inside a field, a control that states none of these takes the field's.
+
+<Example name="states" />
+
+## Bounds and unavailable dates
+
+`min` and `max` fence the value, and `isDateUnavailable` refuses particular days, here every Saturday and Sunday. A date outside the bounds, or one the predicate refuses, makes the control invalid on its own, with no `invalid` prop. Both examples start on a date the rules refuse. In Angular, the same rules reach a reactive form as the `slottedDateRange` and `slottedDateUnavailable` errors.
+
+<Example name="range" />
+
+## Clearing
+
+`clearable` draws a button that empties every segment and returns focus to the first one. The button appears only once a segment holds a value, and not at all while the control is read-only or disabled. `messages.clear` sets its accessible name.
+
+<Example name="clear" />
+
+## Adornments
+
+`start` and `end` place a mark before and after the date in the reading direction, so the same markup is correct in a right-to-left document. In React they are props that take a node. In Angular they are the `slDateFieldStart` and `slDateFieldEnd` directives, set on an element written inside the control.
+
+<Example name="adornments" />
+
+## Controlled
+
+Pass `value` to own the date. In React, `onValueChange` receives the new value and the request. In Angular, `valueChange` emits the request, and `$event.value` holds the new value. The request arrives when a run of typed digits ends, on the digit that fills a segment, on the key that leaves it or on blur, and never on each keystroke. A day and a month with no year are not a date: the value is `null` and `request.segments` holds the draft, which the field below the control prints.
+
+<Example name="controlled" />
+
+## Months
+
+`granularity="month"` draws the month and the year in the locale's order and drops the day. The value is the first day of the month, and the hidden input carries `YYYY-MM` under `name`.
+
+<Example name="month" />
+
+## In a form
+
+The control renders an `input` of `type="hidden"` that carries the date as `YYYY-MM-DD` under `name`, so a plain form post sends the date with no script reading the control. The value is empty while the date is incomplete. Type a date and save the form. In Angular, `formControl`, `formControlName` and `ngModel` also bind a `PlainDate` or `null` on the control.
+
+<Example name="form" />
+
+## Defaults
+
+A defaults provider sets `size`, `variant`, `calendar`, `timeZone`, `firstDayOfWeek` and `yearPivot` once for every date field under it: `DateFieldDefaultsProvider` in React, `provideDateFieldDefaults` in Angular. A control that states a value of its own keeps it, as the last control here keeps `lg`.
+
+<Example name="defaults" />

@@ -43,7 +43,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: true,
     purpose:
-      'role="group", whose accessible name is the whole date in words. The APG’s spin-button example names the group as the thing that tells a screen-reader user that three buttons are one date, so a reader hears "9 de setembro de 2026" without visiting all three and remembering each.',
+      'role="group", whose accessible name is the whole date in words. A screen reader announces the three fields as one date, such as "September 9, 2026", without visiting each field.',
   },
   {
     part: 'segment',
@@ -84,7 +84,7 @@ const anatomy: AnatomyRow[] = [
     element: 'input',
     required: true,
     purpose:
-      'type="hidden", carrying the value as an ISO 8601 YYYY-MM-DD string under the name input. It is what makes the control work in a plain form post without JavaScript reading it — the decision currency-field already took for a number.',
+      'type="hidden", carrying the value as an ISO 8601 YYYY-MM-DD string under the name input. It makes the control work in a plain form post without JavaScript reading it, as CurrencyField does for a number.',
   },
 ];
 
@@ -182,7 +182,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'date-field-angular-clear',
       label: 'Clearing',
       language: 'angular',
-      source: `<div slDateField clearable [messages]="{ clear: 'Limpar a data' }"></div>`,
+      source: `<div slDateField clearable [messages]="{ clear: 'Clear the date' }"></div>`,
     }),
   },
   {
@@ -194,7 +194,7 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'Both slots',
       language: 'angular',
       source: `<div slDateField>
-  <sl-icon slDateFieldStart name="calendar" />
+  <span slDateFieldStart><span slIcon><svg slGlyph name="calendar"></svg></span></span>
   <span slDateFieldEnd>UTC-3</span>
 </div>`,
     }),
@@ -202,16 +202,16 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'forms',
     title: 'In a form',
-    note: 'Reactive Forms drives it through ControlValueAccessor, and min, max and isDateUnavailable report as form errors through Validator — the two integration points React has no equivalent of.',
+    note: 'Reactive Forms drives it through ControlValueAccessor, and min, max and isDateUnavailable report as form errors through Validator.',
     snippet: defineSnippet({
       id: 'date-field-angular-forms',
       label: 'A reactive form',
       language: 'angular',
       source: `<form [formGroup]="form">
   <div slField>
-    <label slFieldLabel>Vencimento</label>
-    <div slDateField formControlName="vencimento" [min]="today"></div>
-    <span slFieldError>Escolha uma data futura.</span>
+    <label slFieldLabel>Due date</label>
+    <div slDateField formControlName="dueDate" [min]="today"></div>
+    <span slFieldError>Choose a future date.</span>
   </div>
 </form>`,
     }),
@@ -236,13 +236,13 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'Provider and exportAs',
       language: 'angular',
       source: `<div slDateField #data="slDateField" locale="pt-BR"></div>
-<button type="button" (click)="data.clear()">Limpar</button>`,
+<button type="button" (click)="data.clear()">Clear</button>`,
     }),
   },
   {
     id: 'keyboard',
     title: 'The keyboard',
-    note: 'Every key the spin-button pattern lists, on the field that has focus. Note two behaviors nothing else here has: a step wraps inside its own field, and a day a short month could not hold comes back when a longer one can.',
+    note: 'Every key the spin-button pattern lists, on the field that has focus. Two behaviors are specific to this control: a step wraps inside its own field, and a day that a short month could not hold comes back when a longer month can hold it.',
     snippet: defineSnippet({
       id: 'date-field-angular-keyboard',
       label: 'The keys',
@@ -334,7 +334,7 @@ const api: ApiRow[] = apiRows([
     "'gregory'",
     'gregory',
     'SlDateField',
-    'The calendar system the value is written in. One value today, and an axis rather than a silence so a second one is not a contract break.',
+    'The calendar system the value is written in. The only value is gregory.',
   ],
   [
     'size',
@@ -448,11 +448,11 @@ const composition: ApiRow[] = apiRows([
 ]);
 
 const accessibility: string[] = [
-  'The three fields are a role="group" whose accessible name is the whole date in words, which is what the APG’s spin-button example names as the thing that lets a screen-reader user perceive a date without visiting all three buttons and remembering each.',
+  'The three fields are a role="group" whose accessible name is the whole date in words, so a screen-reader user perceives one date without visiting each field.',
   'Each field is a role="spinbutton" carrying aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext — and the month’s valuetext is its name, because "nine" is not September in any language a reader is thinking in.',
   'Exactly one field is in the tab sequence at a time; the arrows walk between them and mirror in a right-to-left document, because the keys are physical and the order they walk is the writing order.',
-  'The APG’s own example is marked deprecated for its visible arrow buttons, which duplicate keys the reader already has. This family draws none, and takes the roles, the wrapping rules and the aria-valuetext guidance whole.',
-  'A step wraps inside its own field and never carries: December steps up to January without moving the year, which is the example’s stated rule and the difference between one arrow press changing one field and changing two.',
+  'The APG’s own example is marked deprecated for its visible arrow buttons, which duplicate keys the reader already has. SlDateField draws none, and follows the roles, the wrapping rules and the aria-valuetext guidance whole.',
+  'A step wraps inside its own field and never carries: December steps up to January without moving the year, as the APG spin-button example states. One arrow press changes one field, never two.',
 ];
 
 export const ANGULAR_DATE_FIELD_DOCS = {

@@ -40,7 +40,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: true,
     purpose:
-      'role="group", whose accessible name is the whole date in words. The APG’s spin-button example names the group as the thing that tells a screen-reader user that three buttons are one date, so a reader hears "9 de setembro de 2026" without visiting all three and remembering each.',
+      'role="group", whose accessible name is the whole date in words. A screen reader announces the three fields as one date, such as "September 9, 2026", without visiting each field.',
   },
   {
     part: 'segment',
@@ -81,7 +81,7 @@ const anatomy: AnatomyRow[] = [
     element: 'input',
     required: true,
     purpose:
-      'type="hidden", carrying the value as an ISO 8601 YYYY-MM-DD string under the name prop. It is what makes the control work in a plain form post without JavaScript reading it — the decision currency-field already took for a number.',
+      'type="hidden", carrying the value as an ISO 8601 YYYY-MM-DD string under the name prop. It makes the control work in a plain form post without JavaScript reading it, as CurrencyField does for a number.',
   },
 ];
 
@@ -150,7 +150,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'range',
     title: 'Bounds and unavailable dates',
-    note: 'min and max fence the value, and isDateUnavailable refuses particular days. A date outside either is invalid whatever the field around it says, because the control is the only thing that knows.',
+    note: 'min and max fence the value, and isDateUnavailable refuses particular days. A date outside either bound, or one that the predicate refuses, makes the control invalid.',
     snippet: defineSnippet({
       id: 'date-field-react-range',
       label: 'Bounds and a predicate',
@@ -186,7 +186,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'date-field-react-clear',
       label: 'Clearing',
       language: 'tsx',
-      source: `<DateField clearable messages={{ clear: 'Limpar a data' }} />;`,
+      source: `<DateField clearable messages={{ clear: 'Clear the date' }} />;`,
     }),
   },
   {
@@ -201,7 +201,7 @@ const scenes: ReferenceSceneMeta[] = [
   end="UTC-3"
   start={
     <Icon>
-      <CalendarDays />
+      <Glyph name="calendar" />
     </Icon>
   }
 />;`,
@@ -256,7 +256,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'keyboard',
     title: 'The keyboard',
-    note: 'Every key the spin-button pattern lists, on the field that has focus. Note two behaviors nothing else here has: a step wraps inside its own field, and a day a short month could not hold comes back when a longer one can.',
+    note: 'Every key the spin-button pattern lists, on the field that has focus. Two behaviors are specific to this control: a step wraps inside its own field, and a day that a short month could not hold comes back when a longer month can hold it.',
     snippet: defineSnippet({
       id: 'date-field-react-keyboard',
       label: 'The keys',
@@ -347,7 +347,7 @@ const api: ApiRow[] = apiRows([
     "'gregory'",
     'gregory',
     'DateField',
-    'The calendar system the value is written in. One value today, and an axis rather than a silence so a second one is not a contract break.',
+    'The calendar system the value is written in. The only value is gregory.',
   ],
   ['size', "'sm' | 'md' | 'lg'", 'md', 'DateField', 'The type step, matching the field around it.'],
   [
@@ -445,23 +445,23 @@ const composition: ApiRow[] = apiRows([
     'KeyboardEventHandler',
     '—',
     'DateField',
-    'Runs before the family acts, and calling preventDefault stops it acting at all. The family composes with the consumer’s handler rather than replacing it.',
+    'Runs before DateField acts, and calling preventDefault stops DateField acting at all. DateField composes with this handler rather than replacing it.',
   ],
   [
     'onPaste',
     'ClipboardEventHandler',
     '—',
     'DateField',
-    'Runs before the family parses. Left alone, a pasted date is read in the locale’s shape first and ISO 8601 second.',
+    'Runs before DateField parses. Left alone, a pasted date is read in the locale’s shape first and ISO 8601 second.',
   ],
 ]);
 
 const accessibility: string[] = [
-  'The three fields are a role="group" whose accessible name is the whole date in words, which is what the APG’s spin-button example names as the thing that lets a screen-reader user perceive a date without visiting all three buttons and remembering each.',
+  'The three fields are a role="group" whose accessible name is the whole date in words, so a screen-reader user perceives one date without visiting each field.',
   'Each field is a role="spinbutton" carrying aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext — and the month’s valuetext is its name, because "nine" is not September in any language a reader is thinking in.',
   'Exactly one field is in the tab sequence at a time; the arrows walk between them and mirror in a right-to-left document, because the keys are physical and the order they walk is the writing order.',
-  'The APG’s own example is marked deprecated for its visible arrow buttons, which duplicate keys the reader already has. This family draws none, and takes the roles, the wrapping rules and the aria-valuetext guidance whole.',
-  'A step wraps inside its own field and never carries: December steps up to January without moving the year, which is the example’s stated rule and the difference between one arrow press changing one field and changing two.',
+  'The APG’s own example is marked deprecated for its visible arrow buttons, which duplicate keys the reader already has. DateField draws none, and follows the roles, the wrapping rules and the aria-valuetext guidance whole.',
+  'A step wraps inside its own field and never carries: December steps up to January without moving the year, as the APG spin-button example states. One arrow press changes one field, never two.',
 ];
 
 export const REACT_DATE_FIELD_DOCS = {
