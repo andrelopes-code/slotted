@@ -9,6 +9,7 @@ import { createContext, useContext, useId, useState } from 'react';
 
 import { useLocale, useMessages } from '../i18n';
 import { useStepperDefaults } from './stepper-defaults';
+import { listedSteps } from './stepper-parts';
 import type {
   StepperContextValue,
   StepperProps,
@@ -91,7 +92,7 @@ export function Stepper({
   const generatedId = useId();
 
   const [own, setOwn] = useState(defaultStep ?? 0);
-  const [steps, setSteps] = useState<readonly StepperRegistration[]>([]);
+  const [steps, setSteps] = useState(() => listedSteps(children));
   const current = step ?? own;
   const count = steps.length;
 

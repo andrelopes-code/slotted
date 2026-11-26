@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/stepper/contract.json';
@@ -57,6 +58,22 @@ describe('Stepper', () => {
    * tab role nor a second landmark. Section 7 of the feature guide forbids the
    * first, in the Tabs entry itself.
    */
+  /** The server runs no effect: the first render already counts the steps of the list. */
+  it('reaches and marks its steps in the server render', () => {
+    const html = renderToString(
+      <Stepper defaultStep={1}>
+        <StepperList>
+          <StepperStep complete label="Cart" />
+          <StepperStep label="Address" />
+          <StepperStep label="Payment" />
+        </StepperList>
+      </Stepper>,
+    );
+
+    expect(html).not.toContain('aria-disabled');
+    expect(html).toContain('data-complete');
+  });
+
   it('names the sequence without claiming a role the guide refuses', () => {
     render(<Checkout messages={{ label: 'Checkout' }} />);
 

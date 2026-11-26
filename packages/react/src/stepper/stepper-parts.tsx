@@ -20,6 +20,22 @@ import type {
 } from './stepper.types';
 
 /** What a step declares about itself, read from the element the consumer wrote. */
+/**
+ * The steps of a list written directly inside the root, read from the children:
+ * the root's first render, the server's included, counts them before the list
+ * registers.
+ */
+export function listedSteps(children: ReactNode): readonly StepperRegistration[] {
+  const list = Children.toArray(children).find(
+    (child) => isValidElement(child) && child.type === StepperList,
+  );
+  if (!isValidElement<{ children?: ReactNode }>(list)) return [];
+
+  return Children.toArray(list.props.children)
+    .filter((child) => isValidElement(child))
+    .map(registrationOf);
+}
+
 function registrationOf(child: unknown): StepperRegistration {
   const props =
     typeof child === 'object' && child !== null
