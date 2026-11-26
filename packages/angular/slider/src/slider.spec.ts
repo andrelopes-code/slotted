@@ -359,6 +359,45 @@ describe('SlSlider with attributes written on its host', () => {
   });
 });
 
+@Component({
+  standalone: true,
+  imports: [SlSlider],
+  template: `<form><div slSlider name="reorder" [defaultValue]="40"></div></form>`,
+})
+class FormHost {}
+
+describe('SlSlider in a native form', () => {
+  /* A native reset restores the input and tells the component nothing. */
+  it('returns to its default value on a form reset', () => {
+    TestBed.configureTestingModule({ imports: [FormHost] });
+    const fixture = TestBed.createComponent(FormHost);
+    fixture.detectChanges();
+    const thumb = fixture.nativeElement.querySelector('[data-part="input"]') as HTMLInputElement;
+    press(thumb, 'ArrowRight');
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('form') as HTMLFormElement).reset();
+    fixture.detectChanges();
+
+    const mark = fixture.nativeElement.querySelector('[data-part="thumb"]') as HTMLElement;
+    expect(mark.style.getPropertyValue('--_position')).toBe('40');
+    expect(thumb.value).toBe('40');
+  });
+
+  it('puts the input back on its value when a reset finds it unmoved', async () => {
+    TestBed.configureTestingModule({ imports: [FormHost] });
+    const fixture = TestBed.createComponent(FormHost);
+    fixture.detectChanges();
+    const thumb = fixture.nativeElement.querySelector('[data-part="input"]') as HTMLInputElement;
+
+    (fixture.nativeElement.querySelector('form') as HTMLFormElement).reset();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(thumb.value).toBe('40');
+  });
+});
+
 /** Nothing here should have to be told the value moved twice. */
 describe('SlSlider under a controlled value', () => {
   it('asks rather than moves when the consumer owns the value', () => {

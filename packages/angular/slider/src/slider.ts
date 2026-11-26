@@ -1,8 +1,10 @@
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   forwardRef,
   HostAttributeToken,
@@ -270,6 +272,7 @@ export class SlSlider implements ControlValueAccessor {
   protected readonly dragging = signal<number | null>(null);
   private onChangeFn: (value: number | number[]) => void = () => undefined;
   private onTouchedFn: () => void = () => undefined;
+  private formBound = false;
 
   protected readonly scale = computed(() => ({
     min: this.min(),
@@ -360,6 +363,37 @@ export class SlSlider implements ControlValueAccessor {
       .join(' – '),
   );
 
+  constructor() {
+    const destroy = inject(DestroyRef);
+
+    afterNextRender(() => {
+      /* A native reset restores the inputs and tells nothing, so a slider that
+         owns its value puts it back to where it started. The form is reached
+         through the input, because `form` may name a form anywhere. */
+      const form = this.thumbInputs()[0]?.form;
+      if (form === null || form === undefined) return;
+
+      /* A form model owns the value, so a native reset takes the model's value. */
+      const onReset = () => {
+        if (!this.formBound) {
+          this.formValue.set(null);
+          this.own.set(null);
+        }
+
+        /* The reset itself runs after this event and writes each input from an
+           attribute no binding wrote, so the inputs are put back after it. */
+        setTimeout(() => {
+          const values = this.values();
+          this.thumbInputs().forEach((input, index) => {
+            input.value = String(values[index]);
+          });
+        });
+      };
+      form.addEventListener('reset', onReset);
+      destroy.onDestroy(() => form.removeEventListener('reset', onReset));
+    });
+  }
+
   /** The native element, for `focus()` on the root and for a consumer's own query. */
   get sliderElement(): HTMLElement {
     return this.element;
@@ -418,6 +452,7 @@ export class SlSlider implements ControlValueAccessor {
   }
 
   registerOnChange(fn: (value: number | number[]) => void) {
+    this.formBound = true;
     this.onChangeFn = fn;
   }
 
