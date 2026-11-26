@@ -403,6 +403,20 @@ describe('SlStepper', () => {
     expect(root.getAttribute('data-orientation')).toBe('horizontal');
   });
 
+  /* The contract orders the sources: the input, then the defaults. */
+  it('lets an explicit linear=false win over a linear default', () => {
+    const { host, root, settle } = setup([provideStepperDefaults({ linear: true })]);
+    const closedSteps = () => root.querySelectorAll('[data-part="trigger"][aria-disabled="true"]');
+
+    host.linear.set(false);
+    settle();
+    expect(closedSteps()).toHaveLength(0);
+
+    host.linear.set(true);
+    settle();
+    expect(closedSteps().length).toBeGreaterThan(0);
+  });
+
   it('speaks the language in force, and follows a change of it in place', () => {
     const locale = signal('pt-BR');
     const { host, root, item, settle } = setup([

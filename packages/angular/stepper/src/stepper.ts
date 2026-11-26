@@ -93,7 +93,9 @@ export class SlStepper {
   readonly orientation = input<StepperOrientation | undefined>(undefined);
   readonly labelPlacement = input<StepperLabelPlacement | undefined>(undefined);
   readonly navigation = input<StepperNavigation | undefined>(undefined);
-  readonly linear = input(false, { transform: booleanAttribute });
+  readonly linear = input<boolean | undefined, boolean | string | undefined>(undefined, {
+    transform: (state) => (state === undefined ? undefined : booleanAttribute(state)),
+  });
   readonly autoComplete = input(false, { transform: booleanAttribute });
 
   /**
@@ -121,7 +123,7 @@ export class SlStepper {
   readonly navigationValue = computed(
     () => this.navigation() ?? this.defaults.navigation ?? STEPPER_DEFAULT_NAVIGATION,
   );
-  readonly linearValue = computed(() => this.linear() || this.defaults.linear === true);
+  readonly linearValue = computed(() => this.linear() ?? this.defaults.linear ?? false);
   /** The family's words in the language in force, with this stepper's `messages` laid over them. */
   readonly t = injectMessages(stepperMessages, this.messages);
   /** The locale in force: what the descriptors a step announces are listed in. */
