@@ -192,7 +192,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'origin',
     title: 'Where the fill starts',
-    note: 'A gain control is not a volume: nought is in the middle and the fill runs outward from it in whichever direction the value went. origin takes a point on the scale as well as either of its ends.',
+    note: 'A gain control is not a volume: zero is in the middle and the fill runs outward from it in whichever direction the value went. origin takes a point on the scale as well as either of its ends.',
     snippet: defineSnippet({
       id: 'slider-react-origin',
       language: 'tsx',
@@ -236,7 +236,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'states',
-    title: 'Every state the family paints',
+    title: 'Every state Slider paints',
     note: 'Hover lifts the thumb’s fill, press grows it, focus rings it. Invalid reddens the fill and the thumb and retargets the ring; read-only steps the scale onto a neutral ink and keeps every value legible; disabled mutes all of it and answers nothing.',
     snippet: defineSnippet({
       id: 'slider-react-states',
@@ -250,7 +250,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content Slider did not choose',
     note: 'A five-label scale at 240 pixels, a mark label of four words, a negative range and a value written in a locale that groups with a full stop. Nothing is truncated and nothing is taken out of the DOM.',
     snippet: defineSnippet({
       id: 'slider-react-content',
@@ -291,7 +291,7 @@ const handle = useRef<SliderHandle>(null);
   {
     id: 'keyboard',
     title: 'What the keyboard does, and which arrows mirror',
-    note: 'Arrows step, Shift and the page keys move by the large amount, Home and End reach this thumb’s own bounds rather than the scale’s. The family binds the table itself because browsers disagree about Page Up on a range input.',
+    note: 'Arrows step, Shift and the page keys move by the large amount, Home and End reach this thumb’s own bounds rather than the scale’s. Slider binds the table itself because browsers disagree about Page Up on a range input.',
     snippet: defineSnippet({
       id: 'slider-react-keyboard',
       language: 'tsx',
@@ -307,7 +307,7 @@ const events: EventRow[] = [
   {
     name: 'onValueChange',
     payload: '(value: number | number[], request: ChangeRequest<number[]>)',
-    when: 'Before the value moves, once per step and once per pointer sample. The request carries the new value, the value it replaces, the reason — "pointer" for a press or a drag, "keyboard" for any key in the table, "programmatic" otherwise — the originating event, and cancel(), which refuses the move before anything commits. A request for the value the family already holds is not emitted.',
+    when: 'Before the value moves, once per step and once per pointer sample. The request carries the new value, the value it replaces, the reason — "pointer" for a press or a drag, "keyboard" for any key in the table, "programmatic" otherwise — the originating event, and cancel(), which refuses the move before anything commits. A request for the value Slider already holds is not emitted.',
   },
   {
     name: 'onValueCommit',
@@ -317,7 +317,7 @@ const events: EventRow[] = [
   {
     name: 'onKeyDown, onFocus, onBlur',
     payload: 'the element’s own events',
-    when: 'Whenever a thumb’s input fires them. The family composes with a consumer’s handler rather than replacing it: the consumer’s runs first, always runs, and calling preventDefault() on a key stops the family from acting on it.',
+    when: 'Whenever a thumb’s input fires them. Slider composes with a consumer’s handler rather than replacing it: the consumer’s runs first, always runs, and calling preventDefault() on a key stops Slider from acting on it.',
   },
 ];
 
@@ -333,141 +333,141 @@ export const REACT_SLIDER_DOCS = {
         'number | number[]',
         '—',
         'Slider',
-        'Present means the consumer owns the value, for the life of the component. An array makes a range, and the shape handed in is the shape every request carries back',
+        'Present means the consumer owns the value, for the life of the component. An array makes a range, and the shape handed in is the shape every request carries back.',
       ],
       [
         'defaultValue',
         'number | number[]',
         '0',
         'Slider',
-        'What an uncontrolled slider starts from, read once. A native form reset returns to it',
+        'What an uncontrolled slider starts from, read once. A native form reset returns to it.',
       ],
       [
         'min',
         'number',
         '0',
         'Slider',
-        'The smallest value the scale holds, and where the step grid starts',
+        'The smallest value the scale holds, and where the step grid starts.',
       ],
-      ['max', 'number', '100', 'Slider', 'The largest value the scale holds'],
+      ['max', 'number', '100', 'Slider', 'The largest value the scale holds.'],
       [
         'step',
         'number',
         '1',
         'Slider',
-        'The amount the arrows move by, and the grid a track press snaps to. A step of nought or less makes the scale continuous',
+        'The amount the arrows move by, and the grid a track press snaps to. A step of zero or less makes the scale continuous.',
       ],
       [
         'largeStep',
         'number',
         'step * 10',
         'Slider',
-        'The amount Shift and the page keys move by. It is the family’s rather than the browser’s, because Chrome moves Page Up by a tenth of the range and Firefox by one step',
+        'The amount Shift and the page keys move by. It is Slider’s rather than the browser’s, because Chrome moves Page Up by a tenth of the range and Firefox by one step.',
       ],
       [
         'minStepsBetween',
         'number',
         '0',
         'Slider',
-        'How many steps must stay between two neighbouring thumbs. It becomes each input’s own min and max, so the clamping is the platform’s and the announced range is right',
+        'How many steps must stay between two neighbouring thumbs. It becomes each input’s own min and max, so the clamping is the platform’s and the announced range is right.',
       ],
       [
         'origin',
         "'min' | 'max' | number",
         'min',
         'Slider',
-        'Where the filled portion starts. A point on the scale makes a balance control that fills outward from it',
+        'Where the filled portion starts. A point on the scale makes a balance control that fills outward from it.',
       ],
       [
         'marks',
         'number[] | { value, label? }[]',
         '—',
         'Slider',
-        'The ticks beside the rail. A mark that carries a label reserves the room for it and becomes the thumb’s aria-valuetext at that value',
+        'The ticks beside the rail. A mark that carries a label reserves the room for it and becomes the thumb’s aria-valuetext at that value.',
       ],
       [
         'indicator',
         'boolean',
         'true',
         'Slider',
-        'Draws the filled span from the start to the thumb. false draws none, for a track whose ground is the information: a hue scale is --slotted-slider-track-background: linear-gradient(to right in hsl longer hue, red, red), which takes any background, and the thumb takes the current color through --slotted-slider-thumb-color',
+        'Draws the filled span from the start to the thumb. false draws none, for a track whose ground is the information: a hue scale is --slotted-slider-track-background: linear-gradient(to right in hsl longer hue, red, red), which takes any background, and the thumb takes the current color through --slotted-slider-thumb-color.',
       ],
       [
         'format',
         'Intl.NumberFormatOptions',
         '—',
         'Slider',
-        'How the value is written, in the read-out, in the bubble and in aria-valuetext. Currency and percent are formattings of one numeric type, not types of their own',
+        'How the value is written, in the read-out, in the bubble and in aria-valuetext. Currency and percent are formattings of one numeric type, not types of their own.',
       ],
       [
         'locale',
         'string',
         'the language in force',
         'Slider',
-        'BCP 47. It decides the decimal separator, the grouping and the numbering system',
+        'BCP 47. It decides the decimal separator, the grouping and the numbering system.',
       ],
       [
         'orientation',
         "'horizontal' | 'vertical'",
         'horizontal',
         'Slider, SliderDefaultsProvider',
-        'Which axis the scale runs along. A vertical scale puts its minimum at the bottom',
+        'Which axis the scale runs along. A vertical scale puts its minimum at the bottom.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'Slider, SliderDefaultsProvider',
-        'The type step, read from the field first when there is one, then from the provider. The thumb, the type and the target grow with it and the rail does not',
+        'The type step, read from the field first when there is one, then from the provider. The thumb, the type and the target grow with it and the rail does not.',
       ],
       [
         'valueLabel',
         "'auto' | 'always' | 'none'",
         'auto',
         'Slider, SliderDefaultsProvider',
-        'When the value stands on the thumb. none withdraws the read-out as well, which is what a scale whose values are words needs',
+        'When the value stands on the thumb. none withdraws the read-out as well, which is what a scale whose values are words needs.',
       ],
       [
         'thumbLabels',
         'string[]',
         '—',
         'Slider',
-        'The accessible name of each thumb, in order. A range whose two thumbs share one name gives a reader two sliders called the same thing',
+        'The accessible name of each thumb, in order. A range whose two thumbs share one name gives a reader two sliders called the same thing.',
       ],
       [
         'disabled',
         'boolean',
         'from the field, or false',
         'Slider',
-        'Unstated rather than false, so the control defers to the field around it. Stated, it wins, and it is the native attribute on every thumb: out of the tab order and out of submission',
+        'Unstated rather than false, so the control defers to the field around it. Stated, it wins, and it is the native attribute on every thumb: out of the tab order and out of submission.',
       ],
       [
         'readOnly',
         'boolean',
         'from the field, or false',
         'Slider',
-        'Unstated rather than false. input[type=range] has no readonly, so the family refuses every pointer and key change and writes aria-readonly instead. The value stays focusable and stays submitted',
+        'Unstated rather than false. input[type=range] has no readonly, so Slider refuses every pointer and key change and writes aria-readonly instead. The value stays focusable and stays submitted.',
       ],
       [
         'invalid',
         'boolean',
         'from the field, or false',
         'Slider',
-        'Unstated rather than false. Writes aria-invalid on every thumb and data-invalid on the root',
+        'Unstated rather than false. Writes aria-invalid on every thumb and data-invalid on the root.',
       ],
       [
         'required',
         'boolean',
         '—',
         'Slider',
-        'The element’s own attribute, passed through and never written by the family. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation',
+        'The element’s own attribute, passed through and never written by Slider. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation.',
       ],
       [
         'name / form',
         'string',
         '—',
         'Slider',
-        'Reach every thumb’s input. A range therefore submits two values under one name, which is what a server reading a band expects',
+        'Reach every thumb’s input. A range therefore submits two values under one name, which is what a server reading a band expects.',
       ],
     ]),
     composition: apiRows([
@@ -476,50 +476,50 @@ export const REACT_SLIDER_DOCS = {
         '(props: SliderRootProps) => ReactNode',
         '—',
         'Slider',
-        'Substitutes the root and hands it every attribute. The props are typed against HTMLAttributes<HTMLElement>, so they can be spread onto any element. The track, the thumbs and the inputs are fixed: substituting the element that carries the role and the value would leave the family with nothing to be',
+        'Substitutes the root and hands it every attribute. The props are typed against HTMLAttributes<HTMLElement>, so they can be spread onto any element. The track, the thumbs and the inputs are fixed: substituting the element that carries the role and the value would leave Slider with nothing to be.',
       ],
       [
         'ref',
         'Ref<HTMLInputElement>',
         '—',
         'Slider',
-        'Reaches the first thumb’s input. focus() and the value set are the element’s own, so nothing is invented for what the platform already ships',
+        'Reaches the first thumb’s input. focus() and the value set are the element’s own, so nothing is invented for what the platform already ships.',
       ],
       [
         'handle',
         'Ref<SliderHandle>',
         '—',
         'Slider',
-        'focusThumb(index), the one action a consumer cannot express by passing a value — a keyboard shortcut elsewhere on the page that jumps to the upper thumb of a range',
+        'focusThumb(index), the one action a consumer cannot express by passing a value — a keyboard shortcut elsewhere on the page that jumps to the upper thumb of a range.',
       ],
       [
         'className / style',
         'string / CSSProperties',
         '—',
         'Slider',
-        'Reach the root, because the root is what a consumer sees. Every other native prop reaches every thumb’s input',
+        'Reach the root, because the root is what a consumer sees. Every other native prop reaches every thumb’s input.',
       ],
       [
         'SliderDefaultsProvider',
         '{ size, orientation, valueLabel }',
         '—',
         'a subtree',
-        'The three decisions an application takes once. The locale comes from the language in force (SlottedProvider)',
+        'The three decisions an application takes once. The locale comes from the language in force (SlottedProvider).',
       ],
       [
         'useField()',
         '() => FieldContextValue | undefined',
         '—',
         'inside a Field',
-        'What the control reads to wire itself: the identifier, the description and the four shared states. A control that wires itself cannot be written wrong',
+        'What the control reads to wire itself: the identifier, the description and the four shared states. A control that wires itself cannot be written wrong.',
       ],
     ]),
     accessibility: [
       'The pattern is the WAI-ARIA APG’s Slider and Slider (Multi-Thumb) (w3.org/WAI/ARIA/apg/patterns/slider/), and the role comes from the platform: every thumb is an input[type=range], so role="slider", aria-valuenow, aria-valuemin and aria-valuemax are the element’s own and cannot drift from it. The element is opacity: 0 and pointer-events: none — invisible and unhittable, never hidden: it keeps focus, the tab order and its place in the accessibility tree.',
-      'Each thumb’s own min and max follow its neighbour, which is the multi-thumb pattern’s requirement that the announced range of a dependent slider be updated when the value changes. Radix and Ark clamp in script and leave the announced range as the scale’s, so a reader is told a thumb may reach a value it cannot. The tab order stays the array’s order however the thumbs move, which is the pattern’s second requirement.',
-      'The whole keyboard table is the family’s: arrows by step, Shift and the page keys by largeStep, Home and End to this thumb’s own bounds. The inline arrows follow the reading direction and the block arrows do not — a scale has a direction and bidi is not it — which is what the pattern’s note about reversing the direction means in a mirrored document.',
-      'aria-valuetext carries the formatted string, because aria-valuenow alone announces 1480 for a scale showing R$ 1.480,00. A mark that carries a label becomes that string at its own value, which is exactly the case the pattern names for the property and the one Ark and Mantine make a consumer write a function for.',
-      'aria-required, never the native required. The native attribute engages browser constraint validation and changes submit behavior, which the library must not impose as a side effect of describing a field. disabled is native, because that is what the word means; readonly is not, because input[type=range] does not answer it, so the family refuses the change itself and writes aria-readonly.',
+      'Each thumb’s own min and max follow its neighbour, which is the multi-thumb pattern’s requirement that the announced range of a dependent slider be updated when the value changes. The tab order stays the array’s order however the thumbs move, which is the pattern’s second requirement.',
+      'The whole keyboard table is Slider’s: arrows by step, Shift and the page keys by largeStep, Home and End to this thumb’s own bounds. The inline arrows follow the reading direction and the block arrows do not — a scale has a direction and bidi is not it — which is what the pattern’s note about reversing the direction means in a mirrored document.',
+      'aria-valuetext carries the formatted string, because aria-valuenow alone announces 1480 for a scale showing R$ 1.480,00. A mark that carries a label becomes that string at its own value, which is the case the pattern names for the property.',
+      'aria-required, never the native required. The native attribute engages browser constraint validation and changes submit behavior, which Slider must not impose as a side effect of describing a field. disabled is native, because that is what the word means; readonly is not, because input[type=range] does not answer it, so Slider refuses the change itself and writes aria-readonly.',
       'The target is the band rather than the thumb: it is floored at 24 CSS pixels in the cross axis, which is WCAG 2.2 SC 2.5.8, and a press anywhere on it moves the nearest thumb and starts a drag. The APG’s own warning about touch-based assistive technologies is why the keyboard reaches every value the pointer can.',
       'Nothing is said by color alone. Invalid is announced by aria-invalid and said in words by the field’s error; the fill and the thumb change tone as well as color, and in the high-contrast scheme the rail is a white channel with a black edge so the fill is still visible inside it.',
       'The bubble is aria-hidden. The input beneath it already announces the value, and a second copy would announce it twice.',
@@ -541,7 +541,7 @@ export const REACT_SLIDER_DOCS = {
     <div data-part="track">
       <div data-part="indicator" style={{ '--_start': 0, '--_end': 40 }} />
       <span data-part="mark" data-edge="start" style={{ '--_position': 0 }}>
-        <span data-part="mark-label">Baixo</span>
+        <span data-part="mark-label">Low</span>
       </span>
       <div data-part="thumb" data-index="0" style={{ '--_position': 40 }}>
         <input data-part="input" type="range" min="0" max="100" value="40" />
@@ -556,7 +556,7 @@ export const REACT_SLIDER_DOCS = {
       defineSnippet({
         id: 'slider-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Slider for an application',
         source: `[data-ui='slider'] {
   --slotted-slider-indicator-color: var(--slotted-tone-success-solid);
   --slotted-slider-thumb-border-color: var(--slotted-tone-success-solid);

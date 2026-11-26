@@ -159,7 +159,7 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'A price band that cannot invert',
       source: `<div
   slSlider
-  name="preco"
+  name="price"
   [defaultValue]="[240, 780]"
   [max]="1000"
   [step]="10"
@@ -185,7 +185,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'origin',
     title: 'Where the fill starts',
-    note: 'A gain control is not a volume: nought is in the middle and the fill runs outward from it in whichever direction the value went. origin takes a point on the scale as well as either of its ends.',
+    note: 'A gain control is not a volume: zero is in the middle and the fill runs outward from it in whichever direction the value went. origin takes a point on the scale as well as either of its ends.',
     snippet: defineSnippet({
       id: 'slider-angular-origin',
       language: 'angular',
@@ -228,7 +228,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'states',
-    title: 'Every state the family paints',
+    title: 'Every state Slider paints',
     note: 'Hover lifts the thumb’s fill, press grows it, focus rings it. Invalid reddens the fill and the thumb and retargets the ring; read-only steps the scale onto a neutral ink and keeps every value legible; disabled mutes all of it and answers nothing.',
     snippet: defineSnippet({
       id: 'slider-angular-states',
@@ -242,7 +242,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content Slider did not choose',
     note: 'A five-label scale at 240 pixels, a mark label of four words, a negative range and a value written in a locale that groups with a full stop. Nothing is truncated and nothing is taken out of the DOM.',
     snippet: defineSnippet({
       id: 'slider-angular-content',
@@ -273,13 +273,13 @@ const scenes: ReferenceSceneMeta[] = [
   <p slFieldError>The share cannot exceed ninety percent.</p>
 </div>
 
-<button slButton type="button" (click)="scale.focusThumb(0)">Ir ao valor</button>`,
+<button slButton type="button" (click)="scale.focusThumb(0)">Go to value</button>`,
     }),
   },
   {
     id: 'keyboard',
     title: 'What the keyboard does, and which arrows mirror',
-    note: 'Arrows step, Shift and the page keys move by the large amount, Home and End reach this thumb’s own bounds rather than the scale’s. The family binds the table itself because browsers disagree about Page Up on a range input.',
+    note: 'Arrows step, Shift and the page keys move by the large amount, Home and End reach this thumb’s own bounds rather than the scale’s. Slider binds the table itself because browsers disagree about Page Up on a range input.',
     snippet: defineSnippet({
       id: 'slider-angular-keyboard',
       language: 'angular',
@@ -321,141 +321,141 @@ export const ANGULAR_SLIDER_DOCS = {
         'number | number[]',
         '—',
         'slSlider',
-        'Present means the consumer owns the value, for the life of the component. An array makes a range, and the shape handed in is the shape every request carries back',
+        'Present means the consumer owns the value, for the life of the component. An array makes a range, and the shape handed in is the shape every request carries back.',
       ],
       [
         'defaultValue',
         'number | number[]',
         '0',
         'slSlider',
-        'What an uncontrolled slider starts from, read once. A native form reset returns to it',
+        'What an uncontrolled slider starts from, read once. A native form reset returns to it.',
       ],
       [
         'min',
         'number',
         '0',
         'slSlider',
-        'The smallest value the scale holds, and where the step grid starts',
+        'The smallest value the scale holds, and where the step grid starts.',
       ],
-      ['max', 'number', '100', 'slSlider', 'The largest value the scale holds'],
+      ['max', 'number', '100', 'slSlider', 'The largest value the scale holds.'],
       [
         'step',
         'number',
         '1',
         'slSlider',
-        'The amount the arrows move by, and the grid a track press snaps to. A step of nought or less makes the scale continuous',
+        'The amount the arrows move by, and the grid a track press snaps to. A step of zero or less makes the scale continuous.',
       ],
       [
         'largeStep',
         'number',
         'step * 10',
         'slSlider',
-        'The amount Shift and the page keys move by. It is the family’s rather than the browser’s, because Chrome moves Page Up by a tenth of the range and Firefox by one step',
+        'The amount Shift and the page keys move by. It is Slider’s rather than the browser’s, because Chrome moves Page Up by a tenth of the range and Firefox by one step.',
       ],
       [
         'minStepsBetween',
         'number',
         '0',
         'slSlider',
-        'How many steps must stay between two neighbouring thumbs. It becomes each input’s own min and max, so the clamping is the platform’s and the announced range is right',
+        'How many steps must stay between two neighbouring thumbs. It becomes each input’s own min and max, so the clamping is the platform’s and the announced range is right.',
       ],
       [
         'origin',
         "'min' | 'max' | number",
         'min',
         'slSlider',
-        'Where the filled portion starts. A point on the scale makes a balance control that fills outward from it',
+        'Where the filled portion starts. A point on the scale makes a balance control that fills outward from it.',
       ],
       [
         'marks',
         'number[] | { value, label? }[]',
         '—',
         'slSlider',
-        'The ticks beside the rail. A mark that carries a label reserves the room for it and becomes the thumb’s aria-valuetext at that value',
+        'The ticks beside the rail. A mark that carries a label reserves the room for it and becomes the thumb’s aria-valuetext at that value.',
       ],
       [
         'indicator',
         'boolean',
         'true',
         'slSlider',
-        'Draws the filled span from the start to the thumb. false draws none, for a track whose ground is the information: a hue scale is --slotted-slider-track-background: linear-gradient(to right in hsl longer hue, red, red), which takes any background, and the thumb takes the current color through --slotted-slider-thumb-color',
+        'Draws the filled span from the start to the thumb. false draws none, for a track whose ground is the information: a hue scale is --slotted-slider-track-background: linear-gradient(to right in hsl longer hue, red, red), which takes any background, and the thumb takes the current color through --slotted-slider-thumb-color.',
       ],
       [
         'format',
         'Intl.NumberFormatOptions',
         '—',
         'slSlider',
-        'How the value is written, in the read-out, in the bubble and in aria-valuetext. Currency and percent are formattings of one numeric type, not types of their own',
+        'How the value is written, in the read-out, in the bubble and in aria-valuetext. Currency and percent are formattings of one numeric type, not types of their own.',
       ],
       [
         'locale',
         'string',
         'the language in force',
         'slSlider',
-        'BCP 47. It decides the decimal separator, the grouping and the numbering system',
+        'BCP 47. It decides the decimal separator, the grouping and the numbering system.',
       ],
       [
         'orientation',
         "'horizontal' | 'vertical'",
         'horizontal',
         'slSlider, provideSliderDefaults',
-        'Which axis the scale runs along. A vertical scale puts its minimum at the bottom',
+        'Which axis the scale runs along. A vertical scale puts its minimum at the bottom.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'slSlider, provideSliderDefaults',
-        'The type step, read from the field first when there is one, then from the token. The thumb, the type and the target grow with it and the rail does not',
+        'The type step, read from the field first when there is one, then from the token. The thumb, the type and the target grow with it and the rail does not.',
       ],
       [
         'valueLabel',
         "'auto' | 'always' | 'none'",
         'auto',
         'slSlider, provideSliderDefaults',
-        'When the value stands on the thumb. none withdraws the read-out as well, which is what a scale whose values are words needs',
+        'When the value stands on the thumb. none withdraws the read-out as well, which is what a scale whose values are words needs.',
       ],
       [
         'thumbLabels',
         'string[]',
         '—',
         'slSlider',
-        'The accessible name of each thumb, in order. A range whose two thumbs share one name gives a reader two sliders called the same thing',
+        'The accessible name of each thumb, in order. A range whose two thumbs share one name gives a reader two sliders called the same thing.',
       ],
       [
         'disabled',
         'boolean',
         'from the field, or false',
         'slSlider',
-        'Unstated rather than false, so the control defers to the field around it. Stated, it wins, and it is the native attribute on every thumb. A reactive form’s own disable() answers it too',
+        'Unstated rather than false, so the control defers to the field around it. Stated, it wins, and it is the native attribute on every thumb. A reactive form’s own disable() answers it too.',
       ],
       [
         'readOnly',
         'boolean',
         'from the field, or false',
         'slSlider',
-        'Unstated rather than false. input[type=range] has no readonly, so the family refuses every pointer and key change and writes aria-readonly instead. The value stays focusable and stays submitted',
+        'Unstated rather than false. input[type=range] has no readonly, so Slider refuses every pointer and key change and writes aria-readonly instead. The value stays focusable and stays submitted.',
       ],
       [
         'invalid',
         'boolean',
         'from the field, or false',
         'slSlider',
-        'Unstated rather than false. Writes aria-invalid on every thumb and data-invalid on the root',
+        'Unstated rather than false. Writes aria-invalid on every thumb and data-invalid on the root.',
       ],
       [
         'required',
         'boolean',
         '—',
         'slSlider',
-        'The element’s own attribute, passed through and never written by the family. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation',
+        'The element’s own attribute, passed through and never written by Slider. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation.',
       ],
       [
         'name / form / id / aria-label',
         'attribute',
         '—',
         'slSlider',
-        'Read with HostAttributeToken before any binding computes, so a static attribute a consumer wrote survives. name and form reach every thumb’s input, so a range submits two values under one name',
+        'Read with HostAttributeToken before any binding computes, so a static attribute a consumer wrote survives. name and form reach every thumb’s input, so a range submits two values under one name.',
       ],
     ]),
     composition: apiRows([
@@ -464,43 +464,43 @@ export const ANGULAR_SLIDER_DOCS = {
         "'slSlider'",
         '—',
         'the template',
-        'Reaches the instance, and through it focusThumb(index) and sliderElement — the one action a value cannot express and the element it acts on',
+        'Reaches the instance, and through it focusThumb(index) and sliderElement — the one action a value cannot express and the element it acts on.',
       ],
       [
         'ControlValueAccessor',
         'formControl, formControlName, ngModel',
         '—',
         'slSlider',
-        'The component is the control. A reactive form owns the value, disable() reaches the whole scale, and Angular 22’s Signal Forms bind through the same accessor, so [field] works with no second integration',
+        'The component is the control. A reactive form owns the value, disable() reaches the whole scale, and Angular 22’s Signal Forms bind through the same accessor, so [field] works with no second integration.',
       ],
       [
         'provideSliderDefaults',
         '{ size, orientation, valueLabel }',
         '—',
         'an injector',
-        'The three decisions an application takes once. The locale comes from the language in force (provideSlotted)',
+        'The three decisions an application takes once. The locale comes from the language in force (provideSlotted).',
       ],
       [
         'slField',
         'the field around it',
         '—',
         'an ancestor',
-        'What the control reads to wire itself: the identifier, the description and the four shared states. A control that wires itself cannot be written wrong',
+        'What the control reads to wire itself: the identifier, the description and the four shared states. A control that wires itself cannot be written wrong.',
       ],
       [
         'styleUrl',
         'the one authored stylesheet',
         '—',
         'slSlider',
-        'ViewEncapsulation.None over packages/styles/src/slider/slider.css — the same file React imports, so the two bindings cannot drift apart visually',
+        'ViewEncapsulation.None over the same stylesheet React imports, so the two bindings cannot drift apart visually.',
       ],
     ]),
     accessibility: [
-      'The pattern is the WAI-ARIA APG’s Slider and Slider (Multi-Thumb) (w3.org/WAI/ARIA/apg/patterns/slider/), and the role comes from the platform: every thumb is an input[type=range], the element Angular Material’s own slider uses, so role="slider", aria-valuenow, aria-valuemin and aria-valuemax are the element’s own and cannot drift from it. The element is opacity: 0 and pointer-events: none — invisible and unhittable, never hidden: it keeps focus, the tab order and its place in the accessibility tree.',
+      'The pattern is the WAI-ARIA APG’s Slider and Slider (Multi-Thumb) (w3.org/WAI/ARIA/apg/patterns/slider/), and the role comes from the platform: every thumb is an input[type=range], so role="slider", aria-valuenow, aria-valuemin and aria-valuemax are the element’s own and cannot drift from it. The element is opacity: 0 and pointer-events: none — invisible and unhittable, never hidden: it keeps focus, the tab order and its place in the accessibility tree.',
       'Each thumb’s own min and max follow its neighbour, which is the multi-thumb pattern’s requirement that the announced range of a dependent slider be updated when the value changes. The tab order stays the array’s order however the thumbs move, which is the pattern’s second requirement.',
-      'The whole keyboard table is the family’s: arrows by step, Shift and the page keys by largeStep, Home and End to this thumb’s own bounds. The inline arrows follow the reading direction and the block arrows do not — a scale has a direction and bidi is not it — which is what the pattern’s note about reversing the direction means in a mirrored document.',
-      'aria-valuetext carries the formatted string, because aria-valuenow alone announces 1480 for a scale showing R$ 1.480,00. A mark that carries a label becomes that string at its own value, which is exactly the case the pattern names for the property.',
-      'aria-required, never the native required. The native attribute engages browser constraint validation and changes submit behavior, which the library must not impose as a side effect of describing a field. disabled is native, because that is what the word means; readonly is not, because input[type=range] does not answer it.',
+      'The whole keyboard table is Slider’s: arrows by step, Shift and the page keys by largeStep, Home and End to this thumb’s own bounds. The inline arrows follow the reading direction and the block arrows do not — a scale has a direction and bidi is not it — which is what the pattern’s note about reversing the direction means in a mirrored document.',
+      'aria-valuetext carries the formatted string, because aria-valuenow alone announces 1480 for a scale showing R$ 1.480,00. A mark that carries a label becomes that string at its own value, which is the case the pattern names for the property.',
+      'aria-required, never the native required. The native attribute engages browser constraint validation and changes submit behavior, which Slider must not impose as a side effect of describing a field. disabled is native, because that is what the word means; readonly is not, because input[type=range] does not answer it.',
       'The target is the band rather than the thumb: it is floored at 24 CSS pixels in the cross axis, which is WCAG 2.2 SC 2.5.8, and a press anywhere on it moves the nearest thumb and starts a drag.',
       'Nothing is said by color alone. Invalid is announced by aria-invalid and said in words by the field’s error, and in the high-contrast scheme the rail is a white channel with a black edge so the fill is still visible inside it.',
     ],
@@ -521,7 +521,7 @@ export const ANGULAR_SLIDER_DOCS = {
     <div data-part="track">
       <div data-part="indicator" style="--_start: 0; --_end: 40"></div>
       <span data-part="mark" data-edge="start" style="--_position: 0">
-        <span data-part="mark-label">Baixo</span>
+        <span data-part="mark-label">Low</span>
       </span>
       <div data-part="thumb" data-index="0" style="--_position: 40">
         <input data-part="input" type="range" min="0" max="100" value="40" />
@@ -534,7 +534,7 @@ export const ANGULAR_SLIDER_DOCS = {
       defineSnippet({
         id: 'slider-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Slider for an application',
         source: `[data-ui='slider'] {
   --slotted-slider-indicator-color: var(--slotted-tone-success-solid);
   --slotted-slider-thumb-border-color: var(--slotted-tone-success-solid);

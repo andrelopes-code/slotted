@@ -1,0 +1,74 @@
+---
+title: Slider
+description: Picks a number, or a range between two numbers, by dragging a thumb along a track or by pressing keys.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Sizes
+
+Three steps, `sm`, `md` and `lg`, grow the thumb, the type and the target together. The rail keeps its weight at every step. Inside a field the slider takes the field's size, so one prop on the field sizes the label and the control. A `size` on the slider itself wins over the field's, and outside a field it is the only way to choose a step.
+
+<Example name="sizes" />
+
+## Orientation
+
+`orientation="vertical"` runs the scale from the bottom, where the minimum sits, to the top. A vertical slider has no label of its own to read, so give each one a field label or an `aria-label`. `ArrowUp` increases the value in both orientations; only `ArrowLeft` and `ArrowRight` mirror in a right-to-left document.
+
+<Example name="orientation" />
+
+## Range
+
+An array as the value makes a range, with one thumb per number. `minStepsBetween` keeps neighbouring thumbs that many steps apart: each thumb's own `min` and `max` follow its neighbour, so the thumbs cannot cross and a screen reader hears the range each one can reach. `thumbLabels` names each thumb in order. The button calls `focusThumb(1)` to move focus to the maximum thumb: through `handle` in React and through `exportAs` in Angular.
+
+<Example name="range" />
+
+## Marks
+
+`marks` draws ticks beside the rail. Numbers draw ticks and reserve no room for text. Objects with a `label` reserve room below each tick and the label becomes the thumb's `aria-valuetext` at that value, so a screen reader announces "Express" and not 75. `valueLabel="none"` suits a scale whose values are words.
+
+<Example name="marks" />
+
+## Origin
+
+The filled portion starts at `origin`. A number on the scale makes a control that fills outward from that point, and `origin="max"` fills from the maximum down to the value. The default is `min`.
+
+<Example name="origin" />
+
+## Format
+
+`format` takes `Intl.NumberFormat` options and writes the value in the read-out, in the bubble and in `aria-valuetext`. The number stays a number: only its text changes. `locale` is a BCP 47 tag that decides the separators and the grouping; without it the language in force decides.
+
+<Example name="format" />
+
+## Value label
+
+`valueLabel` decides where the number is shown. `auto` shows it on the thumb while the thumb is dragged or focused, `always` keeps it there, and `none` removes both the thumb's number and the read-out above the control. The space for the number is reserved in each case, so nothing moves when a drag begins.
+
+<Example name="value-label" />
+
+## States
+
+`invalid` sets `aria-invalid` and draws the fill and the thumb in the danger tone. `readOnly` keeps the thumb focusable and submitted, refuses every pointer and key change, and sets `aria-readonly`. `disabled` is the native attribute: the thumb leaves the tab order and the form submission. Each one defers to the field around the slider unless the slider states it.
+
+<Example name="states" />
+
+## Controlled
+
+Pass `value` to own the value. `onValueChange` in React and `valueChange` in Angular run before the value moves, once per step and once per pointer sample, with a request that carries the new value and `cancel()`. In Angular the output emits that request: read `$event.value`. Here a value above 30 is refused, so the thumb stops at 30. `onValueCommit` in React and `valueCommit` in Angular run once, when a drag ends or a key settles the value: save on this one.
+
+<Example name="controlled" />
+
+## Forms
+
+`name` reaches the input under each thumb, so a range submits two values under one name. A form reset returns each slider to its `defaultValue`. In Angular the component is also a `ControlValueAccessor`, so `formControl`, `formControlName` and `ngModel` bind a number or an array. Save the form, move a thumb, then reset it.
+
+<Example name="form" />
+
+## Defaults
+
+A defaults provider sets `size`, `orientation` and `valueLabel` once for every slider under it: `SliderDefaultsProvider` in React, `provideSliderDefaults` in Angular. A slider that states a value of its own keeps it. Inside a field, `size` still comes from the field.
+
+<Example name="defaults" />
