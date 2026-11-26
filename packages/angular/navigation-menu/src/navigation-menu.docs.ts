@@ -58,7 +58,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button',
     required: false,
     purpose:
-      'The section’s button: aria-expanded, aria-controls pointing at its panel, data-open, and data-current while its panel holds the current page. Always a native button, because the family wires it.',
+      'The section’s button: aria-expanded, aria-controls pointing at its panel, data-open, and data-current while its panel holds the current page. Always a native button, because the menu wires it.',
   },
   {
     part: 'indicator',
@@ -292,7 +292,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'nested',
     title: 'A second level in the same panel',
-    note: 'A slNavigationMenu inside a panel is a second level: a div, vertical, with no surface of its own. Its open section stands beside its list behind a rule that runs the full height, and following a link there closes every level.',
+    note: 'A navigation menu inside a panel is a second level: a div, vertical, with no surface of its own. Its open section stands beside its list behind a rule that runs the full height, and following a link there closes every level.',
     snippet: defineSnippet({
       id: 'navigation-menu-angular-nested',
       language: 'angular',
@@ -312,7 +312,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'States',
-    note: 'Rest, an open section holding the pointer’s ground, a current section in the accent ink, a current link on the accent ground, a disabled section and a disabled link — readable, refused, and still in the tab order.',
+    note: 'Rest, an open section, a current section in the accent ink, a current link on the accent ground, a disabled section, refused and out of the tab order, and a disabled link, refused and still in the tab order.',
     snippet: defineSnippet({
       id: 'navigation-menu-angular-states',
       language: 'angular',
@@ -339,7 +339,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content of any length',
     note: 'A section named in eight words, a title that wraps to two lines, a description cut after two, a link with no mark and a reference with no spaces: the panel holds its columns and the surface holds the panel.',
     snippet: defineSnippet({
       id: 'navigation-menu-angular-content',
@@ -374,7 +374,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'In a site header, with a router',
-    note: 'The family in the context region of a slTopNavigation, beside the mark and the account; each link carries a routerLink with routerLinkActive, which writes aria-current, and the family reads it.',
+    note: 'A navigation menu in the context region of a slTopNavigation, beside the mark and the account; each link carries a routerLink with routerLinkActive, which writes aria-current, and the menu reads it.',
     snippet: defineSnippet({
       id: 'navigation-menu-angular-composition',
       language: 'angular',
@@ -417,7 +417,7 @@ const events: EventRow[] = [
   {
     name: '(click), (pointerenter) on a trigger; (click) on a link',
     payload: 'the element’s own events',
-    when: 'Whenever the element fires them, on the consumer’s own element. preventDefault() in (click) refuses the family’s part.',
+    when: 'Whenever the element fires them, on the consumer’s own element. preventDefault() in (click) refuses the menu’s own handling.',
   },
 ];
 
@@ -433,84 +433,84 @@ export const ANGULAR_NAVIGATION_MENU_DOCS = {
         'model<string | null>',
         'null',
         'slNavigationMenu',
-        'The open section’s value, two-way; null is none',
+        'The open section’s value, two-way; null is none.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'slNavigationMenu, provideNavigationMenuDefaults',
-        'The control step of a trigger and of a top-level link',
+        'The control step of a trigger and of a top-level link.',
       ],
       [
         'orientation',
         "'horizontal' | 'vertical'",
         'horizontal',
         'slNavigationMenu',
-        'A row under which panels open, or a column beside which they open. A nested menu is vertical unless it says otherwise',
+        'A row under which panels open, or a column beside which they open. A nested menu is vertical unless it says otherwise.',
       ],
       [
         'openDelay',
         'number',
         '200',
         'slNavigationMenu, provideNavigationMenuDefaults',
-        'Milliseconds a pointer rests on a trigger before its section opens. With a section open, another one opens at once',
+        'Milliseconds a pointer rests on a trigger before its section opens. With a section open, another one opens at once.',
       ],
       [
         'closeDelay',
         'number',
         '300',
         'slNavigationMenu, provideNavigationMenuDefaults',
-        'Milliseconds a pointer leaving the root waits before the section closes; a return cancels it',
+        'Milliseconds a pointer leaving the root waits before the section closes; a return cancels it.',
       ],
       [
         'closeOnSelect',
         'boolean',
         'true',
         'slNavigationMenu, provideNavigationMenuDefaults, slNavigationMenuLink',
-        'Following a link inside a panel closes every level. A link’s own value wins',
+        'Following a link inside a panel closes every level. A link’s own value wins.',
       ],
       [
         'arrow',
         'boolean',
         'false',
         'slNavigationMenu, provideNavigationMenuDefaults',
-        'Draws the mark on the surface’s edge that points at the open trigger',
+        'Draws the mark on the surface’s edge that points at the open trigger.',
       ],
       [
         'messages',
         'Partial<NavigationMenuMessages>',
         '—',
         'slNavigationMenu',
-        'Words laid over the language in force: the landmark’s name when the consumer gives no aria-label (navigation)',
+        'Words laid over the language in force: the landmark’s name when the consumer gives no aria-label (navigation).',
       ],
       [
         'value',
         'string',
         '—',
         'slNavigationMenuItem',
-        'The item’s identity: what the root’s value names it by. Reaches the DOM as data-value',
+        'The item’s identity: what the root’s value names it by. Reaches the DOM as data-value.',
       ],
       [
         'disabled',
         'boolean',
         'false',
         'slNavigationMenuItem, slNavigationMenuLink',
-        'The section never opens and its trigger takes the native attribute; a link keeps its href and refuses the press',
+        'The section never opens and its trigger takes the native attribute; a link keeps its href and refuses the press.',
       ],
       [
         'columns',
         '1 | 2 | 3',
         '1',
         'slNavigationMenuContent',
-        'How many columns of links or groups the panel lays out; the panel’s width follows',
+        'How many columns of links or groups the panel lays out; the panel’s width follows.',
       ],
       [
         'current',
         'boolean',
         '—',
         'slNavigationMenuLink',
-        'This link is the page the reader is on. Unstated, an aria-current="page" that routerLinkActive wrote is read',
+        'This link is the page the reader is on. Unstated, an aria-current="page" that routerLinkActive wrote is read.',
       ],
     ]),
     composition: apiRows([
@@ -519,35 +519,35 @@ export const ANGULAR_NAVIGATION_MENU_DOCS = {
         'nav, div, ul, li, button, a, span',
         '—',
         'every part',
-        'Every directive goes on the consumer’s own element, so routerLink, routerLinkActive, native attributes and (click) live where they always do. The trigger projects the consumer’s words and adds the chevron',
+        'Every directive goes on the consumer’s own element, so routerLink, routerLinkActive, native attributes and (click) live where they always do. The trigger projects the consumer’s words and adds the chevron.',
       ],
       [
         'exportAs',
         'slNavigationMenu, slNavigationMenuItem, slNavigationMenuTrigger, slNavigationMenuContent, slNavigationMenuLink',
         '—',
         'a template reference',
-        'The root instance carries open(value), close(), focus(value?) and the value model; an item its value and open signal',
+        'The root instance carries open(value), close(), focus(value?) and the value model; an item its value and open signal.',
       ],
       [
         'provideNavigationMenuDefaults()',
         '{ size, openDelay, closeDelay, closeOnSelect, arrow }',
         '—',
         'a component or route’s providers',
-        'The decisions an application takes once, through the NAVIGATION_MENU_DEFAULTS token. A menu that states any of them itself still wins',
+        'The decisions an application takes once, through the NAVIGATION_MENU_DEFAULTS token. A menu that states any of them itself still wins.',
       ],
       [
         'injectNavigationMenuDefaults()',
         '() => NavigationMenuDefaults',
         '—',
         'inside an injection context',
-        'What a menu renders as here, before it states anything of its own',
+        'What a menu renders as here, before it states anything of its own.',
       ],
     ]),
     accessibility: [
       'The pattern is the WAI-ARIA APG’s Disclosure Navigation Menu (w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/), and no menu, menubar or menuitem role is written: the example’s own note refuses them for a site’s navigation. The DOM is nav > ul > li > (button + div) and (a), so a reader hears a navigation landmark, a list of so many items, a button that is collapsed or expanded, and links.',
       'Each panel follows its trigger in the DOM and is hidden while closed, so Tab reaches its links straight after the trigger — the order the pattern assumes — with no sentinel elements and no tabindex written anywhere. The arrow keys, Home and End are the pattern’s optional shortcut over that order, not a replacement for it.',
       'Escape closes the open section and returns focus to its trigger; focus leaving the root, a press outside it and a followed link close it too, each with its own reason so an application can tell them apart.',
-      'The current page is aria-current="page" on its link and nowhere else; routerLinkActive with ariaCurrentWhenActive writes it and the family reads it. The trigger of the section holding it carries data-current for the stylesheet and no ARIA.',
+      'The current page is aria-current="page" on its link and nowhere else; routerLinkActive with ariaCurrentWhenActive writes it and the menu reads it. The trigger of the section holding it carries data-current for the stylesheet and no ARIA.',
       'A disabled link is aria-disabled with its href kept: perceivable, focusable, and refused on press. A disabled section’s trigger takes the native attribute. The item carries data-disabled and never aria-disabled, which ARIA 1.2 deprecates on listitem.',
       'Hover never decides anything a press cannot: a touch never opens by hover, and every section opens by its button. Identifiers come from an application-scoped factory, so a server response and the first client render agree.',
     ],
@@ -587,7 +587,7 @@ export const ANGULAR_NAVIGATION_MENU_DOCS = {
       defineSnippet({
         id: 'navigation-menu-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the menu for an application',
         source: `[data-ui='navigation-menu'] {
   --slotted-navigation-menu-column-size: 17rem;
   --slotted-navigation-menu-viewport-radius: var(--slotted-radius-md);

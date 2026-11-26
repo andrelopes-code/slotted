@@ -54,7 +54,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button',
     required: false,
     purpose:
-      'The section’s button: aria-expanded, aria-controls pointing at its panel, data-open, and data-current while its panel holds the current page. Always a native button, because the family wires it.',
+      'The section’s button: aria-expanded, aria-controls pointing at its panel, data-open, and data-current while its panel holds the current page. Always a native button, because the menu wires it.',
   },
   {
     part: 'indicator',
@@ -329,7 +329,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'States',
-    note: 'Rest, an open section holding the pointer’s ground, a current section in the accent ink, a current link on the accent ground, a disabled section and a disabled link — readable, refused, and still in the tab order.',
+    note: 'Rest, an open section, a current section in the accent ink, a current link on the accent ground, a disabled section, refused and out of the tab order, and a disabled link, refused and still in the tab order.',
     snippet: defineSnippet({
       id: 'navigation-menu-react-states',
       language: 'tsx',
@@ -360,7 +360,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content of any length',
     note: 'A section named in eight words, a title that wraps to two lines, a description cut after two, a link with no mark and a reference with no spaces: the panel holds its columns and the surface holds the panel.',
     snippet: defineSnippet({
       id: 'navigation-menu-react-content',
@@ -406,7 +406,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'In a site header, with a router',
-    note: 'The family in the context region of a TopNavigation, beside the mark and the account; each link is rendered through render as the router’s own link, which writes aria-current, and the family reads it.',
+    note: 'A NavigationMenu in the context region of a TopNavigation, beside the mark and the account; each link is rendered through render as the router’s own link, which writes aria-current, and the menu reads it.',
     snippet: defineSnippet({
       id: 'navigation-menu-react-composition',
       language: 'tsx',
@@ -453,7 +453,7 @@ const events: EventRow[] = [
   {
     name: 'onClick, onPointerEnter on a trigger; onClick on a link',
     payload: 'the element’s own events',
-    when: 'Whenever the element fires them. The consumer’s handler runs first, and preventDefault() refuses the family’s part.',
+    when: 'Whenever the element fires them. The consumer’s handler runs first, and preventDefault() refuses the menu’s own handling.',
   },
 ];
 
@@ -469,91 +469,91 @@ export const REACT_NAVIGATION_MENU_DOCS = {
         'string | null',
         '—',
         'NavigationMenu',
-        'The open section’s value. Present means the consumer owns it; null is none',
+        'The open section’s value. Present means the consumer owns it; null is none.',
       ],
       [
         'defaultValue',
         'string | null',
         '—',
         'NavigationMenu',
-        'The section an uncontrolled menu starts with open, read once',
+        'The section an uncontrolled menu starts with open, read once.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'NavigationMenu, NavigationMenuDefaultsProvider',
-        'The control step of a trigger and of a top-level link',
+        'The control step of a trigger and of a top-level link.',
       ],
       [
         'orientation',
         "'horizontal' | 'vertical'",
         'horizontal',
         'NavigationMenu',
-        'A row under which panels open, or a column beside which they open. A nested menu is vertical unless it says otherwise',
+        'A row under which panels open, or a column beside which they open. A nested menu is vertical unless it says otherwise.',
       ],
       [
         'openDelay',
         'number',
         '200',
         'NavigationMenu, NavigationMenuDefaultsProvider',
-        'Milliseconds a pointer rests on a trigger before its section opens. With a section open, another one opens at once',
+        'Milliseconds a pointer rests on a trigger before its section opens. With a section open, another one opens at once.',
       ],
       [
         'closeDelay',
         'number',
         '300',
         'NavigationMenu, NavigationMenuDefaultsProvider',
-        'Milliseconds a pointer leaving the root waits before the section closes; a return cancels it',
+        'Milliseconds a pointer leaving the root waits before the section closes; a return cancels it.',
       ],
       [
         'closeOnSelect',
         'boolean',
         'true',
         'NavigationMenu, NavigationMenuDefaultsProvider, NavigationMenuLink',
-        'Following a link inside a panel closes every level. A link’s own value wins',
+        'Following a link inside a panel closes every level. A link’s own value wins.',
       ],
       [
         'arrow',
         'boolean',
         'false',
         'NavigationMenu, NavigationMenuDefaultsProvider',
-        'Draws the mark on the surface’s edge that points at the open trigger',
+        'Draws the mark on the surface’s edge that points at the open trigger.',
       ],
       [
         'messages',
         'Partial<NavigationMenuMessages>',
         '—',
         'NavigationMenu',
-        'Words laid over the language in force: the landmark’s name when the consumer gives no aria-label (navigation)',
+        'Words laid over the language in force: the landmark’s name when the consumer gives no aria-label (navigation).',
       ],
       [
         'value',
         'string',
         '—',
         'NavigationMenuItem',
-        'The item’s identity: what the root’s value names it by. Reaches the DOM as data-value',
+        'The item’s identity: what the root’s value names it by. Reaches the DOM as data-value.',
       ],
       [
         'disabled',
         'boolean',
         'false',
         'NavigationMenuItem, NavigationMenuLink',
-        'The section never opens and its trigger takes the native attribute; a link keeps its href and refuses the press',
+        'The section never opens and its trigger takes the native attribute; a link keeps its href and refuses the press.',
       ],
       [
         'columns',
         '1 | 2 | 3',
         '1',
         'NavigationMenuContent',
-        'How many columns of links or groups the panel lays out; the panel’s width follows',
+        'How many columns of links or groups the panel lays out; the panel’s width follows.',
       ],
       [
         'current',
         'boolean',
         '—',
         'NavigationMenuLink',
-        'This link is the page the reader is on. Unstated, an aria-current="page" the router wrote is read',
+        'This link is the page the reader is on. Unstated, an aria-current="page" the router wrote is read.',
       ],
     ]),
     composition: apiRows([
@@ -562,35 +562,35 @@ export const REACT_NAVIGATION_MENU_DOCS = {
         '(props) => ReactNode',
         '—',
         'root, list, item, content, link, links, group, group-label, footer',
-        'Substitutes the element and hands it every attribute: a router’s link, a header as the root. The trigger is fixed, because the family wires aria-expanded and aria-controls on it',
+        'Substitutes the element and hands it every attribute: a router’s link, a header as the root. The trigger is fixed, because the menu wires aria-expanded and aria-controls on it.',
       ],
       [
         'ref',
         'Ref<NavigationMenuHandle> on the root, Ref<HTMLElement> on every part',
         '—',
         'every part',
-        'The root’s handle carries open(value), close(), focus(value?) and the root element',
+        'The root’s handle carries open(value), close(), focus(value?) and the root element.',
       ],
       [
         'useNavigationMenu()',
         '() => NavigationMenuContextValue',
         '—',
         'inside NavigationMenu',
-        'What the parts read: the open value, the orientation, the crossing, and request()',
+        'What the parts read: the open value, the orientation, the crossing, and request().',
       ],
       [
         'useNavigationMenuItem()',
         '() => NavigationMenuItemContextValue',
         '—',
         'inside NavigationMenuItem',
-        'What a section reads: its value, whether it is open, disabled or holds the current page, its panel’s id',
+        'What a section reads: its value, whether it is open, disabled or holds the current page, its panel’s id.',
       ],
       [
         'NavigationMenuDefaultsProvider',
         '{ size, openDelay, closeDelay, closeOnSelect, arrow }',
         '—',
         'a subtree',
-        'The decisions an application takes once. A menu that states any of them itself still wins',
+        'The decisions an application takes once. A menu that states any of them itself still wins.',
       ],
     ]),
     accessibility: [
@@ -642,7 +642,7 @@ export const REACT_NAVIGATION_MENU_DOCS = {
       defineSnippet({
         id: 'navigation-menu-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the menu for an application',
         source: `[data-ui='navigation-menu'] {
   --slotted-navigation-menu-column-size: 17rem;
   --slotted-navigation-menu-viewport-radius: var(--slotted-radius-md);
