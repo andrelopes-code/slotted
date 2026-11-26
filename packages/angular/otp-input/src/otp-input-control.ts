@@ -140,7 +140,6 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
   private readonly defaults = injectOtpInputDefaults();
 
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenType = inject(new HostAttributeToken('type'), { optional: true });
   private readonly writtenAutocomplete = inject(new HostAttributeToken('autocomplete'), {
     optional: true,
   });
@@ -175,7 +174,8 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
   private onTouchedFn: () => void = () => undefined;
 
   readonly resolvedType = computed(() =>
-    this.frame.mask() ? 'password' : (this.writtenType ?? 'text'),
+    /* `type` is the code's, not the element's: the element is a text input. */
+    this.frame.mask() ? 'password' : 'text',
   );
   /** Which characters the code takes, stated here or by the token. */
   readonly codeType = computed<OtpType>(() => this.type() ?? this.defaults.type);
@@ -251,6 +251,8 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
   ngOnInit() {
     const initial = this.sanitize(this.defaultValue() ?? this.element.value).value;
     if (initial !== this.element.value) this.element.value = initial;
+    /* The value attribute is what a native reset restores, as React writes it. */
+    if (this.defaultValue() !== undefined) this.element.setAttribute('value', initial);
     this.mirror.set(initial);
     this.reportCompletion();
 

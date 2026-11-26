@@ -122,6 +122,25 @@ describe('SlOtpInput', () => {
       `<div slOtpInput><input slOtpInputControl type="alphanumeric" /></div>`,
     );
     expect(input(fixture).getAttribute('inputmode')).toBe(contract.inputMode.alphanumeric);
+    /* The code's type is not the element's: the element stays a text input. */
+    expect(input(fixture).getAttribute('type')).toBe('text');
+  });
+
+  it('restores defaultValue, cut to the code, when the form resets', async () => {
+    const fixture = renderTemplate(
+      `<form><div slOtpInput><input slOtpInputControl defaultValue="12-3456789" /></div></form>`,
+    );
+    const element = input(fixture);
+    element.value = '';
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    (element.form as HTMLFormElement).reset();
+    await new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
+    fixture.detectChanges();
+
+    expect(element.value).toBe('123456');
+    expect(painted(fixture)).toEqual(['1', '2', '3', '4', '5', '6']);
   });
 
   it('fails at construction without the frame', () => {
