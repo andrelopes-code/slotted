@@ -38,17 +38,17 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'primary',
-    element: 'button — button’s Button, carrying this family’s part',
+    element: 'button — button’s Button, carrying the split button’s part',
     required: true,
     purpose:
-      'The action. Everything about it is Button’s: start and end, type, loading with the width held, focusableWhenDisabled, the native attributes. The family adds the part name and folds the root’s disabled and loading into its own.',
+      'The action. Everything about it is Button’s: start and end, type, loading with the width held, focusableWhenDisabled, the native attributes. The split button adds the part name and folds the root’s disabled and loading into its own.',
   },
   {
     part: 'menu-trigger',
     element: 'button — button’s IconButton, rendered as menu’s trigger',
     required: true,
     purpose:
-      'The menu button. It carries aria-haspopup="menu", aria-expanded and aria-controls from menu, the chevron from this family — content the consumer passes replaces it — and an accessible name the type makes mandatory. Square from the control height; it never shrinks.',
+      'The menu button. It carries aria-haspopup="menu", aria-expanded and aria-controls from menu, the chevron from the split button — content the consumer passes replaces it — and an accessible name the type makes mandatory. Square from the control height; it never shrinks.',
   },
 ];
 
@@ -75,7 +75,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'variants',
-    title: 'Five tones, three variants, one seam',
+    title: 'Seven tones, three variants, one seam',
     note: 'Every tone and variant is button’s, handed to both halves at once. Between two solid halves the seam is the tone’s darkest step, painted on the trigger’s leading edge — the one edge the join leaves in the shared column.',
     snippet: defineSnippet({
       id: 'split-button-react-variants',
@@ -114,7 +114,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'remember',
     title: 'The choice becomes the action',
-    note: 'Under remember the alternatives are radio items bound to the family’s value, and the page renders the action’s label from it — the merge button whose strategy a repository remembers. Choose one, then read the primary. Without remember the items are actions.',
+    note: 'Under remember the alternatives are radio items bound to the split button’s value, and the page renders the action’s label from it — the merge button whose strategy a repository remembers. Choose one, then read the primary. Without remember the items are actions.',
     snippet: defineSnippet({
       id: 'split-button-react-remember',
       language: 'tsx',
@@ -127,9 +127,9 @@ const scenes: ReferenceSceneMeta[] = [
     <SplitButtonMenuTrigger aria-label="More merge strategies" />
     <MenuContent>
       <SplitButtonChoices>
-        <MenuRadioItem value="merge">Criar um commit de merge</MenuRadioItem>
-        <MenuRadioItem value="squash">Squash e merge</MenuRadioItem>
-        <MenuRadioItem value="rebase">Rebase e merge</MenuRadioItem>
+        <MenuRadioItem value="merge">Create a merge commit</MenuRadioItem>
+        <MenuRadioItem value="squash">Squash and merge</MenuRadioItem>
+        <MenuRadioItem value="rebase">Rebase and merge</MenuRadioItem>
       </SplitButtonChoices>
     </MenuContent>
   </SplitButtonMenu>
@@ -195,14 +195,14 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the split button does not set',
     note: 'An icon before the label is Button’s start slot and reaches the primary unchanged; a long translated action wraps rather than growing the bar; a right-to-left document puts the trigger at the other end of the action. Switch the direction in the toolbar.',
     snippet: defineSnippet({
       id: 'split-button-react-content',
       language: 'tsx',
       label: 'Button’s own start slot on the action',
-      source: `<SplitButtonPrimary onClick={save} start={<Save size={16} />}>
-  Save
+      source: `<SplitButtonPrimary onClick={exportReport} start={<Glyph name="download" />}>
+  Export report
 </SplitButtonPrimary>;`,
     }),
   },
@@ -274,101 +274,101 @@ export const REACT_SPLIT_BUTTON_DOCS = {
     api: apiRows([
       [
         'tone',
-        "'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger'",
+        "'accent' | 'secondary' | 'neutral' | 'info' | 'success' | 'warning' | 'danger'",
         'accent',
         'SplitButton',
-        'The tone both halves are painted in. Resolved from the prop, then SplitButtonDefaultsProvider, then button’s own provider, then the contract',
+        'The tone both halves are painted in. Resolved from the prop, then SplitButtonDefaultsProvider, then button’s own provider, then the contract.',
       ],
       [
         'variant',
         "'solid' | 'outline' | 'ghost'",
         'solid',
         'SplitButton',
-        'How the tone is painted on both halves. Between two solid halves the family paints the seam; outline and ghost share the edge the join leaves',
+        'How the tone is painted on both halves. Between two solid halves the split button paints the seam; outline and ghost share the edge the join leaves.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'SplitButton',
-        'The control step. The trigger is square from the same height',
+        'The control step. The trigger is square from the same height.',
       ],
       [
         'fullWidth',
         'boolean',
         'false',
         'SplitButton',
-        'Whether the action takes the whole line. The trigger stays square either way',
+        'Whether the action takes the whole line. The trigger stays square either way.',
       ],
       [
         'remember',
         'boolean',
         'false',
         'SplitButton',
-        'Whether the choice in the menu becomes the action. On, the items inside SplitButtonChoices are radio items bound to value and the page renders the primary’s label from it; off, the items are actions',
+        'Whether the choice in the menu becomes the action. On, the items inside SplitButtonChoices are radio items bound to value and the page renders the primary’s label from it; off, the items are actions.',
       ],
       [
         'value',
         'string',
         '—',
         'SplitButton',
-        'The remembered value. Present means the consumer owns it, for the life of the component; absent, the family owns it and starts from defaultValue',
+        'The remembered value. Present means the consumer owns it, for the life of the component; absent, the split button owns it and starts from defaultValue.',
       ],
       [
         'defaultValue',
         'string',
         '—',
         'SplitButton',
-        'What an uncontrolled split button remembers first, read once',
+        'What an uncontrolled split button remembers first, read once.',
       ],
       [
         'disabled',
         'boolean',
         'false',
         'SplitButton',
-        'Takes both halves out natively. Each half also accepts its own, which adds to the root’s',
+        'Takes both halves out natively. Each half also accepts its own, which adds to the root’s.',
       ],
       [
         'loading',
         'boolean',
         'false',
         'SplitButton',
-        'The action is in flight: the primary shows button’s indicator with its width and name held, and the trigger is aria-disabled for the duration, still in the tab sequence and still painted',
+        'The action is in flight: the primary shows button’s indicator with its width and name held, and the trigger is aria-disabled for the duration, still in the tab sequence and still painted.',
       ],
       [
         'open',
         'boolean',
         '—',
         'SplitButtonMenu',
-        'menu’s own controlled value, forwarded unchanged. Present means the consumer owns whether the menu shows',
+        'menu’s own controlled value, forwarded unchanged. Present means the consumer owns whether the menu shows.',
       ],
       [
         'defaultOpen',
         'boolean',
         'false',
         'SplitButtonMenu',
-        'menu’s own uncontrolled start, forwarded unchanged',
+        'menu’s own uncontrolled start, forwarded unchanged.',
       ],
       [
         'side, align, size, closeOnSelect, mount, and the rest, on SplitButtonMenu',
         'MenuProps',
         'menu’s',
         'SplitButtonMenu',
-        'Every prop of Menu reaches the menu unchanged: the surface is menu’s and nothing of it is re-declared here',
+        'Every prop of Menu reaches the menu unchanged: the surface is menu’s and nothing of it is re-declared here.',
       ],
       [
         'start, end, type, loadingDelay, messages, focusableWhenDisabled, on SplitButtonPrimary',
         'ButtonProps',
         'Button’s',
         'SplitButtonPrimary',
-        'Button’s own props reach the action unchanged; only the three appearance axes are the root’s',
+        'Button’s own props reach the action unchanged; only the three appearance axes are the root’s.',
       ],
       [
         'aria-label or aria-labelledby, on SplitButtonMenuTrigger',
         'string',
         '—',
         'SplitButtonMenuTrigger',
-        'The menu button’s own name, distinct from the action’s, and mandatory at the type level: “More save options” beside “Save”',
+        'The menu button’s own name, distinct from the action’s, and mandatory at the type level: “More save options” beside “Save”.',
       ],
     ]),
     composition: apiRows([
@@ -377,42 +377,42 @@ export const REACT_SPLIT_BUTTON_DOCS = {
         '(props) => ReactNode',
         '—',
         'SplitButton, SplitButtonPrimary, SplitButtonMenuTrigger',
-        'Substitutes the root or either half and hands it every attribute the family was going to write, the part name included. The trigger’s render is composed with menu’s, so the anchor the positioner measures is kept',
+        'Substitutes the root or either half and hands it every attribute the split button was going to write, the part name included. The trigger’s render is composed with menu’s, so the anchor the positioner measures is kept.',
       ],
       [
         'ref',
         'Ref<HTMLDivElement> | Ref<HTMLButtonElement> | Ref<MenuHandle>',
         '—',
         'SplitButton, SplitButtonPrimary, SplitButtonMenuTrigger, SplitButtonMenu',
-        'Reaches each element, and on SplitButtonMenu reaches menu’s handle: open(), close() and focus()',
+        'Reaches each element, and on SplitButtonMenu reaches menu’s handle: open(), close() and focus().',
       ],
       [
         'SplitButtonChoices',
         'MenuRadioGroupProps minus value',
         '—',
         'inside MenuContent, under remember',
-        'menu’s radio group bound to the family’s value. Its children are MenuRadioItems, and it throws outside remember rather than holding a value nobody reads',
+        'menu’s radio group bound to the split button’s value. Its children are MenuRadioItems, and it throws outside remember rather than holding a value nobody reads.',
       ],
       [
         'SplitButtonDefaultsProvider',
         '{ tone, variant, size }',
         '—',
         'a subtree',
-        'The three decisions an application takes once. A split button that states an axis itself still wins, and button’s own provider is consulted after this one',
+        'The three decisions an application takes once. A split button that states an axis itself still wins, and button’s own provider is consulted after this one.',
       ],
       [
         'useSplitButton()',
         '() => SplitButtonContextValue',
         '—',
         'inside a SplitButton',
-        'What a half reads: disabled, loading, remember, the value and select(). It throws outside a root',
+        'What a half reads: disabled, loading, remember, the value and select(). It throws outside a root.',
       ],
       [
         'MenuContent, MenuItem, MenuRadioItem, MenuGroup, MenuSeparator, …',
         'menu’s parts',
         '—',
         'inside SplitButtonMenu',
-        'Imported from menu as they are. Nothing of the surface is re-exported under this family’s name',
+        'Imported from menu as they are. Nothing of the surface is re-exported under the split button’s name.',
       ],
     ]),
     accessibility: [
@@ -468,7 +468,7 @@ export const REACT_SPLIT_BUTTON_DOCS = {
       defineSnippet({
         id: 'split-button-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the split button for an application',
         source: `[data-ui='split-button'] {
   --slotted-split-button-radius: var(--slotted-radius-full);
 }`,

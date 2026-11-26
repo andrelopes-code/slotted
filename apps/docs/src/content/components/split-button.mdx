@@ -1,0 +1,74 @@
+---
+title: Split Button
+description: A main action beside a menu of its alternatives, for the command a screen runs most often when a few related variants stay one press further.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Action and alternatives
+
+A split button joins two controls into one shape: the primary, which runs the action, and the menu trigger, which opens a menu of alternatives. Each half is a separate button with its own tab stop. Enter and Space run the action from the first and open the menu from the second. ArrowDown opens the menu on its first item and ArrowUp on its last; ArrowDown on the action does nothing. Escape closes the menu and returns focus to the trigger. The menu is `Menu` from the menu family: its items, groups, separators and submenus are imported from there, and a press on an item runs the item's handler.
+
+The menu trigger has no text, so its name is required: `aria-label` or `aria-labelledby` on `SplitButtonMenuTrigger` in React, `aria-label` on the element carrying `slSplitButtonMenuTrigger` in Angular. Write a name that includes the action's word, such as "More send options" beside "Send invoice".
+
+## Tones
+
+`tone` paints both halves in one of seven tones: `accent` (the default), `secondary`, `neutral`, `info`, `success`, `warning` and `danger`. Both halves take the tone, so the alternatives in the menu read as part of the same action.
+
+<Example name="tones" wide />
+
+## Variants
+
+`variant` sets how the tone is painted: `solid` (the default), `outline` or `ghost`. Between two solid halves the split button paints a seam in the darkest step of the tone. Outline and ghost halves share one edge.
+
+<Example name="variants" wide />
+
+## Sizes
+
+`size` sets both halves to one step of the control scale: `sm`, `md` (the default) or `lg`. The menu trigger is square at every step, and the bar is as tall as a field of the same size beside it.
+
+<Example name="sizes" wide />
+
+## Remembering the choice
+
+By default the items in the menu are actions. With `remember`, the alternatives become radio items bound to a value, and the action's label reads from that value: choosing "Corporate card" changes what the next press on the primary does, and the items are `menuitemradio` elements with `aria-checked`. Wrap the radio items in `SplitButtonChoices` in React, or put `slSplitButtonChoices` on `sl-menu-radio-group` in Angular; both throw outside a split button with `remember`. Pass `value` to own the state: React calls `onValueChange(value, request)` and Angular emits `valueChange` with a request whose `value` is the new one. `defaultValue` sets the first value of an uncontrolled split button.
+
+<Example name="remember" wide />
+
+## Controlling the menu
+
+The menu keeps its own open state. In React, pass `open` and `onOpenChange(open, request)` to `SplitButtonMenu`. In Angular, bind `[(open)]` on `sl-menu` and listen to `openChangeRequest`. The request carries the `reason` the menu opened or closed: `pointer`, `keyboard`, `escape`, `outsidePress`, `select`, `dismiss` or `programmatic`. `defaultOpen` starts an uncontrolled menu open. Open the menu with the pointer, with a key, then from the button beside it.
+
+<Example name="controlled" wide />
+
+## Loading
+
+`loading` on the split button marks the action as in flight. The primary shows the button indicator and keeps its width and name. The menu trigger becomes `aria-disabled`, stays in the tab order and keeps its tone, and a press or an opening key does nothing, so no alternative can start while the action runs. Press Save: the save takes 2.5 seconds.
+
+<Example name="loading" wide />
+
+## Disabled
+
+`disabled` on the split button takes both halves out natively. `disabled` on one half disables that half and leaves the other working: the primary stays unavailable while the menu still offers alternatives, and the reverse.
+
+<Example name="states" wide />
+
+## Width
+
+By default the bar is as wide as its content. `fullWidth` gives the remaining line to the action and keeps the menu trigger square. In a column narrower than its label, the label wraps inside the primary and the bar stays within the container.
+
+<Example name="width" />
+
+## Content of the action
+
+The primary is a `Button`, so its content slots reach it unchanged: `start` and `end` in React, `slButtonStart` and `slButtonEnd` in Angular. `type`, `loadingDelay`, `messages` and `focusableWhenDisabled` are the button's too.
+
+<Example name="content" />
+
+## Defaults
+
+A defaults provider sets `tone`, `variant` and `size` once for every split button under it: `SplitButtonDefaultsProvider` in React, `provideSplitButtonDefaults` in Angular. A split button that states an axis keeps its own value, and the defaults of the button family are consulted after these. Here every split button is small and outlined, and the second one states `solid` and `success`.
+
+<Example name="defaults" wide />

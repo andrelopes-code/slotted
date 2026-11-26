@@ -43,7 +43,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the consumer’s own button, with slSplitButtonPrimary on it — SlButton, extended',
     required: true,
     purpose:
-      'The action. Everything about it is Button’s: start and end, type, loading with the width held, focusableWhenDisabled, the native attributes. The family adds the part name and folds the root’s disabled and loading into its own.',
+      'The action. Everything about it is Button’s: start and end, type, loading with the width held, focusableWhenDisabled, the native attributes. The split button adds the part name and folds the root’s disabled and loading into its own.',
   },
   {
     part: 'menu-trigger',
@@ -51,7 +51,7 @@ const anatomy: AnatomyRow[] = [
       'the consumer’s own button, with slSplitButtonMenuTrigger and [slMenuTriggerFor] on it — SlIconButton, extended, hosting slMenuTriggerFor',
     required: true,
     purpose:
-      'The menu button. It carries aria-haspopup="menu", aria-expanded and aria-controls from menu, the chevron from this family — content the consumer passes replaces it — and an accessible name the type makes mandatory. Square from the control height; it never shrinks.',
+      'The menu button. It carries aria-haspopup="menu", aria-expanded and aria-controls from menu, the chevron from the split button — content the consumer passes replaces it — and an accessible name the type makes mandatory. Square from the control height; it never shrinks.',
   },
 ];
 
@@ -80,7 +80,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'variants',
-    title: 'Five tones, three variants, one seam',
+    title: 'Seven tones, three variants, one seam',
     note: 'Every tone and variant is button’s, handed to both halves at once. Between two solid halves the seam is the tone’s darkest step, painted on the trigger’s leading edge — the one edge the join leaves in the shared column.',
     snippet: defineSnippet({
       id: 'split-button-angular-variants',
@@ -94,7 +94,7 @@ const scenes: ReferenceSceneMeta[] = [
     aria-label="More delete options"
   ></button>
   <sl-menu #more>
-    <button slMenuItem (select)="archive()">Arquivar em vez disso</button>
+    <button slMenuItem (select)="archive()">Archive instead</button>
   </sl-menu>
 </div>`,
     }),
@@ -123,7 +123,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'remember',
     title: 'The choice becomes the action',
-    note: 'Under remember the alternatives are radio items bound to the family’s value, and the page renders the action’s label from it — the merge button whose strategy a repository remembers. Choose one, then read the primary. Without remember the items are actions.',
+    note: 'Under remember the alternatives are radio items bound to the split button’s value, and the page renders the action’s label from it — the merge button whose strategy a repository remembers. Choose one, then read the primary. Without remember the items are actions.',
     snippet: defineSnippet({
       id: 'split-button-angular-remember',
       language: 'angular',
@@ -137,9 +137,9 @@ const scenes: ReferenceSceneMeta[] = [
   ></button>
   <sl-menu #more>
     <sl-menu-radio-group slSplitButtonChoices>
-      <button slMenuRadioItem value="merge">Criar um commit de merge</button>
-      <button slMenuRadioItem value="squash">Squash e merge</button>
-      <button slMenuRadioItem value="rebase">Rebase e merge</button>
+      <button slMenuRadioItem value="merge">Create a merge commit</button>
+      <button slMenuRadioItem value="squash">Squash and merge</button>
+      <button slMenuRadioItem value="rebase">Rebase and merge</button>
     </sl-menu-radio-group>
   </sl-menu>
 </div>`,
@@ -175,7 +175,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'One half out',
       source: `<div slSplitButton>
-  <button slSplitButtonPrimary disabled>Mesclar</button>
+  <button slSplitButtonPrimary disabled>Merge</button>
   <button
     slSplitButtonMenuTrigger
     [slMenuTriggerFor]="more"
@@ -210,15 +210,15 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the split button does not set',
     note: 'An icon before the label is SlButton’s slButtonStart slot and reaches the primary unchanged; a long translated action wraps rather than growing the bar; a right-to-left document puts the trigger at the other end of the action. Switch the direction in the toolbar.',
     snippet: defineSnippet({
       id: 'split-button-angular-content',
       language: 'angular',
       label: 'SlButton’s own start slot on the action',
-      source: `<button slSplitButtonPrimary (click)="save()">
-  <ng-icon slButtonStart name="lucideSave" />
-  Save
+      source: `<button slSplitButtonPrimary (click)="exportReport()">
+  <span slButtonStart><svg slGlyph name="download"></svg></span>
+  Export report
 </button>`,
     }),
   },
@@ -248,7 +248,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'keyboard',
     title: 'The keyboard, key by key',
-    note: 'Tab reaches the action, then the menu button. Space and Enter run the action from the first and open the menu from the second; ArrowDown opens on the first item, ArrowUp on the last; Escape closes and returns to the trigger. ArrowDown on the action does nothing, and the line below says what the family saw.',
+    note: 'Tab reaches the action, then the menu button. Space and Enter run the action from the first and open the menu from the second; ArrowDown opens on the first item, ArrowUp on the last; Escape closes and returns to the trigger. ArrowDown on the action does nothing, and the line below says what the split button saw.',
     snippet: defineSnippet({
       id: 'split-button-angular-keyboard',
       language: 'angular',
@@ -264,7 +264,7 @@ const events: EventRow[] = [
   {
     name: '(openChangeRequest) and [(open)], on sl-menu',
     payload: 'ChangeRequest<boolean>',
-    when: 'Before the menu opens or closes. The state is sl-menu’s own and the family adds no second owner — the same reasons in the same order: pointer, keyboard, escape, outsidePress, select, dismiss, programmatic.',
+    when: 'Before the menu opens or closes. The state is sl-menu’s own and the split button adds no second owner — the same reasons in the same order: pointer, keyboard, escape, outsidePress, select, dismiss, programmatic.',
   },
   {
     name: '(valueChange), on slSplitButton',
@@ -287,108 +287,108 @@ export const ANGULAR_SPLIT_BUTTON_DOCS = {
     api: apiRows([
       [
         'tone',
-        "'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger'",
+        "'accent' | 'secondary' | 'neutral' | 'info' | 'success' | 'warning' | 'danger'",
         'accent',
         'slSplitButton',
-        'The tone both halves are painted in. Resolved from the prop, then SplitButtonDefaultsProvider, then button’s own provider, then the contract',
+        'The tone both halves are painted in. Resolved from the prop, then SplitButtonDefaultsProvider, then button’s own provider, then the contract.',
       ],
       [
         'variant',
         "'solid' | 'outline' | 'ghost'",
         'solid',
         'slSplitButton',
-        'How the tone is painted on both halves. Between two solid halves the family paints the seam; outline and ghost share the edge the join leaves',
+        'How the tone is painted on both halves. Between two solid halves the split button paints the seam; outline and ghost share the edge the join leaves.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'slSplitButton',
-        'The control step. The trigger is square from the same height',
+        'The control step. The trigger is square from the same height.',
       ],
       [
         'fullWidth',
         'boolean',
         'false',
         'slSplitButton',
-        'Whether the action takes the whole line. The trigger stays square either way',
+        'Whether the action takes the whole line. The trigger stays square either way.',
       ],
       [
         'remember',
         'boolean',
         'false',
         'slSplitButton',
-        'Whether the choice in the menu becomes the action. On, the items inside the radio group carrying slSplitButtonChoices are bound to value and the page renders the primary’s label from it; off, the items are actions',
+        'Whether the choice in the menu becomes the action. On, the items inside the radio group carrying slSplitButtonChoices are bound to value and the page renders the primary’s label from it; off, the items are actions.',
       ],
       [
         'value',
         'string',
         '—',
         'slSplitButton',
-        'The remembered value. Bound, the consumer owns it for the life of the component; unbound, the family owns it and starts from defaultValue',
+        'The remembered value. Bound, the consumer owns it for the life of the component; unbound, the split button owns it and starts from defaultValue.',
       ],
       [
         'defaultValue',
         'string',
         '—',
         'slSplitButton',
-        'What an uncontrolled split button remembers first, read once',
+        'What an uncontrolled split button remembers first, read once.',
       ],
       [
         'disabled',
         'boolean',
         'false',
         'slSplitButton',
-        'Takes both halves out natively. Each half also accepts its own, which adds to the root’s',
+        'Takes both halves out natively. Each half also accepts its own, which adds to the root’s.',
       ],
       [
         'loading',
         'boolean',
         'false',
         'slSplitButton',
-        'The action is in flight: the primary shows button’s indicator with its width and name held, and the trigger is aria-disabled for the duration, still in the tab sequence and still painted',
+        'The action is in flight: the primary shows button’s indicator with its width and name held, and the trigger is aria-disabled for the duration, still in the tab sequence and still painted.',
       ],
       [
         'open',
         'boolean',
         '—',
         'sl-menu',
-        'sl-menu’s own two-way model, untouched by the family. Bound, the consumer owns whether the menu shows',
+        'sl-menu’s own two-way model, untouched by the split button. Bound, the consumer owns whether the menu shows.',
       ],
       [
         'defaultOpen',
         'boolean',
         'false',
         'sl-menu',
-        'sl-menu’s own uncontrolled start, untouched by the family',
+        'sl-menu’s own uncontrolled start, untouched by the split button.',
       ],
       [
         'side, align, size, closeOnSelect, mount, and the rest, on sl-menu',
         'sl-menu’s inputs',
         'menu’s',
         'sl-menu',
-        'Every input of sl-menu is written on the consumer’s own sl-menu: the surface is menu’s and nothing of it is re-declared here',
+        'Every input of sl-menu is written on the consumer’s own sl-menu: the surface is menu’s and nothing of it is re-declared here.',
       ],
       [
         'type, loadingDelay, messages, focusableWhenDisabled, slButtonStart, slButtonEnd, on slSplitButtonPrimary',
         'SlButton’s inputs and slots',
         'SlButton’s',
         'slSplitButtonPrimary',
-        'SlButton’s own inputs and content slots reach the action unchanged; only the three appearance axes are the root’s',
+        'SlButton’s own inputs and content slots reach the action unchanged; only the three appearance axes are the root’s.',
       ],
       [
         'slMenuTriggerFor, on slSplitButtonMenuTrigger',
         'SlMenu',
         '—',
         'slSplitButtonMenuTrigger',
-        'The menu this trigger opens, as on any menu trigger. Hosted by the component, so the consumer writes one attribute and the part name survives',
+        'The menu this trigger opens, as on any menu trigger. Hosted by the component, so the consumer writes one attribute and the part name survives.',
       ],
       [
         'aria-label or aria-labelledby, on slSplitButtonMenuTrigger',
         'string',
         '—',
         'slSplitButtonMenuTrigger',
-        'The menu button’s own name, distinct from the action’s. SlIconButton refuses to render without one in development: “More save options” beside “Save”',
+        'The menu button’s own name, distinct from the action’s. SlIconButton refuses to render without one in development: “More save options” beside “Save”.',
       ],
     ]),
     composition: apiRows([
@@ -397,42 +397,42 @@ export const ANGULAR_SPLIT_BUTTON_DOCS = {
         'directives on the consumer’s own elements',
         '—',
         'the consumer’s elements',
-        'Each part is a directive on the element the consumer wrote — a div or a section, two buttons — so every attribute, listener and structural directive around them stays as written, and the part names survive the host bindings',
+        'Each part is a directive on the element the consumer wrote — a div or a section, two buttons — so every attribute, listener and structural directive around them stays as written, and the part names survive the host bindings.',
       ],
       [
         'slSplitButtonChoices',
         'directive on sl-menu-radio-group',
         '—',
         'inside sl-menu, under remember',
-        'Binds the consumer’s own radio group to the root’s value both ways. The group never owns the value: its request is forwarded and cancelled, and what it shows checked is written back from the root. It throws outside remember',
+        'Binds the consumer’s own radio group to the root’s value both ways. The group never owns the value: its request is forwarded and cancelled, and what it shows checked is written back from the root. It throws outside remember.',
       ],
       [
         'exportAs',
         "'slSplitButton' | 'slSplitButtonPrimary' | 'slSplitButtonMenuTrigger' | 'slSplitButtonChoices'",
         '—',
         'a template reference',
-        'Reaches each instance; sl-menu’s own exportAs reaches its instance — toggle(open, reason) — as it does for any menu',
+        'Reaches each instance; sl-menu’s own exportAs reaches its instance — toggle(open, reason) — as it does for any menu.',
       ],
       [
         'provideSplitButtonDefaults()',
         '(defaults: SplitButtonDefaults) => Provider',
         '—',
         'an injector',
-        'The three decisions an application takes once, at the root or on one route. A split button that states an axis itself still wins, and provideButtonDefaults() is consulted after this one',
+        'The three decisions an application takes once, at the root or on one route. A split button that states an axis itself still wins, and provideButtonDefaults() is consulted after this one.',
       ],
       [
         'role',
         'string',
         'group',
         'slSplitButton',
-        'Read from the host with HostAttributeToken before the host binding writes, so a consumer’s own survives; role="" gives the group up inside a named one',
+        'Read from the host with HostAttributeToken before the host binding writes, so a consumer’s own survives; role="" gives the group up inside a named one.',
       ],
       [
         'slMenuItem, slMenuRadioItem, slMenuGroup, slMenuSeparator, …',
         'menu’s directives',
         '—',
         'inside sl-menu',
-        'Imported from menu as they are. Nothing of the surface is re-exported under this family’s name',
+        'Imported from menu as they are. Nothing of the surface is re-exported under the split button’s name.',
       ],
     ]),
     accessibility: [
@@ -489,7 +489,7 @@ export const ANGULAR_SPLIT_BUTTON_DOCS = {
       defineSnippet({
         id: 'split-button-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the split button for an application',
         source: `[data-ui='split-button'] {
   --slotted-split-button-radius: var(--slotted-radius-full);
 }`,
