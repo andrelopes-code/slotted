@@ -171,7 +171,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'tags-input-react-platform-validation',
       language: 'tsx',
-      label: 'No validator, and no regex of the family’s own',
+      label: 'No validator, and no regex of its own',
       source: `<TagsInput aria-label="To" type="email" />;
 
 <TagsInput aria-label="Order numbers" pattern="ORD-\\d{6}" />;`,
@@ -208,7 +208,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'paste',
     title: 'Pasting many values at once',
-    note: 'A paste splits on the delimiters and on every line break — a column copied out of a spreadsheet arrives one value per line. split replaces the rule for a clipboard the family cannot guess, such as addresses with quoted names in them.',
+    note: 'A paste splits on the delimiters and on every line break — a column copied out of a spreadsheet arrives one value per line. split replaces the rule for a clipboard the default rule cannot read, such as addresses with quoted names in them.',
     snippet: defineSnippet({
       id: 'tags-input-react-paste',
       language: 'tsx',
@@ -279,7 +279,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'copy',
     title: 'The list on the clipboard',
-    note: 'Ctrl+C on a chip copies its value; Ctrl+X copies it and removes it. Ctrl+C on the empty field copies the whole list, joined by the first delimiter and a space — the shape a paste into another instance of this family reads back.',
+    note: 'Ctrl+C on a chip copies its value; Ctrl+X copies it and removes it. Ctrl+C on the empty field copies the whole list, joined by the first delimiter and a space — the shape a paste into another tags input reads back.',
     snippet: defineSnippet({
       id: 'tags-input-react-copy',
       language: 'tsx',
@@ -343,7 +343,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'long-content',
-    title: 'Content the family did not choose',
+    title: 'Content the component did not choose',
     note: 'A sixty-character address truncates inside its chip and stays whole in the accessibility tree; the row wraps rather than pushing the frame wider; and under 120 pixels there is no chip at all and the counter answers instead.',
     snippet: defineSnippet({
       id: 'tags-input-react-long-content',
@@ -654,7 +654,7 @@ const composition = apiRows([
     'handler',
     '—',
     'TagsInput',
-    'Composed, never replaced: the family’s handler runs after the consumer’s and does nothing when the event was defaultPrevented.',
+    'Composed, never replaced: the tags input’s handler runs after the consumer’s and does nothing when the event was defaultPrevented.',
   ],
   [
     'Field',

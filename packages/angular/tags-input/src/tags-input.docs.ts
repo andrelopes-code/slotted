@@ -170,7 +170,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'tags-input-angular-platform-validation',
       language: 'angular',
-      label: 'No validator, and no regex of the family’s own',
+      label: 'No validator, and no regex of its own',
       source: `<sl-tags-input aria-label="To" type="email" />
 
 <sl-tags-input aria-label="Order numbers" pattern="ORD-\\d{6}" />`,
@@ -203,7 +203,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'paste',
     title: 'Pasting many values at once',
-    note: 'A paste splits on the delimiters and on every line break — a column copied out of a spreadsheet arrives one value per line. split replaces the rule for a clipboard the family cannot guess, such as addresses with quoted names in them.',
+    note: 'A paste splits on the delimiters and on every line break — a column copied out of a spreadsheet arrives one value per line. split replaces the rule for a clipboard the default rule cannot read, such as addresses with quoted names in them.',
     snippet: defineSnippet({
       id: 'tags-input-angular-paste',
       language: 'angular',
@@ -270,7 +270,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'copy',
     title: 'The list on the clipboard',
-    note: 'Ctrl+C on a chip copies its value; Ctrl+X copies it and removes it. Ctrl+C on the empty field copies the whole list, joined by the first delimiter and a space — the shape a paste into another instance of this family reads back.',
+    note: 'Ctrl+C on a chip copies its value; Ctrl+X copies it and removes it. Ctrl+C on the empty field copies the whole list, joined by the first delimiter and a space — the shape a paste into another tags input reads back.',
     snippet: defineSnippet({
       id: 'tags-input-angular-copy',
       language: 'angular',
@@ -331,7 +331,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'long-content',
-    title: 'Content the family did not choose',
+    title: 'Content the component did not choose',
     note: 'A sixty-character address truncates inside its chip and stays whole in the accessibility tree; the row wraps rather than pushing the frame wider; and under 120 pixels there is no chip at all and the counter answers instead.',
     snippet: defineSnippet({
       id: 'tags-input-angular-long-content',

@@ -1,0 +1,74 @@
+---
+title: Tags input
+description: A text field that collects values as chips, judges each one as it is added, and keeps the list in the order the reader gave.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## A list of texts
+
+The value is an ordered list of strings, and each string is the text of its chip. The order is the reader's: chips are drawn in it and reordering changes it. Pass `value` to own the list; React calls `onValueChange` with the next list and a request that carries the reason, and Angular binds the list with `[(value)]`. `formatLabel` draws a chip from its value, so a chip can read as a name while the value a form receives stays the address.
+
+<Example name="controlled" />
+
+## Values that fail
+
+A value that fails is held and marked, not dropped: its chip takes the danger tone and an alert mark, its reason is the chip's description and title, and the frame is invalid. `validate` returns `true`, `false`, or a string that states why; Angular names the input `validateValue`. With no `validate`, the input's `type`, `pattern`, `minLength` and `maxLength` judge each value, and the reason is the browser's own `validationMessage`.
+
+<Example name="validity" />
+
+## Limits and refusals
+
+`max` caps the list and draws a counter next to the chips. A value past the cap, a duplicate, or, under `invalidValues="refuse"`, a value that fails, never enters the list. `onValueRefuse` in React and `valueRefuse` in Angular report what was left out and the cause: `limit`, `duplicate` or `invalid`. Add addresses past the third, repeat one, and type `ana` to read each report.
+
+<Example name="refusals" />
+
+## Duplicates
+
+A value already in the list is refused by default. The comparison ignores case and accents under the locale in force, and focus moves to the chip that already holds the value. `allowDuplicates` lets the same value stand twice, as a list of line items needs. Type the address in capitals in the first control and the same item in the second.
+
+<Example name="duplicates" />
+
+## Delimiters and paste
+
+A delimiter commits the typed text, and the same characters split a pasted text; a line break splits a paste whatever the delimiters are. `delimiters` changes the set, and the default is a comma. `split` replaces the rule for a clipboard the default cannot read, such as addresses written with display names. `addOnPaste` set to `false` turns a paste into plain text in the field.
+
+<Example name="paste" />
+
+## Text left in the field
+
+`pendingOnBlur` decides what leaving the control does with the text in the field: `commit` turns it into a value, `keep` leaves it in the field, and `discard` empties it. Type a word in each control, then press Tab.
+
+<Example name="pending" />
+
+## Editing, reordering and locking
+
+`editable` opens a chip as a text field on Enter or a double click: Enter commits the edit, which is judged like any new value, and Escape reverts it. `reorderable` moves the focused chip with Alt and an arrow, and Alt with Home or End moves it to either end. `lockedValues` keeps a value in the list: its chip has no remove control and Backspace skips it, but the arrow keys still reach it. Backspace on an empty field focuses the last chip, and a second press removes it.
+
+<Example name="editing" />
+
+## Overflow
+
+`overflow="wrap"` grows the frame by whole rows of chips up to three, then scrolls, and every chip stays in the page. `overflow="collapse"` keeps the control one line high and ends the line with a `+N` chip for the values that do not fit; focus inside the control shows all of them, and leaving collapses the row again. Use it in a filter bar or a table row. Click into the second control.
+
+<Example name="overflow" />
+
+## Sizes and variants
+
+`size` sets the height of the empty frame to `sm`, `md` or `lg`; the chips keep one size. `variant` is `outline` for a form, `subtle` for a panel that already has a ground, and `plain` for a table cell.
+
+<Example name="appearance" />
+
+## States
+
+`disabled` withholds every interaction and keeps the values legible. `readOnly` keeps the field focusable and the chips copyable, with no remove control. `required` is written on the input only while the list is empty, so the platform's own check holds for a list. `invalid` draws the frame in the danger tone in addition to any value that failed.
+
+<Example name="states" />
+
+## Inside a field
+
+A tags input inside a field takes the field's label, description, error and states with no wiring. In a form it submits one hidden input per value under the same `name`, so `FormData` holds all of them under one key, and a value that fails blocks the native submit. In Angular, `formControlName` and `ngModel` bind the list, and the control validates it with the `Validator` interface.
+
+<Example name="field" />
