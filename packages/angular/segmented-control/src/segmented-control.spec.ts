@@ -277,6 +277,9 @@ describe('SlSegmentedControl', () => {
     );
 
     expect(radios(fixture)[0]?.getAttribute('aria-label')).toBe('Start');
+    /* Named once: an aria-label left on the label element would name it twice. */
+    expect(segments(fixture)[0]?.hasAttribute('aria-label')).toBe(false);
+    expect(segments(fixture)[0]?.querySelector('[data-part="label"]')?.textContent).toBe('');
     const icon = segments(fixture)[0]?.querySelector('[data-part="icon"]');
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
   });

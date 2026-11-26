@@ -83,11 +83,9 @@ export function Segment({
             {icon}
           </span>
         )}
-        {children === undefined ? null : (
-          <span data-part="label" data-part-label="">
-            {children}
-          </span>
-        )}
+        <span data-part="label" data-part-label="">
+          {children}
+        </span>
       </>
     ),
     className,

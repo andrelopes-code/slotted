@@ -88,6 +88,9 @@ function activationReason(event: Event): SegmentedControlSelectionReason {
   host: {
     'data-part': 'item',
     'data-part-item': '',
+    /* Both are moved to the radio, so the label element does not repeat them. */
+    '[attr.aria-label]': 'null',
+    '[attr.aria-describedby]': 'null',
     '[attr.data-checked]': "checked() ? '' : null",
     '[attr.data-disabled]': "resolvedDisabled() === true ? '' : null",
   },

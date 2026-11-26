@@ -315,6 +315,19 @@ describe('SegmentedControl', () => {
     expect(mark).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('names a segment whose content is only a mark once, on its radio', () => {
+    render(
+      <SegmentedControl aria-label="Alignment">
+        <Segment aria-label="Start" icon={<svg />} value="start" />
+      </SegmentedControl>,
+    );
+
+    expect(radio(0)).toHaveAttribute('aria-label', 'Start');
+    expect(segmentOf(radio(0))).not.toHaveAttribute('aria-label');
+    /* An empty label box, as Angular projects it: the stylesheet reads it as no words. */
+    expect(segmentOf(radio(0)).querySelector('[data-part="label"]')).toBeEmptyDOMElement();
+  });
+
   it('keeps a controlled value the consumer moves', () => {
     function Controlled() {
       const [value, setValue] = useState('day');
