@@ -1,0 +1,78 @@
+---
+title: Side navigation
+description: A vertical column of destinations with groups, sections and counts, that narrows to a rail of marks when the room is short.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Destinations
+
+A row is an item holding a link. The link is an `a` with an `href`; its icon, label and count are parts of the same row, and the count is drawn as tabular figures that never truncate. `value` on the root names the current destination: the row paints its ground and ink, and the link carries `aria-current="page"`. The column renders a navigation landmark holding a list, so a screen reader announces how many destinations it has.
+
+## Groups
+
+A trigger inside an item opens the group of children that follows it. Alone, the trigger is the whole row: it takes the icon, the label and the count, and draws a chevron that turns from along the line to down while the group is open. `multiple` lets several groups stay open; with `multiple={false}` opening one closes the rest. `guides` draws a line down each open group. The open set starts from `defaultExpanded` in React and from the `expanded` model in Angular. A Badge placed in `end` carries a tone when a count needs one.
+
+<Example name="groups" />
+
+## A destination that is also a parent
+
+When a row is a page and a parent at once, put the link and a mark-only trigger side by side in one item. The link navigates and the trigger opens the children; the trigger is named by the row's label through `aria-labelledby`. Groups nest, and below the level that carries a mark every level steps in by one constant indent.
+
+<Example name="hybrid" />
+
+## Sections, dividers and commands
+
+A section is a titled run of destinations, and several sections stand under one root. A divider keeps the rule between rows inside the list. A link without an `href` is a button: a command that lives in the column, such as creating a record, with the same row, mark and label, and never current. Press the command to see its handler run.
+
+<Example name="sections" />
+
+## Controlled destination
+
+Pass `value` to own the current destination. A press calls `onValueChange` in React and emits `valueChangeRequest` in Angular, where `[(value)]` binds the same model two ways. When `value` moves into a closed group, `autoExpand` opens the group with the reason `select`, and while a group is closed the row that holds the current destination carries the mark instead. Press the buttons to move the destination from outside the column.
+
+<Example name="current" />
+
+## Rail
+
+`mode="compact"` shows only the mark of every row, whatever the width; `mode="expanded"` never compacts; the default `auto` compacts below `compactAt` pixels of the column's own width, 96 by default. In the rail the label stays in the DOM and a tooltip repeats it on hover and on visible focus. A row with a count or a suffix draws a dot on its mark, and a hybrid row shows its link alone. A trigger without a link opens its group in a flyout beside the rail: ArrowDown moves into it, Escape returns to the trigger, and a press outside closes it. The flyout never writes into the open set. Press Reports in the rail.
+
+<Example name="compact" wide />
+
+## Sizes
+
+`size` sets the row height: `sm` for dense columns, `md` for most products, `lg` for sparse ones. `md` reads the row geometry that `AppShell` publishes, so a column inside the shell stands on the shell's own edges.
+
+<Example name="size" wide />
+
+## States
+
+A row can be current, expanded or disabled. A disabled link sets `aria-disabled`, keeps its `href` and its place in the tab sequence, and refuses the press, so a reader can reach the row and hear why it is unavailable. A disabled trigger takes the native `disabled`. A description under the label states the reason. Here Orders holds the current destination and is open, while Billing and Integrations refuse the press.
+
+<Example name="states" />
+
+## Long labels
+
+`truncate` sets where a label that does not fit is cut. `end` is the default and keeps one line with an ellipsis; `middle` keeps the start and the tail, so two reports whose names differ only at the end stay apart; `none` wraps the label. A cut label opens a tooltip with the whole text, and a middle cut writes the whole text as the row's `aria-label`. A count never truncates.
+
+<Example name="content" wide />
+
+## Loading
+
+A skeleton is a row with the geometry of an item: a box for the mark and a bar for the label, sized by `labelSize`. The root carries `aria-busy` while the destinations arrive, and a group that waits on its children takes the same attribute. Skeleton rows are hidden from assistive technology, and their boxes occupy the places of the real rows, so nothing moves when the destinations arrive.
+
+<Example name="loading" />
+
+## Inside the app shell
+
+The `nav` region of `AppShell` is already the navigation landmark, so a column inside it is not one: in React the root renders a `div`, and in Angular the directive stands on the `div` the template writes and writes no name. `landmark` overrides this in both. The rows stand on the shell's geometry, and the column becomes a rail when the shell narrows its region.
+
+<Example name="shell" wide />
+
+## Defaults
+
+`SideNavigationDefaultsProvider` in React and `provideSideNavigationDefaults` in Angular set `size`, `mode`, `truncate`, `multiple`, `autoExpand`, `guides`, `landmark` and `compactAt` once for every column under them. A column that states one of them keeps its own value, as the second column does with `guides`.
+
+<Example name="defaults" />
