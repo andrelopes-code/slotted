@@ -1,0 +1,74 @@
+---
+title: Page header
+description: The top of a screen, with a title that stays, an area of details that folds away, and controls on its edge.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Every part
+
+The title area never leaves the screen. The way back and the breadcrumbs share the nav row: the way back yields to the breadcrumbs beside it and is what remains below 600 pixels. The visual, the heading with its marks and subheading, the actions and the record navigation make up the title row. The figure and the content, with a description and a description list, make up the area that collapses, and the toggle and the pin sit on its edge. The tabs come last. A part that is not written leaves no gap behind. In Angular the same parts are the `slPageHeader*` directives.
+
+<Example name="anatomy" wide />
+
+## Size and level
+
+`size` sets the step of the title on the type scale: `sm` for a header inside a pane, `md` for a screen, `lg` for the landing screen of a module. The snapped title takes the step below. `level` sets the rank of the heading, `1`, `2` or `3`, and is a separate decision: an `h2` can be `lg`. React renders the element from `level`; in Angular the heading directive goes on the native `h1` to `h3` that matches.
+
+<Example name="sizes" wide />
+
+## Variants
+
+`band`, the default, is a strip of the surface with a hairline under it. `plain` paints no ground at rest and takes the surface back once content passes under it, for a header inside a region that has its own ground. `floating` is a box with a frame all round and rounded corners, for a header that stands inside padding.
+
+<Example name="variants" wide />
+
+## What collapses the area
+
+With `collapse="scroll"`, the default, the header area folds when it scrolls out of the scrollport and opens again when it scrolls back in; the toggle also folds it at rest. With `collapse="manual"` scrolling never moves it, and only the toggle, the pin and the application do. Pressing the pin keeps the whole header on screen while the page scrolls. A header with no area stays expanded. Press the toggle to fold either area.
+
+<Example name="collapse" wide />
+
+## Controlled state
+
+`expanded` and `pinned` own the state: React takes `onExpandedChange` and `onPinnedChange`, Angular binds `[(expanded)]` and `[(pinned)]`. Each change request carries a `reason`: `pointer`, `keyboard`, `scroll` or `programmatic`. Pointer and keyboard are the reader, programmatic is the application, and scroll is the page. In Angular the requests arrive on `expandedRequest` and `pinnedRequest`. Press the toggle, then the buttons under the header, and read the reason of the last request.
+
+<Example name="controlled" wide />
+
+## One title for the bar, another for the header
+
+A heading or subheading with `data-when="expanded"` shows only while the area is open; `data-when="snapped"` shows only after the scroll has passed it. The stylesheet shows one of them, so the accessibility tree holds one heading at a time. Write a long title for the first and a short one for the second.
+
+<Example name="when" wide />
+
+## Actions and record navigation
+
+A toolbar with `overflow="menu"` keeps the actions on the title row at every width and folds what does not fit into its menu; narrow the window to see it. Each folding item carries a counterpart for the menu. `PageHeaderNavigation` sits after the actions at the far end of the row and holds the previous and next record: the buttons are the application's, and here they step through four orders, with the heading, the mark and the subheading following.
+
+<Example name="actions" wide />
+
+## Tabs
+
+`PageHeaderTabs` is the last part in the root, so once the area has scrolled past, the tabs stay under the title with nothing between. The header holds only the tab list. The panels are written after it, and `Tabs` wraps both so the tabs and their panels stay linked.
+
+<Example name="tabs" wide />
+
+## Loading and refreshing
+
+`loading` is for a record that has not arrived: the heading, the subheading and the description draw a skeleton text of their own width, the root carries `aria-busy`, and the actions stay operable. `PageHeaderProgress` is for a refresh of what is already on screen: it draws an indeterminate bar on the header's lower edge after 200 ms and for at least 400 ms, so a fast refresh draws nothing. The header does not mark the page body busy; that is the application's. Press each button.
+
+<Example name="loading" wide />
+
+## Setting it once
+
+`PageHeaderDefaultsProvider` in React and `providePageHeaderDefaults` in Angular set `size`, `level`, `collapse`, `variant` and `material` for every header under them. A header that states one of them keeps its own. `material` gives the header the theme's translucent surface once content passes under it, in every variant.
+
+<Example name="defaults" wide />
+
+## Below 600 pixels
+
+The header answers its own width, not the window's. Below 600 pixels it is no longer sticky and scrolls away with the page, and the scroll no longer collapses the area. The breadcrumbs go and the way back stays, the marks take a line under the heading, the subheading keeps one line, and the figure takes a row above the content. The record navigation wraps under the title. This preview is a column narrower than 600 pixels.
+
+<Example name="narrow" />

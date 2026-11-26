@@ -38,7 +38,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the header carrying slPageHeader',
     required: true,
     purpose:
-      'The family: sticky with a negative offset the size of the header area, carrying data-ui="page-header", the four axes, data-expanded, data-revealed, data-loading and the measured facts data-scrolled, data-stuck and data-compact. In a frame narrower than 600 pixels — a phone — it carries data-compact, is not sticky and scrolls away with the page. It is its own container, so the rows reflow on its own inline size.',
+      'The header: sticky with a negative offset the size of the header area, carrying data-ui="page-header", the four axes, data-expanded, data-revealed, data-loading and the measured facts data-scrolled, data-stuck and data-compact. In a frame narrower than 600 pixels — a phone — it carries data-compact, is not sticky and scrolls away with the page. It is its own container, so the rows reflow on its own inline size.',
   },
   {
     part: 'title-area',
@@ -58,7 +58,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the a or button carrying slPageHeaderBack',
     required: false,
     purpose:
-      'The way back to where the reader came from — a routerLink, usually. The arrow before it is the family’s, drawn from the glyph scale and mirrored in a right-to-left document. Beside breadcrumbs it yields to them — their first crumb says the same — and below 600 pixels, where the breadcrumbs go, it is what remains of the nav row. Write both once; the width decides. On a coarse pointer it is a full touch target without growing the row.',
+      'The way back to where the reader came from — a routerLink, usually. The arrow before it is the header’s, drawn from the glyph scale and mirrored in a right-to-left document. Beside breadcrumbs it yields to them — their first crumb says the same — and below 600 pixels, where the breadcrumbs go, it is what remains of the nav row. Write both once; the width decides. On a coarse pointer it is a full touch target without growing the row.',
   },
   {
     part: 'breadcrumbs',
@@ -101,7 +101,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the element carrying slPageHeaderMarks',
     required: false,
     purpose:
-      'The status beside the heading — an slTag, an slBadge, an slStatusIndicator — centerd on the heading’s line. It wraps when there are many. Below 600 pixels it takes a line of its own under the heading, so the header is as tall waiting as loaded whatever the marks say.',
+      'The status beside the heading — an slTag, an slBadge, an slStatusIndicator — centered on the heading’s line. It wraps when there are many. Below 600 pixels it takes a line of its own under the heading, so the header is as tall waiting as loaded whatever the marks say.',
   },
   {
     part: 'subheading',
@@ -220,7 +220,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'page-header-angular-anatomy',
       language: 'angular',
-      label: 'The twenty-one parts',
+      label: 'Every part but the progress row',
       source: `<header slPageHeader>
   <div slPageHeaderTitleArea>
     <div slPageHeaderNav>
@@ -232,11 +232,11 @@ const scenes: ReferenceSceneMeta[] = [
         ><span slAvatar name="Aurora Logistics" shape="square" size="lg" [src]="logo"></span
       ></span>
       <div slPageHeaderTitle>
-        <h1 slPageHeaderHeading>Purchase order PC-2026-004521</h1>
+        <h1 slPageHeaderHeading>Purchase order PO-2026-004521</h1>
         <span slPageHeaderMarks
           ><span slTag tone="warning"><span slTagBody>Under review</span></span></span
         >
-        <p slPageHeaderSubheading>Aurora Logistics Inc.</p>
+        <p slPageHeaderSubheading>Aurora Logistics LLC</p>
       </div>
       <div slPageHeaderActions>
         <div slToolbar aria-label="Order actions" overflow="menu">…</div>
@@ -328,14 +328,14 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'The toolbar owns the overflow',
       source: `<div slPageHeaderActions>
   <div slToolbar aria-label="Order actions" overflow="menu">
-    <div slToolbarItem [slToolbarItemCounterpart]="reprovar">
+    <div slToolbarItem [slToolbarItemCounterpart]="reject">
       <button slButton variant="outline">Reject</button>
     </div>
-    <div slToolbarItem><button slButton tone="accent">Aprovar</button></div>
+    <div slToolbarItem><button slButton tone="accent">Approve</button></div>
     <sl-toolbar-overflow />
   </div>
 </div>
-<ng-template #reprovar><button slMenuItem>Reprovar</button></ng-template>`,
+<ng-template #reject><button slMenuItem>Reject</button></ng-template>`,
     }),
   },
   {
@@ -385,7 +385,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the header does not choose',
     note: 'A nine-word title clamps at two lines; five marks wrap; a subheading of fifteen words wraps expanded and truncates snapped; a translated description keeps its measure. Scroll to see the bar hold one line.',
     snippet: defineSnippet({
       id: 'page-header-angular-content',
@@ -431,11 +431,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'defaults',
     title: 'Setting it once, and reaching past it',
-    note: 'providePageHeaderDefaults carries size, level and collapse for every header under it; the heading directive sits on the consumer’s own input while the family keeps the rank; the instance moves the area with the reason programmatic.',
+    note: 'providePageHeaderDefaults carries size, level, collapse, variant and material for every header under it; the heading directive sits on the consumer’s own input while the header keeps the rank; the instance moves the area with the reason programmatic.',
     snippet: defineSnippet({
       id: 'page-header-angular-defaults',
       language: 'ts',
-      label: 'Three decisions, taken once',
+      label: 'Five decisions, taken once',
       source: `bootstrapApplication(App, {
   providers: [providePageHeaderDefaults({ collapse: 'manual', size: 'sm' })],
 });`,
@@ -494,77 +494,77 @@ export const ANGULAR_PAGE_HEADER_DOCS = {
         'model<boolean>',
         'true',
         'slPageHeader',
-        'Whether the header area is open. Two-way, so [(expanded)] follows it; true at rest, pinned or revealed, false while scrolled past or collapsed by the control',
+        'Whether the header area is open. Two-way, so [(expanded)] follows it; true at rest, pinned or revealed, false while scrolled past or collapsed by the control.',
       ],
       [
         'pinned',
         'model<boolean>',
         'false',
         'slPageHeader',
-        'Whether the pin holds the area open. Two-way. Pinned, the whole header stays while the page scrolls',
+        'Whether the pin holds the area open. Two-way. Pinned, the whole header stays while the page scrolls.',
       ],
       [
         'variant',
         "'band' | 'plain' | 'floating'",
         'band',
         'slPageHeader, providePageHeaderDefaults',
-        'band is a strip of the surface with a hairline under it, the page’s own header; plain paints no ground at rest and takes the surface back once content passes under the chrome (data-stuck), for a header inside a region with a ground of its own; floating is a box with the hairline all round and rounded corners that, once stuck, slides to an inset below the scroller’s edge and lifts by a shadow, for a header that stands inside padding. The ground changes over --slotted-page-header-ground-duration (the medium duration) with --slotted-page-header-ground-easing (the standard easing); a duration of 0s makes the change instant',
+        'band is a strip of the surface with a hairline under it, the page’s own header; plain paints no ground at rest and takes the surface back once content passes under the chrome (data-stuck), for a header inside a region with a ground of its own; floating is a box with the hairline all round and rounded corners that, once stuck, slides to an inset below the scroller’s edge and lifts by a shadow, for a header that stands inside padding. The ground changes over --slotted-page-header-ground-duration (the medium duration) with --slotted-page-header-ground-easing (the standard easing); a duration of 0s makes the change instant.',
       ],
       [
         'material',
         'boolean',
         'false',
         'slPageHeader, providePageHeaderDefaults',
-        'Once content passes under the chrome (data-stuck), its ground is the theme’s --slotted-surface-material and its backdrop filter --slotted-material-backdrop, in every variant; at rest each variant keeps its ground. --slotted-page-header-background and --slotted-page-header-backdrop-filter still win. The theme makes both opaque under prefers-reduced-transparency and forced colors',
+        'Once content passes under the chrome (data-stuck), its ground is the theme’s --slotted-surface-material and its backdrop filter --slotted-material-backdrop, in every variant; at rest each variant keeps its ground. --slotted-page-header-background and --slotted-page-header-backdrop-filter still win. The theme makes both opaque under prefers-reduced-transparency and forced colors.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'slPageHeader, providePageHeaderDefaults',
-        'The step the title sits at, on the type scale. The snapped title takes the step below',
+        'The step the title sits at, on the type scale. The snapped title takes the step below.',
       ],
       [
         'level',
         "'1' | '2' | '3'",
         '1',
         'slPageHeader, providePageHeaderDefaults',
-        'The rank of the heading. A native heading element written by the consumer is left alone; any other element carrying slPageHeaderHeading gets role="heading" and this level',
+        'The rank of the heading. A native heading element written by the consumer is left alone; any other element carrying slPageHeaderHeading gets role="heading" and this level.',
       ],
       [
         'collapse',
         "'scroll' | 'manual'",
         'scroll',
         'slPageHeader, providePageHeaderDefaults',
-        'scroll collapses the area when it leaves the scrollport and re-opens it when it returns; manual leaves it to the toggle, the pin and the application, and the whole header stays while the page scrolls',
+        'scroll collapses the area when it leaves the scrollport and re-opens it when it returns; manual leaves it to the toggle, the pin and the application, and the whole header stays while the page scrolls.',
       ],
       [
         'loading',
         'boolean',
         'false',
         'slPageHeader',
-        'The heading, the subheading and the description render slSkeletonText in place of their words; the actions stay operable; the root carries aria-busy',
+        'The heading, the subheading and the description render slSkeletonText in place of their words; the actions stay operable; the root carries aria-busy.',
       ],
       [
         'messages',
         'Partial<PageHeaderMessages>',
         '—',
         'slPageHeader',
-        'Words laid over the language in force, key by key — expand, collapse, pin, unpin, headerArea and progress: the names the two controls, the region and the refresh bar carry. An aria-label written on the control itself still wins',
+        'Words laid over the language in force, key by key — expand, collapse, pin, unpin, headerArea and progress: the names the two controls, the region and the refresh bar carry. An aria-label written on the control itself still wins.',
       ],
       [
         'slPageHeaderProgress',
         'loading, value, min, max, buffer, valueText, label, tone, size, delay, minDuration; (withdraw)',
         'loading true, delay 200, minDuration 400, size sm',
         'slPageHeaderProgress',
-        'A refresh of the data already on screen. Each input reaches the bar, (withdraw) reports the moment it goes, and provideProgressIndicatorDefaults() wins over the header’s timing',
+        'A refresh of the data already on screen. Each input reaches the bar, (withdraw) reports the moment it goes, and provideProgressIndicatorDefaults() wins over the header’s timing.',
       ],
       [
         'data-when',
         "'expanded' | 'snapped'",
         '—',
         'any part of the title area',
-        'Shows the part in one state only. A snapped heading is the heading written twice, once with each value; the stylesheet shows one',
+        'Shows the part in one state only. A snapped heading is the heading written twice, once with each value; the stylesheet shows one.',
       ],
     ]),
     composition: apiRows([
@@ -573,35 +573,35 @@ export const ANGULAR_PAGE_HEADER_DOCS = {
         'directive',
         '—',
         'the consumer’s own element',
-        'A native heading gets nothing added; an input, a link or a div gets role="heading" and the level, so an editable title keeps its rank',
+        'A native heading gets nothing added; an input, a link or a div gets role="heading" and the level, so an editable title keeps its rank.',
       ],
       [
         'exportAs slPageHeader',
         'SlPageHeader',
         '—',
         'a template reference',
-        'expand(), collapseArea(), pin() and unpin(), each carrying programmatic; expanded, pinned, scrolled and revealed as signals',
+        'expand(), collapseArea(), pin() and unpin(), each carrying programmatic; expanded, pinned, scrolled and revealed as signals.',
       ],
       [
         'providePageHeaderDefaults()',
-        '{ size, level, collapse }',
+        '{ size, level, collapse, variant, material }',
         '—',
         'an injector',
-        'The three decisions an application takes once. A header that states any of them itself still wins',
+        'The decisions an application takes once: size, level, collapse, variant and material. A header that states any of them itself still wins.',
       ],
       [
         'slPage around it',
         'SlPage',
         '—',
         'the page',
-        'The measure the header aligns its rows to, injected. Outside a page the rows take the content width',
+        'The measure the header aligns its rows to, injected. Outside a page the rows take the content width.',
       ],
       [
         'native attributes',
         'on every part',
         '—',
         'every part',
-        'Every directive sits on the consumer’s own element, so id, class, routerLink and every listener stay where they were written',
+        'Every directive sits on the consumer’s own element, so id, class, routerLink and every listener stay where they were written.',
       ],
     ]),
     accessibility: [
@@ -635,9 +635,9 @@ export const ANGULAR_PAGE_HEADER_DOCS = {
       <div data-part="title-row">
         <div data-part="visual">…</div>
         <div data-part="title">
-          <h1 data-part="heading" id="h">Purchase order PC-2026-004521</h1>
+          <h1 data-part="heading" id="h">Purchase order PO-2026-004521</h1>
           <div data-part="marks">…</div>
-          <p data-part="subheading">Aurora Logistics Inc.</p>
+          <p data-part="subheading">Aurora Logistics LLC</p>
         </div>
         <div data-part="actions">…</div>
         <div data-part="navigation">…</div>

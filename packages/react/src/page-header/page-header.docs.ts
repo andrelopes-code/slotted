@@ -34,7 +34,7 @@ const anatomy: AnatomyRow[] = [
     element: 'header, or the element render returns',
     required: true,
     purpose:
-      'The family: sticky with a negative offset the size of the header area, carrying data-ui="page-header", the four axes, data-expanded, data-revealed, data-loading and the measured facts data-scrolled, data-stuck and data-compact. In a frame narrower than 600 pixels — a phone — it carries data-compact, is not sticky and scrolls away with the page. It is its own container, so the rows reflow on its own inline size.',
+      'The header: sticky with a negative offset the size of the header area, carrying data-ui="page-header", the four axes, data-expanded, data-revealed, data-loading and the measured facts data-scrolled, data-stuck and data-compact. In a frame narrower than 600 pixels — a phone — it carries data-compact, is not sticky and scrolls away with the page. It is its own container, so the rows reflow on its own inline size.',
   },
   {
     part: 'title-area',
@@ -54,7 +54,7 @@ const anatomy: AnatomyRow[] = [
     element: 'a, or the element render returns',
     required: false,
     purpose:
-      'The way back to where the reader came from. The arrow before it is the family’s, drawn from the glyph scale and mirrored in a right-to-left document. Beside breadcrumbs it yields to them — their first crumb says the same — and below 600 pixels, where the breadcrumbs go, it is what remains of the nav row. Write both once; the width decides. On a coarse pointer it is a full touch target without growing the row.',
+      'The way back to where the reader came from. The arrow before it is the header’s, drawn from the glyph scale and mirrored in a right-to-left document. Beside breadcrumbs it yields to them — their first crumb says the same — and below 600 pixels, where the breadcrumbs go, it is what remains of the nav row. Write both once; the width decides. On a coarse pointer it is a full touch target without growing the row.',
   },
   {
     part: 'breadcrumbs',
@@ -75,7 +75,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'The mark before the heading: an Avatar, an Icon, an image. On the title’s first line, as Primer’s LeadingVisual. No tone axis, because identity is not status.',
+      'The mark before the heading: an Avatar, an Icon, an image. On the title’s first line, No tone axis, because identity is not status.',
   },
   {
     part: 'title',
@@ -96,7 +96,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'The status beside the heading — a Tag, a Badge, a StatusIndicator — centerd on the heading’s line. It wraps when there are many. Below 600 pixels it takes a line of its own under the heading, so the header is as tall waiting as loaded whatever the marks say.',
+      'The status beside the heading — a Tag, a Badge, a StatusIndicator — centered on the heading’s line. It wraps when there are many. Below 600 pixels it takes a line of its own under the heading, so the header is as tall waiting as loaded whatever the marks say.',
   },
   {
     part: 'subheading',
@@ -213,7 +213,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'page-header-react-anatomy',
       language: 'tsx',
-      label: 'The twenty-one parts',
+      label: 'Every part but the progress row',
       source: `<PageHeader>
   <PageHeaderTitleArea>
     <PageHeaderNav>
@@ -355,7 +355,7 @@ const scenes: ReferenceSceneMeta[] = [
       <Button variant="ghost">Reject</Button>
     </ToolbarItem>
     <ToolbarItem>
-      <Button tone="accent">Aprovar</Button>
+      <Button tone="accent">Approve</Button>
     </ToolbarItem>
     <ToolbarOverflow />
   </Toolbar>
@@ -409,7 +409,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the header does not choose',
     note: 'A nine-word title clamps at two lines with the whole string in title; five marks wrap; a subheading of fifteen words wraps expanded and truncates snapped; a translated description keeps its measure. Scroll to see the bar hold one line.',
     snippet: defineSnippet({
       id: 'page-header-react-content',
@@ -458,11 +458,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'defaults',
     title: 'Setting it once, and reaching past it',
-    note: 'The provider carries size, level and collapse for every header under it; render substitutes the heading with the consumer’s own control; the handle moves the area with the reason programmatic.',
+    note: 'The provider carries size, level, collapse, variant and material for every header under it; render substitutes the heading with the consumer’s own control; the handle moves the area with the reason programmatic.',
     snippet: defineSnippet({
       id: 'page-header-react-defaults',
       language: 'tsx',
-      label: 'Three decisions, taken once',
+      label: 'Five decisions, taken once',
       source: `<PageHeaderDefaultsProvider collapse="manual" size="sm">
   <PageHeader>…</PageHeader>
 </PageHeaderDefaultsProvider>;`,
@@ -485,7 +485,7 @@ const events: EventRow[] = [
   {
     name: 'onExpandedChange',
     payload: '(expanded: boolean, request: ChangeRequest<boolean>)',
-    when: 'Before the header area moves. The request carries the new value, the value it replaces, the reason — pointer, keyboard, scroll or programmatic — the originating event, and cancel(), which refuses the move before anything commits. A cancelled scroll leaves the area where the scroll left it: the family writes no scroll position.',
+    when: 'Before the header area moves. The request carries the new value, the value it replaces, the reason — pointer, keyboard, scroll or programmatic — the originating event, and cancel(), which refuses the move before anything commits. A cancelled scroll leaves the area where the scroll left it: the header writes no scroll position.',
   },
   {
     name: 'onPinnedChange',
@@ -511,98 +511,98 @@ export const REACT_PAGE_HEADER_DOCS = {
         'boolean',
         'true',
         'PageHeader',
-        'Present means the consumer owns the header area’s state, for the life of the component. True while the area is at rest, pinned or revealed; false while it is scrolled past or collapsed by the control',
+        'Present means the consumer owns the header area’s state, for the life of the component. True while the area is at rest, pinned or revealed; false while it is scrolled past or collapsed by the control.',
       ],
       [
         'defaultExpanded',
         'boolean',
         '—',
         'PageHeader',
-        'The value an uncontrolled header area starts from, read once',
+        'The value an uncontrolled header area starts from, read once.',
       ],
       [
         'pinned',
         'boolean',
         'false',
         'PageHeader',
-        'Present means the consumer owns the pin’s state. Pinned, the whole header stays while the page scrolls',
+        'Present means the consumer owns the pin’s state. Pinned, the whole header stays while the page scrolls.',
       ],
       [
         'defaultPinned',
         'boolean',
         '—',
         'PageHeader',
-        'The value an uncontrolled pin starts from, read once',
+        'The value an uncontrolled pin starts from, read once.',
       ],
       [
         'variant',
         "'band' | 'plain' | 'floating'",
         'band',
         'PageHeader, PageHeaderDefaultsProvider',
-        'band is a strip of the surface with a hairline under it, the page’s own header; plain paints no ground at rest and takes the surface back once content passes under the chrome (data-stuck), for a header inside a region with a ground of its own; floating is a box with the hairline all round and rounded corners that, once stuck, slides to an inset below the scroller’s edge and lifts by a shadow, for a header that stands inside padding. The ground changes over --slotted-page-header-ground-duration (the medium duration) with --slotted-page-header-ground-easing (the standard easing); a duration of 0s makes the change instant',
+        'band is a strip of the surface with a hairline under it, the page’s own header; plain paints no ground at rest and takes the surface back once content passes under the chrome (data-stuck), for a header inside a region with a ground of its own; floating is a box with the hairline all round and rounded corners that, once stuck, slides to an inset below the scroller’s edge and lifts by a shadow, for a header that stands inside padding. The ground changes over --slotted-page-header-ground-duration (the medium duration) with --slotted-page-header-ground-easing (the standard easing); a duration of 0s makes the change instant.',
       ],
       [
         'material',
         'boolean',
         'false',
         'PageHeader, PageHeaderDefaultsProvider',
-        'Once content passes under the chrome (data-stuck), its ground is the theme’s --slotted-surface-material and its backdrop filter --slotted-material-backdrop, in every variant; at rest each variant keeps its ground. --slotted-page-header-background and --slotted-page-header-backdrop-filter still win. The theme makes both opaque under prefers-reduced-transparency and forced colors',
+        'Once content passes under the chrome (data-stuck), its ground is the theme’s --slotted-surface-material and its backdrop filter --slotted-material-backdrop, in every variant; at rest each variant keeps its ground. --slotted-page-header-background and --slotted-page-header-backdrop-filter still win. The theme makes both opaque under prefers-reduced-transparency and forced colors.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'PageHeader, PageHeaderDefaultsProvider',
-        'The step the title sits at, on the type scale. The snapped title takes the step below',
+        'The step the title sits at, on the type scale. The snapped title takes the step below.',
       ],
       [
         'level',
         "'1' | '2' | '3'",
         '1',
         'PageHeader, PageHeaderDefaultsProvider',
-        'The rank of the heading, which decides its element. A page’s own header is 1',
+        'The rank of the heading, which decides its element. A page’s own header is 1.',
       ],
       [
         'collapse',
         "'scroll' | 'manual'",
         'scroll',
         'PageHeader, PageHeaderDefaultsProvider',
-        'scroll collapses the area when it leaves the scrollport and re-opens it when it returns; manual leaves it to the toggle, the pin and the application, and the whole header stays while the page scrolls',
+        'scroll collapses the area when it leaves the scrollport and re-opens it when it returns; manual leaves it to the toggle, the pin and the application, and the whole header stays while the page scrolls.',
       ],
       [
         'loading',
         'boolean',
         'false',
         'PageHeader',
-        'The heading, the subheading and the description render Skeleton’s text shape in place of their words; the actions stay operable; the root carries aria-busy',
+        'The heading, the subheading and the description render Skeleton’s text shape in place of their words; the actions stay operable; the root carries aria-busy.',
       ],
       [
         'messages',
         'Partial<PageHeaderMessages>',
         '—',
         'PageHeader',
-        'Words laid over the language in force, key by key — expand, collapse, pin, unpin, headerArea and progress: the names the two controls, the region and the refresh bar carry. An aria-label written on the control itself still wins',
+        'Words laid over the language in force, key by key — expand, collapse, pin, unpin, headerArea and progress: the names the two controls, the region and the refresh bar carry. An aria-label written on the control itself still wins.',
       ],
       [
         'PageHeaderProgress',
         'ProgressBar props but placement',
         'loading true, delay 200, minDuration 400, size sm',
         'PageHeaderProgress',
-        'A refresh of the data already on screen. Every ProgressBar prop but placement passes through — value for a save that reports its fraction, tone, label — and a value set through ProgressIndicatorDefaultsProvider wins over the header’s timing',
+        'A refresh of the data already on screen. Every ProgressBar prop but placement passes through — value for a save that reports its fraction, tone, label — and a value set through ProgressIndicatorDefaultsProvider wins over the header’s timing.',
       ],
       [
         'data-when',
         "'expanded' | 'snapped'",
         '—',
         'any part of the title area',
-        'Shows the part in one state only. A snapped heading is the heading written twice, once with each value; the stylesheet shows one',
+        'Shows the part in one state only. A snapped heading is the heading written twice, once with each value; the stylesheet shows one.',
       ],
       [
         'title',
         'string',
         'the text, when it is a string',
         'PageHeaderHeading',
-        'The full text, for a clamped title. Written by the family when the children are a string, and by the consumer otherwise',
+        'The full text, for a clamped title. Written by the header when the children are a string, and by the consumer otherwise.',
       ],
     ]),
     composition: apiRows([
@@ -611,35 +611,35 @@ export const REACT_PAGE_HEADER_DOCS = {
         '(props) => ReactNode',
         '—',
         'every part',
-        'Substitutes the element and hands it every attribute: the heading becomes an editable field, the way back a router’s link, the area an article. The rank, the identifiers and the ARIA stay the family’s',
+        'Substitutes the element and hands it every attribute: the heading becomes an editable field, the way back a router’s link, the area an article. The rank, the identifiers and the ARIA stay the header’s.',
       ],
       [
         'ref',
         'Ref<PageHeaderHandle> on PageHeader; Ref<HTMLElement> on every part',
         '—',
         'PageHeader, every part',
-        'On the root it is the handle — element, expand(), collapse(), pin(), unpin(), each carrying programmatic — and on a part it is the element itself',
+        'On the root it is the handle — element, expand(), collapse(), pin(), unpin(), each carrying programmatic — and on a part it is the element itself.',
       ],
       [
         'usePageHeader()',
         '() => PageHeaderContextValue',
         '—',
         'inside PageHeader',
-        'What the parts read: expanded, pinned, scrolled, revealed, loading, the identifiers, the translator t, and setExpanded and setPinned with a reason. It throws outside a header',
+        'What the parts read: expanded, pinned, scrolled, revealed, loading, the identifiers, the translator t, and setExpanded and setPinned with a reason. It throws outside a header.',
       ],
       [
         'PageHeaderDefaultsProvider',
-        '{ size, level, collapse }',
+        '{ size, level, collapse, variant, material }',
         '—',
         'a subtree',
-        'The three decisions an application takes once. A header that states any of them itself still wins',
+        'The decisions an application takes once: size, level, collapse, variant and material. A header that states any of them itself still wins.',
       ],
       [
         'usePage()',
         '() => PageContextValue | undefined',
         '—',
         'inside Page',
-        'The measure the header aligns its rows to. Outside a page the rows take the content width',
+        'The measure the header aligns its rows to. Outside a page the rows take the content width.',
       ],
     ]),
     accessibility: [
@@ -676,7 +676,7 @@ export const REACT_PAGE_HEADER_DOCS = {
         <div data-part="visual">…</div>
         <div data-part="title">
           <h1 data-part="heading" id="h">
-            Purchase order PC-2026-004521
+            Purchase order PO-2026-004521
           </h1>
           <div data-part="marks">…</div>
           <p data-part="subheading">Aurora Logistics LLC</p>
