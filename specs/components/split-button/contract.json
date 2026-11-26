@@ -15,7 +15,7 @@
     "menu-trigger": "button, with aria-haspopup=menu"
   },
   "holds": ["button", "menu"],
-  "holdsReason": "The two halves are button's Button and IconButton, unchanged: five tones, three variants, three sizes, loading with the width held. The menu is menu unchanged, and none of it is re-exported — a consumer imports MenuContent and its items from menu, as context-menu and menubar hold it. Fluent re-declares both halves as slots of a third component; here they are the families they are.",
+  "holdsReason": "The two halves are button's Button and IconButton, unchanged: seven tones, three variants, three sizes, loading with the width held. The menu is menu unchanged, and none of it is re-exported — a consumer imports MenuContent and its items from menu, as context-menu and menubar hold it. Fluent re-declares both halves as slots of a third component; here they are the families they are.",
   "composes": [],
   "composesReason": "Every overlay module reaches the family through menu. The family imports nothing from packages/core.",
   "partIdentity": {
