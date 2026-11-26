@@ -85,7 +85,7 @@ const ratingAnatomy: AnatomyRow[] = [
     element: 'input type="radio", one per step',
     required: true,
     purpose:
-      'The control. Native, sharing one name, named "3 de 5" by aria-label. With step 0.5 each item holds two, the half first with data-half, stacked above the whole one over the inline-start half of the symbol.',
+      'The control. Native, sharing one name, named "3 out of 5" by aria-label. With step 0.5 each item holds two, the half first with data-half, stacked above the whole one over the inline-start half of the symbol.',
   },
   symbolRows[2] as AnatomyRow,
   symbolRows[3] as AnatomyRow,
@@ -107,7 +107,7 @@ const ratingScenes: ReferenceSceneMeta[] = [
       id: 'rating-angular-playground',
       language: 'angular',
       label: 'A rating with a caption that follows the pointer',
-      source: `<div slRating aria-label="Qualidade do som" [(value)]="nota">
+      source: `<div slRating aria-label="Sound quality" [(value)]="rating">
   <ng-template slRatingCaption let-value="value" let-preview="preview">
     {{ palavras[preview ?? value ?? 0] }}
   </ng-template>
@@ -117,7 +117,7 @@ const ratingScenes: ReferenceSceneMeta[] = [
   {
     id: 'half',
     title: 'Half a star at a time',
-    note: 'With step 0.5 each star holds two radios, and the inline-start half of the star asks for the half value. The arrow keys stop ten times on five stars, and each radio is named "3,5 de 5" in the locale.',
+    note: 'With step 0.5 each star holds two radios, and the inline-start half of the star asks for the half value. The arrow keys stop ten times on five stars, and each radio is named "3.5 out of 5" in the locale.',
     snippet: defineSnippet({
       id: 'rating-angular-half',
       language: 'angular',
@@ -163,9 +163,9 @@ const ratingScenes: ReferenceSceneMeta[] = [
       label: 'A caption and a reworded radio name',
       source: `<div
   slRating
-  aria-label="Recomendaria a um amigo"
+  aria-label="Likelihood to recommend"
   [max]="10"
-  [messages]="{ itemLabel: 'Nota {value} de {max}' }"
+  [messages]="{ itemLabel: 'Score {value} of {max}' }"
 >
   <ng-template slRatingCaption let-value="value" let-preview="preview">
     {{ preview ?? value ?? 'No rating' }}
@@ -180,10 +180,10 @@ const ratingScenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'rating-angular-keyboard',
       language: 'angular',
-      label: 'The family’s keys, beside the platform’s Tab and Space',
+      label: 'The rating’s keys, beside the platform’s Tab and Space',
       source: `<!-- ArrowRight/ArrowUp +1 · ArrowLeft/ArrowDown −1 · Home · End
      Backspace/Delete empty it when clearable -->
-<div slRating aria-label="Atendimento" [value]="3"></div>`,
+<div slRating aria-label="Delivery" [value]="3"></div>`,
     }),
   },
   {
@@ -194,7 +194,7 @@ const ratingScenes: ReferenceSceneMeta[] = [
       id: 'rating-angular-touch',
       language: 'angular',
       label: 'The same row, on a phone',
-      source: `<div slRating aria-label="Bateria" size="lg" [(value)]="nota"></div>`,
+      source: `<div slRating aria-label="Bateria" size="lg" [(value)]="rating"></div>`,
     }),
   },
 ];
@@ -223,7 +223,7 @@ const ratingApi = apiRows([
     'model<number | null>',
     'null',
     'SlRating',
-    'The rating, null for none. Put on the grid of the scale when drawn: 7 of 5 is 5, 3,2 on whole steps is 4, NaN is none',
+    'The rating, null for none. Put on the grid of the scale when drawn: 7 of 5 is 5, 3.2 on whole steps is 4, NaN is none',
   ],
   ['max', 'number', '5', 'SlRating, provideRating', 'How many symbols the row has'],
   [
@@ -308,7 +308,7 @@ const ratingApi = apiRows([
     'string',
     'the language in force',
     'SlRating',
-    'The locale the radio names are written in: "3,5 de 5" in pt-BR, "3.5 de 5" in en',
+    'The locale the radio names are written in: "3.5 out of 5" in en-US',
   ],
   [
     'slRatingCaption',
@@ -358,10 +358,10 @@ const ratingComposition = apiRows([
 ]);
 
 const ratingAccessibility = [
-  'The pattern is the WAI-ARIA APG Rating Radio Group example: a radiogroup of native radios, each named "3 de 5" by aria-label. Tab lands on the checked radio or on the first, and Space checks — both the platform’s, because the radios share a name.',
-  'The arrows are the family’s and they do not wrap: the APG radio example wraps from the last star to the first, and a rating that falls from five to one on one key too many is the defect the APG slider example, Ark, MUI and Mantine all avoid. Home and End reach both ends; PageUp and PageDown are declined, because ten symbols are crossed key by key.',
+  'The pattern is the WAI-ARIA APG Rating Radio Group example: a radiogroup of native radios, each named "3 out of 5" by aria-label. Tab lands on the checked radio or on the first, and Space checks — both the platform’s, because the radios share a name.',
+  'The arrows are the rating’s own and they do not wrap: the APG radio example wraps from the last star to the first, and a rating that falls from five to one on one key too many is the defect the APG slider example, Ark, MUI and Mantine all avoid. Home and End reach both ends; PageUp and PageDown are declined, because ten symbols are crossed key by key.',
   'The caption is aria-hidden, because the checked radio already announces the value; the glyphs are aria-hidden inside slIcon. Read-only is enforced by refusing the press and the keys, and every radio keeps its tab stop, its focus ring and its contrast.',
-  'In the light and dark schemes a lit star measures 1,53:1 against the page, the ReUI yellow the family adopted; the value is never left to color alone, because it is always in the accessible name and usually written beside the row. The high-contrast scheme and forced colors draw a solid edge around every star.',
+  'In the light and dark schemes a lit star measures 1.53:1 against the page; the value is never left to color alone, because it is always in the accessible name and usually written beside the row. The high-contrast scheme and forced colors draw a solid edge around every star.',
 ];
 
 /* ----------------------------------------------------------- ratingDisplay */
@@ -385,7 +385,7 @@ const displayAnatomy: AnatomyRow[] = [
     part: 'value',
     element: 'span aria-hidden="true"',
     required: false,
-    purpose: 'The number, always to one place in the locale: 4,6. Omitted with showValue false.',
+    purpose: 'The number, always to one place in the locale: 4.6. Omitted with showValue false.',
   },
   {
     part: 'histogram',
@@ -405,7 +405,7 @@ const displayAnatomy: AnatomyRow[] = [
     element: 'span aria-hidden="true"',
     required: false,
     purpose:
-      'How many readings, grouped in the locale: "(1.284)" beside the stars, "1.284" at the end of a histogram row. Present when count is set.',
+      'How many readings, grouped in the locale: "(1,284)" beside the stars, "1,284" at the end of a histogram row. Present when count is set.',
   },
 ];
 
@@ -424,7 +424,7 @@ const displayScenes: ReferenceSceneMeta[] = [
   {
     id: 'fractions',
     title: 'Any fraction of a star',
-    note: 'Each item reads --slotted-rating-fill from ratingFills: 4,6 lights six tenths of the fifth star, 2,25 a quarter of the third. The number beside the stars is always to one place.',
+    note: 'Each item reads --slotted-rating-fill from ratingFills: 4.6 lights six tenths of the fifth star, 2.25 a quarter of the third. The number beside the stars is always to one place.',
     snippet: defineSnippet({
       id: 'rating-display-angular-fractions',
       language: 'angular',
@@ -447,7 +447,7 @@ const displayScenes: ReferenceSceneMeta[] = [
   {
     id: 'histogram',
     title: 'The mean, and the spread behind it',
-    note: 'histogram adds one bar per level, each over the largest. Two products at 3,3 read differently: one split between ones and fives, the other spread evenly — which a mean alone would hide.',
+    note: 'histogram adds one bar per level, each over the largest. Two products at 3.3 read differently: one split between ones and fives, the other spread evenly — which a mean alone would hide.',
     snippet: defineSnippet({
       id: 'rating-display-angular-histogram',
       language: 'angular',
@@ -465,7 +465,7 @@ const displayScenes: ReferenceSceneMeta[] = [
   {
     id: 'count',
     title: 'How many readings the number is made of',
-    note: 'count writes the grouped number beside the stars and joins the accessible name through displayLabelWithCount. A rating with no readings says 0,0 and (0) rather than hiding.',
+    note: 'count writes the grouped number beside the stars and joins the accessible name through displayLabelWithCount. A rating with no readings says 0.0 and (0) rather than hiding.',
     snippet: defineSnippet({
       id: 'rating-display-angular-count',
       language: 'angular',
@@ -476,7 +476,7 @@ const displayScenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the rating did not choose',
     note: 'A scale of ten in a narrow column shrinks each star rather than wrapping the row, a count of twelve million is grouped in the locale, and the row mirrors in a right-to-left page.',
     snippet: defineSnippet({
       id: 'rating-display-angular-content',
@@ -581,7 +581,7 @@ const summaryAnatomy: AnatomyRow[] = [
     'span',
     'The mean to one place. Omitted when nothing has been rated: a missing mean is not nought.',
   ),
-  part('scale', 'span', '"de 5", from the scale message. Omitted with the value.'),
+  part('scale', 'span', '"out of 5", from the scale message. Omitted with the value.'),
   part(
     'insight',
     'span data-tone',
@@ -851,7 +851,14 @@ bootstrapApplication(App, {
 >
   <div data-part="symbols">
     <span data-part="item" data-checked>
-      <input data-part="input" type="radio" name="nota" value="4" aria-label="4 de 5" checked />
+      <input
+        data-part="input"
+        type="radio"
+        name="rating"
+        value="4"
+        aria-label="4 out of 5"
+        checked
+      />
       <span data-part="symbol"
         ><span data-ui="icon" data-part="root" aria-hidden="true"></span
       ></span>
@@ -864,7 +871,7 @@ bootstrapApplication(App, {
       defineSnippet({
         id: 'rating-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the rating for an application',
         source: `[data-ui='rating'] {
   --slotted-rating-lit-color: var(--slotted-tone-accent-solid);
   --slotted-rating-symbol-size: 24px;
@@ -884,7 +891,7 @@ bootstrapApplication(App, {
         'string',
         'displayLabel',
         'the host element',
-        'A static name the consumer writes wins over the family’s sentence',
+        'A static name the consumer writes wins over the rating’s sentence',
       ],
       [
         'provideRating()',
@@ -911,8 +918,8 @@ bootstrapApplication(App, {
   <div data-part="symbols">
     <span data-part="item" style="--slotted-rating-fill: 0.6">…</span>
   </div>
-  <span data-part="value" aria-hidden="true">4,6</span>
-  <span data-part="count" aria-hidden="true">(1.284)</span>
+  <span data-part="value" aria-hidden="true">4.6</span>
+  <span data-part="count" aria-hidden="true">(1,284)</span>
 </div>`,
       }),
     ],
@@ -947,8 +954,8 @@ bootstrapApplication(App, {
         label: 'Anatomy, as it reaches the DOM',
         source: `<section data-ui="rating" data-part="root" data-variant="summary" aria-label="Reviews">
   <div data-part="aggregate">
-    <span data-part="value">4,7</span>
-    <span data-part="scale">de 5</span>
+    <span data-part="value">4.7</span>
+    <span data-part="scale">out of 5</span>
     <span data-part="count">Based on 1,284 ratings</span>
   </div>
   <ul data-part="distribution" aria-label="Distribution by stars">

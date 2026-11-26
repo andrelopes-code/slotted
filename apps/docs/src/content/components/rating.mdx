@@ -1,0 +1,76 @@
+---
+title: Rating
+description: Collects a star rating, reports one as a display, and summarizes many as a distribution.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Choose a value
+
+`Rating` is a group of native radio buttons drawn as stars. A press checks the star under the pointer, and hovering previews the value without asking for it. Tab lands on the checked star, or on the first one when the value is empty. The arrow keys move one step and stop at both ends instead of wrapping, Home and End reach the ends, and Backspace and Delete empty the value. A press on the checked star empties it too, unless `clearable` is `false`. Pass `value` to own the state: a change calls `onValueChange` in React with the new value and a request that carries the `reason`, which is `pointer` for a press or a drag, `keyboard` for a key and `clear` for a press on the checked star, Backspace or Delete. In Angular, `[(value)]` binds the state and `valueChangeRequest` emits the same request, which `cancel()` refuses. Press a star, press it again, then use the keys.
+
+A caption beside the stars writes a word for the value, as the lead example does. In React `caption` takes a node or a function that receives `value` and `preview`; in Angular an element with `slRatingCaption` is projected as it is, and an `ng-template` with `slRatingCaption` receives the same two values. The caption is hidden from assistive technology, because each radio already carries its number as its name.
+
+<Example name="controlled" />
+
+## Half steps
+
+`step={0.5}` puts a second radio over the inline-start half of each star, so a press on the left half of a star asks for the half value. The arrow keys then move by half a star, which doubles the stops for five stars from five to ten.
+
+<Example name="half" />
+
+## Sizes
+
+`size` sets the stars and the text beside them to one step: `sm` for dense rows, `md` for most forms, `lg` for sparse screens and touch. Under a coarse pointer each target grows to 44 pixels at any size. Inside a field the rating takes the field's size.
+
+<Example name="sizes" />
+
+## Tones
+
+`tone` sets the color of a lit star: `accent`, `info`, `success`, `warning` or `danger`. The default is `warning`. `secondary` is not offered because its solid step reads as an unlit star. The sample uses `RatingDisplay`, which draws any fraction of a star: 4.6 lights six tenths of the fifth star and 2.25 a quarter of the third.
+
+<Example name="tones" />
+
+## States
+
+`readOnly` keeps every star focusable and lit but refuses every change, and sets `aria-readonly`. `disabled` sets the native `disabled` on every radio, which takes the row out of the tab order and keeps the value readable. `invalid` sets `aria-invalid` and draws the edge of every star in the danger tone. `required` sets `aria-required` on the group, never the native attribute, so the browser's own validation stays out of the way.
+
+<Example name="states" />
+
+## Inside a field
+
+A rating inside a field takes the field's label as its name, the description and the error as its description, and the field's `size`, `disabled`, `required` and `invalid`, with no wiring. The second field is invalid and small: `invalid` on the field reaches the group.
+
+<Example name="field" />
+
+## Another symbol
+
+The star is the default symbol. `renderSymbol` in React and an `ng-template` with `slRatingSymbol` in Angular replace it. The symbol is drawn twice, once unlit and once lit, so a custom shape lights the way a star does. Use a glyph from the icon set.
+
+<Example name="symbol" />
+
+## Defaults for a subtree
+
+`RatingProvider` in React and `provideRating` in Angular set `size`, `tone`, `max` and `clearable` once for every rating under them. A rating that states a value of its own keeps it: the second rating below sets its own `tone` and `max`. `max` sets how many stars the scale has.
+
+<Example name="provider" />
+
+## Reporting a value
+
+`RatingDisplay` shows a value a page reports. It is one image with one accessible name that says the value, the scale and the count, and the stars, the number and the count inside it are hidden from assistive technology. `variant` picks the form: `full` draws every star with the number and the count, `compact` draws one star beside the number for a card or a table cell, and `histogram` adds one bar per level, so a mean of 3.25 from a split audience reads differently from one from a lukewarm audience. `distribution` holds the counts per level, lowest first.
+
+<Example name="variants" />
+
+## Summary of many ratings
+
+`RatingSummary` turns the counts per level into the mean, the count and one bar per level, highest first. `filterable` makes each level a toggle with `aria-pressed`, and a level nobody chose is disabled. The pressed levels are a state of their own: `selectedLevels` and `onSelectedLevelsChange` in React, `[(selectedLevels)]` in Angular. Press 5 and 4 together, then clear them.
+
+<Example name="summary" wide />
+
+## Spectrum
+
+`variant="spectrum"` draws the same counts as columns on the axis of the scale, with the mean, its 95% interval and the three buckets: positive for the upper two levels, neutral for the middle one, negative for the lower two. A conclusion in a pill reads the spread: `divided` when both ends pass a quarter of the readings, `few` under thirty readings or with a margin of half a star, `consensus` when four in five are positive, `mixed` otherwise. `insightThresholds` moves those limits, and `showInsight={false}` removes the pill. The first summary below reads consensus, the second divided and the third few.
+
+<Example name="spectrum" wide />

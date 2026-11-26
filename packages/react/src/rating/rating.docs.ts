@@ -111,7 +111,7 @@ const displayAnatomy: AnatomyRow[] = [
     element: 'span aria-hidden="true"',
     required: false,
     purpose:
-      'The number, always to one place in the locale’s digits — 4,6 in pt-BR — and in tabular figures, so a column of displays lines up. showValue={false} removes it.',
+      'The number, always to one place in the locale’s digits — 4.6 or 4,6 — and in tabular figures, so a column of displays lines up. showValue={false} removes it.',
   },
   {
     part: 'histogram',
@@ -132,7 +132,7 @@ const displayAnatomy: AnatomyRow[] = [
     element: 'span aria-hidden="true"',
     required: false,
     purpose:
-      'How many ratings the value is made of, in the locale’s grouping — (1.284) beside five stars, 1.284 in a histogram row. Present only when count is.',
+      'How many ratings the value is made of, in the locale’s grouping — (1,284) beside five stars, 1,284 in a histogram row. Present only when count is.',
   },
 ];
 
@@ -161,7 +161,7 @@ const summaryAnatomy: AnatomyRow[] = [
     part: 'scale',
     element: 'span',
     required: false,
-    purpose: 'The scale beside the figure, from the scale message: de 5.',
+    purpose: 'The scale beside the figure, from the scale message: out of 5.',
   },
   {
     part: 'insight',
@@ -354,9 +354,9 @@ const ratingScenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'A labelled, required rating',
       source: `<Field required>
-  <FieldLabel>Qualidade do som</FieldLabel>
+  <FieldLabel>Sound quality</FieldLabel>
   <Rating />
-  <FieldDescription>De uma a cinco estrelas.</FieldDescription>
+  <FieldDescription>From one star, poor, to five, excellent.</FieldDescription>
 </Field>;`,
     }),
   ),
@@ -371,7 +371,7 @@ const ratingScenes: ReferenceSceneMeta[] = [
       source: `const WORDS = ['Terrible', 'Poor', 'Fair', 'Good', 'Excellent'];
 
 <Rating
-  aria-label="Atendimento"
+  aria-label="Delivery"
   caption={({ preview, value }) => {
     const shown = preview ?? value;
     return shown === null ? 'No rating' : WORDS[shown - 1];
@@ -403,7 +403,7 @@ const ratingScenes: ReferenceSceneMeta[] = [
       id: 'rating-react-touch',
       language: 'tsx',
       label: 'Scrubbing on a touch screen',
-      source: `<Rating aria-label="Arraste para avaliar" max={10} size="lg" />;`,
+      source: `<Rating aria-label="Drag to rate" max={10} size="lg" />;`,
     }),
   ),
 ];
@@ -423,7 +423,7 @@ const displayScenes: ReferenceSceneMeta[] = [
   scene(
     'fractions',
     'Any fraction',
-    'Each star is lit by its own share of the value, so 4,6 lights six tenths of the fifth star and 2,25 a quarter of the third — the display draws what the input member cannot offer.',
+    'Each star is lit by its own share of the value, so 4.6 lights six tenths of the fifth star and 2.25 a quarter of the third — the display draws what the input member cannot offer.',
     defineSnippet({
       id: 'rating-display-react-fractions',
       language: 'tsx',
@@ -447,7 +447,7 @@ const displayScenes: ReferenceSceneMeta[] = [
   scene(
     'histogram',
     'Histogram in a list',
-    'Five bars beside the number, each the share of the largest level, so a reader comparing products sees that 3,3 from a split audience and 3,3 from a lukewarm one are different products.',
+    'Five bars beside the number, each the share of the largest level, so a reader comparing products sees that 3.3 from a split audience and 3.3 from a lukewarm one are different products.',
     defineSnippet({
       id: 'rating-display-react-histogram',
       language: 'tsx',
@@ -470,7 +470,7 @@ const displayScenes: ReferenceSceneMeta[] = [
   ),
   scene(
     'content',
-    'Content the family did not choose',
+    'Content the rating did not choose',
     'Ten symbols in a narrow column shrink rather than wrap, another locale changes the separators, and a different symbol comes through renderSymbol, drawn in both the unlit and the lit layer.',
     defineSnippet({
       id: 'rating-display-react-content',
@@ -589,7 +589,7 @@ const ratingEvents: EventRow[] = [
   {
     name: 'onKeyDown, onPointerDown, onPointerOver, onPointerLeave',
     payload: 'the element’s own events',
-    when: 'Composed with the family’s: the consumer’s handler runs first, and a preventDefault() in onKeyDown keeps the key from the family.',
+    when: 'Composed with the rating’s own: the consumer’s handler runs first, and a preventDefault() in onKeyDown keeps the key from the rating.',
   },
 ];
 
@@ -628,14 +628,14 @@ const shared = {
     'string',
     'the language in force',
     'all members',
-    'The locale every number is written in: 4,6 and 1.284 in pt-BR',
+    'The locale every number is written in: 4.6 and 1,284 in en-US',
   ],
   messages: [
     'messages',
     'Partial<RatingMessages>',
     '—',
     'all members',
-    'Words laid over the language in force, key by key: every string the family writes',
+    'Words laid over the language in force, key by key: every string the rating writes',
   ],
 } as const satisfies Record<string, ApiTuple>;
 
@@ -676,7 +676,7 @@ export const REACT_RATING_DOCS = {
         'number | null',
         '—',
         'Rating',
-        'Present means controlled, for the life of the component; null is a controlled empty value. Put on the grid of the scale: 3,2 on a whole scale is 4',
+        'Present means controlled, for the life of the component; null is a controlled empty value. Put on the grid of the scale: 3.2 on a whole scale is 4',
       ],
       [
         'defaultValue',
@@ -762,7 +762,7 @@ export const REACT_RATING_DOCS = {
       ]),
     ],
     accessibility: [
-      'The pattern is the WAI-ARIA APG’s Rating Radio Group: a radiogroup of native radios that share a name, each named by the itemLabel message — 3,5 de 5 — so the number is heard on every stop. Tab and Space are the platform’s.',
+      'The pattern is the WAI-ARIA APG’s Rating Radio Group: a radiogroup of native radios that share a name, each named by the itemLabel message — 3.5 out of 5 — so the number is heard on every stop. Tab and Space are the platform’s.',
       'The arrows depart from the radio example on purpose: they stop at both ends instead of wrapping, as the APG’s rating slider, Ark, MUI and Mantine do, because a rating that falls from five to one on one keystroke too many is a defect. Home and End reach the ends, and the inline arrows swap in a right-to-left document.',
       'Read-only has no platform answer for a radio, so the change is refused on the click a pointer and Space share, aria-readonly is announced, and every radio keeps its tab stop. aria-required and aria-invalid are written on the group; the native required is not, because it would engage the browser’s own validation.',
       'In the light and dark schemes a star does not reach 3:1 against the page: the value is always in the accessible name and may be written beside the stars, and the high-contrast scheme and forced colors draw lit and unlit stars as distinct shapes with a contrasting edge.',
@@ -776,7 +776,7 @@ export const REACT_RATING_DOCS = {
         source: `<div data-ui="rating" data-part="root" data-size="md" data-tone="warning" role="radiogroup">
   <div data-part="symbols">
     <span data-part="item" data-checked>
-      <input data-part="input" type="radio" name="r" value="1" aria-label="1 de 5" checked />
+      <input data-part="input" type="radio" name="r" value="1" aria-label="1 out of 5" checked />
       <span data-part="symbol">…</span>
       <span data-part="fill">…</span>
     </span>
@@ -789,7 +789,7 @@ export const REACT_RATING_DOCS = {
       defineSnippet({
         id: 'rating-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the rating for an application',
         source: `[data-ui='rating'] {
   --slotted-rating-bar-size: var(--slotted-space-3);
 }`,
@@ -849,10 +849,8 @@ export const REACT_RATING_DOCS = {
       ]),
     ],
     accessibility: [
-      // language: pt-BR
-      'The display is one image: role="img" with an aria-label from displayLabel or displayLabelWithCount — Avaliação 4,6 de 5, 1.284 avaliações — and every symbol, number and count inside is hidden, so the value is said once.',
-      // language: en-US
-      'The value is written in the locale’s digits and, as a label read aloud, a whole value is written whole: 4 de 5, not 4,0 de 5.',
+      'The display is one image: role="img" with an aria-label from displayLabel or displayLabelWithCount — Rated 4.6 out of 5, 1,284 ratings — and every symbol, number and count inside is hidden, so the value is said once.',
+      'The value is written in the locale’s digits and, as a label read aloud, a whole value is written whole: 4 out of 5, not 4.0 out of 5.',
       'A partial star is a clip of one shape, never a color alone; the number beside it is the reading that does not depend on seeing the fraction.',
     ],
     snippets: [
@@ -860,8 +858,7 @@ export const REACT_RATING_DOCS = {
         id: 'rating-display-react-anatomy',
         language: 'tsx',
         label: 'Anatomy, as it reaches the DOM',
-        // language: pt-BR
-        source: `<div data-ui="rating" data-part="root" role="img" aria-label="Avaliação 4,6 de 5">
+        source: `<div data-ui="rating" data-part="root" role="img" aria-label="Rated 4.6 out of 5">
   <div data-part="symbols">
     <span data-part="item" style={{ '--slotted-rating-fill': 0.6 }}>
       <span data-part="symbol">…</span>
@@ -869,10 +866,9 @@ export const REACT_RATING_DOCS = {
     </span>
   </div>
   <span data-part="value" aria-hidden="true">
-    4,6
+    4.6
   </span>
 </div>;`,
-        // language: en-US
       }),
     ],
   },
@@ -943,9 +939,7 @@ export const REACT_RATING_DOCS = {
     ],
     accessibility: [
       'The summary is a region named by its aria-label. The figure, the scale and the count are text; the stars beside them are one image with its own name.',
-      // language: pt-BR
-      'Each level is named in full by levelLabel — 5 estrelas: 1.052 avaliações, 82% — so a reader hears the level, its count and its share without reading the bar. Filtering, each is a toggle with aria-pressed, disabled where nobody rated.',
-      // language: en-US
+      'Each level is named in full by levelLabel — 5 stars: 1,052 ratings, 82% — so a reader hears the level, its count and its share without reading the bar. Filtering, each is a toggle with aria-pressed, disabled where nobody rated.',
       'The spectrum’s axis, its interval and its mean are hidden: the count line says the margin or the interval in words, and the conclusion is text in a pill, never a color alone.',
     ],
     snippets: [
@@ -953,18 +947,16 @@ export const REACT_RATING_DOCS = {
         id: 'rating-summary-react-anatomy',
         language: 'tsx',
         label: 'Anatomy, as it reaches the DOM',
-        // language: pt-BR
         source: `<section data-ui="rating" data-part="root" data-variant="summary" aria-label="Ratings">
   <div data-part="aggregate">…</div>
-  <ul data-part="distribution" aria-label="Distribuição por estrelas">
+  <ul data-part="distribution" aria-label="Distribution by stars">
     <li>
-      <div data-part="level" role="group" aria-label="5 estrelas: 1.052 avaliações, 82%">
+      <div data-part="level" role="group" aria-label="5 stars: 1,052 ratings, 82%">
         …
       </div>
     </li>
   </ul>
 </section>;`,
-        // language: en-US
       }),
     ],
   },
