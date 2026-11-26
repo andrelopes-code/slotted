@@ -1,0 +1,78 @@
+---
+title: Button group
+description: Joins related actions into one bar that shares its edges, keeps every button's own behavior, and paints them from one place.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Naming the group
+
+The group is `role="group"` and joins its buttons by stylesheet alone, so it reads as one bar before hydration and without JavaScript. Every button keeps its own role, state and tab stop: Tab reaches each one in the order written. Name the group with `aria-label` or `aria-labelledby`; there is no `label` prop. A bar that needs one tab stop and arrow keys between its controls is a `toolbar`.
+
+## Tones
+
+`tone` paints every button under the group, so a bar states its color once. The seams between solid buttons take the darkest step of the tone, which keeps the edges legible. A button that states its own `tone` keeps it, as `Approve` does in the last bar.
+
+<Example name="tones" />
+
+## Variants
+
+`variant` chooses how the tone is painted: `solid` for the primary action of a view, `outline` for a bar beside other content, and `ghost` for a bar inside a dense row.
+
+<Example name="variants" />
+
+## Sizes
+
+`size` sets one step for every button under the group: `sm` for dense tables and toolbars, `md` for most views, `lg` for sparse layouts.
+
+<Example name="sizes" />
+
+## Orientation
+
+`orientation="vertical"` stacks the buttons and shares the horizontal edges instead of the vertical ones. Use it in a narrow column, such as the actions of one row in a side panel.
+
+<Example name="orientation" />
+
+## Alignment across the flow
+
+`align` positions the buttons across the flow. The default, `auto`, stretches them to one block size, so a bar that mixes sizes stays one shape. `start`, `center` and `end` keep each button at its own size and place it on that edge; `stretch` is the explicit form of `auto`.
+
+<Example name="align" />
+
+## Distribution along the flow
+
+`justify` positions the buttons along the flow. Writing it makes the group hold the whole line, so `end` puts a form's actions at the trailing edge and `between` pushes the first and last buttons apart.
+
+<Example name="justify" />
+
+## Full width
+
+`fullWidth` makes the group hold the line and shares it in equal segments, one per button. Use it for a choice that fills a card or a phone screen.
+
+<Example name="full-width" />
+
+## Separator
+
+`ButtonGroupSeparator` in React and `slButtonGroupSeparator` in Angular marks a boundary between two runs of buttons. The rule takes no room: it is painted in the column the shared edge already occupies, one step stronger than the seams. It takes its axis from the group, mirrored, so a rule in a row is vertical and a rule in a column is horizontal. The second bar sets `decorative`, which removes the rule from the accessibility tree when it is cosmetic.
+
+<Example name="separator" />
+
+## Toggle buttons
+
+A toggle button sits in a bar of actions and keeps the bar whole. Its pressed state is its own. A set of toggles that excludes one another is a `toggle-group`, which owns the value and the keyboard of the set.
+
+<Example name="toggle" />
+
+## Split action
+
+A main action and an icon action share one edge. The icon button needs an `aria-label`, because it has no text. A main action whose second half opens a menu of alternatives is a `split-button`, which wires the menu trigger and its keyboard.
+
+<Example name="split" />
+
+## Named runs
+
+A boundary that carries meaning takes a nested group with a name, not a rule: a screen reader announces `Edit` and `Destructive` and reads what is on either side. Each nested group paints its own buttons and keeps its own ends rounded.
+
+<Example name="runs" />

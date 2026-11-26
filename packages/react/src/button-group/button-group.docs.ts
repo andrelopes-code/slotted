@@ -50,7 +50,7 @@ export const REACT_BUTTON_GROUP_DOCS = {
       ],
       [
         'tone',
-        'accent | secondary | success | warning | danger',
+        'accent | secondary | neutral | info | success | warning | danger',
         '—',
         'ButtonGroup',
         'Painted onto every button under it, unless the button states its own',
@@ -100,7 +100,7 @@ export const REACT_BUTTON_GROUP_DOCS = {
         language: 'tsx',
         label: 'A split action: the main action and its menu share one edge',
         source:
-          '<ButtonGroup aria-label="Publish">\n  <Button onClick={publish}>Publish</Button>\n  <IconButton aria-label="More publish options" onClick={openMenu}>\n    <ChevronDown aria-hidden="true" />\n  </IconButton>\n</ButtonGroup>;',
+          '<ButtonGroup aria-label="Publish">\n  <Button onClick={publish}>Publish</Button>\n  <IconButton aria-label="More publish options" onClick={openMenu}>\n    <Glyph name="chevron-down" />\n  </IconButton>\n</ButtonGroup>;',
       }),
       defineSnippet({
         id: 'button-group-react-runs',

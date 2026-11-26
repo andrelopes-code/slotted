@@ -50,7 +50,7 @@ export const ANGULAR_BUTTON_GROUP_DOCS = {
       ],
       [
         'tone',
-        'accent | secondary | success | warning | danger',
+        'accent | secondary | neutral | info | success | warning | danger',
         '—',
         'SlButtonGroup',
         'Provided to every button under it, unless the button states its own',
@@ -93,7 +93,7 @@ export const ANGULAR_BUTTON_GROUP_DOCS = {
         language: 'angular',
         label: 'A split action: the main action and its menu share one edge',
         source:
-          '<div slButtonGroup aria-label="Publish">\n  <button slButton (click)="publish()">Publish</button>\n  <button slIconButton aria-label="More publish options" (click)="openMenu()">\n    <ng-icon aria-hidden="true" name="lucideChevronDown"></ng-icon>\n  </button>\n</div>',
+          '<div slButtonGroup aria-label="Publish">\n  <button slButton (click)="publish()">Publish</button>\n  <button slIconButton aria-label="More publish options" (click)="openMenu()">\n    <svg slGlyph name="chevron-down"></svg>\n  </button>\n</div>',
       }),
       defineSnippet({
         id: 'button-group-angular-runs',
