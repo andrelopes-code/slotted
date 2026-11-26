@@ -194,7 +194,9 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'Both slots',
       language: 'angular',
       source: `<div slDateField>
-  <span slDateFieldStart><span slIcon><svg slGlyph name="calendar"></svg></span></span>
+  <span slDateFieldStart
+    ><span slIcon><svg slGlyph name="calendar"></svg></span
+  ></span>
   <span slDateFieldEnd>UTC-3</span>
 </div>`,
     }),
