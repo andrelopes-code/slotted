@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/page-header/contract.json';
@@ -201,6 +202,21 @@ describe('PageHeader', () => {
     expect(back.querySelector('svg[data-glyph="arrow-left"]')).not.toBeNull();
     expect(screen.getByRole('region', { name: 'Page header' })).toBe(area());
     expect(root()).toHaveAttribute('data-expanded');
+  });
+
+  /** The server runs no effect: a header that starts collapsed already hides its area. */
+  it('renders the area of a collapsed header inert and hidden on the server', () => {
+    const html = renderToString(
+      <PageHeader defaultExpanded={false}>
+        <PageHeaderArea>
+          <PageHeaderTitle>Orders</PageHeaderTitle>
+        </PageHeaderArea>
+      </PageHeader>,
+    );
+
+    const area = /<div[^>]*data-part="header-area"[^>]*>/.exec(html)?.[0];
+    expect(area).toContain('aria-hidden="true"');
+    expect(area).toContain('inert=""');
   });
 
   it('collapses from the toggle with the reason the device gave, and stays a button', () => {

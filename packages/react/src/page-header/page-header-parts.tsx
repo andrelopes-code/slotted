@@ -1,5 +1,4 @@
 import { definedProps, keyedProps } from '@slotted/core/selector-key';
-import { useEffect, useState } from 'react';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
 
 import { Glyph, Icon } from '../icon';
@@ -47,14 +46,6 @@ import type {
  */
 function activationReason(event: MouseEvent) {
   return event.detail === 0 ? ('keyboard' as const) : ('pointer' as const);
-}
-
-function attach<T extends HTMLElement>(
-  ref: PageHeaderPartComponentProps['ref'] | undefined,
-  node: T | null,
-) {
-  if (typeof ref === 'function') ref(node as never);
-  else if (ref !== null && ref !== undefined) (ref as { current: T | null }).current = node;
 }
 
 /**
@@ -262,22 +253,11 @@ export function PageHeaderArea({
   ...nativeProps
 }: PageHeaderAreaProps) {
   const { expanded, ids, scrolled, t } = usePageHeader();
-  const [element, setElement] = useState<HTMLElement | null>(null);
   const closedByControl = !expanded && !scrolled;
-
-  useEffect(() => {
-    if (element === null) return;
-    if (closedByControl) {
-      element.setAttribute('inert', '');
-      element.setAttribute('aria-hidden', 'true');
-    } else {
-      element.removeAttribute('inert');
-      element.removeAttribute('aria-hidden');
-    }
-  }, [element, closedByControl]);
 
   const rootProps: PageHeaderAreaRootProps = keyedProps({
     ...nativeProps,
+    ...(closedByControl ? { 'aria-hidden': true, inert: true } : {}),
     'aria-label': ariaLabel ?? t('headerArea'),
     children,
     className,
@@ -287,15 +267,7 @@ export function PageHeaderArea({
     style,
   });
   if (render !== undefined) return render(rootProps);
-  return (
-    <div
-      {...rootProps}
-      ref={(node) => {
-        setElement(node);
-        attach(ref, node);
-      }}
-    />
-  );
+  return <div {...rootProps} ref={ref} />;
 }
 
 /**
