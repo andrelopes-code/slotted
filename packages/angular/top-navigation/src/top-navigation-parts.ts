@@ -19,6 +19,7 @@ import {
   HostAttributeToken,
   inject,
   input,
+  type OnInit,
   signal,
   untracked,
   ViewEncapsulation,
@@ -265,7 +266,7 @@ export class SlTopNavigationContext {
     '[attr.aria-label]': 'ariaLabel()',
   },
 })
-export class SlTopNavigationNav {
+export class SlTopNavigationNav implements OnInit {
   private readonly navigation = inject(SlTopNavigation);
   private readonly menu = inject(SlNavigationMenu);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
@@ -275,17 +276,18 @@ export class SlTopNavigationNav {
     () => this.writtenLabel ?? this.navigation.t('navigation'),
   );
 
+  /* Built here and placed on init, so a server render holds it after the nav. */
+  private readonly panel = this.native.ownerDocument.createElement('div');
+
   constructor() {
-    const document = this.native.ownerDocument;
-    const panel = document.createElement('div');
+    const panel = this.panel;
     writeSelectorKey(panel, 'part', 'panel');
     panel.id = this.navigation.ids.panelId;
-    const list = document.createElement('ul');
+    const list = this.native.ownerDocument.createElement('ul');
     writeSelectorKey(list, 'part', 'panel-list');
     panel.appendChild(list);
 
     afterNextRender(() => {
-      this.native.insertAdjacentElement('afterend', panel);
       this.navigation.panelNode.set(panel);
       this.navigation.panelListNode.set(list);
     });
@@ -310,6 +312,10 @@ export class SlTopNavigationNav {
       }
       panel.remove();
     });
+  }
+
+  ngOnInit() {
+    this.native.insertAdjacentElement('afterend', this.panel);
   }
 }
 

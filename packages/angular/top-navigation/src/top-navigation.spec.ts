@@ -222,6 +222,22 @@ describe('SlTopNavigation', () => {
     expect(part('nav').nextElementSibling).toBe(part('panel'));
   });
 
+  /* A server render already holds the panel after the nav: the same picture at any width. */
+  it('draws the panel after the nav in a server render', async () => {
+    widthOf(1280);
+    await TestBed.configureTestingModule({ imports: [Host] }).compileComponents();
+    const scope = globalThis as { ngServerMode?: boolean };
+    scope.ngServerMode = true;
+    const server = TestBed.createComponent(Host);
+    server.detectChanges();
+    delete scope.ngServerMode;
+
+    const nav = server.nativeElement.querySelector('[data-part="nav"]') as HTMLElement;
+    expect(nav.nextElementSibling?.getAttribute('data-part')).toBe('panel');
+    expect(nav.nextElementSibling?.querySelector('[data-part="panel-list"]')).not.toBeNull();
+    server.destroy();
+  });
+
   it('follows a change of the language in place', async () => {
     await mount(1280);
     locale.set('en-US');
