@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/side-navigation/contract.json';
@@ -339,6 +340,30 @@ describe('SideNavigation', () => {
     const label = link('rel').querySelector('[data-part="label"]') as HTMLElement;
     expect(trigger('rel').getAttribute('aria-labelledby')).toBe(label.id);
     expect(screen.getByRole('button', { name: 'Reports' })).toBe(trigger('rel'));
+  });
+
+  /** The server has no effects: the first render already knows the row holds a link. */
+  it('names a trigger beside a link in the server render', () => {
+    const html = renderToString(
+      <SideNavigation>
+        <SideNavigationList>
+          <SideNavigationItem value="rel">
+            <SideNavigationLink href="#rel">
+              <SideNavigationLabel>Reports</SideNavigationLabel>
+            </SideNavigationLink>
+            <SideNavigationTrigger />
+          </SideNavigationItem>
+        </SideNavigationList>
+      </SideNavigation>,
+    );
+
+    const labelId =
+      /<span[^>]*data-part="label"[^>]*id="([^"]+)"|<span[^>]*id="([^"]+)"[^>]*data-part="label"/.exec(
+        html,
+      );
+    const named = /<button[^>]*aria-labelledby="([^"]+)"[^>]*data-part="trigger"/.exec(html);
+    expect(named?.[1]).toBeDefined();
+    expect(named?.[1]).toBe(labelId?.[1] ?? labelId?.[2]);
   });
 
   /** A command in the column is a button with the same row, and never current. */

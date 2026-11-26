@@ -7,8 +7,10 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
 import { truncateMiddle } from '@slotted/core/text';
 import {
+  Children,
   createContext,
   useCallback,
+  isValidElement,
   useContext,
   useEffect,
   useId,
@@ -140,7 +142,13 @@ export function SideNavigationItem({
   const parent = useParentItem();
   const baseId = useId();
 
-  const [hasLink, setHasLink] = useState(false);
+  /* Read from the children too: the server runs no effect, and the trigger
+     beside a link renders before the link registers. */
+  const [hasLink, setHasLink] = useState(() =>
+    Children.toArray(children).some(
+      (child) => isValidElement(child) && child.type === SideNavigationLink,
+    ),
+  );
   const [hasGroup, setHasGroup] = useState(false);
   const [clipped, setClipped] = useState(false);
   const [labelText, setLabelText] = useState('');
