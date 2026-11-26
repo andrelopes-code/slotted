@@ -882,6 +882,10 @@ describe('SlRatingSummary', () => {
     expect(
       ticks.map((tick) => tick.querySelector('[data-part="tick-share"]')?.textContent),
     ).toEqual(['1%', '1%', '4%', '12%', '82%']);
+    expect(ticks.map((tick) => tick.firstElementChild?.getAttribute('data-part'))).toEqual(
+      Array(5).fill('tick-label'),
+    );
+    expect(ticks[0]?.firstElementChild?.hasAttribute('data-part-tick-label')).toBe(true);
 
     const buckets = [...host.querySelectorAll('[data-part="sentiment"] > [data-part="bucket"]')];
     expect(buckets.map((bucket) => bucket.getAttribute('data-tone'))).toEqual([

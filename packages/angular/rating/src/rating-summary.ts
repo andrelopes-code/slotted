@@ -76,8 +76,11 @@ interface SummaryBucket {
   standalone: true,
   exportAs: 'slRatingSummary',
   imports: [NgTemplateOutlet, SlGlyph, SlIcon, SlRatingDisplay],
-  template: `<ng-template #levelLabel let-level
-      ><span data-part="level-label" data-part-level-label=""
+  template: `<ng-template #levelLabel let-level let-part="part"
+      ><span
+        [attr.data-part]="part"
+        [attr.data-part-level-label]="part === 'level-label' ? '' : null"
+        [attr.data-part-tick-label]="part === 'tick-label' ? '' : null"
         ><span>{{ level }}</span
         ><span slIcon><svg slGlyph name="star"></svg></span></span
     ></ng-template>
@@ -140,10 +143,9 @@ interface SummaryBucket {
         }
       </ul>
       <ng-template #levelBody let-level
-        ><ng-container *ngTemplateOutlet="levelLabel; context: { $implicit: level.level }" /><span
-          data-part="track"
-          data-part-track=""
-          aria-hidden="true"
+        ><ng-container
+          *ngTemplateOutlet="levelLabel; context: { $implicit: level.level, part: 'level-label' }"
+        /><span data-part="track" data-part-track="" aria-hidden="true"
           ><span
             data-part="indicator"
             data-part-indicator=""
@@ -196,7 +198,10 @@ interface SummaryBucket {
           @for (level of lowestFirst(); track level.level) {
             <span data-part="tick" data-part-tick=""
               ><ng-container
-                *ngTemplateOutlet="levelLabel; context: { $implicit: level.level }"
+                *ngTemplateOutlet="
+                  levelLabel;
+                  context: { $implicit: level.level, part: 'tick-label' }
+                "
               /><span data-part="tick-share" data-part-tick-share="">{{
                 level.shareText
               }}</span></span
