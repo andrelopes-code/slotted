@@ -127,16 +127,16 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'segmented-control-angular-states',
       language: 'angular',
       label: 'A segment out of action inside a live control',
-      source: `<div slSegmentedControl aria-label="Plano" defaultValue="starter">
-  <label slSegment value="starter">Inicial</label>
-  <label slSegment value="enterprise" disabled>Corporativo</label>
+      source: `<div slSegmentedControl aria-label="Plan" defaultValue="starter">
+  <label slSegment value="starter">Starter</label>
+  <label slSegment value="enterprise" disabled>Enterprise</label>
 </div>`,
     }),
   },
   {
     id: 'iconOnly',
     title: 'Marks without words',
-    note: 'A segment with only a mark draws square and takes its accessible name from an aria-label, which the family reads from the host and writes onto the radio that holds the focus.',
+    note: 'A segment with only a mark draws square and takes its accessible name from an aria-label, which the segment reads from its host and writes onto the radio that holds the focus.',
     snippet: defineSnippet({
       id: 'segmented-control-angular-icon-only',
       language: 'angular',
@@ -174,7 +174,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<div slSegmentedControl aria-label="Report" condense="icons" defaultValue="table">
   <label slSegment value="table">
     <ng-icon slSegmentIcon name="lucideTable" />
-    Tabela
+    Table
   </label>
 </div>`,
     }),
@@ -182,7 +182,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'width',
     title: 'Content width, or the whole line',
-    note: 'Left alone every column is the widest label’s, which is the rule Carbon states; fullWidth spreads the same equal columns across the line it is given.',
+    note: 'Left alone every column is the widest label’s; fullWidth spreads the same equal columns across the line it is given.',
     snippet: defineSnippet({
       id: 'segmented-control-angular-width',
       language: 'angular',
@@ -219,7 +219,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'segmented-control-angular-form',
       language: 'angular',
       label: 'A control a reactive form owns',
-      source: `<div slSegmentedControl aria-label="Moeda" required [formControl]="currency">
+      source: `<div slSegmentedControl aria-label="Currency" required [formControl]="currency">
   <label slSegment value="brl">BRL</label>
   <label slSegment value="usd">USD</label>
 </div>`,
@@ -227,7 +227,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Long and mirrored content',
     note: 'A label longer than its column, a five-segment set in a narrow frame, and a right-to-left string inside a left-to-right page. Each clips at the ellipsis and keeps its whole text.',
     snippet: defineSnippet({
       id: 'segmented-control-angular-content',
@@ -354,7 +354,7 @@ export const ANGULAR_SEGMENTED_CONTROL_DOCS = {
         'boolean',
         '—',
         'slSegmentedControl',
-        'Enforced by the family, because a radio ignores readonly: the change is refused on the click a pointer and Space share, and the control keeps its colors and its tab stops',
+        'Enforced by the segmented control, because a radio ignores readonly: the change is refused on the click a pointer and Space share, and the control keeps its colors and its tab stops',
       ],
       [
         'invalid',
@@ -391,7 +391,7 @@ export const ANGULAR_SEGMENTED_CONTROL_DOCS = {
         'directive on a label',
         '—',
         'the consumer’s element',
-        'The segment is a directive, so the label is the consumer’s own: every attribute, every listener and every structural directive around it stay exactly as they were written. The radio inside it is the family’s and is not substitutable',
+        'The segment is a directive, so the label is the consumer’s own: every attribute, every listener and every structural directive around it stay exactly as they were written. The radio inside it belongs to the segment and is not substitutable',
       ],
       [
         'slSegmentIcon',
@@ -412,7 +412,7 @@ export const ANGULAR_SEGMENTED_CONTROL_DOCS = {
         '(defaults: Partial<SegmentedControlDefaults>) => Provider',
         '—',
         'an injector',
-        'The four decisions an application takes once, at the root or on one route. size is outranked by the field around the control',
+        'The five decisions an application takes once, at the root or on one route. size is outranked by the field around the control',
       ],
       [
         'formControl, ngModel',
@@ -424,9 +424,9 @@ export const ANGULAR_SEGMENTED_CONTROL_DOCS = {
     ]),
     accessibility: [
       'The pattern is the WAI-ARIA APG’s Radio Group (w3.org/WAI/ARIA/apg/patterns/radio/), and its entire keyboard table is the platform’s: Tab lands on the checked segment or on the first when none is checked, Space checks the focused one, both pairs of arrows move focus and the choice together, the set wraps, and disabled segments are skipped — including the arrow directions of a right-to-left document.',
-      'A segment is a real input type="radio" and not a button. Primer builds the row of buttons and pays one tab stop per segment where the pattern gives one for the set; Angular Material writes radiogroup around children carrying aria-pressed, which is a group whose role and children disagree. The family whose items are buttons is toggle-group, and the difference a reader feels is the arrows.',
+      'A segment is a real input type="radio" and not a button, so the group is one tab stop and the arrows move the choice. A set whose items are buttons is ToggleGroup.',
       'The role is withdrawn inside a field group, whose fieldset and legend already name the set, and a role the consumer wrote on the host survives both — it is read with HostAttributeToken before the host bindings write.',
-      'The ring is drawn on the segment and put out on the radio that holds the focus, so the family never paints two rings in two colors. It sits on the segment’s own edge, because the segments are flush inside the track and an offset ring would be drawn across the neighbour beside it.',
+      'The ring is drawn on the segment and put out on the radio that holds the focus, so the segmented control never paints two rings in two colors. It sits on the segment’s own edge, because the segments are flush inside the track and an offset ring would be drawn across the neighbour beside it.',
       'Read-only has no platform answer for a radio, so it is enforced: the change is refused on the click a pointer and Space share, aria-readonly announces it, and the control keeps its tab stops and its full contrast. A refused change also puts the neighbour back, because the platform restores only the element that was clicked.',
       'The thumb is shorter than the control it lives in, so the radio reaches the track’s own edge and the target is the control’s height rather than the thumb’s. With the segment never narrower than 24 CSS pixels, WCAG 2.2 SC 2.5.8 holds at the smallest step and the tightest density.',
     ],
@@ -454,7 +454,7 @@ export const ANGULAR_SEGMENTED_CONTROL_DOCS = {
       defineSnippet({
         id: 'segmented-control-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the segmented control for an application',
         source: `[data-ui='segmented-control'] {
   --slotted-segmented-control-radius: var(--slotted-radius-full);
   --slotted-segmented-control-inset: var(--slotted-space-2);

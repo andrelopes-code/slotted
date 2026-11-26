@@ -126,11 +126,11 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'segmented-control-react-states',
       language: 'tsx',
       label: 'A segment out of action inside a live control',
-      source: `<SegmentedControl aria-label="Plano" defaultValue="starter">
-  <Segment value="starter">Inicial</Segment>
-  <Segment value="team">Equipe</Segment>
+      source: `<SegmentedControl aria-label="Plan" defaultValue="starter">
+  <Segment value="starter">Starter</Segment>
+  <Segment value="team">Team</Segment>
   <Segment disabled value="enterprise">
-    Corporativo
+    Enterprise
   </Segment>
 </SegmentedControl>;`,
     }),
@@ -138,7 +138,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'iconOnly',
     title: 'Marks without words',
-    note: 'A segment with only a mark draws square and takes its accessible name from an aria-label on its radio, which is the one thing the family cannot supply for a consumer’s own artwork.',
+    note: 'A segment with only a mark draws square and takes its accessible name from an aria-label on its radio, which is the one thing the segmented control cannot supply for a consumer’s own artwork.',
     snippet: defineSnippet({
       id: 'segmented-control-react-icon-only',
       language: 'tsx',
@@ -185,7 +185,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'width',
     title: 'Content width, or the whole line',
-    note: 'Left alone every column is the widest label’s, which is the rule Carbon states; fullWidth spreads the same equal columns across the line it is given.',
+    note: 'Left alone every column is the widest label’s; fullWidth spreads the same equal columns across the line it is given.',
     snippet: defineSnippet({
       id: 'segmented-control-react-width',
       language: 'tsx',
@@ -218,7 +218,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'form',
     title: 'In a form, and submitted',
-    note: 'The segments are real radios sharing one name, so the value reaches FormData with no wiring at all — and required puts the browser’s own constraint validation behind it.',
+    note: 'The segments are real radios sharing one name, so the value reaches FormData with no wiring at all.',
     snippet: defineSnippet({
       id: 'segmented-control-react-form',
       language: 'tsx',
@@ -230,7 +230,7 @@ const scenes: ReferenceSceneMeta[] = [
     console.log(data.get('currency'));
   }}
 >
-  <SegmentedControl aria-label="Moeda" defaultValue="brl" name="currency">
+  <SegmentedControl aria-label="Currency" defaultValue="brl" name="currency">
     <Segment value="brl">BRL</Segment>
     <Segment value="usd">USD</Segment>
   </SegmentedControl>
@@ -239,7 +239,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Long and mirrored content',
     note: 'A label longer than its column, a five-segment set in a narrow frame, and a right-to-left string inside a left-to-right page. Each clips at the ellipsis and keeps its whole text.',
     snippet: defineSnippet({
       id: 'segmented-control-react-content',
@@ -291,7 +291,7 @@ const events: EventRow[] = [
   {
     name: 'onChange, onClick, onFocus, onBlur, on each segment',
     payload: 'the element’s own events',
-    when: 'Whenever that segment’s radio fires them. The family composes with a consumer’s handler rather than replacing it: the consumer’s runs first, and always runs. Calling preventDefault() in onClick stops the change as well.',
+    when: 'Whenever that segment’s radio fires them. The segmented control composes with a consumer’s handler rather than replacing it: the consumer’s runs first, and always runs. Calling preventDefault() in onClick stops the change as well.',
   },
 ];
 
@@ -370,7 +370,7 @@ export const REACT_SEGMENTED_CONTROL_DOCS = {
         'boolean',
         '—',
         'SegmentedControl',
-        'Enforced by the family, because a radio ignores readonly: the change is refused on the click a pointer and Space share, and the control keeps its colors and its tab stops',
+        'Enforced by the segmented control, because a radio ignores readonly: the change is refused on the click a pointer and Space share, and the control keeps its colors and its tab stops',
       ],
       [
         'invalid',
@@ -414,7 +414,7 @@ export const REACT_SEGMENTED_CONTROL_DOCS = {
         '(props: SegmentedControlRootProps | SegmentRootProps) => ReactNode',
         '—',
         'SegmentedControl, Segment',
-        'Substitutes either root and hands it every attribute. The radio is fixed: a segment that became a button or a link would lose the semantics this family exists to have, and a row that navigates is tabs',
+        'Substitutes either root and hands it every attribute. The radio is fixed: a segment that became a button or a link would lose the semantics of a radio group, and a row that navigates is tabs',
       ],
       [
         'ref',
@@ -432,10 +432,10 @@ export const REACT_SEGMENTED_CONTROL_DOCS = {
       ],
       [
         'SegmentedControlDefaultsProvider',
-        '{ condense, fullWidth, orientation, size }',
+        '{ condense, fullWidth, orientation, size, variant }',
         '—',
         'a subtree',
-        'The four decisions an application takes once. size is outranked by the field around the control',
+        'The five decisions an application takes once. size is outranked by the field around the control',
       ],
       [
         'role',
@@ -447,9 +447,9 @@ export const REACT_SEGMENTED_CONTROL_DOCS = {
     ]),
     accessibility: [
       'The pattern is the WAI-ARIA APG’s Radio Group (w3.org/WAI/ARIA/apg/patterns/radio/), and its entire keyboard table is the platform’s: Tab lands on the checked segment or on the first when none is checked, Space checks the focused one, both pairs of arrows move focus and the choice together, the set wraps, and disabled segments are skipped — including the arrow directions of a right-to-left document.',
-      'A segment is a real input type="radio" and not a button. Primer builds the row of buttons and pays one tab stop per segment where the pattern gives one for the set; Angular Material writes radiogroup around children carrying aria-pressed, which is a group whose role and children disagree. The family whose items are buttons is toggle-group, and the difference a reader feels is the arrows.',
-      'That is why the segments share a name, and why one is generated when none is written: grouping is by name within the form owner, so an unnamed set is not a set. The value reaches FormData with no wiring, which is what makes this the family for a choice a form submits.',
-      'The ring is drawn on the segment and put out on the radio that holds the focus, so the family never paints two rings in two colors. It sits on the segment’s own edge rather than off it, because the segments are flush inside the track and an offset ring would be drawn across the neighbour beside it.',
+      'A segment is a real input type="radio" and not a button, so the group is one tab stop and the arrows move the choice. A set whose items are buttons is ToggleGroup.',
+      'That is why the segments share a name, and why one is generated when none is written: grouping is by name within the form owner, so an unnamed set is not a set. The value reaches FormData with no wiring, which makes it suitable for a choice a form submits.',
+      'The ring is drawn on the segment and put out on the radio that holds the focus, so the segmented control never paints two rings in two colors. It sits on the segment’s own edge rather than off it, because the segments are flush inside the track and an offset ring would be drawn across the neighbour beside it.',
       'Read-only has no platform answer for a radio, so it is enforced: the change is refused on the click a pointer and Space share, aria-readonly announces it, and the control keeps its tab stops and its full contrast — it must not be mistaken for an unavailable one.',
       'The thumb is shorter than the control it lives in, so the radio reaches the track’s own edge and the target is the control’s height rather than the thumb’s. With the segment never narrower than 24 CSS pixels, WCAG 2.2 SC 2.5.8 holds at the smallest step and the tightest density.',
       'Condensing hides the words and keeps them: the accessible name of every segment is the same whether the control has room for its labels or not.',
@@ -480,7 +480,7 @@ export const REACT_SEGMENTED_CONTROL_DOCS = {
       defineSnippet({
         id: 'segmented-control-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the segmented control for an application',
         source: `[data-ui='segmented-control'] {
   --slotted-segmented-control-radius: var(--slotted-radius-full);
   --slotted-segmented-control-inset: var(--slotted-space-2);

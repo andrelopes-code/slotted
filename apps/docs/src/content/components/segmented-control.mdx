@@ -1,0 +1,86 @@
+---
+title: Segmented control
+description: Chooses exactly one option from a short set shown side by side, and applies it at once.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Choosing one option
+
+The control is a group of native radio inputs that share one `name`, drawn as a track with a thumb behind the chosen segment. The group is named by `aria-label`, or by the label of a surrounding field. Pass `defaultValue` to start with a segment chosen and let the control own the choice. The choice applies when the segment is pressed; there is no separate confirmation step. Use it for a setting or a view of one screen with a short set of options; a set that navigates is `Tabs`, and a set that allows several chosen options is `ToggleGroup`.
+
+## Sizes
+
+`size` takes `sm`, `md` or `lg`. Each step reads the control scale, so the control is as tall as a text field or a button of the same step: `sm` for dense toolbars, `md` for most forms, `lg` for sparse forms. Inside a field the control takes the field's size.
+
+<Example name="sizes" />
+
+## Variants
+
+`variant="track"`, the default, draws a box with a thumb behind the chosen segment, and all segments share the width of the widest label. `variant="underline"` draws the words alone, each as wide as itself, with the chosen one in the text color and underlined. The semantics, the keyboard and the single tab stop are the same in both.
+
+<Example name="variants" />
+
+## Orientation
+
+`orientation="vertical"` stands the segments in a column and moves the thumb along it. A horizontal set writes `aria-orientation="horizontal"`, because the `radiogroup` role implies vertical. The arrow keys move the choice on both axes.
+
+<Example name="orientation" />
+
+## Icons
+
+A segment takes an `icon` in React, or a `slSegmentIcon` element in Angular, drawn before its words. The icon is hidden from assistive technology, and the words name the segment. A glyph from the `icon` family takes its size from the control step.
+
+<Example name="icons" />
+
+A segment whose mark is its whole content takes an `aria-label`, which the binding writes on the radio, so the segment is named once.
+
+<Example name="icon-only" />
+
+## Condensing
+
+`condense="icons"` hides the words and keeps the marks when the control is narrower than its labels need. The words stay in the DOM, so each segment has the same accessible name at every width. The control takes the width of its parent, and the width is read from the control itself, not from the viewport.
+
+<Example name="condense" />
+
+`condense="vertical"` keeps the words and stands the segments in a column instead. The control reads whether a label overflows its column while the row is drawn, so the width it needs follows the language of the labels. It returns to the row once it has that width again, and `aria-orientation` follows the axis drawn. The server renders the row as declared.
+
+<Example name="condense-vertical" />
+
+## States
+
+`disabled` on a `Segment` takes one option out of action and the arrow keys skip it. `disabled` on the control applies to every segment and sets the native attribute. `readOnly` refuses every change and keeps the colors and the tab stops, and the control sets `aria-readonly`. `invalid` writes `aria-invalid`, and inside an invalid field the control takes the state with no wiring. `required` sets `aria-required` on the group. Press Q2 in the fiscal quarter: the value stays at Q3.
+
+<Example name="states" />
+
+## Controlled
+
+Pass `value` to own the choice. The change request arrives in `onValueChange` in React, and in `valueChange` in Angular with `value` and `previous`, the reason, and `cancel()`. The control moves only when the new value is passed back, and `cancel()` refuses the move before anything commits. Here a delivered order cannot be changed.
+
+<Example name="controlled" />
+
+## Inside a field
+
+The control takes the size, the unavailable state and the description from the field. The field label names the group through `aria-labelledby`, because the root is a `div` that a `label` element cannot reach. Pass `aria-label` to name the group in another way.
+
+<Example name="field" />
+
+## Forms
+
+The radios share one name, so a form submits the chosen value under it with no wiring: `name="shipping"` reaches `FormData` in React. Without a `name`, the control generates one. In Angular, `formControlName`, `formControl` and `ngModel` bind the value, and `required` validates the set as one: the form control is invalid while no segment is chosen. Press the button to submit the chosen method.
+
+<Example name="form" />
+
+## Defaults
+
+A defaults provider sets `size`, `orientation`, `condense`, `fullWidth` and `variant` once for every control under it: `SegmentedControlDefaultsProvider` in React, `provideSegmentedControlDefaults` in Angular. `fullWidth` spreads the equal columns across the whole line; left alone, every column takes the width of the widest label. A control that states a value of its own keeps it, as the third control does here.
+
+<Example name="defaults" />
+
+## Keyboard
+
+Tab moves focus into the group, to the chosen segment, or to the first segment when none is chosen. Arrow Right and Arrow Down check the next segment, Arrow Left and Arrow Up check the previous one, and both wrap at the ends. Space checks the focused segment. The keyboard is the platform's radio group, so the group is one tab stop. While nothing is chosen there is no thumb.
+
+<Example name="keyboard" />
