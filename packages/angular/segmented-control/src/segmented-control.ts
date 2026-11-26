@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import { createCondense } from '@slotted/core/overflow';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
@@ -13,6 +14,7 @@ import {
   inject,
   input,
   output,
+  PLATFORM_ID,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
@@ -263,9 +265,11 @@ export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validat
 
   constructor() {
     const root: HTMLElement = inject(ElementRef).nativeElement;
+    /* A server document draws nothing to measure, so the row stands as declared. */
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
 
     effect((onCleanup) => {
-      if (this.resolvedCondense() !== 'vertical') return;
+      if (!browser || this.resolvedCondense() !== 'vertical') return;
 
       const handle = createCondense(root, {
         labels: () => [...root.querySelectorAll('[data-part="item"] [data-part="label"]')],

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
@@ -241,6 +241,22 @@ describe('SlSegmentedControl', () => {
     expect(control(fixture)?.getAttribute('data-condense')).toBe('vertical');
     expect(control(fixture)?.getAttribute('data-orientation')).toBe('horizontal');
     expect(control(fixture)?.getAttribute('aria-orientation')).toBe('horizontal');
+  });
+
+  /* A server document has no frames to measure in: the row is what it draws. */
+  it('renders condense vertical on the server without measuring', () => {
+    const frame = window.requestAnimationFrame;
+    Object.assign(window, { requestAnimationFrame: undefined });
+
+    try {
+      const fixture = renderTemplate(`<div slSegmentedControl condense="vertical">${SET}</div>`, [
+        { provide: PLATFORM_ID, useValue: 'server' },
+      ]);
+
+      expect(control(fixture)?.getAttribute('data-orientation')).toBe('horizontal');
+    } finally {
+      Object.assign(window, { requestAnimationFrame: frame });
+    }
   });
 
   it('lets an application state its axes once, and one control outrank it', () => {
