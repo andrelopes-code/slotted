@@ -106,7 +106,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: true,
     purpose:
-      'The segment that slides along the track to the current link, aria-hidden and positioned by the family from a measurement. Zero size while nothing is current.',
+      'The segment that slides along the track to the current link, aria-hidden and positioned by the table of contents from a measurement. Zero size while nothing is current.',
   },
   {
     part: 'skeleton',
@@ -145,12 +145,12 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'source',
     title: 'Read from the document’s own headings',
-    note: 'The returns policy is prose; nobody wrote a list for it. source points at the article, the family reads its h2 and h3 after the view is built, writes an id on each heading that has none — “Return periods” becomes #return-periods — and rebuilds the list when the article changes.',
+    note: 'The returns policy is prose; nobody wrote a list for it. source points at the article, the table of contents reads its h2 and h3 after the view is built, writes an id on each heading that has none — “Return periods” becomes #return-periods — and rebuilds the list when the article changes.',
     snippet: defineSnippet({
       id: 'table-of-contents-angular-source',
       language: 'angular',
       label: 'The headings of a region',
-      source: `<nav slTableOfContents label="Neste artigo" [levels]="[2, 3]" [source]="article"></nav>
+      source: `<nav slTableOfContents label="In this article" [levels]="[2, 3]" [source]="article"></nav>
 <div #article slProse>…</div>`,
     }),
   },
@@ -242,7 +242,7 @@ const items = nestOutline(toc); // [{ id, label, level }]`,
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the table of contents did not choose',
     note: 'A heading of eleven words wraps to three lines and stays whole; an order reference with no space breaks inside itself rather than widening the column; an Arabic heading reads from the right. The bar cuts nothing either: it scrolls.',
     snippet: defineSnippet({
       id: 'table-of-contents-angular-content',
@@ -299,7 +299,7 @@ const items = nestOutline(toc); // [{ id, label, level }]`,
   {
     id: 'composition',
     title: 'Beside a resizable column, and with its own link',
-    note: 'The list sits in a region a splitter sizes; the document scrolls in the body beside it, and the family finds that scroller from the first section without being told. Each link’s content is the consumer’s to shape: the template is handed the entry and whether it is current.',
+    note: 'The list sits in a region a splitter sizes; the document scrolls in the body beside it, and the table of contents finds that scroller from the first section without being told. Each link’s content is the consumer’s to shape: the template is handed the entry and whether it is current.',
     snippet: defineSnippet({
       id: 'table-of-contents-angular-composition',
       language: 'angular',
@@ -423,7 +423,7 @@ export const ANGULAR_TABLE_OF_CONTENTS_DOCS = {
         "'vertical' | 'horizontal' | 'collapsed'",
         'vertical',
         'slTableOfContents',
-        'The column, the bar, or the trigger with the list under it. The consumer’s breakpoint decides; the family never decides by width',
+        'The column, the bar, or the trigger with the list under it. The consumer’s breakpoint decides; the table of contents never decides by width',
       ],
       [
         'size',
@@ -510,14 +510,14 @@ export const ANGULAR_TABLE_OF_CONTENTS_DOCS = {
         'the host’s own attributes',
         '—',
         'the host',
-        'Every attribute written on the element stays. A name the consumer writes wins over the label and the messages, read through HostAttributeToken before the family writes its own',
+        'Every attribute written on the element stays. A name the consumer writes wins over the label and the messages, read through HostAttributeToken before the table of contents writes its own',
       ],
     ]),
     accessibility: [
       'The APG has no pattern for a table of contents (w3.org/WAI/ARIA/apg/patterns/, read 2026-09-16). What applies is a navigation landmark with a name, real links, and aria-current="location" from ARIA 1.2 — the token for the current place within a context — on exactly one link at a time.',
-      'The platform supplies the landmark, the list of N items and the links; the family adds the name, the current token, and the arrow keys the Disclosure Navigation Menu example lists as optional, for the keyboard user who runs no screen reader. Every link stays in the tab sequence: nothing rolls.',
+      'The platform supplies the landmark, the list of N items and the links; the table of contents adds the name, the current token, and the arrow keys the Disclosure Navigation Menu example lists as optional, for the keyboard user who runs no screen reader. Every link stays in the tab sequence: nothing rolls.',
       'After a press, focus moves to the target with tabindex="-1" lent to it until it blurs, so a screen reader continues reading from the section and not from the list. A fragment navigation on its own moves only the sequential focus starting point.',
-      'The collapsed trigger is a native button with aria-expanded and aria-controls; ArrowDown opens the list onto its first link, Escape closes it back onto the button, and a press outside closes it through the same dismissable layer every overlay in the library uses.',
+      'The collapsed trigger is a native button with aria-expanded and aria-controls; ArrowDown opens the list onto its first link, Escape closes it back onto the button, and a press outside closes it through the same dismissable layer every overlay in Slotted uses.',
       'The scroll is smooth unless the reader asked for reduced motion, read from prefers-reduced-motion; the marker’s travel and the chevron’s turn read the motion scale, which the theme collapses under the same query.',
     ],
     snippets: [
@@ -552,7 +552,7 @@ export const ANGULAR_TABLE_OF_CONTENTS_DOCS = {
       defineSnippet({
         id: 'table-of-contents-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the table of contents for an application',
         source: `[data-ui='table-of-contents'] {
   --slotted-table-of-contents-indent: var(--slotted-space-6);
   --slotted-table-of-contents-track-color: var(--slotted-border-strong);

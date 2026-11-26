@@ -1,0 +1,78 @@
+---
+title: Table of contents
+description: Links to the headings of a page, marks the one in view, and scrolls to a section with focus on it.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## The list as data
+
+`items` takes the list as `{ id, label, children? }`, where `id` is the id of the heading the entry points to. Each entry is a real link to `#id`. The entry whose section is in view is the current one: its link carries `aria-current="location"` and the marker slides to it. Pressing a link scrolls the section under the page's chrome, moves focus to it and writes the fragment to the URL. A flat list with a level on each heading becomes the tree `items` takes through `nestOutline` from `@slotted/core/outline`. Scroll the area above and press a link.
+
+## Read from the document's headings
+
+`source` points at the region whose headings make the list. The headings between `levels` are read after mount, a heading without an id receives one made from its text, and the list is rebuilt when the region changes. `exclude` is a selector: a heading that matches it, or sits inside an element that matches it, stays out of the list. The server renders an empty list; an application with server rendering passes `items` instead.
+
+<Example name="source" />
+
+## Horizontal
+
+`layout="horizontal"` draws a bar of the first level only, on one line that scrolls inline without compressing the labels, with the current link kept in view. It is meant for the tabs slot of a page header. The layout is chosen by the application and never by width.
+
+<Example name="horizontal" wide />
+
+## Collapsed
+
+`layout="collapsed"` draws one row: the label, the label of the current link and a chevron. Pressing it opens the list in a layer under the row. Choosing a link, pressing Escape or pressing outside closes it. Use it where a column does not fit, switching `layout` at the application's breakpoint.
+
+<Example name="collapsed" />
+
+## Controlled
+
+`value` is the id of the current section and `open` is whether the collapsed list is shown. Pass either to own it: React calls `onValueChange` and `onOpenChange`, and Angular binds `[(value)]` and `[(open)]`. The request carries a reason, such as `scroll`, `pointer`, `keyboard`, `select` or `escape`. Press a link or the button below and read the state.
+
+<Example name="controlled" />
+
+## Sizes
+
+`size` sets the height, type and inset of a row on the control scale. Use `sm` beside dense toolbars, `md` for most pages and `lg` beside a page title.
+
+<Example name="sizes" wide />
+
+## Numbered
+
+`numbered` draws a counter per level before each link, in tabular figures, so a reader can refer to clause 2.1 and mean the same line. A long label wraps inside the column and an unbroken reference breaks inside itself instead of widening it.
+
+<Example name="numbered" />
+
+## Sticky
+
+`sticky` pins the column under the page's chrome and gives it the rest of the viewport. When more links fit than the height allows, the panel scrolls and keeps the current link in view. Here the column is pinned inside a scrolling area.
+
+<Example name="sticky" />
+
+## What a press does to the URL
+
+`history` decides what a press writes: `push` adds an entry per section, so Back retraces the reading; `replace` keeps one entry and updates the fragment; `none` leaves the URL alone. The scroll and the focus are the same in all three. Choose a value, press a link and read the address bar.
+
+<Example name="history" />
+
+## Loading and empty
+
+`loading` draws four rows of skeleton in the place of the list and sets `aria-busy`, so a document that arrives from the server keeps the column's width. A list with no entries and nothing loading draws nothing, so no label stands over an empty column.
+
+<Example name="states" />
+
+## Defaults for the application
+
+A defaults provider sets `layout`, `size`, `sticky`, `history`, `numbered`, `landmark`, `levels` and `offset` once: `TableOfContentsDefaultsProvider` in React, `provideTableOfContentsDefaults` in Angular. A list that states a value of its own keeps it, as the second list does here.
+
+<Example name="defaults" />
+
+## Inside a landmark
+
+The root is a `nav` named by its label. Inside a landmark that already has a name, `landmark={false}` in React draws a `div`, and in Angular the directive stands on the `div` the template writes while `[landmark]="false"` writes no name.
+
+<Example name="landmark" />
