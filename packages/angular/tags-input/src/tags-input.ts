@@ -19,6 +19,7 @@ import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
 import { admitValues, constraintVerdict, joinValues, splitValues } from '@slotted/core/tags';
 import type { TagsVerdict } from '@slotted/core/tags';
+import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -36,6 +37,7 @@ import {
   model,
   numberAttribute,
   output,
+  PLATFORM_ID,
   signal,
   untracked,
   viewChild,
@@ -128,6 +130,8 @@ function longDuration(element: HTMLElement) {
     'data-ui-tags-input': '',
     'data-part': 'root',
     'data-part-root': '',
+    /* The name goes to the grid and the input; the root does not repeat it. */
+    '[attr.aria-label]': 'null',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-overflow]': 'resolvedOverflow()',
@@ -429,6 +433,7 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
   readonly t = injectMessages(tagsInputMessages, this.messages);
   private readonly inForceLocale = injectLocale();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly controlRef = viewChild.required<{ nativeElement: HTMLInputElement }>('control');
   private readonly rowRef = viewChild.required<{ nativeElement: HTMLElement }>('row');
   private readonly countRef = viewChild<{ nativeElement: HTMLElement }>('count');
@@ -740,7 +745,8 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
 
   private judge(text: string): TagsVerdict {
     const validate = this.validateValue();
-    if (validate === undefined) return constraintVerdict(this.probe(), text);
+    /* A server document has no constraint validation, so the browser judges. */
+    if (validate === undefined) return constraintVerdict(this.browser ? this.probe() : null, text);
     const answer = validate(text);
     if (answer === true) return { valid: true };
     return { valid: false, message: answer === false ? '' : answer };

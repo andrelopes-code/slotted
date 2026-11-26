@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -109,6 +109,25 @@ describe('SlTagsInput', () => {
     );
     expect(document.querySelector("[data-part='chips']")?.getAttribute('role')).toBe('row');
     for (const chip of chips()) expect(chip.getAttribute('tabindex')).toBe('-1');
+    /* The name is the grid's and the input's: the root does not repeat it. */
+    expect(root().hasAttribute('aria-label')).toBe(false);
+  });
+
+  /* A server document has no constraint validation: the values are drawn, judged in the browser. */
+  it('renders its values on the server without judging them by the platform', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [Host],
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    }).compileComponents();
+    const server = TestBed.createComponent(Host);
+    server.componentInstance.pattern.set('[A-Z]{3}-\\d{4}');
+    server.componentInstance.defaultValue.set(['ABC-1234', 'nope']);
+    await settle(server);
+
+    expect(chipValues()).toEqual(['ABC-1234', 'nope']);
+    expect(chips().some((chip) => chip.hasAttribute('data-invalid'))).toBe(false);
+    server.destroy();
   });
 
   it('commits on Enter and on a delimiter, and never submits with text', async () => {
