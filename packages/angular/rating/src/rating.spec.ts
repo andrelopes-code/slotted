@@ -463,6 +463,21 @@ describe('SlRating', () => {
     expect(root(fixture).getAttribute('data-size')).toBe('sm');
   });
 
+  /* The root is a div, which a label element's for cannot reach. */
+  it('is named by the field label unless the consumer names it', () => {
+    const fixture = renderTemplate(
+      `<div slField class="a"><label slFieldLabel>Delivery</label><div slRating></div></div>
+       <div slField class="b">
+         <label slFieldLabel>Packaging</label><div slRating aria-label="Box condition"></div>
+       </div>`,
+    );
+    const label = fixture.nativeElement.querySelector('.a label') as HTMLLabelElement;
+
+    expect(label.id).not.toBe('');
+    expect(root(fixture, '.a [data-ui="rating"]').getAttribute('aria-labelledby')).toBe(label.id);
+    expect(root(fixture, '.b [data-ui="rating"]').hasAttribute('aria-labelledby')).toBe(false);
+  });
+
   it('lets an application decide once, and an instance still win', () => {
     const fixture = renderTemplate(
       `<div slRating class="a"></div><div slRating class="b" size="sm" [max]="3"></div>`,

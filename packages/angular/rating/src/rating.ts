@@ -222,6 +222,7 @@ const optionalBoolean = (value: boolean | string | undefined) =>
     '[attr.data-readonly]': "resolvedReadOnly() === true ? '' : null",
     '[attr.data-invalid]': "resolvedInvalid() === true ? '' : null",
     '[attr.data-dragging]': "dragging() ? '' : null",
+    '[attr.aria-labelledby]': 'labelledBy()',
     '[attr.aria-describedby]': 'describedBy()',
     '[attr.aria-invalid]': "resolvedInvalid() === true ? 'true' : null",
     '[attr.aria-readonly]': "resolvedReadOnly() === true ? 'true' : null",
@@ -280,6 +281,10 @@ export class SlRating implements ControlValueAccessor, Validator {
   readonly t = injectMessages(ratingMessages, this.messages);
   private readonly generatedName = inject(SlRatingIdFactory).next();
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
+    optional: true,
+  });
   private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
     optional: true,
   });
@@ -356,6 +361,13 @@ export class SlRating implements ControlValueAccessor, Validator {
 
   protected readonly resolvedRole = computed(
     () => this.writtenRole ?? (this.fieldGroup === null ? 'radiogroup' : null),
+  );
+  /* The root is a div, which a label element's for cannot reach, so inside a
+     field the field's label names it unless the consumer named it. */
+  protected readonly labelledBy = computed(
+    () =>
+      this.writtenLabelledBy ??
+      (this.writtenLabel === null ? (this.field?.ids().label ?? null) : null),
   );
   protected readonly describedBy = computed(() => {
     const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
