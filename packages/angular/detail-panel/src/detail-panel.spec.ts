@@ -196,7 +196,10 @@ describe('SlDetailPanel', () => {
     }
     const heading = stacked[0]?.querySelector('[data-ui="section"] [data-part="heading"]');
     expect(heading?.textContent).toContain('Lines');
-    expect(heading?.getAttribute('aria-level')).toBe('3');
+    /* A native heading of the rank, as React's: no role and no aria-level written. */
+    expect(heading?.tagName).toBe('H3');
+    expect(heading?.hasAttribute('role')).toBe(false);
+    expect(heading?.hasAttribute('aria-level')).toBe(false);
     expect(stacked[0]?.querySelector('[data-ui="badge"]')?.textContent).toBe('4');
     /* The count is the section's tag, outside the heading and its name. */
     const badge = stacked[0]?.querySelector('[data-ui="badge"]');

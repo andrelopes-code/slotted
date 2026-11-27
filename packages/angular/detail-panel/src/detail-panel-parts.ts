@@ -173,7 +173,23 @@ export class SlDetailPanelFooter {
                 <section slSection [level]="sectionLevel()" [size]="panel.resolvedSize()">
                   <div slSectionHeader>
                     <div slSectionTitle>
-                      <div slSectionHeading>{{ section.label() }}</div>
+                      @switch (sectionLevel()) {
+                        @case ('2') {
+                          <h2 slSectionHeading>{{ section.label() }}</h2>
+                        }
+                        @case ('3') {
+                          <h3 slSectionHeading>{{ section.label() }}</h3>
+                        }
+                        @case ('4') {
+                          <h4 slSectionHeading>{{ section.label() }}</h4>
+                        }
+                        @case ('5') {
+                          <h5 slSectionHeading>{{ section.label() }}</h5>
+                        }
+                        @default {
+                          <h6 slSectionHeading>{{ section.label() }}</h6>
+                        }
+                      }
                       @if (section.count() !== undefined) {
                         <div slSectionTags>
                           <span
