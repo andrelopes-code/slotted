@@ -55,7 +55,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'One text, one query',
       // language: pt-BR
-      source: '<span slHighlight text="Açaí do Vale Ltda." query="aca"></span>',
+      source: '<span slHighlight text="Açaí Valley Ltd." query="aca"></span>',
       // language: en-US
     }),
   },
@@ -71,7 +71,7 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'Diacritics, case and ß are one letter each',
       source:
         // language: pt-BR
-        '<span slHighlight text="Açaí do Vale Ltda." query="aca"></span>\n<span slHighlight text="Résumé Services" query="RESUME"></span>\n<span slHighlight text="Straße 12" query="strasse"></span>\n<span slHighlight text="C++ Consulting a.b" query="c++"></span>',
+        '<span slHighlight text="Açaí Valley Ltd." query="aca"></span>\n<span slHighlight text="Résumé Services" query="RESUME"></span>\n<span slHighlight text="Straße 12" query="strasse"></span>\n<span slHighlight text="C++ Consulting a.b" query="c++"></span>',
       // language: en-US
     }),
   },
@@ -108,13 +108,13 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Explicit ranges, normalized',
       source:
-        '<span slHighlight text="Supplier certified in 2024" [ranges]="[[9, 18]]"></span>\n<span\n  slHighlight\n  text="🇧🇷 Brazil Cables"\n  [ranges]="[\n    [1, 2],\n    [12, 40],\n  ]"\n></span>',
+        '<span slHighlight text="Contractor authorized in 2024" [ranges]="[[11, 21]]"></span>\n<span\n  slHighlight\n  text="🇧🇷 Brazil Cables"\n  [ranges]="[\n    [1, 2],\n    [12, 40],\n  ]"\n></span>',
     }),
   },
   {
     id: 'matcher',
     title: 'A matcher of the consumer’s own',
-    note: 'matcher replaces the collator scan and receives the queries already trimmed of empties. Here it marks whole words only — the one capability Chakra ships as exactMatch, written in three lines over what the family exports.',
+    note: 'matcher replaces the collator scan and receives the queries already trimmed of empties. Here it marks whole words only — written in a few lines over matchRanges from the core highlight entry point.',
     snippet: defineSnippet({
       id: 'highlight-angular-matcher',
       language: 'ts',
@@ -126,7 +126,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'current',
     title: 'The match a find bar is standing on',
-    note: 'current names one match by index, counting matches only, and that mark takes the accent’s solid ground and ink. The family never moves it: the arrows belong to the find bar, and scrolling to it is the consumer’s, through the element.',
+    note: 'current names one match by index, counting matches only, and that mark takes the accent’s solid ground and ink. Highlight never moves it: the arrows belong to the find bar, and scrolling to it is the consumer’s, through the element.',
     snippet: defineSnippet({
       id: 'highlight-angular-current',
       language: 'angular',
@@ -148,21 +148,21 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'context',
-    title: 'Where the family lives',
-    note: 'A supplier search: the results list is what combobox, select, multi-select and command-palette render, one root inside each label. The family is content inside a host; the host owns the row, the keyboard and the count.',
+    title: 'Where Highlight is used',
+    note: 'A supplier search: the results list is what combobox, select, multi-select and command-palette render, one root inside each label. Highlight is content inside a host; the host owns the row, the keyboard and the count.',
     snippet: defineSnippet({
       id: 'highlight-angular-context',
       language: 'angular',
       label: 'Inside a host’s label',
       source:
         // language: pt-BR
-        '<sl-combobox>\n  <sl-combobox-item value="acai" label="Açaí do Vale Ltda."></sl-combobox-item>\n</sl-combobox>\n\n<!-- What the item renders once the reader has typed "aca": -->\n<span data-part="label">\n  <span slHighlight text="Açaí do Vale Ltda." query="aca"></span>\n</span>',
+        '<sl-combobox>\n  <sl-combobox-item value="acai" label="Açaí Valley Ltd."></sl-combobox-item>\n</sl-combobox>\n\n<!-- What the item renders once the reader has typed "aca": -->\n<span data-part="label">\n  <span slHighlight text="Açaí Valley Ltd." query="aca"></span>\n</span>',
       // language: en-US
     }),
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content Highlight does not choose',
     note: 'A run that wraps is two boxes and both carry the band; a mark inside Arabic sits where the logical indexes put it in either direction; a query inside a flag or a decomposed accent widens to the whole character; a thousand-character label with a one-letter query answers under a millisecond.',
     snippet: defineSnippet({
       id: 'highlight-angular-content',
@@ -175,7 +175,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'accessibility',
     title: 'What a reader hears',
-    note: 'The text is the text: the runs are slices of the string and nothing is hidden. mark is not announced by most screen readers by default, and the family injects no hidden “highlight start” — five matches in an option would be ten announcements.',
+    note: 'The text is the text: the runs are slices of the string and nothing is hidden. mark is not announced by most screen readers by default, and Highlight injects no hidden “highlight start” — five matches in an option would be ten announcements.',
     snippet: defineSnippet({
       id: 'highlight-announcement',
       language: 'css',
@@ -197,7 +197,7 @@ export const ANGULAR_HIGHLIGHT_DOCS = {
         'string',
         '—',
         'SlHighlight',
-        'The text, whole. The only content the family renders; nothing in it is HTML, and every run is a slice of it',
+        'The text, whole. The only content Highlight renders; nothing in it is HTML, and every run is a slice of it',
       ],
       [
         'query',
@@ -278,7 +278,7 @@ export const ANGULAR_HIGHLIGHT_DOCS = {
         'attributes on the host element',
         '—',
         'SlHighlight',
-        'lang, dir, class, aria-* and every other attribute the consumer wrote stay on the element; the family adds data-ui, data-part and data-disabled beside them',
+        'lang, dir, class, aria-* and every other attribute the consumer wrote stay on the element; Highlight adds data-ui, data-part and data-disabled beside them',
       ],
       [
         'provideHighlightDefaults',
@@ -289,9 +289,9 @@ export const ANGULAR_HIGHLIGHT_DOCS = {
       ],
     ]),
     accessibility: [
-      'There is no highlight pattern in the WAI-ARIA Authoring Practices, and the HTML Standard defines mark for exactly this — “a run of text marked or highlighted for reference purposes, due to its relevance in another context”, with the term searched for inside a result as its example. The family therefore renders mark and writes no role, no aria-label and no aria-hidden.',
+      'There is no highlight pattern in the WAI-ARIA Authoring Practices, and the HTML Standard defines mark for exactly this — “a run of text marked or highlighted for reference purposes, due to its relevance in another context”, with the term searched for inside a result as its example. Highlight therefore renders mark and writes no role, no aria-label and no aria-hidden.',
       'The text a reader hears is the text: every run is a slice of the string handed in, nothing is parsed and nothing is hidden. A label holding <b> reads <b>.',
-      'Most screen readers do not announce mark by default (MDN, Accessibility). The family injects no hidden “highlight start” before each match: a five-match option would become ten announcements. An application that needs the announcement writes the ::before rule in its own scope, over [data-ui="highlight"] [data-part="match"].',
+      'Most screen readers do not announce mark by default (MDN, Accessibility). Highlight injects no hidden “highlight start” before each match: a five-match option would become ten announcements. An application that needs the announcement writes the ::before rule in its own scope, over [data-ui="highlight"] [data-part="match"].',
       'The mark changes no metric of the word — weight, spacing and padding are the label’s own — so a filter that marks a different span on every keystroke never reflows the label under the reader’s eyes.',
       'The current match is not a stronger band: 0.075 is the share the 7:1 promise caps in high-contrast, and doubling it leaves 6.5:1. It takes the accent’s solid ground and the ink the theme pairs with it, and under forced colors the Highlight and HighlightText pair the user agent draws its own find match in.',
       'A disabled row’s mark gives up the tone and keeps the rule, so the reader still sees which span matched on the one option they cannot take, and the loudest color on the surface is not on it.',
@@ -303,13 +303,13 @@ export const ANGULAR_HIGHLIGHT_DOCS = {
         label: 'Anatomy, as it reaches the DOM',
         source:
           // language: pt-BR
-          '<span data-ui="highlight" data-part="root">\n  Açaí do Vale <mark data-part="match">Ltda</mark>.\n</span>\n\n<!-- Inside a host, the root sits inside the label part: -->\n<span data-part="label">\n  <span data-ui="highlight" data-part="root">Blue<mark data-part="match">berr</mark>y</span>\n</span>',
+          '<span data-ui="highlight" data-part="root"> Açaí Valley <mark data-part="match">Ltd</mark>. </span>\n\n<!-- Inside a host, the root sits inside the label part: -->\n<span data-part="label">\n  <span data-ui="highlight" data-part="root">Blue<mark data-part="match">berr</mark>y</span>\n</span>',
         // language: en-US
       }),
       defineSnippet({
         id: 'highlight-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Highlight for an application',
         source:
           "[data-ui='highlight'] {\n  --slotted-highlight-background: var(--slotted-tone-warning-surface);\n  --slotted-highlight-color: var(--slotted-tone-warning-text);\n  --slotted-highlight-rule-color: var(--slotted-tone-warning-border);\n  --slotted-highlight-current-background: var(--slotted-tone-warning-solid);\n  --slotted-highlight-current-color: var(--slotted-tone-warning-on-solid);\n}",
       }),

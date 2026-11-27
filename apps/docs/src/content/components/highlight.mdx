@@ -1,0 +1,78 @@
+---
+title: Highlight
+description: Marks the spans of a text that a query found, so a reader sees why a result is in the list.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Marking a query
+
+`text` is the whole string and `query` is what to find in it. Each contiguous span found is wrapped in one `mark`, the element the HTML Standard defines for the term searched for inside a result. In React, `Highlight` renders a `span` that holds the text; in Angular, `slHighlight` is written on the element that holds it. The text is never parsed as HTML: a label that contains `<b>` shows `<b>`.
+
+## What counts as a match
+
+The comparison is `Intl.Collator`, not a regular expression. At the default sensitivity `aca` marks the start of `Açaí`, `RESUME` marks `Résumé`, `strasse` marks `Straße`, and `c++` is text, so it marks `C++`. A query that is empty or only whitespace renders the text with no mark.
+
+<Example name="query" />
+
+## Several queries
+
+`query` accepts an array and marks every entry. Spans that overlap or touch merge into one `mark`: `an` and `na` over `Banana` mark `anana` once, never a mark inside a mark. Empty entries are ignored.
+
+<Example name="multiple" />
+
+## Occurrences
+
+`occurrences="all"` is the default and marks every place a query appears. `occurrences="first"` marks the first place of each query, which suits a list where the mark answers why a row is there rather than where every match sits.
+
+<Example name="occurrences" />
+
+## Sensitivity
+
+`sensitivity` sets which differences between letters count. `base` ignores case and accents, which is the default. `accent` tells `e` from `é` but ignores case. `case` tells `c` from `C` but ignores accents. `variant` respects both.
+
+<Example name="sensitivity" />
+
+## Ranges
+
+`ranges` marks spans a server or a fuzzy engine already found, as `[start, end]` pairs in the text's own code units. It wins over `query` and `matcher`. Every range set is clipped to the text, ordered, merged where spans overlap or touch, stripped of zero-width entries, and widened to whole characters: a range inside a flag emoji marks the whole flag, and a start after an end is turned round.
+
+<Example name="ranges" />
+
+## Matcher
+
+`matcher` replaces the collator scan. It receives the text and the queries, already stripped of empties, and returns ranges, which are normalized like any others. The example marks whole words only, by filtering what `matchRanges` from `@slotted/core/highlight` returns, so `suppliers` and `subsuppliers` stay unmarked.
+
+<Example name="matcher" />
+
+## Current match
+
+`current` is the index of one match, counting matches only, and that `mark` carries `data-current` and takes the accent's solid ground. The component never moves it: the buttons belong to the find bar the application writes, and an index out of range marks nothing. To scroll to the current match, query the root for `[data-current]`: in React through the `ref` on `Highlight`, in Angular through the element the directive is written on.
+
+<Example name="current" />
+
+## Disabled
+
+`disabled` steps the marks down: they give up the tone and keep the rule, so the reader still sees which span matched on an option that cannot be taken. The state is also read from `data-disabled` on any ancestor. The list item in the last row writes it, so the `Highlight` inside needs no prop of its own.
+
+<Example name="states" />
+
+## Defaults for a subtree
+
+`locale`, `sensitivity` and `occurrences` can be set once for everything below a provider: `HighlightDefaultsProvider` in React, `provideHighlightDefaults` in Angular. A value written on a single `Highlight` wins. `locale` is a BCP 47 tag; when it is unset the runtime's locale is used. In Swedish `Å` and `Ä` are letters of their own, so `ar` marks only `Arboga`; with `locale="en"` it marks all three names.
+
+<Example name="defaults" />
+
+## Search results
+
+A filter field above a list is the everyday use. The query comes from the field, each row passes its own text, and an empty field leaves every row unmarked. `Combobox`, `Select`, `MultiSelect` and `CommandPalette` render this component inside each option's label, with the locale their own filter used, so an option that passes the filter shows the mark the filter found.
+
+<Example name="search" />
+
+## Content the component does not choose
+
+A match that wraps onto a second line is two boxes, and both carry the mark. Indexes are logical, so a match in right-to-left text sits where the letters are in either direction. A query that lands inside a decomposed accent widens to the whole character, so a combining accent is never split from its letter.
+
+<Example name="content" />

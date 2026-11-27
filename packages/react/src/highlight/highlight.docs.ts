@@ -82,7 +82,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'Overlapping queries merge',
       source:
-        "<Highlight text=\"Banana Brazil Foods\" query={['an', 'na']} />;\n<Highlight text=\"Sale ticket no 2026-0441\" query={['sale', '0441']} />;",
+        "<Highlight text=\"Banana Brazil Foods\" query={['an', 'na']} />;\n<Highlight text=\"Invoice no. 2026-0441\" query={['invoice', '0441']} />;",
     }),
   },
   {
@@ -112,7 +112,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'matcher',
     title: 'A matcher of the consumer’s own',
-    note: 'matcher replaces the collator scan and receives the queries already trimmed of empties. Here it marks whole words only — the one capability Chakra ships as exactMatch, written in three lines over what the family exports.',
+    note: 'matcher replaces the collator scan and receives the queries already trimmed of empties. Here it marks whole words only — written in a few lines over matchRanges from @slotted/core/highlight.',
     snippet: defineSnippet({
       id: 'highlight-react-matcher',
       language: 'tsx',
@@ -124,7 +124,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'current',
     title: 'The match a find bar is standing on',
-    note: 'current names one match by index, counting matches only, and that mark takes the accent’s solid ground and ink. The family never moves it: the arrows belong to the find bar, and scrolling to it is the consumer’s, through the ref.',
+    note: 'current names one match by index, counting matches only, and that mark takes the accent’s solid ground and ink. Highlight never moves it: the arrows belong to the find bar, and scrolling to it is the consumer’s, through the ref.',
     snippet: defineSnippet({
       id: 'highlight-react-current',
       language: 'tsx',
@@ -147,8 +147,8 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'context',
-    title: 'Where the family lives',
-    note: 'A supplier search: the results list is what combobox, select, multi-select and command-palette render, one root inside each label. The family is content inside a host; the host owns the row, the keyboard and the count.',
+    title: 'Where Highlight is used',
+    note: 'A supplier search: the results list is what combobox, select, multi-select and command-palette render, one root inside each label. Highlight is content inside a host; the host owns the row, the keyboard and the count.',
     snippet: defineSnippet({
       id: 'highlight-react-context',
       language: 'tsx',
@@ -161,7 +161,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content Highlight does not choose',
     note: 'A run that wraps is two boxes and both carry the band; a mark inside Arabic sits where the logical indexes put it in either direction; a query inside a flag or a decomposed accent widens to the whole character; a thousand-character label with a one-letter query answers under a millisecond.',
     snippet: defineSnippet({
       id: 'highlight-react-content',
@@ -174,7 +174,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'accessibility',
     title: 'What a reader hears',
-    note: 'The text is the text: the runs are slices of the string and nothing is hidden. mark is not announced by most screen readers by default, and the family injects no hidden “highlight start” — five matches in an option would be ten announcements.',
+    note: 'The text is the text: the runs are slices of the string and nothing is hidden. mark is not announced by most screen readers by default, and Highlight injects no hidden “highlight start” — five matches in an option would be ten announcements.',
     snippet: defineSnippet({
       id: 'highlight-announcement',
       language: 'css',
@@ -196,7 +196,7 @@ export const REACT_HIGHLIGHT_DOCS = {
         'string',
         '—',
         'Highlight',
-        'The text, whole. The only content the family renders; nothing in it is HTML, and every run is a slice of it',
+        'The text, whole. The only content Highlight renders; nothing in it is HTML, and every run is a slice of it',
       ],
       [
         'query',
@@ -288,9 +288,9 @@ export const REACT_HIGHLIGHT_DOCS = {
       ],
     ]),
     accessibility: [
-      'There is no highlight pattern in the WAI-ARIA Authoring Practices, and the HTML Standard defines mark for exactly this — “a run of text marked or highlighted for reference purposes, due to its relevance in another context”, with the term searched for inside a result as its example. The family therefore renders mark and writes no role, no aria-label and no aria-hidden.',
+      'There is no highlight pattern in the WAI-ARIA Authoring Practices, and the HTML Standard defines mark for exactly this — “a run of text marked or highlighted for reference purposes, due to its relevance in another context”, with the term searched for inside a result as its example. Highlight therefore renders mark and writes no role, no aria-label and no aria-hidden.',
       'The text a reader hears is the text: every run is a slice of the string handed in, nothing is parsed and nothing is hidden. A label holding <b> reads <b>.',
-      'Most screen readers do not announce mark by default (MDN, Accessibility). The family injects no hidden “highlight start” before each match: a five-match option would become ten announcements. An application that needs the announcement writes the ::before rule in its own scope, over [data-ui="highlight"] [data-part="match"].',
+      'Most screen readers do not announce mark by default (MDN, Accessibility). Highlight injects no hidden “highlight start” before each match: a five-match option would become ten announcements. An application that needs the announcement writes the ::before rule in its own scope, over [data-ui="highlight"] [data-part="match"].',
       'The mark changes no metric of the word — weight, spacing and padding are the label’s own — so a filter that marks a different span on every keystroke never reflows the label under the reader’s eyes.',
       'The current match is not a stronger band: 0.075 is the share the 7:1 promise caps in high-contrast, and doubling it leaves 6.5:1. It takes the accent’s solid ground and the ink the theme pairs with it, and under forced colors the Highlight and HighlightText pair the user agent draws its own find match in.',
       'A disabled row’s mark gives up the tone and keeps the rule, so the reader still sees which span matched on the one option they cannot take, and the loudest color on the surface is not on it.',
@@ -308,7 +308,7 @@ export const REACT_HIGHLIGHT_DOCS = {
       defineSnippet({
         id: 'highlight-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Highlight for an application',
         source:
           "[data-ui='highlight'] {\n  --slotted-highlight-background: var(--slotted-tone-warning-surface);\n  --slotted-highlight-color: var(--slotted-tone-warning-text);\n  --slotted-highlight-rule-color: var(--slotted-tone-warning-border);\n  --slotted-highlight-current-background: var(--slotted-tone-warning-solid);\n  --slotted-highlight-current-color: var(--slotted-tone-warning-on-solid);\n}",
       }),
