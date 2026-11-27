@@ -1,0 +1,74 @@
+---
+title: Time Range Picker
+description: Picks a start time and an end time of one day in a single control, with both ends, their length and the day on screen in one panel.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Shortcuts and durations
+
+The trigger shows the run in one line and opens a panel with a rail of shortcuts and lengths, a time field for each end, the length between them and the day as one axis with a handle on each end. Below 760 px each end is a button, and the panel shows the clock of the end being edited. `presets` adds the product's own shortcuts to the rail, each with a label and a run, or a function that returns one; a shortcut the rules refuse is disabled. `durations` lists the lengths the run can take from its start, in seconds, from 15 minutes to 4 hours by default. A length that passes midnight or breaks a rule is disabled, and an empty list draws none.
+
+<Example name="shortcuts" />
+
+## Draft and Apply
+
+A press on a clock, a typed end, a drag of a handle, a step of the length and a shortcut write a draft. Apply, or Ctrl+Enter, writes the draft as the value. Escape, a press outside the panel and a press on the trigger discard the draft and keep the previous value. `confirm={false}` in React and `[confirm]="false"` in Angular drop the draft: each change that completes a valid run is written, and the press that completes it closes the panel. Under each picker here, the line reads the last value written.
+
+<Example name="confirm" />
+
+## Bounds, lengths and unavailable times
+
+`min` and `max` bound the times, and `minLength` and `maxLength` bound the run, in seconds. A run outside a bound is invalid, and the footer of the panel names the limits and says by how much a run is over. `isTimeUnavailable` receives each time and returns `true` for one the product refuses. While `contiguous` is `true`, the default, the clock of the end refuses the times after the first unavailable time that follows the start. With `contiguous={false}` in React, or `[contiguous]="false"` in Angular, a run may span the closure. Describe the rule beside the picker so the reader knows why a time is off.
+
+<Example name="limits" />
+
+## Step and stated times
+
+`step` is the number of seconds between two times the clocks offer, 900 by default. It counts from `min` when `min` is set and from midnight when it is not, and it applies to both clocks, to the day and to the step of the length. The time fields in the panel keep their own arrows, and a typed time between two offered times is valid. `options` states the times instead: one list serves both ends, and `step` is ignored while it is set.
+
+<Example name="times" />
+
+## An open end
+
+A run may have one end open: `{ start, end: null }` and `{ start: null, end }` are values, and the dash in the summary shows the missing end. A panel opened over an open end keeps the held time, and the first time chosen for the other end completes the run. With `defaultPosition="end"` the panel opens on the end that is missing. A value whose two ends are both `null` is `null`.
+
+<Example name="open-end" />
+
+## Controlled value, position and panel
+
+`value`, `position` and `open` each have a `default` counterpart for the uncontrolled case. When one is set, the picker follows it and moves only when the new value is passed back. React reports each change through `onValueChange`, `onPositionChange` and `onOpenChange`; Angular emits `valueChange`, `positionChange` and `openChange`, each carrying a request whose `value` is the new one. The clear button writes `null` and returns the position to the start. The buttons here write a run, empty it and open the panel on the end.
+
+<Example name="controlled" />
+
+## Format and length words
+
+`granularity` sets the finest unit written: `hour`, `minute`, the default, or `second`. `hourCycle` writes the times on a 12-hour or a 24-hour clock; unset, the locale decides. The length between the ends is written by `lengthLabel`, a function from seconds and the locale to a string, in the panel and in the accessible name of the trigger. A hours-only picker pairs `granularity="hour"` with `step={3600}`.
+
+<Example name="format" />
+
+## Size and variant
+
+`size` sets the height of the control to `sm`, `md` or `lg`; inside a field the picker takes the field's size. `variant` sets the frame to `outline`, `subtle` or `plain`, so a picker stands beside a field of its own variant. `TimeRangePickerDefaultsProvider` in React and `provideTimeRangePickerDefaults` in Angular set `confirm`, `granularity`, `hourCycle`, `lengthLabel`, `placement`, `size`, `step`, `timeZone` and `variant` once for every picker under them.
+
+<Example name="appearance" />
+
+## Placement
+
+`placement` is where the panel opens before the positioner has read the room: `bottom-start`, the default, `bottom`, `bottom-end`, `top-start`, `top` or `top-end`.
+
+<Example name="placement" wide />
+
+## States
+
+`disabled` and `readOnly` both stop the trigger from opening the panel. `invalid` marks the picker invalid; without it, a run that fails a rule is invalid, and so is a run whose end is before its start, which stays as typed. `required` makes a form ask for a value and removes the clear button. `clearable` draws one button on the frame that empties both ends.
+
+<Example name="states" />
+
+## Forms
+
+`startName` and `endName` name two hidden inputs on the frame, so a form posts the two times as `HH:mm:ss`, or an empty string while an end is open. A form reset returns the picker to its first run. In Angular, the picker is a `ControlValueAccessor` that writes the whole `TimeRange`, and a `Validator` that reports `slottedTimeRangeMin`, `slottedTimeRangeMax`, `slottedTimeRangeUnavailable`, `slottedTimeRangeOrder` and `slottedTimeRangeLength`. Submit the form, change the window, then reset it.
+
+<Example name="form" />

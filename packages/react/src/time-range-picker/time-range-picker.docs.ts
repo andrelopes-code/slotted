@@ -39,32 +39,35 @@ const anatomy: AnatomyRow[] = [
     part: 'control',
     element: 'div',
     required: true,
-    purpose: 'The box the panel hangs from, around the field and the trigger.',
+    purpose: 'The line that holds the trigger, the clear button and the two hidden inputs.',
   },
   {
     part: 'trigger',
     element: 'button',
     required: true,
     purpose:
-      'The button that fills the frame and opens the panel. Its name carries both ends and the length written.',
+      'The button that fills the frame and opens the panel. Its accessible name carries both ends and the length in words.',
   },
   {
     part: 'summary',
     element: 'span',
     required: true,
-    purpose: 'The run in words, one line, or the placeholder with data-placeholder.',
+    purpose:
+      'The run written short in the locale on one line, or the placeholder with data-placeholder while there is no value.',
   },
   {
     part: 'clear',
     element: 'button',
     required: false,
-    purpose: 'Empties both ends, with clearable and a value.',
+    purpose:
+      'Empties both ends. Drawn while clearable is set, a value is held and required is not set.',
   },
   {
     part: 'hidden-input',
     element: 'input',
     required: true,
-    purpose: 'One for each end, posted under startName and endName.',
+    purpose:
+      'One input for each end, posted under startName and endName. The value is the time as HH:MM:SS, or empty while the end is open.',
   },
 ];
 
@@ -72,7 +75,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'playground',
     title: 'Playground',
-    note: 'Both ends, the length between them and the day are on screen. Press, type, drag a handle or step the length; Apply writes the run.',
+    note: 'Both ends, the length between them and the day are on screen. Press a time, type an end, drag a handle or step the length; Apply writes the run.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-playground',
       label: 'Playground',
@@ -83,7 +86,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'panel',
     title: 'The day and two clocks',
-    note: 'The clock of the end refuses what the start refuses of it, in the gesture that chooses the start.',
+    note: 'The clock of the end refuses what the chosen start rules out, as soon as the start is chosen.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-panel',
       label: 'The day and two clocks',
@@ -94,7 +97,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'length',
     title: 'The length',
-    note: 'One step of the clock either way, between the two ends. lengthLabel writes it in the product’s own words.',
+    note: 'The length sits between the two ends and moves by one step of the clock either way. lengthLabel writes it in the product’s own words.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-length',
       label: 'The length',
@@ -105,7 +108,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'durations',
     title: 'Durations',
-    note: 'Lengths the run takes from its start. One past midnight, or refused, is off, and an empty list draws none.',
+    note: 'Lengths the run takes from its start. A length that passes midnight or breaks a rule is disabled, and an empty list draws none.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-durations',
       label: 'Durations',
@@ -116,7 +119,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'limits',
     title: 'The shortest and the longest run',
-    note: 'In seconds, the unit step is written in. A run that is over says by how much, and Apply is off.',
+    note: 'minLength and maxLength are in seconds. A run outside a limit says by how much, and Apply is off.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-limits',
       label: 'The shortest and the longest run',
@@ -127,7 +130,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'unavailable',
     title: 'Times the product refuses',
-    note: 'A run may not cross an unavailable time while contiguous holds.',
+    note: 'While contiguous is true, a run may not cross an unavailable time.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-unavailable',
       label: 'Times the product refuses',
@@ -149,7 +152,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'explicit',
     title: 'Whole times',
-    note: 'options states the times there are, for both ends, under the part of the day each one is in.',
+    note: 'options states the times that exist, for both ends, under the part of the day each one falls in.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-explicit',
       label: 'Whole times',
@@ -160,7 +163,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'presets',
     title: 'Shortcuts',
-    note: 'A label and a run, or a function that resolves one. The panel writes the two ends, and a run the rules refuse is off.',
+    note: 'A label and a run, or a function that returns one. The panel writes both ends, and a shortcut the rules refuse is disabled.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-presets',
       label: 'Shortcuts',
@@ -171,7 +174,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'confirm',
     title: 'With and without a confirmation',
-    note: 'The panel keeps a draft until Apply. confirm={false} writes a whole run on every change, and closes on the press that completes it.',
+    note: 'The panel keeps a draft until Apply. With confirm={false}, each change that completes a valid run is written, and the press that completes it closes the panel.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-confirm',
       label: 'With and without a confirmation',
@@ -182,7 +185,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'open-end',
     title: 'An open end',
-    note: 'A start with no end is a value a filter may hold, and the dash says so.',
+    note: 'A start with no end is a value a filter can hold, and the dash in the summary shows it.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-open-end',
       label: 'An open end',
@@ -193,7 +196,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'sizes',
     title: 'Size',
-    note: 'The three heights every control has. The panel keeps its own measures at each of them.',
+    note: 'The three control heights. The panel keeps its own measures at each of them.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-sizes',
       label: 'Size',
@@ -204,7 +207,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'variants',
     title: 'Variant',
-    note: 'The three frames every field has, so a picker stands beside a field of its own variant.',
+    note: 'The three frames every field has, so a picker can stand beside a field of its own variant.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-variants',
       label: 'Variant',
@@ -215,7 +218,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'States',
-    note: 'Each is the frame’s own, and the trigger answers it.',
+    note: 'Each state belongs to the frame, and the trigger answers it.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-states',
       label: 'States',
@@ -226,7 +229,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'forms',
     title: 'In a form',
-    note: 'startName and endName post the two times, a reset returns to the first run, and a Field names the frame and not the panel.',
+    note: 'startName and endName post the two times, a form reset returns the picker to its first run, and a Field names the frame, not the panel.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-forms',
       label: 'In a form',
@@ -240,7 +243,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'narrow',
     title: 'One column',
-    note: 'Under 760 pixels the two ends are buttons and the panel shows the clock of one of them. On a finger it is a sheet.',
+    note: 'Below 760 px the two ends are buttons and the panel shows the clock of one end. On a coarse pointer below 480 px the panel is a sheet.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-narrow',
       label: 'One column',
@@ -251,7 +254,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Composition and escape hatches',
-    note: 'The consumer may own the value, the open state and the end being edited, and a provider states the shape once.',
+    note: 'The consumer can own the value, the open state and the end being edited. A provider sets the shape once.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-composition',
       label: 'Composition and escape hatches',
@@ -262,7 +265,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'keyboard',
     title: 'The keyboard',
-    note: 'The fields, the clocks and the handles keep their keys.',
+    note: 'The trigger, the grids of the clocks and the handles of the day each have their own keys.',
     snippet: defineSnippet({
       id: 'time-range-picker-react-keyboard',
       label: 'The keyboard',
@@ -284,23 +287,29 @@ const api: ApiRow[] = apiRows([
     'TimeRange | null',
     '—',
     'TimeRangePicker',
-    'The run held, either end of which may be null. Present means the consumer owns it.',
+    'The run held, as start and end. Either end may be null. When set, the consumer owns the value.',
   ],
   [
     'defaultValue',
     'TimeRange | null',
     'null',
     'TimeRangePicker',
-    'What it starts from, and returns to on a form reset. Read once.',
+    'The run the picker starts with and returns to on a form reset. Read once.',
   ],
   [
     'position',
     "'start' | 'end'",
     '—',
     'TimeRangePicker',
-    'The end being edited. Present means the consumer owns it.',
+    'The end being edited, start or end. When set, the consumer owns the position.',
   ],
-  ['defaultPosition', "'start' | 'end'", 'start', 'TimeRangePicker', 'The end it starts on.'],
+  [
+    'defaultPosition',
+    "'start' | 'end'",
+    'start',
+    'TimeRangePicker',
+    'The end the panel starts on while position is not set.',
+  ],
   ['minLength', 'number', '—', 'TimeRangePicker', 'The shortest run, in seconds.'],
   ['maxLength', 'number', '—', 'TimeRangePicker', 'The longest run, in seconds.'],
   [
@@ -308,44 +317,44 @@ const api: ApiRow[] = apiRows([
     'boolean',
     'true',
     'TimeRangePicker',
-    'Whether a run may cross an unavailable time.',
+    'Whether a run may cross an unavailable time. While true, the clock of the end refuses the times after the first unavailable time that follows the start.',
   ],
-  ['min', 'PlainTime', '—', 'TimeRangePicker', 'The earliest accepted time.'],
-  ['max', 'PlainTime', '—', 'TimeRangePicker', 'The latest accepted time.'],
+  ['min', 'PlainTime', '—', 'TimeRangePicker', 'The earliest time accepted.'],
+  ['max', 'PlainTime', '—', 'TimeRangePicker', 'The latest time accepted.'],
   [
     'isTimeUnavailable',
     '(time: PlainTime) => boolean',
     '—',
     'TimeRangePicker',
-    'Refuses particular times.',
+    'Returns true for a time the product refuses.',
   ],
   [
     'lengthLabel',
     '(seconds: number, locale: string | undefined) => string',
     'the locale’s',
     'TimeRangePicker',
-    'Writes a length in words.',
+    'Writes a length in words, from seconds and the locale. Replaces the default wording, such as 2 hr 45 min.',
   ],
   [
     'step',
     'number',
     '900',
     'TimeRangePicker',
-    'Seconds between two offered times, counted from min or from midnight.',
+    'Seconds between two offered times. Counted from min when it is set and from midnight when it is not. Ignored while options is set.',
   ],
   [
     'options',
     'readonly PlainTime[]',
     '—',
     'TimeRangePicker',
-    'The times there are, stated rather than stepped, for both ends.',
+    'The times to offer, stated instead of stepped. The same list serves both ends.',
   ],
   [
     'presets',
     'readonly PickerPreset<TimeRange>[]',
     '—',
     'TimeRangePicker',
-    'The consumer’s own shortcuts.',
+    'The shortcuts of the rail. Each has a label and a run, or a function that returns one. A run the rules refuse is disabled.',
   ],
   [
     'durations',
@@ -354,34 +363,40 @@ const api: ApiRow[] = apiRows([
     'TimeRangePicker',
     'Lengths the run takes from its start, in seconds. An empty list draws none.',
   ],
-  ['confirm', 'boolean', 'true', 'TimeRangePicker', 'Whether the panel keeps a draft until Apply.'],
+  [
+    'confirm',
+    'boolean',
+    'true',
+    'TimeRangePicker',
+    'Whether the panel keeps a draft until Apply. When false, each change that completes a valid run is written, and the press that completes it closes the panel.',
+  ],
   [
     'granularity',
     "'hour' | 'minute' | 'second'",
     'minute',
     'TimeRangePicker',
-    'The finest unit written.',
+    'The finest unit written: hour, minute or second.',
   ],
   [
     'hourCycle',
     '12 | 24',
     'the locale’s',
     'TimeRangePicker',
-    'The clock the times are written on.',
+    'Writes the times on a 12-hour or a 24-hour clock. Unset, the locale decides.',
   ],
   [
     'referenceTime',
     'PlainTime',
     'now',
     'TimeRangePicker',
-    'The time it is, whose hour the clocks outline.',
+    'The time taken as now, whose hour the clocks outline. Fixed for a story or a test.',
   ],
   [
     'relative',
     'boolean',
     'true',
     'TimeRangePicker',
-    'Whether + and - open the duration expression in the fields.',
+    'Whether + and - open the duration expression in the time fields of the panel.',
   ],
   ['startName', 'string', '—', 'TimeRangePicker', 'The name a form posts the start under.'],
   ['endName', 'string', '—', 'TimeRangePicker', 'The name a form posts the end under.'],
@@ -390,67 +405,79 @@ const api: ApiRow[] = apiRows([
     'boolean',
     '—',
     'TimeRangePicker',
-    'Stated by the consumer; a run that fails a rule is invalid without it.',
+    'Marks the picker invalid. Unset, a run that fails a rule is invalid.',
   ],
   [
     'open',
     'boolean',
     '—',
     'TimeRangePicker',
-    'Whether the panel is showing. Present means the consumer owns it.',
+    'Whether the panel is showing. When set, the consumer owns it.',
   ],
   [
     'defaultOpen',
     'boolean',
     'false',
     'TimeRangePicker',
-    'Whether it starts open when nobody else says. Read once.',
+    'Whether the panel starts open while open is not set. Read once.',
   ],
   [
     'placement',
     "'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end'",
     'bottom-start',
     'TimeRangePicker',
-    'Where the panel opens, before the positioner has read the room.',
+    'The side and alignment where the panel opens, before the positioner has read the room.',
   ],
   [
     'size',
     "'sm' | 'md' | 'lg'",
     'md',
     'TimeRangePicker',
-    'The height of the control. The field around it answers when the picker does not.',
+    'The height of the control. Unset, the enclosing field decides, then the defaults, then md.',
   ],
   [
     'variant',
     "'outline' | 'subtle' | 'plain'",
     'outline',
     'TimeRangePicker',
-    'How the control draws its frame.',
+    'How the control draws its frame: outline, subtle or plain.',
   ],
   [
     'locale',
     'string',
     'the language in force',
     'TimeRangePicker',
-    'BCP 47. Writes the field, the panel and the trigger’s name.',
+    'BCP 47 tag. Writes the times, the panel and the trigger name. Unset, the language in force decides.',
   ],
-  ['timeZone', 'string', 'the runtime’s', 'TimeRangePicker', 'Which zone answers "what is now".'],
-  ['disabled', 'boolean', '—', 'TimeRangePicker', 'Answers no key and no press.'],
-  ['readOnly', 'boolean', '—', 'TimeRangePicker', 'Readable and not changeable.'],
-  ['required', 'boolean', '—', 'TimeRangePicker', 'The form needs a value.'],
+  [
+    'timeZone',
+    'string',
+    'the runtime’s',
+    'TimeRangePicker',
+    'The time zone that decides what now is. Unset, the runtime’s zone.',
+  ],
+  ['disabled', 'boolean', '—', 'TimeRangePicker', 'Refuses every key and press.'],
+  ['readOnly', 'boolean', '—', 'TimeRangePicker', 'Shows the run and refuses changes.'],
+  [
+    'required',
+    'boolean',
+    '—',
+    'TimeRangePicker',
+    'Requires a value in a form. Removes the clear button.',
+  ],
   [
     'clearable',
     'boolean',
     'false',
     'TimeRangePicker',
-    'Draws a clear on the control and in the panel, unless required.',
+    'Draws one clear button on the frame and one in the panel, which empty both ends. Not drawn while required is set.',
   ],
   [
     'messages',
     'Partial<TimeRangePickerMessages>',
     '—',
     'TimeRangePicker',
-    'Words laid over the language in force: the trigger’s names, the two ends, the limits, and what is said of a refused run.',
+    'Words laid over the language in force, key by key: the trigger names, the two ends, the limits and the reason a run is refused.',
   ],
 ]);
 
@@ -458,17 +485,17 @@ const events: EventRow[] = [
   {
     name: 'onValueChange',
     payload: '(value: TimeRange | null, request: ChangeRequest<TimeRange | null>)',
-    when: 'Before the value moves, and cancellable: from Apply, and from the clear of the frame.',
+    when: 'Before the value moves, and cancellable. Fires from Apply, from the clear button of the frame and, while confirm is false, from each press that completes a run.',
   },
   {
     name: 'onOpenChange',
     payload: '(open: boolean, request: ChangeRequest<boolean>)',
-    when: 'Before the panel opens or closes, with the reason.',
+    when: 'Before the panel opens or closes. The request carries the reason.',
   },
   {
     name: 'onPositionChange',
     payload: '(position: TimeRangePickerPosition, request: ChangeRequest<TimeRangePickerPosition>)',
-    when: 'Before the end being edited moves.',
+    when: 'Before the end being edited changes.',
   },
 ];
 
@@ -478,40 +505,46 @@ const composition: ApiRow[] = apiRows([
     'component',
     '—',
     'application',
-    'Sets confirm, granularity, hourCycle, lengthLabel, placement, size, step, timeZone and variant once.',
+    'Sets confirm, granularity, hourCycle, lengthLabel, placement, size, step, timeZone and variant once, for every picker under it. A prop on a picker wins.',
   ],
   [
     'footer',
     'ReactNode',
     'the limits, or the step',
     'TimeRangePicker',
-    'What the footer says when nothing is wrong.',
+    'The text of the panel footer when nothing is wrong. Unset, the footer shows the limits, or the step.',
   ],
   [
     'renderSlot',
     '(state: ClockSlotState) => ReactNode',
     'the time',
     'TimeRangePicker',
-    'What one whole time of options draws.',
+    'Draws one whole time of options inside its clock button.',
   ],
   [
     'render',
     '(props: TimeRangePickerRootProps) => ReactNode',
     '—',
     'TimeRangePicker',
-    'Substitutes the element the root renders.',
+    'Replaces the element the root renders.',
   ],
-  ['ref', 'Ref<TimeRangePickerHandle>', '—', 'TimeRangePicker', 'focus(), open() and close().'],
+  [
+    'ref',
+    'Ref<TimeRangePickerHandle>',
+    '—',
+    'TimeRangePicker',
+    'The handle with focus(), open() and close().',
+  ],
 ]);
 
 const accessibility: string[] = [
-  'The trigger says aria-haspopup="dialog" and its name carries the value written, which is where focus returns when the panel closes.',
-  'The panel is a dialog with its Tab wrapped, and each grid inside it is one stop.',
-  'Escape discards the draft and returns focus to the trigger. Ctrl+Enter applies from anywhere in the panel.',
-  'The footer’s hint is a status region, so the reason Apply is off is spoken as well as drawn.',
-  'Alt+ArrowDown opens the panel and leaves focus in the field, so the segments keep every key they had.',
-  'The length between the two halves is a status region, so a reader hears it on every step.',
-  'Each handle of the day is a slider with its time in aria-valuetext, and every value a drag reaches is also two presses or a typed time away.',
+  'The trigger has aria-haspopup="dialog", aria-expanded while the panel is showing and aria-controls pointing to the panel. Its accessible name carries both ends and the length in words, and focus returns to it when the panel closes.',
+  'Enter, Space, ArrowDown and ArrowUp on the trigger open the panel with focus on the clock of the end being edited.',
+  'The panel is a dialog. Tab stays inside it while it is open, and each grid inside it is one tab stop.',
+  'Escape discards the draft, closes the panel and returns focus to the trigger. Ctrl+Enter applies from anywhere in the panel.',
+  'The hint in the footer is a status region, so the reason Apply is disabled is spoken as well as drawn.',
+  'The length between the two halves is a status region, so a reader hears it on every change.',
+  'Each handle of the day is a slider with its time in aria-valuetext. The arrows move one step, Page Up and Page Down one hour, and Home and End go to the ends of the day. A handle stops at the other one, and every value a drag reaches is also two presses or a typed time away.',
 ];
 
 export const REACT_TIME_RANGE_PICKER_DOCS = {
