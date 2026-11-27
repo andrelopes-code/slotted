@@ -27,6 +27,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import {
   isPlainDate,
   isPlainDateTime,
@@ -322,16 +323,16 @@ export class SlFilterBarOperand {
  * owns. `slButton`, `slIconButton` and `slMenuTriggerFor` each write
  * `data-part` from their host metadata, which erases the one the template
  * wrote — the rule the briefing records for `toolbar`'s overflow control — so
- * the part is written back after the first render, where nothing writes over
- * it again.
+ * the part is written back on init, after those static attributes and before
+ * the server renders, and nothing writes over it again.
  */
 @Directive({ selector: '[slFilterBarPart]', standalone: true })
-export class SlFilterBarPart {
+export class SlFilterBarPart implements OnInit {
   readonly part = input.required<string>({ alias: 'slFilterBarPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  constructor() {
-    afterNextRender(() => writeSelectorKey(this.host.nativeElement, 'part', this.part()));
+  ngOnInit() {
+    writeSelectorKey(this.host.nativeElement, 'part', this.part());
   }
 }
 
@@ -1554,7 +1555,7 @@ interface PendingRule {
                 [size]="sizeValue()"
                 [disabled]="disabled() || readOnly()"
                 [items]="presetItems()"
-                [attr.aria-label]="t('preset')"
+                [aria-label]="t('preset')"
                 [placeholder]="t('presetNone')"
                 [value]="currentPreset()"
                 (valueChange)="choosePreset($any($event))"

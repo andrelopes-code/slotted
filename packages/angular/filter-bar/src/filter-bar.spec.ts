@@ -155,6 +155,16 @@ const glyph = (host: Element | null) =>
   host?.querySelector('[data-ui="icon"] > svg[data-glyph]')?.getAttribute('data-glyph');
 
 describe('SlFilterBar', () => {
+  /* A server render already names every part: nothing waits for the first browser render. */
+  it('names its parts in a server render', () => {
+    const scope = globalThis as { ngServerMode?: boolean };
+    scope.ngServerMode = true;
+    const { part } = setup();
+    delete scope.ngServerMode;
+
+    for (const name of ['summary', 'add', 'clear']) expect(part(name), name).not.toBeNull();
+  });
+
   it('is selected in public by the family identifier, and is a search landmark holding one toolbar of chips', () => {
     const { root, part, parts } = setup();
     expect(root.getAttribute('data-ui')).toBe(contract.ui);
@@ -439,6 +449,8 @@ describe('SlFilterBar', () => {
     settle();
     const trigger = part('preset').querySelector('[data-part="trigger"]') as HTMLElement;
     expect(trigger.textContent).toContain('No saved view');
+    /* The select takes its name through its input, which lands on the trigger. */
+    expect(trigger.getAttribute('aria-label')).toBeTruthy();
   });
 
   it('chooses a preset with select and marks the bar dirty when the value leaves it', () => {
