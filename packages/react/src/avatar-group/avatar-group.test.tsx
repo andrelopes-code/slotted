@@ -18,7 +18,8 @@ const members = (count: number) =>
   NAMES.slice(0, count).map((name) => <Avatar key={name} name={name} />);
 
 const group = () => screen.getByTestId('group');
-const items = () => group().querySelectorAll('[data-part="item"]');
+const items = () => group().querySelectorAll('[data-part="item"]:not([hidden])');
+const hiddenItems = () => group().querySelectorAll('[data-part="item"][hidden]');
 const overflow = () => group().querySelector('[data-part="overflow"]');
 
 describe('AvatarGroup', () => {
@@ -71,7 +72,9 @@ describe('the limit and the summary', () => {
     expect(items()).toHaveLength(4);
     expect(overflow()).not.toBeNull();
     expect(overflow()).toHaveTextContent('+3');
-    expect(group().querySelectorAll('[data-ui="avatar"]')).toHaveLength(5);
+    expect(group().querySelectorAll(':scope > :not([hidden]) [data-ui="avatar"]')).toHaveLength(5);
+    /* The members past the limit stay in the DOM under hidden, as Angular's do. */
+    expect(hiddenItems()).toHaveLength(3);
   });
 
   it('takes a limit of its own', () => {

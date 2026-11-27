@@ -77,8 +77,14 @@ export function AvatarGroup({
     ...nativeProps,
     children: (
       <AvatarDefaultsProvider shape={resolvedShape} size={resolvedSize} variant={resolvedVariant}>
-        {members.slice(0, shownCount).map((member, index) => (
-          <li data-part="item" data-part-item="" key={member.key ?? index}>
+        {/* A member past the limit stays in the DOM under hidden, as Angular's does. */}
+        {members.map((member, index) => (
+          <li
+            data-part="item"
+            data-part-item=""
+            hidden={index >= shownCount}
+            key={member.key ?? index}
+          >
             {member}
           </li>
         ))}
