@@ -1,0 +1,74 @@
+---
+title: Typography
+description: Sets text and headings on the type scale, with the heading rank taken from the section it sits in.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Type scale
+
+`size` moves the text along a seven-step scale, `xs` to `3xl`, and each step carries its own line height. `md` is the default. The scale is stated in rem, so it follows the browser zoom.
+
+<Example name="scale" />
+
+## Weight
+
+`weight` takes `regular`, `medium` or `semibold`. Text defaults to `regular`; a heading defaults to `semibold`.
+
+<Example name="weight" />
+
+## Tone
+
+`tone` sets the color. `inherit`, the default, writes nothing, so the text reads the color of the surface it sits on. `muted` is for secondary information, and `accent`, `info`, `success`, `warning` and `danger` follow the semantic tones of the theme. `inverse` is for text on a solid surface, such as the alert at the end of the list.
+
+<Example name="tone" />
+
+## Alignment and letter case
+
+`align` takes `start`, `center` or `end` and turns the span into a block, so the text aligns against its container. `transform` takes `none`, `uppercase` or `capitalize`; capitals receive the tracking they need.
+
+<Example name="align-and-case" />
+
+## Numbers
+
+`numeric="tabular"` gives every digit the same width, so a column of amounts aligns on its digits. With `normal`, a narrow digit such as `1` takes less room and the columns drift. Pair it with `align="end"` for a column of money.
+
+<Example name="numbers" />
+
+## Line breaks
+
+`wrap` decides how lines break. `normal` fills each line, `balance` evens the line lengths, `pretty` avoids a single word alone on the last line, and `nowrap` keeps one line even when it overflows the container. A heading uses `balance` unless told otherwise.
+
+<Example name="wrapping" />
+
+## Truncation
+
+`truncate` keeps the text to one line, or to the number of lines it is given, and clips the rest. The string stays whole in the document, so a screen reader reads it, a page search finds it and a selection copies it. When the hidden part carries meaning, reveal it with a tooltip. Headings take `truncate` the same way.
+
+<Example name="truncate" />
+
+## Text box
+
+`textBox` takes the half-leading off the start, the end or both edges of the box, so a text of one size shares its top edge, bottom edge and optical center with a text of another size beside it. The first row keeps the full line box. The second trims to the cap height and the baseline. The third passes an object whose `edge` is `ex`, which trims to the height of a lowercase letter.
+
+<Example name="text-box" />
+
+## Choosing the element
+
+`Text` renders a `span`, which claims nothing. A paragraph, a label or a time is a claim the page makes. In React, `render` returns the element that receives the props. In Angular, the `slText` attribute sits on the element written in the template.
+
+<Example name="element" />
+
+## Heading outline
+
+A heading has a rank, which decides the element from `h1` to `h6`, and a size, which decides how it reads. Wrapping a subtree in `HeadingLevel` in React, or putting `slHeadingLevel` on its element in Angular, makes it one section deeper. A heading inside takes the next rank, so the outline stays correct in a tree assembled from components that cannot see each other. The platform has six ranks: nesting a sixth section keeps the heading at `h6` and logs a warning in development.
+
+<Example name="outline" />
+
+## Rank and size
+
+`level` and `size` are separate. The size follows the rank until `size` is set: `h1` reads at `3xl`, `h2` at `2xl`, down to `h6` at `sm`. Set `size` when the content calls for a quieter or a louder heading than its rank, as in the section title below and the small label above a title. In React the rank is the `level` prop; in Angular it is the tag, so there is no `level` input.
+
+<Example name="rank-and-size" />
