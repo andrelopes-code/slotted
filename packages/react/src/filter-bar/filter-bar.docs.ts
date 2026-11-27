@@ -34,7 +34,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: true,
     purpose:
-      'The role="search" landmark with the family name. Carries data-ui="filter-bar", data-apply, data-size, data-dirty, data-open, data-sticky, data-readonly, data-disabled, data-loading. It is the query container; nothing on it changes grid.',
+      'The role="search" landmark named by the bar message. Carries data-ui="filter-bar", data-apply, data-size, data-dirty, data-open, data-sticky, data-readonly, data-disabled, data-loading. It is the query container; nothing on it changes grid.',
   },
   {
     part: 'frame',
@@ -332,7 +332,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'manual',
     title: 'Applying in a batch',
-    note: 'With apply="manual" each edit goes to a draft: the root becomes data-dirty, Reset discards, Apply requests the tree and the query with the reason submit. Enter on an operand applies. It is the Go of Fiori and the batch of Carbon.',
+    note: 'With apply="manual" each edit goes to a draft: the root becomes data-dirty, Reset discards, Apply requests the tree and the query with the reason submit. Enter on an operand applies.',
     snippet: defineSnippet({
       id: 'filter-bar-react-manual',
       language: 'tsx',
@@ -438,7 +438,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the bar did not choose',
     note: 'A value of eleven items writes two and the rest as a number, whole in the title and in the accessible name; a long value truncates at 12rem; an Arabic label next to an ISO date does not reorder the date, because field, operator and value are isolated runs; an unknown field is an invalid, removable chip.',
     snippet: defineSnippet({
       id: 'filter-bar-react-content',
@@ -481,7 +481,7 @@ const events: EventRow[] = [
   {
     name: 'onPresetSave',
     payload: '(value: FilterGroup | null)',
-    when: 'When the reader presses "Save as view…" in the builder. The family does not save: it asks.',
+    when: 'When the reader presses "Save as view…" in the builder. The bar does not save a view: it asks the application to.',
   },
   {
     name: 'onOpenChange',
@@ -636,7 +636,7 @@ export const REACT_FILTER_BAR_DOCS = {
         'native props',
         '—',
         'FilterBar',
-        'Reach the root; the consumer’s handler runs before the family’s',
+        'Reach the root; the consumer’s handler runs before the bar’s',
       ],
     ]),
     accessibility: [
@@ -658,7 +658,7 @@ export const REACT_FILTER_BAR_DOCS = {
       defineSnippet({
         id: 'filter-bar-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the filter bar for an application',
         source:
           "[data-ui='filter-bar'] {\n  --slotted-filter-bar-pill-radius: var(--slotted-radius-md);\n  --slotted-filter-bar-value-max: 16rem;\n  --slotted-filter-bar-search-max: 36rem;\n}",
       }),

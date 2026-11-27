@@ -1,0 +1,78 @@
+---
+title: Filter Bar
+description: A search field and a row of filter chips that build one filter tree, with a builder for nested AND and OR groups.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Conditions as chips
+
+A bar edits a `FilterGroup`, a join (`and` or `or`) over rules, and each rule names one entry of `fields`. The kind of a field (`set`, `text`, `number`, `date`, `time`, `datetime` or `boolean`) decides its operators and its operand control. Each condition is one chip with a field segment, an operator segment, a value segment and a remove control. The operator opens a menu, the value opens a popover that holds the operand alone, and Add filter lists the fields that have no rule yet. A condition that lacks its operand stays on the bar with a dashed edge and does not enter the value. Without a `value` the bar is uncontrolled and starts from `defaultValue`.
+
+## Filtering a list
+
+The bar does not filter rows. It emits the tree and the query, and the application applies them: `createFilterGroupPredicate` compiles the tree and `createSearchPredicate` compiles the query against the fields named in its third argument. `count` and `total` are the application's numbers and the bar writes them in the live region beside the search. Children in React and elements marked `slFilterBarEnd` in Angular go to the end slot, outside the arrow-key ring of the bar. Pass `value` and `query` to control the bar, and update them from `onValueChange` and `onQueryChange` in React, or from `[(value)]` and `[(query)]` in Angular.
+
+<Example name="listing" wide />
+
+## Pinned fields
+
+A field with `pinned: true` stays in view. While it holds no condition it draws a dashed pill with its name. Pressing the pill puts the field's chip in the same place, incomplete, with the value popover open. Removing the condition brings the pill back.
+
+<Example name="pinned" wide />
+
+## Required fields
+
+A field with `required: true` always holds a rule and is pinned whether or not `pinned` says so. Its chip has no remove control, Clear returns the field to its `defaultValue` instead of erasing it, and an Apply that leaves the field without a value is refused with the chip marked `data-invalid`. Here the bar is limited to one region until the reader picks another.
+
+<Example name="required" wide />
+
+## Folding chips
+
+Chips beyond `chipLimit` fold behind a `+n more` control, which becomes `Show less` while they are revealed. `revealed` controls that state and `onRevealedChange` in React, or `[(revealed)]` in Angular, reports it. The line under the bar reads the state from the same value.
+
+<Example name="chips" wide />
+
+## Groups and the builder
+
+Add filter, a group chip or `Filters (n)` open the builder, a drawer that edits the whole tree. Each group has a join chooser, rows of field, operator and operand, Add rule, Add group and Remove group. A group inside a group is a nested group with the opposite join, and on the bar it is one chip that opens the builder. `open()` on the React ref handle, and `openBuilder()` on the `slFilterBar` export in Angular, open the builder from outside. `open` and `onOpenChange` control it in React, `[(open)]` in Angular.
+
+<Example name="groups" wide />
+
+## Applying in a batch
+
+`apply="manual"` sends every edit to a draft: the root takes `data-dirty`, Reset discards the draft and Apply requests the tree and the query with the reason `submit`. Enter in an operand applies as well. The default, `live`, requests the tree after each edit. Edit the bar and press Apply: the line under it counts the rules of the last submitted tree.
+
+<Example name="manual" wide />
+
+## Saved views
+
+`presets` adds a select with saved views. Choosing one replaces the tree with the reason `select`, and editing the tree afterwards keeps the view current and marks the root `data-dirty`. Clearing the select requests `null` for `preset` and leaves the tree as it is. The builder offers Save as view when the application listens for it: `onPresetSave` in React, and `savePresetEnabled` with `(savePreset)` in Angular. The bar only hands over the tree, and the application asks for the name and stores the view.
+
+<Example name="presets" wide />
+
+## Search and URL state
+
+The query is the one condition that belongs to no column. Under `live` it is requested after `queryDelay` milliseconds, 320 by default, and Escape in the field clears it. `shortcut` is a document key that focuses the search unless focus is in an editable element, and the bar draws it as a `kbd` at the end of the field where the primary input is not a touch screen. `toFilterBarParams` writes the tree as `f` and the query as `q`, and `fromFilterBarParams` reads them back. Type in the search and add a condition to see the string.
+
+<Example name="query" wide />
+
+## Sizes
+
+`size` sets the step of the controls: `sm`, `md` or `lg`. `md` is the default.
+
+<Example name="sizes" wide />
+
+## States
+
+`disabled` turns off every control and keeps the width of the bar. `loading` keeps the controls and puts a spinner in place of the count. `readOnly` keeps every condition reachable by keyboard and readable, and draws no remove control, Add filter, Clear or empty pill.
+
+<Example name="states" wide />
+
+## Sticky
+
+`sticky` fixes the bar at `--slotted-page-sticky-top` while the page scrolls and adds its own height to that property for what follows, so a sticky table header sits under the bar and not under the page title.
+
+<Example name="sticky" wide />
