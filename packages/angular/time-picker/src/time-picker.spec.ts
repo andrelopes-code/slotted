@@ -274,6 +274,14 @@ describe('what is around it', () => {
     expect(query(fixture, '[data-ui="time-picker"]')?.hasAttribute('data-invalid')).toBe(true);
   });
 
+  it('hands invalid to the field, so its segments say so', () => {
+    const fixture = render(picker('invalid'));
+
+    expect(
+      query(fixture, '[data-ui="time-field"] [role="group"]')?.getAttribute('aria-invalid'),
+    ).toBe('true');
+  });
+
   it('changes its words with the language in force', () => {
     const fixture = render('<div slTimePicker defaultOpen [referenceTime]="tenTwenty"></div>', [
       provideSlotted({ catalogs: { 'pt-BR': PT_BR }, locale: 'pt-BR' }),

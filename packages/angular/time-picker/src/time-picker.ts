@@ -114,6 +114,7 @@ function optionalBoolean(value: boolean | string | undefined): boolean | undefin
         [disabled]="disabled()"
         [readOnly]="readOnly()"
         [required]="required()"
+        [invalid]="resolvedInvalid()"
         [value]="state.held()"
         (valueChange)="state.request($event.value, $event.reason, $event.source)"
       >
