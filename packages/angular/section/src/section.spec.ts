@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -110,6 +110,23 @@ describe('SlSection', () => {
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  /* A server document has no layout: the sticky header is measured in the browser. */
+  it('measures nothing for a sticky header in a server render', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const server = TestBed.createComponent(Host);
+    server.componentInstance.sticky.set(true);
+    const measured = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
+
+    server.detectChanges();
+
+    expect(measured).not.toHaveBeenCalled();
+    const section = server.nativeElement.querySelector('[data-ui="section"]') as HTMLElement;
+    expect(section.hasAttribute('aria-labelledby')).toBe(true);
+    measured.mockRestore();
+    server.destroy();
   });
 
   describe('sticky header measurement', () => {

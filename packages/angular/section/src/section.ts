@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import { SlHeadingLevel } from '@slotted/angular/typography';
 import { observeStuck } from '@slotted/core/sticky-header';
 import type { HeadingLevelValue } from '@slotted/angular/typography';
@@ -11,6 +12,7 @@ import {
   HostAttributeToken,
   inject,
   input,
+  PLATFORM_ID,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
@@ -116,6 +118,9 @@ export class SlSection {
   });
 
   constructor() {
+    /* A server document has no layout and no observers: measuring waits for the browser. */
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
+
     /**
      * A sticky header is chrome for what is under it: its height, measured,
      * goes on the root as `--slotted-section-header-size`, and the stylesheet
@@ -125,7 +130,7 @@ export class SlSection {
      */
     effect((onCleanup) => {
       const header = this.header();
-      if (!this.resolvedSticky() || header === null) return;
+      if (!browser || !this.resolvedSticky() || header === null) return;
       /* Rounded up: a fractional height rounded down leaves a hairline gap the rows show through. */
       const write = () =>
         this.native.style.setProperty(
@@ -148,7 +153,7 @@ export class SlSection {
      */
     effect((onCleanup) => {
       const header = this.header();
-      if (!this.resolvedSticky() || header === null) return;
+      if (!browser || !this.resolvedSticky() || header === null) return;
       const stop = observeStuck(header, (stuck) => {
         if (stuck) header.setAttribute('data-stuck', '');
         else header.removeAttribute('data-stuck');
