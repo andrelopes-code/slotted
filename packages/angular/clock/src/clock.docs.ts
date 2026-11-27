@@ -210,7 +210,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'keyboard',
     title: 'The keyboard',
-    note: 'One tab stop for the hours and one for the minutes. The arrows move on both axes and choose nothing.',
+    note: 'One tab stop for each grid. The arrows move on both axes and choose nothing.',
     snippet: defineSnippet({
       id: 'clock-angular-keyboard',
       label: 'The keys',
@@ -218,7 +218,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<!-- ArrowLeft / ArrowRight  one time, mirrored under dir="rtl" -->
 <!-- ArrowUp / ArrowDown     the same column, a row either way -->
 <!-- Home / End              the first and last time of the row -->
-<!-- PageUp / PageDown       the first and last row -->
+<!-- PageUp / PageDown       the same column of the first and last row -->
 <!-- Enter / Space           chooses the time focus is on -->
 <div slClock></div>`,
     }),
@@ -290,7 +290,7 @@ const api: ApiRow[] = apiRows([
     'boolean',
     'false',
     'SlClock',
-    'Answers no key and no press, and takes every time out of the tab sequence.',
+    'Answers no press, and takes every time out of the tab sequence.',
   ],
   ['readOnly', 'boolean', 'false', 'SlClock', 'Readable and not changeable, and never faded.'],
   [
@@ -328,12 +328,12 @@ const composition: ApiRow[] = apiRows([
 ]);
 
 const accessibility: string[] = [
-  'Each grid is a listbox with one tab stop, so a clock is two stops rather than twenty-eight.',
+  'Each grid is a listbox with one tab stop: a clock with minutes has two stops, and one with seconds has three.',
   'The arrows move focus and choose nothing. A listbox whose selection followed focus would write a time at every step of a walk.',
   'A part of the day is a group with its own name, so a screen reader hears "Afternoon" once and not before each of its six hours.',
   'Under a 12-hour cycle an hour is named whole, "02 PM", because the figure alone names two hours.',
   'A refused hour carries aria-disabled rather than being removed, and it is struck through as well as dimmed, because color alone says nothing under forced colors.',
-  'The hour it is is an outline and the chosen hour a fill, so the two facts are told apart without color.',
+  'The hour set by now is an outline and the chosen hour a fill, so the two facts are told apart without color.',
 ];
 
 export const ANGULAR_CLOCK_DOCS = {

@@ -1,0 +1,78 @@
+---
+title: Clock
+description: Every hour of the day in one grid, with the minutes of the step under it, so two presses write a time and nothing scrolls.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Hours and minutes
+
+A press on an hour writes a whole time and keeps the minutes held. A press on a minute writes the time with the hour held, or with the first hour on offer when none is held. The value is a `PlainTime` or `null`. `defaultValue` sets the starting time of an uncontrolled clock and is read once. `aria-label` names the whole clock; each grid is named by the clock.
+
+## Step
+
+`step` is the number of seconds between two offered times and defaults to 900. The minutes of an hour stand 4, 6 or 10 to a row according to how many the step leaves in an hour: 4 or fewer, up to 12, and more than 12. Nothing scrolls at any of the three.
+
+<Example name="steps" wide />
+
+## Hour cycle
+
+`hourCycle` is `12` or `24`. A 24-hour clock names its four parts of the day, and a 12-hour clock names the halves, AM and PM. Under a 12-hour cycle an hour is named whole to assistive technology, such as "06 PM", because the figure alone names two hours. When `hourCycle` is unset, the locale decides.
+
+<Example name="hour-cycle" wide />
+
+## Granularity
+
+`granularity` is the finest unit drawn: `hour`, `minute` (the default) or `second`. At `hour` the minutes leave the clock. At `second` a third grid joins, and `step` counts in seconds.
+
+<Example name="granularity" wide />
+
+## A stated list of times
+
+`options` replaces the stepped grids with a list of whole times, drawn under the part of the day each one is in. Use it when the times are not a step apart, such as appointment windows. One press chooses a time, and the unit of its request is `slot`. The function `renderSlot` in React, or the `slClockSlot` template in Angular, draws the content of one time; the button around it, its name and its states stay the clock's. Here the 10:10 window is refused with `isTimeUnavailable` and says so in its own text.
+
+<Example name="slots" />
+
+## Bounds and refused times
+
+`min` and `max` bound the accepted times, and `min` is also the base the step counts from. `isTimeUnavailable` refuses particular times. An hour is refused when every time in it is. A refused hour keeps its focus, carries `aria-disabled` and takes no press. An hour with one accepted time is not refused, and the press takes that time. Here the clock accepts 08:00 to 18:00 and refuses the lunch hour.
+
+<Example name="bounds" />
+
+## The current time
+
+`now` outlines the hour it is, apart from the chosen hour, which is filled. The clock does not read the system time: the consumer passes `now`.
+
+<Example name="now" />
+
+## States
+
+`readOnly` keeps the times readable and refuses every press. `disabled` refuses every press and takes the times out of the tab sequence. A read-only clock keeps its ink and stays in the tab sequence.
+
+<Example name="states" wide />
+
+## Controlled
+
+Pass `value` to own the time. A press calls `onValueChange` in React and emits `valueChange` in Angular. The clock moves only when the new time is passed back. The request carries `value`, `previous`, `reason` (`pointer` or `keyboard`), the originating event and `unit`, the grid the press was made in: `hour`, `minute`, `second` or `slot`. Calling `request.cancel()` refuses the request. In Angular the event is the request itself, so the new time is `$event.value`. Press an hour, then a minute.
+
+<Example name="controlled" />
+
+## Locale and messages
+
+`locale` is a BCP 47 tag that decides the digits, the cycle and the names of the halves. `messages` lays words over the language in force, key by key: `hours`, `minutes`, `seconds`, `times`, `night`, `morning`, `afternoon`, `evening` and `empty`. Here an `en-GB` clock draws a 24-hour cycle and names its four parts of the day after the warehouse shifts.
+
+<Example name="locale" wide />
+
+## Nothing to offer
+
+A stated list with no time in it draws the `empty` message in place of the grid. Override the words with `messages.empty`.
+
+<Example name="empty" />
+
+## Moving focus
+
+React exposes `focus()` on the ref and Angular on the directive through `exportAs`. It puts focus on the chosen hour, or on the hour the clock opens at. Use it to send a reader into the clock after a button or a step of a form.
+
+<Example name="focus" />
