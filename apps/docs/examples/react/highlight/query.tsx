@@ -4,7 +4,7 @@ import { Stack } from '@slotted/react/stack';
 import { Text } from '@slotted/react/typography';
 
 const ROWS = [
-  { text: 'Açaí Valley Ltd.', query: 'aca' },
+  { text: 'Montréal Café Ltd.', query: 'cafe' },
   { text: 'Résumé Services', query: 'RESUME' },
   { text: 'Straße 12 Warehouse', query: 'strasse' },
   { text: 'C++ Consulting a.b', query: 'c++' },

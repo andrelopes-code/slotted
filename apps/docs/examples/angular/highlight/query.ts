@@ -22,7 +22,7 @@ import { SlText } from '@slotted/angular/typography';
 })
 export class HighlightQuery {
   protected readonly rows = [
-    { text: 'Açaí Valley Ltd.', query: 'aca' },
+    { text: 'Montréal Café Ltd.', query: 'cafe' },
     { text: 'Résumé Services', query: 'RESUME' },
     { text: 'Straße 12 Warehouse', query: 'strasse' },
     { text: 'C++ Consulting a.b', query: 'c++' },

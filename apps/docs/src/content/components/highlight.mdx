@@ -13,7 +13,7 @@ description: Marks the spans of a text that a query found, so a reader sees why 
 
 ## What counts as a match
 
-The comparison is `Intl.Collator`, not a regular expression. At the default sensitivity `aca` marks the start of `Açaí`, `RESUME` marks `Résumé`, `strasse` marks `Straße`, and `c++` is text, so it marks `C++`. A query that is empty or only whitespace renders the text with no mark.
+The comparison is `Intl.Collator`, not a regular expression. At the default sensitivity `cafe` marks `Café`, `RESUME` marks `Résumé`, `strasse` marks `Straße`, and `c++` is text, so it marks `C++`. A query that is empty or only whitespace renders the text with no mark.
 
 <Example name="query" />
 
