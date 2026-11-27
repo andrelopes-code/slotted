@@ -1,0 +1,72 @@
+---
+title: Avatar Group
+description: Lists avatars side by side or overlapped, and ends in a count of the members it does not draw.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Members and label
+
+The group is a `ul` and each member is an `li`, so assistive technology announces a list of N. In React the group wraps each child in its own `li`. In Angular each member is an `li` with `slAvatarGroupItem` that holds one `slAvatar`. The group has no label prop: name the list with `aria-label` or `aria-labelledby`, for what it holds, such as the reviewers of a purchase order.
+
+## Overflow
+
+When there are more members than `max` allows, the group draws one member fewer than `max` and ends in a summary avatar with the count of the rest. `max` is 5 by default, so eight members draw four faces and `+4`. The summary is an avatar: it takes the group's size, shape and variant, and its accessible name is the hidden members' names joined for the locale.
+
+<Example name="overflow" />
+
+## Limit
+
+`max` counts every disc the group draws, the summary included, so a limit of 3 never draws four circles. A group at or below its limit draws no summary, because `+1` beside three faces says less than showing the fourth. `max={false}` in React and `[max]="false"` in Angular draw every member.
+
+<Example name="limit" />
+
+## Members rendered of a larger total
+
+A page that loads a few members of a long list passes `total`, the number of members the group stands for. The summary then counts from `total` and not from the members written. The group knows only the names it holds, so it names none of the hidden members: pass `overflowLabel` to give the summary its accessible name.
+
+<Example name="total" />
+
+## Layout
+
+`layout="stack"`, the default, overlaps the members, each covering the trailing edge of the one before it. `layout="spread"` lays them apart with a gap and wraps them onto further lines when the row is full. Use `stack` where space is tight, such as a table cell or a card header, and `spread` where each member needs room to be read or pressed.
+
+<Example name="layout" />
+
+## Sizes
+
+`size` takes `xs`, `sm`, `md`, `lg` or `xl`. The group applies it to every member and to the summary, and the overlap of a stack scales with it. Here each group has six members and `max={4}`, so each ends in the same `+3`.
+
+<Example name="sizes" />
+
+## Shape and variant
+
+`shape` takes `circle` or `square`, and `variant` takes `soft` or `solid`. The group applies both to every member and to the summary. Use `square` for a list of teams or organizations and `circle` for people.
+
+<Example name="appearance" />
+
+## Member identity
+
+The group applies `size`, `shape` and `variant`, and never `tone`: each member keeps the tone derived from its name, or the one it states. An avatar that states its own `shape` or `size` wins over the group. Here the group is `solid`, four members set a tone, and the dock avatar is a square with its own initials.
+
+<Example name="identity" />
+
+## Interactive members
+
+A member can be a link or a button: `render` on the avatar in React, and an `a` or `button` carrying `slAvatar` in Angular. Each is a tab stop in document order, and the group adds no keyboard model. In a stack, the member under the pointer or with keyboard focus rises above its neighbours, so its focus ring is whole. A disabled member does not rise. Press Tab to move along the row.
+
+<Example name="links" />
+
+## Locale
+
+`locale` sets the digits of the summary and the language in which hidden names are joined. The first group below uses the default; the second uses `de-DE`, which groups thousands with a period.
+
+<Example name="locale" />
+
+## In a card
+
+A group fits a row of metadata beside a label. Each group carries its own `aria-label`, so the two lists are told apart by name. The second group has six members and `max={4}`, so it ends in `+3`.
+
+<Example name="composition" />
