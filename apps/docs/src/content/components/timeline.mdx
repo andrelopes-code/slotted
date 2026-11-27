@@ -1,0 +1,78 @@
+---
+title: Timeline
+description: Lists events in time order on a line of markers, as an ordered list or as a feed that grows.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Events, markers and time
+
+Each event is a `TimelineItem` in React and an `li[slTimelineItem]` inside an `ol[slTimelineList]` in Angular. An event takes a `title`, an `actor`, a `description` and a `time`; every one is optional. `time` is always written as a `time` element with the machine value in `datetime`. A value without a zone, as in the example above, is written as it is. `current` marks the event the reader is at with `aria-current="true"`, and `autoComplete` marks the events on the past side of it complete, so the check replaces the dot. `label` names the list.
+
+## Placement
+
+`placement` chooses the side of the line the body lives on: `end`, the default, `start`, or `alternate`, which puts the line in the middle and lets the events take turns. The `opposite` content takes the side the body does not take. It is a `TimelineTime` here, the time part used on its own, and a `time[slTimelineTime]` in Angular. Below 30rem of its own width an `alternate` timeline falls back to `end`.
+
+<Example name="placement" wide />
+
+## Horizontal
+
+`orientation="horizontal"` lays the events in equal columns along the line, and the row scrolls on the inline axis when there are more events than width. Below 30rem of its own width the timeline becomes a column again; `reflow={false}` in React and `[reflow]="false"` in Angular keep the row.
+
+<Example name="orientation" wide />
+
+## Statuses and order
+
+An event is pending, current, complete or loading, and each one has its own shape as well as its own color: pending takes the shape of the variant, current is a filled disc with a ring, complete is a disc with a cut-out check, and loading is the spinner in place of the dot. `complete` on an event wins over the derivation. `order` declares what the list is and never reorders it. In `oldest-first` the events before the current one are complete; in `newest-first` the events after it are, and the line on the future side of the current event is dashed in both.
+
+<Example name="statuses" />
+
+## Variant and tone
+
+`variant` is `solid`, `outline`, `subtle` or `plain`, and `tone` is one of `secondary`, `accent`, `info`, `success`, `warning` or `danger`. Both are set on the timeline and inherited by its events, and an event may set its own. Each timeline here sets one variant, and each of its events sets a tone.
+
+<Example name="appearance" />
+
+## Sizes
+
+`size` sets the marker and the type to one of three steps: `sm`, `md`, the default, or `lg`.
+
+<Example name="sizes" />
+
+## Groups by period
+
+The consumer decides the period and groups the events: a `TimelineGroup` in React, an `li[slTimelineGroup]` with an `ol[slTimelineGroupList]` in Angular. A group is a heading with its own list, and the line breaks at it. The heading level comes from `level` on the group, then on the timeline, then from the defaults; here `TimelineDefaultsProvider` in React and `provideTimelineDefaults` in Angular set it to 4 once. `collapsible` turns the heading into a button with `aria-expanded`, and a closed group keeps its events in the DOM with `hidden`. `defaultOpen` sets where an uncontrolled group starts. `open` makes a group controlled: React calls `onOpenChange(open, request)` and Angular emits `openRequest` with the request, whose `value` is the asked state. The button under the timeline controls Last week.
+
+<Example name="groups" wide />
+
+## Feed and loading more
+
+`mode="feed"` turns the list into `role="feed"` and each event into an `article` with `aria-posinset` and `aria-setsize`, so an Angular event is an `article[slTimelineItem]` inside a `div[slTimelineList]`. Tab stops on each article, PageDown and PageUp move between articles, and Control+End and Control+Home leave the feed. `count` states the total for `aria-setsize`; without it the value is the loaded count when the timeline does not grow and -1 when it can. `growing="button"` adds a button at the end of what is loaded. A press calls `onLoadMore(reason)` in React and emits `loadMoreRequest` in Angular, and the consumer appends to its array. `loading` shows the ring and a message in place of the button and sets `aria-busy` on the feed. `growing="scroll"` asks when the end enters the scroller instead. Press the button: the load takes 0.8 seconds.
+
+<Example name="feed" wide />
+
+## New events while the reader reads
+
+`freshCount` holds new events behind a button instead of inserting them above what is being read. The button announces the count politely once per change. A press calls `onReveal` in React and emits `revealRequest` in Angular; the consumer then joins the held events to its array and sets `freshCount` to zero, and focus moves to the first revealed event. Press Receive an event to hold a third one, then press the button at the top.
+
+<Example name="fresh" wide />
+
+## Time zone and relative time
+
+An instant, a value with a zone designator such as `Z`, is written in `timeZone`; a value without a zone is written as it is. The first two timelines show the same instant in two zones. `timeFormat="relative"` counts from `now`, in epoch milliseconds, and keeps the absolute text in `title`. Without `now` it counts from the clock at render, so pass it wherever the output must be stable. `timeLabel` replaces the text of one event, and `locale` sets the language of the text.
+
+<Example name="timestamps" wide />
+
+## Avatar, link, disclosure and actions in an event
+
+The body takes whatever the consumer writes. The first event puts an `Avatar` in `marker` in React and in an element with `slTimelineMarker` in Angular: the marker becomes a badge and the line stays at its center. The second event has a `Link` in the title, a `Collapsible` in the body and a `Button` in `actions`; Angular projects those as `slTimelineTitle` and `slTimelineActions`. An event with actions is not actionable as a whole: each action is its own target.
+
+<Example name="content" wide />
+
+## No events
+
+A timeline with no events and no loading draws the empty part in place of the list. The first one shows the message of the current locale. The second replaces it with `empty` in React and an element with `slTimelineEmpty` in Angular. `messages` overrides the seven messages of the timeline, key by key.
+
+<Example name="empty" />

@@ -59,7 +59,7 @@ const anatomy: AnatomyRow[] = [
     element: 'li, or div in the feed',
     required: false,
     purpose:
-      'A period: the heading and its own list. The line breaks at it. Carries data-open, the only mutable state of the family.',
+      'A period: the heading and its own list. The line breaks at it. Carries data-open, the only mutable state of Timeline.',
   },
   {
     part: 'group-label',
@@ -254,7 +254,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'appearance',
     title: 'Appearance and size',
-    note: 'variant on the root or per event: outline separates the marker from the line in any scheme, solid fills, subtle is a background with a thin edge, plain is the dot without a ring for a row of small events. tone paints the marker with one of the five tones; size picks the step.',
+    note: 'variant on the root or per event: outline separates the marker from the line in any scheme, solid fills, subtle is a background with a thin edge, plain is the dot without a ring for a row of small events. tone paints the marker with one of the six tones; size picks the step.',
     snippet: defineSnippet({
       id: 'timeline-angular-appearance',
       language: 'angular',
@@ -290,7 +290,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'fresh',
     title: 'New events while the reader reads',
-    note: 'A feed that inserts at the top pushes what is being read. With freshCount, the family holds the new events behind a pill, announces the count in polite, and (revealRequest) is the moment the consumer joins them to the array. The pill leaves with a transition, and focus that was on it moves to the first revealed event.',
+    note: 'A feed that inserts at the top pushes what is being read. With freshCount, Timeline holds the new events behind a pill, announces the count in polite, and (revealRequest) is the moment the consumer joins them to the array. The pill leaves with a transition, and focus that was on it moves to the first revealed event.',
     snippet: defineSnippet({
       id: 'timeline-angular-fresh',
       language: 'angular',
@@ -308,12 +308,12 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'ts',
       label: 'The same instant in two time zones, and a relative one',
       source:
-        'providers: [\n  provideSlotted({ locale: \'en-US\' }),\n  provideTimelineDefaults({ now: Date.now(), timeZone: \'America/Sao_Paulo\' }),\n];\n\n// <div slTimeline timeFormat="relative">\n//   <ol slTimelineList>\n//     <li slTimelineItem time="2026-09-14T10:32:00Z" title="Paid"></li>\n//   </ol>\n// </div>',
+        'providers: [\n  provideSlotted({ locale: \'en-US\' }),\n  provideTimelineDefaults({ now: Date.UTC(2026, 8, 14, 15, 0), timeZone: \'America/Sao_Paulo\' }),\n];\n\n// <div slTimeline timeFormat="relative">\n//   <ol slTimelineList>\n//     <li slTimelineItem time="2026-09-14T10:32:00Z" title="Paid"></li>\n//   </ol>\n// </div>',
     }),
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content of any shape',
     note: 'A nine-word title, an unbreakable reference, an Arabic title, an avatar in the marker, an event without a title. The marker never leaves the first line and the line never leaves the center.',
     snippet: defineSnippet({
       id: 'timeline-angular-content',
@@ -326,7 +326,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Composition',
-    note: 'The title is whatever the consumer gives it — a Link — and the actions are buttons of the button family. Expandable content is a Collapsible inside the body. exportAs reaches the list and focusItem(index) for the feed, and provideTimelineDefaults decides once for the injector.',
+    note: 'The title is whatever the consumer gives it — a Link — and the actions are buttons of Button. Expandable content is a Collapsible inside the body. exportAs reaches the list and focusItem(index) for the feed, and provideTimelineDefaults decides once for the injector.',
     snippet: defineSnippet({
       id: 'timeline-angular-composition',
       language: 'angular',
@@ -338,7 +338,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'empty',
     title: 'No events',
-    note: 'Without items and without loading, the empty part takes the place of the list with the family message or with whatever the consumer projects — a result-state, for example.',
+    note: 'Without items and without loading, the empty part takes the place of the list with the default message or with whatever the consumer projects — a result-state, for example.',
     snippet: defineSnippet({
       id: 'timeline-angular-empty',
       language: 'angular',
@@ -501,7 +501,7 @@ export const ANGULAR_TIMELINE_DOCS = {
         'PartialMessages<TimelineMessages>',
         '—',
         'Timeline',
-        'Words over the catalog of the current locale, key by key: the family’s seven messages',
+        'Words over the catalog of the current locale, key by key: the seven messages of the timeline',
       ],
       ['label', 'string', '—', 'TimelineGroup', 'The period name, as a heading'],
       [
@@ -624,7 +624,7 @@ export const ANGULAR_TIMELINE_DOCS = {
         'mode | orientation | placement | order | variant | tone | size | growing | timeFormat | timeZone | now | level',
         '—',
         'Injector',
-        'Decides the fourteen once for everything below; an input on the timeline wins',
+        'Decides the twelve once for everything below; an input on the timeline wins',
       ],
     ]),
     accessibility: [
@@ -646,7 +646,7 @@ export const ANGULAR_TIMELINE_DOCS = {
       defineSnippet({
         id: 'timeline-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Timeline for an application',
         source:
           "[data-ui='timeline'] {\n  --slotted-timeline-core-ratio: 0.6;\n  --slotted-timeline-connector-thickness: 2px;\n  --slotted-timeline-opposite-size: 10rem;\n}",
       }),
