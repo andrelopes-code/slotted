@@ -87,7 +87,11 @@ describe('Timeline', () => {
     render(<Invoice />);
     expect(item(2).getAttribute('aria-current')).toBe('true');
     expect(item(2).dataset['current']).toBe('');
-    expect(part(item(2), 'title').textContent).toBe('Paid in full, current');
+    /* The word stands after the title, beside it, and the item names itself by both. */
+    expect(part(item(2), 'title').textContent).toBe('Paid in full');
+    const word = part(item(2), 'title').nextElementSibling as HTMLElement;
+    expect(word.dataset['ui']).toBe('visually-hidden');
+    expect(word.textContent).toBe(', current');
     expect(item(1).hasAttribute('aria-current')).toBe(false);
   });
 
@@ -265,6 +269,9 @@ describe('Timeline in feed mode', () => {
     expect(
       document.getElementById(first.getAttribute('aria-describedby') as string)?.textContent,
     ).toBe('Draft INV-4821 for Solaris Freight.');
+    /* The current item names itself by its title, then the word that says it is current. */
+    const current = (item(2).getAttribute('aria-labelledby') ?? '').split(' ');
+    expect(document.getElementById(current[1] as string)?.textContent).toBe(', current');
   });
 
   it('states the set size it knows, or the loaded count when the feed will not grow', () => {
@@ -541,7 +548,10 @@ describe('language', () => {
       </SlottedProvider>,
     );
     expect(screen.getByRole('button', { name: '1 novo evento' })).not.toBeNull();
-    expect(document.querySelector('[data-part="title"]')?.textContent).toBe('Paga, atual');
+    expect(document.querySelector('[data-part="title"]')?.textContent).toBe('Paga');
+    expect(document.querySelector('[data-part="title"]')?.nextElementSibling?.textContent).toBe(
+      ', atual',
+    );
   });
 });
 

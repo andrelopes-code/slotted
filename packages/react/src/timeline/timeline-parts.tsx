@@ -287,6 +287,7 @@ export function TimelineItem({
   const id = (part: string) => timeline.ids.item(index, part);
   const labelledBy = [
     title === undefined ? null : id('title'),
+    current ? id('current') : null,
     actor === undefined ? null : id('actor'),
     time === undefined ? null : id('time'),
   ].filter((value): value is string => value !== null);
@@ -316,13 +317,13 @@ export function TimelineItem({
       {title === undefined ? null : (
         <div data-part="title" data-part-title="" id={id('title')}>
           {title}
-          {current ? (
-            <span data-ui="visually-hidden" data-ui-visually-hidden="">
-              {timeline.t('current')}
-            </span>
-          ) : null}
         </div>
       )}
+      {current ? (
+        <span data-ui="visually-hidden" data-ui-visually-hidden="" id={id('current')}>
+          {timeline.t('current')}
+        </span>
+      ) : null}
       {time === undefined ? null : (
         <TimelineTime id={id('time')} value={time}>
           {timeLabel}
