@@ -86,7 +86,7 @@ const scenes: ReferenceSceneMeta[] = [
   <ActionBarActions>
     <ActionBarAction>
       <Button variant="ghost" tone="secondary">
-        Cancelar
+        Discard changes
       </Button>
     </ActionBarAction>
     <ActionBarAction>
@@ -99,7 +99,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'priority',
     title: 'Which action gives way first',
-    note: 'Narrow the stage and watch the order: “Preview” goes without a trace, “Duplicate” becomes a menu row, “Return” follows it, and “Approve” never moves. Position decides nothing here — the rank does.',
+    note: 'Narrow the stage and watch the order: the action ranked hide goes without a trace, the low one becomes a menu row, the high one follows it, and the pinned action never moves. Position decides nothing here — the rank does.',
     snippet: defineSnippet({
       id: 'action-bar-react-priority',
       language: 'tsx',
@@ -110,15 +110,15 @@ const scenes: ReferenceSceneMeta[] = [
     <Button variant="ghost">Preview</Button>
   </ActionBarAction>
   {/* low is the default for an action that declares a counterpart. */}
-  <ActionBarAction counterpart={<MenuItem>Duplicar</MenuItem>}>
-    <Button variant="ghost">Duplicar</Button>
+  <ActionBarAction counterpart={<MenuItem>Duplicate</MenuItem>}>
+    <Button variant="ghost">Duplicate</Button>
   </ActionBarAction>
-  <ActionBarAction priority="high" counterpart={<MenuItem>Devolver</MenuItem>}>
-    <Button variant="outline">Devolver</Button>
+  <ActionBarAction priority="high" counterpart={<MenuItem>Send back</MenuItem>}>
+    <Button variant="outline">Send back</Button>
   </ActionBarAction>
   {/* No counterpart, so it is pinned: it has nowhere to go. */}
   <ActionBarAction>
-    <Button>Aprovar</Button>
+    <Button>Approve</Button>
   </ActionBarAction>
   <ActionBarOverflow />
 </ActionBarActions>;`,
@@ -146,7 +146,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'stability',
     title: 'The action that confirms does not move',
-    note: 'Four bars on one stage: no message, a short one, one that fills the bar, and a secondary action removed by a permission filter. Read the right edge — “Aprovar” is on the same pixel in all four.',
+    note: 'Four bars on one stage: no message, a short one, one that fills the bar, and a secondary action removed by a permission filter. Read the right edge — the action that confirms is on the same pixel in all four.',
     snippet: defineSnippet({
       id: 'action-bar-react-stability',
       language: 'tsx',
@@ -158,11 +158,11 @@ const scenes: ReferenceSceneMeta[] = [
   <ActionBarActions>
     {canReturn ? (
       <ActionBarAction>
-        <Button variant="ghost">Devolver</Button>
+        <Button variant="ghost">Send back</Button>
       </ActionBarAction>
     ) : null}
     <ActionBarAction>
-      <Button loading={saving}>Aprovar</Button>
+      <Button loading={saving}>Approve</Button>
     </ActionBarAction>
   </ActionBarActions>
 </ActionBar>;`,
@@ -171,7 +171,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'danger',
     title: 'A destructive action, and the rule beside it',
-    note: 'The first bar keeps “Void invoice” away from the two frequent actions with the bar’s own rule. The second is the case nobody writes down: the action that confirms *is* the destructive one, and the rule is what a hand about to press Keep reads.',
+    note: 'The first bar keeps “Void invoice” away from the two frequent actions with the bar’s own rule. The second is the case nobody writes down: the action that confirms is the destructive one, and the rule separates it from the action that keeps the record.',
     snippet: defineSnippet({
       id: 'action-bar-react-danger',
       language: 'tsx',
@@ -185,11 +185,11 @@ const scenes: ReferenceSceneMeta[] = [
   <ActionBarSeparator />
   <ActionBarAction>
     <Button variant="ghost" tone="secondary">
-      Cancelar
+      Discard changes
     </Button>
   </ActionBarAction>
   <ActionBarAction>
-    <Button>Guardar</Button>
+    <Button>Save order</Button>
   </ActionBarAction>
 </ActionBarActions>;`,
     }),
@@ -203,14 +203,14 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'A slot, not a fourth way of saying a sentence',
       source: `<ActionBarStatus>
-  <StatusIndicator status="warning">3 campos por preencher</StatusIndicator>
+  <StatusIndicator status="warning">3 required fields are empty</StatusIndicator>
 </ActionBarStatus>;`,
     }),
   },
   {
     id: 'bulk',
     title: 'The bar a selection brings',
-    note: 'Table owns the selection and its count; this family supplies the place, the ranks and the entry. Toggle the selection and watch the bar arrive from below rather than appear — and leave the document when it goes, rather than staying hidden and still reachable by Tab.',
+    note: 'Table owns the selection and its count; Action Bar supplies the place, the ranks and the entry. Toggle the selection and watch the bar arrive from below rather than appear — and leave the document when it goes, rather than staying hidden and still reachable by Tab.',
     snippet: defineSnippet({
       id: 'action-bar-react-bulk',
       language: 'tsx',
@@ -223,12 +223,12 @@ const scenes: ReferenceSceneMeta[] = [
     </Button>
   </ActionBarStatus>
   <ActionBarActions>
-    <ActionBarAction counterpart={<MenuItem>Exportar</MenuItem>}>
-      <Button variant="ghost">Exportar</Button>
+    <ActionBarAction counterpart={<MenuItem>Export</MenuItem>}>
+      <Button variant="ghost">Export</Button>
     </ActionBarAction>
     <ActionBarSeparator />
     <ActionBarAction>
-      <Button tone="danger">Anular</Button>
+      <Button tone="danger">Void invoices</Button>
     </ActionBarAction>
   </ActionBarActions>
 </ActionBar>;`,
@@ -245,7 +245,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<ActionBar aria-label="Form actions" sticky variant="raised">
   <ActionBarActions>
     <ActionBarAction>
-      <Button>Guardar</Button>
+      <Button>Save order</Button>
     </ActionBarAction>
   </ActionBarActions>
 </ActionBar>;`,
@@ -274,10 +274,10 @@ const scenes: ReferenceSceneMeta[] = [
   <ActionBarActions>
     {/* No size here: the bar hands its own down. */}
     <ActionBarAction>
-      <Button variant="ghost">Cancelar</Button>
+      <Button variant="ghost">Discard changes</Button>
     </ActionBarAction>
     <ActionBarAction>
-      <Button size="lg">Guardar</Button>
+      <Button size="lg">Save order</Button>
     </ActionBarAction>
   </ActionBarActions>
 </ActionBar>;`,
@@ -286,7 +286,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'variant',
     title: 'Whether the bar paints a ground',
-    note: 'plain is the default and paints nothing — a bar inside a Page footer is already standing on a ground that family painted. raised takes the surface and one hairline at the top, which is the bar with no page around it: a drawer, a dialog, a card.',
+    note: 'plain is the default and paints nothing — a bar inside a Page footer is already standing on a ground that Page painted. raised takes the surface and one hairline at the top, which is the bar with no page around it: a drawer, a dialog, a card.',
     snippet: defineSnippet({
       id: 'action-bar-react-variant',
       language: 'tsx',
@@ -320,20 +320,20 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
-    note: 'A German label twice the length of the Portuguese one, a reference number with no spaces in it, and an action mid-flight. The bar never truncates a label: it wraps, or the action goes to the menu where there is a whole row for it.',
+    title: 'Content the application chose',
+    note: 'Two long labels, a reference number with no spaces in it, and an action mid-flight. The bar never truncates a label: it wraps, or the action goes to the menu where there is a whole row for it.',
     snippet: defineSnippet({
       id: 'action-bar-react-content',
       language: 'tsx',
       label: 'A label that wraps rather than one that is cut',
-      source: `<ActionBar aria-label="Bestellaktionen" variant="raised">
-  <ActionBarStatus>Entwurf um 14:07 gespeichert</ActionBarStatus>
+      source: `<ActionBar aria-label="Order actions" variant="raised">
+  <ActionBarStatus>Draft saved at 14:07</ActionBarStatus>
   <ActionBarActions>
     <ActionBarAction>
-      <Button variant="ghost">Änderungen verwerfen</Button>
+      <Button variant="ghost">Discard all changes</Button>
     </ActionBarAction>
     <ActionBarAction>
-      <Button loading>Zur Genehmigung einreichen</Button>
+      <Button loading>Submit for approval</Button>
     </ActionBarAction>
   </ActionBarActions>
 </ActionBar>;`,
@@ -353,7 +353,7 @@ const scenes: ReferenceSceneMeta[] = [
       <ActionBar aria-label="Order actions" render={(props) => <div {...props} />}>
         <ActionBarActions>
           <ActionBarAction>
-            <Button>Submeter</Button>
+            <Button>Submit order</Button>
           </ActionBarAction>
         </ActionBarActions>
       </ActionBar>
@@ -376,10 +376,10 @@ const scenes: ReferenceSceneMeta[] = [
   <ActionBar aria-label="Order actions">
     <ActionBarActions>
       <ActionBarAction>
-        <Button variant="ghost">Cancelar</Button>
+        <Button variant="ghost">Discard changes</Button>
       </ActionBarAction>
       <ActionBarAction>
-        <Button>Guardar</Button>
+        <Button>Save order</Button>
       </ActionBarAction>
     </ActionBarActions>
   </ActionBar>
@@ -399,84 +399,84 @@ export const REACT_ACTION_BAR_DOCS = {
         "'plain' | 'raised'",
         'plain',
         'ActionBar, ActionBarDefaultsProvider',
-        'Whether the bar paints a ground and a rule of its own. plain is for a bar that already stands on one — a Page footer, a Card footer; raised is the bar with nothing under it',
+        'Whether the bar paints a ground and a rule of its own. plain is for a bar that already stands on one — a Page footer, a Card footer; raised is the bar with nothing under it.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'ActionBar, ActionBarDefaultsProvider',
-        'The bar’s own inset, gap, minimum height and rule, from the control scales. It also reaches the buttons inside through the Button family’s own defaults token, so a button that states its own size still wins',
+        'The bar’s own inset, gap, minimum height and rule, from the control scales. It also reaches the buttons inside through the Button family’s own defaults token, so a button that states its own size still wins.',
       ],
       [
         'align',
         "'end' | 'start' | 'center'",
         'end',
         'ActionBar, ActionBarDefaultsProvider',
-        'Where the run sits in the room left after the status. end is the anchor that keeps the action that confirms still, and it is the default for that reason',
+        'Where the run sits in the room left after the status. end is the anchor that keeps the action that confirms still, and it is the default for that reason.',
       ],
       [
         'sticky',
         'boolean',
         'false',
         'ActionBar, ActionBarDefaultsProvider',
-        'Whether the bar sticks to the end of the region that scrolls. Sticky and never fixed: it takes its own height in the flow, and its offset is whatever Page publishes as --slotted-page-sticky-bottom, so it stops above that page’s footer rather than covering it',
+        'Whether the bar sticks to the end of the region that scrolls. Sticky and never fixed: it takes its own height in the flow, and its offset is whatever Page publishes as --slotted-page-sticky-bottom, so it stops above that page’s footer rather than covering it.',
       ],
       [
         'present',
         'boolean',
         'true',
         'ActionBar',
-        'Whether the bar belongs on screen at all — a bulk bar while there is a selection, a save bar while there are unsaved changes. It enters from below, leaves the same way, and leaves the document once it has left the view. It is an input rather than a state model: the bar never asks to appear, so there is nothing to cancel',
+        'Whether the bar belongs on screen at all — a bulk bar while there is a selection, a save bar while there are unsaved changes. It enters from below, leaves the same way, and leaves the document once it has left the view. It is an input rather than a state model: the bar never asks to appear, so there is nothing to cancel.',
       ],
       [
         'onOverflowChange',
         '(hidden: number) => void',
         '—',
         'ActionBar',
-        'How many actions gave way, once per change. There is no controlled pair over the collapsed set: it is a measurement, and a consumer who owned it could assert that a bar fits when the layout says it does not',
+        'How many actions gave way, once per change. There is no controlled pair over the collapsed set: it is a measurement, and a consumer who owned it could assert that a bar fits when the layout says it does not.',
       ],
       [
         'priority',
         "'pinned' | 'high' | 'low' | 'hide' | 'always'",
         'low with a counterpart, pinned without',
         'ActionBarAction',
-        'Where the action stands in the order of giving way. pinned never goes; high goes after low and hide; low is the first into the surface; hide goes first and is not offered in the surface at all; always is never in the bar. A rank that needs a counterpart and has none behaves as pinned, so a consumer error leaves the control on the bar',
+        'Where the action stands in the order of giving way. pinned never goes; high goes after low and hide; low is the first into the surface; hide goes first and is not offered in the surface at all; always is never in the bar. A rank that needs a counterpart and has none behaves as pinned, so a consumer error leaves the control on the bar.',
       ],
       [
         'counterpart',
         'ReactNode',
         '—',
         'ActionBarAction',
-        'What the action becomes in the surface. An action that declares none is pinned — pinning is the absence of a counterpart rather than a second prop, so the two can never disagree. It is not called overflow, because that word names what a container does with more content than it has room for',
+        'What the action becomes in the surface. An action that declares none is pinned — pinning is the absence of a counterpart rather than a second prop, so the two can never disagree. It is not called overflow, because that word names what a container does with more content than it has room for.',
       ],
       [
         'label',
         'string | ((hidden: number) => string)',
         'counted',
         'ActionBarOverflow',
-        'The accessible name of the control that holds what did not fit. The default counts — "3 more actions" — because three dots say nothing about how much is behind them, in the language in force, with its plural',
+        'The accessible name of the control that holds what did not fit. The default counts — "3 more actions" — because three dots say nothing about how much is behind them, in the language in force, with its plural.',
       ],
       [
         'align, side, size',
         'MenuAlign | MenuSide | MenuSize',
         'from the Menu defaults',
         'ActionBarOverflow',
-        'Where the surface sits against the trigger, and its own measure. Everything else about the layer an application sets once with MenuDefaultsProvider',
+        'Where the surface sits against the trigger, and its own measure. Everything else about the layer an application sets once with MenuDefaultsProvider.',
       ],
       [
         'aria-label',
         'string',
         '—',
         'ActionBar',
-        'The name of the bar. The family writes none: only the page knows which task the bar finishes. aria-labelledby works the same way',
+        'The name of the bar. Action Bar writes none: only the page knows which task the bar finishes. aria-labelledby works the same way.',
       ],
       [
         'role',
         'string',
         'group',
         'ActionBar',
-        'group, because there is no roving focus to declare — ARIA makes toolbar a subclass of group, and the subclass is what is asserted when there is focus management. A consumer with ten icon-only actions may write toolbar themselves and keeps it, but that consumer wants the Toolbar family',
+        'group, because there is no roving focus to declare — ARIA makes toolbar a subclass of group, and the subclass is what is asserted when there is focus management. A consumer with ten icon-only actions may write toolbar themselves and keeps it, but that consumer wants the Toolbar family.',
       ],
     ]),
     composition: apiRows([
@@ -485,49 +485,49 @@ export const REACT_ACTION_BAR_DOCS = {
         '(props) => ReactNode',
         '—',
         'every part',
-        'Substitutes any of the six roots and hands it every attribute — the bar can be a footer, the status a p, and the overflow trigger the consumer’s own IconButton with the Menu wiring on it',
+        'Substitutes any of the six roots and hands it every attribute — the bar can be a footer, the status a p, and the overflow trigger the consumer’s own IconButton with the Menu wiring on it.',
       ],
       [
         'ActionBarDefaultsProvider',
         '{ variant, size, align, sticky }',
         '—',
         'a subtree',
-        'The four decisions an application takes once. A bar that states any of them itself still wins',
+        'The four decisions an application takes once. A bar that states any of them itself still wins.',
       ],
       [
         'menuRef',
         'Ref<MenuHandle>',
         '—',
         'ActionBarOverflow',
-        'Reaches the surface’s imperative actions — open, close and focus — which belong to the Menu family rather than to this one',
+        'Reaches the surface’s imperative actions — open, close and focus — which belong to the Menu family rather than to this one.',
       ],
       [
         'useActionBarOverflow',
         '() => { surface, counterpart }',
         '—',
         'inside ActionBar',
-        'What the parts read: the actions the surface holds, in the order the bar holds them, and what each one becomes. A consumer’s own trigger reads the same value',
+        'What the parts read: the actions the surface holds, in the order the bar holds them, and what each one becomes. A consumer’s own trigger reads the same value.',
       ],
       [
         'ref',
         'Ref<HTMLDivElement>',
         '—',
         'ActionBar and every part',
-        'Reaches the element itself. No imperative handle is invented: focus() on the action a page wants to start from is the platform’s own',
+        'Reaches the element itself. No imperative handle is invented: focus() on the action a page wants to start from is the platform’s own.',
       ],
       [
         'fieldset',
         'the platform’s own element',
         '—',
         'around an ActionBar',
-        'How a bar is taken out of action. A container cannot disable controls it does not own, and a bar that refused interaction while its controls still looked operable is the defect the state precedence exists to prevent',
+        'How a bar is taken out of action. A container cannot disable controls it does not own, and a bar that refused interaction while its controls still looked operable is the defect the state precedence exists to prevent.',
       ],
       [
         'Page footer',
         'the Page family’s own slot',
         '—',
         'around an ActionBar',
-        'Where a page’s bar belongs. Page paints the ground, the rule and the sticky behavior; this family arranges what is on it, which is why variant="plain" paints nothing',
+        'Where a page’s bar belongs. Page paints the ground, the rule and the sticky behavior; Action Bar arranges what is on it, which is why variant="plain" paints nothing.',
       ],
     ]),
     accessibility: [
@@ -535,7 +535,7 @@ export const REACT_ACTION_BAR_DOCS = {
       'The role follows the departure. ARIA 1.2 makes toolbar a subclass of group, and the subclass is what is asserted when there is focus management to declare; without it, group is what is true. The bar names itself with the consumer’s aria-label or aria-labelledby, because only the page knows which task it finishes — and a role the consumer wrote on the element survives the family’s own.',
       'The only keyboard this family owns is the overflow trigger’s, and it is the Menu family’s: Enter, Space and ArrowDown open the surface, Escape closes it and returns focus to the trigger. Focus is moved onto the trigger before the action holding it is hidden, so a reader who was on the fifth button lands on the control that now holds it rather than on the document body.',
       'The trigger’s accessible name carries the count rather than the mark, so a reader hears “3 more actions” instead of three dots, in the language in force with its plural. The count in the DOM, data-collapsed, is the same fact for a stylesheet or a test.',
-      'A bar out of action is a fieldset around it: the platform disables every control inside and takes them out of the tab order with it. The family writes no data-disabled and declares no disabled state, because it does not own the capability — a container that refused interaction while its controls still looked operable is the defect the state precedence exists to prevent.',
+      'A bar out of action is a fieldset around it: the platform disables every control inside and takes them out of the tab order with it. Action Bar writes no data-disabled and declares no disabled state, because it does not own the capability — a container that refused interaction while its controls still looked operable is the defect the state precedence exists to prevent.',
       'A bar that is not present leaves the document once it has left the view, rather than staying mounted and hidden. Carbon’s batch bar writes aria-hidden on its root and leaves the buttons inside reachable by Tab, which puts focus in a region the screen reader announces as absent. Appearing never moves focus either: the bar is not a dialog, and taking focus from a reader who is ticking boxes is exactly the jump a selection bar must not make.',
       'Under forced colors the rule between two runs keeps its own paint, because a background flattens to Canvas and would take the boundary between a destructive action and a frequent one with it. Everything else the reader sees belongs to the controls the consumer placed, and each keeps its own states, its own focus ring and its own contrast.',
     ],
@@ -560,11 +560,11 @@ export const REACT_ACTION_BAR_DOCS = {
       <button>Preview</button>
     </div>
     <div data-part="action" data-priority="low" data-unit="«r3»">
-      <button>Duplicar</button>
+      <button>Duplicate</button>
     </div>
     <div data-part="separator" role="separator" aria-orientation="vertical" />
     <div data-part="action" data-priority="pinned">
-      <button>Aprovar</button>
+      <button>Approve</button>
     </div>
     <button data-part="overflow" type="button" aria-label="1 more action">
       <span data-ui="icon" data-part="root" aria-hidden="true">
@@ -577,7 +577,7 @@ export const REACT_ACTION_BAR_DOCS = {
       defineSnippet({
         id: 'action-bar-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Action Bar for an application',
         source: `[data-ui='action-bar'] {
   --slotted-action-bar-gap: var(--slotted-space-5);
   --slotted-action-bar-inset-block: var(--slotted-space-5);

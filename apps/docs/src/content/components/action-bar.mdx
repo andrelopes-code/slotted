@@ -1,0 +1,82 @@
+---
+title: Action Bar
+description: A row of the actions that finish a task, with a status sentence at the start, ranked actions that fold into a menu, and a last action that stays where it is.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Parts and order
+
+A bar has two regions. `ActionBarStatus` in React and `slActionBarStatus` in Angular is the sentence at the start. `ActionBarActions` and `slActionBarActions` is the run of actions, anchored to the end edge of the bar. Each action sits in its own unit, `ActionBarAction` or `slActionBarAction`, and the control inside the unit stays the application's own button. Tab visits the controls in the order the markup lists them: the bar binds no arrow keys and has no roving focus, so a form reads Discard, then Submit, as it is written. The bar carries `role="group"` and no name of its own. Pass `aria-label`, or `aria-labelledby` when a heading names the task.
+
+## Priority
+
+A unit gives way to the menu when the bar is too narrow. `priority` on `ActionBarAction`, and the value of the `slActionBarAction` attribute in Angular, sets the order of giving way: `hide` first, then `low`, then `high`. A unit with a `counterpart` defaults to `low`. A unit with none is `pinned` and never gives way, which keeps the action that confirms on the bar. `hide` is not offered in the menu, so use it for a control that is not worth a row, such as a preview link. A rank of `low`, `high` or `always` with no counterpart behaves as `pinned`. The order is by rank and not by position, because the action that confirms is at the end of the line and a bar that gave way from the end would drop it first. This preview column is 24rem wide, so part of the bar is already in the menu.
+
+<Example name="priority" />
+
+## Overflow menu
+
+`ActionBarOverflow` in React and `sl-action-bar-overflow` in Angular is the control that opens what did not fit. It stays hidden until the first unit gives way, unless a unit has `priority="always"`. The menu holds the units that gave way and the units with `priority="always"`, which are never drawn in the bar, in the order of the bar. A separator between two units that are both in the menu becomes a menu separator. A counterpart is a `MenuItem` passed as `counterpart` in React. In Angular it is an `ng-template` holding a `slMenuItem`, passed as `slActionBarActionCounterpart`. The accessible name of the control is a count in the language in force. `label` replaces it with a string or with a function that receives the count. `onOverflowChange` in React and `(overflowChange)` in Angular report how many units with a counterpart gave way, once per change, and the line under the bar shows it. The collapsed set is a measurement of the layout, so the bar has no controlled value for it.
+
+<Example name="overflow-menu" />
+
+## Status
+
+`ActionBarStatus` takes what room is left and shortens itself before it moves the actions. It is a slot: plain text, `StatusIndicator` and `InlineMessage` all fit in it. The four bars below have no message, a timestamp, a status indicator and a long inline message. The run is anchored to the end edge with a logical margin, so the last action stays on the same edge in all four and mirrors with the bar in a right-to-left document.
+
+<Example name="status" wide />
+
+## Separator
+
+`ActionBarSeparator` and `slActionBarSeparator` draw a rule between two runs of actions. The rule has half a gap of margin on each side in addition to the gap, which keeps a destructive action off a frequent one. A rule with no visible unit after it is hidden. When the rule sits between two units in the menu, it becomes a menu separator. In the second bar the action that confirms is the destructive one, and the rule separates it from the action that keeps the invoice.
+
+<Example name="danger" wide />
+
+## Present
+
+`present` is an input and not a state model: a bulk bar exists while rows are selected, and a save bar exists while changes are unsaved. The bar enters from below and leaves the same way. In React it leaves the document once it has left the view. An Angular directive cannot remove the element the application wrote, so the host is painted out with `display: none`, which removes it from the accessibility tree and the tab order. Writing `@if` around the bar removes the node and gives up the exit. Appearing never moves focus. The first button toggles the selection.
+
+<Example name="bulk" wide />
+
+## Sticky
+
+`sticky` makes the bar stick to the end of the region that scrolls. It is `position: sticky` and not fixed, so the bar takes its own height in the flow and the last line of content scrolls up to it. Inside a page, the bar stops above the page footer through `--slotted-page-sticky-bottom`. Scroll the panel: the bar stays at the bottom.
+
+<Example name="sticky" wide />
+
+## Align
+
+`align` places the run in the room left after the status. `end` is the default and the anchor that keeps the action that confirms still. `start` puts the run beside the status, and `center` places it in what is left.
+
+<Example name="align" wide />
+
+## Sizes
+
+`size` sets the inset, the gap, the minimum height and the rule of the bar to one step: `sm`, `md` or `lg`. It also reaches the buttons inside through the defaults of `Button`, so a bar does not repeat `size` on every control. A button that states its own size keeps it, as the first button of the large bar does.
+
+<Example name="sizes" wide />
+
+## Variant
+
+`plain` is the default and paints no ground. Use it where the bar already stands on one, such as a page footer or a card footer. `raised` paints the surface and one rule at the top, for a bar with no page around it, such as a drawer, a dialog or a card.
+
+<Example name="variant" wide />
+
+## Narrow containers
+
+Below 24rem of container, a bar with no overflow control becomes a column: the action that confirms is on top and every action stays visible, so the collapse does not run. The DOM order does not change, so Tab still reads the order of the form. A bar that holds an overflow control keeps one row: the units without a counterpart stay and the others fold into the menu. The preview column is 24rem wide and the bar has its own inset, so the first bar below is a column and the second is a row.
+
+<Example name="stacked" />
+
+## Defaults
+
+`ActionBarDefaultsProvider` in React and `provideActionBarDefaults` in Angular set `variant`, `size`, `align` and `sticky` once for every bar below them. A bar that states a value itself keeps it: the second bar here states `align` and `size`.
+
+<Example name="defaults" wide />
+
+## Composition
+
+`render` on any part of the React bar substitutes the element the part draws: a `footer` for the bar, a `p` for the status. In Angular every part is an attribute on the application's own element, so the bar can be a `footer` with `slActionBar`. A `fieldset disabled` around a bar disables every control inside it and takes them out of the tab order, because the bar declares no `disabled` state of its own. Loading belongs to `Button`: a button with `loading` keeps its label and its width, so the bar does not move.

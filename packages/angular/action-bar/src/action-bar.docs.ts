@@ -89,7 +89,7 @@ const scenes: ReferenceSceneMeta[] = [
   <div slActionBarStatus>Draft saved at 14:07</div>
   <div slActionBarActions>
     <div slActionBarAction>
-      <button slButton variant="ghost" tone="secondary" type="button">Cancelar</button>
+      <button slButton variant="ghost" tone="secondary" type="button">Discard changes</button>
     </div>
     <div slActionBarAction>
       <button slButton type="button">Submit for approval</button>
@@ -101,7 +101,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'priority',
     title: 'Which action gives way first',
-    note: 'Narrow the stage and watch the order: “Preview” goes without a trace, “Duplicate” becomes a menu row, “Send back” follows it, and “Approve” never moves. Position decides nothing here — the rank does.',
+    note: 'Narrow the stage and watch the order: the action ranked hide goes without a trace, the low one becomes a menu row, the high one follows it, and the pinned action never moves. Position decides nothing here — the rank does.',
     snippet: defineSnippet({
       id: 'action-bar-angular-priority',
       language: 'angular',
@@ -113,20 +113,20 @@ const scenes: ReferenceSceneMeta[] = [
   </div>
   <!-- low is the default for an action that declares a counterpart. -->
   <div slActionBarAction [slActionBarActionCounterpart]="duplicate">
-    <button slButton variant="ghost" type="button">Duplicar</button>
+    <button slButton variant="ghost" type="button">Duplicate</button>
   </div>
   <div slActionBarAction="high" [slActionBarActionCounterpart]="send">
-    <button slButton variant="outline" type="button">Devolver</button>
+    <button slButton variant="outline" type="button">Send back</button>
   </div>
   <!-- No counterpart, so it is pinned: it has nowhere to go. -->
   <div slActionBarAction>
-    <button slButton type="button">Aprovar</button>
+    <button slButton type="button">Approve</button>
   </div>
   <sl-action-bar-overflow />
 </div>
 
-<ng-template #duplicate><button slMenuItem type="button">Duplicar</button></ng-template>
-<ng-template #send><button slMenuItem type="button">Devolver</button></ng-template>`,
+<ng-template #duplicate><button slMenuItem type="button">Duplicate</button></ng-template>
+<ng-template #send><button slMenuItem type="button">Send back</button></ng-template>`,
     }),
   },
   {
@@ -142,7 +142,7 @@ const scenes: ReferenceSceneMeta[] = [
     <button slButton variant="ghost" type="button">View history</button>
   </div>
   <div slActionBarAction>
-    <button slButton type="button">Aprovar</button>
+    <button slButton type="button">Approve</button>
   </div>
   <sl-action-bar-overflow [label]="count" />
 </div>
@@ -153,7 +153,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'stability',
     title: 'The action that confirms does not move',
-    note: 'Four bars on one stage: no message, a short one, one that fills the bar, and a secondary action removed by a permission filter. Read the right edge — “Aprovar” is on the same pixel in all four.',
+    note: 'Four bars on one stage: no message, a short one, one that fills the bar, and a secondary action removed by a permission filter. Read the right edge — the action that confirms is on the same pixel in all four.',
     snippet: defineSnippet({
       id: 'action-bar-angular-stability',
       language: 'angular',
@@ -167,11 +167,11 @@ const scenes: ReferenceSceneMeta[] = [
   <div slActionBarActions>
     @if (canReturn()) {
       <div slActionBarAction>
-        <button slButton variant="ghost" type="button">Devolver</button>
+        <button slButton variant="ghost" type="button">Send back</button>
       </div>
     }
     <div slActionBarAction>
-      <button slButton [loading]="saving()" type="button">Aprovar</button>
+      <button slButton [loading]="saving()" type="button">Approve</button>
     </div>
   </div>
 </footer>`,
@@ -180,7 +180,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'danger',
     title: 'A destructive action, and the rule beside it',
-    note: 'The first bar keeps “Void invoice” away from the two frequent actions with the bar’s own rule. The second is the case nobody writes down: the action that confirms *is* the destructive one, and the rule is what a hand about to press Keep reads.',
+    note: 'The first bar keeps “Void invoice” away from the two frequent actions with the bar’s own rule. The second is the case nobody writes down: the action that confirms is the destructive one, and the rule separates it from the action that keeps the record.',
     snippet: defineSnippet({
       id: 'action-bar-angular-danger',
       language: 'angular',
@@ -191,10 +191,10 @@ const scenes: ReferenceSceneMeta[] = [
   </div>
   <div slActionBarSeparator></div>
   <div slActionBarAction>
-    <button slButton variant="ghost" tone="secondary" type="button">Cancelar</button>
+    <button slButton variant="ghost" tone="secondary" type="button">Discard changes</button>
   </div>
   <div slActionBarAction>
-    <button slButton type="button">Guardar</button>
+    <button slButton type="button">Save order</button>
   </div>
 </div>`,
     }),
@@ -208,14 +208,14 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A slot, not a fourth way of saying a sentence',
       source: `<div slActionBarStatus>
-  <span slStatusIndicator status="warning">3 campos por preencher</span>
+  <span slStatusIndicator status="warning">3 required fields are empty</span>
 </div>`,
     }),
   },
   {
     id: 'bulk',
     title: 'The bar a selection brings',
-    note: 'Table owns the selection and its count; this family supplies the place, the ranks and the entry. Toggle the selection and watch the bar arrive from below rather than appear — and be painted out when it goes, rather than staying reachable by Tab.',
+    note: 'Table owns the selection and its count; Action Bar supplies the place, the ranks and the entry. Toggle the selection and watch the bar arrive from below rather than appear — and be painted out when it goes, rather than staying reachable by Tab.',
     snippet: defineSnippet({
       id: 'action-bar-angular-bulk',
       language: 'angular',
@@ -234,11 +234,11 @@ const scenes: ReferenceSceneMeta[] = [
   </div>
   <div slActionBarActions>
     <div slActionBarAction [slActionBarActionCounterpart]="exported">
-      <button slButton variant="ghost" type="button">Exportar</button>
+      <button slButton variant="ghost" type="button">Export</button>
     </div>
     <div slActionBarSeparator></div>
     <div slActionBarAction>
-      <button slButton tone="danger" type="button">Anular</button>
+      <button slButton tone="danger" type="button">Void invoices</button>
     </div>
   </div>
 </footer>`,
@@ -255,7 +255,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<footer slActionBar aria-label="Form actions" variant="raised" sticky>
   <div slActionBarActions>
     <div slActionBarAction>
-      <button slButton type="button">Guardar</button>
+      <button slButton type="button">Save order</button>
     </div>
   </div>
 </footer>`,
@@ -284,10 +284,10 @@ const scenes: ReferenceSceneMeta[] = [
   <div slActionBarActions>
     <!-- No size here: the bar hands its own down. -->
     <div slActionBarAction>
-      <button slButton variant="ghost" type="button">Cancelar</button>
+      <button slButton variant="ghost" type="button">Discard changes</button>
     </div>
     <div slActionBarAction>
-      <button slButton size="lg" type="button">Guardar</button>
+      <button slButton size="lg" type="button">Save order</button>
     </div>
   </div>
 </footer>`,
@@ -296,7 +296,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'variant',
     title: 'Whether the bar paints a ground',
-    note: 'plain is the default and paints nothing — a bar inside a page footer is already standing on a ground that family painted. raised takes the surface and one hairline at the top, which is the bar with no page around it: a drawer, a dialog, a card.',
+    note: 'plain is the default and paints nothing — a bar inside a page footer is already standing on a ground that Page painted. raised takes the surface and one hairline at the top, which is the bar with no page around it: a drawer, a dialog, a card.',
     snippet: defineSnippet({
       id: 'action-bar-angular-variant',
       language: 'angular',
@@ -330,20 +330,20 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
-    note: 'A German label twice the length of the Portuguese one, a reference number with no spaces in it, and an action mid-flight. The bar never truncates a label: it wraps, or the action goes to the menu where there is a whole row for it.',
+    title: 'Content the application chose',
+    note: 'Two long labels, a reference number with no spaces in it, and an action mid-flight. The bar never truncates a label: it wraps, or the action goes to the menu where there is a whole row for it.',
     snippet: defineSnippet({
       id: 'action-bar-angular-content',
       language: 'angular',
       label: 'A label that wraps rather than one that is cut',
-      source: `<footer slActionBar aria-label="Bestellaktionen" variant="raised">
-  <div slActionBarStatus>Entwurf um 14:07 gespeichert</div>
+      source: `<footer slActionBar aria-label="Order actions" variant="raised">
+  <div slActionBarStatus>Draft saved at 14:07</div>
   <div slActionBarActions>
     <div slActionBarAction>
-      <button slButton variant="ghost" type="button">Änderungen verwerfen</button>
+      <button slButton variant="ghost" type="button">Discard all changes</button>
     </div>
     <div slActionBarAction>
-      <button slButton loading type="button">Zur Genehmigung einreichen</button>
+      <button slButton loading type="button">Submit for approval</button>
     </div>
   </div>
 </footer>`,
@@ -377,10 +377,10 @@ const scenes: ReferenceSceneMeta[] = [
   <footer slActionBar aria-label="Order actions">
     <div slActionBarActions>
       <div slActionBarAction>
-        <button slButton variant="ghost" type="button">Cancelar</button>
+        <button slButton variant="ghost" type="button">Discard changes</button>
       </div>
       <div slActionBarAction>
-        <button slButton type="button">Guardar</button>
+        <button slButton type="button">Save order</button>
       </div>
     </div>
   </footer>
@@ -400,84 +400,84 @@ export const ANGULAR_ACTION_BAR_DOCS = {
         "'plain' | 'raised'",
         'plain',
         'slActionBar, provideActionBarDefaults',
-        'Whether the bar paints a ground and a rule of its own. plain is for a bar that already stands on one — a page footer, a card footer; raised is the bar with nothing under it',
+        'Whether the bar paints a ground and a rule of its own. plain is for a bar that already stands on one — a page footer, a card footer; raised is the bar with nothing under it.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'slActionBar, provideActionBarDefaults',
-        'The bar’s own inset, gap, minimum height and rule, from the control scales. It also reaches the buttons inside through the Button family’s own defaults token, so a button that states its own size still wins',
+        'The bar’s own inset, gap, minimum height and rule, from the control scales. It also reaches the buttons inside through the Button family’s own defaults token, so a button that states its own size still wins.',
       ],
       [
         'align',
         "'end' | 'start' | 'center'",
         'end',
         'slActionBar, provideActionBarDefaults',
-        'Where the run sits in the room left after the status. end is the anchor that keeps the action that confirms still, and it is the default for that reason',
+        'Where the run sits in the room left after the status. end is the anchor that keeps the action that confirms still, and it is the default for that reason.',
       ],
       [
         'sticky',
         'boolean',
         'false',
         'slActionBar, provideActionBarDefaults',
-        'Whether the bar sticks to the end of the region that scrolls. Sticky and never fixed: it takes its own height in the flow, and its offset is whatever a page publishes as --slotted-page-sticky-bottom, so it stops above that page’s footer rather than covering it',
+        'Whether the bar sticks to the end of the region that scrolls. Sticky and never fixed: it takes its own height in the flow, and its offset is whatever a page publishes as --slotted-page-sticky-bottom, so it stops above that page’s footer rather than covering it.',
       ],
       [
         'present',
         'boolean',
         'true',
         'slActionBar',
-        'Whether the bar belongs on screen at all — a bulk bar while there is a selection, a save bar while there are unsaved changes. It enters from below and leaves the same way, and is painted out with display:none once it has gone, which takes it out of the accessibility tree and the tab order alike. A directive cannot remove the host the consumer wrote: a consumer who wants the node itself gone writes @if around it and gives up the exit',
+        'Whether the bar belongs on screen at all — a bulk bar while there is a selection, a save bar while there are unsaved changes. It enters from below and leaves the same way, and is painted out with display:none once it has gone, which takes it out of the accessibility tree and the tab order alike. A directive cannot remove the host the consumer wrote: a consumer who wants the node itself gone writes @if around it and gives up the exit.',
       ],
       [
         'overflowChange',
         'EventEmitter<number>',
         '—',
         'slActionBar',
-        'How many actions gave way, once per change. There is no two-way binding over the collapsed set: it is a measurement, and a consumer who owned it could assert that a bar fits when the layout says it does not',
+        'How many actions gave way, once per change. There is no two-way binding over the collapsed set: it is a measurement, and a consumer who owned it could assert that a bar fits when the layout says it does not.',
       ],
       [
         'slActionBarAction',
         "'pinned' | 'high' | 'low' | 'hide' | 'always'",
         'low with a counterpart, pinned without',
         'slActionBarAction',
-        'The selector’s own value is the rank. pinned never goes; high goes after low and hide; low is the first into the surface; hide goes first and is not offered in the surface at all; always is never in the bar. A rank that needs a counterpart and has none behaves as pinned, so a consumer error leaves the control on the bar',
+        'The selector’s own value is the rank. pinned never goes; high goes after low and hide; low is the first into the surface; hide goes first and is not offered in the surface at all; always is never in the bar. A rank that needs a counterpart and has none behaves as pinned, so a consumer error leaves the control on the bar.',
       ],
       [
         'slActionBarActionCounterpart',
         'TemplateRef<unknown>',
         '—',
         'slActionBarAction',
-        'What the action becomes in the surface, as an ng-template rendered only while the action is in it — so a menu item that is never reached builds nothing. An action that declares none is pinned: pinning is the absence of a counterpart rather than a second input',
+        'What the action becomes in the surface, as an ng-template rendered only while the action is in it — so a menu item that is never reached builds nothing. An action that declares none is pinned: pinning is the absence of a counterpart rather than a second input.',
       ],
       [
         'label',
         'string | ((hidden: number) => string)',
         'counted',
         'sl-action-bar-overflow',
-        'The accessible name of the control that holds what did not fit. The default counts — "3 more actions" — because three dots say nothing about how much is behind them, in the language in force, with its plural. An aria-label written on the host wins over it',
+        'The accessible name of the control that holds what did not fit. The default counts — "3 more actions" — because three dots say nothing about how much is behind them, in the language in force, with its plural. An aria-label written on the host wins over it.',
       ],
       [
         'align, side, size',
         'MenuAlign | MenuSide | MenuSize',
         'from the Menu defaults',
         'sl-action-bar-overflow',
-        'Where the surface sits against the trigger, and its own measure. Everything else about the layer an application sets once with provideMenuDefaults',
+        'Where the surface sits against the trigger, and its own measure. Everything else about the layer an application sets once with provideMenuDefaults.',
       ],
       [
         'aria-label',
         'string',
         '—',
         'slActionBar',
-        'The name of the bar. The family writes none: only the page knows which task the bar finishes. aria-labelledby works the same way',
+        'The name of the bar. Action Bar writes none: only the page knows which task the bar finishes. aria-labelledby works the same way.',
       ],
       [
         'role',
         'string',
         'group',
         'slActionBar',
-        'group, because there is no roving focus to declare — ARIA makes toolbar a subclass of group, and the subclass is what is asserted when there is focus management. A role written on the host is read with HostAttributeToken and survives, but a consumer who wants the composite wants the Toolbar family',
+        'group, because there is no roving focus to declare — ARIA makes toolbar a subclass of group, and the subclass is what is asserted when there is focus management. A role written on the host is read with HostAttributeToken and survives, but a consumer who wants the composite wants the Toolbar family.',
       ],
     ]),
     composition: apiRows([
@@ -486,42 +486,42 @@ export const ANGULAR_ACTION_BAR_DOCS = {
         'an attribute on the consumer’s own element',
         '—',
         'every part but the overflow',
-        'The bar is a footer, the status a p, the run a div — the family adds behavior to the element the page already wanted rather than inserting one of its own',
+        'The bar is a footer, the status a p, the run a div — Action Bar adds behavior to the element the page already wanted rather than inserting one of its own.',
       ],
       [
         'provideActionBarDefaults',
         '{ variant, size, align, sticky }',
         '—',
         'an injector',
-        'The four decisions an application takes once. A bar that states any of them itself still wins',
+        'The four decisions an application takes once. A bar that states any of them itself still wins.',
       ],
       [
         'exportAs',
         "'slActionBar' and one per part",
         '—',
         'a template',
-        'Reaches the instance from the template — surfaceUnits() for what the menu holds, and refresh() to measure again after something the DOM cannot report',
+        'Reaches the instance from the template — surfaceUnits() for what the menu holds, and refresh() to measure again after something the DOM cannot report.',
       ],
       [
         'ng-template',
         'TemplateRef',
         '—',
         'slActionBarActionCounterpart',
-        'The counterpart is lazy: the outlet renders it only while the action is in the surface, and it is given an injector carrying the menu this component draws — so slMenuItem finds the surface it is actually inside',
+        'The counterpart is lazy: the outlet renders it only while the action is in the surface, and it is given an injector carrying the menu this component draws — so slMenuItem finds the surface it is actually inside.',
       ],
       [
         'fieldset',
         'the platform’s own element',
         '—',
         'around an slActionBar',
-        'How a bar is taken out of action. A container cannot disable controls it does not own, and a bar that refused interaction while its controls still looked operable is the defect the state precedence exists to prevent',
+        'How a bar is taken out of action. A container cannot disable controls it does not own, and a bar that refused interaction while its controls still looked operable is the defect the state precedence exists to prevent.',
       ],
       [
         'OnPush and zoneless',
         'signals throughout',
         '—',
-        'the whole family',
-        'Every public value is an input signal and every derived one a computed; the measurement writes a signal and nothing calls markForCheck to compensate',
+        'every part',
+        'Every public value is an input signal and every derived one a computed; the measurement writes a signal and nothing calls markForCheck to compensate.',
       ],
     ]),
     accessibility: [
@@ -529,7 +529,7 @@ export const ANGULAR_ACTION_BAR_DOCS = {
       'The role follows the departure. ARIA 1.2 makes toolbar a subclass of group, and the subclass is what is asserted when there is focus management to declare; without it, group is what is true. The bar names itself with the consumer’s aria-label or aria-labelledby, because only the page knows which task it finishes — and a role written on the host is read with HostAttributeToken before the host binding, so what the consumer wrote survives.',
       'The only keyboard this family owns is the overflow trigger’s, and it is the Menu family’s: Enter, Space and ArrowDown open the surface, Escape closes it and returns focus to the trigger. Focus is moved onto the trigger before the action holding it is hidden, so a reader who was on the fifth button lands on the control that now holds it rather than on the document body.',
       'The trigger’s accessible name carries the count rather than the mark, so a reader hears “3 more actions” instead of three dots, in the language in force with its plural. The count in the DOM, data-collapsed, is the same fact for a stylesheet or a test.',
-      'A bar out of action is a fieldset around it: the platform disables every control inside and takes them out of the tab order with it. The family writes no data-disabled and declares no disabled state, because it does not own the capability — a container that refused interaction while its controls still looked operable is the defect the state precedence exists to prevent.',
+      'A bar out of action is a fieldset around it: the platform disables every control inside and takes them out of the tab order with it. Action Bar writes no data-disabled and declares no disabled state, because it does not own the capability — a container that refused interaction while its controls still looked operable is the defect the state precedence exists to prevent.',
       'A bar that is not present is painted out with display:none once its exit has finished, which takes it out of the accessibility tree and out of the tab order together. Carbon’s batch bar writes aria-hidden on its root instead and leaves the buttons inside reachable by Tab, which puts focus in a region the screen reader announces as absent. Appearing never moves focus either: the bar is not a dialog, and taking focus from a reader who is ticking boxes is exactly the jump a selection bar must not make.',
       'Under forced colors the rule between two runs keeps its own paint, because a background flattens to Canvas and would take the boundary between a destructive action and a frequent one with it. Everything else the reader sees belongs to the controls the consumer placed, and each keeps its own states, its own focus ring and its own contrast.',
     ],
@@ -554,11 +554,11 @@ export const ANGULAR_ACTION_BAR_DOCS = {
       <button>Preview</button>
     </div>
     <div data-part="action" data-priority="low" data-unit="slotted-action-bar-unit-3">
-      <button>Duplicar</button>
+      <button>Duplicate</button>
     </div>
     <div data-part="separator" role="separator" aria-orientation="vertical"></div>
     <div data-part="action" data-priority="pinned">
-      <button>Aprovar</button>
+      <button>Approve</button>
     </div>
     <button data-part="overflow" type="button" aria-label="1 more action">
       <span data-ui="icon" data-part="root" aria-hidden="true">
@@ -571,7 +571,7 @@ export const ANGULAR_ACTION_BAR_DOCS = {
       defineSnippet({
         id: 'action-bar-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Action Bar for an application',
         source: `[data-ui='action-bar'] {
   --slotted-action-bar-gap: var(--slotted-space-5);
   --slotted-action-bar-inset-block: var(--slotted-space-5);
