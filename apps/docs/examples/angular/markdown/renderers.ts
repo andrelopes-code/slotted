@@ -59,8 +59,8 @@ export class MarkdownRenderersExample {
     ],
   };
 
-  protected navigate(event: Event, href: string): void {
+  protected navigate(event: Event, href: string | undefined): void {
     event.preventDefault();
-    this.route.set(href);
+    this.route.set(href ?? '/');
   }
 }
