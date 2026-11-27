@@ -1,0 +1,76 @@
+---
+title: Time Picker
+description: A segmented time field with a clock panel behind a trigger, for one time of day that the reader can type or choose.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Format and granularity
+
+The field is the control: each segment takes digits and arrow keys, so every time is reachable by typing, in the field and in the head of the panel. The trigger beside it opens the clock panel, which writes the same value. `granularity` sets the finest unit written, in the field and in the clock: `hour`, `minute` (the default) or `second`. `hourCycle` writes the time in 12 or 24 hours; unset, the locale decides.
+
+<Example name="format" />
+
+## Step
+
+`step` is the number of seconds between two times the clock offers, 900 by default. It counts from `min` when `min` is set and from midnight when it is not, so a minimum of 08:10 and a step of 1800 offers 08:10, 08:40 and 09:10. The step belongs to the panel only: the field still accepts a time between two offered times, and such a time is not invalid.
+
+<Example name="step" />
+
+## Bounds and unavailable times
+
+`min` and `max` bound the field and the clock together. An hour outside the bounds is struck through in the clock and keeps its focus, and a typed time outside them marks the picker invalid. `isTimeUnavailable` receives each time and returns `true` for one the product refuses; an hour in which every time is refused is refused whole. Describe the rule beside the field so the reader knows why a time is off.
+
+<Example name="limits" />
+
+## Times a product states
+
+A step describes a regular list, and many real lists are not regular. `options` takes the times to offer, and the clock draws each one whole, so one press chooses it. A stated list has no Now shortcut and no steps from now. `min`, `max` and `isTimeUnavailable` still mark the times that are refused. `renderSlot` in React and an `ng-template` with `slClockSlot` in Angular write what a time draws inside its button; the state it receives carries `label`, `selected` and `unavailable`.
+
+<Example name="options" />
+
+## Shortcuts
+
+The rail beside the clock opens with Now. `presets` adds the product's own shortcuts after it, each with a label and a time, or a function that returns the time when the shortcut is pressed. The panel writes under each label the time it sets, and a shortcut that a bound or the predicate refuses is off. `offsets` sets the steps from now in the rail, in seconds; the default runs from 15 minutes to 8 hours, and a step that passes midnight is off. An empty list draws none.
+
+<Example name="shortcuts" />
+
+## Draft, Apply and the keyboard
+
+By default a press in the panel writes a draft, and Apply writes the value and closes the panel. Ctrl+Enter applies from anywhere in the panel, and Escape or a press outside discards the draft and returns focus to the trigger. `footer` in React and an element with `slTimePickerFooter` in Angular write what the footer says when nothing is wrong. When a time is refused, the panel says why Apply is off. `confirm={false}` in React and `[confirm]="false"` in Angular write the value on the press that completes the time, and close the panel.
+
+Alt+ArrowDown in the field opens the panel and leaves focus in the segments, so typing keeps working. ArrowDown and ArrowUp on the trigger open it on the chosen hour, or on the hour it is. Tab stays inside the open panel.
+
+<Example name="confirm" />
+
+## Sizes and variants
+
+`size` sets the height of the control: `sm`, `md` (the default) or `lg`; unset, the size comes from the surrounding field, then from the defaults. `variant` draws the frame: `outline` is the default, `subtle` fills the control, and `plain` draws no frame at rest. The panel keeps its own measures at each size.
+
+<Example name="appearance" wide />
+
+## Placement
+
+`placement` takes `bottom` or `top`, alone or with `-start` or `-end`, and the default is `bottom-start`. It is a preference: when the panel does not fit on that side, the positioner turns it. Open each picker to see where it lands.
+
+<Example name="placement" wide />
+
+## States
+
+`disabled` answers no key and no press. `readOnly` keeps the time readable and refuses changes, and the trigger cannot open the panel. `invalid` marks the picker invalid, and a time that a bound or the predicate refuses is invalid without it. `required` tells the form that a value is needed.
+
+<Example name="states" />
+
+## Controlled
+
+Pass `value` and update it from `onValueChange` in React, or bind `[value]` and update it from `(valueChange)` in Angular, when other parts of the screen depend on the time. The handler receives a `PlainTime`, or `null` once the time is cleared; in Angular, the event carries the request and `$event.value` is the time. `clearable` draws a clear button on the control and in the panel, unless the picker is `required`. Buttons outside the picker can set the value, and the field and the clock follow.
+
+<Example name="controlled" />
+
+## In a form
+
+`name` posts the time as `HH:mm:ss` through a hidden input, and nothing while the time is empty. A form reset returns the picker to its `defaultValue`. A `Field` names the control, and the picker's own panel is labelled by the time written. Submit, then reset.
+
+<Example name="form" />
