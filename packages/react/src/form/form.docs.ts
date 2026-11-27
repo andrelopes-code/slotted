@@ -48,7 +48,7 @@ const anatomy: AnatomyRow[] = [
     element: 'h2',
     required: false,
     purpose:
-      'The heading the sourced pattern requires, the summaryTitle message of the language in force (“There is a problem”). It labels the region, so a reader who is moved there is told what they arrived at.',
+      'The heading the GOV.UK error summary requires, the summaryTitle message of the language in force (“There is a problem”). It labels the region, so a reader who is moved there is told what they arrived at.',
   },
   {
     part: 'summary-list',
@@ -91,8 +91,8 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'A form, its fields and its actions',
       source: `<Form onSubmit={(values) => save(values)}>
   <Field>
-    <FieldLabel>Nome completo</FieldLabel>
-    <TextField name="nome" required />
+    <FieldLabel>Supplier</FieldLabel>
+    <TextField name="supplier" required />
   </Field>
   <FormActions>
     <Button type="submit">Save</Button>
@@ -103,7 +103,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'validation',
     title: 'When the form checks its controls',
-    note: 'submit is the default and re-checks on change afterwards; blur checks only the control that lost focus; change checks after the first submit; none leaves validation entirely to the consumer. novalidate is written either way, so the browser’s bubble never lands beside a message the field is already drawing.',
+    note: 'submit is the default: it checks at submit, and a control’s error is dropped when that control is edited. blur checks only the control that lost focus. change checks the whole form on every edit after the first submit. none checks nothing and leaves validation to the consumer. novalidate is written either way, so the browser’s bubble never lands beside a message the field is already drawing.',
     snippet: defineSnippet({
       id: 'form-react-validation',
       language: 'tsx',
@@ -137,12 +137,12 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'summary',
     title: 'The region a reader is sent to',
-    note: 'The four things the sourced error summary states a summary must do: focus moves to it, it carries a heading, it links to each answer in error, and its messages are the same strings the fields show. errorFocus="control" skips it and goes to the first field instead.',
+    note: 'The four things the GOV.UK error summary component requires: focus moves to it, it carries a heading, it links to each answer in error, and its messages are the same strings the fields show. errorFocus="control" skips it and goes to the first field instead.',
     snippet: defineSnippet({
       id: 'form-react-summary',
       language: 'tsx',
       label: 'Rendered by the family, or placed by the consumer',
-      source: `<Form summaryTitle="Corrija estes campos">…</Form>;
+      source: `<Form summaryTitle="Fix these fields">…</Form>;
 
 // Somewhere else on the page, under a heading of your own.
 <Form summary="none">
@@ -210,7 +210,7 @@ const form = useFormState();
   {
     id: 'content',
     title: 'Eleven errors, and one for a field that is not there',
-    note: 'The list scrolls past twelve lines rather than truncating, and an error naming a control the form does not hold keeps its place without a link. Both are cases a real server produces and none of the surveyed implementations answers.',
+    note: 'The list scrolls past twelve lines rather than truncating, and an error naming a control the form does not hold keeps its place without a link. Both are answers a real server produces.',
     snippet: defineSnippet({
       id: 'form-react-content',
       language: 'tsx',
@@ -226,7 +226,7 @@ const form = useFormState();
   {
     id: 'composition',
     title: 'Setting it once, reaching past it, and guarding it',
-    note: 'The provider carries the six decisions an application takes once; the handle reaches the four actions a value cannot express; guardUnsaved registers a beforeunload while anything has been edited, which nothing surveyed ships.',
+    note: 'The provider carries the six decisions an application takes once; the handle reaches the four actions a value cannot express; guardUnsaved registers a beforeunload while anything has been edited, which a bare form does not offer.',
     snippet: defineSnippet({
       id: 'form-react-composition',
       language: 'tsx',
@@ -237,7 +237,7 @@ const form = useFormState();
   </Form>
 </FormDefaultsProvider>;
 
-<Button onClick={() => handle.current?.validate()}>Conferir</Button>;`,
+<Button onClick={() => handle.current?.validate()}>Check fields</Button>;`,
     }),
   },
   {
@@ -284,91 +284,91 @@ export const REACT_FORM_DOCS = {
         'Record<string, string | string[]>',
         '—',
         'Form',
-        'Present means the consumer owns the error map, for the life of the component. Keyed by the name attribute of the control each error is about, which is the key the platform already uses and the key a server already sends',
+        'Present means the consumer owns the error map, for the life of the component. Keyed by the name attribute of the control each error is about, which is the key the platform already uses and the key a server already sends.',
       ],
       [
         'defaultErrors',
         'Record<string, string | string[]>',
         '—',
         'Form',
-        'The errors an uncontrolled form starts from, read once — a page rendered on the server with a failed submission already in it',
+        'The errors an uncontrolled form starts from, read once — a page rendered on the server with a failed submission already in it.',
       ],
       [
         'validate',
         "'submit' | 'blur' | 'change' | 'none'",
         'submit',
         'Form, FormDefaultsProvider',
-        'When the form checks its controls. submit re-checks on change afterwards, because telling a reader an answer is wrong before they have finished writing it is noise and telling them nothing after they have fixed it is worse',
+        'When the form checks its controls. submit checks at submit and drops a control’s error when that control is edited. blur checks the control that lost focus. change checks the whole form on every edit after the first submit. none checks nothing and publishes only the errors passed to the form.',
       ],
       [
         'errorFocus',
         "'summary' | 'control' | 'none'",
         'summary',
         'Form, FormDefaultsProvider',
-        'Where focus goes after a failed submit. summary is the sourced pattern’s answer; control is for a form of one field, where a summary is ceremony',
+        'Where focus goes after a failed submit. summary moves focus to the error summary; control moves focus to the first control in error and suits a form of one field; none moves focus nowhere.',
       ],
       [
         'summary',
         "'auto' | 'none'",
         'auto',
         'Form, FormDefaultsProvider',
-        'Whether the family renders the summary as its first child. none leaves it to the consumer, who places <FormSummary /> wherever the page needs it',
+        'Whether the family renders the summary as its first child. none leaves it to the consumer, who places <FormSummary /> wherever the page needs it.',
       ],
       [
         'summaryTitle',
         'ReactNode',
         '—',
         'Form',
-        'The summary’s heading as content of the page’s own, replacing the summaryTitle message',
+        'The summary’s heading as content of the page’s own, replacing the summaryTitle message.',
       ],
       [
         'messages',
         'Partial<FormMessages>',
         '—',
         'Form',
-        'Words laid over the language in force: the summary’s heading (summaryTitle)',
+        'Words laid over the language in force: the summary’s heading (summaryTitle).',
       ],
       [
         'summaryDescription',
         'ReactNode',
         '—',
         'Form, FormDefaultsProvider',
-        'A sentence under the heading, for a form whose failure needs more than a list',
+        'A sentence under the heading, for a form whose failure needs more than a list.',
       ],
       [
         'align',
         "'end' | 'start' | 'between' | 'stretch'",
         'end',
         'Form, FormActions, FormDefaultsProvider',
-        'How the action row is arranged above the reflow. Every alignment becomes one column of full-width actions below 360 container pixels',
+        'How the action row is arranged above the reflow. Every alignment becomes one column of full-width actions below 360 container pixels.',
       ],
       [
         'nativeValidation',
         'boolean',
         'false',
         'Form, FormDefaultsProvider',
-        'Lets the browser draw its own validation bubble. Off by default, because the field around each control already draws the message — and constraint validation still runs either way',
+        'Lets the browser draw its own validation bubble. Off by default, because the field around each control already draws the message — and constraint validation still runs either way.',
       ],
       [
         'guardUnsaved',
         'boolean',
         'false',
         'Form',
-        'Registers a beforeunload while anything in the form has been edited. Off by default: a page that refuses to close after one character is a trap',
+        'Registers a beforeunload while anything in the form has been edited. Off by default: a page that refuses to close after one character is a trap.',
       ],
       [
         'loading',
         'boolean',
         'false',
         'Form',
-        'Marks the form busy for work the family did not start. It is merged with the family’s own submission, so either one writes data-loading and aria-busy',
+        'Marks the form busy for work the family did not start. It is merged with the family’s own submission, so either one writes data-loading and aria-busy.',
       ],
       [
         'disabled',
         'boolean',
         '—',
         'Form',
-        'Writes data-disabled on the root. It does not disable the controls: a fieldset does that, and it does it natively',
+        'Writes data-disabled on the root. It does not disable the controls: a fieldset does that, and it does it natively.',
       ],
     ]),
     composition: apiRows([
@@ -377,46 +377,46 @@ export const REACT_FORM_DOCS = {
         'Ref<HTMLFormElement>',
         '—',
         'Form',
-        'Reaches the element. requestSubmit(), reset(), checkValidity() and FormData are the element’s own, so nothing is invented for what the platform already ships',
+        'Reaches the element. requestSubmit(), reset(), checkValidity() and FormData are the element’s own, so nothing is invented for what the platform already ships.',
       ],
       [
         'handle',
         'Ref<FormHandle>',
         '—',
         'Form',
-        'validate(), submit(), reset() and focusFirstError() — the four actions a consumer cannot express by passing a value',
+        'validate(), submit(), reset() and focusFirstError() — the four actions a consumer cannot express by passing a value.',
       ],
       [
         'FormSummary',
         'HTMLAttributes<HTMLElement>',
         '—',
         'inside a Form',
-        'The summary, placed by the consumer under summary="none". It renders nothing while nothing is wrong',
+        'The summary, placed by the consumer under summary="none". It renders nothing while nothing is wrong.',
       ],
       [
         'FormActions',
         '{ align } & HTMLAttributes<HTMLElement>',
         '—',
         'inside a Form',
-        'The action row, with its own alignment when the form’s is not the one this row wants',
+        'The action row, with its own alignment when the form’s is not the one this row wants.',
       ],
       [
         'useFormState()',
         '() => FormContextValue | undefined',
         '—',
         'inside a Form',
-        'The errors, their document order, whether a submit is in flight and whether the form has been submitted. It is what a submit button reads to disable itself',
+        'The errors, their document order, whether a submit is in flight and whether the form has been submitted. It is what a submit button reads to disable itself.',
       ],
       [
         'FormDefaultsProvider',
         '{ validate, errorFocus, summary, summaryDescription, align, nativeValidation }',
         '—',
         'a subtree',
-        'The six decisions an application takes once. The summary’s heading comes from the language in force (SlottedProvider)',
+        'The settings an application decides once: validate, errorFocus, summary, summaryDescription, align and nativeValidation. The summary’s heading comes from the language in force (SlottedProvider).',
       ],
     ]),
     accessibility: [
-      'There is no APG pattern for a form. The sourced guidance is WCAG 2.2 SC 3.3.1 Error Identification, the GOV.UK error summary component, and the HTML form element itself; each decides something the family does, and the contract names all three.',
+      'There is no APG pattern for a form. The guidance followed is WCAG 2.2 SC 3.3.1 Error Identification, the GOV.UK error summary component, and the HTML form element itself; each decides something the family does, and the contract names all three.',
       'The summary answers the four things GOV.UK states a summary must do: keyboard focus moves to it, it carries the heading “There is a problem”, it links to each of the answers that have validation errors, and its messages are worded the same as the ones beside the inputs. The last one is free here — one map feeds the summary and the field, so the two cannot drift.',
       'The region is role="alert" with tabindex="-1" and is labelled by its own heading, so it announces when it appears and can be reached afterwards. A link inside it moves focus to the control rather than following the fragment: a page that never navigated should not gain a history entry or write a control’s identifier into the address bar.',
       'novalidate is written by default. The browser would otherwise draw its own bubble beside a control whose error the field is already showing, and the two would say the same thing twice in two places. Constraint validation still runs: checkValidity() is called explicitly, and validationMessage is the platform’s own string, localized by the operating system in a way no library can better.',
@@ -440,7 +440,7 @@ export const REACT_FORM_DOCS = {
         </a>
       </li>
       <li>
-        <span data-part="summary-item">O cupom informado expirou</span>
+        <span data-part="summary-item">The coupon provided has expired</span>
       </li>
     </ul>
   </div>

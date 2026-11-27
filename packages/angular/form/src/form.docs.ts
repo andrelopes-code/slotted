@@ -50,7 +50,7 @@ const anatomy: AnatomyRow[] = [
     element: 'h2',
     required: false,
     purpose:
-      'The heading the sourced pattern requires, the summaryTitle message of the language in force (“There is a problem”). It labels the region, so a reader who is moved there is told what they arrived at.',
+      'The heading the GOV.UK error summary requires, the summaryTitle message of the language in force (“There is a problem”). It labels the region, so a reader who is moved there is told what they arrived at.',
   },
   {
     part: 'summary-list',
@@ -93,8 +93,8 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'A form, its fields and its actions',
       source: `<form slForm (formSubmit)="save($event.values)">
   <div slField>
-    <label slFieldLabel>Nome completo</label>
-    <div slTextField><input slTextFieldInput name="nome" required /></div>
+    <label slFieldLabel>Supplier</label>
+    <div slTextField><input slTextFieldInput name="supplier" required /></div>
   </div>
   <div slFormActions>
     <button slButton type="submit">Save</button>
@@ -105,7 +105,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'validation',
     title: 'When the form checks its controls',
-    note: 'submit is the default and re-checks on change afterwards; blur checks only the control that lost focus; change checks after the first submit; none leaves validation entirely to the consumer. novalidate is written either way, so the browser’s bubble never lands beside a message the field is already drawing.',
+    note: 'submit is the default: it checks at submit, and a control’s error is dropped when that control is edited. blur checks only the control that lost focus. change checks the whole form on every edit after the first submit. none checks nothing and leaves validation to the consumer. novalidate is written either way, so the browser’s bubble never lands beside a message the field is already drawing.',
     snippet: defineSnippet({
       id: 'form-angular-validation',
       language: 'angular',
@@ -127,8 +127,8 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'A server’s answer, and a validator’s key',
       source: `<form slForm [errors]="serverErrors()" [formGroup]="group" (formSubmit)="save($event)">
   <div slField>
-    <label slFieldLabel>Nome</label>
-    <div slTextField><input slTextFieldInput name="nome" formControlName="nome" /></div>
+    <label slFieldLabel>Supplier</label>
+    <div slTextField><input slTextFieldInput name="supplier" formControlName="supplier" /></div>
   </div>
 </form>`,
     }),
@@ -136,12 +136,12 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'summary',
     title: 'The region a reader is sent to',
-    note: 'The four things the sourced error summary states a summary must do: focus moves to it, it carries a heading, it links to each answer in error, and its messages are the same strings the fields show. errorFocus="control" skips it and goes to the first field instead.',
+    note: 'The four things the GOV.UK error summary component requires: focus moves to it, it carries a heading, it links to each answer in error, and its messages are the same strings the fields show. errorFocus="control" skips it and goes to the first field instead.',
     snippet: defineSnippet({
       id: 'form-angular-summary',
       language: 'angular',
       label: 'Rendered by the family, or placed by the consumer',
-      source: `<form slForm [messages]="{ summaryTitle: 'Corrija estes campos' }">…</form>
+      source: `<form slForm [messages]="{ summaryTitle: 'Fix these fields' }">…</form>
 
 <!-- Somewhere else on the page, under a heading of your own. -->
 <form slForm summary="none">
@@ -201,12 +201,12 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'content',
     title: 'Eleven errors, and one for a field that is not there',
-    note: 'The list scrolls past twelve lines rather than truncating, and an error naming a control the form does not hold keeps its place without a link. Both are cases a real server produces and none of the surveyed implementations answers.',
+    note: 'The list scrolls past twelve lines rather than truncating, and an error naming a control the form does not hold keeps its place without a link. Both are answers a real server produces.',
     snippet: defineSnippet({
       id: 'form-angular-content',
       language: 'angular',
       label: 'A server that answered about a field the page no longer renders',
-      source: `<form slForm [errors]="{ cupom: 'The coupon provided has expired', email: 'Invalid address' }">
+      source: `<form slForm [errors]="{ coupon: 'The coupon provided has expired', email: 'Invalid address' }">
   <div slField>
     <label slFieldLabel>Email</label>
     <div slTextField><input slTextFieldInput name="email" /></div>
@@ -217,7 +217,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Setting it once, reaching past it, and guarding it',
-    note: 'Two injection tokens carry what an application decides once: how its forms behave, and the sentence of a validator the application adds. exportAs reaches the four actions a value cannot express, and guardUnsaved registers a beforeunload nothing surveyed ships.',
+    note: 'Two injection tokens carry what an application decides once: how its forms behave, and the sentence of a validator the application adds. exportAs reaches the four actions a value cannot express, and guardUnsaved registers a beforeunload a bare form does not offer.',
     snippet: defineSnippet({
       id: 'form-angular-composition',
       language: 'ts',
@@ -225,7 +225,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `providers: [
   provideFormDefaults({ validate: 'blur' }),
   provideFormErrorMessages({
-    cnpj: () => 'Invalid EIN.',
+    ein: () => 'Invalid EIN.',
   }),
 ];`,
     }),
@@ -274,84 +274,84 @@ export const ANGULAR_FORM_DOCS = {
         'Record<string, string | string[]>',
         '—',
         'slForm',
-        'Present means the consumer owns the error map, for the life of the component. Keyed by the name attribute of the control each error is about, which is the key the platform already uses and the key a server already sends',
+        'Present means the consumer owns the error map, for the life of the component. Keyed by the name attribute of the control each error is about, which is the key the platform already uses and the key a server already sends.',
       ],
       [
         'defaultErrors',
         'Record<string, string | string[]>',
         '—',
         'slForm',
-        'The errors an uncontrolled form starts from, read once — a page rendered on the server with a failed submission already in it',
+        'The errors an uncontrolled form starts from, read once — a page rendered on the server with a failed submission already in it.',
       ],
       [
         'validate',
         "'submit' | 'blur' | 'change' | 'none'",
         'submit',
         'slForm, provideFormDefaults',
-        'When the form checks its controls. submit re-checks on change afterwards, because telling a reader an answer is wrong before they have finished writing it is noise and telling them nothing after they have fixed it is worse',
+        'When the form checks its controls. submit checks at submit and drops a control’s error when that control is edited. blur checks the control that lost focus. change checks the whole form on every edit after the first submit. none checks nothing and publishes only the errors passed to the form.',
       ],
       [
         'errorFocus',
         "'summary' | 'control' | 'none'",
         'summary',
         'slForm, provideFormDefaults',
-        'Where focus goes after a failed submit. summary is the sourced pattern’s answer; control is for a form of one field, where a summary is ceremony',
+        'Where focus goes after a failed submit. summary moves focus to the error summary; control moves focus to the first control in error and suits a form of one field; none moves focus nowhere.',
       ],
       [
         'summary',
         "'auto' | 'none'",
         'auto',
         'slForm, provideFormDefaults',
-        'Whether the family renders the summary as its first child. none leaves it to the consumer, who puts slFormSummary wherever the page needs it',
+        'Whether the family renders the summary as its first child. none leaves it to the consumer, who puts slFormSummary wherever the page needs it.',
       ],
       [
         'messages',
         'Partial<FormMessages>',
         '—',
         'slForm',
-        'Words laid over the language in force, key by key: the summary’s heading (summaryTitle) and the built-in validators’ sentences (errors.required, errors.minlength, …)',
+        'Words laid over the language in force, key by key: the summary’s heading (summaryTitle) and the built-in validators’ sentences (errors.required, errors.minlength, …).',
       ],
       [
         'summaryDescription',
         'string',
         '—',
         'slForm, provideFormDefaults',
-        'A sentence under the heading, for a form whose failure needs more than a list',
+        'A sentence under the heading, for a form whose failure needs more than a list.',
       ],
       [
         'align',
         "'end' | 'start' | 'between' | 'stretch'",
         'end',
         'slForm, slFormActions, provideFormDefaults',
-        'How the action row is arranged above the reflow. Every alignment becomes one column of full-width actions below 360 container pixels',
+        'How the action row is arranged above the reflow. Every alignment becomes one column of full-width actions below 360 container pixels.',
       ],
       [
         'nativeValidation',
         'boolean',
         'false',
         'slForm, provideFormDefaults',
-        'Lets the browser draw its own validation bubble. Off by default, because the field around each control already draws the message — and constraint validation still runs either way',
+        'Lets the browser draw its own validation bubble. Off by default, because the field around each control already draws the message — and constraint validation still runs either way.',
       ],
       [
         'guardUnsaved',
         'boolean',
         'false',
         'slForm',
-        'Registers a beforeunload while anything in the form has been edited. Off by default: a page that refuses to close after one character is a trap',
+        'Registers a beforeunload while anything in the form has been edited. Off by default: a page that refuses to close after one character is a trap.',
       ],
       [
         'loading',
         'boolean',
         'false',
         'slForm',
-        'Marks the form busy for work the family did not start. It is merged with the family’s own submission, so either one writes data-loading and aria-busy',
+        'Marks the form busy for work the family did not start. It is merged with the family’s own submission, so either one writes data-loading and aria-busy.',
       ],
       [
         'disabled',
         'boolean',
         'false',
         'slForm',
-        'Writes data-disabled on the root. It does not disable the controls: a fieldset does that, and it does it natively',
+        'Writes data-disabled on the root. It does not disable the controls: a fieldset does that, and it does it natively.',
       ],
     ]),
     composition: apiRows([
@@ -360,46 +360,46 @@ export const ANGULAR_FORM_DOCS = {
         "'slForm'",
         '—',
         'the template',
-        'Reaches the instance, and through it validateNow(), submit(), reset() and focusFirstError() — the four actions a consumer cannot express by passing a value',
+        'Reaches the instance, and through it validateNow(), submit(), reset() and focusFirstError() — the four actions a consumer cannot express by passing a value.',
       ],
       [
         'ControlContainer',
         'formGroup, ngForm',
         '—',
         'the same element',
-        'Reactive Forms is the second source of errors. Every control is marked touched at submit, and each failing one becomes a sentence: a built-in validator’s from the catalog’s errors.* messages, an application’s own through SL_FORM_ERROR_MESSAGES',
+        'Reactive Forms is the second source of errors. Every control is marked touched at submit, and each failing one becomes a sentence: a built-in validator’s from the catalog’s errors.* messages, an application’s own through SL_FORM_ERROR_MESSAGES.',
       ],
       [
         'provideFormErrorMessages',
         'Record<string, (context) => string>',
         '{}',
         'an injector',
-        'The sentence for a validator the application adds, by its key. Angular reports a key and a shape and never a message; the seven built-in keys are written by the catalog, and an entry for one of them replaces the catalog’s',
+        'The sentence for a validator the application adds, by its key. Angular reports a key and a shape and never a message; the seven built-in keys are written by the catalog, and an entry for one of them replaces the catalog’s.',
       ],
       [
         'provideFormDefaults',
         '{ validate, errorFocus, summary, summaryDescription, align, nativeValidation }',
         '—',
         'an injector',
-        'The six decisions an application takes once. The summary’s heading comes from the language in force (provideSlotted)',
+        'The settings an application decides once: validate, errorFocus, summary, summaryDescription, align and nativeValidation. The summary’s heading comes from the language in force (provideSlotted).',
       ],
       [
         'slFormSummary / slFormActions',
         'directives on the consumer’s own element',
         '—',
         'inside a form',
-        'The summary placed by the page rather than by the family, and the action row with its own alignment when the form’s is not the one this row wants',
+        'The summary placed by the page rather than by the family, and the action row with its own alignment when the form’s is not the one this row wants.',
       ],
       [
         'Signal Forms',
         '[field]',
         '—',
         'Angular 22',
-        'Nothing is added here. Signal Forms binds a control through its ControlValueAccessor, which every Slotted control provides, so they work under [field] today',
+        'Nothing is added here. Signal Forms binds a control through its ControlValueAccessor, which every Slotted control provides, so they work under [field] today.',
       ],
     ]),
     accessibility: [
-      'There is no APG pattern for a form. The sourced guidance is WCAG 2.2 SC 3.3.1 Error Identification, the GOV.UK error summary component, and the HTML form element itself; each decides something the family does, and the contract names all three.',
+      'There is no APG pattern for a form. The guidance followed is WCAG 2.2 SC 3.3.1 Error Identification, the GOV.UK error summary component, and the HTML form element itself; each decides something the family does, and the contract names all three.',
       'The summary answers the four things GOV.UK states a summary must do: keyboard focus moves to it, it carries the heading “There is a problem”, it links to each of the answers that have validation errors, and its messages are worded the same as the ones beside the inputs. The last one is free here — one map feeds the summary and the field, so the two cannot drift.',
       'The region is role="alert" with tabindex="-1" and is labelled by its own heading, so it announces when it appears and can be reached afterwards. A link inside it moves focus to the control rather than following the fragment: a page that never navigated should not gain a history entry or write a control’s identifier into the address bar.',
       'novalidate is written by default. The browser would otherwise draw its own bubble beside a control whose error the field is already showing, and the two would say the same thing twice in two places. Constraint validation still runs: checkValidity() is called explicitly, and validationMessage is the platform’s own string, localized by the operating system in a way no library can better.',

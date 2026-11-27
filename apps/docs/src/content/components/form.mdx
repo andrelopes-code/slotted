@@ -1,0 +1,74 @@
+---
+title: Form
+description: Validates the controls it holds, lists what is wrong in one region that takes focus, and keeps a second submit from running while the first is pending.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Validation policy
+
+`validate` sets when the form checks its controls. `submit`, the default, checks at submit and drops a control's error when that control is edited. `blur` checks the control that lost focus and leaves the others alone. `change` checks the whole form on every edit after the first submit. `none` checks nothing and publishes only the errors passed to the form. The form writes `novalidate` under every policy, so the browser draws no bubble beside a message the field already shows; constraint validation still runs. Switch the policy, submit the empty form, then fill one field.
+
+<Example name="validation" />
+
+## Where focus goes
+
+After a failed submit, `errorFocus` decides where focus lands. `summary`, the default, moves it to the error summary, which announces itself as an alert. `control` moves it to the first control in error, in document order, and suits a form of one or two fields where a summary adds a step. `none` leaves focus where it was. Submit the empty form under each value.
+
+<Example name="focus" />
+
+## Error summary
+
+The form renders the summary as its first child while something is wrong. It carries a heading, a link to each control in error and the same message the field shows. The heading is the `summaryTitle` message, replaced here through `messages`. `summaryDescription` adds a sentence under the heading for a failure that needs more than a list. A link moves focus to its control without changing the address bar.
+
+<Example name="summary" />
+
+## Errors from a server
+
+Pass `errors` to own the error map: the form shows it and does not keep a copy. The map is keyed by the `name` attribute of each control, which is the key a server already sends. React reports every change through `onErrorsChange` and Angular through `errorsChange`, whose event carries the new map in `$event.value`, and the application writes it back to its state. Editing a control drops the error of that control. Here a quantity above the 500 units in stock is refused, and the field shows the same sentence the summary lists. Use `defaultErrors` for a map the form starts from and then manages itself.
+
+<Example name="errors" />
+
+## Submitting
+
+React calls `onSubmit` with the values read from `FormData`, in document order. Angular emits `formSubmit` with the same `values`, an `errors()` function that publishes a server's answer, and a `pending()` function that takes a promise. A handler that returns a promise in React, or hands one to `pending()` in Angular, keeps the form busy until it settles: the root carries `data-loading` and `aria-busy`, and a second submit is refused. An error map returned by the promise is published and moves focus like a failed validation. Submit the order: the first answer refuses the number, and the second one succeeds.
+
+<Example name="submit" />
+
+## Actions
+
+`FormActions` in React and `slFormActions` in Angular hold the buttons of the form and align them with `align`: `end`, the default, `start`, `between` and `stretch`. The form takes the same prop and sets it for every row under it; a row that states its own alignment keeps it. Below 360 pixels of form width every alignment becomes one column of full-width actions with the primary one first.
+
+<Example name="actions" wide />
+
+## States
+
+`loading` marks the form busy for work the form did not start, such as a mutation the client runs. It writes `data-loading` and `aria-busy` and refuses a second submit, as a pending submit does. `disabled` writes `data-disabled` on the root and nothing else: the application disables each field and button, or wraps them in a `fieldset`. A form with errors carries `data-invalid`. The form does not dim itself while it saves, so the values stay readable.
+
+<Example name="states" />
+
+## Side panel
+
+`FormAside` in React and `slFormAside` in Angular hold what the form says about the whole record, such as an order summary. From a form 75rem wide the panel stands beside the column of fields, 20rem wide, and stays in view while the fields scroll. Below that width it follows the fields in source order, so write it after the last field. Fields, summary and actions stand at most 40rem wide.
+
+<Example name="aside" wide />
+
+## Defaults
+
+An application sets how its forms behave once: `FormDefaultsProvider` in React and `provideFormDefaults` in Angular take `validate`, `errorFocus`, `summary`, `summaryDescription`, `align` and `nativeValidation`. A form that states one of them keeps its own value. In this form, the policy is `blur`, focus goes to the first control and the actions are spread across the row. Leave the supplier field empty and move to the next one.
+
+<Example name="defaults" />
+
+## Calling the form
+
+Some actions cannot be a prop. React exposes `validate()`, `submit()`, `reset()` and `focusFirstError()` through the `handle` prop. Angular exposes `validateNow()`, `submit()`, `reset()` and `focusFirstError()` on the instance reached with `#order="slForm"`. `validate` publishes what it finds and moves focus as a failed submit does; `reset` clears the controls and the errors. The buttons here sit outside the form.
+
+<Example name="handle" />
+
+## Unsaved changes
+
+`guardUnsaved` asks the browser to confirm leaving the page while a control holds a value that differs from its initial one. It is inactive while a submit is pending and after a reset, and is off by default: a page that refuses to close after one character is a trap. Type a note, then try to close or reload the tab.
+
+<Example name="guard" />
