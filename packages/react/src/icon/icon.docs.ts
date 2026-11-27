@@ -53,13 +53,13 @@ export const REACT_ICON_DOCS = {
         'GlyphName',
         '—',
         'Glyph',
-        'One of the library’s own icons, drawn as an svg inside the box; families draw theirs with it',
+        'One of the built-in icons, drawn as an svg inside the box; other families draw theirs with it',
       ],
     ]),
     accessibility: [
       'A glyph is drawn aria-hidden and focusable=false: it is artwork, and the Icon around it is what carries a name. A family’s close button is named by its own aria-label, never by the cross it draws.',
       'There is no decorative prop. An icon with no name is hidden with aria-hidden, and an icon with one takes role="img" and carries it, so named and hidden cannot both be true.',
-      'WAI-ARIA requires a label on role="img" (§5.2.8 lists img among the roles for which a name is required), which is why the role appears only once a name exists.',
+      'WAI-ARIA requires a name on role="img", which is why the role appears only once a name exists.',
       'A name written as aria-label or aria-labelledby counts as much as the label prop, so the icon a consumer labelled directly is not hidden from the tree.',
       'The name says what the icon means, not what it draws: “Payment failed”, not “red circle”. An icon that repeats adjacent text is decorative and stays out of the tree.',
       'Color is inherited, so an icon works in forced colors without a rule of its own. Color alone never carries the state: the icon accompanies text, or it carries a name.',
@@ -70,7 +70,7 @@ export const REACT_ICON_DOCS = {
       defineSnippet({
         id: 'icon-react-library-glyph',
         language: 'tsx',
-        label: 'The library’s own icons are real svg elements',
+        label: 'Built-in glyphs are real svg elements',
         source:
           '<Button aria-label="Close">\n  <Icon size="sm">\n    <Glyph name="x" />\n  </Icon>\n</Button>;',
       }),
@@ -84,7 +84,7 @@ export const REACT_ICON_DOCS = {
         id: 'icon-react-named',
         language: 'tsx',
         label: 'Alone, the icon carries the name',
-        source: '<Icon label="Payment failed" tone="danger">\n  <TriangleAlert />\n</Icon>;',
+        source: '<Icon label="Payment failed" tone="danger">\n  <CircleAlert />\n</Icon>;',
       }),
       defineSnippet({
         id: 'icon-react-directional',
@@ -104,7 +104,7 @@ export const REACT_ICON_DOCS = {
         language: 'css',
         label: 'Defaults for the whole application, set once',
         source: [
-          '/* The family has no provider and no injection token: data-ui is public',
+          '/* Icon has no provider and no injection token: data-ui is public',
           '   contract, so the cascade sets the defaults and any subtree overrides',
           '   them. An instance that states its own size or tone still wins. */',
           ':root {',

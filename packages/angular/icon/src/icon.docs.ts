@@ -59,15 +59,15 @@ export const ANGULAR_ICON_DOCS = {
         'GlyphName',
         '—',
         'slGlyph',
-        'One of the library’s own icons, drawn as an svg inside the box; families draw theirs with it',
+        'One of the built-in icons, drawn as an svg inside the box; other families draw theirs with it',
       ],
     ]),
     accessibility: [
       'A glyph is drawn aria-hidden and focusable=false: it is artwork, and the Icon around it is what carries a name. A family’s close button is named by its own aria-label, never by the cross it draws.',
       'There is no decorative input. An icon with no name is hidden with aria-hidden, and an icon with one takes role="img" and carries it, so named and hidden cannot both be true.',
-      'WAI-ARIA requires a label on role="img" (§5.2.8 lists img among the roles for which a name is required), which is why the role appears only once a name exists.',
+      'WAI-ARIA requires a name on role="img", which is why the role appears only once a name exists.',
       'An aria-label or aria-labelledby written on the element is read as a name, so the icon a consumer labelled directly keeps its label and stays in the tree.',
-      'The name says what the icon means, not what it draws: “Payment failed”, not “red triangle”. An icon that repeats adjacent text is decorative and stays out of the tree.',
+      'The name says what the icon means, not what it draws: “Payment failed”, not “red circle”. An icon that repeats adjacent text is decorative and stays out of the tree.',
       'Color is inherited, so an icon works in forced colors without a rule of its own. Color alone never carries the state: the icon accompanies text, or it carries a name.',
       'size="text" is 1em, so it follows the type it sits in under page zoom and under a text-only resize alike. The sm, md and lg steps read the theme’s control geometry, which page zoom scales and a text-only resize does not; an application that needs the icon to follow text alone uses text, or retunes the density scale in rem.',
       'The optical shift is computed from the cap height of the surrounding font and the size of the box, so an icon stays on the text’s optical line at every combination of the two rather than at the one ratio a constant would fit.',
@@ -76,7 +76,7 @@ export const ANGULAR_ICON_DOCS = {
       defineSnippet({
         id: 'icon-angular-library-glyph',
         language: 'angular',
-        label: 'The library’s own icons are real svg elements',
+        label: 'Built-in glyphs are real svg elements',
         source:
           '<button slButton aria-label="Close">\n  <span slIcon size="sm"><svg slGlyph name="x"></svg></span>\n</button>',
       }),
@@ -91,7 +91,7 @@ export const ANGULAR_ICON_DOCS = {
         language: 'angular',
         label: 'Alone, the icon carries the name',
         source:
-          '<span slIcon label="Payment failed" tone="danger"><ng-icon name="lucideTriangleAlert" /></span>',
+          '<span slIcon label="Payment failed" tone="danger"><ng-icon name="lucideCircleAlert" /></span>',
       }),
       defineSnippet({
         id: 'icon-angular-directional',
@@ -111,7 +111,7 @@ export const ANGULAR_ICON_DOCS = {
         language: 'css',
         label: 'Defaults for the whole application, set once',
         source: [
-          '/* The family has no provider and no injection token: data-ui is public',
+          '/* Icon has no provider and no injection token: data-ui is public',
           '   contract, so the cascade sets the defaults and any subtree overrides',
           '   them. An instance that states its own size or tone still wins. */',
           ':root {',

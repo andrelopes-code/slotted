@@ -1,0 +1,62 @@
+---
+title: Icon
+description: Draws one glyph at a fixed size and tone, aligned to the text beside it, and carries a name only when it says something the text does not.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Sizes
+
+`size` takes `sm`, `md` or `lg`, three steps of the control icon scale, which the theme restates per density; `md` is the default. The fourth step, `text`, is the size of the type the icon sits in, covered in the next section. The box is square, and the glyph fills it.
+
+<Example name="sizes" />
+
+## Following the type
+
+`size="text"` sets the box to `1em`, so the icon scales with the text around it, in a caption or in a heading alike. The box is inline and lines up with the text without a flex container: its offset from the baseline is computed from the cap height of the surrounding font and the size of the box, so it stays on the optical line at every combination of the two.
+
+<Example name="type" />
+
+## Tones
+
+`tone` sets the color. The default, `inherit`, takes the color of the container, so an icon beside muted text is muted. Use `success`, `warning`, `danger` and `info` for state and `accent` for emphasis; `muted` and `default` pick the neutral text colors. `inverse` reads on an inverse surface, such as the ground of a tooltip. The example shows the eight tones that read on the page ground.
+
+<Example name="tones" />
+
+## Name
+
+An icon is hidden from assistive technology unless it has a name. Beside text that says the same thing, leave it unnamed: the first row is decorative. Alone, or when the icon adds information the text does not, give it `label`: the box then takes `role="img"` and the name. An `aria-label` or `aria-labelledby` written on the box counts as a name too, so a labelled icon is never hidden by mistake. There is no decorative prop: named and hidden cannot both be true. Name what the icon means, not what it draws.
+
+<Example name="named" />
+
+## Direction
+
+`directional` mirrors the icon in a right-to-left document, which suits artwork that points: an arrow, a chevron, a reply. A clock or a bell reads the same in both directions, and mirroring it makes it wrong. The mirror follows the direction that applies to the icon itself, so a left-to-right island inside a right-to-left page does not mirror.
+
+<Example name="direction" />
+
+## Inside a control
+
+A control that holds an icon names itself. In a button the icon is decorative, so the label does the naming, and an arrow that points forward is `directional` so it points the right way in both directions. For a button with no text, name the button with `aria-label` and leave the icon unnamed.
+
+<Example name="in-button" />
+
+## Sizing from a container
+
+Every icon reads its size from the `--slotted-icon-size` token, so a container sets the size of every icon inside it in one declaration, with no knowledge of the icons. An icon that states its own `size` keeps it, as the third icon does here. Use the same token on `:root` to set a default for the whole application.
+
+<Example name="container-size" />
+
+## Artwork of the application
+
+The box accepts any svg: it fills the box and takes its color from `currentColor`, so artwork from an icon set, or inline, follows the size and the tone. In React, a component that renders one, such as one from Lucide, works the same way.
+
+<Example name="artwork" />
+
+## Built-in glyphs
+
+`Glyph` in React and `slGlyph` on an `svg` in Angular draw the icons Slotted ships, selected by `name`. A glyph is a real `svg` stroked with `currentColor`, hidden from assistive technology, and sized by the `Icon` around it. The names are typed, so a name outside the set fails the typecheck. The set below is a sample.
+
+<Example name="library-glyphs" />
