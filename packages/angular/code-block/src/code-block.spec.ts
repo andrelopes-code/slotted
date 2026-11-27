@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideSlotted } from '@slotted/angular/i18n';
 import type { CodeLine, CodeMarks } from '@slotted/core/code';
@@ -388,6 +388,53 @@ describe('SlCodeBlock', () => {
     expect(root.hasAttribute('data-revealed')).toBe(true);
     (root.querySelector('[data-part="reveal"]') as HTMLButtonElement).click();
     fixture.detectChanges();
+    expect(root.hasAttribute('data-revealed')).toBe(false);
+  });
+  /* The contract's parts hold no content part: the pre stands in the scrollport, as React's. */
+  it('puts the pre straight in the scrollport', () => {
+    const { part } = setup();
+
+    expect(part('pre').parentElement?.getAttribute('data-part')).toBe('viewport');
+  });
+
+  /* A server render draws the plain lines; the engine runs in the browser, as React's. */
+  it('leaves the engine to the browser', async () => {
+    const { fixture, host } = setup([{ provide: PLATFORM_ID, useValue: 'server' }]);
+    const engine = vi.fn(async () => [] as CodeLine[]);
+
+    host.highlight.set(engine);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(engine).not.toHaveBeenCalled();
+  });
+
+  it('folds an unbound block that starts revealed on Escape', () => {
+    @Component({
+      imports: [SlCodeBlock],
+      template: `<div
+        slCodeBlock
+        [code]="code"
+        language="ts"
+        defaultRevealed
+        [collapseAfter]="2"
+      ></div>`,
+    })
+    class Unbound {
+      readonly code = CODE;
+    }
+    TestBed.configureTestingModule({ imports: [Unbound] });
+    const fixture = TestBed.createComponent(Unbound);
+    fixture.detectChanges();
+    const root = fixture.nativeElement.querySelector('[data-ui="code-block"]') as HTMLElement;
+
+    root
+      .querySelector('[data-part="body"]')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' }),
+      );
+    fixture.detectChanges();
+
     expect(root.hasAttribute('data-revealed')).toBe(false);
   });
 });

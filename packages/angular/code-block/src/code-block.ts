@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -15,6 +15,7 @@ import {
   model,
   numberAttribute,
   output,
+  PLATFORM_ID,
   signal,
   TemplateRef,
   untracked,
@@ -43,7 +44,7 @@ import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
 import { fileKind } from '@slotted/core/upload';
-import { SlScrollArea, SlScrollAreaContent } from '@slotted/angular/scroll-area';
+import { SlScrollArea } from '@slotted/angular/scroll-area';
 import type { ScrollEdgesState } from '@slotted/angular/scroll-area';
 import { SlSkeleton } from '@slotted/angular/skeleton';
 
@@ -97,7 +98,7 @@ export class SlCodeBlockLine {
 @Component({
   selector: '[slCodeBlock]',
   standalone: true,
-  imports: [NgTemplateOutlet, SlGlyph, SlIcon, SlScrollArea, SlScrollAreaContent, SlSkeleton],
+  imports: [NgTemplateOutlet, SlGlyph, SlIcon, SlScrollArea, SlSkeleton],
   template: `
     @if (hasHeader()) {
       <div data-part="header" data-part-header="">
@@ -161,12 +162,10 @@ export class SlCodeBlockLine {
       [attr.data-max-lines]="maxLines() === undefined ? null : ''"
       (overflowChange)="onOverflow($event)"
     >
-      <div slScrollAreaContent>
-        <pre
-          data-part="pre"
-          data-part-pre=""
-        ><code data-part="code" data-part-code="" [class]="'language-' + language()">@if (loading()) {@for (width of skeletonWidths; track $index) {<span slSkeleton shape="text" aria-hidden="true" [style.inline-size]="width + '%'"></span>}} @else {@for (line of rows(); track $index) {<span data-part="line" data-part-line="" [attr.data-line]="line.number" [attr.data-mark]="line.mark ?? null" [attr.data-dim]="line.dim ? '' : null" [style.--slotted-code-block-indent]="line.indent > 0 ? line.indent : null"><span aria-hidden="true" data-part="number" data-part-number="">@if (lineNumbersValue()) {{{ line.number }}}</span><span aria-hidden="true" data-part="marker" data-part-marker=""></span><span data-part="text" data-part-text="">@if (lineTemplate(); as custom) {<ng-container [ngTemplateOutlet]="custom.template" [ngTemplateOutletContext]="{ $implicit: line.tokens, number: line.number, mark: line.mark, dim: line.dim }" />} @else {@for (token of line.tokens; track $index) {@if (token.scope) {<span data-part="token" data-part-token="" [attr.data-token]="token.scope">{{ token.text }}</span>} @else {{{ token.text }}}}}</span></span>}}</code></pre>
-      </div>
+      <pre
+        data-part="pre"
+        data-part-pre=""
+      ><code data-part="code" data-part-code="" [class]="'language-' + language()">@if (loading()) {@for (width of skeletonWidths; track $index) {<span slSkeleton shape="text" aria-hidden="true" [style.inline-size]="width + '%'"></span>}} @else {@for (line of rows(); track $index) {<span data-part="line" data-part-line="" [attr.data-line]="line.number" [attr.data-mark]="line.mark ?? null" [attr.data-dim]="line.dim ? '' : null" [style.--slotted-code-block-indent]="line.indent > 0 ? line.indent : null"><span aria-hidden="true" data-part="number" data-part-number="">@if (lineNumbersValue()) {{{ line.number }}}</span><span aria-hidden="true" data-part="marker" data-part-marker=""></span><span data-part="text" data-part-text="">@if (lineTemplate(); as custom) {<ng-container [ngTemplateOutlet]="custom.template" [ngTemplateOutletContext]="{ $implicit: line.tokens, number: line.number, mark: line.mark, dim: line.dim }" />} @else {@for (token of line.tokens; track $index) {@if (token.scope) {<span data-part="token" data-part-token="" [attr.data-token]="token.scope">{{ token.text }}</span>} @else {{{ token.text }}}}}</span></span>}}</code></pre>
     </div>
     @if (collapses()) {
       <button
@@ -336,12 +335,14 @@ export class SlCodeBlock {
   );
 
   constructor() {
-    /* The engine runs after the first paint and its lines are swapped in. */
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
+
+    /* The engine runs in the browser after the first paint, and its lines are swapped in. */
     effect((onCleanup) => {
       const engine = this.engine();
       const code = this.code();
       const language = this.language();
-      if (!engine || this.tokens()) return;
+      if (!browser || !engine || this.tokens()) return;
       let live = true;
       onCleanup(() => {
         live = false;
@@ -399,7 +400,7 @@ export class SlCodeBlock {
 
   protected onKeyDown(event: KeyboardEvent) {
     if (event.defaultPrevented || event.key !== 'Escape') return;
-    if (!untracked(this.collapses) || !untracked(this.revealed)) return;
+    if (!untracked(this.collapses) || !untracked(this.isRevealed)) return;
     event.preventDefault();
     this.requestRevealed(false, 'escape', event);
     this.body().focus();
