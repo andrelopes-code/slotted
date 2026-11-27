@@ -143,8 +143,8 @@ const scenes: ReferenceSceneMeta[] = [
   footer={
     dirty ? (
       <PageFooter>
-        <Button variant="ghost">Descartar</Button>
-        <Button tone="accent">Guardar</Button>
+        <Button variant="ghost">Discard</Button>
+        <Button tone="accent">Save changes</Button>
       </PageFooter>
     ) : undefined
   }
@@ -156,11 +156,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'loading',
     title: 'While the record arrives',
-    note: 'The body says aria-busy and the cursor says progress; the header stands its skeleton text and the body its own placeholders, because each family draws its own. Press Chegou and nothing moves.',
+    note: 'The body carries aria-busy and shows the progress cursor; the header draws skeleton text and the body holds the placeholders of the families inside it, because each family draws its own.',
     snippet: defineSnippet({
       id: 'page-react-loading',
       language: 'tsx',
-      label: 'A fact about the surface',
+      label: 'The loading flag of a page',
       source: `<Page loading={order === undefined}>…</Page>;`,
     }),
   },
@@ -351,7 +351,7 @@ export const REACT_PAGE_DOCS = {
       'The footer is a footer element inside main, which is not a contentinfo landmark, so it is named: the catalog’s footer message by default, an aria-label the consumer writes otherwise. A reader walking the page’s controls finds “Page actions” before the buttons in it.',
       'Content outside PageBody receives no inset: the inset lives on the body, so content written straight into Page is drawn against the viewport edges. In development, Page warns once when it holds content and no PageBody.',
       'The outline is typography’s. The body is one HeadingLevel deeper than the header, so a Section written directly in it takes h2 under the header’s h1, and a section inside that takes h3 — without either family reading the other, and without a skip the HTML Standard forbids.',
-      'The body carries aria-busy while loading, which is what tells a screen reader the region is not ready. The page draws no placeholder: the header stands skeleton text of the title’s own width, and each family inside stands its own.',
+      'The body carries aria-busy while loading, which is what tells a screen reader the region is not ready. The page draws no placeholder: the header draws skeleton text of the title’s own width, and each family inside draws its own.',
       'Scrolling is the platform’s. The page never writes a scroll position, and under scroll="self" the scroll part is an ordinary scrolling box a keyboard reaches with the arrow keys once something inside it has focus.',
     ],
     snippets: [

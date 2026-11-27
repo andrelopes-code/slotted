@@ -141,19 +141,19 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Kept while open, and through its exit',
       source: `<footer slPageFooter [open]="dirty()">
-  <button slButton variant="ghost">Descartar</button>
-  <button slButton tone="accent">Guardar</button>
+  <button slButton variant="ghost">Discard</button>
+  <button slButton tone="accent">Save changes</button>
 </footer>`,
     }),
   },
   {
     id: 'loading',
     title: 'While the record arrives',
-    note: 'The body says aria-busy and the cursor says progress; the header stands its skeleton text and the body its own placeholders, because each family draws its own. Press Chegou and nothing moves.',
+    note: 'The body carries aria-busy and shows the progress cursor; the header draws skeleton text and the body holds the placeholders of the families inside it, because each family draws its own.',
     snippet: defineSnippet({
       id: 'page-angular-loading',
       language: 'angular',
-      label: 'A fact about the surface',
+      label: 'The loading flag of a page',
       source: `<main slPage [loading]="order() === undefined">…</main>`,
     }),
   },
@@ -338,7 +338,7 @@ export const ANGULAR_PAGE_DOCS = {
       'The footer is a footer element inside main, which is not a contentinfo landmark, so it is named: the catalog’s footer message by default, an aria-label the consumer writes otherwise — read with HostAttributeToken, so the consumer’s word is never written over.',
       'Content outside slPageBody receives no inset: the inset lives on the body, so content written straight into slPage is drawn against the viewport edges. In development, slPage warns once when it holds content and no slPageBody.',
       'The outline is typography’s. slHeadingLevel is a host directive of the body, so a section written directly in it takes h2 under the header’s h1 and a section inside that takes h3 — without either family reading the other, and without a skip the HTML Standard forbids.',
-      'The body carries aria-busy while loading, which is what tells a screen reader the region is not ready. The page draws no placeholder: the header stands skeleton text of the title’s own width, and each family inside stands its own.',
+      'The body carries aria-busy while loading, which is what tells a screen reader the region is not ready. The page draws no placeholder: the header draws skeleton text of the title’s own width, and each family inside draws its own.',
       'Scrolling is the platform’s. The page never writes a scroll position, and under scroll="self" the scroll part is an ordinary scrolling box a keyboard reaches with the arrow keys once something inside it has focus.',
     ],
     snippets: [
