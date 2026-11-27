@@ -1,0 +1,74 @@
+---
+title: Code block
+description: Shows source code with a file name, line numbers, marked lines, a copy control and limits on its height.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Marked lines
+
+`marks` takes ranges as a string (`'1-2'`, `'1,4-6'`) or as a list of numbers (`[4]`), counted from the first line of the code. `highlight` tints lines the reader should look at, `warning` and `error` tint lines that need attention. When ranges overlap, one mark wins, in this order: `remove`, `add`, `error`, `warning`, `highlight`.
+
+<Example name="marks" wide />
+
+## Diffs
+
+`add` and `remove` tint lines with the success and danger tones and write `+` and `−` in a column before the text. The signs are drawn by the block, so they are not part of a selection. `start` sets the number of the first line, which suits an excerpt from the middle of a file. The copy control leaves removed lines out, because the code after the change is what a reader pastes; the copy section shows the opposite.
+
+<Example name="diff" wide />
+
+## Focus
+
+`focus` dims every line outside its range, so one part of a longer sample carries the explanation. The dimming lifts while the pointer is over the block or focus is inside it, and the reader can still read the rest. Under forced colors the dimming is dropped.
+
+<Example name="focus" wide />
+
+## Highlighting with an engine
+
+The block does not bundle a grammar. `highlight` takes a function that receives the code and the language and returns lines of tokens, or a promise of them. A token is text with an optional scope, one of twelve: `comment`, `keyword`, `string`, `number`, `function`, `type`, `variable`, `property`, `punctuation`, `tag`, `attribute` and `constant`. The block draws the plain text first and swaps the tokens in when the function answers, so the height of the block does not change. A rejected promise leaves the plain text and calls `onHighlightError` in React and emits `highlightError` in Angular. `null` refuses the highlighter that a provider set.
+
+<Example name="highlight" wide />
+
+## Tokens from Prism or Shiki
+
+`fromPrismTokens` and `fromShikiTokens`, from `@slotted/core/code`, map the token stream of each engine onto the twelve scopes and import neither engine. The result goes to `highlight` inside a function, or to `tokens` when the engine already ran, on the server or in a build step. Tokens take precedence over `highlight`. Engine markup never enters the block: what is drawn is text in spans.
+
+<Example name="prism" wide />
+
+## Wrapping long lines
+
+A line wider than the block scrolls. While any line overflows, a wrap control appears in the header; it is a toggle button, and a wrapped continuation keeps the indent of its own line. `defaultWrap` sets where an uncontrolled block starts. To own the state, pass `wrap` and handle `onWrapChange` in React, or bind `[(wrap)]` and `wrapChangeRequest` in Angular. The request carries the reason: `pointer`, `keyboard` or `programmatic`. In the example the control appears once the page has measured the line.
+
+<Example name="wrap" wide />
+
+## Folding a long block
+
+`collapseAfter` shows that many lines and hides the rest behind a "Show n more lines" control. The hidden lines stay in the page, so a selection and the browser search still reach them. `revealed` owns the state, with `onRevealedChange` in React and `[(revealed)]` with `revealedChangeRequest` in Angular. The reason is `pointer`, `keyboard`, `escape` or `programmatic`. Escape, with focus inside the revealed block, folds it again and keeps focus where it was.
+
+<Example name="collapse" wide />
+
+## Scrolling past a maximum
+
+`maxLines` limits the height of the body to that many lines and scrolls the rest. While the code overflows, the body is a region named by the title and a Tab stop, so a keyboard user can scroll it. `maxLines` and `collapseAfter` compose: a block folds at the shorter count and, once revealed, scrolls at the longer.
+
+<Example name="max-lines" wide />
+
+## Copying
+
+The copy control writes the code that was passed in, never the text of the page: line numbers, signs and wraps do not reach the clipboard. A confirmation replaces the icon for two seconds and a screen reader hears "Copied". Lines marked `remove` are left out unless `copyRemoved` is set. `copy` set to `false` removes the control. `onCopy` in React and `copyRequest` in Angular report the text written and whether the platform accepted it.
+
+<Example name="copy" wide />
+
+## Loading and empty code
+
+`loading` draws the frame with skeleton lines at the height of six lines, marks it `aria-busy` and removes the controls, so the block does not move when the file arrives. An empty string draws one empty line.
+
+<Example name="loading" wide />
+
+## Composition
+
+A block is one file. Several files are tabs, with one block in each panel. `CodeBlockDefaultsProvider` in React and `provideCodeBlockDefaults` in Angular set `highlight`, `lineNumbers` and `copy` once for every block below them, and a prop or input on the block wins. A control of the application goes in `actions` in React, or in an element marked `slCodeBlockAction` in Angular, and sits next to the wrap and copy controls.
+
+<Example name="composition" wide />
