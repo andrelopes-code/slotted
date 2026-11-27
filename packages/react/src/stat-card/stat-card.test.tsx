@@ -88,7 +88,7 @@ describe('StatCard', () => {
     ]) {
       expect(part(name), name).not.toBeNull();
     }
-    expect(part('message')).toBeNull();
+    expect(part('message')).toHaveAttribute('hidden');
   });
 
   /**
@@ -217,9 +217,11 @@ describe('StatCard', () => {
 
     expect(root()).toHaveAttribute('data-status', 'empty');
     expect(part('value')).toHaveTextContent('—');
-    expect(part('delta')).toBeNull();
-    expect(part('trend')).toBeNull();
-    expect(part('comparison')).toBeNull();
+    /* The parts a missing value has nothing for stay in the DOM under hidden, as Angular's do. */
+    expect(part('delta')).toHaveAttribute('hidden');
+    expect(part('trend')).toHaveAttribute('hidden');
+    expect(part('comparison')).toHaveAttribute('hidden');
+    expect(part('message')).not.toHaveAttribute('hidden');
     expect(part('message')).toHaveTextContent('No data for this period yet.');
 
     rerender(<Revenue status="error" />);
@@ -243,7 +245,7 @@ describe('StatCard', () => {
     expect(part('comparison')!.querySelector('[data-ui="skeleton"]')).not.toBeNull();
     expect(part('trend')!.querySelector('[data-ui="skeleton"][data-shape="block"]')).not.toBeNull();
     expect(document.querySelector('[data-ui="sparkline"]')).toBeNull();
-    expect(part('message')).toBeNull();
+    expect(part('message')).toHaveAttribute('hidden');
   });
 
   it('takes its defaults from the provider, and an explicit prop wins', () => {

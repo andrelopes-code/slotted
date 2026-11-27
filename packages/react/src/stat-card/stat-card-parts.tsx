@@ -68,16 +68,16 @@ export function StatCardUnit({ render, ...nativeProps }: StatCardUnitProps) {
 }
 
 /**
- * The prose under the figure: what the value was, and the period. Rendered
- * only while there is a value to compare; a placeholder while loading.
+ * The prose under the figure: what the value was, and the period. Shown only
+ * while there is a value to compare, and hidden otherwise; a placeholder while loading.
  */
 export function StatCardComparison({ children, render, ...nativeProps }: StatCardComparisonProps) {
   const { loading, status } = useStatCard();
-  if (!loading && status !== 'ready') return null;
   const props = keyedProps({
     ...nativeProps,
     children: loading ? <Skeleton inlineSize="10em" /> : children,
     'data-part': 'comparison',
+    hidden: !loading && status !== 'ready',
   });
   return render === undefined ? <p {...props} /> : render(props);
 }
@@ -99,7 +99,6 @@ export function StatCardPeriod({ render, ...nativeProps }: StatCardPeriodProps) 
 export function StatCardTrend({ children, render, ...nativeProps }: StatCardTrendProps) {
   const { loading, status } = useStatCard();
   const inherited = useSparklineDefaults();
-  if (!loading && status !== 'ready') return null;
   const props = keyedProps({
     ...nativeProps,
     children: loading ? (
@@ -113,14 +112,18 @@ export function StatCardTrend({ children, render, ...nativeProps }: StatCardTren
       </SparklineDefaultsProvider>
     ),
     'data-part': 'trend',
+    hidden: !loading && status !== 'ready',
   });
   return render === undefined ? <div {...props} /> : render(props);
 }
 
-/** What is said in place of a value that is missing or failed. Rendered only then. */
+/** What is said in place of a value that is missing or failed. Shown only then, and hidden otherwise. */
 export function StatCardMessage({ render, ...nativeProps }: StatCardMessageProps) {
   const { loading, status } = useStatCard();
-  if (loading || status === 'ready') return null;
-  const props = keyedProps({ ...nativeProps, 'data-part': 'message' });
+  const props = keyedProps({
+    ...nativeProps,
+    'data-part': 'message',
+    hidden: loading || status === 'ready',
+  });
   return render === undefined ? <p {...props} /> : render(props);
 }

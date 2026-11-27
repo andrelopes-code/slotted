@@ -55,7 +55,7 @@ export function StatCardDelta({
     });
     return render === undefined ? <span {...props} /> : render(props);
   }
-  if (card.status !== 'ready' || (children === undefined && formatted === undefined)) return null;
+  if (children === undefined && formatted === undefined) return null;
 
   const props: StatCardDeltaRootProps = keyedProps({
     ...nativeProps,
@@ -74,6 +74,8 @@ export function StatCardDelta({
     'data-part': 'delta',
     'data-tone': resolvedTone,
     'data-trend': trend,
+    /* A missing or failed value has no change: the delta stays in the DOM, hidden, as Angular's. */
+    hidden: card.status !== 'ready',
   });
   return render === undefined ? <span {...props} /> : render(props);
 }
