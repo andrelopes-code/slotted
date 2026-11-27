@@ -33,7 +33,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div, or the element render returns',
     required: true,
     purpose:
-      'The region. Carries data-ui="prose", the two axes, and the container this family answers its own width with. A div claims nothing; article, section or main is a claim the page makes through render.',
+      'The region. Carries data-ui="prose", the two axes, and the container Prose answers its own width with. A div claims nothing; article, section or main is a claim the page makes through render.',
   },
   {
     part: 'lead',
@@ -47,7 +47,7 @@ const anatomy: AnatomyRow[] = [
     element: 'a',
     required: false,
     purpose:
-      'A heading’s permalink. The destination is the consumer’s — rehype-autolink-headings writes it — and the family owns the placement, the 24-pixel target and the rule that it appears on hover and on focus. Hidden with opacity, never display, so a keyboard reaches it.',
+      'A heading’s permalink. The destination is the consumer’s — rehype-autolink-headings writes it — and Prose owns the placement, the 24-pixel target and the rule that it appears on hover and on focus. Hidden with opacity, never display, so a keyboard reaches it.',
   },
   {
     part: 'scroll',
@@ -61,7 +61,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div, or the element render returns',
     required: false,
     purpose:
-      'A subtree the family does not style. Every content rule carries a guard against it, and the four properties inheritance still carried in — family, size, leading and wrapping — are returned to control type.',
+      'A subtree Prose does not style. Every content rule carries a guard against it, and the four properties inheritance still carried in — family, size, leading and wrapping — are returned to control type.',
   },
   {
     part: 'footnotes',
@@ -159,19 +159,19 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'exclude',
     title: 'Opting a component out',
-    note: 'The card below sits inside the region and keeps its own type, rhythm and color. Everything around it is still set by the family, and the boundary is one attribute.',
+    note: 'The card below sits inside the region and keeps its own type, rhythm and color. Everything around it is still set by Prose, and the boundary is one attribute.',
     snippet: defineSnippet({
       id: 'prose-react-exclude',
       language: 'tsx',
-      label: 'A component the family leaves alone',
+      label: 'A component Prose leaves alone',
       source:
-        '<Prose>\n  <p>Styled by the family.</p>\n  <ProseExclude>\n    <Card>\n      <CardBody>Untouched.</CardBody>\n    </Card>\n  </ProseExclude>\n</Prose>;',
+        '<Prose>\n  <p>Styled by Prose.</p>\n  <ProseExclude>\n    <Card>\n      <CardBody>Untouched.</CardBody>\n    </Card>\n  </ProseExclude>\n</Prose>;',
     }),
   },
   {
     id: 'streaming',
     title: 'Content that is still arriving',
-    note: 'Press the button and blocks are appended one at a time, the way a language model answers. Nothing already on screen moves: no rule in this family selects forward, and every gap is on the block that arrives.',
+    note: 'Press the button and blocks are appended one at a time, the way a language model answers. Nothing already on screen moves: no rule in Prose selects forward, and every gap is on the block that arrives.',
     snippet: defineSnippet({
       id: 'prose-react-streaming',
       language: 'tsx',
@@ -182,7 +182,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content Prose did not choose',
     note: 'A body that starts at h3, two headings with nothing between them, a pasted destination with no break in it, four levels of list, and a right-to-left paragraph in the middle of the page.',
     snippet: defineSnippet({
       id: 'prose-react-content',
@@ -207,11 +207,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'accessibility',
     title: 'Accessibility',
-    note: 'The two things in this family a reader operates: the permalink beside a heading, and the scrolling block. Tab through the region and both take focus in the order the document holds them.',
+    note: 'The two things in Prose a reader operates: the permalink beside a heading, and the scrolling block. Tab through the region and both take focus in the order the document holds them.',
     snippet: defineSnippet({
       id: 'prose-react-accessibility',
       language: 'tsx',
-      label: 'The whole keyboard surface of the family',
+      label: 'The whole keyboard surface of Prose',
       source:
         '<Prose>\n  <h2 id="gates">\n    Gates\n    <ProseAnchor href="#gates" aria-label="Link to this section">\n      #\n    </ProseAnchor>\n  </h2>\n  <ProseScroll labelledBy="gates">\n    <table>…</table>\n  </ProseScroll>\n</Prose>;',
     }),
@@ -229,35 +229,35 @@ export const REACT_PROSE_DOCS = {
         "'md' | 'lg' | 'xl'",
         'lg',
         'Prose',
-        'The type-scale step the body text takes. Named for the scale’s own steps, so the offset from control type is visible: lg is one rem, and md is the size a button label is set in',
+        'The type-scale step the body text takes. Named for the scale’s own steps, so the offset from control type is visible: lg is one rem, and md is the size a button label is set in.',
       ],
       [
         'flow',
         "'tight' | 'normal' | 'loose'",
         'normal',
         'Prose',
-        'The space between blocks, from which every other distance derives — the gap above a heading, between list rows, and around a rule. tight is a chat message, loose an article',
+        'The space between blocks, from which every other distance derives — the gap above a heading, between list rows, and around a rule. tight is a chat message, loose an article.',
       ],
       [
         'messages',
         'Partial<ProseMessages>',
         '—',
         'ProseScroll',
-        'Words laid over the language in force: the last resort name of a scrolling block (scroll), used when neither labelledBy nor aria-label names one. It comes from the catalog rather than a required prop because a renderer’s component map cannot supply one per table',
+        'Words laid over the language in force: the last resort name of a scrolling block (scroll), used when neither labelledBy nor aria-label names one. It comes from the catalog rather than a required prop because a renderer’s component map cannot supply one per table.',
       ],
       [
         'labelledBy',
         'string',
         '—',
         'ProseScroll',
-        'Names it from an element already on the page — the block’s own caption is the good answer, and the one Adrian Roselli’s pattern uses',
+        'Names it from an element already on the page — the block’s own caption is the good answer, and the one Adrian Roselli’s pattern uses.',
       ],
       [
         'handleRef',
         'Ref<ProseScrollHandle>',
         '—',
         'ProseScroll',
-        'Reaches refresh() and overflowing(). Content that arrived without React knowing — a renderer writing into the DOM, an image finishing — changes whether the block overflows after the observer measured',
+        'Reaches refresh() and overflowing(). Content that arrived without React knowing — a renderer writing into the DOM, an image finishing — changes whether the block overflows after the observer measured.',
       ],
     ]),
     composition: apiRows([
@@ -266,52 +266,52 @@ export const REACT_PROSE_DOCS = {
         '(props) => ReactNode',
         '—',
         'every part',
-        'Substitutes the rendered element of Prose, ProseLead, ProseAnchor, ProseScroll, ProseExclude or ProseFootnotes, and hands it every data attribute. A region rendered as an article is how a page makes the claim a div does not',
+        'Substitutes the rendered element of Prose, ProseLead, ProseAnchor, ProseScroll, ProseExclude or ProseFootnotes, and hands it every data attribute. A region rendered as an article is how a page makes the claim a div does not.',
       ],
       [
         'ref',
         'Ref<HTMLElement>',
         '—',
         'every part',
-        'Reaches the native element. On ProseScroll the family answers the same callback that starts its observer, so a consumer keeps its element and the family keeps its measurement',
+        'Reaches the native element. On ProseScroll Prose answers the same callback that starts its observer, so a consumer keeps its element and Prose keeps its measurement.',
       ],
       [
         'ProseDefaultsProvider',
         '{ size, flow }',
         '—',
         'a subtree',
-        'Sets both once for every region under it — Typeset’s presets, typed. An explicit prop on one region still wins, and nesting a provider narrows the decision for part of a page',
+        'Sets both once for every region under it — Typeset’s presets, typed. An explicit prop on one region still wins, and nesting a provider narrows the decision for part of a page.',
       ],
       [
         'Container',
         'composition',
         '—',
         'around Prose',
-        'The measure belongs to container and to it alone: <Container size="measure"> is the maximum this family refuses to state. Tailwind bakes 65ch in and ships max-w-none to remove it',
+        'The measure belongs to container and to it alone: <Container size="measure"> is the maximum Prose refuses to state. Tailwind bakes 65ch in and ships max-w-none to remove it.',
       ],
       [
         'Link, Kbd, Checkbox',
         'composition',
         '—',
         'inside Prose',
-        'Every content rule weighs 0-1-0, so a family placed inside the region wins on specificity and is left exactly as it is. A bare a, hr or kbd from the renderer reads the same theme tokens the family would',
+        'Every content rule weighs 0-1-0, so a family placed inside the region wins on specificity and is left exactly as it is. A bare a, hr or kbd from the renderer reads the same theme tokens Prose would.',
       ],
       [
         'code-block, table',
         'deferred',
         '—',
         'inside Prose',
-        'Prose paints a fence and a table’s rhythm and nothing more. Highlighting, a copy control and line numbers belong to code-block; sorting, sticky headers and row selection to table',
+        'Prose paints a fence and a table’s rhythm and nothing more. Highlighting, a copy control and line numbers belong to code-block; sorting, sticky headers and row selection to table.',
       ],
     ]),
     accessibility: [
-      'There is no APG pattern for this family: the Authoring Practices publish patterns for widgets a reader operates, and a region of rendered text is not one. The governing sources are the platform’s own semantics for the elements a renderer emits, SC 1.4.8 and SC 1.4.12 for how that text may be spaced, and the axe rule scrollable-region-focusable for the one block a reader has to move.',
+      'There is no APG pattern for Prose: the Authoring Practices publish patterns for widgets a reader operates, and a region of rendered text is not one. The governing sources are the platform’s own semantics for the elements a renderer emits, SC 1.4.8 and SC 1.4.12 for how that text may be spaced, and the axe rule scrollable-region-focusable for the one block a reader has to move.',
       'A wide block takes role="region", tabindex="0" and a name only while it actually overflows. The axe rule makes an unreachable scroller a level A failure, and anything that takes focus then needs a name and a role or it fails SC 4.1.2 — so both halves are written together, and neither is written on a block that fits. A tab stop on a table that needs no scrolling is a tab stop that does nothing.',
       'The heading anchor is hidden with opacity, never with display: none or visibility: hidden. It stays in the tab sequence and in the accessible tree, appears on hover and on focus-visible, and holds a 24-pixel target — WCAG 2.2 SC 2.5.8 — so revealing it moves nothing on the line.',
-      'The family sets no fixed block size and clips no text box, so a reader raising line height to 1.5, paragraph spacing to 2 and tracking to 0.12 of the font size loses nothing — SC 1.4.12. Leading is stated once, at 1.5, rather than taken per step: the scale pairs 1.45 with its two largest steps because a control label is one line, and a paragraph is not.',
+      'Prose sets no fixed block size and clips no text box, so a reader raising line height to 1.5, paragraph spacing to 2 and tracking to 0.12 of the font size loses nothing — SC 1.4.12. Leading is stated once, at 1.5, rather than taken per step: the scale pairs 1.45 with its two largest steps because a control label is one line, and a paragraph is not.',
       'Every rule is written in logical properties, so a right-to-left document is the same component mirrored rather than a second stylesheet. A fence is the exception and is forced left to right: the order of the characters is what the code means.',
       'The native ::marker is kept. list-item draws its own because its row is a grid and CSS has no display that is both; an editorial li is not, and removing the marker costs the list semantics Safari drops with it.',
-      'The family holds no mutable value, so it emits nothing and has no event table. Which words appear here is the renderer’s decision, and so is whether they are announced: a region that announced every appended token would read a whole answer twice.',
+      'Prose holds no mutable value, so it emits nothing and has no event table. Which words appear here is the renderer’s decision, and so is whether they are announced: a region that announced every appended token would read a whole answer twice.',
       'It does not sanitise. The renderer that produced the tree is where a sanitiser belongs, and a component that both styled and sanitised would hide which of the two failed.',
     ],
     snippets: [
@@ -325,7 +325,7 @@ export const REACT_PROSE_DOCS = {
       defineSnippet({
         id: 'prose-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Prose for an application',
         source:
           "[data-ui='prose'] {\n  --slotted-prose-font-family: var(--app-serif);\n  --slotted-prose-line-height: 1.65;\n  --slotted-prose-flow-normal: 1.3em;\n  --slotted-prose-h1-size: 2.25em;\n  --slotted-prose-quote-color: var(--slotted-tone-accent-border);\n}",
       }),

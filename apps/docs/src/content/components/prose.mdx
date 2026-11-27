@@ -1,0 +1,78 @@
+---
+title: Prose
+description: Sets the type, rhythm and spacing of rendered content, such as Markdown or CMS output, whose elements the page does not author one by one.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## When to use Prose
+
+`Prose` styles a tree that arrives as bare tags from a Markdown renderer, a CMS or a language model, where the page cannot put an attribute on each `h2`. It sets the type of headings, paragraphs, lists, quotations, code, tables and rules from the region's two axes. Text the page writes element by element is `Text` and `Heading`. In React the region is a `div`; in Angular, `slProse` attaches to the element the template already has.
+
+## Every element a renderer emits
+
+Headings, lists, a quotation, a fence, a table, a rule, a description list, a disclosure and the inline set are styled without an attribute of their own. A list keeps its native marker, and a nested list steps in. Code in a fence reads left to right in a right-to-left document.
+
+<Example name="elements" wide />
+
+## Sizes
+
+`size` sets the type-scale step of the body text: `md` for a region inside dense product chrome, `lg` (the default) for documentation, and `xl` for an article. Headings are sized relative to the body, so one value moves the whole region.
+
+<Example name="sizes" />
+
+## Flow
+
+`flow` sets the space between blocks, and every other distance derives from it: the gap above a heading, between list rows and around a rule. `tight` suits a message in a thread, `normal` a documentation page and `loose` an article.
+
+<Example name="flow" />
+
+## Lead paragraph
+
+`ProseLead` marks the opening paragraph. It is set one step up, in the muted color, with a wider gap after it than two ordinary paragraphs get. It is a part, so a renderer's component map can produce it without a class written into the Markdown.
+
+<Example name="lead" />
+
+## Heading anchors
+
+`ProseAnchor` is the permalink beside a heading. The destination is the consumer's, usually written by `rehype-autolink-headings`; Prose owns its placement and its 24-pixel target. The anchor appears when the heading is hovered and when the anchor takes keyboard focus, and it is hidden with opacity, never `display`, so a keyboard reaches it. Hover a heading, then press Tab.
+
+<Example name="anchor" />
+
+## Blocks wider than the column
+
+`ProseScroll` wraps a table or a fence that scrolls sideways instead of widening the page. While the block overflows it takes `role="region"`, `tabindex="0"` and a name, so a keyboard can scroll it; a block that fits takes none of the three. The name comes from `labelledBy` first, here the table's own caption, then from a native `aria-label`, then from `messages.scroll`. In React, `handleRef` exposes `refresh()` and `overflowing()`; in Angular, `exportAs` reaches the same two for content that arrives after the last measurement.
+
+<Example name="scroll" />
+
+## Leaving a component alone
+
+`ProseExclude` marks a subtree that Prose does not style. Content rules skip it, and its font family, size, line height and wrapping return to control type, so a card inside a large region is not set in the region's text.
+
+<Example name="exclude" />
+
+## Footnotes
+
+`ProseFootnotes` is the section a GitHub Flavored Markdown renderer emits at the end of a document. It takes a rule above it, a smaller size and the muted color.
+
+<Example name="footnotes" />
+
+## Defaults for a subtree
+
+A defaults provider sets `size` and `flow` once for every region under it: `ProseDefaultsProvider` in React, `provideProseDefaults` in Angular. A region that states a value of its own keeps it. Here the second region sets `size` and takes `flow` from the provider.
+
+<Example name="defaults" />
+
+## Measure and links
+
+Prose sets no maximum width. Wrap it in `Container` with `size="measure"` to bound the line length. A family placed inside the text, such as `Link`, keeps its own styles, because every content rule in Prose is written to lose to it. In React, `render` substitutes the element, here an `article`; in Angular the page writes the element itself.
+
+<Example name="composition" />
+
+## Content that is still arriving
+
+A page that renders a language model's answer appends blocks while the reader is reading. Prose gives every block its space above it and uses no selector that looks forward, so a block that arrives moves nothing already on screen. Press the button to append an update.
+
+<Example name="streaming" />

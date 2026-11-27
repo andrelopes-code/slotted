@@ -20,8 +20,8 @@ const apiRows = (rows: readonly ApiTuple[]): ApiRow[] =>
 export const ANGULAR_PROSE_TOKENS = proseTokens.map((name) => ({
   name,
   purpose: name.startsWith('--slotted-prose-')
-    ? 'A reading decision this family owns'
-    : 'The foundation scale this family reads',
+    ? 'A reading decision Prose owns'
+    : 'The foundation scale Prose reads',
 }));
 
 const imports: ReferenceImport = {
@@ -37,7 +37,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the element the page wrote — div, article, section',
     required: true,
     purpose:
-      'The region. The selector is an attribute, so the page keeps its own element: a div claims nothing, and article or main is a claim the page makes. Carries data-ui="prose", the two axes, and the container this family answers its own width with.',
+      'The region. The selector is an attribute, so the page keeps its own element: a div claims nothing, and article or main is a claim the page makes. Carries data-ui="prose", the two axes, and the container Prose answers its own width with.',
   },
   {
     part: 'lead',
@@ -51,7 +51,7 @@ const anatomy: AnatomyRow[] = [
     element: 'a, by slProseAnchor',
     required: false,
     purpose:
-      'A heading’s permalink. The destination is the consumer’s — rehype-autolink-headings writes it — and the family owns the placement, the 24-pixel target, the word joiner before it and the rule that it appears on hover and on focus. Hidden with opacity, never display, so a keyboard reaches it.',
+      'A heading’s permalink. The destination is the consumer’s — rehype-autolink-headings writes it — and Prose owns the placement, the 24-pixel target, the word joiner before it and the rule that it appears on hover and on focus. Hidden with opacity, never display, so a keyboard reaches it.',
   },
   {
     part: 'scroll',
@@ -65,7 +65,7 @@ const anatomy: AnatomyRow[] = [
     element: 'any element, by slProseExclude',
     required: false,
     purpose:
-      'A subtree the family does not style. Every content rule carries a guard against it, and the four properties inheritance still carried in — family, size, leading and wrapping — are returned to control type.',
+      'A subtree Prose does not style. Every content rule carries a guard against it, and the four properties inheritance still carried in — family, size, leading and wrapping — are returned to control type.',
   },
   {
     part: 'footnotes',
@@ -162,19 +162,19 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'exclude',
     title: 'Opting a component out',
-    note: 'The card below sits inside the region and keeps its own type, rhythm and color. Everything around it is still set by the family, and the boundary is one directive.',
+    note: 'The card below sits inside the region and keeps its own type, rhythm and color. Everything around it is still set by Prose, and the boundary is one directive.',
     snippet: defineSnippet({
       id: 'prose-angular-exclude',
       language: 'angular',
-      label: 'A component the family leaves alone',
+      label: 'A component Prose leaves alone',
       source:
-        '<div slProse>\n  <p>Styled by the family.</p>\n  <div slProseExclude>\n    <div slCard>Untouched.</div>\n  </div>\n</div>',
+        '<div slProse>\n  <p>Styled by Prose.</p>\n  <div slProseExclude>\n    <div slCard>Untouched.</div>\n  </div>\n</div>',
     }),
   },
   {
     id: 'streaming',
     title: 'Content that is still arriving',
-    note: 'Press the button and blocks are appended one at a time, the way a language model answers. Nothing already on screen moves: no rule in this family selects forward, and every gap is on the block that arrives.',
+    note: 'Press the button and blocks are appended one at a time, the way a language model answers. Nothing already on screen moves: no rule in Prose selects forward, and every gap is on the block that arrives.',
     snippet: defineSnippet({
       id: 'prose-angular-streaming',
       language: 'angular',
@@ -185,7 +185,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content Prose did not choose',
     note: 'A body that starts at h3, two headings with nothing between them, a pasted destination with no break in it, four levels of list, and a right-to-left paragraph in the middle of the page.',
     snippet: defineSnippet({
       id: 'prose-angular-content',
@@ -210,11 +210,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'accessibility',
     title: 'Accessibility',
-    note: 'The two things in this family a reader operates: the permalink beside a heading, and the scrolling block. Tab through the region and both take focus in the order the document holds them.',
+    note: 'The two things in Prose a reader operates: the permalink beside a heading, and the scrolling block. Tab through the region and both take focus in the order the document holds them.',
     snippet: defineSnippet({
       id: 'prose-angular-accessibility',
       language: 'angular',
-      label: 'The whole keyboard surface of the family',
+      label: 'The whole keyboard surface of Prose',
       source:
         '<div slProse>\n  <h2 id="gates">Gates<a slProseAnchor href="#gates" aria-label="Link to this section">#</a></h2>\n  <div slProseScroll labelledBy="gates">\n    <table></table>\n  </div>\n</div>',
     }),
@@ -232,28 +232,28 @@ export const ANGULAR_PROSE_DOCS = {
         "'md' | 'lg' | 'xl'",
         'lg',
         'slProse',
-        'The type-scale step the body text takes. Named for the scale’s own steps, so the offset from control type is visible: lg is one rem, and md is the size a button label is set in',
+        'The type-scale step the body text takes. Named for the scale’s own steps, so the offset from control type is visible: lg is one rem, and md is the size a button label is set in.',
       ],
       [
         'flow',
         "'tight' | 'normal' | 'loose'",
         'normal',
         'slProse',
-        'The space between blocks, from which every other distance derives — the gap above a heading, between list rows, and around a rule. tight is a chat message, loose an article',
+        'The space between blocks, from which every other distance derives — the gap above a heading, between list rows, and around a rule. tight is a chat message, loose an article.',
       ],
       [
         'messages',
         'Partial<ProseMessages>',
         '—',
         'slProseScroll',
-        'Words laid over the language in force: the last resort name of a scrolling block (scroll), used when neither labelledBy nor aria-label names one. It comes from the catalog rather than a required input because a renderer’s component map cannot supply one per table',
+        'Words laid over the language in force: the last resort name of a scrolling block (scroll), used when neither labelledBy nor aria-label names one. It comes from the catalog rather than a required input because a renderer’s component map cannot supply one per table.',
       ],
       [
         'labelledBy',
         'string',
         '—',
         'slProseScroll',
-        'Names it from an element already on the page — the block’s own caption is the good answer, and the one Adrian Roselli’s pattern uses',
+        'Names it from an element already on the page — the block’s own caption is the good answer, and the one Adrian Roselli’s pattern uses.',
       ],
     ]),
     composition: apiRows([
@@ -262,51 +262,51 @@ export const ANGULAR_PROSE_DOCS = {
         'directive',
         '—',
         'every part',
-        'Each part attaches to the element the template already has, so a page keeps its own tags and the family adds only its data attributes. Nothing is re-projected, and nothing needs NgTemplateOutlet',
+        'Each part attaches to the element the template already has, so a page keeps its own tags and Prose adds only its data attributes. Nothing is re-projected, and nothing needs NgTemplateOutlet.',
       ],
       [
         'exportAs',
         'slProse, slProseScroll',
         '—',
         'slProse, slProseScroll',
-        'Reaches the instance from the template. On the scrolling block that is refresh() and isOverflowing(): content that arrived without Angular knowing — an image finishing, a renderer writing into the DOM — changes whether the block overflows after the observer measured',
+        'Reaches the instance from the template. On the scrolling block that is refresh() and isOverflowing(): content that arrived without Angular knowing — an image finishing, a renderer writing into the DOM — changes whether the block overflows after the observer measured.',
       ],
       [
         'provideProseDefaults',
         '{ size, flow }',
         '—',
         'a route or the application',
-        'Sets both once for every region under it — Typeset’s presets, typed. An explicit input on one region still wins, and providing again on a route narrows the decision for part of an application',
+        'Sets both once for every region under it — Typeset’s presets, typed. An explicit input on one region still wins, and providing again on a route narrows the decision for part of an application.',
       ],
       [
         'role, aria-label',
         'static attribute',
         '—',
         'slProseScroll',
-        'A name or a role the template wrote is read with HostAttributeToken before anything is bound over it, so a consumer who named the region itself keeps that name',
+        'A name or a role the template wrote is read with HostAttributeToken before anything is bound over it, so a consumer who named the region itself keeps that name.',
       ],
       [
         'slContainer',
         'composition',
         '—',
         'around slProse',
-        'The measure belongs to container and to it alone: size="measure" is the maximum this family refuses to state. Tailwind bakes 65ch in and ships max-w-none to remove it',
+        'The measure belongs to container and to it alone: size="measure" is the maximum Prose refuses to state. Tailwind bakes 65ch in and ships max-w-none to remove it.',
       ],
       [
         'slLink, slKbd, slCheckbox',
         'composition',
         '—',
         'inside slProse',
-        'Every content rule weighs 0-1-0, so a family placed inside the region wins on specificity and is left exactly as it is. A bare a, hr or kbd from the renderer reads the same theme tokens the family would',
+        'Every content rule weighs 0-1-0, so a family placed inside the region wins on specificity and is left exactly as it is. A bare a, hr or kbd from the renderer reads the same theme tokens Prose would.',
       ],
     ]),
     accessibility: [
-      'There is no APG pattern for this family: the Authoring Practices publish patterns for widgets a reader operates, and a region of rendered text is not one. The governing sources are the platform’s own semantics for the elements a renderer emits, SC 1.4.8 and SC 1.4.12 for how that text may be spaced, and the axe rule scrollable-region-focusable for the one block a reader has to move.',
+      'There is no APG pattern for Prose: the Authoring Practices publish patterns for widgets a reader operates, and a region of rendered text is not one. The governing sources are the platform’s own semantics for the elements a renderer emits, SC 1.4.8 and SC 1.4.12 for how that text may be spaced, and the axe rule scrollable-region-focusable for the one block a reader has to move.',
       'A wide block takes role="region", tabindex="0" and a name only while it actually overflows. The axe rule makes an unreachable scroller a level A failure, and anything that takes focus then needs a name and a role or it fails SC 4.1.2 — so both halves are written together, and neither is written on a block that fits. A role the template wrote itself is kept.',
       'The heading anchor is hidden with opacity, never with display: none or visibility: hidden. It stays in the tab sequence and in the accessible tree, appears on hover and on focus-visible, and holds a 24-pixel target — WCAG 2.2 SC 2.5.8. The directive writes a word joiner before it so the last word of a title and its permalink wrap together.',
-      'The family sets no fixed block size and clips no text box, so a reader raising line height to 1.5, paragraph spacing to 2 and tracking to 0.12 of the font size loses nothing — SC 1.4.12. Leading is stated once, at 1.5, rather than taken per step: the scale pairs 1.45 with its two largest steps because a control label is one line, and a paragraph is not.',
+      'Prose sets no fixed block size and clips no text box, so a reader raising line height to 1.5, paragraph spacing to 2 and tracking to 0.12 of the font size loses nothing — SC 1.4.12. Leading is stated once, at 1.5, rather than taken per step: the scale pairs 1.45 with its two largest steps because a control label is one line, and a paragraph is not.',
       'Every rule is written in logical properties, so a right-to-left document is the same component mirrored rather than a second stylesheet. A fence is the exception and is forced left to right: the order of the characters is what the code means.',
-      'The family holds no mutable value, so it emits nothing and has no output table. Which words appear here is the renderer’s decision, and so is whether they are announced: a region that announced every appended token would read a whole answer twice.',
+      'Prose holds no mutable value, so it emits nothing and has no output table. Which words appear here is the renderer’s decision, and so is whether they are announced: a region that announced every appended token would read a whole answer twice.',
       'It does not sanitise. Angular’s own DomSanitizer and the renderer that produced the tree are where that belongs, and a component that both styled and sanitised would hide which of the two failed.',
     ],
     snippets: [
@@ -327,7 +327,7 @@ export const ANGULAR_PROSE_DOCS = {
       defineSnippet({
         id: 'prose-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Prose for an application',
         source:
           "[data-ui='prose'] {\n  --slotted-prose-font-family: var(--app-serif);\n  --slotted-prose-line-height: 1.65;\n  --slotted-prose-flow-normal: 1.3em;\n  --slotted-prose-h1-size: 2.25em;\n  --slotted-prose-quote-color: var(--slotted-tone-accent-border);\n}",
       }),
