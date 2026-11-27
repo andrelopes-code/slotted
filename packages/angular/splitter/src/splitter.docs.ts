@@ -29,21 +29,21 @@ const anatomy: AnatomyRow[] = [
     element: 'the consumer’s own element, with role=separator and tabindex=0',
     required: true,
     purpose:
-      'The bar. A directive rather than a tag of its own, because the boundary sits inside a layout the consumer wrote and the element it should be is theirs to choose.',
+      'The bar. A directive, so it is written on whichever element the layout needs at that position.',
   },
   {
     part: 'line',
     element: 'span',
     required: true,
     purpose:
-      'A hairline each side of the grip, fading out away from it. Runs the whole track under the hand and under a drag.',
+      'A hairline on each side of the grip that fades out away from it. It runs the whole track on hover, on focus and during a drag.',
   },
   {
     part: 'grip',
     element: 'span[aria-hidden]',
     required: true,
     purpose:
-      'The mark in the middle, so a resizable boundary is one a reader can see before touching it. Hidden from the accessibility tree: the bar around it is already named and already valued.',
+      'The mark in the middle of the bar, so a resizable boundary is visible before it is touched. It is hidden from the accessibility tree because the bar around it already carries the name and the value.',
   },
 ];
 
@@ -73,12 +73,12 @@ const events: EventRow[] = [
 export const ANGULAR_SPLITTER_DOCS = {
   splitter: {
     accessibility: [
-      'The bar has no default accessible name: the family cannot know which region it sizes. Name it with aria-labelledby pointing at the heading of the element `for` names, or with aria-label.',
+      'The bar has no default accessible name, because it cannot know which region it sizes. Name it with aria-labelledby pointing at the heading of the element `for` names, or with aria-label.',
       'The bar is role="separator" with tabindex="0", which is the focusable widget form the role takes in the WAI-ARIA Window Splitter pattern; aria-valuenow, aria-valuemin and aria-valuemax are the fraction times a hundred, and the value reported is the clamped one, so the announcement and the layout cannot disagree.',
-      'aria-orientation is written only for the vertical bar, because horizontal is the attribute’s own default on role="separator" and a family writes the departure from an element’s semantics rather than the agreement with it.',
-      'aria-controls names the element [for] hands the bar — the same element that carries --slotted-splitter-value and the same one the bar sizes, so what a reader hears and what a reader sees are one region rather than two that can drift; the family writes that element an id when it has none.',
-      'A role, a tabindex or an aria-controls the consumer wrote on the element is read with HostAttributeToken before the host bindings run, and kept: a binding that resolves to null removes an attribute rather than leaving the author’s value in place.',
-      'A disabled bar keeps its tab stop and its announcement. A reader who cannot move a separator can still read the value it holds.',
+      'aria-orientation is written only for the vertical bar, because horizontal is the attribute’s own default on role="separator".',
+      'aria-controls names the element [for] hands the bar — the same element that carries --slotted-splitter-value and the same one the bar sizes. The bar writes an id on that element when it has none.',
+      'A role, a tabindex or an aria-controls written on the element by the consumer is kept.',
+      'A disabled bar keeps its tab stop and its announcement, so a reader can still read the value it holds.',
     ],
     anatomy,
     api: apiRows([
@@ -87,59 +87,59 @@ export const ANGULAR_SPLITTER_DOCS = {
         "'vertical' | 'horizontal'",
         'vertical',
         'slSplitter',
-        'Which way the bar’s own line runs. A vertical line divides two regions side by side',
+        'Which way the bar’s own line runs. A vertical line divides two regions side by side and a horizontal line divides two stacked regions.',
       ],
       [
         'for',
         'HTMLElement',
         'the previous element sibling',
         'slSplitter',
-        'The element the bar sizes, announces and writes the fraction on, as a template reference',
+        'The element the bar sizes, announces and writes the fraction on, as a template reference.',
       ],
       [
         'value',
         'model<number>',
         '0.5',
         'slSplitter',
-        'The fraction of the container taken by the region before the bar, in [0, 1]',
+        'The fraction of the container taken by the region before the bar, in [0, 1].',
       ],
       [
         'min',
         'number | string',
         '0',
         'slSplitter',
-        'A fraction, or any CSS length resolved against the container — "200px", "18rem", "25%"',
+        'A fraction, or any CSS length resolved against the container, such as "200px", "18rem" or "25%".',
       ],
-      ['max', 'number | string', '1', 'slSplitter', 'The ceiling, in either unit'],
+      ['max', 'number | string', '1', 'slSplitter', 'The ceiling, in either unit.'],
       [
         'defaultValue',
         'number',
         '0.5',
         'slSplitter',
-        'Where reset() and a double click return the bar, brought inside min and max. An input of its own and not the model’s first value: the value bound on arrival is where the reader left the bar, restored from storage, and never where a reset should go',
+        'Where reset() and a double click return the bar, brought inside min and max. An input of its own and not the model’s first value: the value bound on arrival is where the reader left the bar, restored from storage, and never where a reset should go.',
       ],
       [
         'snapPoints',
         'readonly number[]',
         '',
         'slSplitter',
-        'Stops a released drag lands on and an arrow steps between. Empty is a continuous range',
+        'Stops a released drag lands on and an arrow steps between. Empty is a continuous range.',
       ],
       [
         'collapsible',
         'boolean',
         'false',
         'slSplitter',
-        'Whether Enter collapses the region before the bar',
+        'Whether Enter collapses the region before the bar.',
       ],
-      ['collapsedValue', 'number', '0', 'slSplitter', 'Where a collapse lands'],
-      ['collapsed', 'model<boolean>', 'false', 'slSplitter', 'Whether the region is collapsed'],
+      ['collapsedValue', 'number', '0', 'slSplitter', 'Where a collapse lands.'],
+      ['collapsed', 'model<boolean>', 'false', 'slSplitter', 'Whether the region is collapsed.'],
       [
         'disabled',
         'boolean',
         'false',
         'slSplitter',
-        'Stops the bar moving. It keeps the tab stop, so the value stays readable',
+        'Stops the bar moving. It keeps the tab stop, so the value stays readable.',
       ],
     ]),
     composition: apiRows([
@@ -148,28 +148,28 @@ export const ANGULAR_SPLITTER_DOCS = {
         '{ orientation, min, max, collapsedValue }',
         '—',
         'Providers',
-        'An application states its floor once rather than on every bar in it',
+        'Sets the defaults of every bar under it, so an application states its floor once.',
       ],
       [
         'exportAs',
         "'slSplitter'",
         '—',
         'slSplitter',
-        'collapse(), expand(), reset() and focus(), reachable from the template',
+        'collapse(), expand(), reset() and focus(), reachable from the template.',
       ],
       [
         'the host element',
         'any element',
         '—',
         'slSplitter',
-        'A directive, so the bar is whatever element the consumer’s layout wanted there',
+        'A directive, so the bar is whatever element the consumer’s layout wanted there.',
       ],
       [
         '--slotted-splitter-value',
         'number',
         '—',
         'the element [for] names',
-        'The fraction, published where CSS can read it, so the common case needs no component state at all',
+        'The fraction, published where CSS can read it, so the common case needs no component state.',
       ],
     ]),
     events,
@@ -202,7 +202,7 @@ export const ANGULAR_SPLITTER_DOCS = {
       {
         id: 'value',
         title: 'Two-way, and the fraction published to CSS',
-        note: 'The left pair holds no value at all and is driven by the custom property; the right pair binds [(value)] and prints the number beside it. Both regions are sized by one CSS rule, never by a style attribute.',
+        note: 'The left pair holds no value at all and is driven by the custom property; the right pair binds [(value)] and prints the number beside it. Both regions are sized by one rule that reads the custom property.',
         snippet: defineSnippet({
           id: 'splitter-angular-value',
           language: 'angular',
@@ -214,7 +214,7 @@ export const ANGULAR_SPLITTER_DOCS = {
       {
         id: 'limits',
         title: 'A floor in pixels beside a ceiling in per cent',
-        note: 'Drag both bars to their ends. The first stops at two hundred pixels however narrow the window gets; the second stops at sixty per cent of it. Not one of the seven surveyed implementations can state the first — Zag says outright that it takes percentages only.',
+        note: 'Drag both bars to their ends. The first stops at two hundred pixels however narrow the window gets; the second stops at sixty per cent of it.',
         snippet: defineSnippet({
           id: 'splitter-angular-limits',
           language: 'angular',
@@ -247,13 +247,13 @@ export const ANGULAR_SPLITTER_DOCS = {
       {
         id: 'reset',
         title: 'Double click puts it back at defaultValue',
-        note: 'Move the bar anywhere, then double click it: it returns to defaultValue, inside min and max. The pattern assigns double click nothing, and every surveyed implementation that ships a reset puts it there; the same action is on the instance as reset().',
+        note: 'Move the bar anywhere, then double click it: it returns to defaultValue, inside min and max. The same action is on the instance as reset().',
         snippet: defineSnippet({
           id: 'splitter-angular-reset',
           language: 'angular',
           label: 'Where a reset goes back to',
           source:
-            '<div slSplitter #bar="slSplitter" [defaultValue]="0.34" [(value)]="width"></div>\n<button (click)="bar.reset()">Repor</button>',
+            '<div slSplitter #bar="slSplitter" [defaultValue]="0.34" [(value)]="width"></div>\n<button (click)="bar.reset()">Reset</button>',
         }),
       },
       {
@@ -281,19 +281,19 @@ export const ANGULAR_SPLITTER_DOCS = {
       {
         id: 'twoBars',
         title: 'Two bars in series, each clamping alone',
-        note: 'The shape the SAP Help Portal uses. The family holds no panels, so the consumer owns the layout and therefore the policy: each bar clamps against its own limits and neither negotiates with the other.',
+        note: 'The splitter holds no panels, so the consumer owns the layout and therefore the policy: each bar clamps against its own limits and neither negotiates with the other.',
         snippet: defineSnippet({
           id: 'splitter-angular-two-bars',
           language: 'angular',
           label: 'Three regions, two boundaries',
           source:
-            '<div class="workspace">\n  <aside #toc>…</aside>\n  <div slSplitter [for]="toc" min="180px" [max]="0.4"></div>\n  <main #doc>…</main>\n  <div slSplitter [for]="doc" [min]="0.4" [max]="0.85"></div>\n  <aside>…</aside>\n</div>',
+            '<div class="workspace">\n  <aside #toc>…</aside>\n  <div slSplitter [for]="toc" min="180px" [max]="0.4"></div>\n  <main>…</main>\n  <div slSplitter [for]="notes" [min]="0.5" [max]="0.85"></div>\n  <aside #notes>…</aside>\n</div>',
         }),
       },
       {
         id: 'persistence',
         title: 'A layout that survives a reload',
-        note: 'Drag the bar: the moving number changes every frame and the saved one changes once, on release. The family never touches storage — which storage, and whether a layout crosses a login, are the application’s decisions.',
+        note: 'Drag the bar: the moving number changes every frame and the saved one changes once, on release. The splitter never touches storage; which storage, and whether a layout crosses a login, are the application’s decisions.',
         snippet: defineSnippet({
           id: 'splitter-angular-persistence',
           language: 'angular',
@@ -316,7 +316,7 @@ export const ANGULAR_SPLITTER_DOCS = {
       {
         id: 'defaults',
         title: 'One floor, stated once for the application',
-        note: 'Both bars inherit a two-hundred-pixel floor from the provider; the second states its own and wins, because an explicit consumer value always does. None of the seven surveyed implementations has an equivalent.',
+        note: 'Both bars inherit a two-hundred-pixel floor from the provider; the second states its own and wins, because an explicit consumer value always does.',
         snippet: defineSnippet({
           id: 'splitter-angular-defaults',
           language: 'ts',
@@ -334,7 +334,7 @@ export const ANGULAR_SPLITTER_DOCS = {
           language: 'angular',
           label: 'Named for the region it sizes',
           source:
-            '<aside #region>\n  <h3 id="contas-heading">Contas a receber</h3>\n</aside>\n<div slSplitter [for]="region" aria-labelledby="contas-heading"></div>',
+            '<aside #region>\n  <h3 id="receivables-heading">Accounts receivable</h3>\n</aside>\n<div slSplitter [for]="region" aria-labelledby="receivables-heading"></div>',
         }),
       },
     ],
@@ -355,7 +355,7 @@ export const ANGULAR_SPLITTER_DOCS = {
       defineSnippet({
         id: 'splitter-theming',
         language: 'css',
-        label: 'Retuning the family in an application',
+        label: 'Retuning the splitter in an application',
         source:
           "[data-ui='splitter'] {\n  --slotted-splitter-line-color: var(--slotted-border-strong);\n  --slotted-splitter-line-active-color: var(--slotted-text);\n}",
       }),

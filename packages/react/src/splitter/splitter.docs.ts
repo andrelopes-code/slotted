@@ -23,21 +23,21 @@ const anatomy: AnatomyRow[] = [
     element: 'div[role=separator][tabindex=0]',
     required: true,
     purpose:
-      'The bar. The target, the tab stop, and the whole family: it carries the value, the limits, the ARIA triple and the keyboard.',
+      'The bar. It is the pointer target and the tab stop, and it carries the value, the limits, the ARIA values and the keyboard.',
   },
   {
     part: 'line',
     element: 'span',
     required: true,
     purpose:
-      'A hairline each side of the grip, fading out away from it. Runs the whole track under the hand and under a drag.',
+      'A hairline on each side of the grip that fades out away from it. It runs the whole track on hover, on focus and during a drag.',
   },
   {
     part: 'grip',
     element: 'span[aria-hidden]',
     required: true,
     purpose:
-      'The mark in the middle, so a resizable boundary is one a reader can see before touching it. Hidden from the accessibility tree: the bar around it is already named and already valued.',
+      'The mark in the middle of the bar, so a resizable boundary is visible before it is touched. It is hidden from the accessibility tree because the bar around it already carries the name and the value.',
   },
 ];
 
@@ -62,12 +62,12 @@ const events: EventRow[] = [
 export const REACT_SPLITTER_DOCS = {
   splitter: {
     accessibility: [
-      'The bar has no default accessible name: the family cannot know which region it sizes. Name it with aria-labelledby pointing at the heading of the element `for` names, or with aria-label.',
+      'The bar has no default accessible name, because it cannot know which region it sizes. Name it with aria-labelledby pointing at the heading of the element `for` names, or with aria-label.',
       'The bar is role="separator" with tabindex="0", which is the focusable widget form the role takes in the WAI-ARIA Window Splitter pattern; aria-valuenow, aria-valuemin and aria-valuemax are the fraction times a hundred, and the value reported is the clamped one, so the announcement and the layout cannot disagree.',
-      'aria-orientation is written only for the vertical bar, because horizontal is the attribute’s own default on role="separator" and a family writes the departure from an element’s semantics rather than the agreement with it.',
-      'aria-controls names the element `for` hands the bar — the same element that carries --slotted-splitter-value and the same one the bar sizes, so what a reader hears and what a reader sees are one region rather than two that can drift; the family writes that element an id when it has none.',
-      'A disabled bar keeps its tab stop and its announcement. A reader who cannot move a separator can still read the value it holds, and taking the stop away would take the value with it.',
-      'Both lines and the grip are aria-hidden: they are the bar’s own picture, and the bar around them is already named and already valued.',
+      'aria-orientation is written only for the vertical bar, because horizontal is the attribute’s own default on role="separator".',
+      'aria-controls names the element `for` hands the bar — the same element that carries --slotted-splitter-value and the same one the bar sizes. The bar writes an id on that element when it has none.',
+      'A disabled bar keeps its tab stop and its announcement, so a reader can still read the value it holds.',
+      'Both lines and the grip are aria-hidden, because the bar around them already carries the name and the value.',
     ],
     anatomy,
     api: apiRows([
@@ -76,73 +76,79 @@ export const REACT_SPLITTER_DOCS = {
         "'vertical' | 'horizontal'",
         'vertical',
         'Splitter',
-        'Which way the bar’s own line runs. A vertical line divides two regions side by side',
+        'Which way the bar’s own line runs. A vertical line divides two regions side by side and a horizontal line divides two stacked regions.',
       ],
       [
         'for',
         'RefObject<HTMLElement | null>',
         'the previous element sibling',
         'Splitter',
-        'The element the bar sizes, announces, and writes the fraction on',
+        'The element the bar sizes, announces, and writes the fraction on.',
       ],
       [
         'value',
         'number',
         '—',
         'Splitter',
-        'The fraction of the container taken by the region before the bar, in [0, 1]',
+        'The fraction of the container taken by the region before the bar, in [0, 1].',
       ],
       [
         'defaultValue',
         'number',
         '0.5',
         'Splitter',
-        'Where an uncontrolled bar starts, and where a double click and reset() return it, brought inside min and max',
+        'Where an uncontrolled bar starts, and where a double click and reset() return it, brought inside min and max.',
       ],
       [
         'min',
         'number | string',
         '0',
         'Splitter',
-        'A fraction, or any CSS length resolved against the container — "200px", "18rem", "25%"',
+        'A fraction, or any CSS length resolved against the container, such as "200px", "18rem" or "25%".',
       ],
-      ['max', 'number | string', '1', 'Splitter', 'The ceiling, in either unit'],
+      ['max', 'number | string', '1', 'Splitter', 'The ceiling, in either unit.'],
       [
         'snapPoints',
         'readonly number[]',
         '',
         'Splitter',
-        'Stops a released drag lands on and an arrow steps between. Empty is a continuous range',
+        'Stops a released drag lands on and an arrow steps between. Empty is a continuous range.',
       ],
       [
         'collapsible',
         'boolean',
         'false',
         'Splitter',
-        'Whether Enter collapses the region before the bar',
+        'Whether Enter collapses the region before the bar.',
       ],
-      ['collapsedValue', 'number', '0', 'Splitter', 'Where a collapse lands'],
+      ['collapsedValue', 'number', '0', 'Splitter', 'Where a collapse lands.'],
       [
         'collapsed',
         'boolean',
         '—',
         'Splitter',
-        'Whether the region is collapsed, when the consumer owns it',
+        'Whether the region is collapsed, when the consumer owns it.',
       ],
-      ['defaultCollapsed', 'boolean', 'false', 'Splitter', 'Where an uncontrolled collapse starts'],
+      [
+        'defaultCollapsed',
+        'boolean',
+        'false',
+        'Splitter',
+        'Where an uncontrolled collapse starts.',
+      ],
       [
         'disabled',
         'boolean',
         'false',
         'Splitter',
-        'Stops the bar moving. It keeps the tab stop, so the value stays readable',
+        'Stops the bar moving. It keeps the tab stop, so the value stays readable.',
       ],
       [
         'render',
         '(props) => ReactNode',
         '—',
         'Splitter',
-        'Renders a different root element, keeping the picture',
+        'Renders a different root element and keeps the lines and the grip.',
       ],
     ]),
     composition: apiRows([
@@ -151,35 +157,35 @@ export const REACT_SPLITTER_DOCS = {
         'orientation | min | max | collapsedValue',
         '—',
         'Provider',
-        'An application states its floor once rather than on every bar in it',
+        'Sets the defaults of every bar under it, so an application states its floor once.',
       ],
       [
         'ref',
         'RefObject<SplitterHandle>',
         '—',
         'Splitter',
-        'collapse(), expand(), reset(), focus() and the bar itself',
+        'collapse(), expand(), reset(), focus() and the bar element.',
       ],
       [
         'render',
         '(props) => ReactNode',
         '—',
         'Splitter',
-        'Substitutes the element; the two lines and the grip travel with it, so the element must accept children',
+        'Substitutes the element. The two lines and the grip are its children, so the element must accept children.',
       ],
       [
         'onKeyDown, onPointerDown, onDoubleClick',
         '(event) => void',
         '—',
         'Splitter',
-        'Composed, never replaced: the consumer’s handler runs first, and preventDefault() refuses the family’s',
+        'Composed, never replaced: the consumer’s handler runs first, and preventDefault() refuses the bar’s own handling.',
       ],
       [
         '--slotted-splitter-value',
         'number',
         '—',
         'the element `for` names',
-        'The fraction, published where CSS can read it, so the common case needs no state at all',
+        'The fraction, published where CSS can read it, so the common case needs no state.',
       ],
     ]),
     events,
@@ -213,7 +219,7 @@ export const REACT_SPLITTER_DOCS = {
       {
         id: 'value',
         title: 'Controlled, and the fraction published to CSS',
-        note: 'The left pair is uncontrolled and writes --slotted-splitter-value on the region; the right pair is controlled and the number is in React state. Both regions are sized by one CSS rule, never by a style attribute.',
+        note: 'The left pair is uncontrolled and writes --slotted-splitter-value on the region; the right pair is controlled and the number is in React state. Both regions are sized by one rule that reads the custom property.',
         snippet: defineSnippet({
           id: 'splitter-react-value',
           language: 'tsx',
@@ -225,7 +231,7 @@ export const REACT_SPLITTER_DOCS = {
       {
         id: 'limits',
         title: 'A floor in pixels beside a ceiling in per cent',
-        note: 'Drag both bars to their ends. The first stops at two hundred pixels however narrow the window gets; the second stops at sixty per cent of it. Not one of the seven surveyed implementations can state the first — Zag says outright that it takes percentages only.',
+        note: 'Drag both bars to their ends. The first stops at two hundred pixels however narrow the window gets; the second stops at sixty per cent of it.',
         snippet: defineSnippet({
           id: 'splitter-react-limits',
           language: 'tsx',
@@ -258,7 +264,7 @@ export const REACT_SPLITTER_DOCS = {
       {
         id: 'reset',
         title: 'Double click puts it back at defaultValue',
-        note: 'Move the bar anywhere, then double click it: it returns to defaultValue, inside min and max. The pattern assigns double click nothing, and every surveyed implementation that ships a reset puts it there; the same action is on the handle as reset().',
+        note: 'Move the bar anywhere, then double click it: it returns to defaultValue, inside min and max. The same action is on the handle as reset().',
         snippet: defineSnippet({
           id: 'splitter-react-reset',
           language: 'tsx',
@@ -292,19 +298,19 @@ export const REACT_SPLITTER_DOCS = {
       {
         id: 'twoBars',
         title: 'Two bars in series, each clamping alone',
-        note: 'The shape the SAP Help Portal uses. The family holds no panels, so the consumer owns the layout and therefore the policy: each bar clamps against its own limits and neither negotiates with the other.',
+        note: 'The splitter holds no panels, so the consumer owns the layout and therefore the policy: each bar clamps against its own limits and neither negotiates with the other.',
         snippet: defineSnippet({
           id: 'splitter-react-two-bars',
           language: 'tsx',
           label: 'Three regions, two boundaries',
           source:
-            '<div className="workspace">\n  <aside ref={toc}>…</aside>\n  <Splitter for={toc} max={0.4} min="180px" />\n  <main ref={doc}>…</main>\n  <Splitter for={doc} max={0.85} min={0.4} />\n  <aside>…</aside>\n</div>;',
+            '<div className="workspace">\n  <aside ref={toc}>…</aside>\n  <Splitter for={toc} max={0.4} min="180px" />\n  <main>…</main>\n  <Splitter for={notes} max={0.85} min={0.5} />\n  <aside ref={notes}>…</aside>\n</div>;',
         }),
       },
       {
         id: 'persistence',
         title: 'A layout that survives a reload',
-        note: 'Move the bar and press Reload: the position comes back. onResizeEnd fires once when a drag settles, so the write happens once rather than on every frame of it. The family never touches storage — which storage, and whether a layout crosses a login, are the application’s decisions.',
+        note: 'Move the bar and press Reload: the position comes back. onResizeEnd fires once when a drag settles, so the write happens once rather than on every frame of it. The splitter never touches storage; which storage, and whether a layout crosses a login, are the application’s decisions.',
         snippet: defineSnippet({
           id: 'splitter-react-persistence',
           language: 'tsx',
@@ -328,7 +334,7 @@ export const REACT_SPLITTER_DOCS = {
       {
         id: 'defaults',
         title: 'One floor, stated once for the application',
-        note: 'Both bars inside the provider inherit a two-hundred-pixel floor; the second states its own and wins, because an explicit consumer value always does. None of the seven surveyed implementations has an equivalent.',
+        note: 'Both bars inside the provider inherit a two-hundred-pixel floor; the second states its own and wins, because an explicit consumer value always does.',
         snippet: defineSnippet({
           id: 'splitter-react-defaults',
           language: 'tsx',
@@ -346,7 +352,7 @@ export const REACT_SPLITTER_DOCS = {
           language: 'tsx',
           label: 'Named for the region it sizes',
           source:
-            '<div className="workspace">\n  <aside ref={region}>\n    <h3 id="contas-heading">Contas a receber</h3>\n  </aside>\n  <Splitter aria-labelledby="contas-heading" for={region} />\n  <main>…</main>\n</div>;',
+            '<div className="workspace">\n  <aside ref={region}>\n    <h3 id="receivables-heading">Accounts receivable</h3>\n  </aside>\n  <Splitter aria-labelledby="receivables-heading" for={region} />\n  <main>…</main>\n</div>;',
         }),
       },
     ],
@@ -367,7 +373,7 @@ export const REACT_SPLITTER_DOCS = {
       defineSnippet({
         id: 'splitter-theming',
         language: 'css',
-        label: 'Retuning the family in an application',
+        label: 'Retuning the splitter in an application',
         source:
           "[data-ui='splitter'] {\n  --slotted-splitter-line-color: var(--slotted-border-strong);\n  --slotted-splitter-line-active-color: var(--slotted-text);\n}",
       }),

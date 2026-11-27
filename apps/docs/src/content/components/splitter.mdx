@@ -1,0 +1,82 @@
+---
+title: Splitter
+description: A focusable bar between two regions that holds the position, the limits, the snap points and the keyboard, and leaves the layout to the page.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Sizing a region
+
+The splitter draws the bar and holds the position. It owns no panels and writes no layout. The position is a fraction of the container in `[0, 1]`: the share taken by the region before the bar. The bar publishes it as the bare number `--slotted-splitter-value` on the element it sizes, which is the previous sibling unless `for` names another. One rule in the page turns the number into a measure, such as `inline-size: calc(var(--slotted-splitter-value, 0.3) * 100%)`, so the common case needs no state. The same element receives an `id` when it has none, and the bar names it in `aria-controls`.
+
+React starts an uncontrolled bar at `defaultValue`. In Angular `value` is a model, so `[value]` sets the start, and `defaultValue` is only the position that `reset()` and a double click return to.
+
+The bar has no accessible name of its own. Name it with `aria-label`, or with `aria-labelledby` as shown under Naming the bar.
+
+## Orientation
+
+`orientation="vertical"`, the default, draws a vertical line between two regions side by side and answers ArrowLeft and ArrowRight. `orientation="horizontal"` draws a horizontal line between two stacked regions and answers ArrowUp and ArrowDown. The other pair of arrows is left to the page. The bar measures its container, which is its parent element, so nested layouts take one bar per container.
+
+<Example name="orientation" wide />
+
+## Controlled position
+
+Pass `value` to own the position. React calls `onValueChange` on every step of a drag and on every key press, and Angular emits `valueChange` through `[(value)]`. `onResizeEnd` in React and `resizeEnd` in Angular fire once when a drag settles, so a layout saved to storage is written once per drag. The bar reports only the clamped value and never writes to storage.
+
+<Example name="value" wide />
+
+## Limits
+
+`min` and `max` take a fraction or any CSS length, such as `"200px"`, `"18rem"` or `"25%"`. A length is resolved against the container at the moment of the clamp, so a pixel floor holds as the window resizes. The bar reports the clamped number, so the announced value and the measure agree. Home moves the bar to `min` and End moves it to `max`. The example holds the navigation at 200 pixels or more and at 60 per cent or less.
+
+<Example name="limits" wide />
+
+## Snap points
+
+`snapPoints` is an array of fractions. A drag moves freely and lands on the nearest stop when released. An arrow moves to the adjacent stop, and Home and End go to the first and the last. An empty array, the default, is a continuous range.
+
+<Example name="snap-points" wide />
+
+## Collapse
+
+`collapsible` lets Enter collapse the region to `collapsedValue`, which is `0` by default, and restore the fraction it held before. The bar sets `data-expanded` while a collapsible region is open. `collapsed` is its own state: React takes `collapsed`, `defaultCollapsed` and `onCollapsedChange`, and Angular binds `[(collapsed)]`. A bar that is not collapsible ignores Enter.
+
+<Example name="collapse" wide />
+
+## Instance methods
+
+The bar exposes `collapse()`, `expand()`, `reset()` and `focus()`. React hands them through `ref`, as a `SplitterHandle` that also holds the `bar` element. Angular reaches them with `exportAs="slSplitter"`. `collapse()` and `expand()` act only on a collapsible bar. `reset()` and a double click on the bar return it to `defaultValue`, brought inside `min` and `max`.
+
+<Example name="handle" wide />
+
+## Disabled
+
+`disabled` stops every move: the keyboard, the drag, the double click and Enter. The bar keeps its tab stop and sets `aria-disabled`, so a reader can still hear the value it holds.
+
+<Example name="disabled" wide />
+
+## Two bars
+
+The splitter holds no panels, so a layout with two bars holds two positions, and each bar clamps against its own limits. `for` names the element a bar sizes, which does not have to be the previous sibling. The first bar here sizes the contents. The second bar names the notes after it: its fraction is measured from the start of the container, so the notes take the remainder with `calc((1 - var(--slotted-splitter-value)) * 100%)`. Keep the limits of the two bars apart so they cannot meet.
+
+<Example name="two-bars" wide />
+
+## Refusing a move
+
+A move is a request that the consumer may refuse. React passes `request` as the second argument of `onValueChange`, and Angular emits it from `valueChangeRequest`. `request.cancel()` refuses the move, and `request.reason` is `pointer`, `keyboard` or `programmatic`. A bar that clamps a limit moving under its value requests the clamped value with the reason `programmatic`. Collapse works the same way through `onCollapsedChange` and `collapsedChangeRequest`. The example refuses every position above 50 per cent.
+
+<Example name="requests" wide />
+
+## Defaults for an application
+
+`SplitterDefaultsProvider` in React and `provideSplitterDefaults` in Angular set `orientation`, `min`, `max` and `collapsedValue` once for every bar under them. A bar that states its own value keeps it. In the example, the first bar inherits the 200 pixel floor and the second states a floor of 5 per cent.
+
+<Example name="defaults" wide />
+
+## Naming the bar
+
+A separator is named for the region it sizes. `aria-labelledby` points at the heading of that region, and `for` hands the same region to the bar so `aria-controls` names it too. The bar writes `role="separator"`, `tabindex="0"`, `aria-valuenow`, `aria-valuemin` and `aria-valuemax` as the fraction times one hundred, and `aria-orientation="vertical"` only for a vertical bar.
+
+<Example name="labelled" wide />
