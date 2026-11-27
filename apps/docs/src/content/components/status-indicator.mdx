@@ -1,0 +1,74 @@
+---
+title: Status Indicator
+description: Shows the operational state of something the application observes, as a colored mark and its words.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Statuses
+
+`status` takes one of six values: `neutral` (the default), `info`, `success`, `warning`, `danger` and `unknown`. Each value owns a tone and a glyph. The vocabulary is closed, so a domain state such as "Delayed at customs" maps onto the nearest of the six, and the words beside the mark say what the domain means. `neutral` and `unknown` share a tone; the glyph of the icon mark tells them apart.
+
+<Example name="statuses" />
+
+## Marks
+
+`mark="dot"` is the default: a compact colored disc, with the words carrying the meaning. `mark="icon"` draws a distinct glyph for each status, so the six stay apart in grayscale, in a high-contrast scheme and under forced colors, where the glyph is all that remains of the color.
+
+<Example name="marks" />
+
+## Sizes
+
+`size` takes `sm`, `md` (the default) and `lg`. The type and the mark read the control scales, which the theme restates per density, so an indicator in a dense row stays inside the row's height.
+
+<Example name="sizes" wide />
+
+## Detail
+
+A second line under the words holds a progress, a time or a reason. In React the `detail` prop renders it; in Angular an element with `slStatusIndicatorDetail` inside the host does. The line is set in the muted text color, hangs under the first word and is inside the label, so a screen reader reads it with the words.
+
+<Example name="detail" />
+
+## Pulse
+
+`pulse` draws a wave that leaves the dot, for a value that is changing while the reader watches: a deploy, a reindex, a count falling. Do not set it on a status that settled. The wave is drawn on the dot only: an icon mark does not pulse. The wave is also withdrawn under reduced motion and under forced colors, so the tone, the glyph and the words always carry the status.
+
+<Example name="pulse" />
+
+## Announcing changes
+
+`live` decides whether a change of status is announced. `off` is the default, because a status already on the page at load is not news. `polite` writes `role="status"`, which waits for a pause in speech. `assertive` writes `role="alert"`, which interrupts, and belongs to a state the reader has to act on now. A `role` written on the element is kept. Change the statuses and listen with a screen reader: the first row stays silent, the second is announced at the next pause and the third at once.
+
+<Example name="live" wide />
+
+## Names without words
+
+An indicator with no visible words still has a name. The status's own word is rendered and clipped from view, so it is announced, found by a page search and available to `aria-labelledby`. The default words are Neutral, Information, Success, Warning, Error and Unknown. `label` replaces the word for one indicator, and `messages` replaces the word of a status key by key. Both are ignored when the indicator has visible words, since those are the name.
+
+<Example name="names" />
+
+## Rows of a list
+
+In a list of services the indicator ends the row, one `size="sm"` status per line, with the service name on the other side. The words keep the page's text color, so the status column reads like the column beside it.
+
+<Example name="context" />
+
+## Long content
+
+The label wraps instead of truncating, and the lines after the first hang under the first word. A string with nothing to break on, such as a container digest, breaks inside the column and stays whole in the DOM. The mark stays on the first line however far the label wraps.
+
+<Example name="content" />
+
+## Application defaults
+
+`StatusIndicatorDefaultsProvider` in React and `provideStatusIndicatorDefaults` in Angular set `mark`, `size` and `live` once for everything below them. An indicator that states one of the three keeps its own value, as the last indicator here does.
+
+<Example name="defaults" />
+
+## As a link
+
+A status can be the link itself. In React, `render` receives the root props, with both inner parts, and returns the element: here an anchor. In Angular the selector is a bare attribute, so the directive goes on the anchor. Nothing in the component is focusable on its own; the focus ring is drawn when the consumer's element is.
+
+<Example name="link" />

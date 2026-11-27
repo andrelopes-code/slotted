@@ -42,7 +42,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: true,
     purpose:
-      'The disc or the glyph, inside the first line and centerd on its capitals, so the mark stays on that line however far the label wraps. Hidden from assistive technology: it says nothing the label does not.',
+      'The disc or the glyph, inside the first line and centered on its capitals, so the mark stays on that line however far the label wraps. Hidden from assistive technology: it says nothing the label does not.',
   },
   {
     part: 'label',
@@ -83,7 +83,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'statuses',
     title: 'The six operational states',
-    note: 'Each maps onto one of the library’s five tones and owns one glyph. neutral and unknown share a tone, so the mark is what tells “nothing is happening” from “nobody knows”.',
+    note: 'Each maps onto one tone and owns one glyph. neutral and unknown share a tone, so the mark is what tells “nothing is happening” from “nobody knows”.',
     snippet: defineSnippet({
       id: 'status-indicator-angular-statuses',
       language: 'angular',
@@ -154,7 +154,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the component did not choose',
     note: 'A status that is a sentence, a container digest with nothing to break on, and a German label: the label wraps, the token breaks, and the mark stays on the first line of all three.',
     snippet: defineSnippet({
       id: 'status-indicator-angular-content',
@@ -185,7 +185,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Named three ways',
       source:
-        '<!-- “Error”, from the family’s own table. -->\n<span slStatusIndicator status="danger"></span>\n\n<!-- “Deploy failed”, from the application. -->\n<span slStatusIndicator status="danger" label="Deploy failed"></span>\n\n<!-- “Build 4821 failed”, from the words on the page. -->\n<span slStatusIndicator status="danger">Build 4821 failed</span>',
+        '<!-- “Error”, from the component’s own table. -->\n<span slStatusIndicator status="danger"></span>\n\n<!-- “Deploy failed”, from the application. -->\n<span slStatusIndicator status="danger" label="Deploy failed"></span>\n\n<!-- “Build 4821 failed”, from the words on the page. -->\n<span slStatusIndicator status="danger">Build 4821 failed</span>',
     }),
   },
 ];
@@ -201,49 +201,49 @@ export const ANGULAR_STATUS_INDICATOR_DOCS = {
         "'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'unknown'",
         'neutral',
         'SlStatusIndicator',
-        'The operational state. Each value owns a tone and a glyph; the vocabulary is closed, so a domain status maps onto one of the six and projects its own words',
+        'The operational state. Each value owns a tone and a glyph; the vocabulary is closed, so a domain status maps onto one of the six and projects its own words.',
       ],
       [
         'mark',
         "'dot' | 'icon'",
         'dot',
         'SlStatusIndicator',
-        'dot is the compact chromatic mark; icon carries a distinct silhouette per status and is the alternative that does not depend on color',
+        'dot is the compact chromatic mark; icon carries a distinct silhouette per status and is the alternative that does not depend on color.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'SlStatusIndicator',
-        'Reads the control type and glyph scales, so all three steps answer density',
+        'Reads the control type and glyph scales, so all three steps answer density.',
       ],
       [
         'live',
         "'off' | 'polite' | 'assertive'",
         'off',
         'SlStatusIndicator',
-        'Whether a change is announced. polite writes role="status"; assertive writes role="alert" and interrupts. A role written on the host is read first and never replaced',
+        'Whether a change is announced. polite writes role="status"; assertive writes role="alert" and interrupts. A role written on the host is read first and never replaced.',
       ],
       [
         'pulse',
         'boolean',
         'false',
         'SlStatusIndicator',
-        'A wave leaving the dot, for a change happening now. Not drawn on an icon mark, and withdrawn under reduced motion and under forced colors, so it is never the only carrier',
+        'A wave leaving the dot, for a change happening now. Not drawn on an icon mark, and withdrawn under reduced motion and under forced colors, so it is never the only carrier.',
       ],
       [
         'label',
         'string',
         '—',
         'SlStatusIndicator',
-        'What a reader hears when nothing is projected. Ignored when something is. Falls back to the status’s word in the catalog',
+        'What a reader hears when nothing is projected. Ignored when something is. Falls back to the status’s word in the catalog.',
       ],
       [
         'messages',
         'Partial<StatusIndicatorMessages>',
         '—',
         'SlStatusIndicator',
-        'Words laid over the language in force, key by key: the word each status is heard as when nothing is projected (neutral, info, success, warning, danger, unknown)',
+        'Words laid over the language in force, key by key: the word each status is heard as when nothing is projected (neutral, info, success, warning, danger, unknown).',
       ],
     ]),
     composition: apiRows([
@@ -252,52 +252,52 @@ export const ANGULAR_STATUS_INDICATOR_DOCS = {
         'projected content',
         '—',
         'SlStatusIndicator',
-        'The visible words, which are also the accessible name. Its fallback content is the clipped word, so the template itself decides which of the two a reader gets',
+        'The visible words, which are also the accessible name. Its fallback content is the clipped word, so the template itself decides which of the two a reader gets.',
       ],
       [
         '[slStatusIndicatorDetail]',
         'projected content',
         '—',
         'SlStatusIndicatorDetail',
-        'A second, quieter line under the words, projected inside the label as the detail part',
+        'A second, quieter line under the words, projected inside the label as the detail part.',
       ],
       [
         'host element',
         'any',
         '—',
         'SlStatusIndicator',
-        'The selector is a bare attribute, so the element stays the consumer’s: a td, an anchor, a list item. Its own attributes and events are untouched',
+        'The selector is a bare attribute, so the element stays the consumer’s: a td, an anchor, a list item. Its own attributes and events are untouched.',
       ],
       [
         'exportAs',
         "'slStatusIndicator'",
         '—',
         'SlStatusIndicator',
-        'Reaches the instance from a template — name(), markValue(), sizeValue() and liveValue() are the resolved values after the provider',
+        'Reaches the instance from a template — name(), markValue(), sizeValue() and liveValue() are the resolved values after the provider.',
       ],
       [
         'provideStatusIndicatorDefaults',
         '{ mark, size, live }',
         '—',
         'an injector',
-        'Sets the three once for an application or a route. An explicit input still wins',
+        'Sets the three once for an application or a route. An explicit input still wins.',
       ],
       [
         'outputs',
         'none',
         '—',
         'SlStatusIndicator',
-        'The family emits nothing. status is the application’s fact about a system this component cannot see, so there is no value for it to request and no reason to carry',
+        'The component emits nothing. status is the application’s fact about a system the component cannot see, so no value exists for it to request.',
       ],
     ]),
     accessibility: [
-      'There is no status-indicator pattern in the WAI-ARIA Authoring Practices: the pattern index carries thirty entries and none of them is this family. The applicable guidance is the ARIA status role, WCAG 2.2 1.4.1 Use of Color and 1.4.11 Non-text Contrast, and each is answered below.',
+      'There is no status-indicator pattern in the WAI-ARIA Authoring Practices: the pattern index carries thirty entries and none of them is this component. The applicable guidance is the ARIA status role, WCAG 2.2 1.4.1 Use of Color and 1.4.11 Non-text Contrast, and each is answered below.',
       'The name is always real text in the document — the projected content, or the status’s own word clipped by visually-hidden. role="img" with an aria-label, which is Fluent’s answer, is deliberately not used: text is what lets a live region announce its own contents, lets an aria-labelledby elsewhere point at it, and lets a page search find the word.',
-      'Color is never the only carrier. Every indicator has words, and mark="icon" adds a distinct silhouette per status — six circles — so the six survive grayscale, the high-contrast scheme, and the operating system’s forced colors, where every author color is replaced and the glyph is all that is left.',
+      'Color is never the only carrier. Every indicator has words, and mark="icon" adds a distinct silhouette per status so the six survive grayscale, the high-contrast scheme, and the operating system’s forced colors, where every author color is replaced and the glyph is all that is left.',
       'Every dot fill clears the 3:1 that WCAG 2.2 1.4.11 asks of a graphic against the surface in the light and dark schemes, except warning, whose yellow is 1.53:1 on white; that dot alone is rimmed in the warning border role, 2.94:1. The word beside the dot carries the status, so the dot is never the only carrier.',
       'live="polite" writes role="status", which the platform gives an implicit aria-live="polite" and aria-atomic="true", so the mark and its word are announced as one thing rather than as two events. live="assertive" writes role="alert" and interrupts, which the APG reserves for a message needing immediate attention. A role written on the host element is read once through HostAttributeToken and kept.',
       'The pulse is withdrawn under prefers-reduced-motion rather than shortened, because an endless animation has to stop; a wave frozen halfway through an expansion is a rendering fault rather than a state. Nothing is lost, since the tone, the glyph and the word were already carrying the status.',
-      'Nothing in the family is focusable on its own and no key is bound. The focus ring is painted for the case a consumer creates — the directive on their own anchor or button — so the ring is never missing where focus can land.',
+      'Nothing in the component is focusable on its own and no key is bound. The focus ring is painted for the case a consumer creates — the directive on their own anchor or button — so the ring is never missing where focus can land.',
     ],
     snippets: [
       defineSnippet({
@@ -310,7 +310,7 @@ export const ANGULAR_STATUS_INDICATOR_DOCS = {
       defineSnippet({
         id: 'status-indicator-theming',
         language: 'css',
-        label: 'Retuning the family',
+        label: 'Retuning the component',
         source:
           "[data-ui='status-indicator'] {\n  --slotted-status-indicator-mark-border-width: 2px;\n}",
       }),
