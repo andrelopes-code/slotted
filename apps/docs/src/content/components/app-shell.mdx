@@ -1,0 +1,74 @@
+---
+title: App shell
+description: The frame of an application, with a banner, a navigation region, the content, an optional pane and a footer, each one a landmark.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Regions of the frame
+
+Each region is the element that already carries its landmark, so no role is written: `header` is the banner, `nav` the navigation, `main` the content, `aside` the pane and `footer` the footer. The root is a `div`, which keeps that true wherever the shell is placed. The banner has three clusters: `AppShellBrand` starts the line, `AppShellCenter` takes the room that is left and `AppShellActions` ends it. The navigation column has a pinned header, `AppShellNavPinned` for commands that stay in place while the list scrolls, a body that is the only part of the column that scrolls, and a pinned footer. In Angular the same parts are the directives `slAppShellBrand`, `slAppShellCenter`, `slAppShellActions`, `slAppShellNavHeader`, `slAppShellNavPinned`, `slAppShellNavBody` and `slAppShellNavFooter`; the regions are `header[slAppShellBanner]`, `nav[slAppShellNav]`, `main[slAppShellMain]`, `aside[slAppShellAside]` and `footer[slAppShellFooter]`.
+
+<Example name="regions" wide />
+
+## Arrangement
+
+`primary` chooses which region reaches the corner. `banner`, the default, spans the full width and the navigation starts below it. `nav` spans the navigation over the full height and the banner starts beside it. `main` does the same and puts the banner inside the card that holds the content. The grid changes where a region is drawn and never where it is written, so the focus order is the same under all three. `canvas` chooses the plane of every region at once: `inset`, the default, puts the content on a card over a sunken frame; `flush` runs every region edge to edge; `floating` makes the navigation a card as well; `panel` holds the navigation, the content and the pane in one card. `separation` decides what is drawn where two regions touch without a gutter: `rule`, the default, draws a line, and `tone` draws none and gives the chrome regions a ground of their own. The example starts on `flush`, where every seam is visible.
+
+<Example name="arrangement" wide />
+
+## Sides and sizes
+
+`navSide` puts the navigation at the `start` or the `end` of the line, and the pane sits at the other end. `navSize` and `asideSize` take `sm`, `md` or `lg`, steps on the shell's own scale that a theme retunes. Every distance is logical, so a right-to-left document mirrors the frame.
+
+<Example name="sides" wide />
+
+## Closing to a rail or to nothing
+
+`collapsedTo` chooses what a closed navigation leaves behind. `rail`, the default, keeps a strip of marks the width of a target and keeps the region in the tab order. `hidden` takes the region out of the layout, the tab order and the accessibility tree, and does not animate. The shell here starts closed: press the control in the banner to open it. React starts closed with `defaultNavOpen={false}`; Angular binds `[navOpen]="false"`, because `navOpen` is a model in Angular.
+
+<Example name="rail" wide />
+
+## Two levels in one region
+
+`AppShellNavRail` puts a strip of marks before the column: the modules in the strip and the destinations of the chosen module in the column. It is one navigation landmark with one open state. Closed to `rail`, the strip stays and the column goes. The control that moves the region stands at the foot of the strip, the part that survives. The chosen module is the product's own state.
+
+<Example name="nav-rail" wide />
+
+## Overlay navigation
+
+`navMode` chooses how the navigation takes space. `inline` makes it a column of the grid. `overlay` takes it out of the grid and over the content as a layer with a veil, and while the layer is modal every other region is inert. `auto`, the default, is `inline` at or above 600 pixels of the shell's own inline size and `overlay` below it, so a narrow shell inside a wide page behaves like a phone. Press the control in the banner, then close the layer with Escape, a press on the veil or a destination.
+
+<Example name="overlay" wide />
+
+## Dismissal policies
+
+`escape`, `outsidePress` and `back` take `close` or `none` and decide whether Escape, a press outside the panel and the platform's way back close an overlaid region. `modal` decides whether the layer draws a veil, contains focus and makes the other regions inert. `closeOnNavigate` decides whether a click on a link inside the overlaid navigation closes it. The example turns all five off and owns the open state: only the control in the banner and the button in the panel close it.
+
+<Example name="dismissal" wide />
+
+## Secondary pane
+
+The pane has its own open state, with the same shape as the navigation's: `asideOpen`, `defaultAsideOpen` and `onAsideOpenChange` in React, and the `asideOpen` model in Angular. A closed pane leaves the layout and the tab order. Here the product opens the pane on a selection, and the control in the pane header closes it. `AppShellAsideResizer` and `slAppShellAsideResizer` inside the pane render a separator on its inner edge, which makes the pane resizable by drag and by keyboard; `asideExtent`, `minAsideExtent` and `maxAsideExtent` bound and report its width as a fraction of the shell.
+
+<Example name="aside" wide />
+
+## Waiting for the next page
+
+`AppShellProgress` in React and `slAppShellProgress` in Angular draw an indeterminate bar on the line between the chrome and the content. `loading` shows it after 200 ms and holds it for at least 400 ms, and `main` carries `aria-busy` for as long as the bar is painted. A router passes its pending state as `loading`. Press the button: the wait lasts 2.5 seconds.
+
+<Example name="progress" wide />
+
+## Reasons of a request
+
+Every request to open or close the navigation carries a `reason`: `pointer`, `keyboard`, `escape`, `outsidePress`, `back`, `select`, `resize` or `programmatic`. `pointer` and `keyboard` are the reader's own choice, `select` is a destination, and `resize` is the layout closing the region because the shell became narrow. A product that stores the reader's preference stores it unless the reason is `resize`. React receives `(open, request)` in `onNavOpenChange`; Angular emits `request` from `navOpenChangeRequest`, and `request.cancel()` stops the change in both. Press the control, press Escape, or choose a destination.
+
+<Example name="reasons" wide />
+
+## Defaults and messages
+
+`AppShellDefaultsProvider` in React and `provideAppShellDefaults` in Angular set the axes once for every shell below them, and a shell that states an axis itself keeps its own value. `messages` replaces the words the shell writes, key by key: the names of the regions, the labels of the two controls, the name of the wait, the name of the pane edge and the three skip links. Press Tab from the top of the frame: the first link reads the replaced text.
+
+<Example name="defaults" wide />

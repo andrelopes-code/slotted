@@ -4,41 +4,75 @@ import {
   AppShellBrand,
   AppShellMain,
   AppShellNav,
+  AppShellNavBody,
   AppShellNavToggle,
 } from '@slotted/react/app-shell';
+import { Glyph, Icon } from '@slotted/react/icon';
 import {
   SideNavigation,
+  SideNavigationIcon,
   SideNavigationItem,
   SideNavigationLabel,
   SideNavigationLink,
   SideNavigationList,
 } from '@slotted/react/side-navigation';
+import { Stack } from '@slotted/react/stack';
+import { Heading, Text } from '@slotted/react/typography';
 
-export default function AppShellBasic() {
+export default function AppShellBasicExample() {
   return (
     <AppShell>
       <AppShellBanner>
-        <AppShellNavToggle />
-        <AppShellBrand>Northwind</AppShellBrand>
+        <AppShellBrand>
+          <AppShellNavToggle />
+          <span>Northwind</span>
+        </AppShellBrand>
       </AppShellBanner>
       <AppShellNav>
-        <SideNavigation aria-label="Main navigation" defaultValue="orders">
-          <SideNavigationList>
-            <SideNavigationItem value="orders">
-              <SideNavigationLink href="/orders">
-                <SideNavigationLabel>Orders</SideNavigationLabel>
-              </SideNavigationLink>
-            </SideNavigationItem>
-            <SideNavigationItem value="customers">
-              <SideNavigationLink href="/customers">
-                <SideNavigationLabel>Customers</SideNavigationLabel>
-              </SideNavigationLink>
-            </SideNavigationItem>
-          </SideNavigationList>
-        </SideNavigation>
+        <AppShellNavBody>
+          <SideNavigation defaultValue="orders">
+            <SideNavigationList>
+              <SideNavigationItem value="orders">
+                <SideNavigationLink href="#orders">
+                  <SideNavigationIcon>
+                    <Icon>
+                      <Glyph name="inbox" />
+                    </Icon>
+                  </SideNavigationIcon>
+                  <SideNavigationLabel>Orders</SideNavigationLabel>
+                </SideNavigationLink>
+              </SideNavigationItem>
+              <SideNavigationItem value="shipments">
+                <SideNavigationLink href="#shipments">
+                  <SideNavigationIcon>
+                    <Icon>
+                      <Glyph name="calendar" />
+                    </Icon>
+                  </SideNavigationIcon>
+                  <SideNavigationLabel>Shipments</SideNavigationLabel>
+                </SideNavigationLink>
+              </SideNavigationItem>
+              <SideNavigationItem value="reports">
+                <SideNavigationLink href="#reports">
+                  <SideNavigationIcon>
+                    <Icon>
+                      <Glyph name="trending-up" />
+                    </Icon>
+                  </SideNavigationIcon>
+                  <SideNavigationLabel>Reports</SideNavigationLabel>
+                </SideNavigationLink>
+              </SideNavigationItem>
+            </SideNavigationList>
+          </SideNavigation>
+        </AppShellNavBody>
       </AppShellNav>
       <AppShellMain>
-        <h1>Orders</h1>
+        <Stack gap={2}>
+          <Heading level={1} size="md">
+            Orders
+          </Heading>
+          <Text tone="muted">128 open orders, 14 awaiting payment.</Text>
+        </Stack>
       </AppShellMain>
     </AppShell>
   );
