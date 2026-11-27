@@ -1,0 +1,56 @@
+---
+title: Meter
+description: Draws a static value within a known range as a length, such as a share of a whole or a reading against a scale.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Range
+
+`value` is read against `min` and `max`, which default to 0 and 100. The indicator covers the share of the range that the value reaches, from the inline start. A range may start below zero. A value outside the range is drawn at the nearest end, so an overflow fills the track and never spills out of it.
+
+<Example name="range" />
+
+## Sizes
+
+`size` sets the thickness of the track: `sm` for dense rows, `md` for cards and `lg` for a summary that leads a page. The length is never set by `size`: the meter takes the whole inline size of its container, and never less than 4rem.
+
+<Example name="sizes" />
+
+## Tones
+
+`tone` sets the color of the indicator over a track mixed from the same color. The values are `accent`, `secondary`, `neutral`, `info`, `success`, `warning` and `danger`. Use a tone for what the reading means, such as a quota nearing its limit, and not as decoration. The length stays the value, so the reading does not depend on color.
+
+<Example name="tones" />
+
+## Regions
+
+`low`, `high` and `optimum` split the range into three regions, as the HTML `meter` element does. The region that holds `optimum` takes the `success` tone, the region beside it takes `warning` and the far region takes `danger`. With `optimum` at 0, a disk is `success` below 60%, `warning` up to 85% and `danger` past it. A `tone` set on the meter wins over the regions, as the last volume shows.
+
+<Example name="regions" />
+
+## Optimum at the top
+
+When a high value is the good one, `optimum` sits at the top of the range. With `low` at 25, `high` at 60 and `optimum` at 100, a bin above 60% is `success`, one between 25% and 60% is `warning` and one below 25% is `danger`.
+
+<Example name="optimum" />
+
+## In a table
+
+A meter beside the exact figure is `decorative`: the root carries no role and is hidden from assistive technology, so the reader hears the number once and sees the proportion beside it. Place the figure in the cell before the meter. The meter fills the width of an auto-layout column.
+
+<Example name="in-table" wide />
+
+## Role, name and value text
+
+The root is a `meter`, never a `progressbar`: a screen reader hears a reading, not a task under way. The meter needs a name, set with `aria-label` or `aria-labelledby` on the element. `aria-valuetext` carries the share in the language in force: 4380 out of 10000 is heard as 43.8%. `valueText` replaces the whole text, `locale` writes the share for another language and `formatOptions` takes `Intl.NumberFormat` options, such as a percent with no fraction digits.
+
+<Example name="accessibility" />
+
+## Defaults
+
+`MeterDefaultsProvider` in React and `provideMeterDefaults` in Angular set `size` and `formatOptions` once for every meter below them. A meter that states its own `size` keeps it.
+
+<Example name="defaults" />
