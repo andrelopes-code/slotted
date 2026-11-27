@@ -1,0 +1,78 @@
+---
+title: Field Group
+description: Names a set of related fields in a native fieldset, carries what is said about the set, and passes its size, placement and states to every field inside.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Legend, description and fields
+
+A field group is a native `fieldset` with a native `legend`, so the browser exposes the group role and the name with no ARIA written. The description sits between the legend and the fields and joins the fieldset's accessible description. The fields sit in a content box that the group lays out in a column, one field under the next. In React the content is the `FieldGroupContent` part; in Angular the group draws the box around everything it projects.
+
+## Question and section
+
+`kind="question"`, the default, names one answer, such as a set of radios or checkboxes. Its legend draws the necessity marker, and its choices stand close under it. `kind="section"` names a topic, such as an address or a contact: its legend draws no necessity marker even when `required` is set, and its first field stands further below it than a question's choices do.
+
+<Example name="kinds" />
+
+## Orientation
+
+`orientation="vertical"`, the default, stacks the fields. `orientation="horizontal"` puts them in a row that wraps: each field keeps a minimum width of `--slotted-field-group-track-min` (14rem by default) and drops to the next line instead of narrowing below it. There is no gap input; the distances belong to the group.
+
+<Example name="orientation" wide />
+
+## Sizes
+
+`size` sets the type step of the legend and is provided to every field inside, so one prop sizes the legend, the labels and the controls together. `sm` suits dense tables, `md` most forms, `lg` sparse forms.
+
+<Example name="sizes" />
+
+## Necessity
+
+`required` draws the necessity marker on the legend and nothing else: it is not provided to the fields, because a set cannot know which of its values are required. `necessity` chooses how the marker reads. `mark`, the default, draws an asterisk on a required set. `optional` draws (optional) on a set that is not required. `words` draws (required) or (optional) in full. `none` draws nothing. The style is also provided to every field inside.
+
+<Example name="necessity" />
+
+## Custom words
+
+`messages` replaces the words the legend draws, `optional` and `required`, for that group. A field inside states its own `messages`.
+
+<Example name="words" />
+
+## Disabled and read-only
+
+`disabled` is the native attribute on the `fieldset`: the browser disables every control inside, removes it from the tab order and from form submission, and the group passes nothing down to do it. The group also provides `disabled` to the fields, so the legend and the labels are muted along with the controls. A fieldset has no native read-only state, so `readOnly` is provided to every field inside and each control inside applies it.
+
+<Example name="states" />
+
+## Description and error
+
+`FieldGroupDescription` and `FieldGroupError` state what is true of the whole set, which no single control can state: "select at least one" belongs to the group. They sit between the legend and the fields, and their identifiers join the `aria-describedby` of the fieldset, so a reader entering any control hears them once. `invalid` writes `data-invalid` on the fieldset. Both messages are inline messages: `tone` takes `accent`, `secondary`, `info`, `success`, `warning` or `danger`, and `mark="glyph"` draws the tone's own mark. The description defaults to `secondary` and the error to `danger`.
+
+<Example name="messages" />
+
+## Validating a set
+
+An error written after the page loads is announced only when it asks for it. `live="assertive"` makes the error announce itself when its text arrives, and `reserve` holds one line open so the fields below do not move when it does. The message names the fieldset in `aria-describedby` only while it has text. Save with no channel selected, then select one and save again.
+
+<Example name="validation" />
+
+## Provided to the fields
+
+`size`, `labelPlacement`, `necessity`, `disabled` and `readOnly` reach every field inside through the same provider an application uses, so a compact section is one attribute instead of one per field. A field that states its own value keeps it: the last field here sets `size="lg"` inside a group set to `sm`.
+
+<Example name="provision" wide />
+
+## Legend as page heading
+
+The legend holds whatever the page puts in it. On a page that asks one question, the legend can contain the page's heading, so a reader hears the question once instead of twice. The group keeps the heading's own type and removes only the block break that would drop the necessity words onto a line of their own.
+
+<Example name="heading" />
+
+## Group inside a group
+
+A group inside a group inherits what the outer one decided and restates the rest. Here the inner group keeps the outer `sm` size, sets its own `necessity` and `orientation`, and holds its own legend. The outer group's `required` stays on the outer legend.
+
+<Example name="nested" wide />
