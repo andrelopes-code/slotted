@@ -146,6 +146,11 @@ describe('Markdown', () => {
     it('are read-only checkboxes named by their text while nobody listens', () => {
       render(<Markdown tree={md(source)} />);
       const write = screen.getByRole('checkbox', { name: 'Write' });
+      /* The name is the label's text, visually hidden, as Angular's checkbox takes it. */
+      expect(write).not.toHaveAttribute('aria-label');
+      expect(
+        write.closest('[data-ui="checkbox"]')?.querySelector('[data-ui="visually-hidden"]'),
+      ).toHaveTextContent('Write');
       expect(write).toBeChecked();
       expect(write).toHaveAttribute('aria-readonly', 'true');
       expect(screen.getAllByRole('checkbox')).toHaveLength(2);

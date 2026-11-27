@@ -408,8 +408,8 @@ function renderTask(
 
   return (
     <li data-part="task" data-part-task="">
+      {/* Named by its label, visually hidden: the item's text stands beside it already. */}
       <Checkbox
-        aria-label={element.label}
         checked={element.checked === true}
         onCheckedChange={
           onTaskChange === undefined
@@ -420,7 +420,9 @@ function renderTask(
               }
         }
         readOnly={onTaskChange === undefined || undefined}
-      />
+      >
+        <VisuallyHidden>{element.label}</VisuallyHidden>
+      </Checkbox>
       <div data-part="task-body" data-part-task-body="">
         {children}
       </div>
