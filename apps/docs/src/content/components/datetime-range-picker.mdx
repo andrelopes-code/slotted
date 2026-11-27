@@ -1,0 +1,74 @@
+---
+title: Datetime Range Picker
+description: Takes a start and an end date and time, shows them on one line, and opens a panel with two months and a clock for each end.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Draft and Apply
+
+The control is one line at the height of every other control: the run written short in the locale, or a placeholder, and a trigger that fills the frame. The trigger opens a panel with a rail of shortcuts and lengths, the two ends, the length between them, the months, and a clock for each end. A press in the panel, a typed end, a step, a length or a shortcut writes a draft. Apply writes the value, with reason `select`. Escape, a press outside and the trigger abandon the draft and keep the previous value. `confirm={false}` in React and `[confirm]="false"` in Angular write a whole run on every change the rules take and close on the press that completes it. A day without its time, or a time without its day, stays in the draft: the value holds whole moments only. The first picker below applies with a button, the second writes on each press.
+
+<Example name="confirm" />
+
+## Shortcuts and lengths
+
+`presets` adds named runs to the rail: each takes a `label` and a `value`, which is a run or a function that returns one. A shortcut that a rule refuses is disabled. `durations` lists lengths in seconds that the run takes from its start. Without `durations`, the rail offers 1, 2, 3, 5, 7 and 14 days, and an empty list draws none. A length is disabled while the run has no whole start, or when a rule refuses it. The length that matches the run is the selected one.
+
+<Example name="shortcuts" />
+
+## Limits
+
+`min` and `max` bound the whole run. `minLength` and `maxLength` bound its length, in seconds. While either length limit is set, the footer of the panel names it. A run over a limit says by how much, and the days past the limit carry `data-over`. `lengthLabel` writes a length in the product's words, in seconds in and text out: here the length reads as billable days in the trigger's name and in the panel. The second picker holds a run of ten days against a limit of seven, so it is invalid.
+
+<Example name="limits" />
+
+## Hours of the day
+
+`minTime` and `maxTime` bound the time of every day inside the run, together with `min` and `max`. Each clock runs between them on the day of its own end. `step` is the number of seconds between two offered times, counted from the time of `min` when `min` is set and from midnight when it is not. The default is 900, a quarter of an hour. Here the clocks offer half hours from 08:00 to 18:00.
+
+<Example name="day-window" />
+
+## Unavailable days and times
+
+`isDateUnavailable` refuses a whole day and `isTimeUnavailable` refuses one time on one day. A refused day or time stays where it is, struck and `aria-disabled`. With `contiguous`, which is on by default, a run may not cross an unavailable day: once the start is chosen, the grid refuses the days beyond the first unavailable one, and on the same day the clock of the end refuses the times past the first unavailable one. `contiguous={false}` in React and `[contiguous]="false"` in Angular lift that rule. Choose a start before September 19 in each picker, then try an end after it.
+
+<Example name="unavailable" />
+
+## Stated times
+
+`options` lists the times that exist instead of stepping through the day, and the same list serves both ends. `step` is ignored when `options` is set. Use it for desks, shifts and slots that do not fall on a regular interval.
+
+<Example name="times" />
+
+## Time format
+
+`hourCycle` takes `12` or `24` and `granularity` takes `hour`, `minute` or `second`. Without them, the locale decides the clock and the finest unit is the minute. `granularity` sets the unit that the typed fields, the clocks and the written run use, and the root carries it as `data-granularity`. The three pickers hold the same two days with different clocks and units.
+
+<Example name="format" />
+
+## Controlled
+
+Pass `value` to own the run: `onValueChange` in React and `valueChange` in Angular run before the value moves. Either end of the run may be `null`: a start with no end is a value. In Angular, the output emits a `ChangeRequest`, and `$event.value` holds the new run. `position` names the end the next press in the grid writes, `start` or `end`, with `defaultPosition` and `onPositionChange` or `positionChange` beside it. The picker below starts with an open end, and its description reads both ends and the position from state. `open` and `defaultOpen` own whether the panel shows, in the same way.
+
+<Example name="controlled" wide />
+
+## Sizes and variants
+
+`size` sets the height of the control to `sm`, `md` or `lg`, and the panel keeps its own measures at each. `variant` sets how much frame the control draws: `outline` draws a border, `subtle` fills the control with a sunken ground, and `plain` draws no border at rest. Inside a field, a picker that states no size takes the field's.
+
+<Example name="appearance" />
+
+## States
+
+`disabled` answers no key and no press. `readOnly` keeps the run readable and refuses changes. `required` marks a value the form needs, and a required picker draws no clear button. `invalid` states the error from the consumer, and a run that fails a rule is invalid without it, as the second picker of the limits shows. A field around the picker supplies the error text.
+
+<Example name="states" />
+
+## Forms
+
+`startName` and `endName` put two hidden inputs on the frame, one per end, with the value as `YYYY-MM-DDTHH:mm:ss` or an empty string. They sit on the frame because the panel is in a portal and is not inside the form while it is closed. `clearable` draws one button on the frame that empties both ends. A form reset returns an uncontrolled picker to its `defaultValue`. In Angular, `formControl` and `ngModel` bind the whole `DateTimeRange`, and the picker reports its own errors to the form: `slottedDateTimeRangeMin`, `slottedDateTimeRangeMax`, `slottedDateTimeRangeUnavailable`, `slottedDateTimeRangeOrder` and `slottedDateTimeRangeLength`. Book the pickup, clear the picker, then reset the form.
+
+<Example name="form" />

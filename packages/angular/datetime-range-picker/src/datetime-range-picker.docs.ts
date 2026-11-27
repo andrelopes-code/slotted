@@ -48,7 +48,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button',
     required: true,
     purpose:
-      'The button that fills the frame and opens the panel. Its name carries both ends and the length written.',
+      'The button that fills the frame and opens the panel. Its name carries both ends and the length, written in words.',
   },
   {
     part: 'summary',
@@ -60,13 +60,15 @@ const anatomy: AnatomyRow[] = [
     part: 'clear',
     element: 'button',
     required: false,
-    purpose: 'Empties both ends, with clearable and a value.',
+    purpose:
+      'Empties both ends. Drawn with clearable, while the picker holds a value and is not required.',
   },
   {
     part: 'hidden-input',
     element: 'input',
     required: true,
-    purpose: 'One for each end, posted under startName and endName.',
+    purpose:
+      'One for each end, posted under startName and endName as YYYY-MM-DDTHH:mm:ss, or empty.',
   },
 ];
 
@@ -74,7 +76,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'playground',
     title: 'Playground',
-    note: 'A day, its time, the other day, its time: each press brings the grid of the half that is missing, and Apply writes the run.',
+    note: 'Press a day, then its time, then the other day and its time. A press that leaves a half missing moves focus to the grid of that half, and Apply writes the run.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-playground',
       label: 'Playground',
@@ -96,7 +98,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'length',
     title: 'The length',
-    note: 'One day of the end either way, between the two ends. lengthLabel writes it in the product’s own words.',
+    note: 'The length between the two ends, with a step of one day on the end either way. lengthLabel writes it in the product’s own words.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-length',
       label: 'The length',
@@ -107,7 +109,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'durations',
     title: 'Durations',
-    note: 'Lengths the run takes from its start. One a rule refuses is off, and an empty list draws none.',
+    note: 'Lengths the run takes from its start. A length that a rule refuses is disabled, and an empty list draws none.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-durations',
       label: 'Durations',
@@ -118,7 +120,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'limits',
     title: 'The shortest and the longest run',
-    note: 'In seconds, the unit step is written in. A run that is over says by how much, marks its days, and turns Apply off.',
+    note: 'The shortest and the longest run, in seconds. A run over a limit says by how much and marks its days, and Apply is disabled.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-limits',
       label: 'The shortest and the longest run',
@@ -151,7 +153,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'explicit',
     title: 'Whole times',
-    note: 'options states the times there are, for both ends, under the part of the day each one is in.',
+    note: 'options states the times that exist, the same list for both ends.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-explicit',
       label: 'Whole times',
@@ -162,7 +164,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'months',
     title: 'Months',
-    note: 'Two by default, over two clocks of the same width. One in one column, and one where a run stays inside a month.',
+    note: 'Two months by default, over two clocks of the same module. One month suits a narrow column and a run inside one month.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-months',
       label: 'Months',
@@ -173,7 +175,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'presets',
     title: 'Shortcuts',
-    note: 'A label and a run, or a function that resolves one. The panel writes the two days, and a run the rules refuse is off.',
+    note: 'A label and a run, or a function that resolves one. The panel writes the two days, and a run that the rules refuse is disabled.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-presets',
       label: 'Shortcuts',
@@ -195,7 +197,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'open-end',
     title: 'An open end',
-    note: 'A start with no end is a value a filter may hold, and the dash says so.',
+    note: 'A start with no end is a value, for example in a filter. The open end is written in the field.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-open-end',
       label: 'An open end',
@@ -217,7 +219,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'variants',
     title: 'Variant',
-    note: 'The three frames every field has, so a picker stands beside a field of its own variant.',
+    note: 'The three frames every field has, so a picker stands beside a field of the same variant.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-variants',
       label: 'Variant',
@@ -228,7 +230,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'States',
-    note: 'Each is the frame’s own, and the trigger answers it.',
+    note: 'Each state belongs to the frame, and the trigger follows it.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-states',
       label: 'States',
@@ -239,7 +241,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'forms',
     title: 'In a form',
-    note: 'startName and endName post the two moments, a reset returns to the first run, and a Field names the frame and not the panel.',
+    note: 'startName and endName post the two ends, a form reset returns to the first run, and a Field names the frame, not the panel.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-forms',
       label: 'In a form',
@@ -253,7 +255,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'narrow',
     title: 'One column',
-    note: 'Under 760 pixels the two ends are written as a day and a time, and each is a press that brings its grid. On a finger it is a sheet.',
+    note: 'Below 760 pixels, each end is written as a day and a time in words, and a press on one brings its grid. Below 480 pixels on a coarse pointer, the panel is a sheet.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-narrow',
       label: 'One column',
@@ -264,7 +266,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Composition and escape hatches',
-    note: 'The consumer may own the value, the open state and the end being edited, and a provider states the shape once.',
+    note: 'The consumer owns the value, the open state and the end being edited through props, and a defaults provider sets the shape once.',
     snippet: defineSnippet({
       id: 'datetime-range-picker-angular-composition',
       label: 'Composition and escape hatches',
@@ -299,23 +301,29 @@ const api: ApiRow[] = apiRows([
     'DateTimeRange | null',
     '—',
     'SlDateTimeRangePicker',
-    'The run held, either end of which may be null. Present means the consumer owns it.',
+    'The run held, either end of which may be null. When present, the consumer owns it.',
   ],
   [
     'defaultValue',
     'DateTimeRange | null',
     'null',
     'SlDateTimeRangePicker',
-    'What it starts from, and returns to on a form reset. Read once.',
+    'The run the picker starts with, and returns to on a form reset. Read once.',
   ],
   [
     'position',
     "'start' | 'end'",
     '—',
     'SlDateTimeRangePicker',
-    'The end being edited. Present means the consumer owns it.',
+    'The end being edited. When present, the consumer owns it.',
   ],
-  ['defaultPosition', "'start' | 'end'", 'start', 'SlDateTimeRangePicker', 'The end it starts on.'],
+  [
+    'defaultPosition',
+    "'start' | 'end'",
+    'start',
+    'SlDateTimeRangePicker',
+    'The end being edited when the picker starts.',
+  ],
   ['minLength', 'number', '—', 'SlDateTimeRangePicker', 'The shortest run, in seconds.'],
   ['maxLength', 'number', '—', 'SlDateTimeRangePicker', 'The longest run, in seconds.'],
   [
@@ -360,28 +368,28 @@ const api: ApiRow[] = apiRows([
     '(seconds: number, locale: string | undefined) => string',
     'the locale’s',
     'SlDateTimeRangePicker',
-    'Writes a length in words.',
+    'Writes a length in words. Receives the seconds and the locale.',
   ],
   [
     'step',
     'number',
     '900',
     'SlDateTimeRangePicker',
-    'Seconds between two offered times, counted from the first of the day.',
+    'Seconds between two offered times, counted from the time of min when min is set, and from midnight when it is not.',
   ],
   [
     'options',
     'readonly PlainTime[]',
     '—',
     'SlDateTimeRangePicker',
-    'The times there are, stated rather than stepped, for both ends.',
+    'The times offered, stated rather than stepped. The same list serves both ends.',
   ],
   [
     'presets',
     'readonly PickerPreset<DateTimeRange>[]',
     '—',
     'SlDateTimeRangePicker',
-    'The consumer’s own shortcuts.',
+    'Shortcuts in the rail. Each has a label and a run, or a function that returns one.',
   ],
   [
     'durations',
@@ -411,27 +419,33 @@ const api: ApiRow[] = apiRows([
     'SlDateTimeRangePicker',
     'Draws the ISO week number, as a press that chooses the week.',
   ],
-  ['fixedWeeks', 'boolean', 'false', 'SlDateTimeRangePicker', 'Six rows whatever the months need.'],
+  [
+    'fixedWeeks',
+    'boolean',
+    'false',
+    'SlDateTimeRangePicker',
+    'Draws six rows whatever the months need.',
+  ],
   [
     'granularity',
     "'hour' | 'minute' | 'second'",
     'minute',
     'SlDateTimeRangePicker',
-    'The finest unit written.',
+    'The finest unit of the time that is written and offered.',
   ],
   [
     'hourCycle',
     '12 | 24',
     'the locale’s',
     'SlDateTimeRangePicker',
-    'The clock the moments are written on.',
+    'The clock the times are written on. Without it, the locale decides.',
   ],
   [
     'referenceDateTime',
     'PlainDateTime',
     'now',
     'SlDateTimeRangePicker',
-    'The moment it is, which the distances are counted from.',
+    'The moment taken as now. Without it, the clock answers.',
   ],
   [
     'relative',
@@ -440,7 +454,13 @@ const api: ApiRow[] = apiRows([
     'SlDateTimeRangePicker',
     'Whether + and - open the duration expression in the fields.',
   ],
-  ['firstDayOfWeek', 'number', 'the locale’s', 'SlDateTimeRangePicker', '0 is Sunday.'],
+  [
+    'firstDayOfWeek',
+    'number',
+    'the locale’s',
+    'SlDateTimeRangePicker',
+    'The first day of the week, where 0 is Sunday.',
+  ],
   ['yearPivot', 'number', '—', 'SlDateTimeRangePicker', 'How a two-digit typed year resolves.'],
   ['calendar', "'gregory'", 'gregory', 'SlDateTimeRangePicker', 'The calendar system.'],
   ['startName', 'string', '—', 'SlDateTimeRangePicker', 'The name a form posts the start under.'],
@@ -450,35 +470,35 @@ const api: ApiRow[] = apiRows([
     'boolean',
     '—',
     'SlDateTimeRangePicker',
-    'Stated by the consumer; a run that fails a rule is invalid without it.',
+    'States the invalid state. A run that fails a rule is invalid without it.',
   ],
   [
     'open',
     'boolean',
     '—',
     'SlDateTimeRangePicker',
-    'Whether the panel is showing. Present means the consumer owns it.',
+    'Whether the panel is showing. When present, the consumer owns it.',
   ],
   [
     'defaultOpen',
     'boolean',
     'false',
     'SlDateTimeRangePicker',
-    'Whether it starts open when nobody else says. Read once.',
+    'Whether the panel starts open. Read once.',
   ],
   [
     'placement',
     "'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end'",
     'bottom-start',
     'SlDateTimeRangePicker',
-    'Where the panel opens, before the positioner has read the room.',
+    'Where the panel opens, before the positioner measures the space available.',
   ],
   [
     'size',
     "'sm' | 'md' | 'lg'",
     'md',
     'SlDateTimeRangePicker',
-    'The height of the control. The field around it answers when the picker does not.',
+    'The height of the control. Without it, the field around the picker decides.',
   ],
   [
     'variant',
@@ -492,38 +512,44 @@ const api: ApiRow[] = apiRows([
     'string',
     'the language in force',
     'SlDateTimeRangePicker',
-    'BCP 47. Writes the field, the panel and the trigger’s name.',
+    'A BCP 47 tag. Sets the language of the fields, the panel and the trigger’s name.',
   ],
   [
     'timeZone',
     'string',
     'the runtime’s',
     'SlDateTimeRangePicker',
-    'Which zone answers "what is now".',
+    'The time zone that decides what day and time it is now.',
   ],
   [
     'today',
     'PlainDate',
     'the clock’s',
     'SlDateTimeRangePicker',
-    'The day it is: the mark of today, and the month an empty panel opens on.',
+    'The current day: the day marked as today, and the month an empty panel opens on.',
   ],
-  ['disabled', 'boolean', '—', 'SlDateTimeRangePicker', 'Answers no key and no press.'],
-  ['readOnly', 'boolean', '—', 'SlDateTimeRangePicker', 'Readable and not changeable.'],
-  ['required', 'boolean', '—', 'SlDateTimeRangePicker', 'The form needs a value.'],
+  ['disabled', 'boolean', '—', 'SlDateTimeRangePicker', 'The picker answers no key and no press.'],
+  [
+    'readOnly',
+    'boolean',
+    '—',
+    'SlDateTimeRangePicker',
+    'The run is readable and cannot be changed.',
+  ],
+  ['required', 'boolean', '—', 'SlDateTimeRangePicker', 'The form requires a value.'],
   [
     'clearable',
     'boolean',
     'false',
     'SlDateTimeRangePicker',
-    'Draws a clear on the control and in the panel, unless required.',
+    'Draws one clear button on the frame that empties both ends. Not drawn when required.',
   ],
   [
     'messages',
     'Partial<DatetimeRangePickerMessages>',
     '—',
     'SlDateTimeRangePicker',
-    'Words laid over the language in force: the trigger’s names, the two ends, the limits, and what is said of a refused run.',
+    'Replaces entries of the message catalog for this picker: the trigger’s names, the two ends, the limits, and the text for a refused run.',
   ],
 ]);
 
@@ -551,22 +577,16 @@ const composition: ApiRow[] = apiRows([
     'function',
     '—',
     'application',
-    'Sets calendar, confirm, firstDayOfWeek, granularity, hourCycle, lengthLabel, months, placement, size, step, timeZone, today and variant once.',
+    'Sets calendar, confirm, firstDayOfWeek, granularity, hourCycle, lengthLabel, months, placement, size, step, timeZone, today and variant once, for every picker under it.',
   ],
   [
     'slDateTimeRangePickerFooter',
     'directive',
     'the limits, the zone or the step',
     'SlDateTimeRangePicker',
-    'What the footer says when nothing is wrong.',
+    'Replaces the footer text when nothing is wrong.',
   ],
-  [
-    'slClockSlot',
-    'template',
-    'the time',
-    'SlDateTimeRangePicker',
-    'What one whole time of options draws.',
-  ],
+  ['slClockSlot', 'template', 'the time', 'SlDateTimeRangePicker', 'Draws one time of options.'],
   [
     'formControl, ngModel',
     'forms',
@@ -584,13 +604,13 @@ const composition: ApiRow[] = apiRows([
 ]);
 
 const accessibility: string[] = [
-  'The trigger says aria-haspopup="dialog" and its name carries the value written, which is where focus returns when the panel closes.',
-  'The panel is a dialog with its Tab wrapped, and each grid inside it is one stop.',
+  'The trigger carries aria-haspopup="dialog", and its name states both ends and the length. Focus returns to the trigger when the panel closes, so the name tells the reader what was chosen.',
+  'The panel is a dialog. Tab stays inside it while it is open, and each grid is one tab stop.',
   'Escape discards the draft and returns focus to the trigger. Ctrl+Enter applies from anywhere in the panel.',
-  'The footer’s hint is a status region, so the reason Apply is off is spoken as well as drawn.',
-  'Alt+ArrowDown opens the panel and leaves focus in the field, so the segments keep every key they had.',
-  'The length between the two halves is a status region, so a reader hears it on every arrow in the months and on every step.',
-  'The press that leaves a half missing carries focus to its grid, so the four halves are one path and not four searches.',
+  'The footer is a status region, so the reason Apply is disabled is announced as well as drawn.',
+  'Alt+ArrowDown on the trigger opens the panel. Enter, Space and ArrowDown also open it, because some platforms turn Alt+ArrowDown into another key.',
+  'The length between the two ends is a status region, so a screen reader announces it as the run changes.',
+  'A press that leaves a half missing moves focus to the grid of that half, so the four halves are one path.',
 ];
 
 export const ANGULAR_DATETIME_RANGE_PICKER_DOCS = {
