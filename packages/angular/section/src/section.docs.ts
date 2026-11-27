@@ -142,10 +142,10 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'section-angular-anatomy',
       language: 'angular',
       label: 'The nine parts',
-      source: `<section slSection divider id="itens">
+      source: `<section slSection divider id="order-items">
   <div slSectionHeader>
     <div slSectionTitle>
-      <span slSectionEyebrow>36 itens</span>
+      <span slSectionEyebrow>36 items</span>
       <h2 slSectionHeading>Order items</h2>
       <div slSectionTags><span slBadge size="sm" tone="warning">Pending</span></div>
       <p slSectionDescription>Quantities per the accepted quote.</p>
@@ -186,7 +186,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'separation',
     title: 'Space, a rule, or a surface',
-    note: 'Three sections on the page’s sunken canvas: separated by the family’s own spacing and the label alone, by a divider under the header, and by a surface with an edge and a radius — no shadow, no hover, because a section is not a card.',
+    note: 'Three sections on the page’s sunken canvas: separated by the section’s own spacing and the label alone, by a divider under the header, and by a surface with an edge and a radius — no shadow, no hover, because a section is not a card.',
     snippet: defineSnippet({
       id: 'section-angular-separation',
       language: 'angular',
@@ -214,7 +214,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Three depths',
       source: `<section slSection size="lg">
-  <div slSectionHeading>Frota</div>
+  <div slSectionHeading>Fleet</div>
   <div slSectionBody>
     <section slSection>
       <div slSectionHeading>Heavy vehicles</div>
@@ -228,7 +228,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the section does not choose',
     note: 'A nine-word heading wraps, a long eyebrow wraps in small capitals, a translated description keeps its measure, and a header with no actions leaves no vacancy at the end of the row.',
     snippet: defineSnippet({
       id: 'section-angular-content',
@@ -254,7 +254,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'defaults',
     title: 'Setting it once, and reaching past it',
-    note: 'provideSectionDefaults carries size, divider, ground, heading and sticky for every section under it; the heading directive sits on the consumer’s own link while the family keeps the rank; a hash link reaches the root by its id.',
+    note: 'provideSectionDefaults carries size, divider, ground, heading and sticky for every section under it; the heading directive sits on the consumer’s own link while the section keeps the rank; a hash link reaches the root by its id.',
     snippet: defineSnippet({
       id: 'section-angular-defaults',
       language: 'ts',
@@ -384,8 +384,8 @@ export const ANGULAR_SECTION_DOCS = {
       'A description outside slSectionTitle is not styled: the stylesheet reaches it as a child of the title, so slSectionDescription is written inside slSectionTitle and nowhere else.',
       'The practice is the WAI-ARIA APG’s Landmark Regions (w3.org/WAI/ARIA/apg/practices/landmark-regions/): a section element with an accessible name is a region landmark. The root is aria-labelledby its heading once one is rendered, so a section with a heading appears in the landmark list under the heading’s words, and one without a heading is a plain section that clutters nothing.',
       'The rank is real and the element is the consumer’s. Write h2 and the directive adds nothing; write a div or a link and it gets role="heading" and aria-level from the outline typography keeps — 2 directly in a page body, one deeper inside another section’s body — or from level.',
-      'The body carries slHeadingLevel as a host directive, which is what keeps a nested section, a collapsible or a table caption at the right rank without either family reading the other. The HTML Standard requires each heading to be at most one deeper than the one before, and stepping by exactly one is the only way to hold that in a tree assembled from components.',
-      'The root carries a scroll margin the height of the page chrome, so a hash link to the section lands under the header rather than behind it. The id is the consumer’s or a generated one, and the heading’s id is derived from it, so an anchor-nav family later has both to reach.',
+      'The body carries slHeadingLevel as a host directive, which is what keeps a nested section, a collapsible or a table caption at the right rank without either component reading the other. The HTML Standard requires each heading to be at most one deeper than the one before, and stepping by exactly one is the only way to hold that in a tree assembled from components.',
+      'The root carries a scroll margin the height of the page chrome, so a hash link to the section lands under the header rather than behind it. The id is the consumer’s or a generated one, and the heading’s id is derived from it, so an anchor navigation has both to reach.',
       'Nothing here is interactive. The actions slot holds the consumer’s own controls, in the page tab sequence like any other; the sticky header is CSS and takes no focus.',
     ],
     snippets: [
@@ -401,13 +401,13 @@ export const ANGULAR_SECTION_DOCS = {
   data-ground="none"
   data-heading="label"
   data-divider
-  id="itens"
-  aria-labelledby="itens-heading"
+  id="order-items"
+  aria-labelledby="order-items-heading"
 >
   <div data-part="header">
     <div data-part="title">
       <span data-part="eyebrow">36 items</span>
-      <h2 data-part="heading" id="items-heading">Order items</h2>
+      <h2 data-part="heading" id="order-items-heading">Order items</h2>
       <div data-part="tags">…</div>
       <p data-part="description">…</p>
     </div>
@@ -419,7 +419,7 @@ export const ANGULAR_SECTION_DOCS = {
       defineSnippet({
         id: 'section-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the section for an application',
         source: `[data-ui='section'] {
   --slotted-section-gap: var(--slotted-space-6);
   --slotted-section-spacing: var(--slotted-space-10);

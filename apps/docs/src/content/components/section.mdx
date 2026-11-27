@@ -1,0 +1,74 @@
+---
+title: Section
+description: Groups a titled block of content within a page, names it as a region through its heading, and keeps the heading rank from the outline.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Parts
+
+A section is a `section` element with a header and a body. The header holds the title column and the actions. The title holds, in this order, an eyebrow, the heading, tags and a description. The eyebrow is structural, such as a count or a category. The tags are badges beside the heading, outside it, so they are not read into the section's name. The description must sit inside the title: the stylesheet reaches it as a child of the title. The actions end the heading's row. The body holds the content.
+
+<Example name="anatomy" />
+
+## Heading rank
+
+The heading takes its rank from the outline that `typography` keeps, and the body steps the outline one deeper. A section nested in a body takes the next rank without being told. Where nothing around the section steps the outline, the rank starts at 1, so the first heading here is an `h1` and its nested sections are `h2` and `h3`. `level` states a rank of its own, from `1` to `6`. In React the heading renders the matching element. In Angular the element is the one the template writes, so the template writes the tag that matches the rank.
+
+<Example name="level" />
+
+## Size
+
+`size` sets the step of the heading with `sm`, `md` or `lg`. It does not change the rank: these three sections are all `h3`.
+
+<Example name="size" />
+
+## Heading form
+
+`heading="label"`, the default, draws a top-level heading as a label in small capitals. `heading="title"` draws it in mixed case, for a section whose body opens with text heavier than a label. A section nested in another keeps the subsection form unless it states `title` itself.
+
+<Example name="heading" />
+
+## Separation
+
+A section has no ground by default, and the space between sections separates them. `divider` draws a rule under the header. `ground="surface"` paints the raised surface with a subtle edge and the large radius. The surface has no shadow, no hover and no action, because a section is not a card.
+
+<Example name="separation" />
+
+## Bleed in a surface
+
+In a surface section, `bleed` on the body runs the body to the inline edges of the panel and to the edge it touches, clipped to the panel's corners. Use it for a table or a grid that has no frame of its own. Without a surface it has no effect.
+
+<Example name="bleed" wide />
+
+## Bleed of one child
+
+The bleed part runs a single child of the body to the panel's inline edges while the rest of the body keeps its inset. It stands in the body or in the one stack the body holds. In React the part is `SectionBleed`; in Angular it is `slSectionBleed`.
+
+<Example name="inset" wide />
+
+## Sticky header
+
+`sticky` keeps the header under the page chrome while the body scrolls. With no page around it, the header sticks to the top of whatever scrolls. The header carries `data-stuck` while content passes under it. Scroll the page to see the header hold its place.
+
+<Example name="sticky" />
+
+## Defaults
+
+A defaults provider sets `size`, `divider`, `ground`, `heading` and `sticky` once for every section under it: `SectionDefaultsProvider` in React, `provideSectionDefaults` in Angular. A section that states a value of its own keeps it, as the last section does with `divider` set to false.
+
+<Example name="defaults" />
+
+## Anchors
+
+The root carries an `id`, the one written or a generated one, and a scroll margin the height of the page chrome. A hash link reaches the section and lands under the chrome.
+
+<Example name="anchors" />
+
+## Unnamed section
+
+A section with a heading is named by it through `aria-labelledby` and is a region landmark. A section with no heading renders no name and is a plain `section` element.
+
+<Example name="unnamed" />

@@ -140,7 +140,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'section-react-anatomy',
       language: 'tsx',
       label: 'The nine parts',
-      source: `<Section divider id="itens">
+      source: `<Section divider id="order-items">
   <SectionHeader>
     <SectionTitle>
       <SectionEyebrow>36 items</SectionEyebrow>
@@ -154,7 +154,7 @@ const scenes: ReferenceSceneMeta[] = [
     </SectionTitle>
     <SectionActions>
       <Button size="sm" variant="outline">
-        Exportar
+        Export
       </Button>
     </SectionActions>
   </SectionHeader>
@@ -167,13 +167,13 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'level',
     title: 'The rank is the outline’s',
-    note: 'Three sections nested: h2 directly in the page, h3 inside it, h4 inside that — none of them told. level="5" on the last one overrides the outline and typography warns in development about a skip.',
+    note: 'Three sections nested: h2 directly in the page, h3 inside it, h4 inside that — none of them told. level="5" on the last one overrides the outline.',
     snippet: defineSnippet({
       id: 'section-react-level',
       language: 'tsx',
       label: 'Nothing to write, and one override',
       source: `<Section>
-  <SectionHeading>Frota</SectionHeading>
+  <SectionHeading>Fleet</SectionHeading>
   <SectionBody>
     <Section>
       <SectionHeading>Heavy vehicles</SectionHeading>
@@ -198,7 +198,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'separation',
     title: 'Space, a rule, or a surface',
-    note: 'Three sections on the page’s sunken canvas: separated by the family’s own spacing and the label alone, by a divider under the header, and by a surface with an edge and a radius — no shadow, no hover, because a section is not a card.',
+    note: 'Three sections on the page’s sunken canvas: separated by the section’s own spacing and the label alone, by a divider under the header, and by a surface with an edge and a radius — no shadow, no hover, because a section is not a card.',
     snippet: defineSnippet({
       id: 'section-react-separation',
       language: 'tsx',
@@ -226,7 +226,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'Three depths',
       source: `<Section size="lg">
-  <SectionHeading>Frota</SectionHeading>
+  <SectionHeading>Fleet</SectionHeading>
   <SectionBody>
     <Section>
       <SectionHeading>Heavy vehicles</SectionHeading>
@@ -242,7 +242,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the section does not choose',
     note: 'A nine-word heading wraps, a long eyebrow wraps in small capitals, a translated description keeps its measure, and a header with no actions leaves no vacancy at the end of the row.',
     snippet: defineSnippet({
       id: 'section-react-content',
@@ -272,7 +272,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'defaults',
     title: 'Setting it once, and reaching past it',
-    note: 'The provider carries size, divider, ground, heading and sticky for every section under it; render turns the heading into a link while the family keeps the rank and the identifier; a hash link reaches the root by its id.',
+    note: 'The provider carries size, divider, ground, heading and sticky for every section under it; render turns the heading into a link while the section keeps the rank and the identifier; a hash link reaches the root by its id.',
     snippet: defineSnippet({
       id: 'section-react-defaults',
       language: 'tsx',
@@ -374,7 +374,7 @@ export const REACT_SECTION_DOCS = {
         'Ref<HTMLElement>',
         '—',
         'every part',
-        'Reaches the element itself; no imperative handle is invented for a family with no state',
+        'Reaches the element itself; no imperative handle is invented for a component with no state',
       ],
       [
         'useSection()',
@@ -402,8 +402,8 @@ export const REACT_SECTION_DOCS = {
       'A description outside SectionTitle is not styled: the stylesheet reaches it as a child of the title, so SectionDescription is written inside SectionTitle and nowhere else.',
       'The practice is the WAI-ARIA APG’s Landmark Regions (w3.org/WAI/ARIA/apg/practices/landmark-regions/): a section element with an accessible name is a region landmark. The root is aria-labelledby its heading once one is rendered, so a section with a heading appears in the landmark list under the heading’s words, and one without a heading is a plain section that clutters nothing.',
       'The rank is real. The heading renders h1 to h6 from the outline typography keeps — h2 directly in a page body, one deeper inside another section’s body — and level overrides it. A heading rendered into another element through render carries role="heading" and aria-level, so the outline survives an editable or linked title.',
-      'The body is one HeadingLevel deeper, which is what keeps a nested section, a collapsible or a table caption at the right rank without either family reading the other. The HTML Standard requires each heading to be at most one deeper than the one before, and stepping by exactly one is the only way to hold that in a tree assembled from components.',
-      'The root carries a scroll margin the height of the page chrome, so a hash link to the section lands under the header rather than behind it. The id comes from useId or the consumer, and the heading’s id is derived from it, so an anchor-nav family later has both to reach.',
+      'The body is one HeadingLevel deeper, which is what keeps a nested section, a collapsible or a table caption at the right rank without either component reading the other. The HTML Standard requires each heading to be at most one deeper than the one before, and stepping by exactly one is the only way to hold that in a tree assembled from components.',
+      'The root carries a scroll margin the height of the page chrome, so a hash link to the section lands under the header rather than behind it. The id comes from useId or the consumer, and the heading’s id is derived from it, so an anchor navigation has both to reach.',
       'Nothing here is interactive. The actions slot holds the consumer’s own controls, in the page tab sequence like any other; the sticky header is CSS and takes no focus.',
     ],
     snippets: [
@@ -419,13 +419,13 @@ export const REACT_SECTION_DOCS = {
   data-ground="none"
   data-heading="label"
   data-divider
-  id="itens"
-  aria-labelledby="itens-heading"
+  id="order-items"
+  aria-labelledby="order-items-heading"
 >
   <div data-part="header">
     <div data-part="title">
       <span data-part="eyebrow">36 items</span>
-      <h2 data-part="heading" id="items-heading">
+      <h2 data-part="heading" id="order-items-heading">
         Order items
       </h2>
       <div data-part="tags">…</div>
@@ -439,7 +439,7 @@ export const REACT_SECTION_DOCS = {
       defineSnippet({
         id: 'section-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the section for an application',
         source: `[data-ui='section'] {
   --slotted-section-gap: var(--slotted-space-6);
   --slotted-section-spacing: var(--slotted-space-10);
