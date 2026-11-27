@@ -92,7 +92,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'ratio',
     title: 'A ratio decided on the image renders an AspectRatio inside its root',
-    note: 'landscape, portrait and wide frames at the column’s width, each holding its shape before the picture arrives and cropping it with fit once it has. The frame is the other family’s, composed rather than restated.',
+    note: 'landscape, portrait and wide frames at the column’s width, each holding its shape before the picture arrives and cropping it with fit once it has. The frame is AspectRatio’s, composed rather than restated.',
     snippet: defineSnippet({
       id: 'image-react-ratio',
       language: 'tsx',
@@ -187,7 +187,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'interactive',
     title: 'A thumbnail that is a link, and one that is a button',
-    note: 'render puts the root on an a or a button; the family paints the focus ring outside the box and a strong edge on hover, and touches the photograph itself for neither. A picture that opens a dialog is a button, and the dialog is where the zoom lives.',
+    note: 'render puts the root on an a or a button; Image paints the focus ring outside the box and a strong edge on hover, and touches the photograph itself for neither. A picture that opens a dialog is a button, and the dialog is where the zoom lives.',
     snippet: defineSnippet({
       id: 'image-react-interactive',
       language: 'tsx',
@@ -350,7 +350,7 @@ export const REACT_IMAGE_DOCS = {
         "'idle' | 'loading' | 'loaded' | 'error'",
         '—',
         'Image',
-        'Where the picture is. Supplied, it wins over what the family derives from the element',
+        'Where the picture is. Supplied, it wins over what Image derives from the element',
       ],
     ]),
     events: [
@@ -362,7 +362,7 @@ export const REACT_IMAGE_DOCS = {
       {
         name: 'onLoad, onError',
         payload: 'SyntheticEvent<HTMLImageElement>',
-        when: 'The element’s own events, composed with the family’s: the consumer’s handler runs first, on every attempt.',
+        when: 'The element’s own events, composed with Image’s: the consumer’s handler runs first, on every attempt.',
       },
     ] satisfies EventRow[],
     composition: apiRows([
@@ -378,14 +378,14 @@ export const REACT_IMAGE_DOCS = {
         '(props) => ReactNode',
         '—',
         'Image',
-        'Renders the picture into the consumer’s own element — a Next.js Image — while the family keeps reporting the load',
+        'Renders the picture into the consumer’s own element — a Next.js Image — while Image keeps reporting the load',
       ],
       [
         'ref',
         'Ref<HTMLImageElement>',
         '—',
         'Image',
-        'Reaches the img; composed with the one the family reads the load with, never replaced',
+        'Reaches the img; composed with the one Image reads the load with, never replaced',
       ],
       [
         'className, style',
@@ -410,10 +410,10 @@ export const REACT_IMAGE_DOCS = {
       ],
     ]),
     accessibility: [
-      'There is no image pattern in the WAI-ARIA Authoring Practices; the applicable guidance is the W3C WAI alt decision tree, and the family follows it by making alt required in the type: an informative picture says what it shows, a decorative one says "" and is skipped, a functional one (a link, a button) says what it does.',
+      'There is no image pattern in the WAI-ARIA Authoring Practices; the applicable guidance is the W3C WAI alt decision tree, and Image follows it by making alt required in the type: an informative picture says what it shows, a decorative one says "" and is skipped, a functional one (a link, a button) says what it does.',
       'The img is never taken out of the DOM. While the picture loads it is transparent over the ground; after it fails it takes no box and the fallback takes its place — but its alt is still the name a reader hears, so a broken thumbnail is announced as what it was meant to show.',
       'The placeholder is aria-hidden and the blurred preview inside it has an empty alt: neither is content. The fallback is not hidden, because a consumer may put a retry button in it, and it is out of the flow until the picture fails so that button is neither focusable nor announced before then.',
-      'A picture is not a control and paints nothing at rest. render can make the root an a or a button, and for exactly that case the family paints the focus ring outside the box and a 2px strong edge on hover — color and geometry, not the photograph — and holds the hover back on a disabled button.',
+      'A picture is not a control and paints nothing at rest. render can make the root an a or a button, and for exactly that case Image paints the focus ring outside the box and a 2px strong edge on hover — color and geometry, not the photograph — and holds the hover back on a disabled button.',
       'The picture crosses over the ground on --slotted-duration-short, which prefers-reduced-motion collapses to 1ms in the theme; nothing loops. Under forced colors the ground becomes Canvas, the edge ButtonBorder, and the glyph keeps currentColor; the photograph is left alone by the user agent’s own rule.',
       'A caption belongs in a figcaption after the frame, and is not repeated in the alt; zoom and preview belong to Dialog, opened from a root render made a button.',
     ],
@@ -428,7 +428,7 @@ export const REACT_IMAGE_DOCS = {
       defineSnippet({
         id: 'image-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Image for an application',
         source:
           "[data-ui='image'] {\n  --slotted-image-radius: var(--slotted-radius-lg);\n  --slotted-image-placeholder-background: var(--slotted-tone-secondary-surface);\n  --slotted-image-placeholder-blur: 1.5rem;\n}\n\n/* Logotypes shown whole, on a neutral tile. */\n[data-ui='image'][data-fit='contain'] {\n  --slotted-image-background: var(--slotted-surface-sunken);\n}",
       }),

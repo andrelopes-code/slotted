@@ -1,0 +1,78 @@
+---
+title: Image
+description: A picture in a frame decided before it loads, with a placeholder until it arrives and a fallback after it fails.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## A decided frame
+
+`ratio` renders an `AspectRatio` inside the root and lays the picture out as `framed`: the box holds its proportion before the first byte arrives, and the picture fills it. `alt` says what the picture shows; the React type requires it, and `alt=""` marks a picture that is decoration beside its own text. `priority` marks the picture the page is waiting for: it loads eagerly with a high fetch priority.
+
+## Reserved space
+
+Nothing is reserved without a decision. `width` and `height` reserve the picture's own proportion before it loads, and the picture stays at its own size up to the width of its parent (`layout="intrinsic"`, the default). `layout="fill"` takes the parent's box in both axes, so the parent needs a height of its own: here an `AspectRatio`. A parent without a height leaves the picture at its intrinsic height. A `ratio` implies `layout="framed"` unless `layout` states another value.
+
+<Example name="sizing" />
+
+## Ratios
+
+`ratio` takes `square`, `landscape` (4:3), `portrait` (3:4), `video` (16:9) or `wide` (21:9), a number, or a pair for any other proportion. The frame is the one `AspectRatio` draws; `fit` decides how the picture is cropped inside it.
+
+<Example name="ratio" wide />
+
+## Fit
+
+`fit` is `object-fit`. `cover` (the default) crops the picture to fill the frame, `contain` shows it whole, `fill` stretches it, `none` draws it at its natural size and `scale-down` takes the smaller of `none` and `contain`. The picture here is 480 by 360 pixels, larger than each frame, so `none` crops it and `scale-down` shrinks it.
+
+<Example name="fit" wide />
+
+## Focal point
+
+`position` is the point a crop keeps: `center` (the default), `top`, `bottom`, `start`, `end`, or any `object-position` value, which Image writes on the instance as `--slotted-image-position`. `start` and `end` follow the writing direction and swap sides on a right-to-left page, which `object-position` alone does not do. The harbor panorama keeps its left, center or right third in a square frame; the pallet area keeps its top, bottom or a point in between in a 16:9 frame.
+
+<Example name="position" wide />
+
+## Corner and edge
+
+`radius` takes `none`, `sm`, `md` or `lg` from the radius scale, and every layer is cut to the same corner. `bordered` draws a subtle edge inside the box, for a picture whose background matches the page. The edge is inset, so it moves nothing.
+
+<Example name="appearance" wide />
+
+## Before the picture arrives
+
+`placeholder` decides what stands under the picture until it reports `loaded`: `none`, `surface` (the default, the sunken ground) or `blur`, which scales and blurs `placeholderSrc`, usually a small data URI. Content placed over the ground draws on top of it: `placeholderContent` in React, a child with `slImagePlaceholder` in Angular. The placeholder is hidden from assistive technology. These examples hold the status at `loading` with the `status` prop, which wins over what the element reports.
+
+<Example name="placeholder" />
+
+## After the picture fails
+
+When the request fails, the status becomes `error` and the fallback takes the picture's place: the `image-off` glyph on the ground, or the content provided (`fallback` in React, a child with `slImageFallback` in Angular). `fallbackSrc` is tried first on the component's own `img`: the status stays `loading` while it loads and reaches `error` only if it fails too. Without a ratio or dimensions nothing is reserved, so the box is the size of the fallback. The retry button changes `src`, which starts a new request.
+
+<Example name="error" />
+
+## Art direction and formats
+
+`sources` renders a `picture` element: one `source` per entry, in order, and the `img` last. An entry takes `srcSet`, `media`, `type` and `sizes`, and the browser uses the first entry that matches. Resize the window below 480 pixels or above 1200 pixels and the picture changes; between the two, the `src` shows.
+
+<Example name="sources" />
+
+## Status
+
+The status is `idle` with no `src`, `loading` while the request is out, `loaded` once the picture reports and `error` after the last URL failed. React reports `loaded` and `error` through `onStatusChange`; Angular emits them through `statusChange`. A new `src` restarts at `loading`, or at `idle` with no source, without a report, so the buttons set those two themselves. A status passed in through `status` is never reported.
+
+<Example name="status" />
+
+## A picture that is a control
+
+React's `render` and an Angular element that carries `slImage` put the root on an `a` or a `button`. For that case Image paints the focus ring outside the box and a strong edge on hover, and leaves the picture itself alone. The `alt` becomes the name of the control, so it says what the control does.
+
+<Example name="interactive" />
+
+## Inside a card
+
+A `CardMedia` region holds a landscape Image. `ImageDefaultsProvider` in React and `provideImageDefaults` in Angular set `bordered` and `radius` once for every Image below them, and an Image that states a value keeps it. Each picture is decoration (`alt=""`) because the heading of its card names the site, and each card keeps the focal point its picture needs.
+
+<Example name="in-context" wide />
