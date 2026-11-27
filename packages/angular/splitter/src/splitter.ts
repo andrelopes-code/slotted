@@ -12,6 +12,7 @@ import {
   stepExtent,
 } from '@slotted/core/extent';
 import { createControllable } from '@slotted/core/state';
+import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
   booleanAttribute,
@@ -26,6 +27,7 @@ import {
   input,
   model,
   output,
+  PLATFORM_ID,
   signal,
   untracked,
   ViewEncapsulation,
@@ -148,6 +150,7 @@ export class SlSplitter {
 
   protected readonly dragging = signal(false);
   private readonly regionId = signal<string | undefined>(undefined);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   /** The fraction to come back to after a collapse; the value at the moment of the collapse. */
   private restore = 0.5;
   private release: (() => void) | null = null;
@@ -210,6 +213,8 @@ export class SlSplitter {
       if (target === null) return;
 
       target.style.setProperty('--slotted-splitter-value', String(this.value()));
+      /* The region is named in the browser, as React names it after mount. */
+      if (!this.browser) return;
       if (target.id === '') target.id = this.ids.next();
       this.regionId.set(target.id);
     });
@@ -252,6 +257,8 @@ export class SlSplitter {
 
   private geometry() {
     const box = this.container();
+    /* A server document has no layout: every limit falls back to its fraction. */
+    if (!this.browser) return { box, rect: undefined, rtl: false, span: 0 };
     const rect = box?.getBoundingClientRect();
     const span =
       rect === undefined ? 0 : this.resolvedOrientation() === 'vertical' ? rect.width : rect.height;

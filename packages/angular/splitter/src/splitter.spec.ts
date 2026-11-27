@@ -1,4 +1,4 @@
-import { Component, signal, viewChild } from '@angular/core';
+import { Component, PLATFORM_ID, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -109,6 +109,24 @@ describe('anatomy', () => {
     for (const child of bar.children) {
       expect(child.getAttribute('aria-hidden')).toBe('true');
     }
+  });
+});
+
+/* A server document has no layout and no computed style: the bar measures in the browser. */
+describe('the server render', () => {
+  it('writes the role and the values without measuring, and names no region yet', () => {
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const fixture = TestBed.createComponent(Host);
+    const workspace = fixture.nativeElement.querySelector('#workspace') as HTMLElement;
+    const measured = vi.spyOn(workspace, 'getBoundingClientRect');
+
+    fixture.detectChanges();
+
+    const bar = fixture.nativeElement.querySelector('[data-ui="splitter"]') as HTMLElement;
+    expect(measured).not.toHaveBeenCalled();
+    expect(bar.getAttribute('role')).toBe('separator');
+    expect(bar.getAttribute('aria-valuenow')).toBe('50');
+    expect(bar.hasAttribute('aria-controls')).toBe(false);
   });
 });
 
