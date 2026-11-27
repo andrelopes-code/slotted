@@ -125,7 +125,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'playground',
     title: 'Playground',
-    note: 'Open the trigger and apply My region: the line below changes to the view the family handed over. Press Sort by total to make the view in use differ from its saved form.',
+    note: 'Open the trigger and apply My region: the line below changes to the view that was handed over. Press Sort by total to make the view in use differ from its saved form.',
     snippet: defineSnippet({
       id: 'saved-views-react-playground',
       language: 'tsx',
@@ -146,7 +146,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'saved-views-react-modified',
       language: 'tsx',
-      label: 'The comparison is the family’s; the grid is the consumer’s',
+      label: 'The comparison belongs to SavedViews; the grid belongs to the application',
       source: `<SavedViews
   builtIn={defaults}
   current={{ ...late, query: { ...late.query, sort: byTotal } }}
@@ -251,7 +251,7 @@ const grid = usePersistedGridView({
   {
     id: 'with-data-grid',
     title: 'Over a data grid',
-    note: 'The family above a DataGrid bound through usePersistedGridView: the store opens on Late orders, the default. Sort a column, hide one or change the search, and the trigger says Modified; apply High value and the grid takes its sort and its compact density.',
+    note: 'SavedViews above a DataGrid bound through usePersistedGridView: the store opens on Late orders, the default. Sort a column, hide one or change the search, and the trigger says Modified; apply High value and the grid takes its sort and its compact density.',
     snippet: defineSnippet({
       id: 'saved-views-react-grid',
       language: 'tsx',
@@ -412,10 +412,10 @@ export const REACT_SAVED_VIEWS_DOCS = {
       ],
     ]),
     accessibility: [
-      'No WAI-ARIA Authoring Practices pattern covers a list of named views, so the family is built from the ones that do: the trigger opens a non-modal dialog (aria-haspopup="dialog", aria-expanded, aria-controls) held by the popover family, and each row’s actions control is the Menu Button pattern held by the menu family. Inside the panel everything is a native button, a list and a form in native tab order.',
+      'No WAI-ARIA Authoring Practices pattern covers a list of named views, so SavedViews is built from the ones that do: the trigger opens a non-modal dialog (aria-haspopup="dialog", aria-expanded, aria-controls) held by the popover family, and each row’s actions control is the Menu Button pattern held by the menu family. Inside the panel everything is a native button, a list and a form in native tab order.',
       'The root is a group named Views, so the trigger reads “Late orders Modified, button, Views group”. The view in use carries aria-current="true" and a check; the default view reads “default” after its name from a hidden word beside the pin. Modified is a word and a dot, never the dot alone.',
-      'Escape inside a form or a confirmation cancels it and keeps the panel open — the popover asks to close in the capture phase and the family refuses that request; a second Escape closes the panel and focus returns to the trigger. A submitted form focuses the row it changed, a cancelled one the control that opened it, a confirmed delete the row above.',
-      'An empty or duplicate name marks the field invalid, and the error joins the input’s description through the field family. Applying, saving, renaming, deleting and moving the default are announced politely through the shared live announcer, because each changes something outside the focused control.',
+      'Escape inside a form or a confirmation cancels it and keeps the panel open — the popover asks to close in the capture phase and SavedViews refuses that request; a second Escape closes the panel and focus returns to the trigger. A submitted form focuses the row it changed, a cancelled one the control that opened it, a confirmed delete the row above.',
+      'An empty or duplicate name marks the field invalid, and the error joins the input’s description through the field component. Applying, saving, renaming, deleting and moving the default are announced politely through the shared live announcer, because each changes something outside the focused control.',
     ],
     snippets: [
       defineSnippet({
@@ -451,7 +451,7 @@ export const REACT_SAVED_VIEWS_DOCS = {
       defineSnippet({
         id: 'saved-views-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning SavedViews for an application',
         source: `[data-ui='saved-views'] {
   --slotted-saved-views-panel-inline-size: 22rem;
 }`,

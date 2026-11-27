@@ -1,0 +1,78 @@
+---
+title: Saved Views
+description: Keeps the arrangement of a list (columns, sort, search, density) as named views that a reader applies, overwrites, renames and deletes.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Views of a list
+
+A view is the arrangement of a list: its column state, its query (search, filters, sort) and its density. The trigger names the view in use and opens a panel with the views the reader saved. `SavedViews` applies nothing to a grid. `current` is the view the grid shows now, `builtIn` is the application's own arrangement, and `onViewApply` in React or `viewApply` in Angular hands over the view to write into the grid; the Angular output carries `{ view, request }`. `defaultState` gives an unbound instance its views as `{ views, defaultId, activeId }`, and each saved view holds an id, a name and the line of text `serializeGridView` writes. In the example above a button stands in for the grid: Sort by total changes the current view, and the field under the bar shows it as it is kept. Apply a view and the field changes to its line.
+
+## Modified and Revert
+
+The view in use is modified when `current` differs from it. The two are compared as their serialized lines of text, which already normalize an untouched column order and width. The trigger then adds a dot and the word Modified, Revert appears beside it, and Save in the panel is enabled. Revert asks for the view in use again: `onViewApply` runs with the saved view and its request carries `action: 'revert'`. Here the current view starts with a sort that Late orders does not hold. Press Revert and read the line under the bar.
+
+<Example name="modified" wide />
+
+## Save as a new view
+
+Save as new view… opens a form above the footer. The name is trimmed. An empty name is refused with `messages.empty`, "Enter a name for the view". A name that another view has, compared without regard to case and including the name of the built-in view, is refused with `messages.duplicate`. The field is invalid and the message joins its description. A valid name creates a view from the current one with a new id and makes it the view in use; the panel stays open and focus goes to the new view. Save, the other footer button, overwrites the view in use with the current one, closes the panel and returns focus to the trigger. Save is disabled on the built-in view and while nothing is modified.
+
+<Example name="save-as" wide />
+
+## Rename
+
+The actions button of a row opens a menu with Rename, Set as default and Delete. Rename replaces the row with a form holding the name. The rules of the name are those of Save as new view…, except that a view may keep its own name. Enter submits with the reason `submit` and focus returns to the renamed view. Escape cancels the form, returns focus to the actions button and leaves the panel open. Every change reaches `onStateChange` in React and `stateChangeRequest` in Angular with an `action` and a `reason`; the line under the bar prints both for the last request.
+
+<Example name="rename" wide />
+
+## Delete
+
+Delete asks in the row, naming the view, with Cancel and Delete in the danger tone. Focus lands on Cancel. Confirming removes the view with the reason `remove` and moves focus to the view above. A deleted view that was in use or the default leaves the built-in view in its place. The grid keeps its arrangement, so the trigger reads Modified. Delete Late orders, the view in use, to see it.
+
+<Example name="delete" wide />
+
+## The default view
+
+Set as default moves a pin to a view and a visually hidden word `default` beside its name. The pin marks the view that a visit opens on. When no view is the default, the pin sits on the built-in view. `SavedViews` only records the choice in `defaultId`; opening the next visit on that view is the work of the store, as in the persistence section below. Here High value starts as the default, and the line under the bar names the view a visit opens on.
+
+<Example name="default-view" />
+
+## The built-in view
+
+The built-in view comes first in the list. Its name is `messages.builtIn`, Default unless overridden, and applying it hands back `builtIn`. It is never renamed, overwritten or deleted: its menu holds only Set as default, and Save is disabled while it is in use. Save as new view… keeps a change made on it. `messages` lays words over the language in force, key by key; `label` names the group and the panel. This example starts on the built-in view, names it Standard layout and names the group Order views. A saved view cannot take the name Standard layout either.
+
+<Example name="built-in" wide />
+
+## Controlled
+
+Pass `state` to own the views and `open` to own the panel; in Angular, bind `[(state)]` and `[(open)]`. Every change arrives as a request before it commits, with `value`, `previous`, `reason`, `action`, `source` and `cancel()`. `cancel()` refuses the change: nothing is applied, and the form or the confirmation stays in its row. In React the views move only when `state` is passed back. `defaultState` and `defaultOpen` start an unbound instance instead. Here the application refuses to delete Late orders, which the team shares, and prints the state of the panel and the number of views.
+
+<Example name="controlled" />
+
+## Opening from code
+
+In React, `ref` gives a handle with `element`, `focus()`, `open()`, `close()` and `apply(id)`. In Angular, `exportAs="slSavedViews"` gives `show()`, `hide()`, `focus()` and `apply(id)`. Opening, closing and applying through the handle carry the reason `programmatic`, and `apply(null)` applies the built-in view. A programmatic apply reaches `onViewApply` like a press does. Press Apply High value with the panel closed: the line under the bar reads `apply · programmatic`.
+
+<Example name="handle" wide />
+
+## Kept across visits
+
+`usePersistedSavedViews` in React and `persistedSavedViews` in Angular keep the views in `localStorage` under a `key`. The entry is read once with `parseSavedViews`, which is total, so a malformed entry is no views. It is written after every change. A store that throws leaves the views in memory, and `storage: null` keeps them there on purpose. `storage` takes any object with `getItem`, `setItem` and `removeItem`. In React the hook returns `state` and `onStateChange` for `SavedViews`; in Angular it returns `state`, a writable signal bound with `[(state)]`. This example passes a store in memory, so the field shows the entry as it is written.
+
+<Example name="persistence" wide />
+
+## Over a data grid
+
+The usual pairing is `SavedViews` above a `DataGrid` that keeps its own view with `usePersistedGridView` in React or `persistedGridView` in Angular. `current` is the grid's column state, query and density. A store that holds no view in use and a default opens the visit on the default, and `openedDefault` gives that view once, for the grid's defaults. The store here holds Late orders as the default, so the grid opens on its search and its sort. `columns` goes to both components, so views are serialized against the model. Sort a column and the trigger says Modified. Apply High value and the grid takes its sort and its compact density.
+
+<Example name="with-data-grid" wide />
+
+## Long names
+
+In the trigger, a name longer than the room is cut with an ellipsis, and the whole name stays in `title` and in the DOM. In the list, a name wraps, and an unbroken reference breaks anywhere so the actions button stays in its row.
+
+<Example name="long-names" />
