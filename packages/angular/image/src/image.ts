@@ -146,6 +146,8 @@ interface Derived {
     'data-ui-image': '',
     'data-part': 'root',
     'data-part-root': '',
+    /* The text alternative is the picture's: the root carries no alt. */
+    '[attr.alt]': 'null',
     '[attr.data-layout]': 'resolvedLayout()',
     '[attr.data-fit]': 'resolvedFit()',
     '[attr.data-position]': 'positionAttribute()',

@@ -122,6 +122,15 @@ describe('SlImage', () => {
     expect(fallbackOf(root).hasAttribute('aria-hidden')).toBe(false);
   });
 
+  /* The text alternative belongs to the picture: a div with alt is not valid HTML. */
+  it('moves a static alt to the picture and leaves none on the root', () => {
+    const { query } = mount();
+    const root = query('#framed');
+
+    expect(pictureOf(root).getAttribute('alt')).toBe('Warehouse B');
+    expect(root.hasAttribute('alt')).toBe(false);
+  });
+
   it('starts with its own size, cropped, centerd, square-cornered and on a sunken ground', () => {
     const { query } = mount();
     const root = query('#plain');
