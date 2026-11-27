@@ -1,0 +1,78 @@
+---
+title: Description List
+description: Term and value pairs for the details of one record, in one to three columns, with copy, reveal and row actions.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Pairs
+
+A description list renders a `dl`. Each pair is an item that wraps one term and one description. In React the parts are `DescriptionList`, `DescriptionListItem`, `DescriptionListTerm` and `DescriptionListDescription`. In Angular the parts are the `slDescriptionList` directive on a `div`, `slDescriptionListItem` on a `div`, `slDescriptionListTerm` on a `dt` and `slDescriptionListDescription` on a `dd`. The component writes no ARIA role: the native `dl`, `dt` and `dd` carry the semantics. In row layout, every term shares one column sized to the widest term, up to `termWidth` (default `14rem`).
+
+## Layout
+
+`layout="row"` (default) puts the value beside its term. `layout="stack"` puts the value under its term. A row list folds to a stack when the list is narrower than `termWidth` plus `12rem` (`26rem` at the default width). The list measures its own width, so a list inside a drawer folds before a list in a page does.
+
+<Example name="layout" wide />
+
+## Columns
+
+`columns` sets how many pairs stand side by side: `1` (default), `2` or `3`. Each column sizes its own term track. The count drops one step as the list narrows: three columns become two below `48rem`, and two become one below `34rem`. Pairs follow DOM order.
+
+<Example name="columns" wide />
+
+## Variants
+
+`plain` (default) draws nothing between pairs and belongs inside a card, which already draws the box. `ruled` draws a hairline under every pair. `framed` draws an outer frame and tints the term cell, the form of a specification table.
+
+<Example name="variants" wide />
+
+## Spanning columns
+
+`span` on an item makes the pair take that many columns, for a value that needs more room than one column gives it, such as an address. A span larger than the column count is clamped to the count, so the list never grows a column it did not declare. In the example, the receiving window asks for three columns in a two-column list and takes two.
+
+<Example name="span" wide />
+
+## Row actions
+
+A row action is a second `dd` in the same item: `DescriptionListAction` in React, `slDescriptionListAction` on a `dd` in Angular. The action takes its own track at the end of the row. It carries `aria-describedby` that points at the term of its row, so a screen reader reads "Change" with the name of the field it changes. An `aria-describedby` written on the action is kept and joined to the term's id.
+
+<Example name="actions" wide />
+
+## Hints
+
+`DescriptionListHint` in React and `slDescriptionListHint` in Angular place one line of explanation inside the term. The hint is part of the term's text, so a screen reader reads it with the term. A list with hints folds from row to stack `8rem` wider than a list without them.
+
+<Example name="hint" wide />
+
+## Missing values
+
+`empty` draws a placeholder in place of the value. Without `placeholder`, the placeholder is a rule, and a visually hidden sentence ("Not provided" in the English catalog) tells a screen reader why the value is absent. With `placeholder`, the words are shown as written. In React, a description with no children, `null` or an empty string is empty without `empty`. In Angular the `empty` input is the only signal, because the component does not read projected content.
+
+<Example name="empty" wide />
+
+## Copy
+
+`copy` adds a button that writes the value to the clipboard. The button copies the rendered text, read at the moment of the press. `copyValue` sets another text, for a value shown formatted, such as an IBAN with spaces. When the write succeeds, the button shows a check in place of the clipboard glyph, sets `data-complete` and announces `messages.copied` through the live announcer. When the browser refuses the write, the component selects the value so that the reader copies it with the keyboard, and announces `messages.copyBlocked`. `onCopy` in React and `(copied)` in Angular receive `{ copied, selected, reason, value }` after either outcome.
+
+<Example name="copy" wide />
+
+## Clamp and reveal
+
+`clamp` holds the value to that many lines. Every character stays in the DOM. A toggle button appears only when the text needs more lines than the clamp allows, and it sets `aria-expanded`. Without props the description owns the state, starting from `defaultRevealed`. `revealed` makes it controlled: the value changes only when the new state is passed back. React calls `onRevealedChange(revealed, request)`. Angular emits `revealedChange` with the change request, and the new state is `$event.value`. `messages` on the list replaces the words of the toggle (`reveal`, `collapse`) and of the other controls (`copy`, `copied`, `copyBlocked`, `placeholder`) key by key.
+
+<Example name="reveal" wide />
+
+## Term width, alignment and fold width
+
+`termWidth` sets the maximum width of the term column, as a length. `valueAlign="end"` ends every value at the end of the row, so figures compare down the list. A stacked list ignores it. `minColumnWidth` takes `md` (default) or `sm` and sets the narrowest column before the count folds: `sm` holds two columns to `25rem` and three to `37.5rem`, against `34rem` and `48rem` for `md`.
+
+<Example name="sizing" wide />
+
+## Inside a card, with defaults
+
+The description list has no title and no header actions: a card supplies them. The value slot takes any content, such as a badge or a link. `DescriptionListDefaultsProvider` in React and `provideDescriptionListDefaults` in Angular set `layout`, `columns`, `variant`, `termWidth`, `minColumnWidth` and `valueAlign` once for every list below them. A list that states a value of its own keeps it: the second list in the example sets `variant="plain"` over the provided `ruled`.
+
+<Example name="composition" wide />

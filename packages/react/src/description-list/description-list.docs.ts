@@ -41,7 +41,7 @@ const anatomy: AnatomyRow[] = [
     element: 'dl',
     required: true,
     purpose:
-      'The grid, drawn by the family. It declares the term track, the value track and the action track, and every pair borrows them with subgrid.',
+      'The grid, drawn by the component. It declares the term track, the value track and the action track, and every pair borrows them with subgrid.',
   },
   {
     part: 'item',
@@ -206,7 +206,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'copy',
     title: 'A value worth taking away',
-    note: 'An identifier, a key, an ARN. The control writes the rendered text unless you state another, says it finished by its mark as well as its color for two seconds, and announces the result politely. Pressing it on this page selects the value instead: a browser refuses the clipboard inside an iframe that carries no clipboard-write permission, and the family does the part it still can.',
+    note: 'An identifier, a key, an ARN. The control writes the rendered text unless you state another, says it finished by its mark as well as its color, and announces the result politely. Where a browser refuses the clipboard, inside an iframe that carries no clipboard-write permission for instance, the control selects the value instead, so the reader can take it with the keyboard.',
     snippet: defineSnippet({
       id: 'description-list-react-copy',
       language: 'tsx',
@@ -254,7 +254,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'keyboard',
     title: 'Keyboard and announcement',
-    note: 'The family owns no key of its own: every control is a native button or your own link, so Tab, Enter and Space are the platform. Enter and Space are told apart from a press in the reason the request carries.',
+    note: 'The component owns no key of its own: every control is a native button or your own link, so Tab, Enter and Space are the platform. Enter and Space are told apart from a press in the reason the request carries.',
     snippet: defineSnippet({
       id: 'description-list-react-keyboard',
       language: 'tsx',
@@ -274,7 +274,7 @@ const events: EventRow[] = [
   {
     name: 'onCopy',
     payload: '(request: DescriptionListCopyRequest)',
-    when: 'After the clipboard write, whether or not the platform accepted it. It carries the exact text, the reason, copied — false where there is no clipboard or the write was refused — and selected, true where the family put the value under the reader’s own selection instead. It is not a ChangeRequest: there is nothing to cancel and no state the family holds.',
+    when: 'After the clipboard write, whether or not the platform accepted it. It carries the exact text, the reason, copied — false where there is no clipboard or the write was refused — and selected, true where the component put the value under the reader’s own selection instead. It is not a ChangeRequest: there is nothing to cancel and no state the component holds.',
   },
 ];
 
@@ -417,14 +417,14 @@ export const REACT_DESCRIPTION_LIST_DOCS = {
       ],
     ]),
     accessibility: [
-      'The rendered elements are a dl, a dt and a dd, and the family writes no role at all. HTML-AAM maps them to list, term and definition already, and MDN records that authoring the ARIA term and definition roles by hand changes how VoiceOver announces the construct. The APG has no pattern for a description list — twenty-nine patterns, and none of them is this — so the platform is the specification the family follows.',
+      'The rendered elements are a dl, a dt and a dd, and the component writes no role at all. HTML-AAM maps them to list, term and definition already, and MDN records that authoring the ARIA term and definition roles by hand changes how VoiceOver announces the construct. The APG has no pattern for a description list — twenty-nine patterns, and none of them is this — so the platform is the specification the component follows.',
       'The div around each pair is the second form the HTML Standard permits inside a dl, and it is what makes a pair one grid area. The row action is a second dd of the same group, because a dt may be followed by more than one dd.',
       'A row action is named by its own term through aria-describedby pointing at the dt, so a reader who tabs to "Change" hears which row it changes. GOV.UK repeats the term as visually hidden text inside every action, which a template system has to do; a reference says it once and cannot drift. A consumer aria-describedby is composed with rather than replaced.',
       'A value that is missing is drawn and said: the mark is geometry in CSS and the reason is real text in a visually hidden sibling, because color and shape alone never carry meaning.',
-      'The reveal toggle is the APG Disclosure pattern — role button, aria-expanded true while the content is visible, Enter and Space toggling — and the copy control is a plain button, so both take their keyboard behavior from the platform. The family adds no key of its own: a read-only list of pairs is not a composite widget, and inventing arrow navigation would take Tab away from controls that need it.',
+      'The reveal toggle is the APG Disclosure pattern — role button, aria-expanded true while the content is visible, Enter and Space toggling — and the copy control is a plain button, so both take their keyboard behavior from the platform. The component adds no key of its own: a read-only list of pairs is not a composite widget, and inventing arrow navigation would take Tab away from controls that need it.',
       'Clamping is visual only. Every character stays in the DOM, selectable, copyable and readable by a screen reader, which is what the repository means by never truncating without access.',
       'A finished copy is announced politely through the shared live announcer rather than a region this family owns, so two copies in one update are both heard; and the control changes its mark as well as its color, so a reader who cannot see the green still sees it finish.',
-      'A browser refuses the clipboard where the document is not focused, and inside an iframe carrying no clipboard-write permission — a Storybook page is both. A control that failed silently there would be indistinguishable from a broken one, so the family selects the value instead and announces that it did: the reader sees the selection and copies it with the keyboard.',
+      'A browser refuses the clipboard where the document is not focused, and inside an iframe carrying no clipboard-write permission. A control that failed silently there would be indistinguishable from a broken one, so the component selects the value instead and announces that it did: the reader sees the selection and copies it with the keyboard.',
       'A clamp is a maximum rather than a promise, so the reveal control appears only for a value that has more text than the clamp allows. A control that reveals nothing is one a reader presses once and learns to distrust.',
     ],
     snippets: [
@@ -438,7 +438,7 @@ export const REACT_DESCRIPTION_LIST_DOCS = {
       defineSnippet({
         id: 'description-list-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the component for an application',
         source:
           "[data-ui='description-list'] {\n  --slotted-description-list-term-width: 10rem;\n  --slotted-description-list-term-color: var(--slotted-text);\n  --slotted-description-list-row-gap: 0.5rem;\n  --slotted-description-list-rule-color: var(--slotted-border-strong);\n}",
       }),
