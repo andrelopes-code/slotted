@@ -1,5 +1,6 @@
 import { keyedProps } from '@slotted/core/selector-key';
-import { useCallback, useEffect, useRef } from 'react';
+import { Children, isValidElement, useCallback, useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 
 import { Badge } from '../badge';
 import { Container } from '../container';
@@ -21,6 +22,7 @@ import { useDetailPanel } from './detail-panel';
 import type {
   DetailPanelBodyProps,
   DetailPanelPartProps,
+  DetailPanelSectionEntry,
   DetailPanelSectionProps,
   DetailPanelSectionReason,
   DetailPanelSectionRootProps,
@@ -137,7 +139,7 @@ export function DetailPanelSection({
 
   const current = panel.current === name;
   const tabbed = panel.layout === 'tabs';
-  const identity = tabbed ? panel.identify?.(name) : undefined;
+  const identity = tabbed ? (panel.identify ?? panel.renderedIdentify.current)?.(name) : undefined;
   const present = tabbed
     ? panel.mount === 'eager' || current || (panel.mount === 'lazy' && panel.seen(name))
     : true;
@@ -189,12 +191,27 @@ export function DetailPanelSection({
   return <div {...rootProps} ref={setRef} />;
 }
 
+/**
+ * The sections written in a panel's tree, through the elements written inline,
+ * in document order: the root's first render, the server's included, holds the
+ * strip's entries before the sections register.
+ */
+export function writtenSections(children: ReactNode): DetailPanelSectionEntry[] {
+  return Children.toArray(children).flatMap((child) => {
+    if (!isValidElement<DetailPanelSectionProps>(child)) return [];
+    if (child.type !== DetailPanelSection) return writtenSections(child.props.children);
+    const { count, disabled, label, name } = child.props;
+    return [{ count, disabled, element: null, label, name }];
+  });
+}
+
 /** Hands the panel the strip's ids, so the sections can be wired to the tabs. */
 function StripBridge() {
   const tabs = useTabs();
   const panel = useDetailPanel();
   const latest = useRef(tabs.identify);
   latest.current = tabs.identify;
+  panel.renderedIdentify.current = tabs.identify;
   const { attachIdentify } = panel;
   useEffect(() => {
     attachIdentify((name) => latest.current(name));

@@ -82,6 +82,11 @@ export interface DetailPanelContextValue {
   identify: ((name: string) => DetailPanelIdentity) | undefined;
   /** The strip hands the root its `identify`, so the sections can be wired to the tabs. */
   attachIdentify: (identify: ((name: string) => DetailPanelIdentity) | undefined) => void;
+  /**
+   * The strip's `identify` as the strip renders: the header renders before the
+   * sections, so the first render, the server's included, wires them.
+   */
+  renderedIdentify: { current: ((name: string) => DetailPanelIdentity) | undefined };
   size: DetailPanelSize;
   status: DetailPanelStatus;
   /** The family's words in the language in force, with this panel's `messages` laid over them. */

@@ -20,6 +20,7 @@ import { useMessages } from '../i18n';
 import { usePage } from '../page';
 import { PageHeaderDefaultsProvider } from '../page-header';
 import { useDetailPanelDefaults } from './detail-panel-defaults';
+import { writtenSections } from './detail-panel-parts';
 import type {
   DetailPanelContextValue,
   DetailPanelIdentity,
@@ -111,7 +112,12 @@ export function DetailPanel({
 
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [headingId, setHeadingId] = useState<string | undefined>(undefined);
-  const [registry, setRegistry] = useState<Map<string, DetailPanelSectionEntry>>(() => new Map());
+  /* Read from the children too: the server runs no effect, and the strip renders before
+     the sections register. */
+  const [registry, setRegistry] = useState<Map<string, DetailPanelSectionEntry>>(
+    () => new Map(writtenSections(children).map((entry) => [entry.name, entry])),
+  );
+  const renderedIdentify = useRef<((name: string) => DetailPanelIdentity) | undefined>(undefined);
   const [identify, setIdentify] = useState<((name: string) => DetailPanelIdentity) | undefined>(
     undefined,
   );
@@ -241,6 +247,7 @@ export function DetailPanel({
     loading: resolvedLoading,
     mount: resolvedMount,
     register,
+    renderedIdentify,
     sections,
     seen: (name) => seen.current.has(name),
     select,

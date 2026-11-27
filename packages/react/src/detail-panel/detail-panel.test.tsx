@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/detail-panel/contract.json';
@@ -147,6 +148,18 @@ describe('DetailPanel', () => {
     expect(first?.querySelector('[data-ui="section"]')).toBeNull();
     /* The first section stands in when nothing is named. */
     expect(tabs()[0]?.getAttribute('aria-selected')).toBe('true');
+  });
+
+  /** The server runs no effect: the strip and the sections are wired in the first render. */
+  it('renders the strip and wires each section to its tab in the server render', () => {
+    const host = document.createElement('div');
+    host.innerHTML = renderToString(<Order layout="tabs" />);
+
+    const strip = [...host.querySelectorAll('[role="tab"]')];
+    expect(strip.map((tab) => tab.textContent)).toEqual(['Lines 4', 'History']);
+    const first = host.querySelector('[role="tabpanel"]');
+    expect(first?.id).toBe(strip[0]?.getAttribute('aria-controls'));
+    expect(first?.getAttribute('aria-labelledby')).toBe(strip[0]?.id);
   });
 
   it('forwards the strip’s request with its reason, and moves only when not cancelled', () => {
