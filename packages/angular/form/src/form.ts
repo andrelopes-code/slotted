@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -10,6 +11,7 @@ import {
   inject,
   input,
   output,
+  PLATFORM_ID,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
@@ -285,13 +287,16 @@ export class SlForm implements SlFormOwner, OnInit {
     () => this.resolvedSummary() === 'auto' && this.entries().length > 0,
   );
 
+  /* The server has no window, and its document no form.elements. */
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+
   constructor() {
-    this.attachUnloadGuard();
+    if (this.browser) this.attachUnloadGuard();
   }
 
   ngOnInit() {
     this.own.set(normalizeErrors(this.defaultErrors()));
-    this.readControls();
+    if (this.browser) this.readControls();
   }
 
   /**

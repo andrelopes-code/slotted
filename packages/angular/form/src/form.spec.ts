@@ -1,9 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/form/contract.json';
 import { SlFormActions, SlFormAside } from './form-actions';
@@ -212,6 +212,27 @@ describe('SlForm', () => {
     expect(summaryOf(fixture)?.getAttribute('data-ui')).toBe(contract.ui);
     const actions = fixture.nativeElement.querySelector('[data-part="actions"]') as HTMLElement;
     expect(actions.getAttribute('data-ui')).toBe(contract.ui);
+  });
+});
+
+/* A server has no window and its document no form.elements: the form reads both in the browser. */
+describe('SlForm on the server', () => {
+  it('renders without the window or the controls of the form', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [Host],
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+    const listen = vi.spyOn(window, 'addEventListener');
+    const elements = vi.spyOn(HTMLFormElement.prototype, 'elements', 'get');
+
+    const fixture = mount();
+
+    expect(formOf(fixture).getAttribute('data-ui')).toBe('form');
+    expect(listen.mock.calls.some(([type]) => type === 'beforeunload')).toBe(false);
+    expect(elements).not.toHaveBeenCalled();
+    listen.mockRestore();
+    elements.mockRestore();
   });
 });
 
