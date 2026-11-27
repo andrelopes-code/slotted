@@ -139,7 +139,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'error',
     title: 'Refused, and still full screen',
-    note: 'When the browser has no API or refuses, the region enters the layout and onFullscreenError says why — unsupported or refused. The panel prints the last error. A page that prefers nothing sets the state back to false from the same handler.',
+    note: 'When the browser has no API or refuses, the region enters the layout and onFullscreenError says why — unsupported or refused. The panel prints the last error. A controlled page that prefers no layout fallback sets the state back to false from the same handler.',
     snippet: defineSnippet({
       id: 'fullscreen-react-error',
       language: 'tsx',
@@ -187,7 +187,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'keyboard',
     title: 'The keyboard, key by key',
-    note: 'Tab reaches the control, Space or Enter presses it and the reason says keyboard. While full screen, Tab wraps inside the region. Escape in native full screen belongs to the browser — the family writes no listener and reports the leave as escape.',
+    note: 'Tab reaches the control, Space or Enter presses it and the reason says keyboard. While full screen, Tab wraps inside the region. Escape in native full screen belongs to the browser — Fullscreen writes no listener and reports the leave as escape.',
     snippet: defineSnippet({
       id: 'fullscreen-react-keyboard',
       language: 'tsx',
@@ -239,15 +239,21 @@ const handle = useFullscreen(chart);
   {
     id: 'composition',
     title: 'Defaults once, words and mark of the consumer',
-    note: 'A provider sets the control’s step and variant for a subtree. children and icon take a function of the state, so a “Present” control keeps following it; render puts the wiring on the consumer’s own element.',
+    note: 'A provider sets the mode, the navigation interface, the control’s step and its variant for a subtree. children and icon take a function of the state, so a “Present” control keeps following it; render puts the wiring on the consumer’s own element.',
     snippet: defineSnippet({
       id: 'fullscreen-react-composition',
       language: 'tsx',
       label: 'A provider and a label that follows the state',
       source: `<FullscreenDefaultsProvider size="sm">
   <Fullscreen>
-    <FullscreenTrigger icon={(on) => (on ? <X size={14} /> : <Presentation size={14} />)}>
-      {(on) => (on ? 'Terminar' : 'Apresentar')}
+    <FullscreenTrigger
+      icon={(on) => (
+        <Icon>
+          <Glyph name={on ? 'x' : 'presentation'} />
+        </Icon>
+      )}
+    >
+      {(on) => (on ? 'End presentation' : 'Present')}
     </FullscreenTrigger>
   </Fullscreen>
 </FullscreenDefaultsProvider>;`,
@@ -269,7 +275,7 @@ const events: EventRow[] = [
   {
     name: 'onClick',
     payload: 'the button’s own event',
-    when: 'On the control, before the family acts. preventDefault() refuses the press.',
+    when: 'On the control, before Fullscreen acts. preventDefault() refuses the press.',
   },
 ];
 
@@ -348,7 +354,7 @@ export const REACT_FULLSCREEN_DOCS = {
         'ReactNode | (fullscreen: boolean) => ReactNode',
         'maximize / minimize',
         'FullscreenTrigger',
-        'A mark in place of the family’s',
+        'A mark in place of the default one',
       ],
       [
         'disabled',
@@ -392,7 +398,7 @@ export const REACT_FULLSCREEN_DOCS = {
         '(props) => ReactNode',
         '—',
         'Fullscreen, FullscreenTrigger',
-        'Substitutes the element and hands it every attribute and the ref callback the family was going to write',
+        'Substitutes the element and hands it every attribute and the ref callback Fullscreen was going to write',
       ],
       [
         'ref',
@@ -418,7 +424,7 @@ export const REACT_FULLSCREEN_DOCS = {
     ]),
     accessibility: [
       'The control is a native button whose label says what the press does next, so it carries no aria-pressed: the APG Button pattern (w3.org/WAI/ARIA/apg/patterns/button/) keeps aria-pressed for a toggle whose label does not change. A screen reader hears “Full screen, button” and then “Exit full screen, button”.',
-      'Escape in native full screen belongs to the browser, and the family writes no listener for it; the specification makes it leave before any close watcher. In the layout, Escape asks through the one layer stack, so a list opened inside closes first.',
+      'Escape in native full screen belongs to the browser, and Fullscreen writes no listener for it; the specification makes it leave before any close watcher. In the layout, Escape asks through the one layer stack, so a list opened inside closes first.',
       'While the region is full screen, Tab wraps inside it: what is outside is not painted, and a focus there would be invisible. On the way out, focus returns to the element that held it when it came from outside, and the page’s and the region’s scroll return to where they were.',
       'Entering is announced politely with how to leave (“Full screen. Press Escape to exit.”), and leaving is announced too; the layout does not make the page inert, because an inert page would silence that announcement. The cost is that a screen reader’s virtual cursor can reach the covered page.',
     ],
@@ -447,7 +453,7 @@ export const REACT_FULLSCREEN_DOCS = {
       defineSnippet({
         id: 'fullscreen-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Fullscreen for an application',
         source: `[data-ui='fullscreen'] {
   --slotted-fullscreen-surface: var(--slotted-surface-sunken);
   --slotted-fullscreen-inset: var(--slotted-space-10);

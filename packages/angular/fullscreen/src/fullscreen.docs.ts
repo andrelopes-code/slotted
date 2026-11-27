@@ -133,7 +133,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'error',
     title: 'Refused, and still full screen',
-    note: 'When the browser has no API or refuses, the region enters the layout and fullscreenError says why — unsupported or refused. A page that prefers nothing sets the state back to false from the same handler.',
+    note: 'When the browser has no API or refuses, the region enters the layout and fullscreenError says why — unsupported or refused. A controlled page that prefers no layout fallback sets the state back to false from the same handler.',
     snippet: defineSnippet({
       id: 'fullscreen-angular-error',
       language: 'angular',
@@ -176,7 +176,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'keyboard',
     title: 'The keyboard, key by key',
-    note: 'Tab reaches the control, Space or Enter presses it and the reason says keyboard. While full screen, Tab wraps inside the region. Escape in native full screen belongs to the browser — the family writes no listener and reports the leave as escape.',
+    note: 'Tab reaches the control, Space or Enter presses it and the reason says keyboard. While full screen, Tab wraps inside the region. Escape in native full screen belongs to the browser — Fullscreen writes no listener and reports the leave as escape.',
     snippet: defineSnippet({
       id: 'fullscreen-angular-keyboard',
       language: 'angular',
@@ -223,15 +223,17 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Defaults once, words and mark of the consumer',
-    note: 'provideFullscreenDefaults sets the step and the variant for an injector. Projected words and a slFullscreenIcon mark replace the family’s, and read fs.fullscreen() to keep following the state.',
+    note: 'provideFullscreenDefaults sets the mode, the navigation interface, the control’s step and its variant for an injector. Projected words and a slFullscreenIcon mark replace the default ones, and read fs.fullscreen() to keep following the state.',
     snippet: defineSnippet({
       id: 'fullscreen-angular-composition',
       language: 'angular',
       label: 'A label and a mark that follow the state',
       source: `<section slFullscreen #fs="slFullscreen">
   <button slFullscreenTrigger variant="outline">
-    <ng-icon slFullscreenIcon [name]="fs.fullscreen() ? 'lucideX' : 'lucidePresentation'" />
-    {{ fs.fullscreen() ? 'Terminar' : 'Apresentar' }}
+    <span slFullscreenIcon slIcon>
+      <svg slGlyph [name]="fs.fullscreen() ? 'x' : 'presentation'"></svg>
+    </span>
+    {{ fs.fullscreen() ? 'End presentation' : 'Present' }}
   </button>
 </section>`,
     }),
@@ -380,7 +382,7 @@ export const ANGULAR_FULLSCREEN_DOCS = {
     ]),
     accessibility: [
       'The control is the consumer’s native button, whose label says what the press does next, so it carries no aria-pressed: the APG Button pattern (w3.org/WAI/ARIA/apg/patterns/button/) keeps aria-pressed for a toggle whose label does not change. A screen reader hears “Full screen, button” and then “Exit full screen, button”.',
-      'Escape in native full screen belongs to the browser, and the family writes no listener for it; the specification makes it leave before any close watcher. In the layout, Escape asks through the one layer stack, so a list opened inside closes first.',
+      'Escape in native full screen belongs to the browser, and Fullscreen writes no listener for it; the specification makes it leave before any close watcher. In the layout, Escape asks through the one layer stack, so a list opened inside closes first.',
       'While the region is full screen, Tab wraps inside it: what is outside is not painted, and a focus there would be invisible. On the way out, focus returns to the element that held it when it came from outside, and the page’s and the region’s scroll return to where they were.',
       'Entering is announced politely with how to leave, and leaving is announced too; the layout does not make the page inert, because an inert page would silence that announcement. The cost is that a screen reader’s virtual cursor can reach the covered page.',
     ],
@@ -407,7 +409,7 @@ export const ANGULAR_FULLSCREEN_DOCS = {
       defineSnippet({
         id: 'fullscreen-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Fullscreen for an application',
         source: `[data-ui='fullscreen'] {
   --slotted-fullscreen-surface: var(--slotted-surface-sunken);
   --slotted-fullscreen-inset: var(--slotted-space-10);

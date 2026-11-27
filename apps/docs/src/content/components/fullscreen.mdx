@@ -1,0 +1,62 @@
+---
+title: Fullscreen
+description: Gives a region the whole screen through the browser where the page may ask, and inside the page where it may not.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Native and layout modes
+
+`Fullscreen` marks the region that grows, and `FullscreenTrigger` is the control that moves it. In Angular, `slFullscreen` goes on the element you write, and `slFullscreenTrigger` goes on a `button`. At rest the region paints nothing, so it stays the container the page already had. With `mode="auto"`, the default, a press asks the browser for native full screen and falls back to the layout when the browser has no API or refuses. With `mode="layout"` the browser is never asked: the region is fixed over the page, the page behind stops scrolling, and Escape leaves. The root carries `data-fullscreen` while it is full screen, and `data-mode` says which way answered, `native` or `layout`. On the way out, focus, the page scroll and the region scroll return to where they were.
+
+<Example name="layout" />
+
+## Height of the screen
+
+The browser stretches the region and none of its children, so a region would keep the height of its content and leave the rest of the screen empty. `FullscreenContent`, or `slFullscreenContent` in Angular, marks the direct child that takes the height the other children leave. Here the header and the caption keep their own height and the card takes the rest. Without a content part, a region with a single child gives that child the height.
+
+<Example name="content" />
+
+## Controlled
+
+Pass `fullscreen` to own the state; `defaultFullscreen` sets the start of an uncontrolled region. Every move arrives first as a request with its reason: `pointer` or `keyboard` from the control, `programmatic` from code, and `escape` when the reader left on their own. React passes both to `onFullscreenChange(next, request)`. Angular binds `[(fullscreen)]` to a signal and receives the request on `fullscreenChangeRequest`. `cancel()` on the request refuses the move. Press the control with the mouse, then with Space, and read the reason.
+
+<Example name="controlled" />
+
+## Refused requests
+
+When the browser has no Fullscreen API, or rejects the request, the region enters the layout and the state stays true. `onFullscreenError` in React and `fullscreenError` in Angular report why: `unsupported` when the API is absent, as in a phone browser or an iframe without `allow="fullscreen"`, and `refused` when the browser rejected the request. A controlled page that prefers no layout fallback sets its state back to false from the same handler.
+
+<Example name="error" />
+
+## Overlays inside the region
+
+A select, menu or popover opened from inside a region in full screen draws its list inside the region, because the portal root follows the element the browser shows. In the layout, Escape closes the open list first, and a second Escape leaves.
+
+<Example name="overlays" />
+
+## The control
+
+`variant` is `ghost` for a bar that is already framed or `outline` for a control over content, which brings its own ground. `size` takes `sm`, `md` or `lg` from the control scale, so the control lines up with a button of the same step. `disabled` sets the native attribute and refuses the press. Words and mark follow the state: `Full screen` with the mark opening, then `Exit full screen` with the mark closing. The control is a native button whose label says what the press does next, so it carries no `aria-pressed`. Press any of them to see the region turn full screen.
+
+<Example name="trigger" />
+
+## Icon only
+
+`iconOnly` draws the control as a square from its height. The words stay in the markup, visually hidden, and remain the accessible name, so a screen reader still hears `Exit full screen` when the mark turns inward.
+
+<Example name="icon-only" />
+
+## Words and mark
+
+`messages` lays words over the language in force, key by key: `enter` and `exit` for the control, `entered` and `exited` for the announcements. `entered` should say how to leave. A mark of your own replaces the default one: the `icon` prop in React, which takes a node or a function of the state, and an element marked `slFullscreenIcon` in Angular, which reads `fs.fullscreen()` from the region's exported instance.
+
+<Example name="words" />
+
+## Defaults
+
+A defaults provider sets `mode`, `navigationUI`, `size` and `variant` once for every region and control under it: `FullscreenDefaultsProvider` in React, `provideFullscreenDefaults` in Angular. A region or control that states a value of its own keeps it. The third card below overrides the step and the variant.
+
+<Example name="defaults" />
