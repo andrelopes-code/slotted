@@ -16,7 +16,7 @@ export default function FormSubmit() {
         setSent(false);
         await new Promise((resolve) => setTimeout(resolve, 1500));
         setSending(false);
-        if (values.reference === 'PO-2041') {
+        if (values['reference'] === 'PO-2041') {
           return { reference: 'PO-2041 already exists. Use the next number.' };
         }
         setSent(true);

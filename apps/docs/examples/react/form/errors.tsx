@@ -14,7 +14,7 @@ export default function FormErrorsExample() {
       errors={errors}
       onErrorsChange={setErrors}
       onSubmit={(values) => {
-        if (Number(values.quantity) > 500) {
+        if (Number(values['quantity']) > 500) {
           return { quantity: 'Only 500 units of WH-4412 are in stock at Rotterdam.' };
         }
         setCreated(true);
@@ -25,10 +25,10 @@ export default function FormErrorsExample() {
         <FieldLabel>Product</FieldLabel>
         <TextField defaultValue="WH-4412 Pallet wrap" name="product" readOnly />
       </Field>
-      <Field invalid={errors.quantity === undefined ? undefined : true}>
+      <Field invalid={errors['quantity'] === undefined ? undefined : true}>
         <FieldLabel>Quantity</FieldLabel>
         <TextField defaultValue="800" inputMode="numeric" name="quantity" />
-        <FieldError>{errors.quantity?.[0]}</FieldError>
+        <FieldError>{errors['quantity']?.[0]}</FieldError>
       </Field>
       <FormActions>
         <Button type="submit">Reserve stock</Button>
