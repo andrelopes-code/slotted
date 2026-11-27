@@ -873,6 +873,15 @@ describe('AppShell', () => {
       } as DOMRect);
     }
 
+    /* A closed pane has nothing to resize: the separator stays in the DOM, hidden, as Angular's. */
+    it('keeps the separator of a closed pane in the DOM, hidden', () => {
+      render(<Resizable asideExtent={0.3} asideOpen={false} />);
+
+      const edge = document.querySelector('[data-part="aside-resizer"]');
+      expect(edge).not.toBeNull();
+      expect(edge).toHaveAttribute('hidden');
+    });
+
     it('is a focusable separator for the pane, valued in whole percentages of the shell', () => {
       render(<Resizable asideExtent={0.3} />);
       const edge = separator();

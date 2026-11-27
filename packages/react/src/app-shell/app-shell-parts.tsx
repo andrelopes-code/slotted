@@ -588,8 +588,6 @@ export function AppShellAsideResizer({
 
   useEffect(() => () => gesture.current?.(), []);
 
-  if (!shown) return null;
-
   const current = clamp(
     shell.asideExtent ?? rest ?? shell.minAsideExtent,
     shell.minAsideExtent,
@@ -719,6 +717,8 @@ export function AppShellAsideResizer({
     ),
     className,
     'data-part': 'aside-resizer',
+    /* A closed pane has nothing to resize: the separator stays in the DOM, hidden, as Angular's. */
+    hidden: !shown,
     onKeyDown: keyDown,
     onLostPointerCapture: endDrag,
     onPointerDown: pointerDown,
