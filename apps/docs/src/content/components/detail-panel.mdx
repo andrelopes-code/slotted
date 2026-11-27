@@ -1,0 +1,78 @@
+---
+title: Detail panel
+description: Shows one record: a header, named sections, a column of fields and a footer of actions, in a page, a drawer or a pane.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Record, sections and aside
+
+A detail panel is an `article` that holds one record. Its first child is the page header the application writes, and `recordKey` carries the identity of the record on screen. The sections stand in the main column, each with a label as its heading and a count as a badge after it. The aside stands beside them with the record's fields. The article is named by the page header's heading, so a screen reader announces the record by its identifier and customer. In React, `DetailPanelSection` is a child of `DetailPanelBody` and `aside` is a prop of the body. In Angular, a section is an `ng-template[slDetailPanelSection]` and the aside is an `aside[slDetailPanelAside]`, both inside `[slDetailPanelBody]`.
+
+## Layout
+
+`layout="stacked"` puts every section in the flow with a heading each. `layout="tabs"` draws a strip in the header's tabs slot and shows one section at a time, as the tabpanel of its tab. The section names, labels and counts are the same under both. A section's `actions` stand in the heading row when stacked and in a row above the content when tabbed. `DetailPanelTabs` in React and `[slDetailPanelTabs]` in Angular draw the strip, and render nothing under `stacked`, so the layout changes with one prop. Press the switch to change it.
+
+<Example name="layout" wide />
+
+## Aside
+
+`aside` names the column the fields take above 600 pixels of the panel's own width: `end`, `start`, or `none`. Below 600 pixels the columns are one, and the aside follows the sections. With `none` the application writes no aside and the sections take the whole width.
+
+<Example name="aside" wide />
+
+## Sizes
+
+`size` takes `sm`, `md` or `lg`. One step sets the header's default size, the sections' size, the gap between the columns and the aside's track, which is 14, 16 or 18 rem. The size does not change the heading rank: `level` sets that.
+
+<Example name="sizes" wide />
+
+## Current section
+
+The current section is a value, and every change to it is a request with a reason: `pointer` or `keyboard` from the strip, and `programmatic` from `scrollToSection()`. In React, `section` is controlled and `onSectionChange(section, request)` receives the request. In Angular, `section` is a model, `(sectionRequest)` emits the request, and the panel's `exportAs` reaches `scrollToSection()`. `request.cancel()` refuses the move before anything commits. Here a move to History by keyboard is refused: select Payments, then press ArrowRight on the strip. Under `stacked` the value arrives only as `programmatic`, scrolls the named section under the header, and marks it with `data-current`.
+
+<Example name="sections" wide />
+
+## Mounting tabbed sections
+
+`mount` decides when the content of a tabbed section exists. `active` mounts it only while the section is current. `lazy` mounts it the first time the section is current and keeps it. `eager` mounts every section at once. Type in the field of one section, switch tabs and come back: the text stays under `lazy` and `eager` and returns to its starting value under `active`. The axis has no effect under `stacked`.
+
+<Example name="mount" wide />
+
+## Loading
+
+`loading` marks the record as not arrived. The root carries `aria-busy`, each section shows three skeleton lines in place of its content, and the aside shows four. The tab labels stay, because they are known before the record. The page header's own `loading` is set on the header, as here, so the heading and the subheading draw their skeletons too. Toggle the switch to see the words arrive without the frame moving.
+
+<Example name="loading" wide />
+
+## Missing record
+
+`status` is `ready`, `not-found` or `error`. A record that does not exist and a request that failed need different words and different actions, so they are two values. Under either one the columns give way to the message, a `ResultState`, and the header and the footer stay, so a drawer opened on a deleted record still closes. In React the message is the `message` prop of the body. In Angular it is the element carrying `slDetailPanelMessage`.
+
+<Example name="status" wide />
+
+## Banner
+
+The banner stands between the header and the columns, as wide as both, for an alert about the record: changed on the server, locked, archived. It stays in the flow instead of disappearing like a toast, so it is read before the stale content. In React it is the `banner` prop of the body. In Angular it is the element carrying `slDetailPanelBanner`.
+
+<Example name="banner" wide />
+
+## Footer
+
+The footer stays at the bottom of whatever scrolls and holds an action bar. `scroll` says who scrolls: `ancestor`, the default, for a page or a drawer whose body scrolls, and `self` for a pane, where the root is the scroll container and needs a block size of its own. Scroll the panel: the last section stops above the footer. In React the footer is the `footer` prop of the panel. In Angular it is the element carrying `slDetailPanelFooter`.
+
+<Example name="footer" wide />
+
+## Moving between records
+
+When `recordKey` changes while focus is inside the panel, the scroller returns to its start and the heading takes focus, so a screen reader announces the new record. A `recordKey` that changes while focus is elsewhere moves nothing. Press the next control in the header, or Tab to it and press Enter.
+
+<Example name="navigation" wide />
+
+## Defaults
+
+`layout`, `aside`, `level`, `size`, `scroll` and `mount` are set once for every panel under a provider: `DetailPanelDefaultsProvider` in React, `provideDetailPanelDefaults` in Angular. A panel that states one of them keeps its own value. Both panels here sit under a provider with `aside="start"`, `layout="tabs"` and `size="sm"`; the second states `aside="end"` and `layout="stacked"`.
+
+<Example name="defaults" wide />

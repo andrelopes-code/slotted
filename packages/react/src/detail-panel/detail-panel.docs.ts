@@ -89,7 +89,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'In place of the columns under status="not-found" or "error": a centerd box, four space-12 tall, for a ResultState. The header and the footer stay, so a drawer opened on a deleted record still closes.',
+      'In place of the columns under status="not-found" or "error": a centered box, four space-12 tall, for a ResultState. The header and the footer stay, so a drawer opened on a deleted record still closes.',
   },
   {
     part: 'footer',
@@ -112,10 +112,10 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<DetailPanel recordKey={order.id}>
   <PageHeader>…</PageHeader>
   <DetailPanelBody aside={<OrderFields />}>
-    <DetailPanelSection name="linhas" label="Linhas" count={4}>
+    <DetailPanelSection name="lines" label="Lines" count={4}>
       <OrderLines />
     </DetailPanelSection>
-    <DetailPanelSection name="historico" label="History">
+    <DetailPanelSection name="history" label="History">
       <OrderHistory />
     </DetailPanelSection>
   </DetailPanelBody>
@@ -232,7 +232,7 @@ const order = ORDERS[index];
   layout="tabs"
   mount="lazy"
   onSectionChange={(section, request) => {
-    if (request.reason === 'keyboard' && section === 'historico') request.cancel();
+    if (request.reason === 'keyboard' && section === 'history') request.cancel();
     else setSection(section);
   }}
   recordKey={order.id}
@@ -294,7 +294,7 @@ const order = ORDERS[index];
       </AlertContent>
       <AlertActions>
         <Button size="sm" tone="warning">
-          Recarregar
+          Reload
         </Button>
       </AlertActions>
     </Alert>
@@ -384,7 +384,7 @@ const order = ORDERS[index];
       id: 'detail-panel-react-composition',
       language: 'tsx',
       label: 'A timeline in the history section',
-      source: `<DetailPanelSection label="History" name="historico">
+      source: `<DetailPanelSection label="History" name="history">
   <Timeline label="Order history" order="newest-first">
     {HISTORY.map((event) => (
       <TimelineItem key={event.time} {...event} />
@@ -446,149 +446,149 @@ export const REACT_DETAIL_PANEL_DOCS = {
         'string',
         '—',
         'DetailPanel',
-        'Present means the consumer owns the current section, for the life of the component. Under tabs the selected tab; under stacked the section marked data-current and scrolled under the chrome',
+        'Present means the consumer owns the current section, for the life of the component. Under tabs the selected tab; under stacked the section marked data-current and scrolled under the chrome.',
       ],
       [
         'defaultSection',
         'string',
         '—',
         'DetailPanel',
-        'The section an uncontrolled panel starts on, read once. With neither, a tabbed panel starts on its first section and a stacked one marks none',
+        'The section an uncontrolled panel starts on, read once. With neither, a tabbed panel starts on its first section and a stacked one marks none.',
       ],
       [
         'layout',
         "'stacked' | 'tabs'",
         'stacked',
         'DetailPanel, DetailPanelDefaultsProvider',
-        'Every section in the flow with a heading each, or a strip in the header’s tabs slot with one section shown. The section value is the same under both',
+        'Every section in the flow with a heading each, or a strip in the header’s tabs slot with one section shown. The section value is the same under both.',
       ],
       [
         'aside',
         "'end' | 'start' | 'none'",
         'end',
         'DetailPanel, DetailPanelDefaultsProvider',
-        'Which column the aside takes above 600 pixels. none says the consumer renders no aside and the body is one column at every width',
+        'Which column the aside takes above 600 pixels. none says the consumer renders no aside and the body is one column at every width.',
       ],
       [
         'level',
         "'1' | '2' | '3'",
         '2',
         'DetailPanel, DetailPanelDefaultsProvider',
-        'The heading rank the page-header defaults to; stacked sections take the rank below. 1 in a page of its own, 2 in a drawer or a pane',
+        'The heading rank the page-header defaults to; stacked sections take the rank below. 1 in a page of its own, 2 in a drawer or a pane.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'DetailPanel, DetailPanelDefaultsProvider',
-        'The page-header’s size default, the sections’ size, the gap between the columns and the aside’s track: 14, 16 or 18 rem',
+        'The page-header’s size default, the sections’ size, the gap between the columns and the aside’s track: 14, 16 or 18 rem.',
       ],
       [
         'scroll',
         "'ancestor' | 'self'",
         'ancestor',
         'DetailPanel, DetailPanelDefaultsProvider',
-        'Who scrolls. ancestor for a page or a drawer, whose body scrolls; self for a pane, where the root is the scroll container and the header sticks inside it',
+        'Who scrolls. ancestor for a page or a drawer, whose body scrolls; self for a pane, where the root is the scroll container and the header sticks inside it.',
       ],
       [
         'mount',
         "'active' | 'lazy' | 'eager'",
         'active',
         'DetailPanel, DetailPanelDefaultsProvider',
-        'Under tabs, when a section’s content exists: only while current, once it has been current, or always. Inert under stacked',
+        'Under tabs, when a section’s content exists: only while current, once it has been current, or always. Inert under stacked.',
       ],
       [
         'status',
         "'ready' | 'not-found' | 'error'",
         'ready',
         'DetailPanel',
-        'Whether the record is there. Under either failure the columns give way to the message and the header and footer stay',
+        'Whether the record is there. Under either failure the columns give way to the message and the header and footer stay.',
       ],
       [
         'loading',
         'boolean',
         'false',
         'DetailPanel',
-        'The record has not arrived: aria-busy on the root, skeleton lines in place of every section’s content and of the aside’s. The header’s own loading is bound on the header',
+        'The record has not arrived: aria-busy on the root, skeleton lines in place of every section’s content and of the aside’s. The header’s own loading is bound on the header.',
       ],
       [
         'recordKey',
         'string | number',
         '—',
         'DetailPanel',
-        'The identity of the record on screen, written as data-key. When it changes while focus is inside the root, the heading takes focus and the scroller returns to its start',
+        'The identity of the record on screen, written as data-key. When it changes while focus is inside the root, the heading takes focus and the scroller returns to its start.',
       ],
       [
         'footer',
         'ReactNode',
         '—',
         'DetailPanel',
-        'The row that stays at the bottom: an ActionBar. Rendered in the footer part with a Container inside',
+        'The row that stays at the bottom: an ActionBar. Rendered in the footer part with a Container inside.',
       ],
       [
         'messages',
         'PartialMessages<DetailPanelMessages>',
         '—',
         'DetailPanel',
-        'Words laid over the language in force, key by key: the aside’s accessible name (aside), and the root’s while loading and the heading has no words yet (loading)',
+        'Words laid over the language in force, key by key: the aside’s accessible name (aside), and the root’s while loading and the heading has no words yet (loading).',
       ],
       [
         'banner',
         'ReactNode',
         '—',
         'DetailPanelBody',
-        'An alert about the record, rendered in the banner part above the columns',
+        'An alert about the record, rendered in the banner part above the columns.',
       ],
       [
         'aside',
         'ReactNode',
         '—',
         'DetailPanelBody',
-        'The metadata column’s content, rendered in the aside part beside the sections',
+        'The metadata column’s content, rendered in the aside part beside the sections.',
       ],
       [
         'message',
         'ReactNode',
         '—',
         'DetailPanelBody',
-        'What stands in place of the columns under status not-found or error: a ResultState',
+        'What stands in place of the columns under status not-found or error: a ResultState.',
       ],
       [
         'name',
         'string',
         '—',
         'DetailPanelSection',
-        'The value the section is named by in section, defaultSection and the URL; written as data-name',
+        'The value the section is named by in section, defaultSection and the URL; written as data-name.',
       ],
       [
         'label',
         'ReactNode',
         '—',
         'DetailPanelSection',
-        'The tab’s words under tabs, the heading under stacked',
+        'The tab’s words under tabs, the heading under stacked.',
       ],
       [
         'count',
         'number',
         '—',
         'DetailPanelSection',
-        'Drawn as a Badge in the tab, or after the stacked heading',
+        'Drawn as a Badge in the tab, or after the stacked heading.',
       ],
       [
         'actions',
         'ReactNode',
         '—',
         'DetailPanelSection',
-        'The section’s own controls: in the stacked heading’s actions column, or in a row above a tabbed section',
+        'The section’s own controls: in the stacked heading’s actions column, or in a row above a tabbed section.',
       ],
       [
         'disabled',
         'boolean',
         '—',
         'DetailPanelSection',
-        'Takes the tab out of the strip’s sequence. Inert under stacked',
+        'Takes the tab out of the strip’s sequence. Inert under stacked.',
       ],
-      ['label', 'string', '—', 'DetailPanelTabs', 'The tab list’s accessible name, required'],
+      ['label', 'string', '—', 'DetailPanelTabs', 'The tab list’s accessible name, required.'],
     ]),
     composition: apiRows([
       [
@@ -596,56 +596,56 @@ export const REACT_DETAIL_PANEL_DOCS = {
         'from @slotted/react/page-header',
         '—',
         'the root’s first child',
-        'The whole top: back, visual, heading, marks, subheading, actions, previous and next, the header area that snaps, the tabs slot. The panel provides its level and size as the header’s defaults through PageHeaderDefaultsProvider; a header that states its own wins',
+        'The whole top: back, visual, heading, marks, subheading, actions, previous and next, the header area that snaps, the tabs slot. The panel provides its level and size as the header’s defaults through PageHeaderDefaultsProvider; a header that states its own wins.',
       ],
       [
         'DetailPanelTabs',
         '{ label, children }',
         '—',
         'inside PageHeaderTabs',
-        'The strip, rendered from the sections: a Tabs list, its actions part from children. Renders nothing under stacked, so a layout is switched with one prop',
+        'The strip, rendered from the sections: a Tabs list, its actions part from children. Renders nothing under stacked, so a layout is switched with one prop.',
       ],
       [
         'render',
         '(props) => ReactNode',
         '—',
         'DetailPanel, DetailPanelBody, DetailPanelSection',
-        'Substitutes the element and hands it every attribute, the root’s ref callback included. The aside, the banner, the message and the footer are fixed wrappers around the consumer’s content, as page’s footer is',
+        'Substitutes the element and hands it every attribute, the root’s ref callback included. The aside, the banner, the message and the footer are fixed wrappers around the consumer’s content, as page’s footer is.',
       ],
       [
         'ref',
         'Ref<DetailPanelHandle>',
         '—',
         'DetailPanel',
-        'The element, focus() — the page-header’s heading — and scrollToSection(name), which asks with the reason programmatic',
+        'The element, focus() — the page-header’s heading — and scrollToSection(name), which asks with the reason programmatic.',
       ],
       [
         'ref',
         'Ref<HTMLElement>',
         '—',
         'DetailPanelBody, DetailPanelSection',
-        'Reaches the element itself',
+        'Reaches the element itself.',
       ],
       [
         'useDetailPanel()',
         '() => DetailPanelContextValue',
         '—',
         'inside DetailPanel',
-        'What the parts read: the layout, the current section, select, the registered sections, the strip’s identify, the translator t',
+        'What the parts read: the layout, the current section, select, the registered sections, the strip’s identify, the translator t.',
       ],
       [
         'DetailPanelDefaultsProvider',
         '{ layout, aside, level, size, scroll, mount }',
         '—',
         'a subtree',
-        'The six decisions an application takes once. A panel that states any of them itself still wins',
+        'The six decisions an application takes once. A panel that states any of them itself still wins.',
       ],
       [
         'native props',
         'ComponentPropsWithRef<"article" | "div">',
         '—',
         'every part',
-        'aria-*, data-*, className, style and handlers reach the element; a consumer’s aria-label or aria-labelledby on the root replaces the heading wiring',
+        'aria-*, data-*, className, style and handlers reach the element; a consumer’s aria-label or aria-labelledby on the root replaces the heading wiring.',
       ],
     ]),
     accessibility: [
@@ -687,9 +687,9 @@ export const REACT_DETAIL_PANEL_DOCS = {
             data-part="section"
             role="tabpanel"
             tabindex="0"
-            id=":r2:panel-linhas"
-            aria-labelledby=":r2:tab-linhas"
-            data-name="linhas"
+            id=":r2:panel-lines"
+            aria-labelledby=":r2:tab-lines"
+            data-name="lines"
             data-current
           >
             <div data-part="section-actions">…</div>

@@ -93,7 +93,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'In place of the columns under status="not-found" or "error": a centerd box, four space-12 tall, for a [slResultState]. The consumer’s element carrying slDetailPanelMessage. The header and the footer stay, so a drawer opened on a deleted record still closes.',
+      'In place of the columns under status="not-found" or "error": a centered box, four space-12 tall, for a [slResultState]. The consumer’s element carrying slDetailPanelMessage. The header and the footer stay, so a drawer opened on a deleted record still closes.',
   },
   {
     part: 'footer',
@@ -116,10 +116,10 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<article slDetailPanel [recordKey]="order.id">
   <header slPageHeader>…</header>
   <div slDetailPanelBody>
-    <ng-template slDetailPanelSection name="linhas" label="Linhas" [count]="4">
+    <ng-template slDetailPanelSection name="lines" label="Lines" [count]="4">
       <sl-order-lines />
     </ng-template>
-    <ng-template slDetailPanelSection name="historico" label="History">
+    <ng-template slDetailPanelSection name="history" label="History">
       <sl-order-history />
     </ng-template>
     <aside slDetailPanelAside><sl-order-fields /></aside>
@@ -139,7 +139,7 @@ const scenes: ReferenceSceneMeta[] = [
   <header slPageHeader>…</header>
   <div slDetailPanelBody>
     <div slDetailPanelBanner><section slAlert tone="warning">…</section></div>
-    <ng-template slDetailPanelSection name="linhas" label="Linhas">…</ng-template>
+    <ng-template slDetailPanelSection name="lines" label="Lines">…</ng-template>
     <aside slDetailPanelAside>…</aside>
   </div>
   <footer slDetailPanelFooter><div slActionBar>…</div></footer>
@@ -288,7 +288,7 @@ const scenes: ReferenceSceneMeta[] = [
         <div slAlertTitle>This invoice was changed by someone else</div>
       </div>
       <div slAlertActions>
-        <button slButton size="sm" tone="warning">Recarregar</button>
+        <button slButton size="sm" tone="warning">Reload</button>
       </div>
     </section>
   </div>
@@ -365,7 +365,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'detail-panel-angular-composition',
       language: 'angular',
       label: 'A timeline in the history section',
-      source: `<ng-template slDetailPanelSection name="historico" label="History">
+      source: `<ng-template slDetailPanelSection name="history" label="History">
   <div slTimeline label="Order history" order="newest-first">
     @for (event of history; track event.time) {
       <li slTimelineItem [title]="event.title" [time]="event.time"></li>
@@ -431,120 +431,120 @@ export const ANGULAR_DETAIL_PANEL_DOCS = {
         'model<string | undefined>',
         '—',
         'slDetailPanel',
-        'The current section. Two-way, so [(section)] follows it; under tabs the selected tab, under stacked the section marked data-current and scrolled under the chrome. Unbound, a tabbed panel starts on its first section and a stacked one marks none',
+        'The current section. Two-way, so [(section)] follows it; under tabs the selected tab, under stacked the section marked data-current and scrolled under the chrome. Unbound, a tabbed panel starts on its first section and a stacked one marks none.',
       ],
       [
         'layout',
         "'stacked' | 'tabs'",
         'stacked',
         'slDetailPanel, provideDetailPanelDefaults',
-        'Every section in the flow with a heading each, or a strip in the header’s tabs slot with one section shown. The section value is the same under both',
+        'Every section in the flow with a heading each, or a strip in the header’s tabs slot with one section shown. The section value is the same under both.',
       ],
       [
         'aside',
         "'end' | 'start' | 'none'",
         'end',
         'slDetailPanel, provideDetailPanelDefaults',
-        'Which column the aside takes above 600 pixels. none says the consumer renders no aside and the body is one column at every width',
+        'Which column the aside takes above 600 pixels. none says the consumer renders no aside and the body is one column at every width.',
       ],
       [
         'level',
         "'1' | '2' | '3'",
         '2',
         'slDetailPanel, provideDetailPanelDefaults',
-        'The heading rank the page-header defaults to, through PAGE_HEADER_DEFAULTS provided for the subtree; stacked sections take the rank below. 1 in a page of its own, 2 in a drawer or a pane',
+        'The heading rank the page-header defaults to, through PAGE_HEADER_DEFAULTS provided for the subtree; stacked sections take the rank below. 1 in a page of its own, 2 in a drawer or a pane.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'slDetailPanel, provideDetailPanelDefaults',
-        'The page-header’s size default, the sections’ size, the gap between the columns and the aside’s track: 14, 16 or 18 rem',
+        'The page-header’s size default, the sections’ size, the gap between the columns and the aside’s track: 14, 16 or 18 rem.',
       ],
       [
         'scroll',
         "'ancestor' | 'self'",
         'ancestor',
         'slDetailPanel, provideDetailPanelDefaults',
-        'Who scrolls. ancestor for a page or a drawer, whose body scrolls; self for a pane, where the root is the scroll container and the header sticks inside it',
+        'Who scrolls. ancestor for a page or a drawer, whose body scrolls; self for a pane, where the root is the scroll container and the header sticks inside it.',
       ],
       [
         'mount',
         "'active' | 'lazy' | 'eager'",
         'active',
         'slDetailPanel, provideDetailPanelDefaults',
-        'Under tabs, when a section’s template is instantiated: only while current, once it has been current, or always. Inert under stacked',
+        'Under tabs, when a section’s template is instantiated: only while current, once it has been current, or always. Inert under stacked.',
       ],
       [
         'status',
         "'ready' | 'not-found' | 'error'",
         'ready',
         'slDetailPanel',
-        'Whether the record is there. Under either failure the columns give way to the message and the header and footer stay',
+        'Whether the record is there. Under either failure the columns give way to the message and the header and footer stay.',
       ],
       [
         'loading',
         'boolean',
         'false',
         'slDetailPanel',
-        'The record has not arrived: aria-busy on the root, skeleton lines in place of every section’s content and of the aside’s. The header’s own loading is bound on the header',
+        'The record has not arrived: aria-busy on the root, skeleton lines in place of every section’s content and of the aside’s. The header’s own loading is bound on the header.',
       ],
       [
         'recordKey',
         'string | number',
         '—',
         'slDetailPanel',
-        'The identity of the record on screen, written as data-key. When it changes while focus is inside the root, the heading takes focus and the scroller returns to its start',
+        'The identity of the record on screen, written as data-key. When it changes while focus is inside the root, the heading takes focus and the scroller returns to its start.',
       ],
       [
         'messages',
         'PartialMessages<DetailPanelMessages>',
         '—',
         'slDetailPanel',
-        'Words laid over the language in force, key by key: the aside’s accessible name (aside), and the root’s while loading and the heading has no words yet (loading)',
+        'Words laid over the language in force, key by key: the aside’s accessible name (aside), and the root’s while loading and the heading has no words yet (loading).',
       ],
       [
         'name',
         'string',
         '—',
         'slDetailPanelSection',
-        'Required. The value the section is named by in section and the URL; written as data-name',
+        'Required. The value the section is named by in section and the URL; written as data-name.',
       ],
       [
         'label',
         'string',
         '—',
         'slDetailPanelSection',
-        'Required. The tab’s words under tabs, the heading under stacked',
+        'Required. The tab’s words under tabs, the heading under stacked.',
       ],
       [
         'count',
         'number',
         '—',
         'slDetailPanelSection',
-        'Drawn as a badge in the tab, or after the stacked heading',
+        'Drawn as a badge in the tab, or after the stacked heading.',
       ],
       [
         'actions',
         'TemplateRef',
         '—',
         'slDetailPanelSection',
-        'The section’s own controls: in the stacked heading’s actions column, or in a row above a tabbed section',
+        'The section’s own controls: in the stacked heading’s actions column, or in a row above a tabbed section.',
       ],
       [
         'disabled',
         'boolean',
         'false',
         'slDetailPanelSection',
-        'Takes the tab out of the strip’s sequence. Inert under stacked',
+        'Takes the tab out of the strip’s sequence. Inert under stacked.',
       ],
-      ['label', 'string', '—', 'slDetailPanelTabs', 'Required. The tab list’s accessible name'],
+      ['label', 'string', '—', 'slDetailPanelTabs', 'Required. The tab list’s accessible name.'],
       [
         'aria-label',
         'string',
         'the aside message',
         'aside[slDetailPanelAside]',
-        'A written name wins over the messages; read with HostAttributeToken before the family writes its own',
+        'A written name wins over the messages; read with HostAttributeToken before the family writes its own.',
       ],
     ]),
     composition: apiRows([
@@ -553,49 +553,49 @@ export const ANGULAR_DETAIL_PANEL_DOCS = {
         'from @slotted/angular/page-header',
         '—',
         'the root’s first child',
-        'The whole top: back, visual, heading, marks, subheading, actions, previous and next, the header area that snaps, the tabs slot. The panel provides PAGE_HEADER_DEFAULTS for its subtree from its own level and size through getters over signals; a header that states its own wins',
+        'The whole top: back, visual, heading, marks, subheading, actions, previous and next, the header area that snaps, the tabs slot. The panel provides PAGE_HEADER_DEFAULTS for its subtree from its own level and size through getters over signals; a header that states its own wins.',
       ],
       [
         '[slDetailPanelTabs]',
         '{ label }',
         '—',
         'on the element in the header’s tabs slot',
-        'The strip, rendered from the sections: an [slTabs] list. slPageHeaderTabs is a host directive, so the element is the slot; a [slTabActions] child is projected beside the list. Renders nothing under stacked',
+        'The strip, rendered from the sections: an [slTabs] list. slPageHeaderTabs is a host directive, so the element is the slot; a [slTabActions] child is projected beside the list. Renders nothing under stacked.',
       ],
       [
         'ng-template[slDetailPanelSection]',
         'TemplateRef',
         '—',
         'inside [slDetailPanelBody]',
-        'A section is a template the body renders in either shape, which is what lets mount and loading decide whether the consumer’s view exists. Declaration order is the strip’s order',
+        'A section is a template the body renders in either shape, which is what lets mount and loading decide whether the consumer’s view exists. Declaration order is the strip’s order.',
       ],
       [
         'select(name, reason, source?)',
         'method',
         '—',
         'slDetailPanel',
-        'Asks to move the current section with a reason; the request reaches (sectionRequest) first',
+        'Asks to move the current section with a reason; the request reaches (sectionRequest) first.',
       ],
       [
         'scrollToSection(name) / focus()',
         'methods',
         '—',
         'slDetailPanel, through exportAs',
-        'The move a template cannot express: the section with the reason programmatic, and focus on the page-header’s heading',
+        'The move a template cannot express: the section with the reason programmatic, and focus on the page-header’s heading.',
       ],
       [
         'provideDetailPanelDefaults',
         '{ layout, aside, level, size, scroll, mount }',
         '—',
         'a providers array',
-        'The six decisions an application takes once. A panel that states any of them itself still wins',
+        'The six decisions an application takes once. A panel that states any of them itself still wins.',
       ],
       [
         'native attributes',
         'on every element',
         '—',
         'every part',
-        'aria-*, data-*, class, style and (events) stay on the consumer’s own element; a written aria-label or aria-labelledby on the article replaces the heading wiring',
+        'aria-*, data-*, class, style and (events) stay on the consumer’s own element; a written aria-label or aria-labelledby on the article replaces the heading wiring.',
       ],
     ]),
     accessibility: [
@@ -637,9 +637,9 @@ export const ANGULAR_DETAIL_PANEL_DOCS = {
             data-part="section"
             role="tabpanel"
             tabindex="0"
-            id=":r2:panel-linhas"
-            aria-labelledby=":r2:tab-linhas"
-            data-name="linhas"
+            id=":r2:panel-lines"
+            aria-labelledby=":r2:tab-lines"
+            data-name="lines"
             data-current
           >
             <div data-part="section-actions">…</div>
