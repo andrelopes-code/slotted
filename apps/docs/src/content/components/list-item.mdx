@@ -1,0 +1,78 @@
+---
+title: List Item
+description: One row of a list, with a leading visual, a title, lines of detail, trailing metadata and independent actions.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Parts of a row
+
+A row is an `li` that holds a box, and the box holds the content. `ListItemStart` takes the leading visual, `ListItemBody` the text column with `ListItemLabel` for the title and `ListItemDescription` for the lines under it, and `ListItemEnd` the metadata that is part of what the row says, such as a time or a count. Every part is optional, and an absent part leaves no empty column. In Angular the same parts are the attribute directives `slListItem`, `slListItemContent`, `slListItemStart`, `slListItemBody`, `slListItemLabel`, `slListItemDescription` and `slListItemEnd`.
+
+## Static, button and link rows
+
+The box is the element a reader reads, hovers, focuses and, for two of the three, activates. `ListItemContent` is a `div` for a row that is only read and answers no pointer state. `ListItemButton` is a `button` for a row that is one command. `ListItemLink` is an `a` for a row that is one destination. In Angular one directive, `slListItemContent`, goes on the `div`, `button` or `a` the template writes, so `routerLink` and `type` stay on that element. Press the second and third rows.
+
+<Example name="elements" />
+
+## Actions beside the box
+
+`ListItemActions` is a sibling of the box, never its child, because interactive content may not nest inside a link or a button. The row then holds two independent targets: the link, and the controls beside it. A row that navigates and also pauses a carrier needs this arrangement. Here `disabled` is set on the row of a paused carrier. The box refuses the activation and the Resume button stays operable, because a control in the actions part is the page's own to disable.
+
+<Example name="actions" />
+
+## Selecting a row
+
+A selection control on a row whose box is a link or a button cannot go inside the box. `ListItemSelect` places the checkbox before the box, in the leading column. `selected` paints the row, and the checkbox announces the state: `aria-selected` is not valid on a `listitem`, so the row never writes it. Check and clear the rows. In Angular, `slListItemSelect` is the same part.
+
+<Example name="select" />
+
+## Tones
+
+`tone` takes `secondary`, `accent`, `info`, `success`, `warning` or `danger`. It sets the ink of the row, the wash under the pointer and the ground of a selected row, and it never fills a resting row. `secondary` is the default. Hover a row to see its wash.
+
+<Example name="tone" />
+
+## Sizes
+
+`size` takes `sm`, `md` or `lg`, and sets the room the row gets. A row without `size` takes the one of its list, then the defaults provider, then `md`. Rows of different sizes in one list are shown here only to compare them.
+
+<Example name="size" />
+
+## Alignment
+
+`align` decides where the leading visual and the end sit against a row of more than one line. `center`, the default, puts them on the middle of the block. `start` puts them on the line of the title, which reads from one corner when the description takes three lines. The first row below is `center` and the second is `start`.
+
+<Example name="align" />
+
+## Metadata in a narrow row
+
+The row measures its own width, not the viewport. Below `22rem` the end moves under the title. `endPlacement="beside"` keeps it on the line of the title, for a figure that belongs next to its name. `auto` is the default. The grid below makes each cell narrower than `22rem`: the left row is `auto` and the right row is `beside`.
+
+<Example name="end-placement" />
+
+## Long titles
+
+By default a title wraps, and a single unbroken token, such as a tracking number, breaks instead of pushing the end out of the row. `truncate` clips the title and the description to one line each and keeps the body at least `10rem` wide, so every row of a list has one height. The full string stays in the document. The first list wraps and the second list truncates the same text.
+
+<Example name="truncate" />
+
+## Selected and current
+
+`selected` mirrors a selection the page owns. `current` marks the row the reader is on and writes `aria-current`: `true` writes `"true"`, and a token writes that token. `page` is the value a navigation list needs, and `step`, `location`, `date` and `time` are the others. A row can be both at once. Press a link to move the current row, and check a row to select it.
+
+<Example name="states" />
+
+## Loading and disabled
+
+`loading` sets `aria-busy` on the box and withdraws the activation, so a command cannot run twice. The row keeps its width and its accessible name. `disabled` dims the row and refuses the activation, and the attribute that says so goes on the box: the native `disabled` on a button, `aria-disabled="true"` on a link. A disabled link keeps its destination and stays focusable, so a reader can reach the row and hear why it is unavailable. The `li` never carries `aria-disabled`, which ARIA 1.2 deprecates on `listitem`. Press the first row: the publish takes 2.5 seconds.
+
+<Example name="busy" />
+
+## Defaults for an application
+
+`ListItemDefaultsProvider` in React and `provideListItemDefaults` in Angular set `tone`, `size`, `align`, `endPlacement`, `inset` and `truncate` once for every row under them. A row that states a value of its own keeps it: the last row below states `align="center"` against a provider that sets `start`.
+
+<Example name="defaults" />
