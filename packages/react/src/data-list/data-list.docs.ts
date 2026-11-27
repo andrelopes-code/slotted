@@ -157,7 +157,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'playground',
     title: 'Playground',
-    note: 'An account list at a phone’s width: select two records, sort by balance from the menu, open the fields of a record. The line under the list shows the query and the selection the family asked for.',
+    note: 'An account list at a phone’s width: select two records, sort by balance from the menu, open the fields of a record. The line under the list shows the query and the selection the list asked for.',
     snippet: defineSnippet({
       id: 'data-list-react-playground',
       language: 'tsx',
@@ -315,7 +315,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'data-list-react-empty',
       language: 'tsx',
-      label: 'The family knows which of the three it is',
+      label: 'One prop, the list chooses the state',
       source: `<DataList error={failed} onRetry={refetch} rows={rows} {...list} />;`,
     }),
   },
@@ -667,13 +667,13 @@ export const REACT_DATA_LIST_DOCS = {
         'ComponentPropsWithoutRef<"div">',
         '—',
         'DataList',
-        'id, className, data-*, aria-* and handlers reach the root; onBlur composes with the family’s own',
+        'id, className, data-*, aria-* and handlers reach the root; onBlur composes with the list’s own',
       ],
     ]),
     accessibility: [
-      'No Authoring Practices pattern covers a list of records, so the family is list’s role="list" of list items, named by label or labelledBy, and every control in it is native: a checkbox, a link or a button, the disclosure pattern for more and the menu button pattern for sort.',
+      'No Authoring Practices pattern covers a list of records, so the data list is a role="list" of list items, named by label or labelledBy, and every control in it is native: a checkbox, a link or a button, the disclosure pattern for more and the menu button pattern for sort.',
       'The title is the record’s link or button and its name is the title alone; the fields sit outside it as a dl, because a dl may not sit inside a button and a link named by every field is a sentence. The checkbox is named “Select {title}” and announces the selection the row paints — aria-selected is not valid on listitem.',
-      'No arrow key is bound: role="list" admits none and the scope refuses grid navigation. Tab reaches each control in reading order; data-grid is the family for a cell cursor. When the focused record is removed, focus moves to the next record, the previous one, or the empty state.',
+      'No arrow key is bound: role="list" admits none and the data list offers no grid navigation. Tab reaches each control in reading order; DataGrid provides a cell cursor. When the focused record is removed, focus moves to the next record, the previous one, or the empty state.',
       'The count is an output announced politely; a sort announces the whole order through the shared live announcer. The first load is a skeleton region with one polite announcement and aria-busy, and an absent value reads messages.empty beside the dash a sighted reader sees.',
     ],
     snippets: [

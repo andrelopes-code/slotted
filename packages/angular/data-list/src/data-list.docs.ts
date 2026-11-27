@@ -311,7 +311,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'data-list-angular-empty',
       language: 'angular',
-      label: 'The family knows which of the three it is',
+      label: 'One input, the list chooses the state',
       source: `<sl-data-list [error]="failed()" [rows]="rows()" (retry)="refetch()" />`,
     }),
   },
@@ -627,9 +627,9 @@ export const ANGULAR_DATA_LIST_DOCS = {
       ['exportAs', 'slDataList', '—', 'sl-data-list', 'focus(), focusKey(key), scrollToKey(key)'],
     ]),
     accessibility: [
-      'No Authoring Practices pattern covers a list of records, so the family is list’s role="list" of list items, named by label or labelledBy, and every control in it is native: a checkbox, a link or a button, the disclosure pattern for more and the menu button pattern for sort.',
+      'No Authoring Practices pattern covers a list of records, so the data list is a role="list" of list items, named by label or labelledBy, and every control in it is native: a checkbox, a link or a button, the disclosure pattern for more and the menu button pattern for sort.',
       'The title is the record’s link or button and its name is the title alone; the fields sit outside it as a dl, because a dl may not sit inside a button and a link named by every field is a sentence. The checkbox is named “Select {title}” and announces the selection the row paints — aria-selected is not valid on listitem.',
-      'No arrow key is bound: role="list" admits none and the scope refuses grid navigation. Tab reaches each control in reading order; sl-data-grid is the family for a cell cursor. When the focused record is removed, focus moves to the next record, the previous one, or the empty state.',
+      'No arrow key is bound: role="list" admits none and the data list offers no grid navigation. Tab reaches each control in reading order; sl-data-grid provides a cell cursor. When the focused record is removed, focus moves to the next record, the previous one, or the empty state.',
       'The count is an output announced politely; a sort announces the whole order through the shared live announcer. The first load is a skeleton region with one polite announcement and aria-busy, and an absent value reads messages.empty beside the dash a sighted reader sees.',
     ],
     snippets: [

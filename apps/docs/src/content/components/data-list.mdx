@@ -1,0 +1,78 @@
+---
+title: Data list
+description: Records as stacked label and value items, with selection, sorting, grouping and loading states, for panels and narrow screens.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Columns decide the places
+
+A data list reads the same `GridColumn` model as the data grid. `title` names the column drawn as the link, button or text of the record; without it the list uses the column with `rowHeader`, then the first visible data column. `subtitle` draws one column under the title, `trailing` draws one at the end of the row, every visible column of kind `actions` goes to the row's actions, and the remaining columns become the fields. Media comes from `renderMedia(row)` in React and from `ng-template[slDataListMedia]` in Angular; a column's value is drawn by `renderCell` in React and by `ng-template[slDataListCell="<column id>"]` in Angular.
+
+## Fields and the disclosure
+
+`fields` sets how many fields a closed record shows; the default is 4. Fields are ordered by `priority` ascending, then the columns without one in declared order. When more fields exist, a button reads "Show 2 more" and `aria-expanded` and `aria-controls` name the list of fields. A value that is absent draws a dash for the eye and `messages.empty` for a screen reader. The expansion is a set of record keys: `expanded` and `onExpandedChange` in React, `[(expanded)]` in Angular. The fields past `fields` are not rendered while the record is closed.
+
+<Example name="fields" />
+
+## Link or command
+
+With `href`, the title is a link and the whole record is its target. With `activatable`, the title is a button and a press emits `onActivate` in React and `activate` in Angular, with `{ key, row, reason, event }`. With neither, the record is only read. `current` takes a record key the application holds and paints that record with `aria-current`; the list never moves it.
+
+<Example name="activation" />
+
+## Selection
+
+`selectionMode="multiple"` draws a checkbox in each record and a select-all checkbox in the header, indeterminate while some records are chosen. Shift with the checkbox of a record chooses every record from the anchor to that one. The count in the header says how many records exist, or how many are chosen. `selectionMode="single"` holds one key with the same checkbox. The value is a key list in `multiple` and a key or `null` in `single`; pass `value` and `onValueChange` in React, or `[(value)]` in Angular, to own it.
+
+<Example name="selection" />
+
+## Sorting and search
+
+The header holds a sort menu when a visible column is sortable. Choosing a column writes `query.sort`, keeping the direction or starting ascending; choosing a direction rewrites the first key. The list applies `query.sort`, `query.search`, `query.filter`, `query.page` and `query.group` in client mode, and the controls that write the search or the filter are the application's own, bound to the same query. Type "lis" to keep the Lisbon accounts, then sort by balance.
+
+<Example name="query" />
+
+## Groups
+
+`query.group` turns the records into list sections, each named by the column label, the value and the count. Groups stay open: a list has no collapsible group row.
+
+<Example name="grouping" />
+
+## Variants
+
+`variant` takes `plain`, `ruled` or `framed`, and the default is `ruled`. `plain` separates records with nothing, `ruled` with a line, and `framed` also draws an edge around the whole list.
+
+<Example name="variants" />
+
+## Sizes
+
+`size` takes `sm`, `md` or `lg` and sets the control step of every record; the default is `md`. `DataListDefaultsProvider` in React and `provideDataListDefaults` in Angular set `variant`, `size`, `fields`, `selectionMode`, `skeletonRows`, `loadingDelay` and `loadingMinDuration` once for every list under them.
+
+<Example name="sizes" />
+
+## Record states
+
+A selected record paints the accent ground with its edge and a current record paints the neutral ground. `disabledKeys` refuses selection and activation of a record, and `loadingKeys` marks a record busy with `aria-busy`, refuses its activation and keeps its width. Cobalt Studio is current, Acme Logistics is selected, Borealis Foods is busy and Dunmore Freight is disabled.
+
+<Example name="states" />
+
+## Loading
+
+With `loading` and no rows, the list draws `skeletonRows` records with the anatomy of a record: the title, the subtitle, the trailing value and the fields with their real labels. With `loading` over rows already shown, the rows stay, dim and keep their positions, and the root carries `aria-busy` and `data-loading`. `loadingDelay` holds the skeleton back for that many milliseconds and `loadingMinDuration` keeps it once drawn. Press Refresh: the wait lasts 2.5 seconds.
+
+<Example name="loading" />
+
+## Empty, no results and error
+
+The list draws three states in place of the records. With no rows and no query, it says so. When the query left nothing, it offers Clear filters, which empties `query.filter` and `query.search` in one change. With `error` set and no rows, it offers Try again, which emits `onRetry` in React and `retry` in Angular. Press Clear filters in the second list and Try again in the third.
+
+<Example name="empty" />
+
+## Load more
+
+With `hasMore`, the footer draws a button that calls `onLoadMore` in React and emits `loadMore` in Angular. While `loading` is true over rows, the button carries the wait and the records stay readable. `totalCount` gives the count in the header the server's total and sets `mode` to `server`, so the list draws the rows it is given. Press Load more: the page takes 1.2 seconds.
+
+<Example name="load-more" />
