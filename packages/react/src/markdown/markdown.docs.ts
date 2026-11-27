@@ -24,7 +24,7 @@ export const REACT_MARKDOWN_TOKENS = markdownTokens.map((name) => ({
     ? 'Family decision: the task box gap or the return glyph'
     : name.startsWith('--slotted-prose-')
       ? 'Read from prose: the list indent and the flow between blocks'
-      : 'Theme decision read by the family',
+      : 'Theme decision read by Markdown',
 }));
 
 const imports: ReferenceImport = {
@@ -103,7 +103,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'markdown-react-playground',
       language: 'tsx',
-      label: 'One source, one adapter, the family',
+      label: 'One source, one adapter, Markdown',
       source:
         "import { marked } from 'marked';\n\nconst tree = fromMarkedTokens(marked.lexer(source));\n\n<Markdown headingAnchors tree={tree} />;",
     }),
@@ -172,8 +172,8 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'markdown-react-footnotes',
       language: 'tsx',
-      label: 'The section label, translated',
-      source: "<Markdown messages={{ footnotes: 'Notas' }} tree={tree} />;",
+      label: 'The section label, replaced',
+      source: "<Markdown messages={{ footnotes: 'Notes' }} tree={tree} />;",
     }),
   },
   {
@@ -191,7 +191,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'sanitisation',
     title: 'Sanitization by construction',
-    note: 'The family never writes innerHTML. Raw HTML is not drawn; javascript:, data: and the disguised spellings lose the link and stay as text; a refused image stays as its alternative text. transformUrl swaps the policy; allow restricts the types.',
+    note: 'Markdown never writes innerHTML. Raw HTML is not drawn; javascript:, data: and the disguised spellings lose the link and stay as text; a refused image stays as its alternative text. transformUrl swaps the policy; allow restricts the types.',
     snippet: defineSnippet({
       id: 'markdown-react-sanitisation',
       language: 'tsx',
@@ -203,7 +203,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'renderers',
     title: 'Renderers and extensions',
-    note: 'renderers replaces the element of a known type — here the link becomes the application’s router link. extensions draws a type the family does not know: an @name mention that a pass over the tree created. A type without a renderer does not appear.',
+    note: 'renderers replaces the element of a known type — here the link becomes the application’s router link. extensions draws a type Markdown does not know: an @name mention that a pass over the tree created. A type without a renderer does not appear.',
     snippet: defineSnippet({
       id: 'markdown-react-renderers',
       language: 'tsx',
@@ -239,19 +239,19 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'On a documentation page',
-    note: 'Container gives the measure, prepareMarkdown gives the table of contents with the same ids the page draws, and MarkdownDefaultsProvider says once, in Portuguese, what the family writes.',
+    note: 'Container gives the measure, prepareMarkdown gives the table of contents with the same ids the page draws, and MarkdownDefaultsProvider sets the heading anchors once for every document below.',
     snippet: defineSnippet({
       id: 'markdown-react-composition',
       language: 'tsx',
       label: 'The table of contents from the same document',
       source:
-        'const { headings } = prepareMarkdown(tree);\n\n<MarkdownDefaultsProvider headingAnchors>\n  <Container size="measure">\n    <Markdown messages={{ footnotes: \'Notas\' }} tree={tree} />\n  </Container>\n</MarkdownDefaultsProvider>;',
+        'const { headings } = prepareMarkdown(tree);\n\n<MarkdownDefaultsProvider headingAnchors>\n  <Container size="measure">\n    <Markdown messages={{ footnotes: \'Notes\' }} tree={tree} />\n  </Container>\n</MarkdownDefaultsProvider>;',
     }),
   },
   {
     id: 'accessibility',
     title: 'Keyboard and screen reader',
-    note: 'Tab goes through the heading anchors, the links, a table that scrolls, the controls of a code block, the editable tasks and the footnote returns. The family adds no key: each stop belongs to a composed family.',
+    note: 'Tab goes through the heading anchors, the links, a table that scrolls, the controls of a code block, the editable tasks and the footnote returns. Markdown adds no key: each stop belongs to a composed family.',
     snippet: defineSnippet({
       id: 'markdown-react-accessibility',
       language: 'tsx',
@@ -281,86 +281,86 @@ export const REACT_MARKDOWN_DOCS = {
     scenes,
     events,
     api: apiRows([
-      ['tree', 'MarkdownNode | null', '—', 'Markdown', 'The document in mdast; never HTML'],
+      ['tree', 'MarkdownNode | null', '—', 'Markdown', 'The document in mdast; never HTML.'],
       [
         'source',
         'string',
         '—',
         'Markdown',
-        'The document as CommonMark text, read by parseMarkdown in place of tree: the syntax of the types in allow is read and any other stays text. Paragraphs, ATX headings, fenced code, quotes, rules, GFM tables, nested lists, code spans, strong, emphasis, links, images (their URL through transformUrl), escapes and hard breaks; HTML, reference links and footnotes need an adapter',
+        'The document as CommonMark text, read by parseMarkdown in place of tree: the syntax of the types in allow is read and any other stays text. Paragraphs, ATX headings, fenced code, quotes, rules, GFM tables, nested lists, code spans, strong, emphasis, links, images (their URL through transformUrl), escapes and hard breaks; HTML, reference links and footnotes need an adapter.',
       ],
-      ['size', "'md' | 'lg' | 'xl'", 'lg', 'Markdown', 'The region’s type step, from prose'],
+      ['size', "'md' | 'lg' | 'xl'", 'lg', 'Markdown', 'The region’s type step, from prose.'],
       [
         'flow',
         "'tight' | 'normal' | 'loose'",
         'normal',
         'Markdown',
-        'The space between blocks, from prose',
+        'The space between blocks, from prose.',
       ],
       [
         'status',
         "'ready' | 'error'",
         'ready',
         'Markdown',
-        'error replaces the document with the error part',
+        'error replaces the document with the error part.',
       ],
-      ['loading', 'boolean', 'false', 'Markdown', 'A waiting paragraph, after the skeleton delay'],
-      ['streaming', 'boolean', 'false', 'Markdown', 'aria-busy while the source arrives'],
+      ['loading', 'boolean', 'false', 'Markdown', 'A waiting paragraph, after the skeleton delay.'],
+      ['streaming', 'boolean', 'false', 'Markdown', 'aria-busy while the source arrives.'],
       [
         'external',
         "'new-tab' | 'same-tab'",
         'new-tab',
         'Markdown',
-        'Where a link that leaves the application opens',
+        'Where a link that leaves the application opens.',
       ],
-      ['headingAnchors', 'boolean', 'false', 'Markdown', 'A permalink on every heading'],
-      ['headingOffset', 'number', '0', 'Markdown', 'Added to the level of each heading, up to six'],
+      ['headingAnchors', 'boolean', 'false', 'Markdown', 'A permalink on every heading.'],
+      [
+        'headingOffset',
+        'number',
+        '0',
+        'Markdown',
+        'Added to the level of each heading, up to six.',
+      ],
       [
         'idPrefix',
         'string',
         '',
         'Markdown',
-        'Before each generated id; required with two regions on the page',
+        'Before each generated id; required with two regions on the page.',
       ],
-      ['alerts', 'boolean', 'true', 'Markdown', 'Reads > [!NOTE] and its siblings as alert'],
-      ['allow', 'string[]', 'CommonMark + GFM without html', 'Markdown', 'The mdast types drawn'],
+      ['alerts', 'boolean', 'true', 'Markdown', 'Reads > [!NOTE] and its siblings as alert.'],
+      ['allow', 'string[]', 'CommonMark + GFM without html', 'Markdown', 'The mdast types drawn.'],
       [
         'unwrapDisallowed',
         'boolean',
         'false',
         'Markdown',
-        'A refused type hands its children to the parent',
+        'A refused type hands its children to the parent.',
       ],
       [
         'transformUrl',
         '(url, kind, node) => string | null',
         'safeUrl',
         'Markdown',
-        'The URL policy; null refuses',
+        'The URL policy; null refuses.',
       ],
       [
         'isExternal',
         '(href) => boolean',
         'isExternalUrl',
         'Markdown',
-        'Whether a link leaves the application',
+        'Whether a link leaves the application.',
       ],
-      ['renderers', 'MarkdownRenderers', '—', 'Markdown', 'Replaces the element of a known type'],
-      [
-        'extensions',
-        'MarkdownExtensions',
-        '—',
-        'Markdown',
-        'Draws a type the family does not know',
-      ],
+      ['renderers', 'MarkdownRenderers', '—', 'Markdown', 'Replaces the element of a known type.'],
+      ['extensions', 'MarkdownExtensions', '—', 'Markdown', 'Draws a type Markdown does not know.'],
       [
         'messages',
         'PartialMessages<MarkdownMessages>',
         '—',
         'Markdown',
-        'The family’s words over the current locale, key by key',
+        'Markdown’s words over the current locale, key by key.',
       ],
-      ['empty', 'ReactNode', '—', 'Markdown', 'The content of the empty part'],
+      ['empty', 'ReactNode', '—', 'Markdown', 'The content of the empty part.'],
     ]),
     composition: apiRows([
       [
@@ -368,48 +368,48 @@ export const REACT_MARKDOWN_DOCS = {
         '(props) => ReactNode',
         '—',
         'Markdown',
-        'The root as another element: article, section',
+        'The root as another element: article, section.',
       ],
-      ['ref', 'Ref<HTMLDivElement>', '—', 'Markdown', 'The root element'],
+      ['ref', 'Ref<HTMLDivElement>', '—', 'Markdown', 'The root element.'],
       [
         'MarkdownDefaultsProvider',
         'external | headingAnchors | alerts | allow | transformUrl | isExternal',
         '—',
         'Application',
-        'Decided once for every document below; a prop wins',
+        'Decided once for every document below; a prop wins.',
       ],
       [
         'prepareMarkdown',
         '(tree, options) => MarkdownDocument',
         '—',
         '@slotted/core/markdown',
-        'headings for a table of contents, with the page’s ids',
+        'headings for a table of contents, with the page’s ids.',
       ],
       [
         'completeMarkdown',
         '(source) => string',
         '—',
         '@slotted/core/markdown',
-        'Closes a cut source before the parser',
+        'Closes a cut source before the parser.',
       ],
       [
         'fromMarkedTokens',
         '(tokens) => MarkdownNode',
         '—',
         '@slotted/core/markdown',
-        'The marked lexer as mdast',
+        'The marked lexer as mdast.',
       ],
       [
         'CodeBlockDefaultsProvider',
         'highlight',
         '—',
         'Application',
-        'The highlighting engine of each fence',
+        'The highlighting engine of each fence.',
       ],
-      ['id, aria-*, data-*, on*', 'native props', '—', 'Markdown', 'Reach the root'],
+      ['id, aria-*, data-*, on*', 'native props', '—', 'Markdown', 'Reach the root.'],
     ]),
     accessibility: [
-      'No source string reaches innerHTML: the family receives a tree, refuses raw HTML and executable schemes by default, and each element is created by the framework.',
+      'No source string reaches innerHTML: Markdown receives a tree, refuses raw HTML and executable schemes by default, and each element is created by the framework.',
       'The headings are real headings, shiftable with headingOffset to fit the page outline; the anchor stays in the tab order and in the accessibility tree, with the name "Link to section: <heading>".',
       'A task is a checkbox named by the item’s text; without onTaskChange it is aria-readonly, not disabled, so it stays focusable and readable.',
       'Each note reference has aria-describedby pointing to the hidden heading of the section, and each return says which reference it goes back to; a GitHub alert is live="off", because it is content and not an event.',
@@ -426,7 +426,7 @@ export const REACT_MARKDOWN_DOCS = {
       defineSnippet({
         id: 'markdown-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Markdown for an application',
         source:
           "[data-ui='markdown'] {\n  --slotted-markdown-task-gap: var(--slotted-space-4);\n  --slotted-markdown-backref-size: 1em;\n}",
       }),

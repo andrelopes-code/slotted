@@ -1,0 +1,80 @@
+---
+title: Markdown
+description: Renders a Markdown document as the application's own components, from text or from a parsed tree, with no HTML string involved.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Source and tree
+
+Markdown takes the document in one of two forms. `source` is CommonMark text, read by `parseMarkdown` from `@slotted/core/markdown`: paragraphs, ATX headings, fenced code, quotes, rules, GFM tables, nested lists, code spans, strong, emphasis, links, images, escapes and hard breaks. `tree` is an mdast tree, which is what remark and `fromMarkedTokens(marked.lexer(text))` produce, so every construct of CommonMark and GFM reaches the page through an adapter the application runs. Footnotes and task lists need a `tree`; the examples below build the small ones by hand. The component never receives HTML and never writes `innerHTML`.
+
+## Size and flow
+
+`size` sets the type step of the whole region: `md`, `lg` (the default) or `xl`. `flow` sets the space between blocks: `tight`, `normal` (the default) or `loose`. Both come from the prose family that sets the region's typography, so a document and a hand-written article read the same.
+
+<Example name="sizes" />
+
+## A documentation page
+
+`headingAnchors` adds a permalink to every heading; it appears on hover and when the heading receives focus through Tab. `headingOffset` adds to each heading's level, up to six, so a document whose headings start at `##` sits under the page's own `h2` as `h3`. `idPrefix` is written before every generated id and is required when two documents share a page. Ids follow the GitHub slug algorithm, with `-1` and `-2` for repeats. `prepareMarkdown` returns the headings with the same ids, in document order, so a table of contents links to the anchors the page draws. A defaults provider sets `headingAnchors` once for every document under it: `MarkdownDefaultsProvider` in React, `provideMarkdownDefaults` in Angular. A prop or input on one document wins.
+
+<Example name="page" wide />
+
+## Tables
+
+A GFM table keeps the alignment of its columns: `:---` starts, `:---:` centers and `---:` ends the cell text, and the alignment follows the writing direction. A table wider than the column scrolls inside the region, so the lane table below keeps its seven columns in a 24-rem preview.
+
+<Example name="tables" />
+
+## Code fences
+
+Each fenced block is drawn by the code block family. The language comes from the first word of the info string. `title="…"` sets the title, `{2}` or `{1,4-6}` highlights lines and `showLineNumbers` numbers them. The tokens come from the highlighter the application sets in the code block defaults.
+
+<Example name="code" />
+
+## Task lists
+
+A list item that starts with `[ ]` or `[x]` becomes a checkbox named by the item's text. Without a handler the checkboxes are read-only: they stay focusable and announce `aria-readonly`. A checkbox becomes editable when the document is told someone listens: `onTaskChange` in React, `editableTasks` with the `taskChange` output in Angular. The handler receives `index`, the task's position among the document's tasks counted from zero, `checked` and `offset`, the item's position in the source when the adapter kept positions. The box does not move on its own: it moves when the application passes the new tree.
+
+<Example name="tasks" />
+
+## GitHub alerts
+
+A quote whose first line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` becomes an alert in the tone `accent`, `success`, `secondary`, `warning` or `danger`. The alert has `reach="section"` and `live="off"`: it is content in the document, not an announcement. Set `alerts` to `false` to read the same syntax as a plain quote.
+
+<Example name="alerts" />
+
+## Footnotes
+
+Footnotes are numbered by their first reference. A note referenced twice draws one return arrow per reference at the end of its text. The notes sit in a section whose heading is hidden and named by `messages.footnotes`. A definition that no text references is not drawn, as on GitHub; the third definition in this example shows it.
+
+<Example name="footnotes" />
+
+## Internal and external links
+
+An absolute `http` or `https` address leaves the application: it is drawn by the link family with the external glyph and opens in a new tab. A relative path or a fragment is a plain anchor. `external="same-tab"` keeps external links in the current tab. `isExternal` replaces the test that decides which addresses leave the application, so the application's own domain can count as internal.
+
+<Example name="links" />
+
+## URL and type policy
+
+Raw HTML is never drawn. In a `source`, markup such as `<script>` stays visible as text. In a `tree`, an `html` node is dropped. A link whose URL scheme is not `http`, `https`, `mailto`, `tel` or relative renders its text without the link, and an image with a refused URL renders its alternative text. `transformUrl` replaces this policy; returning `null` refuses a URL.
+
+`allow` lists the node types that render. A node outside the list is dropped with its children, unless `unwrapDisallowed` hands the children to the parent. The second document keeps only paragraphs, emphasis, strong text and links: the heading and the list lose their elements and keep their text.
+
+<Example name="sanitisation" />
+
+## Renderers and extensions
+
+A renderer replaces the element of a known node type. In React, `renderers` takes a function per type; in Angular, an `ng-template` with `slMarkdownNode="link"` takes the place of the element and `slMarkdownChildren` draws the children inside it. Here every link becomes a link of the application's router, which receives the click. A node type outside CommonMark and GFM, such as a mention, draws only when it has a renderer: `extensions` in React, `slMarkdownNode="mention"` in Angular. A type without one does not appear.
+
+<Example name="renderers" />
+
+## Loading, empty and error
+
+`loading` draws a three-line placeholder paragraph in the region's typography, after the skeleton delay. A document with no content draws the empty part: the text of `messages.empty`, or the content passed in `empty` in React and projected with `slMarkdownEmpty` in Angular. `status="error"` replaces the document with an error message. The retry button appears when the application handles it: `onRetry` in React, `retryable` with the `retry` output in Angular. The third document fails, retries for 1.5 seconds and fails again.
+
+<Example name="states" />
