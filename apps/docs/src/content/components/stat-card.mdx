@@ -1,0 +1,74 @@
+---
+title: Stat card
+description: Shows one key figure with its name, its change and its trend, and keeps its layout while the value loads or fails.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Parts of a card
+
+`StatCard` is the frame. `StatCardHeader` holds the name (`StatCardLabel`), a `StatCardStatus` slot for a badge or a status indicator, and a `StatCardAction` slot for a link or a button. `StatCardFigure` holds the number (`StatCardValue`, with an optional `StatCardUnit` inside it), the change (`StatCardDelta`) and the `StatCardComparison` line with its `StatCardPeriod`. `StatCardTrend` takes a `Sparkline` and draws it as a smoothed line over an area wash unless the sparkline states otherwise. Every part is optional. The label names the card: the root is a group labelled by it, so the link in the action is read as "Details, Fill rate".
+
+<Example name="parts" />
+
+## Sizes
+
+`size` sets the type of the value and the inset of the card. `sm` fits a row of many metrics, `md` fits the four a dashboard opens with, and `lg` fits the one metric a page leads with.
+
+<Example name="sizes" wide />
+
+## Fill
+
+`fill` sets the frame. `outline` draws a hairline, `elevated` adds a shadow, `subtle` sets the card on the sunken surface, and `plain` draws no frame and no inset, for a card inside a table cell or a row already divided by rules.
+
+<Example name="fill" wide />
+
+## Layout and trend
+
+`layout="inline"` puts the trend in a column beside the figure. `layout="stacked"` runs it on its own row under the figure. A card narrower than 220 pixels stacks on its own and sets its value one step smaller.
+
+<Example name="layout" />
+
+## Which way is good
+
+The tone of a change comes from what the metric means, never from the sign. `goodWhen` states it: `up` when a rise is good, `down` when a fall is good, `none` when the metric has no preferred way. A rise in fill rate and a fall in stockouts are both `success`; a rise in lead time and a fall in open orders are both `danger`. A change of zero, and any change on a `none` metric, stays `neutral`. `delta` on the card is a fraction, so `0.124` reads as +12.4%, and it lets the card derive its tone before the delta part renders.
+
+<Example name="good-when" wide />
+
+## Tone
+
+`tone` sets the tone directly and wins over the one derived from `delta`. The trend hands it to its `Sparkline`. Use it for a metric that has a category and no change to judge. Here a defaults provider sets `size` and `layout` once for every card below it: `StatCardDefaultsProvider` in React, `provideStatCardDefaults` in Angular. A card that states a value of its own keeps it.
+
+<Example name="tone" wide />
+
+## Attention
+
+`attention` marks a figure that is past a threshold the product defines. `warning` and `danger` give the value and the edge of the card that tone, and the delta keeps its own tone. The mark applies to ready values only, so a loading card or one with no value shows none. The comparison line names the threshold, because the tone alone does not.
+
+<Example name="attention" wide />
+
+## Status
+
+`status` tells the card whether there is a value to show. `ready` is the default. `empty` and `error` keep the frame and the height of the card, put a dash where the value was, hide the delta, the comparison and the trend, and show `StatCardMessage`. The message takes the danger tone on `error`. A previous value passed to the card is not shown as current.
+
+<Example name="status" wide />
+
+## Loading
+
+`loading` stands in a placeholder for each text part, with the line height of the text it replaces, and a block in the box of the trend. Nothing moves when the numbers arrive. The root sets `aria-busy` and the value is not shown. Wrap several cards in a `SkeletonRegion` to announce one wait for the whole dashboard instead of one per card. Press the button to switch between the two states.
+
+<Example name="loading" wide />
+
+## Number format
+
+A numeric `value` is formatted with the locale of the card and the `formatOptions` of the part. `notation: 'compact'` writes 1,234,567 as $1.2M. `emphasis="whole"` draws the symbol, the decimals and the suffix in the `unit` part, so the whole units carry the figure. `locale` on the card changes every number it formats, the delta included. `format="decimal"` on a delta reads its value as written instead of as a fraction. A `formatOptions` set on the card is the default for the value and for the delta, so set a currency style on the value part.
+
+<Example name="format" wide />
+
+## Count transition
+
+`transition="count"` moves a changed numeric value from the number it showed to the new one, each frame written by the same formatter. The first render, a loading card and a card with no value show the number as it is. The moving figure is hidden from assistive technology and the final number is read once. Press the button to book an order.
+
+<Example name="count" />
