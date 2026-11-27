@@ -1,0 +1,74 @@
+---
+title: Datetime Field
+description: Takes a date and a time typed one segment at a time, in one row, in the order and with the separators of the reader's locale.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Locale
+
+`locale` is a BCP 47 tag. One formatter decides the order of the two halves, the separators, the literal between them and the placeholder each empty segment draws, so no format string is written. The four fields here hold the same moment: Brazilian and US readers get a comma between the date and the time, French and Japanese readers get a space and nothing is drawn. Without `locale`, the language in force decides.
+
+<Example name="locale" />
+
+## Hour cycle
+
+`hourCycle` takes `12` or `24`. The locale still decides the variant of each: in a 12-hour clock, the day period appears as a segment and the hour range follows the locale, so the `ja-JP` field runs the hour from zero where `en-US` runs it from 12. Without `hourCycle`, the locale decides both. The value held is the same in all three fields below.
+
+<Example name="hour-cycle" />
+
+## Granularity
+
+`granularity` sets how much of the time half is written: `hour`, `minute` (the default) or `second`. The date half is always whole. Seconds are drawn only at `second`.
+
+<Example name="granularity" />
+
+## Sizes and variants
+
+`size` sets the height, the padding and the type to one step: `sm` for dense tables and toolbars, `md` for most forms, `lg` for sparse forms. `variant` sets how much frame the control draws: `outline` draws a border, `subtle` fills the control with a sunken ground, and `plain` draws no border at rest and keeps the same box. Inside a field, a control that states no size takes the field's.
+
+<Example name="appearance" />
+
+## Controlled
+
+Pass `value` to own the state: `onValueChange` in React and `valueChange` in Angular run before the value moves, with the new value and a request that carries the segments, the reason and the half that is still missing. The handler runs when a run of typed digits ends, not on every keystroke. Clear one segment of a complete value with Backspace: the value becomes `null` and the request names the missing half in `incomplete`. The field also draws the warning border while it is incomplete and holds no focus, and carries `data-incomplete` on its root.
+
+<Example name="controlled" />
+
+## Relative entry
+
+Press `+`, `-` or `=` on a segment and the field opens a text input for a duration from now: `+40m`, `1h30`, `+2d`, `+1w`, `-15`. A bare number is minutes. The preview beside it resolves the expression before anything commits, and names the date when the result lands on another day. Enter commits, Escape discards. `referenceDateTime` replaces now as the anchor, which is what fixes the example below at 23:00 on September 30. `relative={false}` in React and `[relative]="false"` in Angular remove the mode.
+
+<Example name="relative" />
+
+## Limits
+
+`min` and `max` bound the whole value. `minTime` and `maxTime` bound the time of every day inside that range, and apply together with `min` and `max`. `isDateUnavailable` refuses a whole day and `isTimeUnavailable` refuses one time on a given day. A value outside the bounds, or refused by a predicate, is reported invalid and is not moved. The first field holds a value after `maxTime`, so it draws the invalid edge.
+
+<Example name="limits" />
+
+## States
+
+`required` sets `aria-required` on the group. `invalid` sets `aria-invalid` on the group and `data-invalid` on the frame, which draws the danger edge. `readOnly` sets `aria-readonly`, keeps every segment focusable and refuses every change. `disabled` sets `aria-disabled`, takes the segments out of the tab sequence and refuses every change. Inside a field, a control that states none of these takes the field's.
+
+<Example name="states" />
+
+## Adornments
+
+`start` and `end` place the reader's own content before and after the value in the reading direction, so the same markup puts the mark first in a right-to-left document. In Angular, the `slDateTimeFieldStart` and `slDateTimeFieldEnd` directives mark the elements. An icon inside `start` takes its size from the control.
+
+<Example name="adornments" />
+
+## Forms
+
+`name` puts a hidden input beside the segments, which carries the value as `YYYY-MM-DDTHH:mm:ss`, the format of `input[type=datetime-local]`, so a plain form post needs no adapter. `clearable` draws a button that empties both halves at once and returns focus to the first segment; it appears only while the control is editable and holds something. Book the pickup, then clear the field and book again.
+
+<Example name="form" />
+
+## Defaults
+
+A defaults provider sets `timeZone`, `hourCycle`, `granularity`, `calendar`, `firstDayOfWeek`, `yearPivot`, `relative`, `size` and `variant` once for every field under it: `DateTimeFieldDefaultsProvider` in React, `provideDateTimeFieldDefaults` in Angular. A control that states a value of its own keeps it, as the last field does here.
+
+<Example name="defaults" />

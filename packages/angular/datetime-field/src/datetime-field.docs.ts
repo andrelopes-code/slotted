@@ -106,14 +106,14 @@ const anatomy: AnatomyRow[] = [
     element: 'the consumer’s own element, marked slDateTimeFieldEnd',
     required: false,
     purpose:
-      'A slot after the value. It is where datetime-picker puts its trigger, which is how the picker composes this family without redrawing any of it.',
+      'A slot after the value. It is where datetime-picker puts its trigger, which is how the picker composes DateTimeField without redrawing any of it.',
   },
   {
     part: 'clear',
     element: 'button',
     required: false,
     purpose:
-      'Empties both halves at once and returns focus to the first segment, with the clear reason on the request. Half a value is not a value this family holds, so there is no control that clears one side.',
+      'Empties both halves at once and returns focus to the first segment, with the clear reason on the request. A datetime with one half missing is not a value DateTimeField holds, so no control clears one side.',
   },
   {
     part: 'hidden-input',
@@ -157,7 +157,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'hour-cycle',
     title: 'Four hour cycles, not a boolean',
-    note: 'Intl resolves h11, h12, h23 and h24, and a boolean can say two of them. Ask for 12 in ja-JP and the hour runs from zero with 午前 written before it, because that is what the locale does. The public axis stays 12 or 24, because that is the question a consumer asks.',
+    note: 'Intl resolves h11, h12, h23 and h24, and a boolean can say two of them. Ask for 12 in ja-JP and the hour runs from zero with the day period written before it, because that is what the locale does. The public axis stays 12 or 24, because that is the question a consumer asks.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-hour-cycle',
       label: 'The axis, and the four cycles under it',
@@ -170,7 +170,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'granularity',
     title: 'Granularity governs the time half',
-    note: 'How much of the time is drawn, and how much of it is typed. The date half is always whole: a datetime without a day is a date, and date-field is that family. Seconds exist only when the value has them.',
+    note: 'How much of the time is drawn, and how much of it is typed. The date half is always whole. For a date with no time, use date-field. Seconds exist only when the value has them.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-granularity',
       label: 'Three depths',
@@ -183,7 +183,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'incomplete',
     title: 'The half that is missing',
-    note: 'A reader who wrote a day and walked away is not an empty control. The value is null — which every surveyed implementation reports — and which half is missing is what none of them can say: it is on the root as data-incomplete, on the request as incomplete, and in a reactive form as a slottedDateTimeIncomplete error carrying the missing half.',
+    note: 'A reader who wrote a day and walked away is not an empty control. The value is null, and the missing half is named in three places: it is on the root as data-incomplete, on the request as incomplete, and in a reactive form as a slottedDateTimeIncomplete error carrying the missing half.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-incomplete',
       label: 'The error a form reads',
@@ -192,7 +192,7 @@ const scenes: ReferenceSceneMeta[] = [
   <label slFieldLabel>Start</label>
   <div slDateTimeField [formControl]="control" locale="pt-BR"></div>
   @if (control.errors?.['slottedDateTimeIncomplete']; as incomplete) {
-    <span slFieldError>Falta escrever a {{ incomplete.missing }}.</span>
+    <span slFieldError>The {{ incomplete.missing }} is missing.</span>
   }
 </div>`,
     }),
@@ -200,7 +200,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'relative',
     title: 'A datetime written as a duration',
-    note: 'Press +, - or = on any segment and the field takes an expression instead: +40m, 1h30, +2d, +1w, -15, 0. The anchor is always now, never the value the field holds, and what it resolves to is drawn beside it before Enter commits anything. Escape puts the segments back untouched. No surveyed implementation parses a duration at all.',
+    note: 'Press +, - or = on any segment and the field takes an expression instead: +40m, 1h30, +2d, +1w, -15, 0. The anchor is always now, never the value the field holds, and what it resolves to is drawn beside it before Enter commits anything. Escape puts the segments back untouched.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-relative',
       label: 'Turning it off',
@@ -248,7 +248,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'range',
     title: 'Two pairs of bounds, at the same time',
-    note: 'min and max fence the whole value; minTime and maxTime fence every day inside the range. Both apply — which MUI’s own validation page records that it cannot do: "you cannot use maxDateTime and maxTime together". A refused value reports slottedDateTimeRange or slottedDateTimeWindow, so a form can say which fence it hit.',
+    note: 'min and max fence the whole value; minTime and maxTime fence every day inside the range. Both pairs apply at the same time. A refused value reports slottedDateTimeRange or slottedDateTimeWindow, so a form can say which fence it hit.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-range',
       label: 'A booking window',
@@ -276,7 +276,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'narrow',
     title: 'Seven fields in a narrow column',
-    note: 'The row is one line at every width and is clipped at the frame, the way a text input clips a value longer than itself: a control two lines tall broke every row it stood in. Nothing is removed — the value is whole in the field and in what a screen reader hears — and the half the reader steps into is scrolled into view.',
+    note: 'The row is one line at every width and is clipped at the frame. A control two lines tall would break every row it stands in. Nothing is removed — the value is whole in the field and in what a screen reader hears — and the half the reader steps into is scrolled into view.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-narrow',
       label: 'Below 320 pixels',
@@ -301,14 +301,14 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'clear',
     title: 'Clearing both halves',
-    note: 'One button, and it empties the whole value — there is no control that clears one side, because half a value is not a value this family holds. It appears only when something is written and the control is editable, and focus goes back to the first segment so the reader can start again without reaching for the mouse.',
+    note: 'One button, and it empties the whole value — there is no control that clears one side, because a datetime with one half missing is not a value the field holds. It appears only when something is written and the control is editable, and focus goes back to the first segment so the reader can start again without reaching for the mouse.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-clear',
       label: 'The clear button',
       language: 'angular',
       source: `<div
   slDateTimeField
-  [messages]="{ clear: 'Limpar' }"
+  [messages]="{ clear: 'Clear pickup slot' }"
   [clearable]="true"
   [defaultValue]="consultation"
 ></div>`,
@@ -317,7 +317,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'adornments',
     title: 'Adornments',
-    note: 'The two directives are named for the reading direction rather than for a side, so the same template puts the mark before the value in both directions. The end slot is where datetime-picker puts its trigger — which is how the picker composes this family without redrawing any of it.',
+    note: 'The two directives are named for the reading direction rather than for a side, so the same template puts the mark before the value in both directions. The end slot is where datetime-picker puts its trigger — which is how the picker composes DateTimeField without redrawing any of it.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-adornments',
       label: 'A mark and a zone',
@@ -349,7 +349,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the field does not choose',
     note: 'A long day-period name, a right-to-left document, and a locale whose numbering system is not Latin. Each half is its own bidi run, so the digits read left to right inside a mirrored page — the alternative was a right-to-left capture reading 30:14, a time nobody wrote.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-content',
@@ -380,7 +380,7 @@ const scenes: ReferenceSceneMeta[] = [
     note: 'Every key the spin-button pattern lists, and three it does not. The arrows across walk the whole row — from the year into the hour — which two nested fields could not do. A key the field acts on is stopped rather than only defaulted, because a div with role="spinbutton" is invisible to every "is the target editable" guard an application writes.',
     snippet: defineSnippet({
       id: 'datetime-field-angular-keyboard',
-      label: 'A listener that runs before the family',
+      label: 'A listener that runs before DateTimeField',
       language: 'angular',
       source: `<div slDateTimeField (keydown)="note($event)" [defaultValue]="consultation"></div>`,
     }),
@@ -533,7 +533,7 @@ const api: ApiRow[] = apiRows([
     'boolean',
     '—',
     'SlDateTimeField',
-    'Beside the validity the family owns: a value outside either pair of bounds, or refused by either predicate, is invalid whatever this says.',
+    'Beside the validity DateTimeField computes: a value outside either pair of bounds, or refused by either predicate, is invalid whatever this says.',
   ],
   [
     'required',
@@ -607,14 +607,14 @@ const composition: ApiRow[] = apiRows([
     'interface',
     '—',
     'SlDateTimeField',
-    'The control belongs in a reactive form and in a template form. It is the integration point React has no equivalent of, and the asymmetry is recorded rather than levelled away.',
+    'The control belongs in a reactive form and in a template form. React has no equivalent of this integration point.',
   ],
   [
     'Validator',
     'interface',
     '—',
     'SlDateTimeField',
-    'slottedDateTimeIncomplete, slottedDateTimeRange, slottedDateTimeWindow and slottedDateTimeUnavailable are validity this control owns and no other validator can see. The first of them names the missing half, which is what Kendo’s own dateTimeIncomplete cannot say.',
+    'slottedDateTimeIncomplete, slottedDateTimeRange, slottedDateTimeWindow and slottedDateTimeUnavailable are validity this control owns and no other validator can see. The first of them names the missing half.',
   ],
   [
     'exportAs',
@@ -628,14 +628,14 @@ const composition: ApiRow[] = apiRows([
     'EventListener',
     '—',
     'SlDateTimeField',
-    'The family handles the keys on the host, so a consumer’s own listener on the same element runs first — which is the composition React gets by calling the consumer’s handler before acting.',
+    'SlDateTimeField handles the keys on the host, so a consumer’s own listener on the same element runs first — which is the composition React gets by calling the consumer’s handler before acting.',
   ],
 ]);
 
 const accessibility: string[] = [
   'The seven fields are one role="group" whose accessible name is the whole datetime in words. The APG’s spin-button example names the group as what lets a screen-reader user perceive a value without visiting every button and remembering each — and one group rather than two is why a reader hears one datetime instead of a date and then a time.',
   'Each field is a role="spinbutton" carrying aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext — and the day period is why aria-valuetext is not optional: aria-valuenow there is 0 or 1, which is not a name in any language.',
-  'Exactly one field is in the tab sequence at a time; the arrows walk the whole row across the boundary between the halves, and mirror in a right-to-left document, because the keys are physical and the order they walk is the writing order.',
+  'Exactly one field is in the tab sequence at a time; the arrows walk the whole row across the boundary between the halves, and mirror in a right-to-left document, because the arrow that points along the writing direction is the one that walks forward.',
   'The half the reader has not written is announced rather than silently dropped: the group’s own words say it, the root carries data-incomplete, and a reactive form receives slottedDateTimeIncomplete with the missing half in it.',
   'The expression region is a real input with its own accessible name, and its preview is a polite live region: a reader is being asked to accept a value they did not write, so the resolved datetime has to be perceivable before Enter — including to a reader who cannot see it.',
 ];
