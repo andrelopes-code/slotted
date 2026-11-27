@@ -66,7 +66,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
     accessibility: [
       'There is no APG pattern for a scroll container; what governs is WCAG 2.1.1, tested by the scrollable-region-focusable rule, and 4.1.2, which is what a tab stop then owes. The viewport is role="region" with tabindex="0" and a name, written only while the content overflows — a tab stop on content that fits is a tab stop that does nothing.',
       'The name resolves in one order: labelledBy, then messages.label, then the catalog of the language in force, so a product with fifty areas names them once. Base UI and Zag write role="presentation" beside their tab stop, which answers the rule that is tested and breaks the one that is not.',
-      'Nine keys are the platform’s on a focused scrollport — the arrows, PageUp and PageDown, Home, End and Space — and the family binds none of them. The one key it owns is Tab, and [tabbable]="false" gives that back when a consumer knows the content is reachable another way.',
+      'Nine keys are the platform’s on a focused scrollport — the arrows, PageUp and PageDown, Home, End and Space — and slScrollArea binds none of them. The one key it owns is Tab, and [tabbable]="false" gives that back when a consumer knows the content is reachable another way.',
       'The scrollbar is the platform’s, themed through scrollbar-color and scrollbar-width. The trough click, the scrollbar context menu, the system’s own overlay behavior and the bar before hydration all survive; a drawn thumb loses every one of them.',
       'The veil is a mask and is removed under forced-colors, where the system owns the palette and a veil over system text loses legibility for nothing. The scrollbar goes back to the system’s own there too.',
     ],
@@ -91,7 +91,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
         "'auto' | 'stable' | 'both-edges'",
         'stable',
         '[slScrollArea]',
-        'scrollbar-gutter. stable stops the content shifting when it first overflows; both-edges keeps a column centerd',
+        'scrollbar-gutter. stable stops the content shifting when it first overflows; both-edges keeps a column centered',
       ],
       [
         'fade',
@@ -164,7 +164,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
         'any element',
         '—',
         '[slScrollArea]',
-        'The frame is the consumer’s own element, with its own class, border and attributes; the family writes its wiring on the scrollport it renders inside, so nothing on the host is written over',
+        'The frame is the consumer’s own element, with its own class, border and attributes; the component writes its wiring on the scrollport it renders inside, so nothing on the host is written over',
       ],
       [
         'data-focus-origin',
@@ -239,7 +239,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
       {
         id: 'gutter',
         title: 'Room for a bar that is not there yet',
-        note: 'The painted inset is the measure. auto reaches the frame and will shift the moment the content overflows; stable holds a bar’s width back so nothing moves; both-edges holds it back on both sides, so a centerd column stays centerd.',
+        note: 'The painted inset is the measure. auto reaches the frame and will shift the moment the content overflows; stable holds a bar’s width back so nothing moves; both-edges holds it back on both sides, so a centered column stays centered.',
         snippet: defineSnippet({
           id: 'scroll-area-angular-gutter',
           language: 'angular',
@@ -271,7 +271,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
       },
       {
         id: 'keyboard',
-        title: 'One key the family owns, and nine it leaves alone',
+        title: 'One key slScrollArea owns, and nine it leaves alone',
         note: 'Tab into the region and press the arrows, PageDown, End and Home: every one is the platform’s. The second area holds a link, so tabbable is off and Tab goes straight to the link — the scrollport is still focusable by pointer.',
         snippet: defineSnippet({
           id: 'scroll-area-angular-keyboard',
@@ -282,7 +282,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
       },
       {
         id: 'content',
-        title: 'Content the family did not choose',
+        title: 'Content nobody sized for the area',
         note: 'Three unbroken paths scroll on the inline axis and are veiled where they leave the box; a translated paragraph twice the length wraps and scrolls; three short lines fit, and the area is then a plain box with no veil, no bar and no tab stop.',
         snippet: defineSnippet({
           id: 'scroll-area-angular-content',
@@ -300,7 +300,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
           language: 'angular',
           label: 'The imperative half',
           source:
-            '<section slScrollArea #area="slScrollArea" (scrollChange)="block = $event.position.block">\n  …\n</section>\n<button slButton (click)="area.scrollToEdge(\'block-end\')">Fim</button>',
+            '<section slScrollArea #area="slScrollArea" (scrollChange)="block = $event.position.block">\n  …\n</section>\n<button slButton (click)="area.scrollToEdge(\'block-end\')">To the end</button>',
         }),
       },
       {
@@ -318,7 +318,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
       {
         id: 'accessibility',
         title: 'What a screen reader is told',
-        note: 'The first area overflows and is a named region with a tab stop; the second fits and is nothing at all. The third is named by the heading above it rather than by a string, and a provider sets the fallback name once for the page.',
+        note: 'The first area overflows and is a named region with a tab stop; the second fits and is nothing at all. The third is named by the heading above it rather than by a string, and the language in force sets the fallback name for every area on the page.',
         snippet: defineSnippet({
           id: 'scroll-area-angular-accessibility',
           language: 'angular',
@@ -331,7 +331,7 @@ export const ANGULAR_SCROLL_AREA_DOCS = {
       defineSnippet({
         id: 'scroll-area-theming',
         language: 'css',
-        label: 'Retuning the family',
+        label: 'Retuning the theme',
         source:
           ':root {\n  --slotted-scroll-area-thumb-color: var(--slotted-text-muted);\n  --slotted-scroll-area-track-color: transparent;\n  --slotted-scroll-area-fade-size: 2rem;\n}',
       }),

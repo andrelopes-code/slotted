@@ -1,0 +1,78 @@
+---
+title: Scroll Area
+description: A bounded region that scrolls with the platform's own scrollbar, a veil at the edges that say there is more, and a name and tab stop for keyboard and screen reader users.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Region and content
+
+A scroll area is three parts: the root, which is the frame and holds the maximum size; the viewport, which scrolls and is rendered by the component; and the content, an optional inset that scrolls with what it holds. `maxBlockSize` bounds the region, as any CSS length, and the area scrolls only when its content is taller. The scrollbar is the browser's, themed by the stylesheet. The veil at the bottom says there is more and lifts when the end is reached. In Angular the root is the element that carries `slScrollArea` and the inset is the element that carries `slScrollAreaContent`.
+
+## Axis
+
+`axis` chooses which directions scroll. `block` is the default and holds the inline axis still. `inline` runs a row past its box and follows the direction of the document. `both` scrolls a log in both directions, with a veil on each edge. The names are logical, so a vertical writing mode needs no second vocabulary.
+
+<Example name="axis" />
+
+## Scrollbars
+
+`scrollbars` sets what the bar does. `auto` shows it when the content overflows. `always` reserves it even on content that fits, as the second area shows with two lines. `hover` keeps the space and paints nothing until a pointer or the keyboard is inside. `none` removes the bar and keeps the scrolling; the veil is then the only sign that there is more.
+
+<Example name="scrollbars" />
+
+## Veil
+
+`fade` sets where the veil falls. `both` dims what the reader has passed as well as what is ahead. `end` dims only what is ahead. `none` draws no veil and leaves the scrollbar as the only sign. Scroll each area down a few lines to compare the start edge.
+
+<Example name="fade" />
+
+## Gutter
+
+`gutter` maps to `scrollbar-gutter`. `auto` gives the content the full width until it overflows, then shifts it by the width of the bar. `stable` holds that width back from the start, so nothing moves when the content grows. `both-edges` holds it back on both sides, so a centered column stays centered. The difference shows on platforms whose scrollbar takes space.
+
+<Example name="gutter" />
+
+## Overscroll
+
+`overscroll` maps to `overscroll-behavior`. With `contain`, the default, the last stretch of scroll in an area does not move the page behind it. With `auto` the scroll chains to the page, which is the browser's own behavior. `none` also removes the browser's bounce effect. Scroll each area to its end and keep going to compare.
+
+<Example name="overscroll" />
+
+## Maximum size
+
+An area with a maximum takes the height its content needs and scrolls only past it. Add shipments until the list meets `maxBlockSize`. `onOverflowChange` in React and `overflowChange` in Angular report the measurement once on mount and once per change, here the text below the area. The same measurement is written on the root as `data-overflowing` and the `data-at-*` attributes, for an application stylesheet to read. Under the print media query the area releases its maximum and its clipping, so a printed page carries the whole content.
+
+<Example name="maximum" />
+
+## Keyboard
+
+Tab reaches a region that overflows, and the arrows, Page Up, Page Down, Home, End and Space then scroll it; those keys are the platform's. The component writes `role="region"`, `tabindex="0"` and a name on the viewport only while the content overflows. The second area holds a link, so `tabbable` is off and Tab goes straight to the link. Turn it off only when the content is reachable another way.
+
+<Example name="keyboard" />
+
+## Name of the region
+
+The name of the region resolves in one order: `labelledBy`, then `messages.label`, then the catalog of the language in force. The first area is named by a string, the second by the heading above it, and the third fits, so it has no region, no tab stop and no name.
+
+<Example name="name" />
+
+## Content of any shape
+
+The same element holds unbroken paths, a long paragraph and a short list. The paths scroll on the inline axis and are veiled where they leave the box. The paragraph wraps and scrolls on the block axis. Three short lines fit, and the area is then a plain box with no veil, no bar and no tab stop.
+
+<Example name="variety" />
+
+## Handle and position
+
+The handle moves the area from code. `scrollToEdge` goes to one end of one axis, and `reveal` brings one element into view by the shortest movement, without moving anything around the area. `scrollTo`, `refresh` and `focus` are on the same handle. In React the handle is the `ref`; in Angular it is the instance exported as `slScrollArea`. The position is reported, never requested: `onScrollChange` in React and `scrollChange` in Angular carry the distance from each logical start on every scroll. In React `render` draws the root as another element, and in Angular the directive goes on that element; both examples use a `section`.
+
+<Example name="handle" />
+
+## Defaults
+
+`ScrollAreaDefaultsProvider` in React and `provideScrollAreaDefaults` in Angular set `axis`, `scrollbars`, `gutter`, `fade` and `overscroll` once for every scroll area under them. An area that states a value of its own keeps it, as the second area does.
+
+<Example name="defaults" />
