@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useId, useState } from 'react';
 import { useHeadingLevel } from '../typography';
 import type { HeadingLevelValue } from '../typography';
 import { useSectionDefaults } from './section-defaults';
+import { writesHeading } from './section-parts';
 import type { SectionContextValue, SectionProps, SectionRootProps } from './section.types';
 
 const SectionContext = createContext<SectionContextValue | undefined>(undefined);
@@ -62,7 +63,7 @@ export function Section({
   const defaults = useSectionDefaults();
   const ambient = useHeadingLevel();
   const generatedId = useId();
-  const [hasHeading, setHasHeading] = useState(false);
+  const [hasHeading, setHasHeading] = useState(() => writesHeading(children));
   const [header, setHeader] = useState<HTMLElement | null>(null);
 
   const resolvedDivider = divider ?? defaults.divider;

@@ -1,5 +1,6 @@
 import { keyedProps } from '@slotted/core/selector-key';
-import { createContext, useContext, useEffect } from 'react';
+import { Children, createContext, isValidElement, useContext, useEffect } from 'react';
+import type { ReactNode } from 'react';
 
 import { HeadingLevel } from '../typography';
 import { useSection } from './section';
@@ -106,6 +107,20 @@ export function SectionEyebrow({
   });
   if (render !== undefined) return render(rootProps);
   return <span {...rootProps} ref={ref} />;
+}
+
+/**
+ * Whether a heading is written in the tree of children, through the elements
+ * written inline: the root's first render, the server's included, names the
+ * region before the heading registers. A heading another component renders
+ * still registers from its effect.
+ */
+export function writesHeading(children: ReactNode): boolean {
+  return Children.toArray(children).some(
+    (child) =>
+      isValidElement<{ children?: ReactNode }>(child) &&
+      (child.type === SectionHeading || writesHeading(child.props.children)),
+  );
 }
 
 /**

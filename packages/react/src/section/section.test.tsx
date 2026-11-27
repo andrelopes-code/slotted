@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/section/contract.json';
@@ -83,6 +84,24 @@ describe('Section', () => {
   });
 
   /** Tags sit beside the heading, outside it, so the region's name is the heading's alone. */
+  /** The server runs no effect: a heading written inside already names the region. */
+  it('is a region named by its heading in the server render', () => {
+    const html = renderToString(
+      <Section>
+        <SectionHeader>
+          <SectionTitle>
+            <SectionHeading>Shipping</SectionHeading>
+          </SectionTitle>
+        </SectionHeader>
+      </Section>,
+    );
+
+    const root = /<section[^>]*>/.exec(html)?.[0] ?? '';
+    const heading = /<h[1-6][^>]*id="([^"]+)"/.exec(html)?.[1];
+    expect(heading).toBeDefined();
+    expect(root).toContain(`aria-labelledby="${heading}"`);
+  });
+
   it('keeps the tags out of the heading and out of the region name', () => {
     render(<Items />);
     const tags = document.querySelector('[data-part="tags"]') as HTMLElement;
