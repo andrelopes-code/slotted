@@ -566,7 +566,6 @@ export function DataList<Row>({
               {selectionMode === 'none' ? null : (
                 <span data-part="selection" data-part-selection="">
                   <Checkbox
-                    aria-label={t('selectRow', { title: titleText })}
                     checked={isSelected}
                     disabled={isDisabled}
                     onCheckedChange={(_checked, request) =>
@@ -576,7 +575,10 @@ export function DataList<Row>({
                       shift.current = event.shiftKey;
                     }}
                     size={size}
-                  />
+                  >
+                    {/* Named by its label, visually hidden, as Angular's checkbox takes it. */}
+                    <VisuallyHidden>{t('selectRow', { title: titleText })}</VisuallyHidden>
+                  </Checkbox>
                 </span>
               )}
               {media === undefined ? null : (
@@ -711,13 +713,14 @@ export function DataList<Row>({
       {selectionMode === 'multiple' && !showLoader ? (
         <span data-part="select-all" data-part-select-all="">
           <Checkbox
-            aria-label={t('selectAll', { count: allKeys.length })}
             checked={allSelected}
             disabled={allKeys.length === 0}
             indeterminate={someSelected && !allSelected}
             onCheckedChange={(_checked, request) => pressAll(request.source)}
             size={size}
-          />
+          >
+            <VisuallyHidden>{t('selectAll', { count: allKeys.length })}</VisuallyHidden>
+          </Checkbox>
         </span>
       ) : null}
       <output aria-live="polite" data-part="count" data-part-count="">

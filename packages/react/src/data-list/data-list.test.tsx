@@ -190,6 +190,11 @@ describe('DataList', () => {
   it('selects every record the query left, and says the count in the name', () => {
     render(<Harness disabledKeys={['borealis']} selectionMode="multiple" />);
     const all = screen.getByRole('checkbox', { name: 'Select all 2 items' });
+    /* Named by its own label, visually hidden, as Angular's checkbox takes its name. */
+    expect(all).not.toHaveAttribute('aria-label');
+    expect(screen.getByRole('checkbox', { name: 'Select Acme Logistics' })).not.toHaveAttribute(
+      'aria-label',
+    );
     fireEvent.click(all);
     expect(screen.getByText('2 of 3 selected')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Select Borealis Foods' })).toBeDisabled();
