@@ -3,7 +3,7 @@ import { referencePageErrors, snippetFormatErrors } from '@slotted/storybook-wor
 import { describe, expect, it } from 'vitest';
 
 import contract from '../../../../specs/components/datetime-field/contract.json';
-import { REACT_DATE_TIME_FIELD_DOCS } from './datetime-field.docs';
+import { REACT_DATETIME_FIELD_DOCS } from './datetime-field.docs';
 import * as dateTimeFieldStories from './datetime-field.stories';
 
 describe('DateTimeField stories', () => {
@@ -15,12 +15,12 @@ describe('DateTimeField stories', () => {
 
   it('documents each public component API', () => {
     for (const member of Object.keys(contract.members) as Array<
-      keyof typeof REACT_DATE_TIME_FIELD_DOCS
+      keyof typeof REACT_DATETIME_FIELD_DOCS
     >) {
       expect(
         apiMetadataErrors(
           contract.members[member],
-          REACT_DATE_TIME_FIELD_DOCS[member].api,
+          REACT_DATETIME_FIELD_DOCS[member].api,
           contract.stateModel,
         ),
       ).toEqual([]);
@@ -35,7 +35,7 @@ describe('DateTimeField stories', () => {
   it('answers the reference-page contract', () => {
     expect(
       referencePageErrors({
-        docs: REACT_DATE_TIME_FIELD_DOCS.dateTimeField,
+        docs: REACT_DATETIME_FIELD_DOCS.dateTimeField,
         framework: 'React',
         member: contract.members.dateTimeField,
         scenarioIds: contract.scenarios.dateTimeField,
@@ -45,7 +45,7 @@ describe('DateTimeField stories', () => {
   });
 
   it('keeps curated snippets formatted', async () => {
-    const snippets = Object.values(REACT_DATE_TIME_FIELD_DOCS).flatMap((docs) => [
+    const snippets = Object.values(REACT_DATETIME_FIELD_DOCS).flatMap((docs) => [
       ...docs.snippets,
       ...docs.scenes.map((scene) => scene.snippet),
     ]);

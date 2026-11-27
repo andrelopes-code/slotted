@@ -14,10 +14,7 @@ import type {
   DateTimeFieldVariant,
 } from './datetime-field-defaults';
 import { SlDateTimeFieldEnd, SlDateTimeFieldStart } from './datetime-field-parts';
-import {
-  ANGULAR_DATE_TIME_FIELD_DOCS,
-  ANGULAR_DATE_TIME_FIELD_TOKENS,
-} from './datetime-field.docs';
+import { ANGULAR_DATETIME_FIELD_DOCS, ANGULAR_DATETIME_FIELD_TOKENS } from './datetime-field.docs';
 
 interface DateTimeFieldStoryArgs {
   clearable: boolean;
@@ -49,7 +46,7 @@ const CLINIC = {
 };
 
 const referenceScenes: ReferencePageConfig['scenes'] = () =>
-  bindScenes(ANGULAR_DATE_TIME_FIELD_DOCS.dateTimeField.scenes, {
+  bindScenes(ANGULAR_DATETIME_FIELD_DOCS.dateTimeField.scenes, {
     playground: Playground,
     locale: Locale,
     'hour-cycle': HourCycle,
@@ -94,8 +91,8 @@ const meta: Meta<DateTimeFieldStoryArgs> = {
         description:
           'A date and a time typed as one value, one field at a time, in the order the reader’s own locale writes both halves — and, when the reader would rather say "two days from now", a duration resolved in view before it is accepted. It is not a date field beside a time field: one group, one value, and one run of typing that crosses from the year into the hour. The control belongs in a reactive form, and reports the half that is still missing as validity of its own.',
         framework: 'Angular',
-        ...ANGULAR_DATE_TIME_FIELD_DOCS.dateTimeField,
-        tokens: ANGULAR_DATE_TIME_FIELD_TOKENS,
+        ...ANGULAR_DATETIME_FIELD_DOCS.dateTimeField,
+        tokens: ANGULAR_DATETIME_FIELD_TOKENS,
         scenes: referenceScenes,
       }),
     },

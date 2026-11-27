@@ -3,7 +3,7 @@ import { referencePageErrors, snippetFormatErrors } from '@slotted/storybook-wor
 import { describe, expect, it } from 'vitest';
 
 import contract from '../../../../specs/components/datetime-field/contract.json';
-import { ANGULAR_DATE_TIME_FIELD_DOCS } from './datetime-field.docs';
+import { ANGULAR_DATETIME_FIELD_DOCS } from './datetime-field.docs';
 import * as dateTimeFieldStories from './datetime-field.stories';
 
 describe('Angular DateTimeField stories', () => {
@@ -15,12 +15,12 @@ describe('Angular DateTimeField stories', () => {
 
   it('documents each public component API', () => {
     for (const member of Object.keys(contract.members) as Array<
-      keyof typeof ANGULAR_DATE_TIME_FIELD_DOCS
+      keyof typeof ANGULAR_DATETIME_FIELD_DOCS
     >) {
       expect(
         apiMetadataErrors(
           contract.members[member],
-          ANGULAR_DATE_TIME_FIELD_DOCS[member].api,
+          ANGULAR_DATETIME_FIELD_DOCS[member].api,
           contract.stateModel,
         ),
       ).toEqual([]);
@@ -30,7 +30,7 @@ describe('Angular DateTimeField stories', () => {
   it('answers the reference-page contract', () => {
     expect(
       referencePageErrors({
-        docs: ANGULAR_DATE_TIME_FIELD_DOCS.dateTimeField,
+        docs: ANGULAR_DATETIME_FIELD_DOCS.dateTimeField,
         framework: 'Angular',
         member: contract.members.dateTimeField,
         scenarioIds: contract.scenarios.dateTimeField,
@@ -40,7 +40,7 @@ describe('Angular DateTimeField stories', () => {
   });
 
   it('keeps curated Angular snippets formatted', async () => {
-    const snippets = Object.values(ANGULAR_DATE_TIME_FIELD_DOCS).flatMap((docs) => [
+    const snippets = Object.values(ANGULAR_DATETIME_FIELD_DOCS).flatMap((docs) => [
       ...docs.snippets,
       ...docs.scenes.map((scene) => scene.snippet),
     ]);

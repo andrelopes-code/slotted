@@ -14,7 +14,7 @@ import { Icon } from '../icon';
 import { DateTimeField } from './datetime-field';
 import { DateTimeFieldDefaultsProvider } from './datetime-field-defaults';
 import { Grid, Measure, Scene } from './datetime-field-demo';
-import { REACT_DATE_TIME_FIELD_DOCS, REACT_DATE_TIME_FIELD_TOKENS } from './datetime-field.docs';
+import { REACT_DATETIME_FIELD_DOCS, REACT_DATETIME_FIELD_TOKENS } from './datetime-field.docs';
 import type { DateTimeFieldChangeRequest, DateTimeFieldHandle } from './datetime-field.types';
 
 /** A consultation on a Thursday afternoon, and the clinic it belongs to. */
@@ -26,7 +26,7 @@ const LAST_NIGHT_OF_THE_MONTH = plainDateTime(plainDate(2026, 9, 30), plainTime(
 const END_OF_JANUARY = plainDateTime(plainDate(2026, 1, 31), plainTime(15, 20));
 
 const referenceScenes: ReferencePageConfig['scenes'] = () =>
-  bindScenes(REACT_DATE_TIME_FIELD_DOCS.dateTimeField.scenes, {
+  bindScenes(REACT_DATETIME_FIELD_DOCS.dateTimeField.scenes, {
     playground: Playground,
     locale: Locale,
     'hour-cycle': HourCycle,
@@ -59,8 +59,8 @@ const meta = {
         description:
           'A date and a time typed as one value, one field at a time, in the order the reader’s own locale writes both halves — and, when the reader would rather say "two days from now", a duration resolved in view before it is accepted. It is not a date field beside a time field: one group, one value, and one run of typing that crosses from the year into the hour. The half that is still missing is said out loud, which no surveyed implementation can do.',
         framework: 'React',
-        ...REACT_DATE_TIME_FIELD_DOCS.dateTimeField,
-        tokens: REACT_DATE_TIME_FIELD_TOKENS,
+        ...REACT_DATETIME_FIELD_DOCS.dateTimeField,
+        tokens: REACT_DATETIME_FIELD_TOKENS,
         scenes: referenceScenes,
       }),
     },

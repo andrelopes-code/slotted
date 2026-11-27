@@ -18,7 +18,7 @@ const apiRows = (rows: readonly ApiTuple[]): ApiRow[] =>
     description,
   }));
 
-export const ANGULAR_DATE_TIME_FIELD_TOKENS = dateTimeFieldTokens.map((name) => ({
+export const ANGULAR_DATETIME_FIELD_TOKENS = dateTimeFieldTokens.map((name) => ({
   name,
   purpose: 'Theme-owned DateTime Field decision',
 }));
@@ -640,7 +640,7 @@ const accessibility: string[] = [
   'The expression region is a real input with its own accessible name, and its preview is a polite live region: a reader is being asked to accept a value they did not write, so the resolved datetime has to be perceivable before Enter — including to a reader who cannot see it.',
 ];
 
-export const ANGULAR_DATE_TIME_FIELD_DOCS = {
+export const ANGULAR_DATETIME_FIELD_DOCS = {
   dateTimeField: {
     accessibility,
     anatomy,
