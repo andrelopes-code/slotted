@@ -90,7 +90,7 @@ const anatomy: AnatomyRow[] = [
     element: 'table',
     required: true,
     purpose:
-      'One month, carrying role="grid". The row, columnheader and gridcell roles are implied by tr, th and td and are deliberately not written — the APG’s own note, and the duplication a pattern check refuses.',
+      'One month, carrying role="grid". The row, columnheader and gridcell roles are implied by tr, th and td and are deliberately not written — the note of the ARIA Authoring Practices Guide, and the duplication a pattern check refuses.',
   },
   {
     part: 'grid-caption',
@@ -186,14 +186,14 @@ const anatomy: AnatomyRow[] = [
     part: 'months',
     element: 'div',
     required: false,
-    purpose: 'The month view’s own grid, four across, reached from the heading.',
+    purpose: 'The month view’s own grid, three across, reached from the heading.',
   },
   {
     part: 'years',
     element: 'div',
     required: false,
     purpose:
-      'The year view’s own grid, four across and twelve to a page. The page is anchored rather than centerd, so the year the reader is on keeps its cell between presses.',
+      'The year view’s own grid, three across and twelve to a page. The page is anchored rather than centered, so the year the reader is on keeps its cell between presses.',
   },
   {
     part: 'period',
@@ -324,7 +324,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'density',
     title: 'Density and width',
-    note: 'Seven columns of two-digit numbers make this the densest grid the library draws. Switch the toolbar to dense and narrow the stage: the cell is the room there is divided by the columns there are, bounded by the WCAG minimum below.',
+    note: 'Seven columns of two-digit numbers make this the densest grid Slotted draws. Switch the toolbar to dense and narrow the stage: the cell is the room there is divided by the columns there are, bounded by the WCAG minimum below.',
     snippet: defineSnippet({
       id: 'calendar-angular-density',
       label: 'Narrow',
@@ -341,7 +341,7 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'exportAs and the handle',
       language: 'angular',
       source: `<div slCalendar #cal="slCalendar" locale="pt-BR" (focusedDateChange)="onFocused($event)"></div>
-<button type="button" (click)="cal.focusDate(christmas)">Ir para o Natal</button>`,
+<button type="button" (click)="cal.focusDate(christmas)">Go to Christmas</button>`,
     }),
   },
   {
@@ -358,7 +358,7 @@ const scenes: ReferenceSceneMeta[] = [
 <!-- PageUp / PageDown       a month, clamped to the last day it has -->
 <!-- Shift + PageUp / Down   a year, on the same terms -->
 <!-- Enter / Space           chooses the date focus is on -->
-<!-- Escape                  walks down a view, and out of nothing -->
+<!-- Escape                  walks down a view, and does nothing in the day view -->
 <div slCalendar></div>`,
     }),
   },
@@ -484,7 +484,7 @@ const api: ApiRow[] = apiRows([
     'let-date, let-state',
     '—',
     'SlCalendar',
-    'What a day holds under its number: slCalendarDayMarks with one slCalendarDayMark per record (a tone or data-1 to data-8, hollow for an open record) and a one-line slCalendarDayValue. The family keeps the day’s button, focus, selection, today and outside-day states; state is outside, selected, today and unavailable.',
+    'What a day holds under its number: slCalendarDayMarks with one slCalendarDayMark per record (a tone or data-1 to data-8, hollow for an open record) and a one-line slCalendarDayValue. The calendar keeps the day’s button, focus, selection, today and outside-day states; state is outside, selected, today and unavailable.',
   ],
   [
     'ng-template[slCalendarDayTooltip]',
@@ -578,7 +578,7 @@ const api: ApiRow[] = apiRows([
     'Partial<CalendarMessages>',
     '—',
     'SlCalendar',
-    'Words laid over the language in force, key by key: the back (previous) and forward (next) triggers’ accessible names.',
+    'Words laid over the language in force, key by key: the accessible names of the page triggers (previousMonth, nextMonth, previousYear, nextYear, previousYears, nextYears), the text a day adds for its marks (markCount, marked) and the name of the week choice (chooseWeek).',
   ],
 ]);
 
@@ -586,7 +586,7 @@ const events: EventRow[] = [
   {
     name: 'valueChange',
     payload: 'ChangeRequest<CalendarValue>',
-    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the reason — pointer or keyboard — and the originating event. There is no two-way [(value)]: one slot could carry none of that.',
+    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the reason (pointer, keyboard, clear or programmatic) and the originating event. There is no two-way [(value)]: one slot could carry none of that.',
   },
   {
     name: 'focusedDateChange',
@@ -637,7 +637,7 @@ const composition: ApiRow[] = apiRows([
 ]);
 
 const accessibility: string[] = [
-  'The grid role is on a real table, so the row, column-header and cell roles are implied by tr, th and td and are deliberately not written — the APG’s own note, and the duplication a pattern check exists to refuse.',
+  'The grid role is on a real table, so the row, column-header and cell roles are implied by tr, th and td and are deliberately not written — the note of the ARIA Authoring Practices Guide, and the duplication a pattern check exists to refuse.',
   'Exactly one cell is in the tab sequence, and the arrows move it. Focus is only put back into the DOM after a key moved it, never on a render, so a calendar on a page does not steal the reader’s place.',
   'The heading is a polite live region, because paging with a key changes nothing that focus lands on and nothing else would announce the new month.',
   'A column header shows the locale’s narrow weekday and carries the full name in abbr, which is the difference between a screen reader saying "Mo" and saying "Monday".',

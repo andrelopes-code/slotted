@@ -88,7 +88,7 @@ const anatomy: AnatomyRow[] = [
     element: 'table',
     required: true,
     purpose:
-      'One month, carrying role="grid". The row, columnheader and gridcell roles are implied by tr, th and td and are deliberately not written — the APG’s own note, and the duplication a pattern check refuses.',
+      'One month, carrying role="grid". The row, columnheader and gridcell roles are implied by tr, th and td and are deliberately not written — the note of the ARIA Authoring Practices Guide, and the duplication a pattern check refuses.',
   },
   {
     part: 'grid-caption',
@@ -184,14 +184,14 @@ const anatomy: AnatomyRow[] = [
     part: 'months',
     element: 'div',
     required: false,
-    purpose: 'The month view’s own grid, four across, reached from the heading.',
+    purpose: 'The month view’s own grid, three across, reached from the heading.',
   },
   {
     part: 'years',
     element: 'div',
     required: false,
     purpose:
-      'The year view’s own grid, four across and twelve to a page. The page is anchored rather than centerd, so the year the reader is on keeps its cell between presses.',
+      'The year view’s own grid, three across and twelve to a page. The page is anchored rather than centered, so the year the reader is on keeps its cell between presses.',
   },
   {
     part: 'period',
@@ -211,7 +211,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'calendar-react-playground',
       label: 'Usage',
       language: 'tsx',
-      source: `<Calendar aria-label="Data" locale="pt-BR" onValueChange={setValue} value={value} />;`,
+      source: `<Calendar aria-label="Delivery date" locale="pt-BR" onValueChange={setValue} value={value} />;`,
     }),
   },
   {
@@ -328,7 +328,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'density',
     title: 'Density and width',
-    note: 'Seven columns of two-digit numbers make this the densest grid the library draws. Switch the toolbar to dense and narrow the stage: the cell is the room there is divided by the columns there are, bounded by the WCAG minimum below.',
+    note: 'Seven columns of two-digit numbers make this the densest grid Slotted draws. Switch the toolbar to dense and narrow the stage: the cell is the room there is divided by the columns there are, bounded by the WCAG minimum below.',
     snippet: defineSnippet({
       id: 'calendar-react-density',
       label: 'Narrow',
@@ -363,7 +363,7 @@ const scenes: ReferenceSceneMeta[] = [
 // PageUp / PageDown       a month, clamped to the last day it has
 // Shift + PageUp / Down   a year, on the same terms
 // Enter / Space           chooses the date focus is on
-// Escape                  walks down a view, and out of nothing`,
+// Escape                  walks down a view, and does nothing in the day view`,
     }),
   },
 ];
@@ -488,7 +488,7 @@ const api: ApiRow[] = apiRows([
     '(date, state) => ReactNode',
     '—',
     'Calendar',
-    'What a day holds under its number: CalendarDayMarks with one CalendarDayMark per record (a tone or data-1 to data-8, hollow for an open record) and a one-line CalendarDayValue. The family keeps the day’s button, focus, selection, today and outside-day states; state is outside, selected, today and unavailable.',
+    'What a day holds under its number: CalendarDayMarks with one CalendarDayMark per record (a tone or data-1 to data-8, hollow for an open record) and a one-line CalendarDayValue. The calendar keeps the day’s button, focus, selection, today and outside-day states; state is outside, selected, today and unavailable.',
   ],
   [
     'renderDayTooltip',
@@ -582,7 +582,7 @@ const api: ApiRow[] = apiRows([
     'Partial<CalendarMessages>',
     '—',
     'Calendar',
-    'Words laid over the language in force, key by key: the back (previous) and forward (next) triggers’ accessible names.',
+    'Words laid over the language in force, key by key: the accessible names of the page triggers (previousMonth, nextMonth, previousYear, nextYear, previousYears, nextYears), the text a day adds for its marks (markCount, marked) and the name of the week choice (chooseWeek).',
   ],
 ]);
 
@@ -590,7 +590,7 @@ const events: EventRow[] = [
   {
     name: 'onValueChange',
     payload: '(value: CalendarValue, request: ChangeRequest<CalendarValue>)',
-    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the reason — pointer or keyboard — and the originating event.',
+    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the reason (pointer, keyboard, clear or programmatic) and the originating event.',
   },
   {
     name: 'onFocusedDateChange',
@@ -622,7 +622,7 @@ const composition: ApiRow[] = apiRows([
     '(props: CalendarRootProps) => ReactNode',
     '—',
     'Calendar',
-    'Substitutes the element the root renders. The props carry the ref, which the family reaches its own cells through.',
+    'Substitutes the element the root renders. The props carry the ref, which the calendar reaches its own cells through.',
   ],
   [
     'ref',
@@ -636,12 +636,12 @@ const composition: ApiRow[] = apiRows([
     'KeyboardEventHandler',
     '—',
     'Calendar',
-    'Runs before the family acts, and calling preventDefault stops it acting at all — which is how a surface above the calendar takes a key first.',
+    'Runs before the calendar acts, and calling preventDefault stops it acting at all — which is how a surface above the calendar takes a key first.',
   ],
 ]);
 
 const accessibility: string[] = [
-  'The grid role is on a real table, so the row, column-header and cell roles are implied by tr, th and td and are deliberately not written — the APG’s own note, and the duplication a pattern check exists to refuse.',
+  'The grid role is on a real table, so the row, column-header and cell roles are implied by tr, th and td and are deliberately not written — the note of the ARIA Authoring Practices Guide, and the duplication a pattern check exists to refuse.',
   'Exactly one cell is in the tab sequence, and the arrows move it. Focus is only put back into the DOM after a key moved it, never on a render, so a calendar on a page does not steal the reader’s place.',
   'The heading is a polite live region, because paging with a key changes nothing that focus lands on and nothing else would announce the new month.',
   'A column header shows the locale’s narrow weekday and carries the full name in abbr, which is the difference between a screen reader saying "Mo" and saying "Monday".',

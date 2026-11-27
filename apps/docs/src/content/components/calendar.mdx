@@ -1,0 +1,78 @@
+---
+title: Calendar
+description: A month grid for choosing one date, a run of dates or a set of dates, with the keyboard behavior of the ARIA grid pattern.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## One date
+
+`selectionMode` defaults to `single`: the value is one date, or `null` when nothing is chosen. Pressing the chosen date again takes it back. `defaultValue` sets the starting date and the calendar opens on its month. `today` states the business date the calendar marks; when it is unset, the clock answers in `timeZone`. Every example on this page states `today` so that the page renders the same everywhere.
+
+## A run of dates
+
+`selectionMode="range"` takes two presses, in either order: choosing the 21st and then the 12th means the 12th to the 21st. A third press starts a new run. The value is an object with `start` and `end`, either of which is `null` while the run is open. While a run has one end, the band follows the day under the pointer or the focused day. `isDateOver` names the days that are past a limit: the band and the end of the run are drawn in the danger tone there, and the predicate refuses nothing.
+
+<Example name="range" />
+
+## Controlled value
+
+Pass `value` to own the selection. A press calls `onValueChange` in React and emits `valueChange` in Angular with a request that carries the new value, the value it replaces and the reason (`pointer`, `keyboard`, `clear` or `programmatic`); the calendar moves only when `value` receives the new one. `selectionMode="multiple"` holds a set: a press adds the date, a second press removes it, and the value is an array in date order. `asDates` turns any value into an array of dates. `focusedDate` and `onFocusedDateChange` own the date the reader is on in the same way.
+
+<Example name="controlled" />
+
+## Views
+
+The heading is a button that walks up from the day grid to a grid of months and then to a grid of years, so a distant date takes a few presses rather than hundreds of presses on the previous month button. Escape walks one view down. `defaultView` sets the starting view, `view` controls it, and `onViewChange` in React and `viewChange` in Angular report each change.
+
+<Example name="views" />
+
+## More than one month
+
+`months` draws two or three months side by side. Each month has its own heading, the previous button sits on the first month and the next button on the last. A month that no longer fits beside another wraps under it, and none is withdrawn. With more than one month, `outsideDays` defaults to `hidden`, because the days either side of a month would be drawn twice.
+
+<Example name="months" wide />
+
+## Locale and first day of the week
+
+`locale` writes the month names and the weekday names, and decides which day starts the week: Monday for `de-DE`, Sunday for `pt-BR`. `firstDayOfWeek` overrides the locale, with `0` for Sunday. Each column header shows the narrow weekday and carries the full name in `abbr`.
+
+<Example name="locale" wide />
+
+## Bounds and unavailable dates
+
+`min` and `max` fence the dates the reader may reach: an arrow key stops at the edge. `isDateUnavailable` refuses single dates, such as weekends and holidays. A refused date carries `aria-disabled`, is struck through and cannot be chosen, but it stays in the arrow-key path, so a screen reader announces it as unavailable.
+
+<Example name="bounds" />
+
+## Week numbers and fixed weeks
+
+`weekNumbers` adds the ISO 8601 week number as a row header, separated from the days by a rule. With `selectionMode="range"` each week number is a button that chooses its seven days, clamped to `min` and `max`; it is outside the tab sequence, because the keyboard chooses a week by its two ends. `fixedWeeks` always draws six rows, so paging does not change the height of the calendar.
+
+<Example name="week-numbers" />
+
+## Days of the adjacent months
+
+`outsideDays` decides what a day of the previous or next month does. `shown` draws it and refuses a press, `selectable` draws it and accepts a press, and `hidden` does not draw it. With one month the default is `shown`.
+
+<Example name="outside-days" wide />
+
+## States
+
+`readOnly` keeps the value legible and refuses every change. `invalid` draws the focus ring in the danger tone. `disabled` answers no key and no press, and takes every cell out of the tab sequence.
+
+<Example name="states" wide />
+
+## Marks and inert days
+
+`marks` is a map from an ISO date to `{ count, tone }`. It draws a dot under the number of the day in the tone (`accent`, `info`, `success`, `warning` or `danger`) and adds the count to the accessible name of the day, such as "13, 3 items". `isDateInert` names the days that hold nothing to choose: they are plain text without a button, tooltip or label, and the arrow keys cross them. Here only the days with a shipment can be chosen.
+
+<Example name="marks" />
+
+## Content in the days
+
+`layout="fill"` shares the width between the seven columns and takes the row height from `--slotted-calendar-day-height`, for a month with content in its days. `renderDay` in React and an `ng-template` with `slCalendarDay` in Angular draw that content under the number: `CalendarDayValue` holds a one-line figure at the end of the day, and `CalendarDayMarks` holds one `CalendarDayMark` per record, with a tone or a data palette slot (`data-1` to `data-8`) and `hollow` for an open record. `dayAlign="start"` puts the number at the start of the day, `todayMark="disc"` draws today as a filled disc, and `lines` draws hairlines between the days. The figure is hidden where the calendar is narrower than 28rem.
+
+<Example name="fill" wide />
