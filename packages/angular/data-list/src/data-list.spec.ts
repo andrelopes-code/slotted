@@ -349,6 +349,10 @@ describe('SlDataList', () => {
       node.textContent?.trim(),
     );
     expect(labels).toEqual(['Status: Active · 2', 'Status: On hold · 1']);
+    /* A native heading of the rank, as React's list section writes. */
+    const heading = root().querySelector('[data-part=section-label]') as HTMLElement;
+    expect(heading.tagName).toBe('H3');
+    expect(heading.hasAttribute('role')).toBe(false);
   });
 
   it('tells empty, no results and error apart, and clears the filter in one change', async () => {

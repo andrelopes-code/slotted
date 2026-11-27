@@ -460,9 +460,23 @@ interface RecordView<Row> {
           />
         } @else {
           <li slListSection>
-            <span slListSectionLabel role="heading" [attr.aria-level]="min(node.level + 2, 6)">{{
-              sectionLabel(node)
-            }}</span>
+            @switch (min(node.level + 2, 6)) {
+              @case (2) {
+                <h2 slListSectionLabel>{{ sectionLabel(node) }}</h2>
+              }
+              @case (3) {
+                <h3 slListSectionLabel>{{ sectionLabel(node) }}</h3>
+              }
+              @case (4) {
+                <h4 slListSectionLabel>{{ sectionLabel(node) }}</h4>
+              }
+              @case (5) {
+                <h5 slListSectionLabel>{{ sectionLabel(node) }}</h5>
+              }
+              @default {
+                <h6 slListSectionLabel>{{ sectionLabel(node) }}</h6>
+              }
+            }
             <ul slListSectionList>
               <ng-container
                 [ngTemplateOutlet]="nodesTemplate"
