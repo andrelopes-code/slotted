@@ -302,9 +302,9 @@ export const ANGULAR_COLOR_PICKER_DOCS = {
       [
         'required',
         'boolean',
-        'from the field',
+        'false',
         'slColorField',
-        'aria-required on the text, never the native attribute',
+        'The native required of the text; inside a field, aria-required from the field',
       ],
       [
         'value',
@@ -381,7 +381,7 @@ export const ANGULAR_COLOR_PICKER_DOCS = {
         'boolean',
         'false',
         'slColorField',
-        'Present means the consumer owns whether the panel is open; defaultOpen is the uncontrolled half',
+        'Whether the panel is open; [(open)] binds it both ways',
       ],
       [
         'messages',

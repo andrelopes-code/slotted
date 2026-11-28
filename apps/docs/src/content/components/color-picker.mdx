@@ -1,0 +1,78 @@
+---
+title: Color picker
+description: Chooses a color in a panel or in a field, and writes it as hex, rgb, hsl or oklch with an optional alpha channel.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## The panel
+
+`ColorPicker` draws an area for saturation and brightness, a hue channel, an opacity channel, and a row with the preview, a restore button, the value as text, the notation menu and, where the browser has an `EyeDropper`, the eyedropper. The restore button returns the color the panel opened with. The value is a string in the current notation. `defaultValue` starts an uncontrolled panel at `#000000` when it is absent.
+
+## Color field
+
+`ColorField` is a text field whose start holds a swatch. Pressing the swatch opens the panel in a popover. The text accepts any notation and commits on `Enter` or on blur: a color that parses is written in the notation shown, and a text that does not parse marks the input invalid until it is fixed. Inside a field, the label names the text. `presets` and `alpha` reach the panel in the popover.
+
+<Example name="field" />
+
+## Notations
+
+`format` sets the notation of the value: `hex`, `rgb`, `hsl` or `oklch`. Choosing another notation in the menu rewrites the value and reports it with the reason `select`. Typing a color in another notation converts it to the current one. Pass `format` and `value` to own both: `onFormatChange` in React and `formatChange` in Angular report the notation, and `onValueChange` and `valueChange` report the color.
+
+<Example name="formats" />
+
+## Opacity
+
+The opacity channel fades the color over a transparency grid. `alpha={false}` in React and `[alpha]="false"` in Angular remove the channel for a color that must be opaque, such as a text color or a brand color.
+
+<Example name="alpha" wide />
+
+## Presets
+
+`presets` lists colors that apply in one press. They form a radio group: the arrow keys move and choose, and the chosen preset is ringed. A value that matches no preset leaves the first one focusable.
+
+<Example name="presets" />
+
+## Contrast
+
+`contrastWith` names the background the color will sit on. The panel then shows a sample, the WCAG 2 contrast ratio and the level in words: AAA, AA, AA large or Fail. The level is announced politely, so a reader hears it change while adjusting the color.
+
+<Example name="contrast" />
+
+## Out of gamut
+
+An `oklch` color can lie outside sRGB. The value is kept as written, the root carries `data-out-of-gamut`, and the panel states that the screen shows the nearest color.
+
+<Example name="gamut" />
+
+## Panel states
+
+`disabled` greys the color and takes the sliders out of the tab order. `readOnly` keeps the sliders focusable and readable, and nothing moves. `invalid` sets `data-invalid` on the panel, and the text input carries `aria-invalid`.
+
+<Example name="states" wide />
+
+## Field states
+
+A color field inside a field takes the field's states on its text: `invalid` and `required` set `aria-invalid` and `aria-required`, `readOnly` sets the text read-only, and `disabled` disables it.
+
+<Example name="field-states" />
+
+## Sizes and variants
+
+`size` sets the step of the field: `sm` for dense toolbars, `md` for most forms, `lg` for sparse forms. The default is `md`. `variant` sets the appearance of the text field: `outline`, the default, or `subtle`.
+
+<Example name="sizes" />
+
+## Controlled panel
+
+Pass `open` to own whether the popover is open. `onOpenChange` in React and `openChange` in Angular report each request. In Angular, `[(open)]` binds a signal in both directions. Press the button to open the panel from outside the field.
+
+<Example name="open" />
+
+## Defaults
+
+A defaults provider sets `format` and `presets` once for every panel and field under it: `ColorPickerDefaultsProvider` in React and `provideColorPickerDefaults` in Angular. A color picker that states its own `format` or `presets` keeps them.
+
+<Example name="defaults" />
