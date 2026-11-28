@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useRef, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/command-palette/contract.json';
@@ -595,5 +596,17 @@ describe('the pointer and the highlight', () => {
 
     fireEvent.keyDown(input(), { key: 'ArrowDown' });
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CommandPalette on the server', () => {
+  /** The server runs no effect: the first render already highlights the first enabled row. */
+  it('highlights the first row of an open palette', () => {
+    const html = renderToString(<Inline />);
+    const active = /aria-activedescendant="([^"]+)"/.exec(html)?.[1];
+
+    expect(active).toBeDefined();
+    const row = new RegExp(`<[^>]*id="${active ?? ''}"[^>]*>`).exec(html)?.[0];
+    expect(row).toContain('aria-selected="true"');
   });
 });

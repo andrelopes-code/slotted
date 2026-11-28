@@ -349,13 +349,16 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
    */
   useEffect(() => {
     if (!currentOpen) return;
-    const at = currentHighlighted === null ? -1 : rowIds.indexOf(currentHighlighted);
-    if (at !== -1 && enabled[at] === true) return;
-    const first = resolved.autoHighlight
-      ? moveIndex({ enabled, from: -1, intent: 'first', loop: false })
-      : -1;
-    setHighlighted(first === -1 ? null : (rowIds[first] ?? null), 'programmatic');
+    const next = settledHighlight(currentHighlighted, rowIds, enabled, resolved.autoHighlight);
+    if (next !== currentHighlighted) setHighlighted(next, 'programmatic');
   }, [currentHighlighted, currentOpen, enabled, resolved.autoHighlight, rowIds, setHighlighted]);
+
+  /* The row the effect above settles on, drawn by the first render, the server's
+     included. A highlight the consumer owns is drawn as given. */
+  const shownHighlighted =
+    currentOpen && highlightedId === undefined
+      ? settledHighlight(currentHighlighted, rowIds, enabled, resolved.autoHighlight)
+      : currentHighlighted;
 
   /* The row the highlight is on scrolls into view; it is not focused, so the
      browser will not do it. A row the pointer highlighted is already under it,
@@ -654,7 +657,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
   /* ── Rendering ────────────────────────────────────────────────────────── */
 
   const renderRow = (item: Item) => {
-    const current = currentHighlighted === item.id;
+    const current = shownHighlighted === item.id;
     const isDisabled = item.disabled === true;
     const isPending = pending.has(item.id);
     const id = domId(base, item.id);
@@ -904,7 +907,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
         <input
           {...withSelectorKey(restInput, 'part', 'input')}
           aria-activedescendant={
-            currentHighlighted === null ? undefined : domId(base, currentHighlighted)
+            shownHighlighted === null ? undefined : domId(base, shownHighlighted)
           }
           aria-autocomplete="list"
           aria-controls={listId}
@@ -1081,4 +1084,18 @@ export function CommandPaletteTrigger({
       {children}
     </DialogTrigger>
   );
+}
+
+/** Where the highlight stands once the rows have changed: on its row, on the first enabled row with autoHighlight, or nowhere. */
+function settledHighlight(
+  current: string | null,
+  rowIds: readonly string[],
+  enabled: readonly boolean[],
+  autoHighlight: boolean,
+): string | null {
+  const at = current === null ? -1 : rowIds.indexOf(current);
+  if (at !== -1 && enabled[at] === true) return current;
+  const first = autoHighlight ? moveIndex({ enabled, from: -1, intent: 'first', loop: false }) : -1;
+
+  return first === -1 ? null : (rowIds[first] ?? null);
 }
