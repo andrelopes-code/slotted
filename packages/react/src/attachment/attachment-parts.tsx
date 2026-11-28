@@ -1,7 +1,7 @@
 import { keyedProps } from '@slotted/core/selector-key';
 import { formatBytes } from '@slotted/core/upload';
-import { useState } from 'react';
-import type { MouseEvent } from 'react';
+import { Children, isValidElement, useState } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
 import { Glyph, Icon } from '../icon';
 import { ProgressBar } from '../progress-indicator';
@@ -304,4 +304,28 @@ export function AttachmentRemove({
   });
 
   return render === undefined ? <button {...rootProps} /> : render(rootProps);
+}
+
+/**
+ * The detail and the message written inside an attachment, read from its
+ * children: the first render, the server's included, describes the trigger
+ * before the parts register.
+ */
+export function writtenDescriptions(
+  children: ReactNode,
+  ids: { detail: string; message: string },
+): { detail: string | null; message: string | null } {
+  const found: { detail: string | null; message: string | null } = { detail: null, message: null };
+  const visit = (nodes: ReactNode) => {
+    Children.forEach(nodes, (child) => {
+      if (!isValidElement<{ children?: ReactNode; id?: string }>(child)) return;
+      if (child.type === AttachmentDetail) found.detail = child.props.id ?? ids.detail;
+      else if (child.type === AttachmentMessage) found.message = child.props.id ?? ids.message;
+      else visit(child.props.children);
+    });
+  };
+
+  visit(children);
+
+  return found;
 }

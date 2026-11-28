@@ -19,6 +19,7 @@ import type { KeyboardEvent, Ref, SyntheticEvent } from 'react';
 import { useLocale, useMessages } from '../i18n';
 import { useAttachmentDefaults } from './attachment-defaults';
 import { ATTACHMENT_CONTROL_SELECTOR } from './attachment-kinds';
+import { writtenDescriptions } from './attachment-parts';
 import type {
   AttachmentContextValue,
   AttachmentGroupProps,
@@ -154,10 +155,10 @@ export function Attachment({
   const { stem, extension } = splitName(file.name);
   const removable = onRemove !== undefined;
 
-  const [described, setDescribed] = useState<AttachmentContextValue['described']>({
-    detail: null,
-    message: null,
-  });
+  const ids = { detail: `${id}-detail`, message: `${id}-message` };
+  const [described, setDescribed] = useState<AttachmentContextValue['described']>(() =>
+    writtenDescriptions(nativeProps.children, ids),
+  );
   const describe = useCallback((part: 'detail' | 'message', owned: string | null) => {
     setDescribed((current) => (current[part] === owned ? current : { ...current, [part]: owned }));
   }, []);
@@ -176,7 +177,7 @@ export function Attachment({
     disabled,
     extension,
     file,
-    ids: { detail: `${id}-detail`, message: `${id}-message` },
+    ids,
     invalid,
     kind,
     loading,
@@ -225,9 +226,9 @@ export function Attachment({
 
 /**
  * Registers a describing part with the attachment for as long as it is on the
- * page, so the trigger's `aria-describedby` names only what exists. It runs
- * after the first paint, so the server's markup and the client's first render
- * agree and the description arrives with the effect.
+ * page, so the trigger's `aria-describedby` names only what exists. The first
+ * render, the server's included, reads the parts written in the children; the
+ * effect keeps the description right as parts come and go.
  */
 export function useDescribes(part: 'detail' | 'message', own: string | undefined): string {
   const { describe, ids } = useAttachment();

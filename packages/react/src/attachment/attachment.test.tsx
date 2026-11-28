@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/attachment/contract.json';
@@ -306,5 +307,24 @@ describe('Attachment', () => {
     const link = screen.getByRole('link', { name: 'Download claim-form-2026-0914.pdf' });
     expect(link).toHaveAttribute('data-part', 'action');
     expect(link).toHaveAttribute('download');
+  });
+});
+
+describe('Attachment on the server', () => {
+  /** The server runs no effect: the first render already reads the detail and the message. */
+  it('describes its trigger by the detail and the message it was written with', () => {
+    const html = renderToString(
+      <Attachment file={{ name: 'rear-bumper.jpg', size: 9_400_000 }} invalid>
+        <AttachmentBody>
+          <AttachmentTrigger />
+          <AttachmentDetail />
+        </AttachmentBody>
+        <AttachmentMessage>The file is larger than the 8 MB limit.</AttachmentMessage>
+      </Attachment>,
+    );
+    const describedBy = /aria-describedby="([^"]+)"/.exec(html)?.[1]?.split(' ') ?? [];
+
+    expect(describedBy).toHaveLength(2);
+    for (const id of describedBy) expect(html).toContain(`id="${id}"`);
   });
 });
