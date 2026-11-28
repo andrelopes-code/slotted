@@ -1,6 +1,5 @@
 import { writeSelectorKey } from '@slotted/core/selector-key';
 import {
-  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -21,6 +20,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import type { AfterViewInit } from '@angular/core';
 import type { CardFill, CardSize } from '@slotted/angular/card';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { injectSkeletonDefaults } from '@slotted/angular/skeleton';
@@ -61,7 +61,7 @@ export class SlDashboardWidgetActions {}
     'data-shape': 'square',
     '[attr.aria-label]': 'label ?? words.detailLabel(widget.title())',
   },
-  template: `<span data-part="icon" data-part-icon="" aria-hidden="true"
+  template: `<span data-part="icon" data-part-icon=""
     ><span slIcon directional><svg slGlyph name="external"></svg></span
   ></span>`,
 })
@@ -87,17 +87,18 @@ export class SlDashboardWidgetFooter {}
  * Writes this family's part name on a control of another family. `slButton`
  * and `slIconButton` write `data-part="root"` as a static host attribute, and
  * `slMenuTriggerFor` binds the attribute to `null` on a lone trigger; both
- * erase the part the template wrote, so it is written back after the first
- * render. The erasing expressions are constants, so nothing writes over it
+ * erase the part the template wrote, so it is written back after the view, where
+ * those bindings have run. The erasing expressions are constants, so nothing writes over it
  * again.
  */
 @Directive({ selector: '[slDashboardPart]', standalone: true })
-export class SlDashboardPart {
+export class SlDashboardPart implements AfterViewInit {
   readonly part = input.required<string>({ alias: 'slDashboardPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  constructor() {
-    afterNextRender(() => writeSelectorKey(this.host.nativeElement, 'part', this.part()));
+  /* After a button's static attributes and a menu trigger's binding, on the server too. */
+  ngAfterViewInit() {
+    writeSelectorKey(this.host.nativeElement, 'part', this.part());
   }
 }
 

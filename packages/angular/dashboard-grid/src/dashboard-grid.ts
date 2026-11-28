@@ -530,7 +530,7 @@ interface Slot {
                       [attr.href]="href"
                       [attr.aria-label]="t('detail', { title: slot.widget.title() })"
                       (click)="slot.widget.detail.emit($event)"
-                      ><span data-part="icon" data-part-icon="" aria-hidden="true"
+                      ><span data-part="icon" data-part-icon=""
                         ><span slIcon directional><svg slGlyph name="external"></svg></span></span
                     ></a>
                   } @else if (slot.widget.detailable()) {

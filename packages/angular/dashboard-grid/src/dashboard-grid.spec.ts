@@ -217,6 +217,23 @@ describe('SlDashboardGrid widget discovery', () => {
   });
 });
 
+/* A server render already names every control of the bar, as React's first render does. */
+describe('SlDashboardGrid on the server', () => {
+  it('names the edit bar controls before the browser renders', () => {
+    const scope = globalThis as { ngServerMode?: boolean };
+    scope.ngServerMode = true;
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.editing.set(true);
+    fixture.detectChanges();
+    delete scope.ngServerMode;
+
+    for (const part of ['reset', 'done']) {
+      expect(fixture.nativeElement.querySelector(`[data-part="${part}"]`), part).not.toBeNull();
+    }
+    fixture.destroy();
+  });
+});
+
 describe('SlDashboardGrid', () => {
   it('draws a list of articles named by their titles, in reading order', async () => {
     await setup();
