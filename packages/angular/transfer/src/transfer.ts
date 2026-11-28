@@ -23,6 +23,7 @@ import {
   viewChildren,
   ViewEncapsulation,
 } from '@angular/core';
+import type { AfterViewInit } from '@angular/core';
 import {
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
@@ -157,15 +158,16 @@ export class SlTransferFooter {}
 /**
  * Writes this family's part name on a button. `slButton` writes
  * `data-part="root"` as a static host attribute, which erases the part the
- * template wrote, so it is written back after the first render.
+ * template wrote, so it is written back after the view.
  */
 @Directive({ selector: '[slTransferPart]', standalone: true })
-export class SlTransferPart {
+export class SlTransferPart implements AfterViewInit {
   readonly part = input.required<string>({ alias: 'slTransferPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  constructor() {
-    afterNextRender(() => writeSelectorKey(this.host.nativeElement, 'part', this.part()));
+  /* After the button's static attributes, on the server too. */
+  ngAfterViewInit() {
+    writeSelectorKey(this.host.nativeElement, 'part', this.part());
   }
 }
 
@@ -238,7 +240,7 @@ export class SlTransferPart {
           (click)="move(selectedToMove('source'), 'target', pressReason($event), $event)"
         >
           {{ t('moveToTarget')
-          }}<span slButtonEnd aria-hidden="true"
+          }}<span slButtonEnd
             ><span slIcon><svg slGlyph name="chevron-right"></svg></span
           ></span>
         </button>
@@ -253,7 +255,7 @@ export class SlTransferPart {
           (click)="move(enabledVisible('source'), 'target', pressReason($event), $event)"
         >
           {{ t('moveAllToTarget')
-          }}<span slButtonEnd aria-hidden="true"
+          }}<span slButtonEnd
             ><span slIcon><svg slGlyph name="chevrons-right"></svg></span
           ></span>
         </button>
@@ -268,7 +270,7 @@ export class SlTransferPart {
           [focusableWhenDisabled]="!isDisabled()"
           (click)="move(selectedToMove('target'), 'source', pressReason($event), $event)"
         >
-          <span slButtonStart aria-hidden="true"
+          <span slButtonStart
             ><span slIcon><svg slGlyph name="chevron-right"></svg></span></span
           >{{ t('moveToSource') }}
         </button>
@@ -282,7 +284,7 @@ export class SlTransferPart {
           [focusableWhenDisabled]="!isDisabled()"
           (click)="move(enabledVisible('target'), 'source', pressReason($event), $event)"
         >
-          <span slButtonStart aria-hidden="true"
+          <span slButtonStart
             ><span slIcon><svg slGlyph name="chevrons-right"></svg></span></span
           >{{ t('moveAllToSource') }}
         </button>
@@ -304,7 +306,7 @@ export class SlTransferPart {
               [focusableWhenDisabled]="!isDisabled()"
               (click)="shift(-1, pressReason($event), $event, false)"
             >
-              <span slButtonStart aria-hidden="true"
+              <span slButtonStart
                 ><span slIcon><svg slGlyph name="chevron-down"></svg></span></span
               >{{ t('moveUp') }}
             </button>
@@ -319,7 +321,7 @@ export class SlTransferPart {
               [focusableWhenDisabled]="!isDisabled()"
               (click)="shift(1, pressReason($event), $event, false)"
             >
-              <span slButtonStart aria-hidden="true"
+              <span slButtonStart
                 ><span slIcon><svg slGlyph name="chevron-down"></svg></span></span
               >{{ t('moveDown') }}
             </button>
@@ -368,7 +370,7 @@ export class SlTransferPart {
         @if (resolvedSearchable()) {
           <div data-part="search" data-part-search="">
             <div slTextField [clearable]="true" [size]="innerSize()">
-              <span slTextFieldStart aria-hidden="true"
+              <span slTextFieldStart
                 ><span data-part="search-icon" data-part-search-icon=""
                   ><span slIcon><svg slGlyph name="search"></svg></span></span
               ></span>
@@ -498,7 +500,9 @@ export class SlTransferPart {
     '[style.--slotted-transfer-rows]': 'resolvedRows()',
   },
 })
-export class SlTransfer<T = TransferItem> implements ControlValueAccessor, Validator {
+export class SlTransfer<T = TransferItem>
+  implements AfterViewInit, ControlValueAccessor, Validator
+{
   /* ── Inputs ───────────────────────────────────────────────────────── */
 
   /** The whole collection, both sides. */
@@ -1087,6 +1091,11 @@ export class SlTransfer<T = TransferItem> implements ControlValueAccessor, Valid
    * visually hidden sentence would take the box's width and halo with it; the
    * empty label is the case that family already draws.
    */
+  /* The boxes are named in the first render too, the server's included. */
+  ngAfterViewInit() {
+    this.nameSelectAll();
+  }
+
   private nameSelectAll() {
     for (const side of SIDES) {
       const control = this.host.nativeElement.querySelector<HTMLInputElement>(

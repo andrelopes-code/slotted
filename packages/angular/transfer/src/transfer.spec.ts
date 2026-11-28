@@ -106,6 +106,25 @@ const button = (part: string) =>
 const key = (target: HTMLElement, init: KeyboardEventInit) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
 
+/* A server render already names the moves and the select-all boxes, as React's first render does. */
+describe('SlTransfer on the server', () => {
+  it('names its parts and its select-all boxes before the browser renders', () => {
+    const scope = globalThis as { ngServerMode?: boolean };
+    scope.ngServerMode = true;
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    delete scope.ngServerMode;
+
+    const root = fixture.nativeElement as HTMLElement;
+    for (const part of ['move-to-target', 'move-all-to-target', 'move-to-source']) {
+      expect(root.querySelector(`[data-part="${part}"]`), part).not.toBeNull();
+    }
+    const box = root.querySelector('[data-part="select-all"] input');
+    expect(box?.getAttribute('aria-label')).toBeTruthy();
+    fixture.destroy();
+  });
+});
+
 describe('SlTransfer', () => {
   it('draws the two panes from one collection and the target keys', async () => {
     await setup((host) => host.defaultTarget.set(['carla']));
