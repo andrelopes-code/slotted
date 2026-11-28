@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -199,5 +199,17 @@ describe('SlMediaViewer', () => {
     expect(document.querySelector('[data-part="title"]')?.getAttribute('title')).toBe(
       'harbour.png',
     );
+  });
+});
+
+/* A server document has no frames and no pointer: the stage is driven in the browser only. */
+describe('the server render', () => {
+  it('creates no stage controller', () => {
+    const listen = vi.spyOn(HTMLElement.prototype, 'addEventListener');
+
+    setup([{ provide: PLATFORM_ID, useValue: 'server' }]);
+
+    expect(listen.mock.calls.filter(([type]) => type === 'wheel')).toHaveLength(0);
+    listen.mockRestore();
   });
 });

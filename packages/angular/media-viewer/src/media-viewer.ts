@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   afterRenderEffect,
   booleanAttribute,
@@ -12,6 +13,7 @@ import {
   input,
   model,
   output,
+  PLATFORM_ID,
   signal,
   untracked,
   viewChild,
@@ -400,6 +402,7 @@ export class SlMediaViewer {
   private readonly defaults = injectMediaViewerDefaults();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly ownMessages = computed(() => this.messages() ?? this.defaults.messages);
   protected readonly t = injectMessages(mediaViewerMessages, this.ownMessages);
   protected readonly stageElement = viewChild<ElementRef<HTMLDivElement>>('stage');
@@ -645,6 +648,9 @@ export class SlMediaViewer {
 
   /** The controller lives as long as the stage does, and sizes the picture after each render. */
   private watchStage() {
+    /* A server document has no frames and no pointer to drive the stage with. */
+    if (!this.browser) return;
+
     effect((onCleanup) => {
       const stage = this.stageElement()?.nativeElement;
       const keys = stage?.closest<HTMLElement>('[data-ui="media-viewer"]');
