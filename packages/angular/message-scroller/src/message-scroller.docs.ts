@@ -199,9 +199,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A turn navigator',
       source: `<div slMessageScroller #chat="slMessageScroller" (anchorChange)="current = $event.id">…</div>
-<button slButton (click)="chat.scrollToMessage(next, { highlight: true })">
-  Pergunta seguinte
-</button>`,
+<button slButton (click)="chat.scrollToMessage(next, { highlight: true })">Next question</button>`,
     }),
   },
   {
@@ -396,7 +394,7 @@ export const ANGULAR_MESSAGE_SCROLLER_DOCS = {
       'A streaming reply is announced once when it starts and once when it ends through the shared live announcer, never word by word.',
       'The jump control is a real button, inert and out of the tab order while there is nowhere to go, and its name carries the count of rows that arrived out of view.',
       'Separators and the unread line are text in the flow, so they are read in order rather than skipped as decoration.',
-      'Under reduced motion every smooth scroll the family starts becomes instant, and a row arrives without rising.',
+      'Under reduced motion every smooth scroll that MessageScroller starts becomes instant.',
     ],
     snippets: [
       defineSnippet({

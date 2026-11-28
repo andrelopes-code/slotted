@@ -1,0 +1,72 @@
+---
+title: Message scroller
+description: A scrolling log for a conversation that opens where the reader left off, follows a growing reply, and keeps the reader's place when older messages arrive.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## The frame and its parts
+
+The scroller fills the height of its parent, so the parent must be bounded; the examples on this page use an aspect-ratio frame for that. Inside the frame, the viewport scrolls and takes focus, the content holds the rows as a `log`, and each row is an item. The jump control stands over the viewport as a sibling, so it does not scroll away with the rows. It is inert and out of the tab order while there is nowhere to go. The conversation opens at the reader's last question with the answer under it.
+
+## Opening position
+
+`defaultPosition` decides where a saved conversation opens, once: `start` at the first row, `end` at the last row, `last-anchor` at the last row marked `anchor` (the default). The content stays hidden, but laid out, until the position is applied, so a conversation opened at its end never shows its oldest rows first. Each press below mounts a new scroller, because the position applies once.
+
+<Example name="position" />
+
+## Following a reply
+
+With `follow`, the view keeps a growing reply in sight while the reader is at the end. The view stops following when the reader scrolls up, selects text, presses a scroll key or drags the scrollbar. The jump control takes the reader to the end and resumes following. Press the button, then scroll up while the reply streams.
+
+<Example name="follow" />
+
+## Announcing a reply once
+
+`busy` marks the log `aria-busy` while a reply streams and announces the change once each way through the shared live announcer, never word by word. The defaults are "Responding" and "Response complete". `messages` replaces the words key by key; here it also renames the region, which the viewport otherwise calls "Messages".
+
+<Example name="busy" />
+
+## Anchoring a question
+
+An item with `anchor` that arrives is lifted to the top of the view, `scrollMargin` plus `peek` pixels below the edge, so the question stays in sight while the answer grows under it. The scroller keeps the room below the question that the answer will need, and the room shrinks as the reply grows. `peek` defaults to 64 and `scrollMargin` to 0; this example sets 48 and 8. Send both questions in turn.
+
+<Example name="anchor" />
+
+## Older messages
+
+When the reader reaches the top by scrolling, `onReachStart` in React and `reachStart` in Angular fire once per arrival: the moment to ask for older messages. Render `MessageScrollerLoader` at the head of the rows while they travel. The rows then arrive above, and the row the reader was on stays where it was, because `preserveOnPrepend` defaults to `true`. Scroll to the top; the example loads two batches of two messages.
+
+<Example name="history" />
+
+## Jumping to an edge
+
+`MessageScrollerJump` takes the reader to the latest row; `direction="start"` takes the reader to the first row. When rows arrive out of view, the end control widens to say how many, in its face and in its name. `behavior` defaults to `smooth`, and the scroller makes it instant under reduced motion. Scroll up, then press the button to receive messages.
+
+<Example name="jump" />
+
+## Jumping from outside the frame
+
+A control outside the frame reaches the same commands: the `ref` of `MessageScroller` in React, a template reference such as `#chat="slMessageScroller"` in Angular. `scrollToMessage(id, { highlight: true })` brings a row into view by its `messageId`; the row carries `data-current` for 1.6 seconds, and the stylesheet fades it out. `onAnchorChange` and `anchorChange` report the id of the anchored turn at the top of the view, or `null`, whether the reader scrolled or a command jumped. Inside the frame, `useMessageScroller` in React gives a control the same commands and the live state. The handle also exposes `scrollToEnd`, `scrollToStart` and `focus`.
+
+<Example name="navigator" />
+
+## Sticky separators
+
+A separator is a line the system writes inside an item. With `sticky`, it stays at the top while the rows after it are in view and gives way to the next sticky separator as it arrives. Without `sticky`, it scrolls with the rows. The first two separators below are sticky days; the note in the middle is not.
+
+<Example name="separators" />
+
+## Unread line
+
+`MessageScrollerUnread` marks the first message the reader has not seen. It reads "New messages" by default and takes its own text as children. Like separators, it is text in the flow, so a screen reader reads it in order.
+
+<Example name="unread" />
+
+## Defaults for a subtree
+
+`MessageScrollerDefaultsProvider` in React and `provideMessageScrollerDefaults` in Angular set `follow`, `defaultPosition`, `peek` and `scrollMargin` for every scroller under them. A value passed to a scroller wins. The first scroller below inherits `end` and the second sets `start`. Two regions on one page need two names, so each viewport carries its own `aria-label`.
+
+<Example name="defaults" />
