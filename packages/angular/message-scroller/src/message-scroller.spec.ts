@@ -1,6 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { provideSlotted } from '@slotted/angular/i18n';
 import type { MessageScrollerMessages, PartialMessages } from '@slotted/core/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
@@ -67,6 +67,27 @@ class Chat {
 })
 class Notice {}
 
+@Component({
+  imports: [
+    SlMessageScroller,
+    SlMessageScrollerContent,
+    SlMessageScrollerJump,
+    SlMessageScrollerViewport,
+  ],
+  template: `
+    <div slMessageScroller #chat="slMessageScroller">
+      <div slMessageScrollerViewport>
+        <div slMessageScrollerContent><p>Notice</p></div>
+      </div>
+      <button slMessageScrollerJump id="refused" (click)="$event.preventDefault()"></button>
+      <button slMessageScrollerJump id="taken"></button>
+    </div>
+  `,
+})
+class Refusing {
+  readonly chat = viewChild.required<SlMessageScroller>('chat');
+}
+
 async function mount() {
   const fixture = TestBed.createComponent(Chat);
   fixture.detectChanges();
@@ -122,6 +143,19 @@ describe('slMessageScroller', () => {
     expect(jump.getAttribute('tabindex')).toBe('-1');
     expect(jump.hasAttribute('inert')).toBe(true);
     expect(jump.getAttribute('aria-label')).toBe('Go to the latest');
+  });
+
+  it('runs the consumer’s click first and jumps nowhere when it prevents default', () => {
+    const fixture = TestBed.createComponent(Refusing);
+    fixture.detectChanges();
+    const scroll = vi.spyOn(fixture.componentInstance.chat(), 'scrollToEnd');
+    const root = fixture.nativeElement as HTMLElement;
+
+    root.querySelector<HTMLButtonElement>('#refused')?.click();
+    expect(scroll).not.toHaveBeenCalled();
+
+    root.querySelector<HTMLButtonElement>('#taken')?.click();
+    expect(scroll).toHaveBeenCalledTimes(1);
   });
 
   it('exposes the commands on the instance', async () => {

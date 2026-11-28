@@ -1,4 +1,5 @@
 import {
+  AfterViewInit,
   afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -323,14 +324,15 @@ export class SlMessageScrollerLoader {
     '[attr.inert]': "active() ? null : ''",
     '[attr.tabindex]': 'active() ? 0 : -1',
     '[attr.aria-label]': 'label()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlMessageScrollerJump {
+export class SlMessageScrollerJump implements AfterViewInit {
   readonly direction = input<'end' | 'start'>('end');
   readonly behavior = input<ScrollBehavior>('smooth');
 
   private readonly owner = scroller();
+  private readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
   private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
 
   protected readonly active = computed(() => {
@@ -351,7 +353,19 @@ export class SlMessageScrollerJump {
     return count > 0 ? this.owner.t('jumpToEndCount', { count }) : this.owner.t('jumpToEnd');
   });
 
-  protected onClick(event: MouseEvent) {
+  /**
+   * After the view, not as a host listener. A `(click)` written on the same
+   * element is bound when the view is created, so a listener registered any
+   * earlier runs first and reads `defaultPrevented` before the consumer has
+   * had the chance to set it.
+   */
+  ngAfterViewInit() {
+    const listener = (event: MouseEvent) => this.onClick(event);
+    this.element.addEventListener('click', listener);
+    this.destroyRef.onDestroy(() => this.element.removeEventListener('click', listener));
+  }
+
+  private onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;
     if (this.direction() === 'end') this.owner.scrollToEnd({ behavior: this.behavior() });
     else this.owner.scrollToStart({ behavior: this.behavior() });
