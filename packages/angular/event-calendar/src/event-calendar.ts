@@ -270,16 +270,38 @@ const pressReason = (event: MouseEvent) => (event.detail === 0 ? 'keyboard' : 'p
   template: `
     @if (header()) {
       <div data-part="header" data-part-header="">
-        <div
-          data-part="title"
-          data-part-title=""
-          role="heading"
-          aria-live="polite"
-          [attr.aria-level]="level()"
-          [attr.id]="titleId"
-        >
-          {{ title() }}
-        </div>
+        @switch (level()) {
+          @case (1) {
+            <h1 data-part="title" data-part-title="" aria-live="polite" [attr.id]="titleId">
+              {{ title() }}
+            </h1>
+          }
+          @case (2) {
+            <h2 data-part="title" data-part-title="" aria-live="polite" [attr.id]="titleId">
+              {{ title() }}
+            </h2>
+          }
+          @case (3) {
+            <h3 data-part="title" data-part-title="" aria-live="polite" [attr.id]="titleId">
+              {{ title() }}
+            </h3>
+          }
+          @case (4) {
+            <h4 data-part="title" data-part-title="" aria-live="polite" [attr.id]="titleId">
+              {{ title() }}
+            </h4>
+          }
+          @case (5) {
+            <h5 data-part="title" data-part-title="" aria-live="polite" [attr.id]="titleId">
+              {{ title() }}
+            </h5>
+          }
+          @default {
+            <h6 data-part="title" data-part-title="" aria-live="polite" [attr.id]="titleId">
+              {{ title() }}
+            </h6>
+          }
+        }
         <div
           data-part="navigation"
           data-part-navigation=""
@@ -432,19 +454,58 @@ const pressReason = (event: MouseEvent) => (event.detail === 0 ? 'keyboard' : 'p
               [attr.data-date]="day.iso"
               [attr.data-today]="day.today ? '' : null"
             >
-              <div
-                data-part="list-day-heading"
-                data-part-list-day-heading=""
-                role="heading"
-                [attr.aria-level]="level() + 1"
-                [attr.id]="day.headingId"
-                [attr.aria-label]="day.heading.label"
-              >
-                <span data-part="list-weekday" data-part-list-weekday="">{{
-                  day.heading.weekday
-                }}</span>
-                <span data-part="list-date" data-part-list-date="">{{ day.heading.date }}</span>
-              </div>
+              @switch (level() + 1) {
+                @case (2) {
+                  <h2
+                    data-part="list-day-heading"
+                    data-part-list-day-heading=""
+                    [attr.id]="day.headingId"
+                    [attr.aria-label]="day.heading.label"
+                  >
+                    <ng-container *ngTemplateOutlet="dayHeading; context: { $implicit: day }" />
+                  </h2>
+                }
+                @case (3) {
+                  <h3
+                    data-part="list-day-heading"
+                    data-part-list-day-heading=""
+                    [attr.id]="day.headingId"
+                    [attr.aria-label]="day.heading.label"
+                  >
+                    <ng-container *ngTemplateOutlet="dayHeading; context: { $implicit: day }" />
+                  </h3>
+                }
+                @case (4) {
+                  <h4
+                    data-part="list-day-heading"
+                    data-part-list-day-heading=""
+                    [attr.id]="day.headingId"
+                    [attr.aria-label]="day.heading.label"
+                  >
+                    <ng-container *ngTemplateOutlet="dayHeading; context: { $implicit: day }" />
+                  </h4>
+                }
+                @case (5) {
+                  <h5
+                    data-part="list-day-heading"
+                    data-part-list-day-heading=""
+                    [attr.id]="day.headingId"
+                    [attr.aria-label]="day.heading.label"
+                  >
+                    <ng-container *ngTemplateOutlet="dayHeading; context: { $implicit: day }" />
+                  </h5>
+                }
+                @default {
+                  <h6
+                    data-part="list-day-heading"
+                    data-part-list-day-heading=""
+                    [attr.id]="day.headingId"
+                    [attr.aria-label]="day.heading.label"
+                  >
+                    <ng-container *ngTemplateOutlet="dayHeading; context: { $implicit: day }" />
+                  </h6>
+                }
+              }
               <ul data-part="list-events" data-part-list-events="" role="list">
                 @for (view of day.events; track view.key) {
                   <li>
@@ -897,6 +958,10 @@ const pressReason = (event: MouseEvent) => (event.detail === 0 ? 'keyboard' : 'p
       }
     }
 
+    <ng-template #dayHeading let-day>
+      <span data-part="list-weekday" data-part-list-weekday="">{{ day.heading.weekday }}</span>
+      <span data-part="list-date" data-part-list-date="">{{ day.heading.date }}</span>
+    </ng-template>
     <ng-template #eventTemplate let-view let-inGrid="inGrid">
       @if (view.href !== null) {
         <a

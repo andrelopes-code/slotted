@@ -187,6 +187,19 @@ describe('SlEventCalendar', () => {
     expect(roving(fixture)).toBe(cell(fixture, '2026-09-24'));
   });
 
+  it('titles the period and the days of a list with native headings of the level, as React does', () => {
+    const fixture = renderTemplate(
+      `<div slEventCalendar [calendars]="calendars" [events]="events" [defaultDate]="twentyFourth" view="list" [level]="3" locale="en-US" timeZone="UTC"></div>`,
+    );
+    const title = query(fixture, "[data-part='title']");
+    const day = query(fixture, "[data-part='list-day-heading']");
+    expect(title.tagName).toBe('H3');
+    expect(title.hasAttribute('role')).toBe(false);
+    expect(title.hasAttribute('aria-level')).toBe(false);
+    expect(day.tagName).toBe('H4');
+    expect(day.hasAttribute('role')).toBe(false);
+  });
+
   it('draws the bar, the series and the names the React binding draws', () => {
     const fixture = renderTemplate(
       `<div slEventCalendar [calendars]="calendars" [events]="events" [defaultDate]="twentyFourth" locale="en-US" timeZone="UTC"></div>`,
