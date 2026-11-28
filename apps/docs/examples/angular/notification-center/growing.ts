@@ -1,9 +1,6 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SlNotificationCenter } from '@slotted/angular/notification-center';
-import type {
-  NotificationCenterGrowing,
-  NotificationItem,
-} from '@slotted/angular/notification-center';
+import type { NotificationItem } from '@slotted/angular/notification-center';
 import { SlStack } from '@slotted/angular/stack';
 import { SlText } from '@slotted/angular/typography';
 
@@ -44,57 +41,54 @@ const secondPage: NotificationItem[] = [
 ];
 
 @Component({
-  selector: 'app-notification-center-growing-paged',
-  imports: [SlNotificationCenter],
+  selector: 'app-notification-center-growing',
+  imports: [SlNotificationCenter, SlStack, SlText],
   template: `
-    <section
-      slNotificationCenter
-      timeZone="UTC"
-      [count]="total"
-      [growing]="complete() ? 'none' : growing()"
-      [items]="items()"
-      [loading]="loading()"
-      [now]="now"
-      (loadMoreRequest)="handleLoadMore()"
-    ></section>
+    <div slStack [gap]="8">
+      @for (mode of modes; track mode.growing) {
+        <div slStack [gap]="2">
+          <p slText size="sm" tone="muted">{{ mode.caption }}</p>
+          <section
+            slNotificationCenter
+            timeZone="UTC"
+            [count]="total"
+            [growing]="complete(mode.growing) ? 'none' : mode.growing"
+            [items]="items()[mode.growing]"
+            [loading]="loading()[mode.growing]"
+            [now]="now"
+            (loadMoreRequest)="handleLoadMore(mode.growing)"
+          ></section>
+        </div>
+      }
+    </div>
   `,
 })
-class Paged {
-  readonly growing = input.required<Exclude<NotificationCenterGrowing, 'none'>>();
+export class NotificationCenterGrowingExample {
+  protected readonly modes = [
+    { growing: 'button', caption: 'growing="button": Load more asks for the next page' },
+    {
+      growing: 'scroll',
+      caption: 'growing="scroll": the end of the list in view asks for it',
+    },
+  ] as const;
 
-  protected readonly items = signal(firstPage);
-  protected readonly loading = signal(false);
-  protected readonly complete = () => this.items().length > firstPage.length;
+  protected readonly items = signal({ button: firstPage, scroll: firstPage });
+  protected readonly loading = signal({ button: false, scroll: false });
   protected readonly total = firstPage.length + secondPage.length;
   protected readonly now = now;
 
-  protected handleLoadMore() {
-    if (this.loading()) return;
-    this.loading.set(true);
+  protected complete(mode: Mode) {
+    return this.items()[mode].length > firstPage.length;
+  }
+
+  protected handleLoadMore(mode: Mode) {
+    if (this.loading()[mode]) return;
+    this.loading.update((state) => ({ ...state, [mode]: true }));
     setTimeout(() => {
-      this.items.set([...firstPage, ...secondPage]);
-      this.loading.set(false);
+      this.items.update((state) => ({ ...state, [mode]: [...firstPage, ...secondPage] }));
+      this.loading.update((state) => ({ ...state, [mode]: false }));
     }, 1200);
   }
 }
 
-@Component({
-  selector: 'app-notification-center-growing',
-  imports: [Paged, SlStack, SlText],
-  template: `
-    <div slStack [gap]="8">
-      <div slStack [gap]="2">
-        <p slText size="sm" tone="muted">growing="button": Load more asks for the next page</p>
-        <app-notification-center-growing-paged growing="button" />
-      </div>
-
-      <div slStack [gap]="2">
-        <p slText size="sm" tone="muted">
-          growing="scroll": the end of the list in view asks for it
-        </p>
-        <app-notification-center-growing-paged growing="scroll" />
-      </div>
-    </div>
-  `,
-})
-export class NotificationCenterGrowingExample {}
+type Mode = 'button' | 'scroll';

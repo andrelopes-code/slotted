@@ -7,7 +7,7 @@ import { Kbd } from '@slotted/react/kbd';
 const customers: CommandPaletteItem[] = [
   { id: 'alfreds', label: 'Alfreds Futterkiste', description: 'Berlin' },
   { id: 'ana', label: 'Ana Trujillo Emparedados', description: 'Mexico City' },
-  { id: 'antonio', label: 'Antonio Moreno Taquería', description: 'Mexico City' },
+  { id: 'antonio', label: 'Antonio Moreno Taqueria', description: 'Mexico City' },
   { id: 'horn', label: 'Around the Horn', description: 'London' },
   { id: 'berglunds', label: 'Berglunds snabbköp', description: 'Luleå' },
 ];
