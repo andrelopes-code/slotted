@@ -1,0 +1,78 @@
+---
+title: Attachment
+description: Shows a file that belongs to a message or record, with its kind, name and size, and the controls the page offers on it.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## A file with a target
+
+An attachment draws the file it is given: a tile for its kind, the name, and the size written by `formatBytes` in the language in force. The `file` is an object with a `name` and, when known, a `type` (the media type, as `File.type` states it) and a `size` in bytes. A `File` already fits, and a record from a server needs only the name. The trigger makes the whole attachment one target: `AttachmentLink` in React and `<a slAttachmentTrigger>` in Angular render an anchor, so `href`, `download` and a modified click stay the browser's.
+
+## Sizes
+
+`size` takes `sm`, `md` or `lg` and sets the tile, the name and the detail line together. An attachment that states no size takes its group's, then the defaults provider's, then `md`. Use `sm` in a composer tray or a dense table cell, and `lg` where a file is the subject of the screen.
+
+<Example name="sizes" />
+
+## Orientation
+
+`orientation="vertical"` stands the attachment as a card: the picture on top, the name and the detail under it. A thumbnail passed to `AttachmentPreview` as `src` replaces the tile and falls back to it when the image fails to load. The controls in `AttachmentActions` move onto the picture. The default, `horizontal`, is the row of the examples above.
+
+<Example name="orientation" />
+
+## Layout
+
+`AttachmentGroup` is a native list, and each attachment inside it is a list item. `layout` sets how the group arranges them: `list` is a column, `grid` shares the width in rows, and `strip` keeps one line that scrolls when the files do not fit. Name the group with `aria-label`. A group hands its `size` and `orientation` to every attachment that states none of its own.
+
+<Example name="layout" wide />
+
+## Kinds
+
+The kind of a file comes from its media type first and from its extension second, and paints the tile and its mark from the scale the upload family uses. Nine kinds exist: `pdf`, `document`, `spreadsheet`, `presentation`, `image`, `video`, `audio`, `archive` and `other`. Each file below carries only its name, so the extension decides. `AttachmentFilename` writes the name as a stem and an extension, which is how a name that does not fit keeps the part that says what the file is.
+
+<Example name="kinds" wide />
+
+## Link and button triggers
+
+An anchor trigger follows a destination; a button trigger runs a handler the page owns, such as opening a viewer. Either one is named by the file and has the whole attachment as its target, and focus is drawn around the attachment. Without children, the trigger renders the file name. The second attachment below opens a viewer, here reduced to a line of text.
+
+<Example name="trigger" />
+
+## Actions
+
+`AttachmentActions` holds the controls the page offers on the file, beside the trigger and never inside it, because interactive content may not nest inside an anchor or a button. Each `AttachmentAction` holds one glyph and needs an `aria-label`. In React, `render` puts the action on an anchor with `download`; in Angular, `slAttachmentAction` goes on an `a` or a `button` the template writes.
+
+<Example name="actions" />
+
+## Invalid, loading and disabled
+
+`invalid` marks a file that failed. `AttachmentMessage` says why, and the trigger takes the detail and the message as its description, so a reader hears the name and then the reason. `loading` marks a file still on its way: the root carries `aria-busy` and the trigger refuses activation. `AttachmentProgress` draws the transfer as the bottom edge of the attachment; with `value` from 0 to 100 the bar is determinate, and without it the bar is indeterminate, for a wait the page cannot measure. `disabled` refuses the trigger and every action.
+
+<Example name="states" />
+
+## Names the page does not choose
+
+A name longer than the row shortens its stem and keeps the extension, so a sixty-character report still ends in `.pdf`. The whole name stays in the document and in the trigger's `title`. A file that cannot be opened has no trigger: `AttachmentFilename` writes its name, and `AttachmentDetail` takes any line the page writes in place of the size.
+
+<Example name="content" />
+
+## Removal
+
+Removal is a request. Pass `onRemove` in React, or `removable` and `(remove)` in Angular, and the attachment draws `AttachmentRemove` and answers `Backspace` and `Delete` from anywhere inside it. The request carries the `reason` (`remove` or `keyboard`) and the `file`, and nothing leaves until the page removes it from its own list. A held key does not repeat the request. When an attachment leaves, focus moves to the one that took its place, then to the last one, then to the group. A group with no attachments is not drawn.
+
+<Example name="removal" />
+
+## Messages
+
+`messages` replaces words of the language in force for one attachment. `remove` is the name of the remove control and takes the file name as `{name}`. `noExtension` is the word a tile writes for a file with no extension. The attachment below discards itself, and its remove control is named Discard and the file name.
+
+<Example name="messages" />
+
+## Defaults
+
+`AttachmentDefaultsProvider` in React and `provideAttachmentDefaults` in Angular set `size`, `orientation` and `layout` once for every attachment under them. A group or an attachment that states a value keeps it. The group below states nothing, so the provider alone makes a grid of small cards.
+
+<Example name="defaults" wide />
