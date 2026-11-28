@@ -42,7 +42,7 @@ const anatomy: AnatomyRow[] = [
     'root',
     'div',
     true,
-    'The field: select’s frame, with the size, the variant and every state as data attributes.',
+    'The field: the frame of sl-select, with the size, the variant and every state as data attributes.',
   ),
   row(
     'trigger',
@@ -307,7 +307,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'lazy',
     title: 'Levels on demand',
-    note: 'A branch whose children have not arrived asks for them as its level is shown, with a signal the family aborts if the reader moves on. The rows wait as the shape of what is coming.',
+    note: 'A branch whose children have not arrived asks for them as its level is shown, with a signal that aborts if the reader moves on. The rows wait as the shape of what is coming.',
     snippet: defineSnippet({
       id: 'cascader-angular-lazy',
       language: 'angular',
@@ -545,7 +545,7 @@ const api = apiRows([
     "'outline' | 'subtle' | 'plain'",
     'outline',
     'sl-cascader',
-    'sl-select’s three frames.',
+    'The frame of the control, as in sl-select.',
   ],
   ['fullWidth', 'boolean', 'true', 'sl-cascader', 'Whether the control fills its field.'],
   [
@@ -655,7 +655,7 @@ const api = apiRows([
     'Partial<CascaderMessages>',
     '—',
     'sl-cascader, sl-cascader-panel',
-    'Words laid over the language in force, key by key: placeholder, clear, remove ({label}), summary ({count}), search, searchPlaceholder, root, back ({label}), breadcrumb, empty, noResults ({query}), results ({count}), loading, failed ({label}), retry',
+    'Words laid over the language in force, key by key: placeholder, clear, remove ({label}), summary ({count}), search, searchPlaceholder, root, back ({label}), breadcrumb, empty, noResults ({query}), results ({count}), loading, failed ({label}), retry.',
   ],
   [
     'valueTemplate',

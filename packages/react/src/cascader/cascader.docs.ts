@@ -39,7 +39,7 @@ const anatomy: AnatomyRow[] = [
     'root',
     'div',
     true,
-    'The field: select’s frame, with the size, the variant and every state as data attributes.',
+    'The field: the frame of Select, with the size, the variant and every state as data attributes.',
   ),
   row(
     'trigger',
@@ -265,7 +265,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'lazy',
     title: 'Levels on demand',
-    note: 'A branch whose children have not arrived asks for them as its level is shown, with a signal the family aborts if the reader moves on. The rows wait as the shape of what is coming.',
+    note: 'A branch whose children have not arrived asks for them as its level is shown, with a signal that aborts if the reader moves on. The rows wait as the shape of what is coming.',
     snippet: defineSnippet({
       id: 'cascader-react-lazy',
       language: 'tsx',
@@ -419,7 +419,7 @@ const api = apiRows([
     '(node, view) => ReactNode',
     '—',
     'Cascader, CascaderPanel',
-    'The label of a node; the row, its marks and its count stay the family’s.',
+    'The label of a node; the row, its marks and its count stay Cascader’s.',
   ],
   [
     'value',
@@ -488,7 +488,13 @@ const api = apiRows([
     'Cascader, CascaderPanel',
     'The control and the surface together.',
   ],
-  ['variant', "'outline' | 'subtle' | 'plain'", 'outline', 'Cascader', 'select’s three frames.'],
+  [
+    'variant',
+    "'outline' | 'subtle' | 'plain'",
+    'outline',
+    'Cascader',
+    'The frame of the control, as in Select.',
+  ],
   ['fullWidth', 'boolean', 'true', 'Cascader', 'Whether the control fills its field.'],
   [
     'layout',
@@ -585,7 +591,7 @@ const api = apiRows([
     'Partial<CascaderMessages>',
     '—',
     'Cascader, CascaderPanel',
-    'Words laid over the language in force, key by key: placeholder, clear, remove ({label}), summary ({count}), search, searchPlaceholder, root, back ({label}), breadcrumb, empty, noResults ({query}), results ({count}), loading, failed ({label}), retry',
+    'Words laid over the language in force, key by key: placeholder, clear, remove ({label}), summary ({count}), search, searchPlaceholder, root, back ({label}), breadcrumb, empty, noResults ({query}), results ({count}), loading, failed ({label}), retry.',
   ],
   [
     'handleRef',
@@ -655,7 +661,7 @@ const composition = apiRows([
 const accessibility = [
   'The control is a combobox whose popup is a tree, in all three layouts: the tree view pattern gives a branch aria-expanded, a level aria-level and a set aria-posinset and aria-setsize, so nothing has to be folded into a name. A listbox per level would need aria-haspopup and aria-expanded on an option, which the option role does not support.',
   'DOM focus stays on the control — or on the search field, which the combobox pattern moves it into for a dialog popup — and the cursor is aria-activedescendant. The arrows follow the tree popup section of the pattern, mirrored in right-to-left, with one written departure: in columns and drill the vertical arrows stay in the active column.',
-  'A multiple selection is aria-multiselectable with aria-checked on each node and mixed on a branch partly chosen, the rule the tree family took for its boxes. A disabled node stays reachable and is never chosen.',
+  'A multiple selection is aria-multiselectable with aria-checked on each node and mixed on a branch partly chosen, the rule Tree takes for its boxes. A disabled node stays reachable and is never chosen.',
   'A level on its way carries aria-busy on its column; a level that failed says so in a status row with a real retry button outside the tree; a query reports its count in a polite status.',
 ];
 

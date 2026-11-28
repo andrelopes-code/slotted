@@ -1,0 +1,78 @@
+---
+title: Cascader
+description: Picks one place or many from a hierarchy shown as columns, one level at a time, or an indented tree, with search and levels loaded on demand.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Reading the hierarchy
+
+`nodes` holds the roots. `getKey` returns a stable key, which is also the value. `getLabel` returns the name that search and typeahead read. `getChildren` returns the children of a nested node; `getParent` replaces it when the data is a flat list in which each row names its parent. A single selection emits one key and an empty cascader emits `null`. The keys in the examples are warehouse locations in three levels: region, warehouse and dock.
+
+## Layouts
+
+`layout` decides how the levels are drawn. `columns` shows one column per level of the path, side by side, up to `maxColumns` (3 by default); the levels further back move to a breadcrumb. `drill` shows one level at a time with a breadcrumb of its ancestors above it. `tree` shows every level in one indented list, with branches opening in place. The default, `auto`, draws columns while the available width holds two columns and drills below that. A server render draws the drill layout until the popup has been measured.
+
+<Example name="layouts" />
+
+## Sizes and variants
+
+`size` sets the control and the popup to one step: `sm`, `md` or `lg`. `variant` sets the frame: `outline`, `subtle` or `plain`. The control fills its field by default; `fullWidth={false}` in React and `[fullWidth]="false"` in Angular fit it to its content.
+
+<Example name="appearance" wide />
+
+## Which nodes can be chosen
+
+`selectable` decides which nodes a single selection commits. `leaf`, the default, commits only nodes without children. `any` also commits a branch: pressing it opens its level and chooses it, so the reader can stop at a warehouse or go on to a dock. A function receives the node and returns whether it can be chosen; the third cascader accepts warehouses only.
+
+<Example name="selectable" />
+
+## Multiple selection
+
+`selectionMode="multiple"` draws a box on every node and keeps the popup open on a choice. The box of a branch selects everything below it and shows the mixed state while only part of it is chosen. The control reads as a count and the chosen places stand as chips beside it, each with its own remove button. The value is a list of keys. `checkedStrategy` decides which keys the list holds: `all` holds every selected key, `parent` holds a branch instead of the descendants it fully covers, and `child` holds only the keys without children.
+
+<Example name="multiple" />
+
+## Search
+
+`search` adds a text field to the popup. A query matches the label of a node at any loaded level, marks the matched text, and prints the path of the node under its label. The path being navigated does not change while a query is set. Escape clears the query first and closes the popup on the next press. With search on, the trigger sets `aria-haspopup="dialog"`, because the popup holds a text field and a tree.
+
+<Example name="search" />
+
+## Levels on demand
+
+A branch whose children have not arrived says so through `hasChildren`. Showing its level calls `onLoadChildren` in React and emits `loadChildren` in Angular, once per showing, with `{ key, signal }`. The signal aborts when the path moves away from the branch or the popup closes. `isNodeLoading` makes the level wait as rows, and the answer arrives as the children `getChildren` returns. When a request fails, `isNodeFailed` shows a message with a retry button that calls `onRetry` in React and emits `retry` in Angular, with the key. Here each level takes 1.2 seconds and the first request for North America fails.
+
+<Example name="lazy" />
+
+## States
+
+`disabled` never opens the popup. `readOnly` opens it and lets the reader walk the levels, and refuses every change. `required` sets `aria-required` and `invalid` sets `aria-invalid` and draws the frame in the danger tone. `isNodeDisabled` keeps a node on show and reachable by the arrows, and never commits it; open the last cascader to see the cold store marked as disabled.
+
+<Example name="states" />
+
+## Popup behavior
+
+`expandOn="hover"` shows the level of a branch after the pointer rests on it for `hoverDelay` milliseconds (150 by default); a hover never commits a value. `closeOnSelect={false}` keeps the popup open after a single commit. `clearable={false}` removes the clear button. `portal={false}` renders the layer inside the control instead of at the end of the document.
+
+<Example name="behavior" />
+
+## Value and its path
+
+The control prints the path of the chosen node, one segment per level, joined by `separator`; the middle segments give way first when the control is narrow. Pass `value` to own the state: React calls `onValueChange(value, request)` and Angular binds `[(value)]`. A controlled value moves only when the new value is passed back, and `request.cancel()` refuses a change; in Angular `valueChangeRequest` emits the same request. `renderValue` in React and `valueTemplate` in Angular replace the segments with a drawing of the consumer's own, which receives the path from the root to the chosen node.
+
+<Example name="value" />
+
+## Panel
+
+`CascaderPanel` in React and `sl-cascader-panel` in Angular draw the same tree on the page, without a control or a layer. It takes the data props, the selection props and the layout props of the cascader, receives focus itself and walks by the same keys.
+
+<Example name="panel" wide />
+
+## Forms
+
+`name` submits one hidden input per emitted key, so a multiple selection submits one entry per chosen place. The example reads them back from `FormData`. In Angular, the cascader also implements `ControlValueAccessor` and `Validator`, so `formControl`, `formControlName` and `ngModel` bind its value.
+
+<Example name="form" />
