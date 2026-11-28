@@ -130,12 +130,12 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'orientation',
     title: 'A column of slides',
-    note: 'orientation="vertical" turns the scroller and both arrows a quarter; the arrows of the keyboard that page it are now Up and Down, and Left and Right are left to the page. The column needs a height, which --slotted-carousel-viewport-size gives it.',
+    note: 'orientation="vertical" turns the scroller and both arrows a quarter; the keys that page it are now ArrowUp and ArrowDown, and ArrowLeft and ArrowRight are left to the page. The column needs a height, which --slotted-carousel-viewport-size gives it.',
     snippet: defineSnippet({
       id: 'carousel-angular-orientation',
       language: 'angular',
       label: 'Vertical, two slides per view',
-      source: `<section slCarousel aria-label="Novidades" orientation="vertical" [slidesPerView]="2">
+      source: `<section slCarousel aria-label="Operations notices" orientation="vertical" [slidesPerView]="2">
   <div slCarouselViewport>…</div>
   <button slCarouselPrevious></button>
   <button slCarouselNext></button>
@@ -150,7 +150,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-angular-transition',
       language: 'angular',
       label: 'The same notices, crossfaded',
-      source: `<section slCarousel aria-label="Avisos" loop transition="fade">
+      source: `<section slCarousel aria-label="Notices" loop transition="fade">
   <div slCarouselViewport>…</div>
   <div slCarouselControls>
     <button slCarouselPrevious></button>
@@ -162,7 +162,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'align',
-    title: 'Centerd, with the neighbours showing',
+    title: 'Centered, with the neighbors showing',
     note: 'align="center" makes every slide a page and centers it; --slotted-carousel-peek pads the viewport so the slides either side show at its edges. Press a slide that peeks and it comes to the center.',
     snippet: defineSnippet({
       id: 'carousel-angular-align',
@@ -184,7 +184,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-angular-arrows',
       language: 'angular',
       label: 'Arrows outside a row of cards',
-      source: `<section slCarousel aria-label="Mais vendidos" arrows="outside" [slidesPerView]="3">
+      source: `<section slCarousel aria-label="Best sellers" arrows="outside" [slidesPerView]="3">
   <div slCarouselViewport>…</div>
   <button slCarouselPrevious></button>
   <button slCarouselNext></button>
@@ -199,8 +199,8 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-angular-sizes',
       language: 'angular',
       label: 'sm, md and lg',
-      source: `<section slCarousel aria-label="Pequeno" size="sm">…</section>
-<section slCarousel aria-label="Grande" size="lg">…</section>`,
+      source: `<section slCarousel aria-label="Small" size="sm">…</section>
+<section slCarousel aria-label="Large" size="lg">…</section>`,
     }),
   },
   {
@@ -210,7 +210,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'carousel-angular-indicators',
       language: 'angular',
-      label: 'The two families’ marks',
+      label: 'The dots and the line',
       source: `<div slCarouselIndicators></div>
 <div slCarouselIndicators variant="line"></div>`,
     }),
@@ -223,7 +223,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-angular-thumbnails',
       language: 'angular',
       label: 'Thumbnails as the slide picker',
-      source: `<div slCarouselIndicators aria-label="Fotografias" variant="thumbnails">
+      source: `<div slCarouselIndicators aria-label="Photos" variant="thumbnails">
   <ng-template slCarouselIndicatorTemplate let-page>
     <button slCarouselIndicator [page]="page">
       <img [alt]="photos[page].alt" [src]="photos[page].thumbnail" />
@@ -240,7 +240,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-angular-autoplay',
       language: 'angular',
       label: 'Six seconds a page, the control first',
-      source: `<section slCarousel aria-label="Destaques" loop [autoplay]="6000">
+      source: `<section slCarousel aria-label="Highlights" loop [autoplay]="6000">
   <div slCarouselViewport>…</div>
   <div slCarouselControls placement="overlay">
     <button slCarouselAutoplay></button>
@@ -257,7 +257,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-angular-multiple',
       language: 'angular',
       label: 'Three per view, paged by three',
-      source: `<section slCarousel aria-label="Mais vendidos" arrows="outside" [slidesPerView]="3">
+      source: `<section slCarousel aria-label="Best sellers" arrows="outside" [slidesPerView]="3">
   <div slCarouselViewport>
     @for (piece of pieces; track piece.name) {
       <div slCarouselSlide [attr.aria-label]="piece.name">
@@ -300,7 +300,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'Every control in every state',
-    note: 'Hover lifts a round control onto the neutral hover ground, a press shrinks it to 94 per cent, focus draws the ring two pixels out; at an end it keeps its place in the disabled ink. Use Tab to see the rings.',
+    note: 'Hover lifts a round control onto the neutral hover ground, a press shrinks it to 94 percent, focus draws the ring two pixels out; at an end it keeps its place in the disabled ink. Use Tab to see the rings.',
     snippet: defineSnippet({
       id: 'carousel-angular-states',
       language: 'angular',
@@ -314,21 +314,21 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
-    note: 'Cards of different heights stand at the height of the tallest; a long Portuguese name wraps inside its card; a right-to-left page mirrors the track, the arrows and the dots, and the counter still reads first to last.',
+    title: 'Content Carousel does not choose',
+    note: 'Cards of different heights stand at the height of the tallest; a long name wraps inside its card; a right-to-left page mirrors the track, the arrows and the dots, and the counter still reads first to last.',
     snippet: defineSnippet({
       id: 'carousel-angular-content',
       language: 'angular',
       label: 'Long names, uneven heights, right to left',
       source: `<div dir="rtl">
-  <section slCarousel aria-label="معرض" [slidesPerView]="2">…</section>
+  <section slCarousel aria-label="Gallery" [slidesPerView]="2">…</section>
 </div>`,
     }),
   },
   {
     id: 'empty',
     title: 'Nothing yet, and loading',
-    note: 'With no slide the controls are disabled and the counter reads 0 / 0; the empty state is a result-state the consumer puts in the viewport. While the pieces load, skeleton slides with the same anatomy hold the height.',
+    note: 'With no slide the indicators draw nothing and the counter reads 0 / 0; the empty state is a ResultState the consumer puts in the viewport. While the pieces load, skeleton slides with the same anatomy hold the height.',
     snippet: defineSnippet({
       id: 'carousel-angular-empty',
       language: 'angular',
@@ -347,13 +347,13 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Inside a product page',
-    note: 'The gallery beside the buy box, as a product page lays them out: the picture and its thumbnails on the start, the name, the price and the action on the end. the instance’s scrollToSlide, reached through exportAs takes the gallery to the picture of the color chosen.',
+    note: 'The gallery beside the buy box, as a product page lays them out: the picture and its thumbnails on the start, the name, the price and the action on the end. the instance’s scrollToSlide, reached through exportAs, takes the gallery to the picture of the color chosen.',
     snippet: defineSnippet({
       id: 'carousel-angular-composition',
       language: 'angular',
       label: 'A gallery driven by a color choice',
-      source: `<section slCarousel #gallery="slCarousel" aria-label="Fotografias">…</section>
-<div slSegmentedControl aria-label="Cor" (valueChange)="gallery.scrollToSlide(photoOf($event))">
+      source: `<section slCarousel #gallery="slCarousel" aria-label="Photos">…</section>
+<div slSegmentedControl aria-label="Finish" (valueChange)="gallery.scrollToSlide(photoOf($event))">
   …
 </div>`,
     }),
@@ -400,7 +400,7 @@ const events: EventRow[] = [
   {
     name: '(click), (keydown), (focusin)',
     payload: 'the elements’ own events',
-    when: 'Whenever the elements fire them; a handler that calls preventDefault() first stops the family’s answer.',
+    when: 'Whenever the elements fire them; a handler that calls preventDefault() first stops Carousel from acting.',
   },
 ];
 
@@ -416,122 +416,122 @@ export const ANGULAR_CAROUSEL_DOCS = {
         'number',
         '—',
         'slCarousel',
-        'Present means the consumer owns the page, counted from 0; [(page)] binds both ways',
+        'Present means the consumer owns the page, counted from 0; [(page)] binds both ways.',
       ],
-      ['defaultPage', 'number', '0', 'slCarousel', 'The page an uncontrolled carousel starts on'],
+      ['defaultPage', 'number', '0', 'slCarousel', 'The page an uncontrolled carousel starts on.'],
       [
         'autoplay',
         'boolean | number',
         'false',
         'slCarousel',
-        'Turns the rotation on: present as an attribute waits autoplayDelay, a number waits that many milliseconds',
+        'Turns the rotation on: present as an attribute waits autoplayDelay, a number waits that many milliseconds.',
       ],
       [
         'autoplayDelay',
         'number',
         '5000',
         'provideCarouselDefaults',
-        'The wait on a page when autoplay carries no number; written as --slotted-carousel-autoplay-delay',
+        'The wait on a page when autoplay carries no number; written as --slotted-carousel-autoplay-delay.',
       ],
       [
         'playing',
         'boolean',
         '—',
         'slCarousel',
-        'Present means the consumer owns whether the rotation runs; [(playing)] binds both ways',
+        'Present means the consumer owns whether the rotation runs; [(playing)] binds both ways.',
       ],
       [
         'defaultPlaying',
         'boolean',
         'true with autoplay, false under reduced motion',
         'slCarousel',
-        'Whether an uncontrolled rotation starts running',
+        'Whether an uncontrolled rotation starts running.',
       ],
       [
         'loop',
         'boolean',
         'false',
         'slCarousel, provideCarouselDefaults',
-        'Next on the last page goes to the first; without it the rotation stops there',
+        'Next on the last page goes to the first; without it the rotation stops there.',
       ],
       [
         'orientation',
         "'horizontal' | 'vertical'",
         'horizontal',
         'slCarousel, provideCarouselDefaults',
-        'The axis of the track, the arrows and the keys',
+        'The axis of the track, the arrows and the keys.',
       ],
       [
         'transition',
         "'slide' | 'fade'",
         'slide',
         'slCarousel, provideCarouselDefaults',
-        'A scroll with snap, or slides stacked and crossfaded',
+        'A scroll with snap, or slides stacked and crossfaded.',
       ],
       [
         'align',
         "'start' | 'center'",
         'start',
         'slCarousel, provideCarouselDefaults',
-        'Where a page snaps; center makes every slide a page',
+        'Where a page snaps; center makes every slide a page.',
       ],
       [
         'arrows',
         "'inset' | 'outside'",
         'inset',
         'slCarousel, provideCarouselDefaults',
-        'Where previous and next stand when they are children of the root',
+        'Where previous and next stand when they are children of the root.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'slCarousel, provideCarouselDefaults',
-        'The step of the control scale the round controls take',
+        'The step of the control scale the round controls take.',
       ],
       [
         'slidesPerView',
         'number',
         '1',
         'slCarousel',
-        'Written as --slotted-carousel-slides-per-view; unset, a container query of the consumer’s may write it',
+        'Written as --slotted-carousel-slides-per-view; unset, a container query of the consumer’s may write it.',
       ],
       [
         'slidesPerMove',
         "number | 'page'",
         'page',
         'slCarousel',
-        'How many slides a page moves; page is the slides wholly in view',
+        'How many slides a page moves; page is the slides wholly in view.',
       ],
       [
         'draggable',
         'boolean',
         'true',
         'slCarousel, provideCarouselDefaults',
-        'Whether a mouse drags the row; a finger and a trackpad always scroll it',
+        'Whether a mouse drags the row; a finger and a trackpad always scroll it.',
       ],
       [
         'messages',
         'PartialMessages<CarouselMessages>',
         '—',
         'slCarousel',
-        'Words laid over the language in force, key by key: roleDescription, slide, indicators, indicator, previous, next, stop, start, viewport, announce — with {index}, {page} and {count}',
+        'Words laid over the language in force, key by key: roleDescription, slide, indicators, indicator, previous, next, stop, start, viewport, announce — with {index}, {page} and {count}.',
       ],
       [
         'placement',
         "'below' | 'overlay'",
         'below',
         'slCarouselControls',
-        'Under the viewport, or over its foot on a raised pill',
+        'Under the viewport, or over its foot on a raised pill.',
       ],
       [
         'variant',
         "'dots' | 'line' | 'thumbnails'",
         'dots',
         'slCarouselIndicators',
-        'The mark of each page; thumbnails is the consumer’s picture inside each indicator',
+        'The mark of each page; thumbnails is the consumer’s picture inside each indicator.',
       ],
-      ['page', 'number', '—', 'slCarouselIndicator', 'The page this indicator shows'],
+      ['page', 'number', '—', 'slCarouselIndicator', 'The page this indicator shows.'],
     ]),
     composition: apiRows([
       [
@@ -539,35 +539,35 @@ export const ANGULAR_CAROUSEL_DOCS = {
         "'slCarousel'",
         '—',
         'section[slCarousel]',
-        'scrollTo(page), scrollToSlide(index) and refresh(): the actions a consumer cannot express declaratively',
+        'scrollTo(page), scrollToSlide(index) and refresh(): the actions a consumer cannot express declaratively.',
       ],
       [
         'slCarouselIndicatorTemplate',
         'ng-template, let-page',
         '—',
         'inside slCarouselIndicators',
-        'Draws each indicator from the consumer’s template, re-rendered per page',
+        'Draws each indicator from the consumer’s template, re-rendered per page.',
       ],
       [
         'ng-content',
         'projected content',
         'the chevron, play or pause glyph',
         'previous, next, autoplay',
-        'Replaces the glyph; the accessible name stays the message unless aria-label is written',
+        'Replaces the glyph; the accessible name stays the message unless aria-label is written.',
       ],
       [
         'aria-label',
         'static attribute',
         'the message',
         'viewport, previous, next, autoplay, indicators, indicator',
-        'Read with HostAttributeToken before the host binding writes the family’s word, so it survives',
+        'Read with HostAttributeToken before the host binding writes the default message, so it survives.',
       ],
       [
         'provideCarouselDefaults',
         '{ orientation, transition, align, arrows, size, loop, draggable, autoplayDelay }',
         '—',
         'an injector',
-        'The decisions an application takes once',
+        'The decisions an application takes once.',
       ],
     ]),
     accessibility: [
@@ -619,7 +619,7 @@ export const ANGULAR_CAROUSEL_DOCS = {
       defineSnippet({
         id: 'carousel-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Carousel for an application',
         source: `[data-ui='carousel'] {
   --slotted-carousel-gap: var(--slotted-space-4);
   --slotted-carousel-radius: var(--slotted-radius-md);

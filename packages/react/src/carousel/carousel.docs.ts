@@ -75,7 +75,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button (CarouselAutoplay)',
     required: false,
     purpose:
-      'The rotation control, named by the action it performs — Stop rotation, Resume rotation — with no pressed state. Renders nothing in a carousel that does not rotate. Written first, so it is first in the tab sequence.',
+      'The rotation control, named by the action it performs — Stop rotation, Resume rotation — with no pressed state. Hidden in a carousel that does not rotate. Written first, so it is first in the tab sequence.',
   },
   {
     part: 'indicators',
@@ -128,12 +128,12 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'orientation',
     title: 'A column of slides',
-    note: 'orientation="vertical" turns the scroller and both arrows a quarter; the arrows of the keyboard that page it are now Up and Down, and Left and Right are left to the page. The column needs a height, which --slotted-carousel-viewport-size gives it.',
+    note: 'orientation="vertical" turns the scroller and both arrows a quarter; the keys that page it are now ArrowUp and ArrowDown, and ArrowLeft and ArrowRight are left to the page. The column needs a height, which --slotted-carousel-viewport-size gives it.',
     snippet: defineSnippet({
       id: 'carousel-react-orientation',
       language: 'tsx',
       label: 'Vertical, two slides per view',
-      source: `<Carousel aria-label="Novidades" orientation="vertical" slidesPerView={2}>
+      source: `<Carousel aria-label="Operations notices" orientation="vertical" slidesPerView={2}>
   <CarouselViewport>{slides}</CarouselViewport>
   <CarouselPrevious />
   <CarouselNext />
@@ -148,7 +148,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-react-transition',
       language: 'tsx',
       label: 'The same notices, crossfaded',
-      source: `<Carousel aria-label="Avisos" loop transition="fade">
+      source: `<Carousel aria-label="Notices" loop transition="fade">
   <CarouselViewport>{notices}</CarouselViewport>
   <CarouselControls>
     <CarouselPrevious />
@@ -160,7 +160,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'align',
-    title: 'Centerd, with the neighbours showing',
+    title: 'Centered, with the neighbors showing',
     note: 'align="center" makes every slide a page and centers it; --slotted-carousel-peek pads the viewport so the slides either side show at its edges. Press a slide that peeks and it comes to the center.',
     snippet: defineSnippet({
       id: 'carousel-react-align',
@@ -183,7 +183,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-react-arrows',
       language: 'tsx',
       label: 'Arrows outside a row of cards',
-      source: `<Carousel aria-label="Mais vendidos" arrows="outside" slidesPerView={3}>
+      source: `<Carousel aria-label="Best sellers" arrows="outside" slidesPerView={3}>
   <CarouselViewport>{cards}</CarouselViewport>
   <CarouselPrevious />
   <CarouselNext />
@@ -199,10 +199,10 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'sm, md and lg',
       source: `<>
-  <Carousel aria-label="Pequeno" size="sm">
+  <Carousel aria-label="Small" size="sm">
     …
   </Carousel>
-  <Carousel aria-label="Grande" size="lg">
+  <Carousel aria-label="Large" size="lg">
     …
   </Carousel>
 </>;`,
@@ -215,7 +215,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'carousel-react-indicators',
       language: 'tsx',
-      label: 'The two families’ marks',
+      label: 'The dots and the line',
       source: `<>
   <CarouselIndicators />
   <CarouselIndicators variant="line" />
@@ -230,7 +230,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-react-thumbnails',
       language: 'tsx',
       label: 'Thumbnails as the slide picker',
-      source: `<CarouselIndicators aria-label="Fotografias" variant="thumbnails">
+      source: `<CarouselIndicators aria-label="Photos" variant="thumbnails">
   {(page) => (
     <CarouselIndicator key={page} page={page}>
       <img alt={photos[page].alt} src={photos[page].thumbnail} />
@@ -247,7 +247,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-react-autoplay',
       language: 'tsx',
       label: 'Six seconds a page, the control first',
-      source: `<Carousel aria-label="Destaques" autoplay={6000} loop>
+      source: `<Carousel aria-label="Highlights" autoplay={6000} loop>
   <CarouselViewport>{slides}</CarouselViewport>
   <CarouselControls placement="overlay">
     <CarouselAutoplay />
@@ -264,7 +264,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'carousel-react-multiple',
       language: 'tsx',
       label: 'Three per view, paged by three',
-      source: `<Carousel aria-label="Mais vendidos" arrows="outside" slidesPerView={3}>
+      source: `<Carousel aria-label="Best sellers" arrows="outside" slidesPerView={3}>
   <CarouselViewport>
     {pieces.map((piece) => (
       <CarouselSlide key={piece.name}>
@@ -318,7 +318,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'states',
     title: 'Every control in every state',
-    note: 'Hover lifts a round control onto the neutral hover ground, a press shrinks it to 94 per cent, focus draws the ring two pixels out; at an end it keeps its place in the disabled ink. Use Tab to see the rings.',
+    note: 'Hover lifts a round control onto the neutral hover ground, a press shrinks it to 94 percent, focus draws the ring two pixels out; at an end it keeps its place in the disabled ink. Use Tab to see the rings.',
     snippet: defineSnippet({
       id: 'carousel-react-states',
       language: 'tsx',
@@ -332,14 +332,14 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
-    note: 'Cards of different heights stand at the height of the tallest; a long Portuguese name wraps inside its card; a right-to-left page mirrors the track, the arrows and the dots, and the counter still reads first to last.',
+    title: 'Content Carousel does not choose',
+    note: 'Cards of different heights stand at the height of the tallest; a long name wraps inside its card; a right-to-left page mirrors the track, the arrows and the dots, and the counter still reads first to last.',
     snippet: defineSnippet({
       id: 'carousel-react-content',
       language: 'tsx',
       label: 'Long names, uneven heights, right to left',
       source: `<div dir="rtl">
-  <Carousel aria-label="معرض" slidesPerView={2}>
+  <Carousel aria-label="Gallery" slidesPerView={2}>
     …
   </Carousel>
 </div>;`,
@@ -348,7 +348,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'empty',
     title: 'Nothing yet, and loading',
-    note: 'With no slide the controls are disabled and the counter reads 0 / 0; the empty state is a result-state the consumer puts in the viewport. While the pieces load, skeleton slides with the same anatomy hold the height.',
+    note: 'With no slide the indicators draw nothing and the counter reads 0 / 0; the empty state is a ResultState the consumer puts in the viewport. While the pieces load, skeleton slides with the same anatomy hold the height.',
     snippet: defineSnippet({
       id: 'carousel-react-empty',
       language: 'tsx',
@@ -379,11 +379,11 @@ const scenes: ReferenceSceneMeta[] = [
       source: `const gallery = useRef<CarouselHandle>(null);
 
 <>
-  <Carousel aria-label="Fotografias" handleRef={gallery}>
+  <Carousel aria-label="Photos" handleRef={gallery}>
     …
   </Carousel>
   <SegmentedControl
-    aria-label="Cor"
+    aria-label="Finish"
     onValueChange={(color) => gallery.current?.scrollToSlide(photoOf(color))}
   >
     …
@@ -423,7 +423,7 @@ const events: EventRow[] = [
   {
     name: 'onClick, onKeyDown, onFocus, onPointerEnter, onPointerLeave',
     payload: 'the elements’ own events',
-    when: 'Whenever the elements fire them. The consumer’s handler runs first; preventing the default of a click or a key stops the family’s answer.',
+    when: 'Whenever the elements fire them. The consumer’s handler runs first; preventing the default of a click or a key stops Carousel from acting.',
   },
 ];
 
@@ -439,120 +439,120 @@ export const REACT_CAROUSEL_DOCS = {
         'number',
         '—',
         'Carousel',
-        'Present means the consumer owns the page, counted from 0. defaultPage is the uncontrolled half',
+        'Present means the consumer owns the page, counted from 0. defaultPage is the uncontrolled half.',
       ],
-      ['defaultPage', 'number', '0', 'Carousel', 'The page an uncontrolled carousel starts on'],
+      ['defaultPage', 'number', '0', 'Carousel', 'The page an uncontrolled carousel starts on.'],
       [
         'autoplay',
         'boolean | number',
         'false',
         'Carousel',
-        'Turns the rotation on: true waits autoplayDelay, a number waits that many milliseconds',
+        'Turns the rotation on: true waits autoplayDelay, a number waits that many milliseconds.',
       ],
       [
         'autoplayDelay',
         'number',
         '5000',
         'CarouselDefaultsProvider',
-        'The wait on a page when autoplay is true; written as --slotted-carousel-autoplay-delay',
+        'The wait on a page when autoplay is true; written as --slotted-carousel-autoplay-delay.',
       ],
       [
         'playing',
         'boolean',
         '—',
         'Carousel',
-        'Present means the consumer owns whether the rotation runs. defaultPlaying is the uncontrolled half',
+        'Present means the consumer owns whether the rotation runs. defaultPlaying is the uncontrolled half.',
       ],
       [
         'defaultPlaying',
         'boolean',
         'true with autoplay, false under reduced motion',
         'Carousel',
-        'Whether an uncontrolled rotation starts running',
+        'Whether an uncontrolled rotation starts running.',
       ],
       [
         'loop',
         'boolean',
         'false',
         'Carousel, CarouselDefaultsProvider',
-        'Next on the last page goes to the first; without it the rotation stops there',
+        'Next on the last page goes to the first; without it the rotation stops there.',
       ],
       [
         'orientation',
         "'horizontal' | 'vertical'",
         'horizontal',
         'Carousel, CarouselDefaultsProvider',
-        'The axis of the track, the arrows and the keys',
+        'The axis of the track, the arrows and the keys.',
       ],
       [
         'transition',
         "'slide' | 'fade'",
         'slide',
         'Carousel, CarouselDefaultsProvider',
-        'A scroll with snap, or slides stacked and crossfaded',
+        'A scroll with snap, or slides stacked and crossfaded.',
       ],
       [
         'align',
         "'start' | 'center'",
         'start',
         'Carousel, CarouselDefaultsProvider',
-        'Where a page snaps; center makes every slide a page',
+        'Where a page snaps; center makes every slide a page.',
       ],
       [
         'arrows',
         "'inset' | 'outside'",
         'inset',
         'Carousel, CarouselDefaultsProvider',
-        'Where previous and next stand when they are children of the root',
+        'Where previous and next stand when they are children of the root.',
       ],
       [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
         'Carousel, CarouselDefaultsProvider',
-        'The step of the control scale the round controls take',
+        'The step of the control scale the round controls take.',
       ],
       [
         'slidesPerView',
         'number',
         '1',
         'Carousel',
-        'Written as --slotted-carousel-slides-per-view; unset, a container query of the consumer’s may write it',
+        'Written as --slotted-carousel-slides-per-view; unset, a container query of the consumer’s may write it.',
       ],
       [
         'slidesPerMove',
         "number | 'page'",
         'page',
         'Carousel',
-        'How many slides a page moves; page is the slides wholly in view',
+        'How many slides a page moves; page is the slides wholly in view.',
       ],
       [
         'draggable',
         'boolean',
         'true',
         'Carousel, CarouselDefaultsProvider',
-        'Whether a mouse drags the row; a finger and a trackpad always scroll it',
+        'Whether a mouse drags the row; a finger and a trackpad always scroll it.',
       ],
       [
         'messages',
         'PartialMessages<CarouselMessages>',
         '—',
         'Carousel',
-        'Words laid over the language in force, key by key: roleDescription, slide, indicators, indicator, previous, next, stop, start, viewport, announce — with {index}, {page} and {count}',
+        'Words laid over the language in force, key by key: roleDescription, slide, indicators, indicator, previous, next, stop, start, viewport, announce — with {index}, {page} and {count}.',
       ],
       [
         'children',
         'ReactNode',
         'the chevron, play or pause glyph',
         'CarouselPrevious, CarouselNext, CarouselAutoplay',
-        'Replaces the glyph; the accessible name stays the message unless aria-label is given',
+        'Replaces the glyph; the accessible name stays the message unless aria-label is given.',
       ],
       [
         'CarouselDefaultsProvider',
         '{ orientation, transition, align, arrows, size, loop, draggable, autoplayDelay }',
         '—',
         'a subtree',
-        'The decisions an application takes once',
+        'The decisions an application takes once.',
       ],
     ]),
     accessibility: [
@@ -595,7 +595,7 @@ export const REACT_CAROUSEL_DOCS = {
       defineSnippet({
         id: 'carousel-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning Carousel for an application',
         source: `[data-ui='carousel'] {
   --slotted-carousel-gap: var(--slotted-space-4);
   --slotted-carousel-radius: var(--slotted-radius-md);

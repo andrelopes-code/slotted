@@ -1,0 +1,80 @@
+---
+title: Carousel
+description: Shows a set of slides one page at a time, with arrows, a slide picker, a counter and an optional rotation the reader controls.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Slides, controls and pages
+
+A carousel is a region that holds a viewport of slides. `CarouselViewport` scrolls with snap and takes a tab stop of its own, so the arrow keys, `PageUp`, `PageDown`, `Home` and `End` move one page while it has focus. `CarouselPrevious` and `CarouselNext` stand over the ends of the viewport. At the first and last page, without `loop`, they carry `aria-disabled` instead of `disabled`, so a control that holds focus keeps it. `CarouselControls` is the bar under the viewport: it holds `CarouselIndicators`, the slide picker with one tab stop, and `CarouselCounter`, which reads `1 / 5` and is hidden from assistive technology because each slide already carries its position as its name. A mouse drags the row; a finger and a trackpad scroll it natively.
+
+In Angular, the parts are the attributes `slCarousel` on a `section`, `slCarouselViewport`, `slCarouselSlide`, `slCarouselPrevious`, `slCarouselNext`, `slCarouselControls`, `slCarouselIndicators` and `slCarouselCounter`.
+
+## Orientation
+
+`orientation="vertical"` turns the viewport and both arrows a quarter. The keys that page it become `ArrowUp` and `ArrowDown`; `ArrowLeft` and `ArrowRight` are left to the page. The viewport is 20rem tall by default, and `--slotted-carousel-viewport-size` changes it. `slidesPerView` sets how many slides one view holds, so two notices show at once here and the carousel has two pages.
+
+<Example name="orientation" />
+
+## Transition
+
+`slide`, the default, moves the track on a spring timed by the theme's long duration. A hand that lets go, or a movement that is interrupted, passes its speed on to the spring. `fade` stacks the slides and crossfades them, and a swipe of forty pixels asks for the neighboring page. Under reduced motion both transitions change page at once.
+
+<Example name="transition" />
+
+## Alignment
+
+`align="start"` snaps a page to the start edge of the viewport and pages by the slides wholly in view. `align="center"` makes every slide a page and centers it, so the neighbors show at both edges. The second carousel below has six pages for six docks; the first has two.
+
+<Example name="align" wide />
+
+## Sizes
+
+`size` steps the round controls along the control scale: `sm`, `md` and `lg`. The dots of the picker keep the same 24-pixel target in every size. Inside a density scope the controls shrink with every other control.
+
+<Example name="sizes" />
+
+## Indicators
+
+`CarouselIndicators` draws one mark per page. `variant="dots"` draws the current page as a bar three dots long. `variant="line"` shares the width between one segment per page. Past eight pages the dots window themselves: the ones more than two steps from the current page shrink, the rest fold away, and every page stays reachable with the arrow keys. The picker follows the tabs pattern: `Tab` enters it once, the arrows move to the neighboring page and show it, and `Home` and `End` go to the first and last page. The arrows stop at the ends.
+
+<Example name="indicators" />
+
+## Thumbnails
+
+`variant="thumbnails"` lets the consumer draw each indicator. In React, a function child receives the page and returns a `CarouselIndicator`. In Angular, an `ng-template` with `slCarouselIndicatorTemplate` and `let-page` does the same, and each `button` takes `slCarouselIndicator` with its `page`. The strip scrolls by itself when it holds more thumbnails than it shows, and it keeps the current one in view. A thumbnail is named by its picture, so give each `img` an `alt`.
+
+<Example name="thumbnails" />
+
+## Rotation
+
+`autoplay` turns the rotation on: `true` waits `autoplayDelay` milliseconds on each page, and a number waits that many. The current indicator fills over the delay. The rotation never starts under reduced motion. It holds while the pointer is over the carousel and while the browser tab is hidden, and the first keyboard focus inside the carousel stops it. Without `loop` it stops on the last page. `CarouselControls placement="overlay"` stands the bar on a raised pill over the foot of the viewport. `CarouselAutoplay` is written first in the bar, so it is first in the tab sequence. It is named by its action, `Stop rotation` or `Resume rotation`, and carries no pressed state. A carousel that does not rotate keeps the control hidden. A page change that the reader did not ask for is never announced.
+
+<Example name="autoplay" />
+
+## Several slides per view
+
+`slidesPerView={3}` sizes each card at a third of the viewport, and the pages are read from the layout: the row pages by the slides wholly in view, and its last page ends flush with the edge. `arrows="outside"` gives previous and next columns of their own, so no arrow covers the first card; the default, `inset`, stands them over the viewport. `--slotted-carousel-slide-min-size` sets a floor for the width of a card, so a container query that narrows the carousel shows fewer cards instead of squeezing them. `slidesPerMove` takes a number when a page should move by a fixed count.
+
+<Example name="multiple" wide />
+
+## Controlled
+
+`page` and `onPageChange` in React, `page` and `pageRequest` in Angular, make the page the application's, counted from 0. `playing` and `onPlayingChange`, or `playing` and `playingRequest`, do the same for the rotation. A request carries the reason: `pointer`, `keyboard`, `scroll`, `timeout`, `resize` or `programmatic`. The request moves nothing until the application passes the new value back, and `cancel()` refuses it. In Angular, `[(page)]` and `[(playing)]` bind both ways when the application has nothing to decide. Here the buttons below the carousel move the page through the same state, and the line under them shows the last request.
+
+<Example name="controlled" />
+
+## Product gallery
+
+A carousel with thumbnails is a product gallery. `handleRef` in React, and `exportAs="slCarousel"` or `viewChild` in Angular, reach `scrollTo(page)`, `scrollToSlide(index)` and `refresh()`. Here the finish control takes the gallery to the photo of the chosen finish with `scrollToSlide`, and the page callback keeps the control on the photo the reader swiped to.
+
+<Example name="composition" />
+
+## Empty
+
+A carousel with no slide has no page: the indicators draw nothing and the counter reads `0 / 0`. The empty state is a `ResultState` that the consumer puts in the viewport, with the text that says what fills it.
+
+<Example name="empty" />
