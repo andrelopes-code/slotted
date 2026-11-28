@@ -11,8 +11,10 @@ import {
   inject,
   input,
   output,
+  PLATFORM_ID,
   ViewEncapsulation,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
@@ -287,6 +289,9 @@ export class SlUploadViewer {
   });
 
   constructor() {
+    /* A server has no document to listen on, and no reader at the keys. */
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+
     const onKey = (event: KeyboardEvent) => {
       if (this.current() === undefined) return;
       this.onKey(event);

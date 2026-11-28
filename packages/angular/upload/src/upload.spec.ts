@@ -1,8 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
@@ -508,5 +508,26 @@ describe('SlUpload in a reactive form', () => {
     expect(fixture.componentInstance.control.errors?.['uploadPending']).toBe(true);
     expect(input.validity.customError).toBe(true);
     expect(root.hasAttribute('data-loading')).toBe(true);
+  });
+});
+
+/* A server has no global document: the listeners on it are the browser's concern. */
+describe('the server render', () => {
+  it('listens on no document', async () => {
+    await TestBed.configureTestingModule({
+      imports: [Two],
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    }).compileComponents();
+    const listen = vi.spyOn(document, 'addEventListener');
+    onTestFinished(() => {
+      listen.mockRestore();
+    });
+
+    const fixture = TestBed.createComponent(Two);
+    fixture.detectChanges();
+
+    const types = listen.mock.calls.map(([type]) => type);
+    expect(types).not.toContain('keydown');
+    expect(types).not.toContain('dragover');
   });
 });

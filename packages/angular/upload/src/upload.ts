@@ -17,7 +17,7 @@ import type {
   UploadRejectionReason,
   UploadRunner,
 } from '@slotted/core/upload';
-import { NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -33,6 +33,7 @@ import {
   model,
   numberAttribute,
   output,
+  PLATFORM_ID,
   signal,
   untracked,
   ViewEncapsulation,
@@ -277,6 +278,7 @@ export class SlUpload implements ControlValueAccessor, Validator {
   private readonly defaults = injectUploadDefaults();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
    * A static `id` the consumer wrote, read before any binding computes, so the
@@ -559,6 +561,8 @@ export class SlUpload implements ControlValueAccessor, Validator {
     });
 
     effect((onCleanup) => {
+      /* A server has no document to guard, and nothing is dropped on it. */
+      if (!this.browser) return;
       if (!(this.preventDocumentDrop() ?? this.defaults.preventDocumentDrop)) return;
       onCleanup(this.guardDocument());
     });
