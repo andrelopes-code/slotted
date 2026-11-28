@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
@@ -344,5 +344,22 @@ describe('SlAttachmentGroup removal', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove c.pdf');
     fixture.nativeElement.remove();
+  });
+});
+
+/* A server document has no MutationObserver: focus after a removal is the browser's concern. */
+describe('the server render', () => {
+  it('draws a group without observing its removals', () => {
+    vi.stubGlobal('MutationObserver', undefined);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+
+    const fixture = TestBed.createComponent(Inherited);
+    fixture.detectChanges();
+
+    const group = (fixture.nativeElement as HTMLElement).querySelector('#group');
+    expect(group?.getAttribute('data-part')).toBe('group');
   });
 });

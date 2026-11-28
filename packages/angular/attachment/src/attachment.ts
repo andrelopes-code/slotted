@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -10,6 +11,7 @@ import {
   inject,
   input,
   output,
+  PLATFORM_ID,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
@@ -78,6 +80,9 @@ export class SlAttachmentGroup {
   readonly resolvedOrientation = computed(() => this.orientation() ?? this.defaults.orientation);
 
   constructor() {
+    /* A server document has no MutationObserver, and no focus to keep. */
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const removal = createRemovalFocus(host, { itemSelector: ATTACHMENT_CONTROL_SELECTOR });
     inject(DestroyRef).onDestroy(() => removal.destroy());
