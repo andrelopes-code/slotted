@@ -1,0 +1,84 @@
+---
+title: Command palette
+description: A searchable dialog of commands and destinations, ranked as the reader types and run from the keyboard.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Commands and groups
+
+`items` is a list of values, not children: each item has an `id`, a `label`, optional `keywords` the ranker also answers to, a `description`, a `group`, a `shortcut` and a handler. `groups` gives each heading its label and its place; an item whose group is not listed lands under its own id after the listed ones, and an item with no group closes the list. The palette opens from its trigger or from `mod+k`, which is Command or Control according to the reader's platform. Open it, type `inv`, move with the arrow keys and press Enter: the root `onSelect` in React and the `select` output in Angular receive the item that ran, and the palette closes.
+
+## Ranking
+
+With a query, rows are ordered within a group by how well they answer it: a whole label, a prefix, the start of a word, a run inside a word, and last a keyword. The run the query found is marked in the label. Groups follow their best row. Equal scores keep the order the product wrote. `rank={null}` in React and `[rank]="null"` in Angular show the items as they came, for a list a server has already ranked; a function `(item, query) => number | null` replaces the default ranker. `highlightMatch` set to false removes the mark. `limit` caps the rows drawn and is a product decision, not virtualization.
+
+<Example name="ranking" />
+
+## Pages
+
+An item with `children` opens a page. Enter or a press pushes its id onto `pages`, clears the query and shows the children. The trail of open pages is drawn before the field, and pressing one returns to it. Backspace on an empty query, and Escape on an empty query, pop one page before anything closes. React starts a palette on a page with `defaultPages` and Angular with a `pages` binding. A row that opens a page never reaches `onSelect`; the rows of the page do.
+
+<Example name="pages" />
+
+## Recent commands
+
+With an empty query at the first page, a `recent` array that names at least one item opens the list with a first group of those items, in the order of the array. Running an item calls `onRecentChange` in React and updates `recent` in Angular, with the id moved to the front and the array cut at `recentLimit`. An id that names no item is not drawn and stays in the array. The palette stores nothing: the product receives the array and persists it where it chooses.
+
+<Example name="recent" />
+
+## Rows
+
+A row with `href` renders as a link with the `option` role: Enter follows it, and a modified Enter is left to the browser. `meta` is a word at the end of the row that says what kind of destination it is. `description` is a second line, and `shortcut` is drawn from one notation that kbd resolves for the reader's platform and announced through `aria-keyshortcuts`. The palette does not bind a shortcut: the product does. A disabled item stays in the list, is announced as disabled, is skipped by every movement key and never runs.
+
+<Example name="rows" />
+
+## Commands that take time
+
+A handler that returns a promise keeps the palette open, marks its row busy and refuses a second run of the same row until the promise settles. When it fulfills, the palette closes unless `keepOpen()` was called on the request. When it rejects, the palette stays open and the status row, which is visually hidden, announces the error message. Run the first command and wait two seconds.
+
+<Example name="async" wide />
+
+## Loading
+
+`loading` replaces the search glyph with a ring, sets `aria-busy` on the list and puts the loading message in the status row. When there is nothing to show, the list draws three skeleton rows the height of an item. When rows are already on screen they stay where they are and only the ring appears, so nothing moves when the answer arrives. The palette does not debounce: the product delays its own request.
+
+<Example name="loading" />
+
+## Nothing matched
+
+When no row answers the query, the list shows the empty message, the root carries `data-empty` and the status row announces the count. `empty` in React and an `ng-template` marked `slCommandPaletteEmpty` in Angular replace the sentence with the product's own content.
+
+<Example name="empty" />
+
+## Without a layer
+
+`presentation="inline"` draws the panel where it was written: inside a popover, a drawer or a page. There is no trigger, no scrim, no hotkey and no layer to close. The footer of hints is removed with `footer={null}` in React and `hideFooter` in Angular, and `messages` replaces any word the panel says, here the field's placeholder.
+
+<Example name="inline" wide />
+
+## Sizes
+
+`size` sets the geometry of the rows and the header: `sm` for dense panels, `md` for most, `lg` for sparse ones. In a dialog it also sets the size of the layer. Below 360 pixels of panel width the description and the meta are hidden and the shortcut stays.
+
+<Example name="sizes" />
+
+## Behavior of the layer
+
+`closeOnSelect={false}` keeps the palette open after a command runs. `clearOnClose={false}` keeps the query and the pages when it closes. `outsidePress="none"` makes a press on the scrim do nothing; Escape still closes. `autoHighlight={false}` leaves no row current on open until a key moves one, and `loop={false}` stops ArrowDown at the last row instead of wrapping. `hotkey` takes another chord, such as `mod+j`, or `null` for none. `disabled` disables the field, the trigger and the hotkey. Run commands in the first palette and watch the counter: the palette stays open.
+
+<Example name="behavior" wide />
+
+## Trigger and row content
+
+The trigger is the product's own control. React renders it through `CommandPaletteTrigger` and its `render` prop, which receives the wiring and the ref; Angular puts `slCommandPaletteTrigger` on a button and points it at the palette. `renderItem` in React and an `ng-template` marked `slCommandPaletteItem` in Angular replace the content of a row, here an avatar in the icon column, the marked label and the description; the option element and its wiring stay the palette's. A hotkey without a modifier, such as `/`, does not fire while the reader types in an editable field.
+
+<Example name="composition" wide />
+
+## Defaults, handle and keyboard
+
+`CommandPaletteDefaultsProvider` in React and `provideCommandPaletteDefaults` in Angular set `presentation`, `size`, `outsidePress`, `loop`, `autoHighlight`, `closeOnSelect`, `clearOnClose`, `highlightMatch`, `hotkey` and `recentLimit` once for every palette under them; a prop on the palette wins. The language of the messages comes from the application's locale provider. In React, `ref` gives a handle with `open`, `close`, `toggle`, `focus`, `setQuery` and `scrollToId`.
+
+DOM focus stays on the field for the whole interaction. ArrowDown and ArrowUp move the current row, PageDown and PageUp move ten rows and stop at the ends, Ctrl+Home and Ctrl+End reach the first and last row, and Home and End keep moving the caret. Enter runs the current row. Escape clears the query, then returns one page, then closes the palette.

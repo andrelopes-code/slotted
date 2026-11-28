@@ -128,8 +128,7 @@ const anatomy: AnatomyRow[] = [
     part: 'icon',
     element: 'span',
     required: false,
-    purpose:
-      'The first column. Empty in the family’s own row; an item template writes an icon into it.',
+    purpose: 'The first column. Empty until an item template writes an icon into it.',
   },
   {
     part: 'label',
@@ -383,7 +382,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the palette did not choose',
     note: 'A German label of sixty characters, a description longer than the row, a binding of four keys and a row with a short label beside it: the label gives way, the binding never does, and the rows stay one line each.',
     snippet: defineSnippet({
       id: 'command-palette-angular-content',
@@ -408,11 +407,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'defaults',
     title: 'Set once for the application',
-    note: 'The provider holds every axis, and provideSlotted the language the family speaks: the panel below reads Portuguese words, a size and a hotkey it did not state itself.',
+    note: 'The provider holds every axis, and provideSlotted the language its messages use: the panel below reads Portuguese words, a size and a hotkey it did not state itself.',
     snippet: defineSnippet({
       id: 'command-palette-angular-defaults',
       language: 'ts',
-      label: 'Translating the family',
+      label: 'Translating the palette',
       source:
         "bootstrapApplication(App, {\n  providers: [\n    provideSlotted({ locale: 'pt-BR' }),\n    provideCommandPaletteDefaults({ hotkey: 'mod+p', size: 'sm' }),\n  ],\n});",
     }),
@@ -436,7 +435,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'command-palette-angular-keyboard',
       language: 'angular',
-      label: 'Nothing to write: the keys come with the family',
+      label: 'Nothing to write: the keys come with the palette',
       source: '<sl-command-palette presentation="inline" [items]="items" />',
     }),
   },
@@ -677,7 +676,7 @@ export const ANGULAR_COMMAND_PALETTE_DOCS = {
         'let-item, let-current, let-disabled, let-pending, let-query, let-runs',
         '—',
         'sl-command-palette',
-        'Replaces the row’s content; the option element and its wiring stay the family’s. runs is the marked label',
+        'Replaces the row’s content; the option element and its wiring stay the palette’s. runs is the marked label',
       ],
       [
         'ng-template[slCommandPaletteEmpty]',
@@ -720,7 +719,7 @@ export const ANGULAR_COMMAND_PALETTE_DOCS = {
       'The layer is the dialog family’s: role="dialog", aria-modal, the page inert behind the scrim, focus contained and returned to the trigger. Its name is the label message, pointed at through a hidden title the dialog labels itself by; the field’s name is the input message, and the list borrows it.',
       'A row with a shortcut carries aria-keyshortcuts in the platform’s own words — Meta+Shift+D on a Mac, Control+Shift+D elsewhere — while the drawn keys are aria-hidden; a sequence has no syntax in the attribute and is drawn only. A disabled row is announced with aria-disabled, stays in the list, and is skipped by every movement key.',
       'The result count, the loading sentence and the failure of a rejected handler are one visually hidden role="status" row, spoken through the shared live announcer so the same sentence is never said twice in a row.',
-      'Escape is three steps in a fixed order — clear the query, return one page, close — so a reader who typed does not lose the palette on the first press; the footer draws the same keys the family answers.',
+      'Escape is three steps in a fixed order — clear the query, return one page, close — so a reader who typed does not lose the palette on the first press; the footer draws the same keys the palette answers.',
       'The panel answers its own width: below 360 pixels the description and the meta go and the binding stays; inside a dialog on a narrow screen the panel takes the whole layer.',
     ],
     snippets: [
@@ -734,7 +733,7 @@ export const ANGULAR_COMMAND_PALETTE_DOCS = {
       defineSnippet({
         id: 'command-palette-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the palette for an application',
         source:
           "[data-ui='command-palette'] {\n  --slotted-command-palette-radius: var(--slotted-radius-md);\n  --slotted-command-palette-list-max-block-size: 28rem;\n  --slotted-command-palette-highlight: var(--slotted-tone-secondary-subtle-hover);\n  --slotted-command-palette-highlight-ring: var(--slotted-border-strong);\n}",
       }),
