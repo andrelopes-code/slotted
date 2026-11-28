@@ -274,3 +274,18 @@ describe('getLiveAnnouncer', () => {
     there.destroy();
   });
 });
+
+describe('a server render', () => {
+  /* A server document has no window, and nobody listens to it: nothing is built or said. */
+  it('builds no region and says nothing', () => {
+    const doc = document.implementation.createHTMLDocument('server');
+    vi.stubGlobal('window', undefined);
+
+    try {
+      expect(() => getLiveAnnouncer(doc).announce('3 results')).not.toThrow();
+      expect(doc.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

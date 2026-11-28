@@ -108,7 +108,8 @@ function buildChannel(doc: Document, politeness: Politeness): Channel {
 
 export function createLiveAnnouncer(doc?: Document): LiveAnnouncerHandle {
   const target = doc ?? (globalThis as { document?: Document }).document;
-  if (!target?.body) {
+  /* A server document has a body and no window: nobody listens, and its DOM cannot build regions. */
+  if (!target?.body || typeof window === 'undefined') {
     return { announce: () => {}, clear: () => {}, destroy: () => {} };
   }
 
