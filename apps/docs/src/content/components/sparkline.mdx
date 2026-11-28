@@ -1,0 +1,68 @@
+---
+title: Sparkline
+description: Draws a series of numbers as a line or as bars in the width of its container, and names the trend for a screen reader.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Line, area, curve and bars
+
+`type="line"` draws one line through the points and `type="bar"` draws one bar per period, the form for a count per week. On a line, `area` adds a wash under the line and `curve="monotone"` smooths it without passing above or below any point; `linear` is the default. On a bar series the last bar is drawn at full color and the earlier ones are dimmed. On a line, a disc marks the last real point; `marker={false}` in React, or `[marker]="false"` in Angular, removes it.
+
+<Example name="types" />
+
+## Sizes
+
+`size` sets the height of the drawing: `sm` is 20 pixels for a table row, `md` is 32 pixels for a card, and `lg` is 48 pixels for a card that leads a page. The width is not a prop. The sparkline takes the whole inline size of what holds it, with a minimum of 6rem, so the same series fills a cell or a column.
+
+<Example name="sizes" />
+
+## Tone
+
+`tone` paints the series in a tone, to say how it is doing: `success` for an error rate that fell, `danger` for a lead time that grew, `neutral` for the comparison series behind a current one. The six tones and `neutral` are accepted. The shape and the description carry the reading too, so the color is a second encoding and not the only one. Without a tone or a series the line takes the first slot of the data scale.
+
+<Example name="tone" />
+
+## Series
+
+`series` takes a slot from 1 to 8 of the data scale, for sparklines that are told apart from each other, such as one per warehouse. The slots keep a fixed order. `tone` wins over `series` when both are set.
+
+<Example name="series" wide />
+
+## Reference and extent
+
+`reference` draws a dashed line at a value, such as a target. The line widens the extent when it lies outside the data, so a target of 95% above a series that peaks at 91% is drawn above the line and not clipped. `min` and `max` set the extent when the data's own is not the one to draw, as the bars here, which run from 0 to 100%. Data outside `min` and `max` widens the extent and is never clipped.
+
+<Example name="reference" />
+
+## Gaps and short series
+
+`null` in `data` is a gap. A line breaks at a gap and a bar leaves its slot empty, so a missing week is not drawn as zero or bridged. A series with one point draws the marker and no line, a constant series runs through the middle of the box, and an empty series draws nothing and is named as having no data.
+
+<Example name="gaps" />
+
+## Dense, negative and mirrored data
+
+A series of 400 points stays one line. Bars of a series that crosses zero hang from a baseline inside the box. Inside an element with `dir="rtl"` the series is read from the right.
+
+<Example name="extremes" />
+
+## Trend column in a table
+
+A `size="sm"` sparkline in a table cell takes the width of the column. The value it annotates sits in the column before it, and the accessible name of the sparkline carries the same numbers for a screen reader.
+
+<Example name="table" wide />
+
+## Accessible name
+
+The sparkline is an image whose name is generated from the data: the last value, the direction and the change since the first value, preceded by `label`. The drawing is hidden from assistive technology. `formatOptions` takes `Intl.NumberFormat` options for the numbers, and `valueFormatter` takes a function when the options are not enough. `locale` sets the locale of the numbers, `messages` replaces the words of the sentence by key, and `description` replaces the whole name. Without a `locale`, the numbers follow the language in force.
+
+<Example name="accessibility" />
+
+## Defaults
+
+A defaults provider sets `curve`, `area`, `marker` and `formatOptions` once for every sparkline under it: `SparklineDefaultsProvider` in React, `provideSparklineDefaults` in Angular. A sparkline that states a value of its own keeps it.
+
+<Example name="defaults" />
