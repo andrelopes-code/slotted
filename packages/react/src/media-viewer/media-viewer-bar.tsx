@@ -8,6 +8,7 @@ import type {
   MediaViewerBarProps,
   MediaViewerCloseProps,
   MediaViewerDownloadProps,
+  MediaViewerHeadingProps,
   MediaViewerPositionProps,
   MediaViewerTitleProps,
 } from './media-viewer.types';
@@ -18,12 +19,23 @@ export function MediaViewerBar({ children, ...props }: MediaViewerBarProps) {
     <div {...props} data-part="bar" data-part-bar="">
       {children ?? (
         <>
-          <div data-part="heading" data-part-heading="">
-            <MediaViewerTitle />
-            <MediaViewerPosition />
-          </div>
+          <MediaViewerHeading />
           <MediaViewerActions />
           <MediaViewerClose />
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The title and the position, one column of the bar. */
+export function MediaViewerHeading({ children, ...props }: MediaViewerHeadingProps) {
+  return (
+    <div {...props} data-part="heading" data-part-heading="">
+      {children ?? (
+        <>
+          <MediaViewerTitle />
+          <MediaViewerPosition />
         </>
       )}
     </div>

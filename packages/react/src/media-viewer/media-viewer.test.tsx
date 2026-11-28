@@ -6,6 +6,7 @@ import {
   MediaViewer,
   MediaViewerActions,
   MediaViewerBar,
+  MediaViewerHeading,
   MediaViewerStage,
   MediaViewerThumbnails,
 } from './index';
@@ -237,6 +238,7 @@ describe('MediaViewer', () => {
       return (
         <MediaViewer defaultOpen items={ITEMS} onValueChange={setValue} value={value}>
           <MediaViewerBar>
+            <MediaViewerHeading />
             <MediaViewerActions>
               <button type="button">Share</button>
             </MediaViewerActions>
@@ -249,6 +251,7 @@ describe('MediaViewer', () => {
     render(<Viewer />);
 
     expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
+    expect(part('heading')?.querySelector('[data-part="title"]')).toHaveTextContent('harbour');
     fireEvent.click(screen.getByRole('button', { name: 'budget.xlsx' }));
     expect(screen.getByRole('button', { name: 'budget.xlsx' })).toHaveAttribute(
       'aria-current',

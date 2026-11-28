@@ -81,6 +81,7 @@ export type MediaViewerButtonRootProps = ComponentPropsWithRef<'button'> & {
 
 export type MediaViewerBarProps = PartProps<'div'>;
 export type MediaViewerActionsProps = PartProps<'div'>;
+export type MediaViewerHeadingProps = PartProps<'div'>;
 export type MediaViewerCaptionProps = PartProps<'p'>;
 export type MediaViewerTitleProps = PartProps<'h2'>;
 export type MediaViewerPositionProps = PartProps<'p'>;

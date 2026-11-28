@@ -4,6 +4,7 @@ export {
   MediaViewerBar,
   MediaViewerClose,
   MediaViewerDownload,
+  MediaViewerHeading,
   MediaViewerPosition,
   MediaViewerTitle,
 } from './media-viewer-bar';
@@ -26,6 +27,7 @@ export type {
   MediaViewerCloseProps,
   MediaViewerDefaults,
   MediaViewerDownloadProps,
+  MediaViewerHeadingProps,
   MediaViewerItem,
   MediaViewerOpenRequest,
   MediaViewerPositionProps,
