@@ -73,7 +73,7 @@ const anatomy: AnatomyRow[] = anatomyRows([
     'actions',
     'div',
     false,
-    'The consumer’s own controls, from actions: an Importar button that opens a dialog holding upload, an Exportar button that opens the format dialog.',
+    'The consumer’s own controls, from actions: an Import button that opens a dialog holding upload, an Export button that opens the format dialog.',
   ],
   [
     'views',
@@ -142,7 +142,7 @@ const anatomy: AnatomyRow[] = anatomyRows([
     'mark',
     'span, aria-hidden',
     false,
-    'An Icon with the status glyph — clock, circle-check, circle-alert, circle-x, circle — or spinner while running, the line’s own size, centerd on the band between the cap height and the x-height.',
+    'An Icon with the status glyph — clock, circle-check, circle-alert, circle-x, circle — or spinner while running, the line’s own size, centered on the band between the cap height and the x-height.',
   ],
   [
     'status-label',
@@ -197,13 +197,13 @@ const anatomy: AnatomyRow[] = anatomyRows([
     'retry',
     'span around a Button',
     false,
-    'Asks onRetry: Tentar de novo after a failure or a cancel, Gerar novamente on an export whose result expired.',
+    'Asks onRetry: Try again after a failure or a cancel, Generate again on an export whose result expired.',
   ],
   [
     'toggle',
     'span around a Button',
     false,
-    'The Disclosure button: Detalhes in both states, aria-expanded and aria-controls the details. Present only when the job has a count, a file or a failed row.',
+    'The Disclosure button: Details in both states, aria-expanded and aria-controls the details. Present only when the job has a count, a file or a failed row.',
   ],
   [
     'chevron',
@@ -253,17 +253,12 @@ const anatomy: AnatomyRow[] = anatomyRows([
     false,
     'The rows that failed — row, message, column, value — in a framed table whose box scrolls past sixteen rem.',
   ],
-  [
-    'errors-note',
-    'p',
-    false,
-    'Mostrando 50 de 12.000 when errorCount is larger than the rows sent.',
-  ],
+  ['errors-note', 'p', false, 'Showing 50 of 12,000 when errorCount is larger than the rows sent.'],
   [
     'more',
     'button',
     false,
-    'growing="button" with hasMore: asks onLoadMore; says Carregando and refuses a second press while loading.',
+    'growing="button" with hasMore: asks onLoadMore; says Loading jobs and refuses a second press while loading.',
   ],
   [
     'empty',
@@ -308,7 +303,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<ImportExportCenter
   actions={<ImportActions />}
   defaultExpanded={['catalog-autumn']}
-  footer={<Link href="/jobs">Ver todos os jobs</Link>}
+  footer={<Link href="/jobs">See all jobs</Link>}
   growing="button"
   hasMore
   jobs={jobs}
@@ -343,14 +338,14 @@ const scenes: ReferenceSceneMeta[] = [
       source: `const jobs: ImportExportJob[] = [
   { ...rows, eta: '2026-09-25T14:03:00Z', progress: { max: 5000, value: 1204 } },
   { ...bytes, progress: { max: 10_000_000, unit: 'bytes', value: 2_500_000 } },
-  { ...waiting, progress: {}, stage: 'Preparando o arquivo' },
+  { ...waiting, progress: {}, stage: 'Preparing the file' },
 ];`,
     }),
   },
   {
     id: 'errors',
     title: 'Rows that failed',
-    note: 'A partial import with its details open: the counts, the report download as the job’s primary control, and a table of the rows the store sent — the message second, so it stays in view when the table scrolls sideways — with Mostrando 5 de 1.284 because the store sent a sample.',
+    note: 'A partial import with its details open: the counts, the report download as the job’s primary control, and a table of the rows the store sent — the message second, so it stays in view when the table scrolls sideways — with Showing 5 of 1,284 because the store sent a sample.',
     snippet: defineSnippet({
       id: 'import-export-center-react-errors',
       language: 'tsx',
@@ -359,7 +354,7 @@ const scenes: ReferenceSceneMeta[] = [
   ...job,
   errorCount: 1284,
   errors: firstPage,
-  errorsFile: { href: '/imports/481/errors.csv', name: 'catalogo-erros.csv' },
+  errorsFile: { href: '/imports/481/errors.csv', name: 'catalog-errors.csv' },
 };`,
     }),
   },
@@ -400,7 +395,7 @@ const source: JobFile = {
   {
     id: 'intake',
     title: 'Starting a job',
-    note: 'Importar opens a dialog with upload as its dropzone; its adapter sends the bytes and the store creates the job, which appears at the top of the list. Exportar opens a dialog with the format and the file name. The center starts nothing itself and never transfers a byte.',
+    note: 'Import opens a dialog with upload as its dropzone; its adapter sends the bytes and the store creates the job, which appears at the top of the list. Export opens a dialog with the format and the file name. The center starts nothing itself and never transfers a byte.',
     snippet: defineSnippet({
       id: 'import-export-center-react-intake',
       language: 'tsx',
@@ -453,7 +448,7 @@ const source: JobFile = {
   {
     id: 'loading',
     title: 'The first wait, and the next page',
-    note: 'Three skeleton jobs with the anatomy of a job — the tile, the name, the meta line — stand in the boxes the jobs will occupy while the list is busy; with jobs already shown, more says Carregando and refuses a second press.',
+    note: 'Three skeleton jobs with the anatomy of a job — the tile, the name, the meta line — stand in the boxes the jobs will occupy while the list is busy; with jobs already shown, more says Loading jobs and refuses a second press.',
     snippet: defineSnippet({
       id: 'import-export-center-react-loading',
       language: 'tsx',
@@ -497,7 +492,7 @@ const source: JobFile = {
       source: `<ImportExportCenter
   jobs={jobs}
   renderJobActions={(job) =>
-    job.direction === 'export' ? <Link href={shareUrl(job)}>Partilhar</Link> : null
+    job.direction === 'export' ? <Link href={shareUrl(job)}>Share</Link> : null
   }
 />;`,
     }),
@@ -546,12 +541,12 @@ const events: EventRow[] = [
   {
     name: 'onCancel',
     payload: '(key: string, request: { reason, source, cancelled, cancel() })',
-    when: 'When the reader presses Cancelar on a queued or running job — reasons pointer, keyboard. The store stops the job and answers by changing its status.',
+    when: 'When the reader presses Cancel on a queued or running job — reasons pointer, keyboard. The store stops the job and answers by changing its status.',
   },
   {
     name: 'onRetry',
     payload: '(key: string, request)',
-    when: 'When the reader presses Tentar de novo or Gerar novamente — reasons pointer, keyboard.',
+    when: 'When the reader presses Try again or Generate again — reasons pointer, keyboard.',
   },
   {
     name: 'onRemove',

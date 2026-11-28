@@ -1,0 +1,78 @@
+---
+title: Import export center
+description: Lists import and export jobs with their progress, outcome, files and failed rows, and asks the application to cancel, retry, remove or download them.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Jobs from your store
+
+The center draws the jobs it is given and holds none of their facts: a store, a poll or a socket owns them, and a change to `jobs` is a change to the screen. Each job states a `key`, a `direction` (`import` or `export`), a `title` and a `status`. The strip over the list filters by direction into All, Imports and Exports. State `now` and `timeZone` so that relative times read the same on the server and in the browser.
+
+## Statuses and outcomes
+
+A job has five statuses: `queued`, `running`, `succeeded`, `failed` and `canceled`. The center derives a fourth outcome from the counts: a `succeeded` job with `counts.failed` or `errorCount` above zero is `partial`, drawn as a warning with the failed-row count in its words, so a status written in haste never paints failed rows green. Each state has a word, a mark and a tone; the example lists queued, running, completed, completed with errors, failed and canceled. `views` with one entry draws no strip.
+
+<Example name="statuses" wide />
+
+## Progress
+
+A running job draws a bar and the text beside it. `progress.value` and `progress.max` make the bar determinate, in `rows` (the default), `bytes` or `percent`. Without a `value` the bar is indeterminate and the text says only the `stage`. A server `eta` wins for the time left; without one the center estimates it after three updates over five seconds and says nothing below one percent. A queued job has no bar, because nothing has started.
+
+<Example name="progress" wide />
+
+## Rows that failed
+
+A partial import has details: the counts, its files and a table of the rows that failed, with the row, the message, the column and the value. The message comes second so that it stays in view when the table scrolls sideways at a narrow width. When `errorCount` is larger than `errors`, the center writes `Showing 5 of 1,284` and keeps the report in `errorsFile` as the job's download. `defaultExpanded` opens the details of the listed keys; `expanded` and its change request own the set.
+
+<Example name="errors" wide />
+
+## Deadlines and permission
+
+A file is `available`, `expires`, `expired`, `denied` or `none`. `expiresAt` is written as a date in every `timeFormat`. Past it the job carries `data-expired`, the download control leaves, and an export offers Generate again in its place. A `denied` sentence is the application's own words: the center writes it where the download would be and draws no control.
+
+<Example name="files" wide />
+
+## Views
+
+`views` replaces the strip's entries. A view other than `all`, `import` and `export` filters nothing: the application chooses the `jobs` for it. In React, `view` and `onViewChange` own the view, and `request.cancel()` refuses a move. In Angular, `[(view)]` owns it and the `viewRequest` output carries the request. The example refuses Archived.
+
+<Example name="views" wide />
+
+## Cancel, retry and remove
+
+The center asks and the application answers. `onCancel` and `onRetry` in React, `cancelRequest` and `retryRequest` in Angular, carry the job key. `onRemove` and `removeRequest` carry `keys`, from the job's remove control or, with the reason `clear`, from Clear finished in the header. The application changes the job and passes the new list. After a job leaves, focus goes to the same control of the job now in its place.
+
+<Example name="requests" wide />
+
+## Header actions, footer and job actions
+
+`actions` places the application's own controls beside the title, such as a button that starts an import. `footer` closes the list, for example with a link from a popover to the whole page. `renderJobActions` in React and an `ng-template` with `slImportExportJobActions` in Angular add controls to each job, after the center's own and before remove.
+
+<Example name="actions" wide />
+
+## Growing history
+
+`growing="button"` draws a button that asks for the next page while `hasMore` is true. The press calls `onLoadMore` or emits `loadMoreRequest`. While `loading` is true the button says Loading jobs and refuses a second press. Press it: the next page arrives after 1.2 seconds.
+
+<Example name="growing" wide />
+
+## Loading, empty and error
+
+With `loading` and no jobs, the list shows skeleton jobs with the anatomy of a job. An empty view writes its own words, such as No exports under the Exports view, or the content of `empty`. `status="error"` replaces the list with a page whose Try again control calls `onReload` or emits `reloadRequest`. Press it: the third center loads.
+
+<Example name="states" wide />
+
+## Sizes
+
+`size="sm"` suits a popover or a drawer: smaller type, tighter insets and a floor width. `size="md"` suits a page.
+
+<Example name="sizes" wide />
+
+## Defaults for an application
+
+`ImportExportCenterDefaultsProvider` in React and `provideImportExportCenterDefaults` in Angular set `size`, `level`, `growing`, `timeFormat` and `timeZone` once. A center that states a value keeps it: the second center here states `size="md"`. `level` is the rank of the title's heading, `3` here, and `timeFormat="absolute"` writes dates instead of relative times.
+
+<Example name="defaults" wide />

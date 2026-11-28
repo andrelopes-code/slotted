@@ -76,7 +76,7 @@ const anatomy: AnatomyRow[] = anatomyRows([
     'actions',
     'div',
     false,
-    'The consumer’s own controls, projected with slImportExportCenterActions: an Importar button that opens a dialog holding upload, an Exportar button that opens the format dialog.',
+    'The consumer’s own controls, projected with slImportExportCenterActions: an Import button that opens a dialog holding upload, an Export button that opens the format dialog.',
   ],
   [
     'views',
@@ -145,7 +145,7 @@ const anatomy: AnatomyRow[] = anatomyRows([
     'mark',
     'span, aria-hidden',
     false,
-    'An Icon with the status glyph — clock, circle-check, circle-alert, circle-x, circle — or spinner while running, the line’s own size, centerd on the band between the cap height and the x-height.',
+    'An Icon with the status glyph — clock, circle-check, circle-alert, circle-x, circle — or spinner while running, the line’s own size, centered on the band between the cap height and the x-height.',
   ],
   [
     'status-label',
@@ -205,13 +205,13 @@ const anatomy: AnatomyRow[] = anatomyRows([
     'retry',
     'span around button[slButton]',
     false,
-    'Emits retryRequest: Tentar de novo after a failure or a cancel, Gerar novamente on an export whose result expired.',
+    'Emits retryRequest: Try again after a failure or a cancel, Generate again on an export whose result expired.',
   ],
   [
     'toggle',
     'span around button[slButton]',
     false,
-    'The Disclosure button: Detalhes in both states, aria-expanded and aria-controls the details. Present only when the job has a count, a file or a failed row.',
+    'The Disclosure button: Details in both states, aria-expanded and aria-controls the details. Present only when the job has a count, a file or a failed row.',
   ],
   [
     'chevron',
@@ -261,17 +261,12 @@ const anatomy: AnatomyRow[] = anatomyRows([
     false,
     'The rows that failed — row, message, column, value — in a framed table whose box scrolls past sixteen rem.',
   ],
-  [
-    'errors-note',
-    'p',
-    false,
-    'Mostrando 50 de 12.000 when errorCount is larger than the rows sent.',
-  ],
+  ['errors-note', 'p', false, 'Showing 50 of 12,000 when errorCount is larger than the rows sent.'],
   [
     'more',
     'button',
     false,
-    'growing="button" with hasMore: emits loadMoreRequest; says Carregando and refuses a second press while loading.',
+    'growing="button" with hasMore: emits loadMoreRequest; says Loading jobs and refuses a second press while loading.',
   ],
   [
     'empty',
@@ -328,7 +323,7 @@ const scenes: ReferenceSceneMeta[] = [
 >
   <div slImportExportCenterActions>…</div>
   <div slImportExportCenterFooter>
-    <a slLink href="/jobs">Ver todos os jobs</a>
+    <a slLink href="/jobs">See all jobs</a>
   </div>
 </section>`,
     }),
@@ -358,7 +353,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'errors',
     title: 'Rows that failed',
-    note: 'A partial import with its details open: the counts, the report download as the job’s primary control, and a table of the rows the store sent — the message second, so it stays in view when the table scrolls sideways — with Mostrando 5 de 1.284 because the store sent a sample.',
+    note: 'A partial import with its details open: the counts, the report download as the job’s primary control, and a table of the rows the store sent — the message second, so it stays in view when the table scrolls sideways — with Showing 5 of 1,284 because the store sent a sample.',
     snippet: defineSnippet({
       id: 'import-export-center-angular-errors',
       language: 'angular',
@@ -397,15 +392,15 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'intake',
     title: 'Starting a job',
-    note: 'Importar opens a dialog with upload as its dropzone; its adapter sends the bytes and the store creates the job, which appears at the top of the list. Exportar opens a dialog with the format and the file name. The center starts nothing itself and never transfers a byte.',
+    note: 'Import opens a dialog with upload as its dropzone; its adapter sends the bytes and the store creates the job, which appears at the top of the list. Export opens a dialog with the format and the file name. The center starts nothing itself and never transfers a byte.',
     snippet: defineSnippet({
       id: 'import-export-center-angular-intake',
       language: 'angular',
       label: 'Import through upload, export through a dialog',
       source: `<section slImportExportCenter [jobs]="store.jobs()">
   <div slImportExportCenterActions>
-    <button slButton [slDialogTrigger]="importer">Importar</button>
-    <button slButton [slDialogTrigger]="exporter">Exportar</button>
+    <button slButton [slDialogTrigger]="importer">Import</button>
+    <button slButton [slDialogTrigger]="exporter">Export</button>
   </div>
 </section>
 <sl-dialog #importer="slDialog">
@@ -424,7 +419,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Toasts from the shell',
       source: `<ng-template #view let-message>
-  <button slButton size="sm" (click)="reveal(message)">Ver</button>
+  <button slButton size="sm" (click)="reveal(message)">View</button>
 </ng-template>
 <section slImportExportCenter #center="slImportExportCenter" [jobs]="jobs()"></section>`,
     }),
@@ -450,7 +445,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'loading',
     title: 'The first wait, and the next page',
-    note: 'Three skeleton jobs with the anatomy of a job — the tile, the name, the meta line — stand in the boxes the jobs will occupy while the list is busy; with jobs already shown, more says Carregando and refuses a second press.',
+    note: 'Three skeleton jobs with the anatomy of a job — the tile, the name, the meta line — stand in the boxes the jobs will occupy while the list is busy; with jobs already shown, more says Loading jobs and refuses a second press.',
     snippet: defineSnippet({
       id: 'import-export-center-angular-loading',
       language: 'angular',
@@ -493,7 +488,7 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'Long, translated and unbroken',
       source: `<section slImportExportCenter [jobs]="jobs">
   <ng-template slImportExportJobActions let-job>
-    <a slLink [href]="shareUrl(job)">Partilhar</a>
+    <a slLink [href]="shareUrl(job)">Share</a>
   </ng-template>
 </section>`,
     }),
@@ -552,12 +547,12 @@ const events: EventRow[] = [
   {
     name: 'cancelRequest',
     payload: '{ key, reason, event, cancelled, cancel() }',
-    when: 'When the reader presses Cancelar on a queued or running job — reasons pointer, keyboard.',
+    when: 'When the reader presses Cancel on a queued or running job — reasons pointer, keyboard.',
   },
   {
     name: 'retryRequest',
     payload: '{ key, reason, event, cancelled, cancel() }',
-    when: 'When the reader presses Tentar de novo or Gerar novamente — reasons pointer, keyboard.',
+    when: 'When the reader presses Try again or Generate again — reasons pointer, keyboard.',
   },
   {
     name: 'removeRequest',
