@@ -25,7 +25,7 @@ export const REACT_ENTITY_PICKER_TOKENS = entityPickerTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { EntityPicker, EntityPickerDefaultsProvider, EntityPickerOptionDescription, EntityPickerOptionLabel, EntityPickerOptionMedia, EntityPickerOptionMeta, localEntitySource, rememberRecent } from '@slotted/react';",
+    "import { EntityPicker, EntityPickerDefaultsProvider, EntityPickerOptionDescription, EntityPickerOptionLabel, EntityPickerOptionMedia, EntityPickerOptionMeta, localEntitySource, rememberRecent } from '@slotted/react/entity-picker';",
 };
 
 const anatomy: AnatomyRow[] = [
@@ -426,7 +426,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'long-content',
-    title: 'Content the family did not choose',
+    title: 'Long and international content',
     note: 'A nine-word name clamps to two lines, a long address to one with an ellipsis, an Arabic name reads right to left in a left-to-right list, and a token with no spaces breaks.',
     snippet: defineSnippet({
       id: 'entity-picker-react-long',
@@ -522,12 +522,12 @@ const events: EventRow[] = [
   {
     name: 'source.search / source.resolve',
     payload: '(request, { signal }) => Promise<…>',
-    when: 'search after searchDelay once the reader stops typing, at once for an empty query or a new scope, and again for the next page; resolve for ids the family has not seen. A superseded request is aborted.',
+    when: 'search after searchDelay once the reader stops typing, at once for an empty query or a new scope, and again for the next page; resolve for ids EntityPicker has not seen. A superseded request is aborted.',
   },
   {
     name: 'onKeyDown, onFocus, onBlur and the other native handlers',
     payload: 'the input’s own event',
-    when: 'Run first on the input; the family’s own handling is skipped when a handler calls preventDefault().',
+    when: 'Run first on the input; EntityPicker’s own handling is skipped when a handler calls preventDefault().',
   },
 ];
 
@@ -550,7 +550,7 @@ export const REACT_ENTITY_PICKER_DOCS = {
         'EntitySource',
         '—',
         'EntityPicker',
-        'search(request, { signal }) and resolve(ids, { signal }); the family calls them',
+        'search(request, { signal }) and resolve(ids, { signal }); EntityPicker calls them',
       ],
       [
         'items',
@@ -641,7 +641,7 @@ export const REACT_ENTITY_PICKER_DOCS = {
         '(entity, state) => ReactNode',
         'name, identifier, fact',
         'EntityPicker',
-        'The content of an option, written with EntityPickerOptionLabel, EntityPickerOptionDescription, EntityPickerOptionMeta and EntityPickerOptionMedia, which place it in the row; any other element is placed in the name’s cell; the face, the check and the row stay the family’s. With media="none" an option draws its own face in EntityPickerOptionMedia',
+        'The content of an option, written with EntityPickerOptionLabel, EntityPickerOptionDescription, EntityPickerOptionMeta and EntityPickerOptionMedia, which place it in the row; any other element is placed in the name’s cell; the face, the check and the row stay EntityPicker’s. With media="none" an option draws its own face in EntityPickerOptionMedia',
       ],
       ['renderChip', '(entity) => ReactNode', 'the name', 'EntityPicker', 'The words of a chip'],
       ['render', '(props) => ReactNode', 'a div', 'EntityPicker', 'Replaces the root element'],
@@ -819,7 +819,7 @@ export const REACT_ENTITY_PICKER_DOCS = {
       defineSnippet({
         id: 'entity-picker-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the picker for an application',
         source: `[data-ui='entity-picker'] {
   --slotted-entity-picker-scope-inline-size: 9rem;
   --slotted-entity-picker-meta-measure: 6em;

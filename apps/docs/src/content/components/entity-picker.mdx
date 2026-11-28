@@ -1,0 +1,78 @@
+---
+title: Entity picker
+description: Searches a source for records such as people, accounts and deals, and chooses one or several of them by id.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## A source and a value
+
+The entity picker does not hold the records. It asks `source` for them: `search(request, { signal })` answers a query, and `resolve(ids, { signal })` answers ids it has not seen. `localEntitySource` wraps a list the application already holds and answers like a server, so a list and a remote directory take the same path. Typing searches once the reader stops for `searchDelay` milliseconds, and a choice puts the record's name in the field with its face before it. In single mode the value is one id, or `null`. Press the field above and choose an account owner.
+
+## Several records
+
+`selectionMode="multiple"` makes the value an array of ids and draws each record as a chip with its face. Choosing keeps the popup open and empties the query. By default the field stays on one line and a `+N` chip counts what does not fit; `overflow="wrap"` lets the chips take up to three lines. `max` limits the choice: at the limit every other record is `aria-disabled` and the field says it is complete, and removing a chip opens the list again. These examples pass `entities`, the records the page already holds, so the chips draw their names at once instead of waiting for `source.resolve`.
+
+<Example name="multiple" />
+
+## The shape of a record
+
+A record is an `Entity`: an `id`, a `label`, and optionally a `description`, a `meta`, an `avatar`, a `group`, a `scope` and `disabled`. The description is the identifier that tells two records of one name apart, so the two people called Ana Souza read as two options, in the list and to a screen reader. `meta` is a short fact on the name's line. `avatar: { shape: 'square' }` draws a team's face as a square, `avatar: { src }` draws an image, and `avatar: null` removes the face of one record. A `disabled` record stays visible and cannot be chosen. Records with a `group` are listed under that heading; the heading appears only when more than one section shows. Type `ana` to see the match marked.
+
+<Example name="results" />
+
+## Favorites and recent
+
+On an empty query the list opens with `favorites`, then `recent`, then what the empty query returned, with no id listed twice. The application owns both lists. `rememberRecent` moves a chosen record to the front of a list and keeps five records. React reads the record from the `request` argument of `onValueChange`, and Angular from the request of `valueChangeRequest`: `request.entities` holds the records known for the new value. Choose an assignee, then open the field again.
+
+<Example name="sections" />
+
+## Searching in a scope
+
+`scopes` draws a select in front of the field. The chosen scope travels on every request as `request.scope`, and `localEntitySource` keeps the records whose `scope` matches it. React starts from `defaultScope` and Angular from the `scope` input. Switch the scope, then type a name.
+
+<Example name="scopes" />
+
+## Waiting for the source
+
+The source of this example answers after 400 milliseconds and returns five records per page, with `hasMore` set while records remain. The first page waits as three skeleton records, a new query dims the rows already shown, and the next page arrives under one skeleton row at the end of the list. Nothing is drawn for an answer faster than 200 milliseconds. A request that a newer one replaces is aborted through its `signal`. Open the field and reach the end of the list to load the second page.
+
+<Example name="waiting" />
+
+## When the source fails
+
+A rejected `search` shows a sentence that names what failed. Under it, an option searches again. The option is reached with ArrowDown and taken with Enter, like any record. Open the field to see the failure.
+
+<Example name="failure" />
+
+## Creating a record
+
+`onCreate` in React and `createEntity` in Angular add an option at the end of the list that offers to create what the reader typed. The record the function returns is remembered and chosen with reason `submit`. In Angular the `create` output also emits. Type a company name the source does not hold.
+
+<Example name="creation" />
+
+## Sizes, variants and faces
+
+`size` takes `sm`, `md` and `lg`, and the frame, the faces and the chips follow the control scale. `variant="outline"` suits a form, `subtle` a sunken panel, and `plain` the inside of a table cell whose row is the box. `media="none"` removes the faces from the rows, the chips and the field.
+
+<Example name="appearance" />
+
+## States
+
+`disabled` drops the remove buttons and fades the faces. `readOnly` keeps the text and withholds the popup and the removals. `invalid`, also read from a field, retargets the edge and the focus ring; here the field carries it and shows its error. `required` is set on the input while nothing is chosen.
+
+<Example name="states" />
+
+## Popup behavior
+
+`openOn` decides what opens the popup: `input` for typing or a press, `focus` for every focus, `manual` for the trigger and the arrow keys only. `side="top"` opens the popup above the field, and it flips when there is no room. `width="anchor"` pins the popup to the width of the field; the default, `content`, makes it as wide as its longest row. `loop` makes the arrow keys wrap past the ends of the list, `clearable={false}` removes the clear button, and `highlightMatch={false}` stops marking the span the query found. In Angular, a boolean input takes a bound value, as in `[clearable]="false"`.
+
+<Example name="popup" />
+
+## Composition
+
+`EntityPickerDefaultsProvider` in React and `provideEntityPickerDefaults` in Angular set the decisions an application takes once; here every picker below takes `size="sm"`, `variant="subtle"` and `openOn="focus"`, and an instance that states one of them wins. `renderOption` and `renderChip` in React, and the `slEntityPickerOption` and `slEntityPickerChip` templates in Angular, replace the words of an option and of a chip. The option content is written with `EntityPickerOptionLabel` and `EntityPickerOptionDescription`, which place it in the row; the face, the check and the row stay the picker's. The example appends the team to the address and to each chip.
+
+<Example name="composition" />

@@ -400,7 +400,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'long-content',
-    title: 'Content the family did not choose',
+    title: 'Long and international content',
     note: 'A nine-word name clamps to two lines, a long address to one with an ellipsis, an Arabic name reads right to left, and a token with no spaces breaks.',
     snippet: defineSnippet({
       id: 'entity-picker-angular-long',
@@ -700,7 +700,7 @@ export const ANGULAR_ENTITY_PICKER_DOCS = {
       defineSnippet({
         id: 'entity-picker-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the picker for an application',
         source: `[data-ui='entity-picker'] {
   --slotted-entity-picker-scope-inline-size: 9rem;
   --slotted-entity-picker-meta-measure: 6em;
