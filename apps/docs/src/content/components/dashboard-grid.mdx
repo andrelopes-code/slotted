@@ -1,0 +1,82 @@
+---
+title: Dashboard grid
+description: A grid of widgets that the reader reorders, resizes and hides in an edit mode, from the pointer or the keyboard.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Widgets and layout
+
+The grid holds `DashboardWidget` children in React and `sl-dashboard-widget` elements in Angular. Each widget has a required `value`, its key in the layout, and a required `title`, which is its heading and its accessible name. The layout is a list of `{ key, x, y, w, h }` in cells of the expanded class: `x` and `y` count from 0, `w` and `h` count columns and rows. The grid has gravity, so every widget rises until something stops it. A widget with no entry in the layout takes the first cell it fits, at its `defaultColumns` and `defaultRows`. `aria-label` or `aria-labelledby` on the grid names the list a screen reader meets.
+
+## Editing
+
+Outside the edit mode the layout is fixed. In the edit mode each widget shows a handle on its top edge and resize edges, and an edit bar above the grid offers Add widget, Reset layout, Cancel and Done. Add widget appears only while a widget is hidden, which is an entry with `hidden: true`, and it lists the hidden widgets by title. Cancel asks for the layout the edit started from and then leaves; Done leaves. Escape outside a gesture does nothing.
+
+Both values are controlled with `layout` and `editing`. In React, `onLayoutChange(layout, request)` and `onEditingChange(editing, request)` receive the new value and a request; `request.change.kind` is `move`, `resize`, `hide`, `show`, `reset` or `cancel`. In Angular, `[(layout)]` and `[(editing)]` bind the values, and `layoutChangeRequest` emits the request. One request is made per gesture, at its end, and `request.cancel()` refuses it.
+
+From the keyboard, Tab to a handle. Alt with an arrow key moves the widget, Shift with an arrow key moves its end or bottom edge, Delete hides it, and Enter opens a menu with the same choices. Focus stays on the handle. A pointer lifts a widget after a press that travels 5 pixels, and a placeholder shows where it will land.
+
+<Example name="editing" wide />
+
+## Edit bar
+
+`editBar={false}` in React and `[editBar]="false"` in Angular remove the edit bar. The handles keep their instructions as their description, which stays visually hidden. The page then supplies its own controls and calls `commitEditing()` or `cancelEditing()`: through a `ref` in React, and through `#grid="slDashboardGrid"` in Angular. `commitEditing()` leaves with the reason `submit`; `cancelEditing()` asks for the layout the edit started from and then leaves.
+
+<Example name="edit-bar" wide />
+
+## Constraints
+
+Each widget limits itself. `movable={false}` fixes it at its cell: the others flow around it and its menu offers no move. `resizable={false}` removes its edges, Shift with an arrow key and the size items of its menu. `removable={false}` removes Delete and Hide. `minColumns`, `maxColumns`, `minRows` and `maxRows` bound a resize. The preview starts in the edit mode.
+
+<Example name="constraints" wide />
+
+## Loading, refreshing, empty and failed
+
+`loading` keeps the header painted and fills the body with a skeleton: one block, or the skeleton of the body's own anatomy passed as `skeleton` in React and projected with `slDashboardWidgetSkeleton` in Angular. `busy` keeps the content, sets `aria-busy` on the article and draws a line along the top of the body. `status="empty"` shows a result state with `emptyTitle`, `emptyDescription` and an action, which is `emptyAction` in React and `slDashboardWidgetEmptyAction` in Angular. `status="error"` shows `errorTitle` and `errorDescription`, and draws Try again when `onRetry` is given in React or `retryable` is set in Angular, which then emits `retry`.
+
+<Example name="states" wide />
+
+## Header and footer content
+
+`description` is the line under the title. `help` places an information control after the title that opens a note, and Escape closes the note and returns focus to the control. `actions` places the page's own controls in the header corner, before the detail action: the `actions` prop in React and `slDashboardWidgetActions` in Angular. `footer`, or `slDashboardWidgetFooter` in Angular, adds content under the body.
+
+<Example name="content" wide />
+
+## Detail action
+
+A widget can lead to its own page or view. `detailHref` draws a link with the external glyph, named by `messages.detail`. In React, `onDetail` alone draws a button instead; in Angular, `detailable` draws the button and `(detail)` receives the press. A router's link replaces the link the grid draws: `renderDetail` in React receives every attribute, `href` included, and Angular takes an `a[slDashboardWidgetDetail]` element, which receives the same part, look, mark and name.
+
+<Example name="detail" wide />
+
+## Height from content
+
+`rows="auto"` draws a widget as many rows as its content measures, within `minRows` and `maxRows`, and the widgets below make room. The measured rows are drawn and never stored: the `h` in the layout stays the minimum. Content taller than `maxRows` scrolls inside the card.
+
+<Example name="auto-rows" wide />
+
+## Responsive columns
+
+The grid reads its own inline size, not the viewport's. From 1024 pixels, the expanded class places each widget at its cell. From 600 pixels, the medium class flows the same order and each widget takes a half or the whole of the row. Below 600 pixels, the compact class is one column and each widget is as tall as its content. `columns` takes a number for the expanded class or `{ expanded, medium, compact }`, and `expandedFrom` moves the expanded threshold, in pixels of the grid's inline size. Resize the window to see the three classes of this grid, which uses an 800-pixel threshold.
+
+<Example name="responsive" wide />
+
+## Persisting the layout
+
+The grid emits the layout and never stores it. `usePersistedDashboardLayout` in React and `persistedDashboardLayout` in Angular read a store at creation, write each change and offer `clear()`. The store is `localStorage` unless `storage` names another, and a store that throws reads as empty. Spread the result on the grid: `layout`, `defaultLayout` and `onLayoutChange` in React; `[(layout)]` and `[defaultLayout]` in Angular. Its `defaultLayout` is what Reset asks for. Move a widget, reload the page, then press Forget layout.
+
+<Example name="persistence" wide />
+
+## Defaults
+
+`columns`, `editBar` and `headingLevel` can be set once for a subtree: `DashboardGridDefaultsProvider` in React, `provideDashboardGridDefaults` in Angular. A grid that states any of them keeps its own. `headingLevel` sets the level of every widget title from 2 to 6; the default `auto` is one rank under the heading around the grid and never above 2.
+
+<Example name="defaults" wide />
+
+## Words
+
+Every word the grid draws comes from the language in force: the bar, the handle's name, the menu items, the size readout and the announcements. `messages` overlays single keys on that catalog. Here the edit bar and its four buttons take new words.
+
+<Example name="labels" wide />

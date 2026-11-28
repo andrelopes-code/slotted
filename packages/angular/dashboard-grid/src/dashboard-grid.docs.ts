@@ -157,7 +157,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div around section[slResultState]',
     required: false,
     purpose:
-      'status="empty" or "error", centerd in the body; the error draws Try again under retryable.',
+      'status="empty" or "error", centered in the body; the error draws Try again under retryable.',
   },
   {
     part: 'retry',
@@ -440,7 +440,7 @@ export const ANGULAR_DASHBOARD_GRID_DOCS = {
         'boolean',
         'true',
         '[slDashboardGrid], provideDashboardGridDefaults',
-        'Whether the family draws Add, Reset, Cancel and Done while editing',
+        'Whether the grid draws Add, Reset, Cancel and Done while editing',
       ],
       [
         'headingLevel',
@@ -619,7 +619,7 @@ export const ANGULAR_DASHBOARD_GRID_DOCS = {
         'element',
         '—',
         'sl-dashboard-widget',
-        'The application’s own detail link — routerLink on it — drawn in place of the family’s, with the family’s part, look, mark and name',
+        'The application’s own detail link — routerLink on it — drawn in place of the link the grid draws, with that link’s part, look, mark and name',
       ],
       [
         '[slDashboardWidgetActions]',
@@ -665,7 +665,7 @@ export const ANGULAR_DASHBOARD_GRID_DOCS = {
       ],
     ]),
     accessibility: [
-      'No WAI-ARIA pattern names a dashboard; the APG’s Listboxes with Rearrangeable Options example gives the move keys the family uses — Alt with an arrow, Delete to remove, focus kept on what moved, and a live confirmation — and each handle states its shortcuts in aria-keyshortcuts.',
+      'No WAI-ARIA pattern names a dashboard; the APG’s Listboxes with Rearrangeable Options example gives the move keys the grid uses — Alt with an arrow, Delete to remove, focus kept on what moved, and a live confirmation — and each handle states its shortcuts in aria-keyshortcuts.',
       'The grid is a native list with role="list" restated, since a list styled as a grid loses its role in WebKit, and each widget is an li holding an article named by its heading, so a reader hears “Sales overview, list, 6 items” and walks the widgets by heading.',
       'The DOM holds the widgets by row and then column, so the order of Tab and of a screen reader is the order of the picture at every width; a gesture previews with CSS order and moves no element until it ends.',
       'Everything a pointer does has a single-pointer path, as WCAG 2.2 SC 2.5.7 asks: the handle is a menu button (Enter, Space or ArrowDown) whose items move, resize and hide the widget.',
@@ -708,7 +708,7 @@ export const ANGULAR_DASHBOARD_GRID_DOCS = {
       defineSnippet({
         id: 'dashboard-grid-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the grid for an application',
         source: `[data-ui='dashboard-grid'] {
   --slotted-dashboard-grid-row-size: 5rem;
   --slotted-dashboard-grid-gap: var(--slotted-space-8);
