@@ -169,12 +169,15 @@ const IDLE_SESSION: EntitySearchSession = {
   dispose: () => {},
 };
 
-const WAITING_RESOLVER: EntityResolver = {
-  require: () => {},
-  status: () => 'pending',
-  retry: () => {},
-  dispose: () => {},
-};
+/** The resolver until the effect makes one: what the cache holds is known, the rest waits. */
+function waitingResolver(cache: EntityCache): EntityResolver {
+  return {
+    require: () => {},
+    status: (id) => (cache.has(id) ? 'known' : 'pending'),
+    retry: () => {},
+    dispose: () => {},
+  };
+}
 
 function idsOf(value: unknown): readonly string[] {
   if (Array.isArray(value)) return value as readonly string[];
@@ -336,7 +339,7 @@ export function EntityPicker(props: EntityPickerProps) {
   }, [bump, cache, proxy]);
 
   const session = engines?.session ?? IDLE_SESSION;
-  const resolver = engines?.resolver ?? WAITING_RESOLVER;
+  const resolver = engines?.resolver ?? waitingResolver(cache);
 
   // ── State ──────────────────────────────────────────────────────────────
 

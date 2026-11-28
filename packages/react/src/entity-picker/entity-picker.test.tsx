@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StrictMode, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/entity-picker/contract.json';
@@ -555,5 +556,17 @@ describe('EntityPicker', () => {
       expect(expanded()).toBe('false');
       expect(onOpenChange).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('EntityPicker on the server', () => {
+  /** The server runs no effect: a chosen record the page already holds is drawn settled. */
+  it('draws a single value it holds the record of as settled', () => {
+    const { source } = recordingSource();
+    const html = renderToString(
+      <Picker defaultValue="ana" entities={[PEOPLE[0]!]} source={source} />,
+    );
+
+    expect(html).not.toContain('aria-busy');
   });
 });
