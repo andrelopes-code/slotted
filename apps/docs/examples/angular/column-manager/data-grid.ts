@@ -133,6 +133,6 @@ const COLUMNS: GridColumn<Order>[] = [
 })
 export class ColumnManagerDataGridExample {
   readonly rows = ROWS;
-  readonly columns = COLUMNS as GridColumn<never>[];
+  readonly columns = COLUMNS;
   readonly state = signal(normalizeColumnState({}, COLUMNS));
 }
