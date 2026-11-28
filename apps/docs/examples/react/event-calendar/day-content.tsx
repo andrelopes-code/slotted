@@ -8,7 +8,7 @@ const DATE = plainDate(2026, 10, 14);
 const at = (month: number, day: number, hour: number, minute = 0) =>
   plainDateTime(plainDate(2026, month, day), { hour, minute, second: 0 });
 
-const ON_CALL = ['Dara', 'Priya', 'Marcus', 'Inés', 'Tomás', 'Chen', 'Noor'];
+const ON_CALL = ['Dara', 'Priya', 'Marcus', 'Elena', 'Omar', 'Chen', 'Noor'];
 
 const EVENTS: CalendarEvent[] = [
   { id: 'cycle-count', title: 'Cycle count, aisle 12', start: at(10, 14, 9), end: at(10, 14, 11) },
