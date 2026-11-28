@@ -393,7 +393,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'column-manager-react-keyboard',
       language: 'tsx',
-      label: 'The keys are the family’s',
+      label: 'The keys are ColumnManager’s',
       source: `<ColumnManager columns={columns} presentation="inline" />;`,
     }),
   },
@@ -427,7 +427,7 @@ const events: EventRow[] = [
   {
     name: 'onClick on ColumnManagerTrigger',
     payload: 'the element’s own event',
-    when: 'Runs before the family toggles the layer; preventDefault() keeps it closed.',
+    when: 'Runs before ColumnManagerTrigger toggles the layer; preventDefault() keeps it closed.',
   },
 ];
 
@@ -549,7 +549,7 @@ export const REACT_COLUMN_MANAGER_DOCS = {
       'The root is a group named by its heading and each zone a group named by its label, so a reader hears Pinned to start before the columns in it. A checkbox is named by the column and its status — “Order Required”, “Region Hidden for space” — and described by the column’s description through the checkbox’s own aria-describedby.',
       'Alt+ArrowUp/Down on a grip is the rearrangeable listbox’s move: the column moves one place within its zone, focus stays on the grip, and the live announcer says “Customer moved to position 3”. A pointer drag runs through @slotted/core/drag, whose Escape cancels the drag before the layer sees it.',
       'The trigger says aria-haspopup="dialog", aria-expanded and aria-controls; its count is aria-hidden and a visually hidden sentence carries it, so the name is “Columns 3 hidden columns” and the number is never read as a bare digit.',
-      'A disabled grip keeps its focus stop with aria-disabled, so a reader finds out why it does not move; disabled boxes are the checkbox family’s native disabled.',
+      'A disabled grip keeps its focus stop with aria-disabled, so a reader finds out why it does not move; disabled boxes are the Checkbox’s native disabled.',
     ],
     snippets: [
       defineSnippet({
@@ -600,7 +600,7 @@ export const REACT_COLUMN_MANAGER_DOCS = {
       defineSnippet({
         id: 'column-manager-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning ColumnManager for an application',
         source: `[data-ui='column-manager'] {
   --slotted-column-manager-inline-size: 26rem;
   --slotted-column-manager-list-max-block-size: min(70vh, 36rem);

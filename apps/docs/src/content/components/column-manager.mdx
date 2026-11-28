@@ -1,0 +1,80 @@
+---
+title: Column manager
+description: A panel that shows, hides, orders and pins the columns of a grid, as a popover, a drawer or a panel in place.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Popover on a trigger
+
+The default presentation is a popover anchored on the trigger. The search field takes focus when it opens, and Escape or a press outside closes it and returns focus to the trigger. The trigger opens the manager: `ColumnManagerTrigger` receives the manager's `ref` in React, and the `slColumnManagerTrigger` directive on any button receives the manager's template reference through `slColumnManagerTriggerFor` in Angular. The family sets `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` on that button. `columns` takes the same `GridColumn` list as the data grid. `defaultColumnState` sets the first state; unchecking a column hides it and the box ticked again shows it.
+
+## Drawer and open state
+
+`presentation="drawer"` composes the drawer at the end of the page. The list takes the height of the drawer and is not capped, which suits a grid with many columns. `open` is the layer's own state: pass it with `onOpenChange` in React, or bind `[(open)]` in Angular, and the application reads and sets whether the layer is open. The request reasons are `pointer`, `keyboard`, `escape`, `outsidePress`, `back` and `programmatic`.
+
+<Example name="drawer" />
+
+## Requests and reordering
+
+Every change is a request. In React `onColumnStateChange` receives the next state and the request; in Angular `columnStateChangeRequest` emits the request, and `$event.value` holds the next state. The request carries a `reason` (`pointer`, `keyboard`, `clear`, `submit` or `programmatic`), `change`, the first key of the state that differs among `order`, `width`, `hidden` and `pinned`, and `changes`, every key that differs. Passing `columnState` makes the application the owner of the state. A request for a state equal to the current one is not emitted.
+
+A column moves inside its zone and never across zones. Drag the grip with a pointer, or focus it and press `Alt+ArrowUp` or `Alt+ArrowDown`: the column moves one place, the new position is announced politely, and focus stays on the grip. The grip of a column with `reorderable: false`, here Actions, is disabled. Move Customer with the keyboard and read the request under the list.
+
+<Example name="reorder" />
+
+## Confirming once
+
+`apply="confirm"` turns every action into an edit of a draft that is read from the state when the layer opens. Apply asks once, with the reason `submit`, and its `changes` list every key that moved. Cancel, Escape and any other close of the layer discard the draft. Apply is disabled while the draft equals the state. Hide two columns, move one and press Apply.
+
+<Example name="confirm" />
+
+## Search
+
+The search field filters by the column's label and by its `description`, without case and without accents. Type `date` and Due date matches by its name; type `fulfil` and Status matches by its description. While the query is not empty every grip is disabled, because a place in a subset is not a place in the list. A query that matches nothing shows a status message in place of the list.
+
+<Example name="search" />
+
+## Required columns
+
+A column with `hideable: false` keeps its box ticked and disabled, and its status reads Required. The last shown column is disabled as well, so the manager never asks for a state with no column shown. Here Order is required and Customer is the last of the others.
+
+<Example name="required" />
+
+## Columns the grid took out for room
+
+A data grid can hide a column or move it into each row's pop-in when its frame is narrow. `outOfSpace` takes that set: the manager lists the column with the status Hidden for space or Shown in row, and the box keeps the value the reader chose. The set never enters the column state. React passes the grid's `onOutOfSpaceChange` value, and Angular passes `grid.outOfSpace()`.
+
+<Example name="space" />
+
+## Pinning
+
+The list is split by pin zone: Pinned to start, the middle, and Pinned to end. A section is drawn only for a zone that holds a column, and its label is read and not shown when it is the only one. The pin button of each row opens a menu with Pin to start, Pin to end and Unpin. A column pinned to the start joins the start zone last, and one pinned to the end joins the end zone first. The pin of a pinned column is drawn in the accent ink.
+
+<Example name="pinning" />
+
+## Show all and restore defaults
+
+Show all asks for every column shown and is disabled while none is hidden. Restore defaults asks for `defaultColumnState` with the reason `clear`, controlled or not, and is disabled while the state already equals it. The list below starts with four columns hidden against a default of one.
+
+<Example name="restore" />
+
+## Count on the trigger
+
+The trigger shows the number of hidden columns after its words. The number is `aria-hidden` and a visually hidden sentence, such as `4 hidden columns`, joins the accessible name, so the count is heard as words. At zero nothing is drawn.
+
+<Example name="count" />
+
+## With the data grid
+
+The grid and the manager share one column state. Passing `onManageColumns` in React, or `manageable` and `(manageColumns)` in Angular, adds Manage columns to each column menu of the grid, and the handler shows the manager the toolbar trigger opens. Hide a column in the manager and the grid follows; narrow the room and the grid's `outOfSpace` reaches the list.
+
+<Example name="data-grid" wide />
+
+## Defaults for an application
+
+`ColumnManagerProvider` in React and `provideColumnManagerDefaults` in Angular set `presentation` and `apply` once for every manager under them. A manager that states either prop itself keeps its own value. Both managers below confirm in a draft; Orders opens in the provided drawer and Shipments states a popover.
+
+<Example name="defaults" />

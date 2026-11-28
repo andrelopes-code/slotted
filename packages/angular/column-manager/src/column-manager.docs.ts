@@ -380,7 +380,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'column-manager-angular-keyboard',
       language: 'angular',
-      label: 'The keys are the family’s',
+      label: 'The keys are SlColumnManager’s',
       source: `<sl-column-manager presentation="inline" [columns]="columns" />`,
     }),
   },
@@ -550,7 +550,7 @@ export const ANGULAR_COLUMN_MANAGER_DOCS = {
       defineSnippet({
         id: 'column-manager-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning SlColumnManager for an application',
         source: `[data-ui='column-manager'] {
   --slotted-column-manager-inline-size: 26rem;
   --slotted-column-manager-list-max-block-size: min(70vh, 36rem);
