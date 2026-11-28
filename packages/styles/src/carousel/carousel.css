@@ -303,6 +303,12 @@
         var(--slotted-control-transition-easing, ease);
   }
 
+  /* A carousel that does not rotate keeps the control under hidden, which
+     the display above would otherwise beat. */
+  [data-ui-carousel] [data-part-autoplay][hidden] {
+    display: none;
+  }
+
   /** Over the viewport, at the two ends of its axis. */
   [data-ui-carousel] > [data-part-previous],
   [data-ui-carousel] > [data-part-next] {

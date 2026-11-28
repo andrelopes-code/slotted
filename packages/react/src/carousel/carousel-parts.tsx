@@ -171,8 +171,8 @@ export function CarouselNext(props: CarouselButtonProps) {
 /**
  * The rotation control. Its name is the action it will perform — "Stop
  * rotation" while it runs, "Resume rotation" while it does not — and it
- * carries no pressed state, as the APG asks. It renders nothing in a carousel
- * that does not rotate.
+ * carries no pressed state, as the APG asks. It stays hidden in a carousel
+ * that does not rotate, as Angular's does.
  */
 export function CarouselAutoplay({
   children,
@@ -182,7 +182,6 @@ export function CarouselAutoplay({
   ...nativeProps
 }: CarouselButtonProps) {
   const carousel = useCarousel();
-  if (!carousel.autoplay) return null;
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     onClick?.(event);
@@ -200,6 +199,7 @@ export function CarouselAutoplay({
       </Icon>
     ),
     'data-part': 'autoplay',
+    hidden: !carousel.autoplay,
     onClick: handleClick,
     type: 'button',
   });

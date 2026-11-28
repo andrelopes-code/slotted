@@ -283,9 +283,10 @@ describe('Carousel', () => {
 });
 
 describe('Carousel rotation', () => {
-  it('never rotates unless asked, and draws no rotation control', () => {
-    render(<Basic />);
+  it('never rotates unless asked, and keeps its rotation control hidden, as Angular does', () => {
+    const { container } = render(<Basic />);
     expect(screen.queryByRole('button', { name: /rotation/ })).toBeNull();
+    expect(container.querySelector('[data-part="autoplay"]')).toHaveAttribute('hidden');
   });
 
   it('advances on the timer with the reason timeout, and names its control by the action', () => {
