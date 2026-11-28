@@ -20,6 +20,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import type { AfterViewInit, OnInit } from '@angular/core';
 import { SlButton } from '@slotted/angular/button';
 import { SlCheckbox, SlCheckboxDescription } from '@slotted/angular/checkbox';
 import { SlDrawer } from '@slotted/angular/drawer';
@@ -130,15 +131,21 @@ interface SectionView {
  * owns. `slButton` writes `data-part="root"` as a static host attribute and
  * `slMenuTriggerFor` binds `[attr.data-part]` to `null` on a trigger that is
  * neither a bar's item nor a submenu's; either erases the part the template
- * wrote, so it is written back after the first render.
+ * wrote, so it is written back on init and again after the first render.
  */
 @Directive({ selector: '[slColumnManagerPart]', standalone: true })
-export class SlColumnManagerPart {
+export class SlColumnManagerPart implements OnInit {
   readonly part = input.required<string>({ alias: 'slColumnManagerPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
+    /* After the first render too: a menu trigger's binding writes over the part then. */
     afterNextRender(() => writeSelectorKey(this.host.nativeElement, 'part', this.part()));
+  }
+
+  /* On init, after a button's static attributes and before the server renders. */
+  ngOnInit() {
+    writeSelectorKey(this.host.nativeElement, 'part', this.part());
   }
 }
 
@@ -851,12 +858,13 @@ export class SlColumnManager {
     '(click)': 'onClick($event)',
   },
 })
-export class SlColumnManagerTrigger {
+export class SlColumnManagerTrigger implements OnInit, AfterViewInit {
   readonly manager = input.required<SlColumnManager>({ alias: 'slColumnManagerTriggerFor' });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
   private readonly count = signal<{ chip: HTMLElement; sentence: HTMLElement } | null>(null);
+  private readonly label = signal<Element | null>(null);
 
   constructor() {
     effect((onCleanup) => {
@@ -865,9 +873,9 @@ export class SlColumnManagerTrigger {
       onCleanup(() => manager.registerTrigger(null));
     });
 
-    /* `slButton` writes `data-part="root"` statically; the part is this family's. */
+    /* The count is drawn after the first render, as React's trigger draws it once the
+       manager has registered. */
     afterNextRender(() => {
-      writeSelectorKey(this.host, 'part', 'trigger');
       const chip = this.renderer.createElement('span') as HTMLElement;
       writeSelectorKey(chip, 'part', 'count');
       chip.setAttribute('aria-hidden', 'true');
@@ -879,20 +887,45 @@ export class SlColumnManagerTrigger {
 
     effect(() => {
       const nodes = this.count();
-      if (!nodes) return;
+      const label = this.label();
+      if (!nodes || !label) return;
       const manager = this.manager();
       const hidden = manager.hiddenCount();
       if (hidden === 0) {
-        nodes.chip.remove();
-        nodes.sentence.remove();
+        if (nodes.chip.parentNode) this.renderer.removeChild(nodes.chip.parentNode, nodes.chip);
+        if (nodes.sentence.parentNode) {
+          this.renderer.removeChild(nodes.sentence.parentNode, nodes.sentence);
+        }
         return;
       }
       nodes.chip.textContent = String(hidden);
       nodes.sentence.textContent = manager.t('hiddenCount', { count: hidden });
-      if (!nodes.chip.isConnected) {
-        this.host.append(' ', nodes.chip, ' ', nodes.sentence);
+      if (nodes.chip.parentNode !== label) {
+        /* Through the renderer: a server document has no append. */
+        for (const node of [
+          this.renderer.createText(' '),
+          nodes.chip,
+          this.renderer.createText(' '),
+          nodes.sentence,
+        ]) {
+          this.renderer.appendChild(label, node);
+        }
       }
     });
+  }
+
+  /* `slButton` writes `data-part="root"` statically; the part is this family's. */
+  ngOnInit() {
+    writeSelectorKey(this.host, 'part', 'trigger');
+  }
+
+  /* The count goes inside the button's label, where React's Button holds it with the words;
+     the label exists once the button's own view does. */
+  ngAfterViewInit() {
+    this.label.set(
+      Array.from(this.host.children).find((child) => child.getAttribute('data-part') === 'label') ??
+        this.host,
+    );
   }
 
   protected onClick(event: MouseEvent) {

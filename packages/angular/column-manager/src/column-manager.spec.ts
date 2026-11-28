@@ -318,6 +318,34 @@ describe('SlColumnManager', () => {
     );
   });
 
+  /* A server render already names the trigger; the count waits for the browser, as React's. */
+  it('names the trigger in a server render and leaves the count to the browser', () => {
+    const scope = globalThis as { ngServerMode?: boolean };
+    scope.ngServerMode = true;
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.presentation.set('popover');
+    fixture.detectChanges();
+    delete scope.ngServerMode;
+
+    const trigger = document.querySelector<HTMLButtonElement>('[data-column-manager-trigger]')!;
+    expect(trigger.getAttribute('data-part')).toBe('trigger');
+    expect(trigger.querySelector('[data-part="count"]')).toBeNull();
+    fixture.destroy();
+  });
+
+  it('names the footer controls in a server render', () => {
+    const scope = globalThis as { ngServerMode?: boolean };
+    scope.ngServerMode = true;
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    delete scope.ngServerMode;
+
+    for (const part of ['show-all', 'reset']) {
+      expect(document.querySelector(`[data-part="${part}"]`), part).not.toBeNull();
+    }
+    fixture.destroy();
+  });
+
   it('renders the popover layer and wires the trigger with the count in its name', async () => {
     const fixture = await setup((host) => host.presentation.set('popover'));
     const trigger = document.querySelector<HTMLButtonElement>('[data-column-manager-trigger]')!;
