@@ -1,0 +1,68 @@
+---
+title: Prompt Composer
+description: A multi-line message input with attachments, dictation and a send that follows the state of the request.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Parts and the keys
+
+A `PromptComposer` is a `form` that holds a `PromptComposerInput`, an optional `PromptComposerHeader` above it and a `PromptComposerFooter` below it. The footer holds the tools on the start and the send at the end: `PromptComposerAttach` opens the file chooser, `PromptComposerDictate` writes each recognized phrase at the end of the value and appears only where the browser has a speech recognition engine, `PromptComposerAction` is a button of your own, and `PromptComposerSubmit` sends. Enter sends and Shift+Enter breaks a line. `submitOn="mod-enter"` turns Enter into a line break and leaves Ctrl+Enter or Cmd+Enter as the send, which suits a comment with paragraphs. Mod+Enter sends under both settings, and Enter never sends while an input method is composing. A send request carries the reason `keyboard` or `pointer`, and `cancel()` on it keeps the value. Send the reply with Enter and the note with Ctrl+Enter.
+
+<Example name="keyboard" />
+
+## Status of the request
+
+`status` is the application's: `ready`, `submitted`, `streaming` or `error`. While the request is `submitted` the send shows a busy ring, is marked `aria-disabled` and refuses a press, and Enter in the value does nothing. While it is `streaming` the send becomes a stop and calls `onStop` in React or emits `stop` in Angular. After an `error` the send is named Retry and sends again when the value is not blank or `canSubmit` is true. The frame carries `data-loading` while the status is `submitted` or `streaming`. Press each button to move the same composer through the four statuses.
+
+<Example name="status" />
+
+## An assistant that answers
+
+The composer does not track the request. The application sets `submitted` when it accepts the message and `streaming` when the answer starts, then returns to `ready`. An accepted send clears an uncontrolled value on its own. Send a question, then press the stop while the answer streams.
+
+<Example name="chat" />
+
+## Attachments
+
+The paperclip, a paste into the value and a drop on the frame all hand files to `onAttach` in React and `attach` in Angular, after the selection rules: `accept`, `maxSize`, `maxFiles` and `multiple`. The event lists the accepted `files` and the `rejected` ones with their reason. The composer draws nothing of them. The application keeps the list and draws it in the header with `Attachment`, so removal and focus follow that family. While files are dragged over the frame it carries `data-drop-target` and draws a dashed edge. A message of files alone sends when `canSubmit` is true. Attach a file, then try one over 5 MB.
+
+<Example name="attachments" />
+
+## Size and variant
+
+`size` takes `sm`, `md` or `lg`, and inside a field the composer takes the field's size. `variant` takes `raised`, `outline` or `subtle`: `raised` lifts a chat surface off the page, `outline` and `subtle` keep the geometry of a one-line control beside the other fields of a form.
+
+<Example name="appearance" />
+
+## Emphasis
+
+`emphasis="ring"` replaces the border, the focus outline and the raised shadow with a ring of turning hues and a soft glow. The root carries `data-emphasis="ring"` and the binding draws two `aria-hidden` marks, `ring` and `glow`. The buttons keep their own focus rings. Reduced motion stops the turn, and forced colors bring the border back.
+
+<Example name="emphasis" />
+
+## States
+
+`invalid`, `readOnly` and `disabled` come from the field, or from the composer itself in React and from the textarea in Angular. `required` comes from the field only. `invalid` sets `aria-invalid` on the textarea and draws the danger edge. `required` sets `aria-required`, never the native attribute. `readOnly` keeps the value focusable and copyable and withdraws the paperclip and the send. `disabled` is the native attribute on the textarea, and the paperclip and the send leave the tab order with it.
+
+<Example name="states" />
+
+## Growing value
+
+The textarea grows from `rows` to `maxRows` as the value gains lines, then scrolls. It sizes itself with `field-sizing`, so no script measures it, and each paragraph takes its own direction. The defaults are one row and eight rows. `showCount` publishes the length of the value to the field, which draws the count.
+
+<Example name="growth" />
+
+## Controlled value
+
+Pass `value` to own the text. `onValueChange` in React and `valueChange` in Angular receive each request with its reason: `keyboard` for an edit, `dictation` for a phrase from the microphone, and `submit` for the clearing after an accepted send. The value moves only when you pass it back, and `cancel()` refuses the request. In Angular the `value` input sits on the textarea, and `formControl` and `ngModel` bind there too. Type, press Enter, then insert the template.
+
+<Example name="controlled" wide />
+
+## Defaults
+
+`PromptComposerDefaultsProvider` in React and `providePromptComposerDefaults` in Angular set `size`, `variant`, `submitOn` and `emphasis` once for every composer under them. A composer that states a value of its own keeps it.
+
+<Example name="defaults" />

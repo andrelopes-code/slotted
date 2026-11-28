@@ -64,7 +64,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button[slPromptComposerAction]',
     required: false,
     purpose:
-      'A button of the consumer’s in a band: a model menu, a tool, Cancelar. Round when it holds no words (an icon alone), a pill when it holds words, whether or not an aria-label names it; aria-expanded="true" keeps it pressed while its menu is open.',
+      'A button of the consumer’s in a band: a model menu, a tool, Cancel. Round when it holds no words (an icon alone), a pill when it holds words, whether or not an aria-label names it; aria-expanded="true" keeps it pressed while its menu is open.',
   },
   {
     part: 'attach',
@@ -113,11 +113,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A composer, its value and its send',
       source: `<form slPromptComposer [status]="status()" (valueSubmit)="send($event.value)" (stop)="abort()">
-  <textarea
-    slPromptComposerInput
-    aria-label="Mensagem"
-    placeholder="Pergunte ao assistente"
-  ></textarea>
+  <textarea slPromptComposerInput aria-label="Message" placeholder="Ask the assistant"></textarea>
   <div slPromptComposerFooter>
     <button slPromptComposerAttach></button>
     <button slPromptComposerSubmit></button>
@@ -139,11 +135,7 @@ const scenes: ReferenceSceneMeta[] = [
   (valueSubmit)="chat.send($event.value)"
   (stop)="chat.stop()"
 >
-  <textarea
-    slPromptComposerInput
-    aria-label="Mensagem"
-    placeholder="Pergunte ao assistente"
-  ></textarea>
+  <textarea slPromptComposerInput aria-label="Message" placeholder="Ask the assistant"></textarea>
   <div slPromptComposerFooter>
     <button slPromptComposerAttach></button>
     <button slPromptComposerAction [slMenuTriggerFor]="models">{{ model() }}</button>
@@ -160,7 +152,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'comment',
     title: 'A comment box in a form',
-    note: 'The outline variant keeps a one-line control’s geometry beside the other fields. The send is named by its word, Comentar; Cancelar is an action. Enter breaks a line here, because a comment has paragraphs: Mod+Enter sends.',
+    note: 'The outline variant keeps a one-line control’s geometry beside the other fields. The send is named by its words, Post comment; Cancel is an action. Enter breaks a line here, because a comment has paragraphs: Mod+Enter sends.',
     snippet: defineSnippet({
       id: 'prompt-composer-angular-comment',
       language: 'angular',
@@ -169,7 +161,7 @@ const scenes: ReferenceSceneMeta[] = [
   <textarea slPromptComposerInput aria-label="Comment" rows="3"></textarea>
   <div slPromptComposerFooter>
     <button slPromptComposerAction (click)="close()">Cancel</button>
-    <button slPromptComposerSubmit>Comentar</button>
+    <button slPromptComposerSubmit>Post comment</button>
   </div>
 </form>`,
     }),
@@ -190,7 +182,7 @@ const scenes: ReferenceSceneMeta[] = [
   (attach)="add($event.files, $event.rejected)"
 >
   <div slPromptComposerHeader>
-    <ul slAttachmentGroup layout="strip" size="sm" aria-label="Anexos">
+    <ul slAttachmentGroup layout="strip" size="sm" aria-label="Attached files">
       @for (file of files(); track file.name) {
         <li slAttachment [file]="file" removable (remove)="remove(file)">
           <span slAttachmentPreview></span>
@@ -200,7 +192,7 @@ const scenes: ReferenceSceneMeta[] = [
       }
     </ul>
   </div>
-  <textarea slPromptComposerInput aria-label="Mensagem"></textarea>
+  <textarea slPromptComposerInput aria-label="Message"></textarea>
   <div slPromptComposerFooter>
     <button slPromptComposerAttach></button>
     <button slPromptComposerSubmit></button>
@@ -244,14 +236,14 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Unstated rather than false, so the composer defers to its field',
       source: `<div slField [invalid]="true">
-  <label slFieldLabel>Mensagem</label>
+  <label slFieldLabel>Message</label>
   <form slPromptComposer>
     <textarea slPromptComposerInput></textarea>
   </form>
-  <p slFieldError>A mensagem passa de 2 000 caracteres.</p>
+  <p slFieldError>The message is over 2,000 characters.</p>
 </div>
 <form slPromptComposer>
-  <textarea slPromptComposerInput readOnly defaultValue="Arquivado"></textarea>
+  <textarea slPromptComposerInput readOnly defaultValue="Archived"></textarea>
 </form>`,
     }),
   },
@@ -264,7 +256,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'maxRows, and a value in two scripts',
       source: `<form slPromptComposer>
-  <textarea slPromptComposerInput aria-label="Mensagem" maxRows="6"></textarea>
+  <textarea slPromptComposerInput aria-label="Message" maxRows="6"></textarea>
 </form>`,
     }),
   },
@@ -277,11 +269,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'An exported instance and a reactive form; the provider sits in providers',
       source: `<form slPromptComposer>
-  <textarea
-    slPromptComposerInput
-    #mensagem="slPromptComposerInput"
-    [formControl]="texto"
-  ></textarea>
+  <textarea slPromptComposerInput #message="slPromptComposerInput" [formControl]="draft"></textarea>
   <div slPromptComposerFooter>
     <button slPromptComposerAction (click)="message.inputElement.select()">Select</button>
     <button slPromptComposerSubmit></button>
@@ -342,14 +330,14 @@ export const ANGULAR_PROMPT_COMPOSER_DOCS = {
         'value',
         'string',
         '—',
-        'slPromptComposer',
+        'slPromptComposerInput',
         'Present means the consumer owns the value. defaultValue is the uncontrolled half',
       ],
       [
         'defaultValue',
         'string',
         '—',
-        'slPromptComposer',
+        'slPromptComposerInput',
         'What an uncontrolled composer starts from',
       ],
       [
@@ -384,7 +372,7 @@ export const ANGULAR_PROMPT_COMPOSER_DOCS = {
         'emphasis',
         "'none' | 'ring'",
         'none',
-        'sl-prompt-composer',
+        'slPromptComposer',
         'A ring of turning hues and a soft glow in place of the border, the focus outline and the raised shadow. Reduced motion stops the turn; forced colors bring the border back',
       ],
       [
@@ -405,28 +393,28 @@ export const ANGULAR_PROMPT_COMPOSER_DOCS = {
         'disabled',
         'boolean',
         'from the field, or false',
-        'slPromptComposer',
+        'slPromptComposerInput',
         'Unstated rather than false, so the composer defers to its field. The native attribute on the textarea; the paperclip and the send leave the tab order with it',
       ],
       [
         'readOnly',
         'boolean',
         'from the field, or false',
-        'slPromptComposer',
+        'slPromptComposerInput',
         'The value stays focusable and copyable; the paperclip and the send are withdrawn',
       ],
       [
         'invalid',
         'boolean',
         'from the field, or false',
-        'slPromptComposer',
+        'slPromptComposerInput',
         'aria-invalid on the textarea and the danger edge on the frame',
       ],
       [
         'required',
         'boolean',
         'from the field',
-        'slPromptComposer',
+        'slField',
         'aria-required on the textarea, never the native attribute, which would engage constraint validation',
       ],
       [
@@ -494,7 +482,7 @@ export const ANGULAR_PROMPT_COMPOSER_DOCS = {
       'The send is named by the label for its status — Send, Sending, Stop, Retry — and the change of name is what a screen reader hears when the request moves; “Sending” and “Stopped” are announced once through the shared live announcer.',
       'While the request is submitted the send is aria-disabled rather than disabled, so focus is not thrown out of it; Enter in the value does nothing until the status returns.',
       'Enter never sends while an input method is composing (isComposing, keyCode 229): in Japanese and Chinese Enter confirms the composition.',
-      'The attachments are the application’s list and are drawn with attachment, which owns their names, their removal and the focus after a removal. Refused files are reported in onAttach so the application can say why.',
+      'The attachments are the application’s list and are drawn with attachment, which owns their names, their removal and the focus after a removal. Refused files are reported in (attach) so the application can say why.',
       'The bands are not an APG toolbar: each button keeps its own tab stop, because there are few of them and they do different things.',
     ],
     snippets: [

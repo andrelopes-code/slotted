@@ -62,7 +62,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button (PromptComposerAction)',
     required: false,
     purpose:
-      'A button of the consumer’s in a band: a model menu, a tool, Cancelar. Round when it holds no words (an icon alone), a pill when it holds words, whether or not an aria-label names it; aria-expanded="true" keeps it pressed while its menu is open.',
+      'A button of the consumer’s in a band: a model menu, a tool, Cancel. Round when it holds no words (an icon alone), a pill when it holds words, whether or not an aria-label names it; aria-expanded="true" keeps it pressed while its menu is open.',
   },
   {
     part: 'attach',
@@ -111,7 +111,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'A composer, its value and its send',
       source: `<PromptComposer onValueSubmit={(value) => send(value)} status={status} onStop={abort}>
-  <PromptComposerInput aria-label="Mensagem" placeholder="Pergunte ao assistente" />
+  <PromptComposerInput aria-label="Message" placeholder="Ask the assistant" />
   <PromptComposerFooter>
     <PromptComposerAttach />
     <PromptComposerSubmit />
@@ -130,7 +130,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `const { status, sendMessage, stop } = useChat();
 
 <PromptComposer status={status} onValueSubmit={(text) => sendMessage({ text })} onStop={stop}>
-  <PromptComposerInput aria-label="Mensagem" placeholder="Pergunte ao assistente" />
+  <PromptComposerInput aria-label="Message" placeholder="Ask the assistant" />
   <PromptComposerFooter>
     <PromptComposerAttach />
     <Menu>
@@ -147,7 +147,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'comment',
     title: 'A comment box in a form',
-    note: 'The outline variant keeps a one-line control’s geometry beside the other fields. The send is named by its word, Comentar; Cancelar is an action. Enter breaks a line here, because a comment has paragraphs: Mod+Enter sends.',
+    note: 'The outline variant keeps a one-line control’s geometry beside the other fields. The send is named by its words, Post comment; Cancel is an action. Enter breaks a line here, because a comment has paragraphs: Mod+Enter sends.',
     snippet: defineSnippet({
       id: 'prompt-composer-react-comment',
       language: 'tsx',
@@ -156,7 +156,7 @@ const scenes: ReferenceSceneMeta[] = [
   <PromptComposerInput aria-label="Comment" rows={3} />
   <PromptComposerFooter>
     <PromptComposerAction onClick={close}>Cancel</PromptComposerAction>
-    <PromptComposerSubmit>Comentar</PromptComposerSubmit>
+    <PromptComposerSubmit>Post comment</PromptComposerSubmit>
   </PromptComposerFooter>
 </PromptComposer>;`,
     }),
@@ -179,13 +179,13 @@ const scenes: ReferenceSceneMeta[] = [
   }}
 >
   <PromptComposerHeader>
-    <AttachmentGroup layout="strip" size="sm" aria-label="Anexos">
+    <AttachmentGroup layout="strip" size="sm" aria-label="Attached files">
       {files.map((file) => (
         <Attachment key={file.name} file={file} onRemove={() => remove(file)} />
       ))}
     </AttachmentGroup>
   </PromptComposerHeader>
-  <PromptComposerInput aria-label="Mensagem" />
+  <PromptComposerInput aria-label="Message" />
   <PromptComposerFooter>
     <PromptComposerAttach />
     <PromptComposerSubmit />
@@ -229,11 +229,11 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'Unstated rather than false, so the composer defers to its field',
       source: `<Field invalid>
-  <FieldLabel>Mensagem</FieldLabel>
+  <FieldLabel>Message</FieldLabel>
   <PromptComposer />
-  <FieldError>A mensagem passa de 2 000 caracteres.</FieldError>
+  <FieldError>The message is over 2,000 characters.</FieldError>
 </Field>;
-<PromptComposer readOnly defaultValue="Arquivado" />;
+<PromptComposer readOnly defaultValue="Archived" />;
 <PromptComposer disabled />;`,
     }),
   },
@@ -246,7 +246,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'maxRows, and a value in two scripts',
       source: `<PromptComposer>
-  <PromptComposerInput aria-label="Mensagem" maxRows={6} />
+  <PromptComposerInput aria-label="Message" maxRows={6} />
 </PromptComposer>;`,
     }),
   },
@@ -265,7 +265,7 @@ const scenes: ReferenceSceneMeta[] = [
 const ref = useRef<HTMLTextAreaElement>(null);
 <PromptComposerInput ref={ref} />;
 
-<PromptComposer render={(props) => <form {...props} action="/mensagens" />} />;`,
+<PromptComposer render={(props) => <form {...props} action="/messages" />} />;`,
     }),
   },
   {
@@ -405,7 +405,7 @@ export const REACT_PROMPT_COMPOSER_DOCS = {
         'required',
         'boolean',
         'from the field',
-        'PromptComposer',
+        'Field',
         'aria-required on the textarea, never the native attribute, which would engage constraint validation',
       ],
       [
@@ -462,7 +462,7 @@ export const REACT_PROMPT_COMPOSER_DOCS = {
       ],
       [
         'PromptComposerDefaultsProvider',
-        '{ size, variant, submitOn }',
+        '{ size, variant, submitOn, emphasis }',
         '—',
         'a subtree',
         'The decisions an application takes once',
