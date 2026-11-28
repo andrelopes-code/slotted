@@ -29,6 +29,10 @@ export class SlChartLegendItem {
   readonly template = inject<TemplateRef<ChartLegendItemTemplateContext>>(TemplateRef);
 }
 
+/** A control of the consumer's in the header, before the toolbar: `<button slChartActions>`. */
+@Directive({ selector: '[slChartActions]', standalone: true })
+export class SlChartActions {}
+
 /** Replaces the words in a donut's center. */
 @Directive({ selector: 'ng-template[slChartCenter]', standalone: true })
 export class SlChartCenter {

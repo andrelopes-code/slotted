@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CHART_ENGINE, SlChart } from './chart';
 import { provideChartDefaults } from './chart-defaults';
-import { SlChartTooltip } from './chart-templates';
+import { SlChartActions, SlChartTooltip } from './chart-templates';
 
 /**
  * ECharts draws nothing in jsdom, and the binding's contract with it is the
@@ -41,7 +41,7 @@ const recordingEngine = (_element: HTMLElement, callbacks: ChartEngineCallbacks)
 };
 
 @Component({
-  imports: [SlChart, SlChartTooltip],
+  imports: [SlChart, SlChartActions, SlChartTooltip],
   template: `<figure
     slChart
     #chart="slChart"
@@ -70,6 +70,9 @@ const recordingEngine = (_element: HTMLElement, callbacks: ChartEngineCallbacks)
     (fullscreenChangeRequest)="requests.push($event)"
     (retry)="retries = retries + 1"
   >
+    @if (actions()) {
+      <button slChartActions type="button">12 months</button>
+    }
     @if (custom()) {
       <ng-template slChartTooltip let-context
         ><strong class="custom">{{ context.items.length }} series</strong></ng-template
@@ -91,6 +94,7 @@ class TestHost {
   readonly error = signal(false);
   readonly legendValues = signal(false);
   readonly custom = signal(false);
+  readonly actions = signal(false);
   readonly hidden = signal<readonly string[]>([]);
   readonly activePoint = signal<ChartPoint | null>(null);
   readonly zoom = signal<ChartZoom>({ start: 0, end: 1 });
@@ -482,6 +486,16 @@ describe('SlChart', () => {
     locale.set('en-US');
     await settle();
     expect(part('toolbar')?.getAttribute('aria-label')).toBe('Chart actions');
+  });
+
+  it('draws the actions box only around controls the consumer projects', async () => {
+    const { host, part, settle } = await mount();
+
+    expect(part('actions')).toBeNull();
+
+    host.actions.set(true);
+    await settle();
+    expect(part('actions')?.textContent?.trim()).toBe('12 months');
   });
 
   it('exposes focus, a zoom reset, the drawing and the data through exportAs', async () => {

@@ -12,6 +12,7 @@ export type {
   ChartVariant,
 } from './chart-defaults';
 export {
+  SlChartActions,
   SlChartCenter,
   SlChartEmpty,
   SlChartError,

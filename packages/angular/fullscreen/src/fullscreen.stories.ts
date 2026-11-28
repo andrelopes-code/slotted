@@ -2,7 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePresentation, lucideX } from '@ng-icons/lucide';
 import { SlCard, SlCardBody, SlCardHeader } from '@slotted/angular/card';
-import { SlChart } from '@slotted/angular/chart';
+import { SlChart, SlChartActions } from '@slotted/angular/chart';
 import { SlSelect, SlSelectItem } from '@slotted/angular/select';
 import { SlHeading, SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
@@ -89,7 +89,13 @@ const CLOSE = `
 const PANEL_ICON = `${OPEN}<button slFullscreenTrigger iconOnly></button>${CLOSE}`;
 const PANEL_OUTLINE = `${OPEN}<button slFullscreenTrigger variant="outline"></button>${CLOSE}`;
 
-const DEMO_IMPORTS = [SlChart, SlFullscreen, SlFullscreenContent, SlFullscreenTrigger];
+const DEMO_IMPORTS = [
+  SlChart,
+  SlChartActions,
+  SlFullscreen,
+  SlFullscreenContent,
+  SlFullscreenTrigger,
+];
 
 /** The page holds the state, and prints each request's reason. */
 @Component({
@@ -172,6 +178,7 @@ const DIRECTIVES = [
   SlCardBody,
   SlCardHeader,
   SlChart,
+  SlChartActions,
   SlFullscreen,
   SlFullscreenContent,
   SlFullscreenIcon,

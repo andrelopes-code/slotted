@@ -102,6 +102,7 @@ import {
   type ChartVariant,
 } from './chart-defaults';
 import {
+  SlChartActions,
   SlChartCenter,
   SlChartEmpty,
   SlChartError,
@@ -304,6 +305,7 @@ export class SlChart<Row extends object = ChartRecord> implements ChartHandle {
   readonly retry = output<void>();
 
   /* ── Composition ───────────────────────────────────────────────────── */
+  protected readonly actions = contentChild(SlChartActions);
   protected readonly tooltipTemplate = contentChild(SlChartTooltip);
   protected readonly legendItemTemplate = contentChild(SlChartLegendItem);
   protected readonly centerTemplate = contentChild(SlChartCenter);

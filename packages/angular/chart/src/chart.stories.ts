@@ -18,7 +18,7 @@ import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
 import { SlChart } from './chart';
 import type { ChartPalette, ChartSize, ChartToolbar, ChartVariant } from './chart-defaults';
-import { SlChartCenter, SlChartTooltip } from './chart-templates';
+import { SlChartActions, SlChartCenter, SlChartTooltip } from './chart-templates';
 import { ANGULAR_CHART_DOCS, ANGULAR_CHART_TOKENS } from './chart.docs';
 
 interface ChartStoryArgs {
@@ -430,7 +430,7 @@ const DATA = {
 };
 
 const family = moduleMetadata({
-  imports: [SlChart, SlChartTooltip, SlChartCenter, SlGrid, SlButton],
+  imports: [SlChart, SlChartActions, SlChartTooltip, SlChartCenter, SlGrid, SlButton],
 });
 
 const meta: Meta<ChartStoryArgs> = {

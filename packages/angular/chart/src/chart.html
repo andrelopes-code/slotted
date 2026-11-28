@@ -42,7 +42,9 @@ resolvedToolbar() !== 'none') {
     >
     }
   </div>
+  @if (actions()) {
   <div data-part="actions" data-part-actions=""><ng-content select="[slChartActions]" /></div>
+  }
   <!-- The box stands in every state, so the header's words wrap at one width; it
        holds nothing a reader can reach until the plot has something to act on. -->
   @if (resolvedToolbar() !== 'none') { @let ready = usable();
