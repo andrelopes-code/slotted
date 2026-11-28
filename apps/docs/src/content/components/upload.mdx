@@ -1,0 +1,78 @@
+---
+title: Upload
+description: Selects files from the picker, a drop or the clipboard, validates them, lists them with their status, and sends them through an adapter.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Selecting files
+
+An upload has a drop region, a trigger that opens the native picker, and a list of the selected files below them. `accept` filters the picker and, because the family applies it to a drop as well, the drop too. Without an `adapter` the upload selects and holds files and sends nothing, as in every example here except the transfer. A list of more than one file also draws a summary line with the count and a control that removes every file. In these examples the list starts from `defaultFiles` in React and from `files` in Angular.
+
+## Variants
+
+`variant` chooses the shape of the region. `dropzone` draws a drop region with the trigger inside it. `button` draws the bare trigger and no drop region. `field` draws a row at the height of a text field, and a single file is named inside that row instead of in a list under it. The list, the summary and the controls on each row are the same parts in all three.
+
+<Example name="variants" wide />
+
+## Layout
+
+`layout="grid"` arranges the rows as cards for a set of pictures: the preview takes the card, the controls move to the corner and the name sits underneath. A file with no thumbnail shows its extension on the tile, as every tile here does, because the seeded files hold no image data.
+
+<Example name="layout" wide />
+
+## Sizes
+
+`size` takes `sm`, `md` or `lg` and moves the trigger height, the type, the glyphs, the preview and the row controls together. The insets do not move.
+
+<Example name="sizes" wide />
+
+## Statuses
+
+Every row carries one of nine statuses in `data-status`, written as a word before it is a color. `rejected` is a file refused by validation that never entered the queue. `ready` waits for the reader because `autoUpload` is off. `queued` waits for a free slot. `uploading` shows the percentage and a bar on the row's bottom edge. `paused` and `stalled` are running transfers, suspended by the reader or silent for `stallAfter` milliseconds. `success`, `error` and `canceled` are the three ways a run ends. The controls on a row follow its status, and a row has no start control while the upload has no adapter. The list shows `maxRows` rows (6 by default) and scrolls the rest, and this example raises it to 9. The root carries `data-loading` while a transfer is pending and `data-complete` once every file has arrived.
+
+<Example name="statuses" wide />
+
+## Restrictions
+
+`accept`, `maxFiles`, `maxSize`, `minSize` and `maxTotalSize` bound a selection, and `validate` and `transform` take functions for rules and rewrites of the application. A file that breaks a rule stays in the list as a `rejected` row with a sentence naming the reason, one of `type`, `size`, `minSize`, `multiple`, `maxFiles`, `totalSize`, `duplicate`, `directory` or `custom`. `onReject` in React and the `reject` output in Angular fire once per selection that refused something. Pick files that break the limits and the counter below the list grows.
+
+<Example name="restrictions" wide />
+
+## Duplicates
+
+Two files are the same file when `fileKey` returns the same string for both; the default joins the name, the size and the modification time. `duplicates` chooses what happens to a second copy: `reject` refuses it with the `duplicate` reason, `allow` keeps both, and `replace` puts the new file in the place of the old one.
+
+<Example name="duplicates" wide />
+
+## Sources
+
+`directory` makes the picker choose folders, and each file keeps its `webkitRelativePath`. A folder dropped on a region that does not accept folders is refused with the `directory` reason. `capture` is forwarded to the input, so a phone opens the camera. `allowDrop={false}` removes the drop, `allowPaste={false}` ignores Ctrl+V and ⌘V while focus is inside the upload, and `clickToBrowse={false}` makes only the trigger open the picker. `preventDocumentDrop` stays on by default and stops a file dropped beside the region from navigating the browser away.
+
+<Example name="sources" wide />
+
+## Transfer
+
+An adapter moves the bytes. It is a function, or an object with a `send` method and an optional `pausable` flag, and it receives the file, an `AbortSignal` and a `progress` reporter. `createXhrUpload` from `@slotted/core/upload` is the sender that ships with the library. This example uses a sender written for the page: it reports ten steps at 300 ms each and fails for the file whose name contains `corrupt`. `autoUpload={false}` leaves the files `ready`, `concurrency` limits how many run together, and `retries` sends a failed file again after `retryDelay` milliseconds, doubled for each further attempt. A file that fails every attempt becomes `error` and offers Retry. In React, `handleRef` gives the upload handle with `upload()`. In Angular, `exportAs="slUpload"` gives the same call. `UploadDefaultsProvider` in React and `provideUploadDefaults` in Angular set the adapter, the limits and the behavior once for the application.
+
+<Example name="transfer" wide />
+
+## Viewer
+
+Pressing the name of a file the browser can render opens it in a modal dialog: an image, a video, an audio file, a PDF or a text file. Arrow keys move through the viewable files, Home and End jump to the first and the last, and Escape closes the dialog and returns focus to the name. `view="none"` leaves the name as plain text, as in the second upload. The frame that shows a text file is sandboxed without `allow-scripts` and `allow-same-origin`. `viewing` is the key of the open file, in React with `defaultViewing` and `onViewingChange`, in Angular as a two-way binding.
+
+<Example name="viewer" wide />
+
+## Inside a field
+
+A `Field` owns the label, the description and the error of the control, so the upload draws none of its own label, description or message. The upload takes the field's `size`, `disabled`, `readOnly`, `invalid` and `required`, and the field's description describes its input. `required` reaches the native input, so an empty selection fails validation before any other rule runs. `minFiles` sets how many files the form needs. `variant="field"` is the shape a form expects.
+
+<Example name="field" wide />
+
+## States
+
+`disabled` refuses the picker and the drop. `readOnly` keeps the list readable and removes every control. `invalid` moves the focus ring to the danger color, and `required` reaches the native input. `pendingBlocksSubmit` (on by default) makes the control invalid while a transfer is running, so a form is not submitted before the bytes arrive.
+
+<Example name="states" wide />

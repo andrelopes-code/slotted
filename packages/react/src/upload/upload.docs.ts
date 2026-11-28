@@ -283,7 +283,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'upload-react-playground',
       language: 'tsx',
-      label: 'The whole family in four lines',
+      label: 'The whole family in one element',
       source:
         '<Upload\n  accept="application/pdf,image/*"\n  description="PDF, JPEG or PNG, up to 10 MB each."\n  label="Supporting documents"\n  multiple\n/>;',
     }),
@@ -350,7 +350,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'directory',
     title: 'A whole folder',
-    note: 'webkitdirectory reaches the input untouched and every file keeps its webkitRelativePath. A folder dropped into a region that does not accept folders is refused with the directory reason rather than added as a zero-byte row with the folder’s name on it, which is what the surveyed implementations do.',
+    note: 'webkitdirectory reaches the input untouched and every file keeps its webkitRelativePath. A folder dropped into a region that does not accept folders is refused with the directory reason rather than added as a zero-byte row with the folder’s name on it, which is what a zero-length file with the folder’s name would otherwise look like.',
     snippet: defineSnippet({
       id: 'upload-react-directory',
       language: 'tsx',
@@ -407,7 +407,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'manual-start',
     title: 'The reader decides when it goes',
-    note: 'autoUpload off leaves every accepted file in ready with its own start control, for a form where the attachments should go with the submit rather than before it. Vaadin is the one surveyed implementation that ships the same switch.',
+    note: 'autoUpload off leaves every accepted file in ready with its own start control, for a form where the attachments should go with the submit rather than before it. Files wait in the list until a start control or the handle sends them.',
     snippet: defineSnippet({
       id: 'upload-react-manual-start',
       language: 'tsx',
@@ -419,7 +419,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'queue',
     title: 'Nine files and three at a time',
-    note: 'Uppy alone among the surveyed implementations limits how many transfers run at once; Ant Design and Vaadin start every file together, which is how twelve files on a slow uplink all stall at the same moment. What is waiting says queued, and the summary carries the count and the time left.',
+    note: 'At most concurrency transfers run at once, so twelve files on a slow uplink do not all stall at the same moment. A file that waits says Queued, and the summary carries the count and the time left.',
     snippet: defineSnippet({
       id: 'upload-react-queue',
       language: 'tsx',
@@ -454,7 +454,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'cancel',
     title: 'Stopping one, and taking one away',
-    note: 'Two different actions, kept apart. Cancel aborts the run through the adapter’s own AbortSignal and leaves the file in the list so it can be sent again; remove aborts it and takes the row out. Every surveyed implementation collapses the two into one control and one red row.',
+    note: 'Two different actions, kept apart. Cancel aborts the run through the adapter’s own AbortSignal and leaves the file in the list so it can be sent again; remove aborts it and takes the row out. Both stay available on the same row, so a reader can stop one file without losing its place.',
     snippet: defineSnippet({
       id: 'upload-react-cancel',
       language: 'ts',
@@ -466,7 +466,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'stalled',
     title: 'A transfer that stops without failing',
-    note: 'Vaadin has the word stalled in its i18n object and nothing that produces it. Here the runner marks a run stalled when no progress arrives inside stallAfter and clears it on the next byte, so a bar sitting at 43% has something to read beside it.',
+    note: 'The runner marks a run stalled when no progress arrives inside stallAfter and clears the mark on the next byte, so a bar sitting at 43% has a word beside it.',
     snippet: defineSnippet({
       id: 'upload-react-stalled',
       language: 'tsx',
@@ -477,7 +477,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'previews',
     title: 'What the reader sees before they open anything',
-    note: 'An image gets a thumbnail from an object URL the family creates and revokes; everything else gets its kind’s tile. §14 of the feature guide requires the revocation by name, and two of the nine surveyed implementations leave it to the consumer.',
+    note: 'An image gets a thumbnail from an object URL the family creates and revokes; everything else gets its kind’s tile. The family creates the URL and revokes it when the row is removed and when the control unmounts.',
     snippet: defineSnippet({
       id: 'upload-react-previews',
       language: 'tsx',
@@ -501,7 +501,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'kinds',
     title: 'Nine kinds, nine colors',
-    note: 'A PDF red, a word-processed document blue, a spreadsheet green, a deck orange, a picture teal, a film indigo, a recording magenta, an archive amber. The colors are a scale of the theme’s rather than five tones stretched over nine kinds, because the tones hold no second blue and no indigo at all.',
+    note: 'A PDF red, a word-processed document blue, a spreadsheet green, a deck orange, a picture teal, a film indigo, a recording magenta, an archive amber, and every other file in a tile of its own. The colors are a scale of the theme’s rather than the six tones stretched over nine kinds.',
     snippet: defineSnippet({
       id: 'upload-kinds',
       language: 'css',
@@ -513,7 +513,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'content',
     title: 'Names the family did not choose',
-    note: 'A name two hundred characters long truncates in the middle so the extension survives; an Arabic name reads in its own direction inside a left-to-right page, because the name and its extension are one bidi-isolated run; and a refusal’s sentence wraps under the row without moving the chip or the controls.',
+    note: 'A long name truncates before its extension so the extension survives; an Arabic name reads in its own direction inside a left-to-right page, because the name and its extension are one bidi-isolated run; and a refusal’s sentence wraps under the row without moving the chip or the controls.',
     snippet: defineSnippet({
       id: 'upload-react-content',
       language: 'tsx',
@@ -525,7 +525,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'in-a-form',
     title: 'In the middle of a form',
-    note: 'A Field above owns the label, the necessity mark, the description and the error slot, so the upload draws none of its own — two labels on one control is what a form gets otherwise. And a form submitted while the bytes are still moving is refused, which none of the nine surveyed implementations answers.',
+    note: 'A Field above owns the label, the necessity mark, the description and the error slot, so the upload draws none of its own — two labels on one control is what a form gets otherwise. And a form submitted while the bytes are still moving is refused, because pendingBlocksSubmit makes the control invalid until the transfer ends.',
     snippet: defineSnippet({
       id: 'upload-react-in-a-form',
       language: 'tsx',
@@ -561,11 +561,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Substituting what the family draws',
-    note: 'render replaces the root element and keeps the identity, the axes and every state on it. Children are appended inside the root, which is where an application puts its own note or its own control. The handle reaches the five actions a consumer cannot write declaratively, and no more.',
+    note: 'render replaces the root element and keeps the identity, the axes and every state on it. Children are appended inside the root, which is where an application puts its own note or its own control. The handle reaches the six actions a consumer cannot write declaratively, and no more.',
     snippet: defineSnippet({
       id: 'upload-react-composition',
       language: 'tsx',
-      label: 'The root as a fieldset, and the five imperative actions',
+      label: 'The root as a fieldset, and the six imperative actions',
       source:
         '<Upload handleRef={upload} render={(props) => <fieldset {...props} />}>\n  <p>Documents are kept for seven years.</p>\n</Upload>;\n\nupload.current?.browse();\nupload.current?.upload();\nupload.current?.retryAll();\nupload.current?.cancelAll();\nupload.current?.clear();',
     }),
@@ -659,7 +659,7 @@ export const REACT_UPLOAD_DOCS = {
         "'dropzone' | 'button' | 'field'",
         'dropzone',
         'Upload',
-        'Which of the three shapes the consolidation names is drawn',
+        'Which of the three shapes is drawn',
       ],
       ['layout', "'list' | 'grid'", 'list', 'Upload', 'A column of rows, or a wall of pictures'],
       [
@@ -947,14 +947,14 @@ export const REACT_UPLOAD_DOCS = {
       ],
     ]),
     accessibility: [
-      'There is no upload, dropzone or drag-and-drop pattern in the WAI-ARIA Authoring Practices — the index at w3.org/WAI/ARIA/apg/patterns/ lists none of the three. The platform supplies the control and four sources settle the rest: the HTML file input, the APG Button Pattern for every per-row control, WCAG 2.2 SC 2.5.7 for the drag, and SC 4.1.3 for what is announced.',
+      'The WAI-ARIA Authoring Practices list no upload, dropzone or drag-and-drop pattern. The platform supplies the control and four sources settle the rest: the HTML file input, the APG Button Pattern for every per-row control, WCAG 2.2 SC 2.5.7 for the drag, and SC 4.1.3 for what is announced.',
       'The accessible name comes from a <label> around the trigger rather than around the whole region, so it is three words instead of every word in the box, and the guidance reaches the input as aria-describedby. The input itself is clipped rather than hidden: display:none and visibility:hidden take it out of the tab order and out of the accessibility tree, which is the whole reason the label pairing exists.',
       'Drag and drop is pointer-only and cannot be made otherwise. WCAG 2.2 SC 2.5.7 asks for a single-pointer alternative to every dragging action, and the trigger inside the region is it — a real control, in the tab order, that opens the picker with Enter or Space.',
-      'A file arriving, being refused, failing or finishing is announced through packages/core/src/live-announcer, politely, without moving focus — WCAG 2.2 SC 4.1.3. Progress is never announced: a bar that speaks every event says nothing, and the number is on the row inside a progressbar a reader can inspect on demand.',
+      'A file arriving, being refused, failing or finishing is announced through the live announcer, politely, without moving focus — WCAG 2.2 SC 4.1.3. Progress is never announced: a bar that speaks every event says nothing, and the number is on the row inside a progressbar a reader can inspect on demand.',
       'A status is a word before it is a color. Refused, Failed and Stopped are three different words for three different failures, because a reader looking at one red row cannot tell whether to try again, choose another file, or do nothing — and under forced colors the tint goes and only the word is left.',
       'Focus is never lost. When the row holding it is removed, focus goes to the same control on the next row, then on the previous one, then to the trigger when the list empties — so a reader clearing four failed rows presses the same key four times.',
       'The viewer is a modal Dialog: focus is contained inside it, the page behind it does not scroll, Escape closes it, and focus goes back to the name that opened it. A text frame carries sandbox with neither allow-scripts nor allow-same-origin, because an object URL inherits this document’s origin and a text/html file the reader dropped would otherwise run its own script against it. A PDF frame carries none: Chrome’s PDF viewer is blocked in a sandboxed frame, and the type is what makes the exception safe — an HTML document served as application/pdf runs no script there.',
-      'A form submitted while the bytes are still moving is refused on the control the reader can see. None of the nine surveyed implementations answers this, and the result is a record saved with an attachment that never arrived.',
+      'A form submitted while the bytes are still moving is refused on the control the reader can see, so a record is not saved with an attachment that never arrived. pendingBlocksSubmit turns this off.',
     ],
     snippets: [
       defineSnippet({
