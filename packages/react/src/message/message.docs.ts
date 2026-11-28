@@ -370,7 +370,7 @@ const messageScenes: ReferenceSceneMeta[] = [
       label: 'Copy and regenerate',
       source: `<MessageFooter>
   <MessageActions>
-    <IconButton aria-label="Copiar" variant="ghost" size="sm">
+    <IconButton aria-label="Copy reply" variant="ghost" size="sm">
       <Icon>
         <Glyph name="copy" />
       </Icon>
@@ -475,8 +475,8 @@ const bubbleScenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'tones',
-    title: 'Five tones',
-    note: 'accent and secondary write in the page’s ink; success, warning and danger in their own, because there the color of the words is the point — and the words say it too.',
+    title: 'Six tones',
+    note: 'accent and secondary write in the page’s ink; info, success, warning and danger in their own, because there the color of the words is the point — and the words say it too.',
     snippet: defineSnippet({
       id: 'message-react-tones',
       language: 'tsx',
@@ -496,7 +496,7 @@ const bubbleScenes: ReferenceSceneMeta[] = [
       label: 'A quick reply',
       source: `<Bubble tone="accent">
   <BubbleContent render={(props) => <button type="button" {...props} onClick={retryAll} />}>
-    Reenviar as duas agora
+    Resend both payouts now
   </BubbleContent>
 </Bubble>;`,
     }),
@@ -578,7 +578,7 @@ const bubbleScenes: ReferenceSceneMeta[] = [
       label: 'A reaction the reader gave',
       source: `<BubbleReactions>
   <BubbleReaction count={4} defaultPressed>
-    👍
+    Confirmed
   </BubbleReaction>
 </BubbleReactions>;`,
     }),
@@ -586,7 +586,7 @@ const bubbleScenes: ReferenceSceneMeta[] = [
   {
     id: 'content',
     title: 'Content nobody chose',
-    note: 'A URL of a hundred characters breaks where it must instead of pushing the bubble past its share; an Arabic line in a Portuguese thread reads from its own side; a two-letter reply is still a bubble, not a pill.',
+    note: 'A URL of a hundred characters breaks where it must instead of pushing the bubble past its share; an Arabic line in an English thread reads from its own side; a two-letter reply is still a bubble, not a pill.',
     snippet: defineSnippet({
       id: 'message-react-content',
       language: 'tsx',
@@ -786,7 +786,7 @@ export const REACT_MESSAGE_DOCS = {
         <MessageTime dateTime="2026-09-30T09:38">09:38</MessageTime>
       </MessageHeader>
       <MessageActivity>
-        <MessageActivityStep status="complete">Li o registo</MessageActivityStep>
+        <MessageActivityStep status="complete">Read the payout log</MessageActivityStep>
       </MessageActivity>
       <Bubble>
         <BubbleContent>It arrives this afternoon.</BubbleContent>
@@ -948,7 +948,7 @@ export const REACT_MESSAGE_DOCS = {
   </BubbleContent>
   <BubbleRetry />
   <BubbleReactions>
-    <BubbleReaction count={2}>👍</BubbleReaction>
+    <BubbleReaction count={2}>Confirmed</BubbleReaction>
   </BubbleReactions>
 </Bubble>;`,
       }),

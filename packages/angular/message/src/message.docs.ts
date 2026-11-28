@@ -373,7 +373,7 @@ const messageScenes: ReferenceSceneMeta[] = [
       label: 'Copy and regenerate',
       source: `<div slMessageFooter>
   <div slMessageActions>
-    <button slIconButton aria-label="Copiar" variant="ghost" size="sm">
+    <button slIconButton aria-label="Copy reply" variant="ghost" size="sm">
       <span slIcon><svg slGlyph name="copy"></svg></span>
     </button>
   </div>
@@ -474,8 +474,8 @@ const bubbleScenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'tones',
-    title: 'Five tones',
-    note: 'accent and secondary write in the page’s ink; success, warning and danger in their own, because there the color of the words is the point — and the words say it too.',
+    title: 'Six tones',
+    note: 'accent and secondary write in the page’s ink; info, success, warning and danger in their own, because there the color of the words is the point — and the words say it too.',
     snippet: defineSnippet({
       id: 'message-angular-tones',
       language: 'angular',
@@ -494,7 +494,7 @@ const bubbleScenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A quick reply',
       source: `<div slBubble tone="accent">
-  <button slBubbleContent type="button" (click)="retryAll()">Reenviar as duas agora</button>
+  <button slBubbleContent type="button" (click)="retryAll()">Resend both payouts now</button>
 </div>`,
     }),
   },
@@ -575,14 +575,14 @@ const bubbleScenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A reaction the reader gave',
       source: `<div slBubbleReactions>
-  <button slBubbleReaction [count]="4" [(pressed)]="liked">👍</button>
+  <button slBubbleReaction [count]="4" [(pressed)]="confirmed">Confirmed</button>
 </div>`,
     }),
   },
   {
     id: 'content',
     title: 'Content nobody chose',
-    note: 'A URL of a hundred characters breaks where it must instead of pushing the bubble past its share; an Arabic line in a Portuguese thread reads from its own side; a two-letter reply is still a bubble, not a pill.',
+    note: 'A URL of a hundred characters breaks where it must instead of pushing the bubble past its share; an Arabic line in an English thread reads from its own side; a two-letter reply is still a bubble, not a pill.',
     snippet: defineSnippet({
       id: 'message-angular-content',
       language: 'angular',
@@ -790,7 +790,7 @@ export const ANGULAR_MESSAGE_DOCS = {
         <time slMessageTime datetime="2026-09-30T09:38">09:38</time>
       </div>
       <div slMessageActivity>
-        <div slMessageActivityStep status="complete">Li o registo</div>
+        <div slMessageActivityStep status="complete">Read the payout log</div>
       </div>
       <div slBubble>
         <div slBubbleContent>It arrives this afternoon.</div>
@@ -945,7 +945,7 @@ export const ANGULAR_MESSAGE_DOCS = {
   </div>
   <button slBubbleRetry></button>
   <div slBubbleReactions>
-    <button slBubbleReaction [count]="2">👍</button>
+    <button slBubbleReaction [count]="2">Confirmed</button>
   </div>
 </div>`,
       }),

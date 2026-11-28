@@ -1,0 +1,74 @@
+---
+title: Message
+description: One message of a conversation or a comment thread, with its author, bubble, delivery status, actions and versions.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Conversation
+
+A `Message` is an `article` named by its author. `align="end"` marks the reader's own message: its bubble paints the accent fill without any prop on the bubble. A `MessageGroup` wraps consecutive messages of one sender, so the rows stand close together and the avatar of the last row names the whole run. Inside a bubble, `BubbleMeta` holds the hour and the delivery mark at the end of the last line.
+
+<Example name="conversation" wide />
+
+## Painting
+
+`Bubble` takes a `variant` and a `tone`. `solid` fills with the tone, `soft` tints it, `outline` draws only the edge and `plain` draws no box. The six tones are `accent`, `secondary`, `info`, `success`, `warning` and `danger`. Without props a bubble paints `soft` and `secondary`; inside a message, `align="end"` resolves to `solid` and `accent`, and a thread resolves to `plain`. A tone is never the only signal, so the words state what the color says.
+
+<Example name="painting" wide />
+
+## Delivery status
+
+`status` on the message states where it is in its delivery: `sending`, `sent`, `delivered`, `read`, `failed` or `streaming`. `sending` and `streaming` set `aria-busy`, `failed` sets `data-invalid` and `read` sets `data-read`. `MessageReceipt` inside `BubbleMeta` draws a mark beside the hour with its word visually hidden. Outside a bubble it draws the word alone, in the danger ink for `failed`. `BubbleRetry` sits beside a message that did not go and asks the message to send again: `onRetry` in React, `(retry)` in Angular. The message is the page's to send; nothing is committed. Press the retry control to move the last message back to `sending`.
+
+<Example name="delivery" wide />
+
+## Versions and actions
+
+`versionCount` of two or more draws `MessageVersions`, the pager between the versions of one reply. The previous control is disabled at the first version and the next one at the last, with no wrap, and ArrowLeft and ArrowRight page from either control. Pass `version` to own the state, with `onVersionChange` in React and `[(version)]` in Angular; `defaultVersion` starts an uncontrolled message. `MessageActions` is a toolbar of the message's own controls. `actionsVisibility="always"` paints it at rest; `hover` reveals it under the pointer and on focus inside the row, and always paints it on a screen that cannot hover.
+
+<Example name="footer" wide />
+
+## Activity
+
+`MessageActivity` logs what a reply is doing before it has words, as a status region. Each `MessageActivityStep` is `complete`, `current` or `pending`; the current step carries `aria-current="step"`. An icon on a step draws a tile before the words, and the tile holds the tick once the step is complete: `icon` in React, `slMessageActivityStepIcon` in Angular. `variant="plain"` draws the steps with no frame. `shimmer` set to false removes the band of light across the current step.
+
+<Example name="activity" wide />
+
+## Streaming
+
+`BubbleStream` receives the whole reply so far in `text`. Text that extends the previous text enters word by word, each word in the DOM at once, and text that does not extend it replaces it. `BubbleCaret` is the dot after the last word. The row is `aria-busy` while its status is `streaming`, so assistive technology does not read the words as they land. `BubbleTyping` draws three dots as one image with an accessible name. Press Replay to receive the reply again.
+
+<Example name="streaming" wide />
+
+## Quote
+
+`BubbleQuote` heads the surface with the message a reply answers, with its `author`. With `onJump` in React, or on a `button` in Angular with `(click)`, the quote is a button that asks the page to scroll to the quoted message. Press the first quote.
+
+<Example name="quote" wide />
+
+## Long messages
+
+`maxLines` shows the first lines of a bubble and draws the show more control only while the text overflows. The whole text stays in the DOM. `revealed` controls the state with `onRevealedChange` in React and `[(revealed)]` in Angular, and `defaultRevealed` starts an uncontrolled bubble. In the example the second bubble is controlled and starts open.
+
+<Example name="clamp" wide />
+
+## Reactions
+
+`BubbleReactions` is a group of `BubbleReaction` buttons that straddle the lower edge of the bubble. A reaction carries `aria-pressed`; `pressed` controls it with `onPressedChange` in React and `[(pressed)]` in Angular. The `count` belongs to the page's store, so the first reaction here derives its count from its own state. `disabled` keeps a reaction legible and refuses the press.
+
+<Example name="reactions" wide />
+
+## Comment thread
+
+`layout="thread"` paints every row unframed, with the avatar at the top, the name and the hour on one line, and the reactions in a row under the words. Set it once with `MessageDefaultsProvider` in React or `provideMessageDefaults` in Angular. A row or a group that states its own `layout` keeps it.
+
+<Example name="thread" wide />
+
+## Quick replies and links
+
+The surface of a bubble becomes a button or a link. In React, `render` on `BubbleContent` receives the wiring and returns the element; in Angular, `slBubbleContent` is written on the `button` or the `a`. The element keeps the painting, the hover, the press and the focus ring, and a link keeps its destination. Press a reply to record it.
+
+<Example name="interactive" wide />
