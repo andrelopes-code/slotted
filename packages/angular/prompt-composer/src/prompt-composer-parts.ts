@@ -3,6 +3,7 @@ import type { Dictation } from '@slotted/core/dictation';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { writeSelectorKey } from '@slotted/core/selector-key';
 import {
+  AfterContentChecked,
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
@@ -224,7 +225,7 @@ export class SlPromptComposerDictate {
     '(click)': 'activate($event)',
   },
 })
-export class SlPromptComposerSubmit {
+export class SlPromptComposerSubmit implements AfterContentChecked {
   protected readonly composer = inject(SlPromptComposer);
   private readonly element: HTMLButtonElement = inject(ElementRef).nativeElement;
   /** Whether the consumer named the button with words of its own. */
@@ -244,8 +245,9 @@ export class SlPromptComposerSubmit {
     }
   });
 
-  constructor() {
-    afterNextRender(() => this.named.set((this.element.textContent ?? '').trim() !== ''));
+  /* In change detection, before the host's aria-label is written, on the server too. */
+  ngAfterContentChecked() {
+    this.named.set((this.element.textContent ?? '').trim() !== '');
   }
 
   protected activate(event: MouseEvent) {

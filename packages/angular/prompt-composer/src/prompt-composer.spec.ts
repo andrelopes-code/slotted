@@ -325,3 +325,23 @@ describe('SlPromptComposer', () => {
     expect(action.textContent?.trim()).toBe('Claude Opus');
   });
 });
+
+/* A server runs no render hook: the send reads its own words in change detection. */
+describe('the server render', () => {
+  it('names a send that holds words by its words alone', () => {
+    const global = globalThis as { ngServerMode?: boolean };
+    global.ngServerMode = true;
+    try {
+      const fixture = renderTemplate(
+        COMPOSER.replace(
+          '<button slPromptComposerSubmit></button>',
+          '<button slPromptComposerSubmit>Post note</button>',
+        ),
+      );
+
+      expect(send(fixture).hasAttribute('aria-label')).toBe(false);
+    } finally {
+      delete global.ngServerMode;
+    }
+  });
+});
