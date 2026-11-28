@@ -193,6 +193,11 @@ describe('SlWizard', () => {
       flow.value = { account: { email: 'a' } };
       flow.step = 'gift';
     });
+    /* The optional mark is a whole tag, its body and label included, as React's. */
+    const label = q(
+      '[data-part="optional"] [data-ui="tag"] > [data-part="body"] > [data-part="label"]',
+    );
+    expect(label?.textContent?.trim()).toBe('Optional');
     (q('[data-part="skip"]') as HTMLButtonElement).click();
     await settle(fixture);
     expect(fixture.componentInstance.values.at(-1)?.value).toEqual({
@@ -426,6 +431,41 @@ describe('SlWizard restore on a branch', () => {
     await settle(fixture);
     expect(title()?.textContent?.replace(/\s+/g, ' ')).toContain('Step 2 of 3 Company');
     sessionStorage.clear();
+  });
+
+  it('applies nothing once destroyed while the draft is restored', async () => {
+    TestBed.configureTestingModule({ imports: [RestoredBranch] });
+    const fixture = TestBed.createComponent(RestoredBranch);
+    let arrive: (snapshot: ReturnType<typeof draft>) => void = () => undefined;
+    fixture.componentInstance.persistence = {
+      clear: vi.fn(),
+      load: () => new Promise((resolve) => (arrive = resolve)),
+      save: vi.fn(),
+    };
+    await settle(fixture);
+    const changes = vi.fn();
+    fixture.componentInstance.value.set = changes;
+
+    fixture.destroy();
+    arrive(draft());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(changes).not.toHaveBeenCalled();
+  });
+
+  it('names no form from the steps while the draft is restored', async () => {
+    TestBed.configureTestingModule({ imports: [RestoredBranch] });
+    const fixture = TestBed.createComponent(RestoredBranch);
+    fixture.componentInstance.persistence = {
+      clear: vi.fn(),
+      load: () => new Promise(() => {}),
+      save: vi.fn(),
+    };
+    await settle(fixture);
+
+    const triggers = [...fixture.nativeElement.querySelectorAll('[data-part="trigger"]')];
+    expect(triggers.length).toBeGreaterThan(0);
+    for (const trigger of triggers) expect(trigger.hasAttribute('aria-controls')).toBe(false);
   });
 
   it('reopens an asynchronous draft on the step its restored answer opens', async () => {

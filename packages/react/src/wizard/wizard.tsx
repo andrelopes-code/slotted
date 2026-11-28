@@ -941,7 +941,7 @@ export function Wizard({
                 });
               return (
                 <StepperStep
-                  aria-controls={formId}
+                  aria-controls={restoring ? undefined : formId}
                   complete={phase === 'complete' || stepComplete(currentValue, name)}
                   description={element.props.optional === true ? t('optional') : undefined}
                   disabled={disabled || element.props.disabled === true || !reachable}

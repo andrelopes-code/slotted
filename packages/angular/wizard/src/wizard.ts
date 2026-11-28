@@ -59,7 +59,7 @@ import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlSkeleton } from '@slotted/angular/skeleton';
 import { SlStepper, SlStepperList, SlStepperStep } from '@slotted/angular/stepper';
-import { SlTag } from '@slotted/angular/tag';
+import { SlTag, SlTagBody } from '@slotted/angular/tag';
 
 import { injectWizardDefaults } from './wizard-defaults';
 import type {
@@ -275,6 +275,7 @@ export class SlWizardForm {
     SlStepperList,
     SlStepperStep,
     SlTag,
+    SlTagBody,
     forwardRef(() => SlWizardNext),
     forwardRef(() => SlWizardPrevious),
     forwardRef(() => SlWizardCancel),
@@ -338,6 +339,7 @@ export class SlWizardForm {
                   [invalid]="invalid().has(item.name())"
                   [label]="item.label()"
                   [loading]="pending() === item.name()"
+                  [controls]="restoring() || !hasForm() ? undefined : formId"
                 ></li>
               }
             </ol>
@@ -531,9 +533,9 @@ export class SlWizardForm {
       @if (step.optional()) {
         <span data-part="optional" data-part-optional=""
           >{{ ' '
-          }}<span slTag shape="pill" size="sm" tone="secondary" variant="soft">{{
-            t('optional')
-          }}</span>
+          }}<span slTag shape="pill" size="sm" tone="secondary" variant="soft"
+            ><span slTagBody>{{ t('optional') }}</span></span
+          >
         </span>
       }
     </ng-template>
@@ -668,6 +670,7 @@ export class SlWizard implements AfterContentInit {
   readonly draftState = signal<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   readonly savedAt = signal<Date | undefined>(undefined);
   protected readonly restoring = signal(false);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly skeleton = signal(false);
   private readonly returnTo = signal<string | undefined>(undefined);
   private readonly epoch = signal(0);
@@ -1196,9 +1199,17 @@ export class SlWizard implements AfterContentInit {
       shownAt = Date.now();
       this.skeleton.set(true);
     }, delay);
+    /* A wizard destroyed while the draft travels applies nothing: a server render ends that way. */
+    let destroyed = false;
+    this.destroyRef.onDestroy(() => {
+      destroyed = true;
+      clearTimeout(timer);
+    });
     const finish = (snapshot: WizardSnapshot | undefined) => {
       clearTimeout(timer);
+      if (destroyed) return;
       const apply = () => {
+        if (destroyed) return;
         this.skeleton.set(false);
         this.restoring.set(false);
         if (snapshot === undefined) return;

@@ -350,6 +350,19 @@ describe('Wizard', () => {
       await waitFor(() => expect(title()).toHaveTextContent('Step 2 of 3 Company'));
     });
 
+    it('names no form from the steps while the draft is restored', () => {
+      const persistence: WizardPersistence = {
+        clear: vi.fn(),
+        load: () => new Promise(() => {}),
+        save: vi.fn(),
+      };
+      const { container } = render(<Restored persistence={persistence} />);
+
+      const triggers = [...container.querySelectorAll('[data-part="trigger"]')];
+      expect(triggers.length).toBeGreaterThan(0);
+      for (const trigger of triggers) expect(trigger.hasAttribute('aria-controls')).toBe(false);
+    });
+
     it('skips the step again once the answer closes it', async () => {
       render(<Branching controlled />);
       fireEvent.change(field('type'), { target: { value: 'business' } });
