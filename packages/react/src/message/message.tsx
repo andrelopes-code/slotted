@@ -8,6 +8,7 @@ import type { SyntheticEvent } from 'react';
 
 import { useMessages } from '../i18n';
 import { useMessageDefaults } from './message-defaults';
+import { writtenAuthor } from './message-parts';
 import type {
   MessageChangeReason,
   MessageContextValue,
@@ -102,7 +103,7 @@ export function Message({
   const t = useMessages(messageMessages, messages);
   const group = useContext(GroupContext);
   const authorId = useId();
-  const [authorPresent, setAuthorPresent] = useState(false);
+  const [authorPresent, setAuthorPresent] = useState(() => writtenAuthor(nativeProps.children));
   const [ownVersion, setOwnVersion] = useState(defaultVersion);
   const currentVersion = version ?? ownVersion;
 

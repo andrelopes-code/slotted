@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/message/contract.json';
@@ -428,5 +429,24 @@ describe('BubbleStream', () => {
     const stream = screen.getByTestId('stream');
     expect(stream).toHaveTextContent(/^Another$/);
     expect(stream.querySelector('[data-part="stream-chunk"]')).toBeNull();
+  });
+});
+
+describe('Message on the server', () => {
+  /** The server runs no effect: the first render already reads the author it was written with. */
+  it('is named by its author', () => {
+    const html = renderToString(
+      <Message>
+        <MessageBody>
+          <MessageHeader>
+            <MessageAuthor>Marta Silva</MessageAuthor>
+          </MessageHeader>
+        </MessageBody>
+      </Message>,
+    );
+    const labelledBy = /aria-labelledby="([^"]+)"/.exec(html)?.[1];
+
+    expect(labelledBy).toBeDefined();
+    expect(html).toContain(`id="${labelledBy ?? ''}"`);
   });
 });

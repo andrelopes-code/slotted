@@ -1,6 +1,6 @@
 import { keyedProps, withSelectorKey } from '@slotted/core/selector-key';
-import { useContext, useEffect } from 'react';
-import type { KeyboardEvent, MouseEvent, ReactElement } from 'react';
+import { Children, isValidElement, useContext, useEffect } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 
 import { Glyph, Icon } from '../icon';
 import { reasonOf, useMessage } from './message';
@@ -229,4 +229,17 @@ export function MessageVersions({
     },
   });
   return render === undefined ? <div {...rootProps} /> : render(rootProps);
+}
+
+/**
+ * Whether a `MessageAuthor` is written inside a message, read from its
+ * children: the first render, the server's included, names the article
+ * before the author registers.
+ */
+export function writtenAuthor(children: ReactNode): boolean {
+  return Children.toArray(children).some(
+    (child) =>
+      isValidElement<{ children?: ReactNode }>(child) &&
+      (child.type === MessageAuthor || writtenAuthor(child.props.children)),
+  );
 }
