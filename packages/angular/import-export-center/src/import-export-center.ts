@@ -653,7 +653,7 @@ export class SlImportExportCenterFooter {}
                       type="button"
                       [id]="view.ids.toggle"
                       [attr.aria-expanded]="view.expanded ? 'true' : 'false'"
-                      [attr.aria-controls]="view.ids.details"
+                      [attr.aria-controls]="view.expanded ? view.ids.details : null"
                       [attr.aria-labelledby]="view.ids.toggle + ' ' + view.ids.title"
                       (click)="toggle(view.job.key, pressReason($event), $event)"
                     >

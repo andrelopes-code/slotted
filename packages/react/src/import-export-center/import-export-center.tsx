@@ -524,7 +524,7 @@ function Job({ context, job }: { context: JobContext; job: ImportExportJob }) {
             {...(expanded ? { 'data-expanded': '' } : {})}
           >
             <Button
-              aria-controls={ids.details}
+              aria-controls={expanded ? ids.details : undefined}
               aria-expanded={expanded}
               aria-labelledby={`${ids.toggle} ${ids.title}`}
               end={

@@ -225,6 +225,8 @@ describe('ImportExportCenter', () => {
     render(<Center onExpandedChange={onExpandedChange} />);
     const toggle = within(job('catalog')).getByRole('button', { name: /^Detalhes/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    /* Collapsed, there are no details to name. */
+    expect(toggle.hasAttribute('aria-controls')).toBe(false);
     fireEvent.click(toggle, { detail: 1 });
     expect(onExpandedChange).toHaveBeenCalledWith(
       ['catalog'],

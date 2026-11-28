@@ -258,6 +258,8 @@ describe('SlImportExportCenter', () => {
   it('opens the details on the toggle with the expanded model, keeping its words', async () => {
     const toggle = buttonIn(job('catalog'), /^Detalhes/);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    /* Collapsed, there are no details to name. */
+    expect(toggle.hasAttribute('aria-controls')).toBe(false);
     toggle.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
     await settle();
     expect(host.expandedRequests[0]).toMatchObject({ reason: 'pointer', value: ['catalog'] });
