@@ -1,0 +1,78 @@
+---
+title: Chart
+description: Draws line, area, bar, pie, range and scatter series from records, with a legend, a tooltip, a table view and keyboard navigation.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Line chart
+
+`data` holds one record per category, `x.field` names the category, and each entry of `series` names a field to draw. `title` names the chart and the plot for assistive technology. `description` adds one line under the title, and `help` adds an information control beside the title that opens a note. `markers="last"` puts a dot on the last point of a line. A series with `tone="neutral"` and `stroke="dashed"` reads as a reference line before its color does.
+
+## Curves and areas
+
+`curve` sets how a line or an area passes through its points: `linear`, `monotone` or `step`. `step` suits a value that holds until the next reading, such as stock on hand. Area series that share a `stack` add up, and `stackMode="percent"` draws each week as 100%. `markers` draws dots on a line: `none`, `last` or `all`.
+
+<Example name="areas" wide />
+
+## Bars
+
+Bar series draw side by side in each category. Series that share a `stack` pile up, and the tooltip closes a stack with its total. `orientation="horizontal"` runs the categories down the plot, which gives long names the room a vertical axis cannot give them, and `labels` writes each value at its bar.
+
+<Example name="bars" wide />
+
+## Axes, scales and grid
+
+`x.type="time"` places ticks on real dates and leaves a gap where the calendar has one. `y.scale="log"` draws a steady rate as a straight line. `grid` chooses the lines behind the plot: `horizontal` by default, `vertical`, `both` or `none`. Two units take two axes: `y` becomes a pair, and a series with `axis="end"` reads against the second.
+
+<Example name="axes" wide />
+
+## Pies and donuts
+
+A pie colors its slices in place of its series. `labels` writes each slice's label outside it, and the tooltip adds the slice's share of the total. `innerRadius` opens the middle, and the center holds the total. `slotField` and `toneField` name the fields of each record that hold its slice's color slot and tone, so a category keeps its color everywhere. `legendValues` writes each slice's value beside its name.
+
+<Example name="pies" wide />
+
+## Scatter and bubbles
+
+A scatter series plots two measures of each record on a value axis: `x.type="value"` reads the horizontal position from a field. `recordKey` names the record, which the active point and the selection report. `sizeField` scales each dot by a third measure, by area, so twice the parcels draws twice the ink.
+
+<Example name="scatter" wide />
+
+## Forecast bands and annotations
+
+A `range` series fills between two fields of each record, in the color of the line it names with `of`, and draws under that line. `annotations` draw lines and bands on either axis, each with a label and a tone. A label that has no room on the plot is read in the tooltip. `endLabel` writes a line's name and last value after its last point, and `strong` takes the text color for the line the others are read against.
+
+<Example name="forecast" wide />
+
+## A legend that toggles
+
+The legend lists the series as toggle buttons. A press hides a series, Shift with a press shows it alone, and the arrow keys move along the row. Pass `hidden` to own the state: `onHiddenChange` in React and `[(hidden)]` in Angular. The palette has eight color slots: the ninth series is drawn in the muted text color with a texture. The legend holds one line, and the series that do not fit wait behind a `+N` control. `legendOverflow="wrap"` lets the legend take as many lines as it needs, and `legendValues` writes each series' value beside its name.
+
+<Example name="legend" wide />
+
+## Reading a point
+
+`trigger` chooses what the tooltip reads. `axis` lists every series at the category, `item` shows only the point under the pointer, and `none` removes the tooltip so the reading moves to `legendValues`. Cartesian charts default to `axis`, and pie and scatter charts to `item`. `tooltip.sort` orders the rows by value, `tooltip.indicator` sets the mark beside each row, and a stack adds its total. `activePoint` sets the point the tooltip reads, as the first two charts do: `defaultActivePoint` in React and `activePoint` in Angular.
+
+<Example name="tooltip" wide />
+
+## Loading, empty, hidden and failed
+
+`loading` draws the skeleton of the kind being loaded in the plot's own box, so nothing moves when the data arrives. An empty `data` draws a message in the same box. Hiding every series draws a message with a Show all action. `error` replaces the drawing with a message and a retry action, which calls `onRetry` in React and emits `retry` in Angular. The header, the legend and the box keep their place in every state. Press the retry action of the last chart.
+
+<Example name="states" wide />
+
+## Zoom and selection
+
+`zoomable` zooms the horizontal axis with Ctrl and the wheel or with `+`, `-` and `0` while the plot has focus. `selectable` pins a point on a click or Enter. `rangeSelectable` selects a span of categories with a drag, or with Shift and an arrow, drawn as a band; a click clears it. With both on, Shift and a drag pans a zoomed chart. Escape clears the active point, then the range, then resets the zoom. `selection`, `range` and `zoom` are controlled the same way as `hidden`. Click a point, drag across the plot, then zoom with Ctrl and the wheel.
+
+<Example name="interaction" wide />
+
+## Cards in a dashboard grid
+
+`variant="card"` gives the chart its own surface, border and padding, and fills the grid cell it is placed in. The title and the description take one line each, so tiles with and without a description keep one height. `toolbar` sets when the controls show: `visible`, `hover` or `none`. `palette` sets the ramp of the eight slots: `categorical` for told-apart series, `sequential` for ordered data, and `focus` to read the first series against the rest. `slot` and `tone` pin a series to a color slot or a meaning, and `texture` adds a pattern per slot as a second channel beside color.
+
+<Example name="tiles" wide />

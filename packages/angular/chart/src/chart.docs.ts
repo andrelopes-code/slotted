@@ -25,7 +25,7 @@ export const ANGULAR_CHART_TOKENS = chartTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { SlChart, SlChartTooltip, provideChartDefaults, preloadChartEngine } from '@slotted/angular/chart';",
+    "import { SlChart, SlChartActions, SlChartTooltip, provideChartDefaults, preloadChartEngine } from '@slotted/angular/chart';",
   selector: 'figure[slChart]',
   exportAs: 'slChart',
 };
@@ -309,7 +309,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'The smallest chart',
       source:
-        '<figure\n  slChart\n  title="Receita"\n  [data]="monthly"\n  [series]="revenue"\n  [x]="{ field: \'month\' }"\n></figure>',
+        '<figure\n  slChart\n  title="Revenue"\n  [data]="monthly"\n  [series]="revenue"\n  [x]="{ field: \'month\' }"\n></figure>',
     }),
   },
   {
@@ -321,7 +321,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Three series, one of them a reference',
       source:
-        '<figure slChart title="Receita e custo" [data]="monthly" [series]="series" [x]="x" [y]="y"></figure>',
+        '<figure\n  slChart\n  title="Revenue and cost"\n  [data]="monthly"\n  [series]="series"\n  [x]="x"\n  [y]="y"\n></figure>',
     }),
   },
   {
@@ -393,7 +393,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Two kinds in one chart',
       source:
-        '<figure slChart title="Receita e meta" [data]="monthly" [series]="barAndTarget"></figure>',
+        '<figure slChart title="Revenue and target" [data]="monthly" [series]="barAndTarget"></figure>',
     }),
   },
   {
@@ -453,7 +453,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'innerRadius and slChartCenter',
       source:
-        '<figure slChart title="Tickets por estado" [data]="tickets" [series]="donut">\n  <ng-template slChartCenter let-model>\n    <span data-part="center-value">{{ resolved(model) }}</span>\n    <span data-part="center-label">resolvidos</span>\n  </ng-template>\n</figure>',
+        '<figure slChart title="Tickets by status" [data]="tickets" [series]="donut">\n  <ng-template slChartCenter let-model>\n    <span data-part="center-value">{{ resolved(model) }}</span>\n    <span data-part="center-label">resolvidos</span>\n  </ng-template>\n</figure>',
     }),
   },
   {
@@ -537,7 +537,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'annotations',
       source:
-        '<figure\n  slChart\n  title="Receita contra a meta"\n  [annotations]="annotations"\n  [data]="monthly"\n  [series]="revenue"\n></figure>',
+        '<figure\n  slChart\n  title="Revenue against the target"\n  [annotations]="annotations"\n  [data]="monthly"\n  [series]="revenue"\n></figure>',
     }),
   },
   {
@@ -585,7 +585,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'slChartTooltip',
       source:
-        '<figure slChart title="Receita mensal" [data]="monthly" [series]="revenue">\n  <ng-template slChartTooltip let-context let-model="model">\n    <div data-part="tooltip-title">{{ context.title }}</div>\n    <div data-part="tooltip-item">{{ change(context, model) }}</div>\n  </ng-template>\n</figure>',
+        '<figure slChart title="Monthly revenue" [data]="monthly" [series]="revenue">\n  <ng-template slChartTooltip let-context let-model="model">\n    <div data-part="tooltip-title">{{ context.title }}</div>\n    <div data-part="tooltip-item">{{ change(context, model) }}</div>\n  </ng-template>\n</figure>',
     }),
   },
   {
@@ -597,7 +597,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'selection, two-way',
       source:
-        '<figure\n  slChart\n  selectable\n  title="Receita mensal"\n  [data]="monthly"\n  [series]="revenue"\n  [(selection)]="selected"\n></figure>',
+        '<figure\n  slChart\n  selectable\n  title="Monthly revenue"\n  [data]="monthly"\n  [series]="revenue"\n  [(selection)]="selected"\n></figure>',
     }),
   },
   {
@@ -645,7 +645,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Beyond eight',
       source:
-        '<figure\n  slChart\n  legendOverflow="wrap"\n  title="Onze canais"\n  [data]="sessions"\n  [series]="eleven"\n></figure>',
+        '<figure\n  slChart\n  legendOverflow="wrap"\n  title="Eleven channels"\n  [data]="sessions"\n  [series]="eleven"\n></figure>',
     }),
   },
   {
@@ -681,12 +681,12 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A stack that crosses zero',
       source:
-        '<figure slChart title="Resultado mensal" [data]="result" [series]="operatingAndFx"></figure>',
+        '<figure slChart title="Monthly result" [data]="result" [series]="operatingAndFx"></figure>',
     }),
   },
   {
     id: 'long-labels',
-    title: 'Content the family did not choose',
+    title: 'Content the application did not choose',
     note: 'A title of fifteen words, category names of seven, a series named with markup: the title wraps, names on the axis and in the legend truncate with the whole name kept, and markup is text, never HTML.',
     snippet: defineSnippet({
       id: 'chart-angular-long-labels',
@@ -799,7 +799,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'fullscreen, two-way',
       source:
-        '<figure slChart title="Receita" [data]="monthly" [series]="revenue" [(fullscreen)]="presenting">\n  <button slChartActions type="button" (click)="presenting.set(true)">Apresentar</button>\n</figure>',
+        '<figure slChart title="Revenue" [data]="monthly" [series]="revenue" [(fullscreen)]="presenting">\n  <button slChartActions type="button" (click)="presenting.set(true)">Present</button>\n</figure>',
     }),
   },
   {
@@ -835,7 +835,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'tableOpen and slChartActions',
       source:
-        '<figure slChart title="Receita e custo" [data]="monthly" [series]="series" [(tableOpen)]="asTable">\n  <button slChartActions type="button">12 meses</button>\n</figure>',
+        '<figure slChart title="Revenue and cost" [data]="monthly" [series]="series" [(tableOpen)]="asTable">\n  <button slChartActions type="button">12 months</button>\n</figure>',
     }),
   },
   {
@@ -1248,7 +1248,7 @@ export const ANGULAR_CHART_DOCS = {
       ['slChartError', 'ng-template', '—', 'slChart', 'The error state'],
       [
         'slChartActions',
-        'content projection',
+        'directive, content projection',
         '—',
         'slChart',
         'The consumer’s own controls, before the toolbar',
@@ -1303,12 +1303,12 @@ export const ANGULAR_CHART_DOCS = {
         language: 'angular',
         label: 'Anatomy, as it reaches the DOM',
         source:
-          '<figure data-ui="chart" data-part="root" data-size="md" data-variant="card">\n  <figcaption data-part="header">\n    <div data-part="title">Receita</div>\n    <div data-part="toolbar" role="toolbar"></div>\n  </figcaption>\n  <div data-part="legend" role="toolbar"></div>\n  <div data-part="plot" role="group" aria-roledescription="chart" tabindex="0">\n    <div data-part="canvas" aria-hidden="true"></div>\n    <div data-part="tooltip" aria-hidden="true"></div>\n  </div>\n  <div data-part="summary"></div>\n</figure>',
+          '<figure data-ui="chart" data-part="root" data-size="md" data-variant="card">\n  <figcaption data-part="header">\n    <div data-part="title">Revenue</div>\n    <div data-part="toolbar" role="toolbar"></div>\n  </figcaption>\n  <div data-part="legend" role="toolbar"></div>\n  <div data-part="plot" role="group" aria-roledescription="chart" tabindex="0">\n    <div data-part="canvas" aria-hidden="true"></div>\n    <div data-part="tooltip" aria-hidden="true"></div>\n  </div>\n  <div data-part="summary"></div>\n</figure>',
       }),
       defineSnippet({
         id: 'chart-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the chart for an application',
         source:
           "[data-ui='chart'] {\n  --slotted-chart-color-1: oklch(55% 0.19 262);\n  --slotted-chart-plot-block-size: 20rem;\n  --slotted-chart-line-width: 2.5px;\n}",
       }),

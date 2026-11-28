@@ -306,7 +306,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'The smallest chart',
       source:
-        "<Chart\n  data={monthly}\n  series={[{ kind: 'line', field: 'revenue', label: 'Receita' }]}\n  title=\"Receita\"\n  x={{ field: 'month' }}\n/>;",
+        "<Chart\n  data={monthly}\n  series={[{ kind: 'line', field: 'revenue', label: 'Revenue' }]}\n  title=\"Revenue\"\n  x={{ field: 'month' }}\n/>;",
     }),
   },
   {
@@ -390,7 +390,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'Two kinds in one chart',
       source:
-        "const series: ChartSeries[] = [\n  { kind: 'bar', field: 'revenue', label: 'Receita' },\n  {\n    kind: 'line',\n    field: 'target',\n    label: 'Meta',\n    tone: 'neutral',\n    stroke: 'dashed',\n    markers: 'all',\n  },\n];",
+        "const series: ChartSeries[] = [\n  { kind: 'bar', field: 'revenue', label: 'Revenue' },\n  {\n    kind: 'line',\n    field: 'target',\n    label: 'Target',\n    tone: 'neutral',\n    stroke: 'dashed',\n    markers: 'all',\n  },\n];",
     }),
   },
   {
@@ -449,7 +449,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'innerRadius',
       source:
-        "<Chart\n  data={tickets}\n  legendValues\n  series={[{ kind: 'pie', field: 'n', label: 'Tickets', innerRadius: 0.64 }]}\n  title=\"Tickets por estado\"\n  x={{ field: 'status' }}\n/>;",
+        "<Chart\n  data={tickets}\n  legendValues\n  series={[{ kind: 'pie', field: 'n', label: 'Tickets', innerRadius: 0.64 }]}\n  title=\"Tickets by status\"\n  x={{ field: 'status' }}\n/>;",
     }),
   },
   {
@@ -473,7 +473,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'sizeField',
       source:
-        "const product: ChartSeries = {\n  kind: 'scatter',\n  field: 'product',\n  label: 'Produto',\n  sizeField: 'customers',\n};",
+        "const product: ChartSeries = {\n  kind: 'scatter',\n  field: 'product',\n  label: 'Product',\n  sizeField: 'customers',\n};",
     }),
   },
   {
@@ -638,7 +638,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'chart-react-many-series',
       language: 'tsx',
       label: 'Beyond eight',
-      source: '<Chart {...elevenChannels} title="Onze canais" />;',
+      source: '<Chart {...elevenChannels} title="Eleven channels" />;',
     }),
   },
   {
@@ -661,7 +661,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'connectNulls',
       source:
-        "const revenue: ChartSeries = {\n  kind: 'line',\n  field: 'revenue',\n  label: 'Receita',\n  connectNulls: true,\n};",
+        "const revenue: ChartSeries = {\n  kind: 'line',\n  field: 'revenue',\n  label: 'Revenue',\n  connectNulls: true,\n};",
     }),
   },
   {
@@ -678,7 +678,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'long-labels',
-    title: 'Content the family did not choose',
+    title: 'Content the application did not choose',
     note: 'A title of fifteen words, category names of seven, a series named with markup: the title wraps, names on the axis and in the legend truncate with the whole name kept, and markup is text, never HTML.',
     snippet: defineSnippet({
       id: 'chart-react-long-labels',
@@ -718,7 +718,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'Empty data',
       source:
-        '<Chart data={[]} series={revenueSeries} title="Receita" x={{ field: \'month\' }} />;',
+        '<Chart data={[]} series={revenueSeries} title="Revenue" x={{ field: \'month\' }} />;',
     }),
   },
   {
@@ -800,7 +800,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'palette, slot and tone',
       source:
-        "<Chart {...channels} palette=\"categorical\" />;\n<Chart {...ranked} palette=\"sequential\" />;\n<Chart {...channels} palette=\"focus\" />;\n\nconst cost: ChartSeries = { kind: 'line', field: 'cost', label: 'Custo', slot: 5 };\nconst target: ChartSeries = { kind: 'line', field: 'target', label: 'Meta', tone: 'neutral' };",
+        "<Chart {...channels} palette=\"categorical\" />;\n<Chart {...ranked} palette=\"sequential\" />;\n<Chart {...channels} palette=\"focus\" />;\n\nconst cost: ChartSeries = { kind: 'line', field: 'cost', label: 'Cost', slot: 5 };\nconst target: ChartSeries = { kind: 'line', field: 'target', label: 'Target', tone: 'neutral' };",
     }),
   },
   {
@@ -1281,7 +1281,7 @@ export const REACT_CHART_DOCS = {
       defineSnippet({
         id: 'chart-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the chart for an application',
         source:
           "[data-ui='chart'] {\n  --slotted-chart-color-1: oklch(55% 0.19 262);\n  --slotted-chart-plot-block-size: 20rem;\n  --slotted-chart-line-width: 2.5px;\n}",
       }),
