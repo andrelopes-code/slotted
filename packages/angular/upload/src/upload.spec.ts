@@ -8,6 +8,7 @@ import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import type { UploadAdapterLike, UploadFile } from '@slotted/core/upload';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
+import { SlField, SlFieldDescription, SlFieldLabel } from '@slotted/angular/field';
 import { SlUpload } from './upload';
 import { provideUploadDefaults } from './upload-defaults';
 
@@ -508,6 +509,38 @@ describe('SlUpload in a reactive form', () => {
     expect(fixture.componentInstance.control.errors?.['uploadPending']).toBe(true);
     expect(input.validity.customError).toBe(true);
     expect(root.hasAttribute('data-loading')).toBe(true);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [SlField, SlFieldDescription, SlFieldLabel, SlUpload],
+  template: `
+    <div slField size="sm" disabled readOnly invalid required>
+      <label slFieldLabel>Proof of delivery</label>
+      <p slFieldDescription>A signed copy of the delivery note.</p>
+      <div slUpload></div>
+    </div>
+  `,
+})
+class InField {}
+
+describe('SlUpload in a field', () => {
+  it('takes the field’s size, states and description, as React does', async () => {
+    await TestBed.configureTestingModule({ imports: [InField] }).compileComponents();
+
+    const fixture = TestBed.createComponent(InField);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement.querySelector('[data-ui="upload"]') as HTMLElement;
+    const input = root.querySelector('[data-part="input"]') as HTMLInputElement;
+    const description = fixture.nativeElement.querySelector('p') as HTMLElement;
+    expect(root.getAttribute('data-size')).toBe('sm');
+    expect(root.hasAttribute('data-disabled')).toBe(true);
+    expect(root.hasAttribute('data-readonly')).toBe(true);
+    expect(root.hasAttribute('data-invalid')).toBe(true);
+    expect(input.required).toBe(true);
+    expect(input.getAttribute('aria-describedby')).toContain(description.id);
   });
 });
 

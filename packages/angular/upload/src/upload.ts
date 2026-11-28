@@ -40,6 +40,7 @@ import {
 } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular/forms';
+import { SlField } from '@slotted/angular/field';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlProgressBar } from '@slotted/angular/progress-indicator';
@@ -94,9 +95,9 @@ import { KIND_GLYPH, SlUploadViewer } from './upload-viewer';
     '[attr.data-layout]': 'resolvedLayout()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-disabled]': "resolvedDisabled() ? '' : null",
-    '[attr.data-readonly]': "readOnly() ? '' : null",
-    '[attr.data-invalid]': "invalid() ? '' : null",
-    '[attr.data-required]': "required() ? '' : null",
+    '[attr.data-readonly]': "resolvedReadOnly() ? '' : null",
+    '[attr.data-invalid]': "resolvedInvalid() ? '' : null",
+    '[attr.data-required]': "resolvedRequired() ? '' : null",
     '[attr.data-loading]': "summary().pending ? '' : null",
     '[attr.data-complete]': "summary().complete ? '' : null",
     '[attr.data-dragging]': "dragging() || documentDrag() ? '' : null",
@@ -142,7 +143,7 @@ import { KIND_GLYPH, SlUploadViewer } from './upload-viewer';
     @if (files().length > 1) {
       <div data-part="summary" data-part-summary="">
         <span>{{ summaryText() }}</span>
-        @if (!readOnly()) {
+        @if (!resolvedReadOnly()) {
           <button (click)="clear($event)" data-part="clear" data-part-clear="" type="button">
             {{ t('clear') }}
           </button>
@@ -263,7 +264,7 @@ import { KIND_GLYPH, SlUploadViewer } from './upload-viewer';
           [attr.id]="controlId"
           [attr.multiple]="multiple() ? '' : null"
           [attr.name]="name() ?? null"
-          [attr.required]="required() ? '' : null"
+          [attr.required]="resolvedRequired() ? '' : null"
           [attr.webkitdirectory]="directory() ? '' : null"
           data-part="input"
           data-part-input=""
@@ -278,6 +279,7 @@ export class SlUpload implements ControlValueAccessor, Validator {
   private readonly defaults = injectUploadDefaults();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
+  private readonly field = inject(SlField, { optional: true });
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
@@ -373,9 +375,18 @@ export class SlUpload implements ControlValueAccessor, Validator {
   readonly description = input<string | undefined>(undefined);
   readonly name = input<string | undefined>(undefined);
   readonly disabled = input(false, { transform: booleanAttribute });
-  readonly readOnly = input(false, { transform: booleanAttribute });
-  readonly invalid = input(false, { transform: booleanAttribute });
-  readonly required = input(false, { transform: booleanAttribute });
+  /** Unset, a field decides. */
+  readonly readOnly = input<boolean | undefined, boolean | string | undefined>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+  /** Unset, a field decides. */
+  readonly invalid = input<boolean | undefined, boolean | string | undefined>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+  /** Unset, a field decides. */
+  readonly required = input<boolean | undefined, boolean | string | undefined>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
 
   private readonly formDisabled = signal(false);
   readonly dragging = signal(false);
@@ -395,17 +406,26 @@ export class SlUpload implements ControlValueAccessor, Validator {
 
   readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
   readonly resolvedLayout = computed(() => this.layout() ?? this.defaults.layout);
-  readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
+  readonly resolvedSize = computed(
+    () => this.size() ?? this.field?.resolvedSize() ?? this.defaults.size,
+  );
   readonly resolvedPreview = computed(() => this.preview() ?? this.defaults.preview);
   readonly resolvedView = computed(() => this.view() ?? this.defaults.view);
   private readonly contextLocale = injectLocale();
   readonly resolvedLocale = computed(() => this.locale() ?? this.contextLocale());
   /** The family's words in the language in force, with this upload's `messages` laid over them. */
   readonly t = injectMessages(uploadMessages, this.messages);
-  readonly resolvedDisabled = computed(() => this.disabled() || this.formDisabled());
+  readonly resolvedDisabled = computed(
+    () => this.disabled() || this.formDisabled() || this.field?.resolvedDisabled() === true,
+  );
+  readonly resolvedReadOnly = computed(
+    () => this.readOnly() ?? this.field?.resolvedReadOnly() ?? false,
+  );
+  readonly resolvedInvalid = computed(() => this.invalid() ?? this.field?.invalid() ?? false);
+  readonly resolvedRequired = computed(() => this.required() ?? this.field?.required() ?? false);
   readonly formatters = computed(() => uploadFormatters(this.resolvedLocale()));
   readonly summary = computed(() => uploadSummary(this.files()));
-  readonly insideField = computed(() => this.host.closest('[data-ui="field"]') !== null);
+  readonly insideField = computed(() => this.field !== null);
 
   readonly visibleRows = computed(() => {
     const rows = this.maxRows() ?? this.defaults.maxRows;
@@ -445,9 +465,10 @@ export class SlUpload implements ControlValueAccessor, Validator {
   );
 
   protected readonly describedBy = computed(() => {
-    const parts = [this.description() === undefined ? undefined : this.descriptionId].filter(
-      Boolean,
-    );
+    const parts = [
+      this.description() === undefined ? undefined : this.descriptionId,
+      this.field?.describedBy(),
+    ].filter(Boolean);
     return parts.length === 0 ? null : parts.join(' ');
   });
 
@@ -655,7 +676,7 @@ export class SlUpload implements ControlValueAccessor, Validator {
     const min = this.minFiles();
     const max = this.maxFiles();
 
-    if (this.required() && summary.counts.success === 0) errors['required'] = true;
+    if (this.resolvedRequired() && summary.counts.success === 0) errors['required'] = true;
     if (min !== undefined && summary.counts.success < min) errors['minFiles'] = { min };
     if (max !== undefined && summary.total - summary.counts.rejected > max) {
       errors['maxFiles'] = { max };
@@ -674,7 +695,7 @@ export class SlUpload implements ControlValueAccessor, Validator {
   /* ── The selection ──────────────────────────────────────────────────── */
 
   private accepting() {
-    return !this.resolvedDisabled() && !this.readOnly();
+    return !this.resolvedDisabled() && !this.resolvedReadOnly();
   }
 
   private request(next: readonly UploadFile[], reason: string, source: unknown) {
@@ -861,7 +882,7 @@ export class SlUpload implements ControlValueAccessor, Validator {
   }
 
   protected actions(file: UploadFile) {
-    if (this.readOnly()) return [];
+    if (this.resolvedReadOnly()) return [];
     /* The control's name is the action's message holding the file's name, so a
        language writes its own order. */
     const named = { name: file.name };
