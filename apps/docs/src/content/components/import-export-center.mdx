@@ -7,7 +7,7 @@ description: Lists import and export jobs with their progress, outcome, files an
 
 <Installation />
 
-## Jobs from your store
+## Jobs from the application's store
 
 The center draws the jobs it is given and holds none of their facts: a store, a poll or a socket owns them, and a change to `jobs` is a change to the screen. Each job states a `key`, a `direction` (`import` or `export`), a `title` and a `status`. The strip over the list filters by direction into All, Imports and Exports. State `now` and `timeZone` so that relative times read the same on the server and in the browser.
 
