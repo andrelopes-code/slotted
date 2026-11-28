@@ -25,7 +25,7 @@ export const REACT_MEDIA_VIEWER_TOKENS = mediaViewerTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { MediaViewer, MediaViewerActions, MediaViewerBar, MediaViewerCaption, MediaViewerClose, MediaViewerDefaultsProvider, MediaViewerDownload, MediaViewerNext, MediaViewerPosition, MediaViewerPrevious, MediaViewerStage, MediaViewerThumbnails, MediaViewerTitle, MediaViewerZoom } from '@slotted/react';",
+    "import { MediaViewer, MediaViewerActions, MediaViewerBar, MediaViewerCaption, MediaViewerClose, MediaViewerDefaultsProvider, MediaViewerDownload, MediaViewerHeading, MediaViewerNext, MediaViewerPosition, MediaViewerPrevious, MediaViewerStage, MediaViewerThumbnails, MediaViewerTitle, MediaViewerZoom } from '@slotted/react';",
 };
 
 const anatomy: AnatomyRow[] = [
@@ -287,12 +287,12 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<MediaViewerDefaultsProvider maxZoom={6} loop>
   <MediaViewer items={files} defaultOpen>
     <MediaViewerBar>
-      <MediaViewerClose />
-      <MediaViewerTitle />
+      <MediaViewerHeading />
       <MediaViewerActions>
         <Button onClick={share}>Share</Button>
         <MediaViewerDownload />
       </MediaViewerActions>
+      <MediaViewerClose />
     </MediaViewerBar>
     <MediaViewerStage />
   </MediaViewer>
@@ -429,7 +429,14 @@ export const REACT_MEDIA_VIEWER_DOCS = {
       [
         'children',
         'ReactNode',
-        'close, title, position, actions',
+        'the title and the position',
+        'MediaViewerHeading',
+        'The column’s own content',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'heading, actions, close',
         'MediaViewerBar',
         'The bar’s own arrangement',
       ],
@@ -468,7 +475,7 @@ export const REACT_MEDIA_VIEWER_DOCS = {
         'handler',
         '—',
         'close, previous, next',
-        'Composed: the page handler runs first and preventDefault refuses the family behavior',
+        'Composed: the page handler runs first and preventDefault refuses the viewer’s own behavior',
       ],
       [
         'useMediaViewer',
@@ -482,7 +489,7 @@ export const REACT_MEDIA_VIEWER_DOCS = {
       'The layer is dialog’s: focus enters it, Tab stays inside, Escape and the platform’s back close it, and focus returns to the opener.',
       'The dialog is named by the file’s title and described by its position, so a reader hears “police-report.pdf, 3 of 5” when it opens; a step announces the new name and position politely.',
       'Focus lands on the stage rather than on the close button, because the content is the picture; the stage is named by the file and takes the arrows, plus, minus, zero and R.',
-      'The family’s keys give way inside a video, an audio, a frame or a field, whose own keys win; Ctrl and Meta combinations stay the browser’s zoom. A text file keeps the arrows that scroll it.',
+      'The viewer’s keys give way inside a video, an audio, a frame or a field, whose own keys win; Ctrl and Meta combinations stay the browser’s zoom. A text file keeps the arrows that scroll it.',
       'A text file is fetched and set as text, never executed, so an HTML file shows its source; the stage holding it scrolls under a finger as a document does.',
       'Every control is a real button with a name from the catalog, and the level is an output that is not live, so the zoom does not chatter at every wheel event.',
       'The viewer draws the dark scheme on its dark ground in light and dark, and keeps the high-contrast scheme when the reader chose it.',
@@ -493,7 +500,7 @@ export const REACT_MEDIA_VIEWER_DOCS = {
         language: 'tsx',
         label: 'Every part',
         source:
-          '<MediaViewer items={files} open={open} onOpenChange={setOpen}>\n  <MediaViewerBar>\n    <MediaViewerClose />\n    <MediaViewerTitle />\n    <MediaViewerPosition />\n    <MediaViewerActions>\n      <MediaViewerDownload />\n    </MediaViewerActions>\n  </MediaViewerBar>\n  <MediaViewerStage />\n  <MediaViewerPrevious />\n  <MediaViewerNext />\n  <MediaViewerZoom />\n  <MediaViewerCaption />\n  <MediaViewerThumbnails aria-label="Files" />\n</MediaViewer>;',
+          '<MediaViewer items={files} open={open} onOpenChange={setOpen}>\n  <MediaViewerBar>\n    <MediaViewerHeading>\n      <MediaViewerTitle />\n      <MediaViewerPosition />\n    </MediaViewerHeading>\n    <MediaViewerActions>\n      <MediaViewerDownload />\n    </MediaViewerActions>\n    <MediaViewerClose />\n  </MediaViewerBar>\n  <MediaViewerStage />\n  <MediaViewerPrevious />\n  <MediaViewerNext />\n  <MediaViewerZoom />\n  <MediaViewerCaption />\n  <MediaViewerThumbnails aria-label="Files" />\n</MediaViewer>;',
       }),
     ],
   },
