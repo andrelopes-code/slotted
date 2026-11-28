@@ -1,0 +1,80 @@
+---
+title: Wizard
+description: Splits one long form into steps that are checked one at a time, with a progress list, drafts and a submission at the end.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Steps and forms
+
+Each step is a form. The step's heading, its progress marker and its answers are keyed by the step's `name`. The next button submits the step's form, so the platform's own validation runs first, and the step is accepted only when the form is valid. The button on the last step submits the whole flow, and `WizardComplete` in React or `slWizardComplete` in Angular holds what replaces the step after an accepted submission. In Angular each step's form is the consumer's `form` element, marked with `slWizardForm`; in React the step renders it.
+
+Typed values stay when a reader goes back. A field starts from the answer the wizard holds for it: `useWizardStep` supplies it in React and the template's `let-values` supplies it in Angular.
+
+<Example name="progress" wide />
+
+## Progress placement
+
+`progress="start"` draws the list of steps as a column beside the step. `progress="top"` draws it as a row above the step. `progress="none"` removes the list, and the position stays in the step's heading. Below 600 pixels of the wizard's own width the list folds behind a toggle that names the position, whatever the placement.
+
+<Example name="validation" wide />
+
+## Validation
+
+`validate` runs after the platform's validation and receives the step's values and an `AbortSignal`. Return errors keyed by control name, or nothing when the step is valid. While the answer is pending, the next button shows its loading state. Going back or jumping aborts the signal, and a late answer does not advance the flow. Here a contact email that belongs to a registered supplier is refused, and the step turns invalid in the progress list. In Angular the template's `errors` value goes to the form's `defaultErrors` input.
+
+<Example name="optional" wide />
+
+## Optional steps
+
+An optional step reads Optional in its heading and in the progress list. A skip button accepts it with no answers, and the step counts as complete. Back returns to it with nothing lost.
+
+<Example name="branching" wide />
+
+## Branching
+
+The steps are the ones the consumer renders. Controlling `value` lets the example read an accepted answer and render a Customs step only for an overseas supplier. Choose Overseas and accept the step: Customs appears after it. Go back, choose Domestic and accept again: Customs leaves the list, its answers stay in `value`, and the submission leaves them out.
+
+<Example name="review" wide />
+
+## Review and submission
+
+A review step places `WizardEdit` in React or `slWizardEdit` in Angular beside each answer. It goes to that step, and the next button there reads Save and return: accepting the step comes back to the review. `onSubmit` in React and `submitWizard` in Angular may return a failure that names a `step` and its `errors`. The wizard goes back to that step, shows the message in an alert above it and moves focus to the alert. Here the first submission is refused and the second one succeeds, which moves focus to the complete content.
+
+<Example name="drafts" wide />
+
+## Drafts
+
+`storagePersistence` from `@slotted/core/wizard` keeps a draft in `sessionStorage` or `localStorage`. With `persistence` set, the save-draft button appears, each accepted step writes a draft, and a status next to the buttons says when the draft was saved. A reload opens the wizard on the step the draft holds, with the typed values in the fields. `version` marks the shape of the flow: a draft of another version is cleared instead of restored. `guardUnsaved` adds a `beforeunload` guard while anything is unsubmitted. The cancel button appears when `onCancel` is given in React or `cancellable` is set in Angular, and its request reports `dirty`. The wizard closes nothing itself.
+
+<Example name="restore" wide />
+
+## Restoring from a slow store
+
+`persistence.load` may return a promise. While it is pending, the step carries `aria-busy`. After `delay` milliseconds (200 by default) the wizard draws a skeleton of the step, and it keeps the skeleton for `minDuration` milliseconds so that it does not flash. The restored step replaces the skeleton.
+
+<Example name="controlled" />
+
+## Controlled step and progress
+
+`step` and `onStepChange` in React, or `[(step)]` in Angular, let a router own the current step. A request for a step the work has not reached is clamped to the first incomplete step, so a link to Terms lands on Company here. `progressOpen` controls the folded list of the narrow layout in the same way, and Escape closes it and returns focus to its toggle.
+
+<Example name="defaults" wide />
+
+## Application defaults
+
+`WizardDefaultsProvider` in React and `provideWizardDefaults` in Angular set `progress`, `linear`, `level`, `scroll`, `delay` and `minDuration` once for a subtree. An instance that states one of them wins. Here the list stands above the step, `linear={false}` lets a header ahead be chosen before the steps in front of it are complete, and `level` 3 draws each step title as an `h3` under the page's own `h2`.
+
+<Example name="labels" wide />
+
+## Labels
+
+Every word the wizard says is a message: the position, the actions, the draft status and the failures. The language in force sets them once, and the `messages` input of one wizard lays its own words over them. `messages.progress` names the list of steps for assistive technology.
+
+<Example name="disabled" wide />
+
+## Disabled
+
+`disabled` disables the step's form and refuses every action. The step and the progress list stay on screen, so a closed flow still shows where it stopped.
