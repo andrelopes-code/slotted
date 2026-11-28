@@ -1,0 +1,84 @@
+---
+title: Tour
+description: Walks a reader through a sequence of steps, each pointing at an element of the page with a card and a spotlight.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## Steps
+
+A tour is a list of steps. Each step has an `id`, a `title` and, optionally, a `description` and a `target`: an element, a selector, a ref or a function that returns an element. The tour draws nothing while it is closed. Pass `open` to show it: `open` and `onOpenChange` in React, `[(open)]` in Angular. The card is a dialog named by the step title. It takes focus when the tour opens, and Escape or the close control ends the tour with the outcome `close`.
+
+The progress reads "2 of 4" and counts the steps available now. Next reads Done on the last step and ends the tour with the outcome `complete`. Skip is absent on the last step and in a tour of one step, and ends the tour with the outcome `skip`. ArrowRight and ArrowLeft go on and back while focus is inside the card, mirrored in a right-to-left document. The first step here has no target: it stands in the middle of the screen.
+
+## Placement
+
+`side` names the side of the target the card stands on: `top`, `bottom`, `inline-start`, `inline-end`, `left` or `right`. `align` sets the position along that side: `start`, `center` or `end`. `inline-start` and `inline-end` follow the writing direction; `left` and `right` do not. Both props are set on the tour and overridden on a step; the last step names neither and takes the ones of the tour. A side is a request: the card flips when that side has no room and slides along the edge to stay on screen, and the arrow keeps pointing at the target.
+
+<Example name="placement" />
+
+## A step with no target
+
+A step without `target` stands in the middle of the screen over the whole scrim, which suits a welcome or a closing step. `media` puts an image or a video above the header. In React it is a node; in Angular it is a template written as `ng-template slTourStep="id" slTourStepSlot="media"`, or an image URL. `messages` on a step lays its own words over the tour's for `next`, `prev`, `skip` and `done` on that step only, here "Start tour", "Not now" and "Got it". The `messages` prop of the tour changes the words of every step, and also `close`, `preparing` and `progress`.
+
+<Example name="centered" />
+
+## Sizes and the compact layout
+
+`size` sets the type and the measure of the card: 16rem for `sm`, 20rem for `md`, 24rem for `lg`. `layout` decides the phone composition. Below 600 pixels of viewport, `auto` turns a lateral side into `bottom` and gives the card the width the screen has left. `compact` forces that composition at any width and `regular` refuses it. Both steps ask for `inline-end`; the last button shows the compact composition on any screen.
+
+<Example name="sizes" wide />
+
+## Behavior options
+
+Seven options change what the tour does to the page. `spotlight` cuts the target out of the scrim. `arrow` draws the arrow on a step with a target. `modal`, on by default, makes the page inert and keeps Tab inside the card; with `modal` off the page stays reachable while the tour is open. `autoFocus` focuses the card when the tour opens. `closeOnEscape` lets Escape close the tour. `closeOnOutsidePress` closes the tour on a press outside the card; it is off by default so a stray press keeps the reader's place. `keyboardNavigation` lets the arrow keys go on and back.
+
+`scrollIntoView`, on by default, scrolls a target that is not wholly on screen to the middle before the card appears. An application sets all of these once with `TourDefaultsProvider` in React and `provideTourDefaults` in Angular. A tour or a step that states a value wins.
+
+<Example name="options" />
+
+## A step the reader completes
+
+A step marked `interactive` leaves its target operable and is not modal, whatever `modal` says. `advanceOn` names a DOM event on the target that goes to the next step, and a step with `advanceOn` shows no Next unless its `actions` ask for one. Tab from the card reaches the target. Press New report: the press creates the report and moves the tour on.
+
+<Example name="interactive" />
+
+## Steps that apply to this reader
+
+`when` is read each time navigation reaches a step. A step whose `when` returns `false` is passed over by Next and Back, and the progress does not count it. Turn the switch on before starting: the tour has two steps for a member and three for an owner.
+
+<Example name="availability" />
+
+## A target that is not on the page
+
+A step whose target cannot be found still has something to say. Under `missing="center"`, the default, the card stands in the middle of the screen with no spotlight and `data-missing` on the root. Under `missing="skip"` the step is passed over. A target that leaves the page during its step turns the step centered in the same way. A step with no target is not a missing one: it is centered by design.
+
+<Example name="missing" />
+
+## Preparing the page for a step
+
+`prepare` runs before the target of a step is looked for, and receives an `AbortSignal`. The previous card stays in place while it runs, and Next shows its loading state. A rejected `prepare` is treated as a missing target. `targetTimeout` is the number of milliseconds to watch the page for a target that is not there yet; it is `0` by default, and here 500 covers the render that follows the column list opening. Closing the tour closes the list.
+
+<Example name="prepare" />
+
+## Controlled tour
+
+`open` and `step` make the product the owner of the tour. A change is a request: `onOpenChange` and `onStepChange` in React, `openChangeRequest` and `stepChangeRequest` in Angular. `cancel()` on the request keeps the tour where it is. The request to close carries the outcome: `complete`, `skip`, `close` or `unavailable`, the last for a tour opened with no step available. The product stores the outcome to decide whether to offer the tour again. A step id, never an index, is the value of `step`.
+
+The filters step here is interactive, so the switch stays operable. Next is refused until the filter is on.
+
+<Example name="controlled" wide />
+
+## Composing the card
+
+Without children, the tour draws the whole card. Children replace it with the parts the product arranges: `TourContent`, `TourHeader`, `TourProgress`, `TourClose`, `TourTitle`, `TourDescription`, `TourFooter`, `TourPrev` and `TourNext`, plus `TourMedia`, `TourBody` and `TourSkip`. In Angular the arrangement is an `ng-template slTourCard` with the matching directives. `useTour()` in React and the `slTour` export in Angular give a composition the position, the total, whether the step is the last, and the words of the language in force. The title here is an `h3`, and the dots are hidden from assistive technology because the progress text already says the position.
+
+<Example name="composition" />
+
+## Starting from anywhere
+
+React exposes a handle through `ref` and Angular through `#tour="slTour"`. `start()` opens the tour at the first available step and `start(id)` opens it at a given step. The handle also has `next()`, `prev()`, `goTo(id)`, `close(outcome)` and `reposition()`. When the tour closes, focus returns to the element that held it when the tour opened, or to `finalFocus` when one is set.
+
+<Example name="handle" />

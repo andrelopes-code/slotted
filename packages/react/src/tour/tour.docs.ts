@@ -47,14 +47,14 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'The cutout round the target; its shadow is the scrim. It travels from one target to the next. Absent on a centerd step and under spotlight={false}.',
+      'The cutout round the target; its shadow is the scrim. It travels from one target to the next. Absent on a centered step and under spotlight={false}.',
   },
   {
     part: 'surface',
     element: 'div',
     required: true,
     purpose:
-      'The layer the positioner places, with data-side and data-align; centerd by the stylesheet when the step has no target.',
+      'The layer the positioner places, with data-side and data-align; centered by the stylesheet when the step has no target.',
   },
   {
     part: 'focus-guard',
@@ -68,7 +68,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'Points at the target from the card’s edge. Absent on a centerd step and under arrow={false}.',
+      'Points at the target from the card’s edge. Absent on a centered step and under arrow={false}.',
   },
   {
     part: 'content',
@@ -156,7 +156,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'tour-react-playground',
       language: 'tsx',
-      label: 'Five steps, the first one centerd',
+      label: 'Five steps, the first one centered',
       source: `const steps: TourStep[] = [
   { id: 'welcome', title: 'Welcome to Reports', description: 'Five stops, about a minute.' },
   { id: 'search', target: '#search', title: 'Find any report' },
@@ -266,7 +266,7 @@ const [open, setOpen] = useState(false);
   {
     id: 'missing',
     title: 'A target that is not on the page',
-    note: 'The sidebar is collapsed, so the sidebar step has nothing to point at. Under missing="center" it stands centerd with data-missing and says what it had to say; under "skip" it is passed over.',
+    note: 'The sidebar is collapsed, so the sidebar step has nothing to point at. Under missing="center" it stands centered with data-missing and says what it had to say; under "skip" it is passed over.',
     snippet: defineSnippet({
       id: 'tour-react-missing',
       language: 'tsx',
@@ -389,7 +389,7 @@ const [open, setOpen] = useState(false);
   {
     id: 'edges',
     title: 'Targets in the corners, and one that fills the screen',
-    note: 'The corner steps ask for a side with no room: the card flips and slides and the arrow keeps pointing. The chart is taller than the room left around it, so its card is centerd over it while the spotlight still frames it.',
+    note: 'The corner steps ask for a side with no room: the card flips and slides and the arrow keeps pointing. The chart is taller than the room left around it, so its card is centered over it while the spotlight still frames it.',
     snippet: defineSnippet({
       id: 'tour-react-edges',
       language: 'tsx',
@@ -435,7 +435,7 @@ const events: EventRow[] = [
   {
     name: 'onClick and onKeyDown on each part',
     payload: 'the element’s own event',
-    when: 'Run before the family’s own handler; preventDefault() in yours stops it — a Next that validates first.',
+    when: 'Runs before the tour’s own handler; preventDefault() in it stops that handler — a Next that validates first.',
   },
 ];
 
@@ -513,7 +513,7 @@ export const REACT_TOUR_DOCS = {
         "'center' | 'skip'",
         'center',
         'Tour',
-        'A step whose target cannot be found is shown centerd, or passed over',
+        'A step whose target cannot be found is shown centered, or passed over',
       ],
       [
         'keyboardNavigation',
@@ -563,7 +563,7 @@ export const REACT_TOUR_DOCS = {
         'Element | Ref | string | () => Element | null',
         '—',
         'TourStep',
-        'What the step points at; absent for a centerd step',
+        'What the step points at; absent for a centered step',
       ],
       ['title', 'ReactNode', '—', 'TourStep', 'The card’s title and accessible name'],
       ['description', 'ReactNode', '—', 'TourStep', 'The card’s accessible description'],
@@ -611,7 +611,7 @@ export const REACT_TOUR_DOCS = {
         '(props) => ReactElement',
         'the part’s element',
         'every part',
-        'Substitutes a part’s element; attach props.ref beside your own',
+        'Substitutes a part’s element; attach props.ref beside any ref the consumer holds',
       ],
       [
         'native props',
@@ -686,7 +686,7 @@ export const REACT_TOUR_DOCS = {
       defineSnippet({
         id: 'tour-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the tour for an application',
         source: `[data-ui='tour'] {
   --slotted-tour-spotlight-padding: var(--slotted-space-4);
   --slotted-tour-spotlight-radius: var(--slotted-radius-lg);

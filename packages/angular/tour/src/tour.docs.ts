@@ -50,14 +50,14 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'The cutout round the target; its shadow is the scrim. It travels from one target to the next. Absent on a centerd step and under [spotlight]="false".',
+      'The cutout round the target; its shadow is the scrim. It travels from one target to the next. Absent on a centered step and under [spotlight]="false".',
   },
   {
     part: 'surface',
     element: 'div',
     required: true,
     purpose:
-      'The layer the positioner places, with data-side and data-align; centerd by the stylesheet when the step has no target.',
+      'The layer the positioner places, with data-side and data-align; centered by the stylesheet when the step has no target.',
   },
   {
     part: 'focus-guard',
@@ -71,14 +71,14 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'Points at the target from the card’s edge. Absent on a centerd step and under [arrow]="false".',
+      'Points at the target from the card’s edge. Absent on a centered step and under [arrow]="false".',
   },
   {
     part: 'content',
     element: '[slTourContent]',
     required: true,
     purpose:
-      'The card: role="dialog" unless you wrote a role, named by the title unless you wrote aria-label, aria-modal on a modal step. Reads the arrow keys. It draws no padding: slTourHeader, slTourBody and slTourFooter carry the card inset, set by --slotted-tour-padding-inline and --slotted-tour-padding-block.',
+      'The card: role="dialog" unless the template writes a role, named by the title unless the template writes aria-label, aria-modal on a modal step. Reads the arrow keys. It draws no padding: slTourHeader, slTourBody and slTourFooter carry the card inset, set by --slotted-tour-padding-inline and --slotted-tour-padding-block.',
   },
   {
     part: 'media',
@@ -161,7 +161,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'tour-angular-playground',
       language: 'angular',
-      label: 'Five steps, the first one centerd',
+      label: 'Five steps, the first one centered',
       source: `<button slButton (click)="open.set(true)">Start tour</button>
 <sl-tour [steps]="steps" [(open)]="open" />`,
     }),
@@ -253,7 +253,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'missing',
     title: 'A target that is not on the page',
-    note: 'The sidebar is collapsed, so the sidebar step has nothing to point at. Under missing="center" it stands centerd with data-missing and says what it had to say; under "skip" it is passed over.',
+    note: 'The sidebar is collapsed, so the sidebar step has nothing to point at. Under missing="center" it stands centered with data-missing and says what it had to say; under "skip" it is passed over.',
     snippet: defineSnippet({
       id: 'tour-angular-missing',
       language: 'angular',
@@ -359,7 +359,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'edges',
     title: 'Targets in the corners, and one that fills the screen',
-    note: 'The corner steps ask for a side with no room: the card flips and slides and the arrow keeps pointing. The chart is taller than the room left around it, so its card is centerd over it while the spotlight still frames it.',
+    note: 'The corner steps ask for a side with no room: the card flips and slides and the arrow keeps pointing. The chart is taller than the room left around it, so its card is centered over it while the spotlight still frames it.',
     snippet: defineSnippet({
       id: 'tour-angular-edges',
       language: 'ts',
@@ -409,7 +409,7 @@ const events: EventRow[] = [
   {
     name: '(click) on an action',
     payload: 'MouseEvent',
-    when: 'Your handler runs on the same button; preventDefault() in it stops the family’s — a Next that validates first.',
+    when: 'A handler on the same button runs as well; preventDefault() in it stops the tour’s own handler — a Next that validates first.',
   },
 ];
 
@@ -497,7 +497,7 @@ export const ANGULAR_TOUR_DOCS = {
         "'center' | 'skip'",
         'center',
         'sl-tour',
-        'A step whose target cannot be found is shown centerd, or passed over',
+        'A step whose target cannot be found is shown centered, or passed over',
       ],
       [
         'keyboardNavigation',
@@ -533,7 +533,7 @@ export const ANGULAR_TOUR_DOCS = {
         'Element | string | { current } | () => Element | null',
         '—',
         'TourStep',
-        'What the step points at; absent for a centerd step',
+        'What the step points at; absent for a centered step',
       ],
       ['title', 'string', '—', 'TourStep', 'The card’s title and accessible name'],
       ['description', 'string', '—', 'TourStep', 'The card’s accessible description'],
@@ -600,7 +600,7 @@ export const ANGULAR_TOUR_DOCS = {
         'ng-template',
         'the whole card',
         'sl-tour content',
-        'Your own arrangement of the parts',
+        'The consumer’s own arrangement of the parts',
       ],
       [
         'slTour',
@@ -658,7 +658,7 @@ export const ANGULAR_TOUR_DOCS = {
       defineSnippet({
         id: 'tour-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the tour for an application',
         source: `[data-ui='tour'] {
   --slotted-tour-spotlight-padding: var(--slotted-space-4);
   --slotted-tour-spotlight-radius: var(--slotted-radius-lg);
