@@ -40,6 +40,7 @@ import {
 import { canonicalKey, isEditableTarget, matchesShortcut, parseShortcut } from '@slotted/core/keys';
 import type { KbdPlatform } from '@slotted/core/keys';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
+import { hostSelectorKey } from '@slotted/core/selector-key';
 import { createControllable } from '@slotted/core/state';
 import { markStuckWithin } from '@slotted/core/sticky-header';
 import type { ChangeRequest } from '@slotted/core/state';
@@ -221,7 +222,6 @@ export class SlCommandPaletteEmpty {
             aria-autocomplete="list"
             autocomplete="off"
             spellcheck="false"
-            [id]="inputId"
             [attr.aria-label]="t('input')"
             [attr.aria-controls]="listId"
             [attr.aria-activedescendant]="activeDescendant()"
@@ -486,7 +486,6 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
 
   protected readonly baseId =
     inject(new HostAttributeToken('id'), { optional: true }) ?? `sl-command-palette-${nextId++}`;
-  protected readonly inputId = `${this.baseId}-input`;
   protected readonly listId = `${this.baseId}-list`;
 
   /* ── Inputs ───────────────────────────────────────────────────────────── */
@@ -1066,8 +1065,7 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
   standalone: true,
   exportAs: 'slCommandPaletteTrigger',
   host: {
-    'data-part': 'trigger',
-    'data-part-trigger': '',
+    '[attr.data-part]': 'part',
     'aria-haspopup': 'dialog',
     '[attr.aria-expanded]': 'palette().open()',
     '[attr.data-open]': 'palette().open() ? "" : null',
@@ -1079,6 +1077,13 @@ export class SlCommandPaletteTrigger {
   readonly palette = input.required<SlCommandPalette>({ alias: 'slCommandPaletteTrigger' });
 
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  /* On an element another family draws (slButton), that family's root stays its part,
+     as the dialog's trigger keeps it and React's render spreads the button's props last. */
+  protected readonly part = hostSelectorKey(
+    this.native,
+    'part',
+    this.native.hasAttribute('data-ui') ? this.native.getAttribute('data-part') : 'trigger',
+  );
 
   constructor() {
     /* The dialog's own trigger registers its node as the layer's focus origin

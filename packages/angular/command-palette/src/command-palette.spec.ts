@@ -1,6 +1,7 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
+import { SlButton } from '@slotted/angular/button';
 import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -92,6 +93,30 @@ class DialogHost {
 
 @Component({
   standalone: true,
+  imports: [SlButton, SlCommandPalette, SlCommandPaletteTrigger],
+  template: `
+    <button slButton id="drawn" [slCommandPaletteTrigger]="palette" type="button">Search</button>
+    <button id="plain" [slCommandPaletteTrigger]="palette" type="button">Search</button>
+    <sl-command-palette #palette [items]="items" />
+  `,
+})
+class TriggerHost {
+  readonly items = ITEMS;
+}
+
+describe('SlCommandPaletteTrigger', () => {
+  it('leaves the part of a button another family draws, as React does', () => {
+    const fixture = TestBed.createComponent(TriggerHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('#drawn')?.getAttribute('data-part')).toBe('root');
+    expect(root.querySelector('#plain')?.getAttribute('data-part')).toBe('trigger');
+  });
+});
+
+@Component({
+  standalone: true,
   imports: [SlCommandPalette, SlCommandPaletteItem],
   template: `
     <sl-command-palette presentation="inline" [items]="items">
@@ -135,6 +160,8 @@ describe('SlCommandPalette', () => {
 
   it('wires the combobox pattern and highlights the first row', () => {
     expect(input().getAttribute('aria-expanded')).toBe('true');
+    /* Nothing names the input by an id, so it carries none, as React's does. */
+    expect(input().hasAttribute('id')).toBe(false);
     expect(input().getAttribute('aria-controls')).toBe(
       fixture.nativeElement.querySelector('[role="listbox"]').id,
     );
