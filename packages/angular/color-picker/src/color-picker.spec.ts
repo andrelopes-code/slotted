@@ -208,6 +208,19 @@ describe('SlColorField', () => {
    * arrived on the first open, and until then the swatch was a bare button —
    * a grey bar where the color belongs.
    */
+  it('hands its appearance and its states to the text field, as React does', () => {
+    const fixture = renderTemplate(
+      `<div slColorField aria-label="Primary" value="#dc2626" variant="subtle" readOnly invalid required></div>`,
+    );
+    const field = fixture.nativeElement.querySelector('[data-ui="text-field"]') as HTMLElement;
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+
+    expect(field.getAttribute('data-variant')).toBe('subtle');
+    expect(input.hasAttribute('readonly')).toBe(true);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.required).toBe(true);
+  });
+
   it('brings the swatch’s stylesheet before its panel first opens', () => {
     const fixture = renderTemplate(`<div slColorField aria-label="Primary" value="#dc2626"></div>`);
     expect(fixture.nativeElement.querySelector('[data-part="trigger"]')).not.toBeNull();

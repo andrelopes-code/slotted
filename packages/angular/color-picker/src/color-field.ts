@@ -24,6 +24,7 @@ import {
 } from '@slotted/angular/popover';
 import { injectMessages } from '@slotted/angular/i18n';
 import { SlTextField, SlTextFieldInput, SlTextFieldStart } from '@slotted/angular/text-field';
+import type { TextFieldVariant } from '@slotted/angular/text-field';
 import { clampToGamut, formatColor, parseColor, toCss } from '@slotted/core/color';
 import type { ColorFormat } from '@slotted/core/color';
 import {
@@ -71,7 +72,7 @@ function sameColor(a: string, b: string): boolean {
   ],
   template: `
     <ng-container slPopover side="bottom" align="start" [(open)]="open">
-      <div slTextField slPopoverAnchor mono [size]="size()">
+      <div slTextField slPopoverAnchor mono [size]="size()" [variant]="variant()">
         <span slTextFieldStart>
           <button
             slPopoverTrigger
@@ -92,7 +93,9 @@ function sameColor(a: string, b: string): boolean {
           autocomplete="off"
           [attr.aria-label]="label"
           [disabled]="resolvedDisabled()"
-          [invalid]="draftValid() ? undefined : true"
+          [readOnly]="readOnly()"
+          [invalid]="invalid() ?? (draftValid() ? undefined : true)"
+          [attr.required]="required() ? '' : null"
           [value]="draft() ?? current()"
           (valueChange)="draft.set($event.value)"
           (keydown.enter)="$event.preventDefault(); commit($event)"
@@ -133,6 +136,18 @@ export class SlColorField implements ControlValueAccessor {
   readonly contrastWith = input<string | undefined>(undefined);
   readonly size = input<ColorPickerSize | undefined>(undefined);
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** The text field's appearance: outline or subtle. */
+  readonly variant = input<TextFieldVariant | undefined>(undefined);
+  /** The text stays readable and focusable and takes no typing. Unset, a field decides. */
+  readonly readOnly = input<boolean | undefined, boolean | string | undefined>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+  /** Marks the text invalid. Unset, a field or an unparsed draft decides. */
+  readonly invalid = input<boolean | undefined, boolean | string | undefined>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+  /** The native required of the text. */
+  readonly required = input(false, { transform: booleanAttribute });
   /** Words laid over the catalog of the language in force, for the trigger and the panel. */
   readonly messages = input<PartialMessages<ColorPickerMessages> | undefined>(undefined);
   /** Whether the panel is open. */
