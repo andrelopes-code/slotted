@@ -131,20 +131,15 @@ interface SectionView {
  * owns. `slButton` writes `data-part="root"` as a static host attribute and
  * `slMenuTriggerFor` binds `[attr.data-part]` to `null` on a trigger that is
  * neither a bar's item nor a submenu's; either erases the part the template
- * wrote, so it is written back on init and again after the first render.
+ * wrote, so it is written back after the view, where those bindings have run.
  */
 @Directive({ selector: '[slColumnManagerPart]', standalone: true })
-export class SlColumnManagerPart implements OnInit {
+export class SlColumnManagerPart implements AfterViewInit {
   readonly part = input.required<string>({ alias: 'slColumnManagerPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  constructor() {
-    /* After the first render too: a menu trigger's binding writes over the part then. */
-    afterNextRender(() => writeSelectorKey(this.host.nativeElement, 'part', this.part()));
-  }
-
-  /* On init, after a button's static attributes and before the server renders. */
-  ngOnInit() {
+  /* After a button's static attributes and a menu trigger's binding, on the server too. */
+  ngAfterViewInit() {
     writeSelectorKey(this.host.nativeElement, 'part', this.part());
   }
 }
