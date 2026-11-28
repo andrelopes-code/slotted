@@ -20,8 +20,7 @@ import {
   MediaViewerBar,
   MediaViewerClose,
   MediaViewerDownload,
-  MediaViewerPosition,
-  MediaViewerTitle,
+  MediaViewerHeading,
 } from './media-viewer-bar';
 import {
   MediaViewerCaption,
@@ -316,10 +315,7 @@ function SharingViewer() {
       <MediaViewerDefaultsProvider loop maxZoom={6}>
         <ClaimViewer files={PHOTOS}>
           <MediaViewerBar>
-            <div data-part="heading" data-part-heading="">
-              <MediaViewerTitle />
-              <MediaViewerPosition />
-            </div>
+            <MediaViewerHeading />
             <MediaViewerActions>
               <Button
                 onClick={() => setShared('Link to the photograph copied for the adjuster.')}
