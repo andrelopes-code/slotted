@@ -136,6 +136,26 @@ class ToastHost {
   }
 }
 
+@Component({
+  standalone: true,
+  imports: [SlImportExportCenter],
+  template: `<section slImportExportCenter [jobs]="jobs"></section>`,
+})
+class Bare {
+  readonly jobs: readonly ImportExportJob[] = [
+    { direction: 'export', key: 'x', status: 'running', title: 'Invoices' },
+  ];
+}
+
+describe('SlImportExportCenter without tools', () => {
+  it('draws no tools box with nothing finished and no actions, as React does', () => {
+    const fixture = TestBed.createComponent(Bare);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-part="tools"]')).toBeNull();
+  });
+});
+
 describe('SlImportExportCenter', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
@@ -299,6 +319,11 @@ describe('SlImportExportCenter', () => {
   it('draws the error page that asks to reload, and skeleton jobs while nothing has arrived', async () => {
     host.status.set('error');
     await settle();
+    /* The error stands in place of the list, and the tabs name it. */
+    const tabs = [...root().querySelectorAll('[role="tab"]')];
+    expect(tabs.length).toBeGreaterThan(0);
+    const error = query('[data-part="error"]');
+    for (const tab of tabs) expect(tab.getAttribute('aria-controls')).toBe(error?.id);
     (query('[data-part="error"] button') as HTMLElement).dispatchEvent(
       new MouseEvent('click', { bubbles: true, detail: 1 }),
     );

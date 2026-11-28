@@ -331,23 +331,25 @@ export class SlImportExportCenterFooter {}
           </h2>
         }
       }
-      <div data-part="tools" data-part-tools="">
-        @if (finished().length > 0) {
-          <span data-part="clear" data-part-clear="">
-            <button
-              slButton
-              size="sm"
-              tone="secondary"
-              variant="ghost"
-              type="button"
-              (click)="clear($event)"
-            >
-              {{ t('clear') }}
-            </button>
-          </span>
-        }
-        <ng-content select="[slImportExportCenterActions]" />
-      </div>
+      @if (finished().length > 0 || headerActions()) {
+        <div data-part="tools" data-part-tools="">
+          @if (finished().length > 0) {
+            <span data-part="clear" data-part-clear="">
+              <button
+                slButton
+                size="sm"
+                tone="secondary"
+                variant="ghost"
+                type="button"
+                (click)="clear($event)"
+              >
+                {{ t('clear') }}
+              </button>
+            </span>
+          }
+          <ng-content select="[slImportExportCenterActions]" />
+        </div>
+      }
     </div>
     @if (viewList().length > 1) {
       <div data-part="views" data-part-views="">
@@ -360,14 +362,17 @@ export class SlImportExportCenterFooter {}
         >
           <div slTabList [attr.aria-label]="t('views')">
             @for (entry of viewList(); track entry.value) {
-              <div slTab [value]="entry.value" [controls]="listId">{{ entry.label }}</div>
+              <div slTab [value]="entry.value" [controls]="listId">
+                {{ entry.label }}
+              </div>
             }
           </div>
         </div>
       </div>
     }
     @if (status() === 'error') {
-      <div data-part="error" data-part-error="">
+      <!-- What stands in place of the list carries its id, so the tabs name it. -->
+      <div data-part="error" data-part-error="" [id]="listId">
         <section slResultState reach="section" status="error" live="off">
           <div slResultStateContent>
             <div slResultStateTitle>{{ t('loadError') }}</div>
@@ -388,7 +393,7 @@ export class SlImportExportCenterFooter {}
         </section>
       </div>
     } @else if (showEmpty()) {
-      <div data-part="empty" data-part-empty="">
+      <div data-part="empty" data-part-empty="" [id]="listId">
         <ng-content select="[slImportExportCenterEmpty]">
           <section slResultState reach="section" status="empty" live="off">
             <div slResultStateContent>
@@ -874,6 +879,7 @@ export class SlImportExportCenter {
   });
   private readonly listElement = viewChild<ElementRef<HTMLUListElement>>('list');
   protected readonly jobActionsTemplate = contentChild(SlImportExportJobActions);
+  protected readonly headerActions = contentChild(SlImportExportCenterActions);
 
   readonly id = inject(SlImportExportCenterIdFactory).next();
   readonly titleId = `${this.id}-title`;

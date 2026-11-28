@@ -1142,7 +1142,8 @@ export function ImportExportCenter({
           </div>
         ) : null}
         {failed ? (
-          <div data-part="error" data-part-error="">
+          /* What stands in place of the list carries its id, so the tabs name it. */
+          <div data-part="error" data-part-error="" id={listId}>
             <ResultState live="off" reach="section" status="error">
               <ResultStateContent>
                 <ResultStateTitle>{t('loadError')}</ResultStateTitle>
@@ -1161,7 +1162,7 @@ export function ImportExportCenter({
             </ResultState>
           </div>
         ) : showEmpty ? (
-          <div data-part="empty" data-part-empty="">
+          <div data-part="empty" data-part-empty="" id={listId}>
             {empty ?? (
               <ResultState live="off" reach="section" status="empty">
                 <ResultStateContent>

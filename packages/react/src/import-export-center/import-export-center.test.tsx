@@ -301,6 +301,11 @@ describe('ImportExportCenter', () => {
     );
     expect(onReload).toHaveBeenCalledWith(expect.objectContaining({ reason: 'pointer' }));
     expect(root().dataset['status']).toBe('error');
+    /* The error stands in place of the list, and the tabs name it. */
+    const tabs = [...root().querySelectorAll('[role="tab"]')];
+    expect(tabs.length).toBeGreaterThan(0);
+    const error = root().querySelector('[data-part="error"]');
+    for (const tab of tabs) expect(tab.getAttribute('aria-controls')).toBe(error?.id);
   });
 
   it('stands skeleton jobs in while nothing has arrived, and marks the list busy', () => {
