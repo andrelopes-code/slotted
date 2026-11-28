@@ -1,0 +1,78 @@
+---
+title: Event Calendar
+description: Shows an application's events as a month, a week, a day or a list, and reports what the reader asks to change without holding any event itself.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Events and calendars
+
+`events` is the application's list. An event with a plain date as its start is an all-day event and its `end` is the last day, inclusive. An event with a date and time is a timed one and its `end` is exclusive. `calendars` sorts events into named groups: each calendar takes the next color slot of the data palette in the order given, and two or more calendars add a filter menu to the header. `status` draws a `tentative` event as a dashed outline without a ground and a `cancelled` one with its title struck through; both are also named for assistive technology. `now` fixes the moment the calendar treats as the present, and `timeZone` decides which zone that moment is read in.
+
+## Month grid
+
+The month draws a week per row. `weekNumbers` adds the ISO week number, `fixedWeeks` keeps six rows in every month, and `firstDayOfWeek` starts the week on another day (`0` is Sunday). `maxEvents` is the number of lanes a day draws. A day with more occurrences ends in a `+N` button that opens every event of that day. Here the 20th holds four events and draws two lanes.
+
+<Example name="month" wide />
+
+## Week and day
+
+The week and the day draw hours. `dayHours` sets the first visible hour and the hour the grid stops at, `scrollTime` sets where the hours open, and `weekends="hidden"` leaves Saturday and Sunday out of the week. Events that overlap share the day in columns. `workingHours` shades the time outside the entries it lists and the whole of a day no entry names; two entries on the same days make a split day, as in the lunch break here. The shading informs and refuses nothing. The line across today's column is the `now` line.
+
+<Example name="week" wide />
+
+## List
+
+`defaultView="list"` draws a heading per day that holds an event and nothing for the days that hold none. `listRange` sets the period, `week` or `month`. Each event shows its `location`, and every event is in the tab order.
+
+<Example name="list" wide />
+
+## Recurrence
+
+`recurrence` takes an RRULE string with `FREQ` (`DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`), `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`, `BYMONTHDAY`, `BYMONTH` and `WKST`. The start is the first occurrence. `exceptions` removes a date from the series. An event with `recurrenceOf` and `occurrence` replaces the occurrence of that series on that date. In this week the standup skips Thursday, and the planning review of Monday the 12th was moved to Tuesday afternoon. A rule outside this subset draws one occurrence.
+
+<Example name="recurrence" wide />
+
+## Time zones
+
+The calendar draws wall-clock time. The application converts its instants once with `wallClockIn(instant, timeZone)` and passes the result as `start` and `end`. `timeZone` decides today, the `now` line and the zone label over the hours. On 1 November in New York the clocks go back at 2:00 AM: the column header states it and the grid marks the minute.
+
+<Example name="time-zone" wide />
+
+## Content in a day
+
+`renderDayContent` in React and an `ng-template` with `slEventCalendarDayContent` in Angular write into every day header: who is on call, a price on a booking page, a count of free slots. The content sits at the end of the header line in the month and under the date in the week and the day.
+
+<Example name="day-content" wide />
+
+## Controlled state
+
+`date`, `view`, `selection`, `visibleCalendars` and `openEvent` are each controlled by passing the value and answering its change. React passes `onDateChange`, `onViewChange` and `onSelectionChange`. Angular binds `[(date)]`, `[(view)]` and `[(selection)]`, and emits `dateRequest`, `viewRequest` and `selectionRequest` before the change for a handler that needs to cancel it. `selectionMode="range"` lets the reader choose empty time: drag across days or hours, or press Space on a day and extend with Shift and the arrow keys. The text under the calendar reads the three values back.
+
+<Example name="controlled" wide />
+
+## Moving and resizing
+
+`editable` lets the reader drag an event to another time or pull its end to resize it. Alt with an arrow key moves a focused event, and Alt with Shift moves its end. The calendar holds no event: it reports the request with `onEventChange` in React and `eventChangeRequest` in Angular, and the application answers by changing `events`. Escape during a drag puts the event back. `canDrop` receives the same change and returns whether the destination is allowed. Here Saturday and Sunday are refused: the event is marked while dragged over them, and letting go asks for nothing.
+
+<Example name="editing" wide />
+
+## Detail and commands
+
+`renderEventDetail` in React and `slEventCalendarDetail` in Angular give the calendar a popover to open on the pressed event and close with `close`. Without one, `onOpenEventChange` or `openEventRequest` asks and the application opens its own surface. `renderContextMenu` and `slEventCalendarContextMenu` open a context menu on a secondary click, a long press, or Shift+F10 on a focused event or cell. The target is `{ kind: 'event', occurrence }` on an event and `{ kind: 'slot', slot }` on empty time. A target without items keeps the browser's own menu.
+
+<Example name="detail" wide />
+
+## Loading, empty and error
+
+`loading` shows one indeterminate bar on the top edge of the grid and keeps the events already drawn. `loadingDelay` holds the bar back and `loadingMinDuration` keeps it once shown; both are `0` here so the bar follows the switch. The `empty` node in React and the `slEventCalendarEmpty` element in Angular follow the list's empty sentence with the next step. The `error` node in React and the `slEventCalendarError` element in Angular sit above the grid, which stays usable.
+
+<Example name="states" wide />
+
+## Narrow widths
+
+Below 600 pixels of root width the month and the week draw as a list of the same days, and the view switcher keeps the chosen view. `compact="keep"` keeps the grid: events become marks of their calendar's color and keep their names for assistive technology. The preview below is 24rem wide.
+
+<Example name="compact" />

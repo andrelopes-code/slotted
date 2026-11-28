@@ -1,0 +1,56 @@
+import {
+  EventCalendar,
+  type CalendarEvent,
+  type EventCalendarCalendar,
+} from '@slotted/react/event-calendar';
+import { plainDate, plainDateTime } from '@slotted/core/date';
+
+const NOW = plainDateTime(plainDate(2026, 10, 14), { hour: 10, minute: 15, second: 0 });
+const ZONE = 'America/New_York';
+const DATE = plainDate(2026, 10, 14);
+
+const at = (month: number, day: number, hour: number, minute = 0) =>
+  plainDateTime(plainDate(2026, month, day), { hour, minute, second: 0 });
+
+const CALENDARS: EventCalendarCalendar[] = [
+  { key: 'receiving', label: 'Receiving', color: 1 },
+  { key: 'shipping', label: 'Shipping', color: 2 },
+  { key: 'finance', label: 'Finance', color: 3 },
+];
+
+const EVENTS: CalendarEvent[] = [
+  {
+    id: 'cycle-count',
+    title: 'Cycle count, aisle 12',
+    calendar: 'receiving',
+    start: at(10, 14, 9),
+    end: at(10, 14, 11),
+  },
+  {
+    id: 'carrier-pickup',
+    title: 'Carrier pickup',
+    calendar: 'shipping',
+    start: at(10, 14, 15),
+    end: at(10, 14, 16),
+  },
+  {
+    id: 'vendor-review',
+    title: 'Vendor review',
+    calendar: 'finance',
+    start: at(10, 21, 10),
+    end: at(10, 21, 11),
+  },
+];
+
+export default function EventCalendarCompactExample() {
+  return (
+    <EventCalendar
+      defaultDate={DATE}
+      calendars={CALENDARS}
+      compact="keep"
+      events={EVENTS}
+      now={NOW}
+      timeZone={ZONE}
+    />
+  );
+}

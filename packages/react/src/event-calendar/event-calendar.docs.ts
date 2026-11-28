@@ -381,7 +381,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'views',
     title: 'Which views, in what order',
-    note: 'views sets the switcher and its order; the first is the one an uncontrolled calendar opens on. A booking page that only lists and a planner without a list are the same family.',
+    note: 'views sets the switcher and its order; the first is the one an uncontrolled calendar opens on. A booking page that only lists and a planner without a list are the same component.',
     snippet: defineSnippet({
       id: 'event-calendar-react-views',
       language: 'tsx',
@@ -566,11 +566,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'detail',
     title: 'Opening an event',
-    note: 'With renderEventDetail the family opens a popover anchored to the event and gives it back focus on close. Without it, onOpenEventChange asks and the application opens its own drawer; the open event keeps aria-expanded either way.',
+    note: 'With renderEventDetail the calendar opens a popover anchored to the event and gives it back focus on close. Without it, onOpenEventChange asks and the application opens its own drawer; the open event keeps aria-expanded either way.',
     snippet: defineSnippet({
       id: 'event-calendar-react-detail',
       language: 'tsx',
-      label: 'A detail the family hosts',
+      label: 'A detail the calendar hosts',
       source: `<EventCalendar
   events={events}
   renderEventDetail={(occurrence, { close }) => (
@@ -909,7 +909,7 @@ export const REACT_EVENT_CALENDAR_DOCS = {
         '(occurrence, { close }) => ReactNode',
         '—',
         'EventCalendar',
-        'Given, the family hosts the detail popover',
+        'Given, the calendar hosts the detail popover',
       ],
       [
         'renderContextMenu',
@@ -1110,7 +1110,7 @@ export const REACT_EVENT_CALENDAR_DOCS = {
         'ComponentPropsWithoutRef<"div">',
         '—',
         'EventCalendar',
-        'id, className, data-*, aria-* and handlers reach the root; onKeyDown and onPointerDown run after the family’s own',
+        'id, className, data-*, aria-* and handlers reach the root; onKeyDown and onPointerDown run after the calendar’s own',
       ],
     ]),
     accessibility: [

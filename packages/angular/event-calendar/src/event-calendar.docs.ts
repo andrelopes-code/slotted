@@ -47,7 +47,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'title',
-    element: 'div role=heading (aria-level = level)',
+    element: 'h2 (level)',
     required: true,
     purpose: 'The period in view; a polite live region, and the name of the grid.',
   },
@@ -318,7 +318,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'list-day-heading',
-    element: 'div role=heading (aria-level = level + 1)',
+    element: 'h3 (level + 1)',
     required: false,
     purpose: 'The day, in its two parts below.',
   },
@@ -387,7 +387,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'views',
     title: 'Which views, in what order',
-    note: '[views] sets the switcher and its order; the first is the one an unbound calendar opens on. A booking page that only lists and a planner without a list are the same family.',
+    note: '[views] sets the switcher and its order; the first is the one an unbound calendar opens on. A booking page that only lists and a planner without a list are the same component.',
     snippet: defineSnippet({
       id: 'event-calendar-angular-views',
       language: 'angular',
@@ -537,11 +537,11 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'detail',
     title: 'Opening an event',
-    note: 'With an ng-template carrying slEventCalendarDetail the family opens a popover anchored to the event and gives it back focus on close. Without one, (openEventRequest) asks and the application opens its own drawer; the open event keeps aria-expanded either way.',
+    note: 'With an ng-template carrying slEventCalendarDetail the calendar opens a popover anchored to the event and gives it back focus on close. Without one, (openEventRequest) asks and the application opens its own drawer; the open event keeps aria-expanded either way.',
     snippet: defineSnippet({
       id: 'event-calendar-angular-detail',
       language: 'angular',
-      label: 'A detail the family hosts',
+      label: 'A detail the calendar hosts',
       source: `<div slEventCalendar [events]="events">
   <ng-template slEventCalendarDetail let-occurrence let-close="close">
     <app-event-summary [occurrence]="occurrence" (edit)="close()" />
@@ -660,7 +660,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'custom-event',
     title: 'Drawing the inside of an event',
-    note: 'An ng-template with slEventCalendarEvent replaces what an event shows and keeps the element, its name, its focus and its geometry. The context says where it is drawn — lane, bar, block or list — and the time the family would write.',
+    note: 'An ng-template with slEventCalendarEvent replaces what an event shows and keeps the element, its name, its focus and its geometry. The context says where it is drawn — lane, bar, block or list — and the time the calendar would write.',
     snippet: defineSnippet({
       id: 'event-calendar-angular-custom-event',
       language: 'angular',
@@ -1018,7 +1018,7 @@ export const ANGULAR_EVENT_CALENDAR_DOCS = {
         'TemplateRef<{ $implicit, close }>',
         '—',
         'content',
-        'Given, the family hosts the detail popover',
+        'Given, the calendar hosts the detail popover',
       ],
       [
         'ng-template[slEventCalendarContextMenu]',
@@ -1062,7 +1062,6 @@ export const ANGULAR_EVENT_CALENDAR_DOCS = {
       'No Authoring Practices pattern covers a calendar of events. The month and the week are the layout grid of the Grid pattern with the day as its cell: one cell holds the tab stop, arrows move the day, Enter goes into the day’s widgets and Escape or F2 comes back out.',
       'Every event is named by its own content and a visually hidden continuation: the whole range, the calendar, the status and whether it repeats. Position and color state nothing the words do not; a multi-day bar is heard as continuing on each day it crosses.',
       'The title is a heading and a polite live region, so paging by key announces the new period; a chosen stretch is announced once through the shared live announcer, and a wait once when its indicator appears.',
-      'The title and the list days are role="heading" with aria-level from the level input, because an Angular template cannot choose an element’s tag at run time; the React binding writes h2 to h6. Both expose the same heading to a screen reader.',
       'Every move a pointer makes has a key: with an editable event focused, Alt and the arrows move it a slot or a day, and Alt with Shift moves its end. The request is announced once with the title and the new range, and focus stays on the event where it lands. A destination canDrop refuses is passed over for the next allowed one; with none in reach the event stays and the refusal is announced.',
       'With a context menu template, Shift+F10 and the ContextMenu key open the menu on the focused event, or on the selection or the day of the focused cell; the menu is named by the event’s title or the stretch in words, and closing it returns focus to where it was.',
       'No single-letter shortcut is bound: a calendar lives in a page with shortcuts of its own, and a bare letter in a grid collides with a screen reader’s quick navigation.',
