@@ -124,7 +124,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'Title, description, time, actions, in that order, or what renderItem returns. Its first line is centerd on the visual.',
+      'Title, description, time, actions, in that order, or what renderItem returns. Its first line is centered on the visual.',
   },
   {
     part: 'description',
@@ -177,7 +177,7 @@ const anatomy: AnatomyRow[] = [
     part: 'footer',
     element: 'div',
     required: false,
-    purpose: 'The consumer’s link from the popover to the page, centerd. Absent when not written.',
+    purpose: 'The consumer’s link from the popover to the page, centered. Absent when not written.',
   },
 ];
 
@@ -185,7 +185,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'playground',
     title: 'Playground',
-    note: 'Five notifications of the Nexora sales desk over a store that answers every request. Mark one read, dismiss one, switch to Unread, and use the controls below to change the size, the rank, how more loads and which item controls exist.',
+    note: 'Five notifications of the Northwind sales desk over a store that answers every request. Mark one read, dismiss one, switch to Unread, and use the controls below to change the size, the rank, how more loads and which item controls exist.',
     snippet: defineSnippet({
       id: 'notification-center-react-playground',
       language: 'tsx',
@@ -254,7 +254,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'arrivals',
     title: 'Arrivals are held while the reader reads',
-    note: 'Focus an article, then press Chegam duas: the list stays where it is and a pill counts what arrived. Press the pill — or PageUp from the first article, then Enter — and the two show at the top with focus on the first. Press Chegam duas without focus in the feed and they show at once. Under arrivals="show" nothing is ever held.',
+    note: 'Focus an article, then press the button that delivers two notifications: the list stays where it is and a pill counts what arrived. Press the pill — or PageUp from the first article, then Enter — and the two show at the top with focus on the first. Press the same button without focus in the feed and they show at once. Under arrivals="show" nothing is ever held.',
     snippet: defineSnippet({
       id: 'notification-center-react-arrivals',
       language: 'tsx',
@@ -437,7 +437,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'notification-center-react-defaults',
       language: 'tsx',
       label: 'Once, for the application',
-      source: `<NotificationCenterDefaultsProvider growing="button" size="sm" timeZone="Europe/Lisbon">
+      source: `<NotificationCenterDefaultsProvider growing="button" size="sm" timeZone="America/Chicago">
   <App />
 </NotificationCenterDefaultsProvider>;`,
     }),

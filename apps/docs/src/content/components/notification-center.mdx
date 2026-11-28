@@ -1,0 +1,78 @@
+---
+title: Notification center
+description: Lists notifications with read state, views, groups, held arrivals and item actions over a store the application owns.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## The store owns read and removal
+
+`items` is the application's array. The center keeps no fact of its own: a press on the check or the x asks for a change, and the row changes when the array changes. React calls `onReadChange({ keys, read })` and `onRemove(key)`; Angular emits `readRequest` and `removeRequest`. Mark all asks for every unread shown key at once and is disabled while nothing is unread. `Delete` on a focused article asks to remove it with the reason `keyboard`. The title is a link when the item has an `href`. `tone` sets the glyph of the row and the wash an unread row stands on. The header's own controls go in `actions` in React and in an element with `slNotificationCenterActions` in Angular.
+
+## Views
+
+The strip holds `all` and `unread` unless `views` states others, and the unread tab carries the unread count. `defaultView` sets the view an uncontrolled center starts on. Pass `view` to own the view: React asks `onViewChange(next, request)` and Angular emits `viewRequest` and writes `[(view)]`. `request.cancel()` refuses the move, as the second center does for Archived. For any other view, the center shows the array the application passes. A `views` array with one entry draws no strip.
+
+<Example name="views" />
+
+## Groups
+
+`groupBy` returns the label an item is filed under. Groups follow the order in which their labels first appear in `items`, each label is a heading one rank below the title, and `aria-posinset` runs across the groups.
+
+<Example name="groups" />
+
+## Held arrivals
+
+Under `arrivals="hold"`, an item that arrives while focus is inside the feed, or while the feed's scroll container is past its start, waits behind a button that names the count. A press on that button shows the held items in the order of `items`, and a keyboard press moves focus to the first one. Under `arrivals="show"` nothing is held. A change to a shown item and a removal apply at once under both values. Press the button, then focus an article within the five seconds: only the first center holds. React calls `onReveal(count, request)`; Angular emits `revealRequest`.
+
+<Example name="arrivals" />
+
+## Loading more
+
+`growing="button"` draws a button that asks for the next page, and `growing="scroll"` draws a sentinel that asks when it scrolls into view. React calls `onLoadMore(request)` and Angular emits `loadMoreRequest`; `request.reason` is `pointer`, `keyboard` or `scroll`. `count` states how many items exist in all, which is the `aria-setsize` of each article. Unstated, the loaded number is used under `growing="none"` and `-1` while more may come. While a page loads with items shown, a waiting row stands under the feed. Both examples switch to `none` once the second page is in.
+
+<Example name="growing" />
+
+## Item controls and actions
+
+`controls` selects which of the two item controls are drawn: `both`, `read`, `dismiss` or `none`. Use `none` for a store with no per-item read state or removal. An item's own controls sit under its body: the `actions` field of the item in React, and an `slNotificationActions` template in Angular. The Angular template runs for every item of the center, so each item in this example has an action.
+
+<Example name="controls" />
+
+## Time
+
+`timeFormat` writes the time of an item as `relative` or `absolute`. A relative time keeps its absolute reading in the `title` of the `time` element. `timeZone` and `locale` format both readings, and `now` is the instant a relative time is measured from. State `now` and `timeZone` where the server and the client must render the same text, as every example here does. A defaults provider sets `size`, `level`, `growing`, `controls`, `arrivals`, `timeFormat` and `timeZone` once: `NotificationCenterDefaultsProvider` in React, `provideNotificationCenterDefaults` in Angular. A center that states a value keeps it, as the second center does.
+
+<Example name="time" />
+
+## Sizes and heading ranks
+
+`size="md"` suits a page and `size="sm"` a popover. `level` sets the rank of the header's heading: `2` on a page, `3` in a popover under a page heading, `4` one level deeper. Group labels take the rank below.
+
+<Example name="sizes" />
+
+## In a popover
+
+The center does not own open state or placement. Put it in a popover from a bell and pass `footer` in React, or an element with `slNotificationCenterFooter` in Angular, for the link to the full page. The name of the trigger carries the unread count taken from the store.
+
+<Example name="popover" />
+
+## Loading and empty states
+
+With `loading` and no items, three skeleton rows stand in the feed, hidden from assistive technology, and the feed is `aria-busy`. An empty feed shows the message `empty`, and the unread view with nothing unread shows `caughtUp`. A `ResultState` in the `empty` prop in React, or in an element with `slNotificationCenterEmpty` in Angular, replaces both.
+
+<Example name="states" />
+
+## Visuals and tones
+
+An item draws, in this order of precedence, the visual of the application, the glyph of its tone, or no visual. In React an item states `visual`; in Angular an `slNotificationVisual` template draws the visual for every item of the center. The glyph of a tone is a filled circle in the surface of the tone, one for each of `accent`, `secondary`, `info`, `success`, `warning` and `danger`. An item with neither takes the column for its words.
+
+<Example name="visual" />
+
+## Unread count and handle
+
+`onUnreadChange(count)` in React and `unreadChange` in Angular report the unread count whenever it changes, for a bell drawn elsewhere. The handle reached by `ref` in React, and by `exportAs` in Angular, offers `focus()`, `reveal()` and `markAllRead()`. `focus()` lands on the first article, or on the held-arrivals button when arrivals are held. `markAllRead()` asks for every unread shown item with the reason `programmatic`.
+
+<Example name="handle" />
