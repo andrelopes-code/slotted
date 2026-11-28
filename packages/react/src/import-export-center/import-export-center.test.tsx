@@ -1,6 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useRef, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/import-export-center/contract.json';
@@ -154,6 +155,10 @@ describe('ImportExportCenter', () => {
     render(<Center />);
     const bar = within(job('crm')).getByRole('progressbar');
     expect(bar.getAttribute('aria-valuenow')).toBe('1204');
+    /* Named by a label of its own, hidden, as Angular's and attachment's bars are. */
+    const label = bar.querySelector('[data-part="label"]');
+    expect(bar.getAttribute('aria-labelledby')).toBe(label?.id);
+    expect(label?.textContent).toBe('CRM contacts');
     expect(job('crm').querySelector('[data-part="stage"]')?.getAttribute('title')).toBe(
       'Gravando registros',
     );
@@ -464,5 +469,20 @@ describe('useJobToasts', () => {
   it('renders nothing for a job that arrives already finished', () => {
     render(<Shell jobs={[]} onView={() => {}} />);
     expect(screen.getByTestId('count').textContent).toBe('0');
+  });
+});
+
+describe('ImportExportCenter on the server', () => {
+  /** The server runs no effect: the first render already says the time a job's eta leaves. */
+  it('writes the time left of a running job from its eta', () => {
+    const running = JOBS.find((job) => job.key === 'crm')!;
+    const html = renderToString(
+      <ImportExportCenter
+        jobs={[{ ...running, eta: new Date(NOW + 180_000).toISOString() }]}
+        now={NOW}
+      />,
+    );
+
+    expect(html).toContain('left');
   });
 });

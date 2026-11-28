@@ -641,9 +641,9 @@ function Job({ context, job }: { context: JobContext; job: ImportExportJob }) {
         {job.status === 'running' ? (
           <div data-part="progress" data-part-progress="">
             <ProgressBar
-              aria-labelledby={ids.title}
               delay={0}
               hideLabel
+              label={job.title}
               max={job.progress?.max ?? 100}
               size="sm"
               tone="accent"
@@ -870,7 +870,18 @@ export function ImportExportCenter({
   /* ── The time left ─────────────────────────────────────────────────── */
 
   const samples = useRef(new Map<string, ProgressSample[]>());
-  const [remaining, setRemaining] = useState<ReadonlyMap<string, number | null>>(new Map());
+  /* The first render, the server's included, already says the time an eta leaves; the
+     effect below adds the estimate from the samples it gathers. */
+  const [remaining, setRemaining] = useState<ReadonlyMap<string, number | null>>(() => {
+    const clock = now ?? Date.now();
+    const running = jobs.filter((job) => job.status === 'running');
+    return new Map(
+      running.map((job) => [
+        job.key,
+        remainingSeconds(job, [], { now: clock, timeZone: resolvedTimeZone }),
+      ]),
+    );
+  });
   useEffect(() => {
     const clock = now ?? Date.now();
     const next = new Map<string, number | null>();
