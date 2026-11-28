@@ -750,6 +750,18 @@ describe('SlListbox, composition and escape hatches', () => {
     expect(loader.getAttribute('aria-disabled')).toBe('true');
   });
 
+  /* With nothing to list and a message written, the message stands alone, as React's. */
+  it('draws no virtual canvas for an empty collection that has a message', () => {
+    const fixture = renderTemplate(
+      `<div slListbox aria-label="Cities" virtual itemSize="32" [items]="[]">
+        <div slListboxEmpty>No city matches that name.</div>
+      </div>`,
+    );
+
+    expect(box(fixture).querySelector('[data-part="canvas"]')).toBeNull();
+    expect(box(fixture).querySelector('[data-part="empty"]')).not.toBeNull();
+  });
+
   it('carries the option value and the label a reader hears', () => {
     const fixture = renderTemplate(
       `<div slListbox aria-label="Plans">

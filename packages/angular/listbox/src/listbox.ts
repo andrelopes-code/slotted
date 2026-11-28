@@ -65,6 +65,7 @@ import type {
 } from './listbox-defaults';
 import {
   OPTION_SELECTOR,
+  SlListboxEmpty,
   SlListboxGroup,
   SlListboxOption,
   SlListboxOptionContent,
@@ -174,7 +175,9 @@ function sameKeys(a: readonly string[], b: readonly string[]) {
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => SlListbox), multi: true },
   ],
   template: `@if (collection(); as held) {
-      @if (windowed()) {
+      <!-- With nothing to list and a message written, the message stands alone. -->
+      @if (held.options.length === 0 && emptyContent()) {
+      } @else if (windowed()) {
         <div
           data-part="canvas"
           data-part-canvas=""
@@ -396,6 +399,7 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
   /* The consumer's `<ng-template slListboxOptionContent let-item>`: what one
      option of a handed collection holds, so the template says what an option is
      made of and never how it is wired. */
+  protected readonly emptyContent = contentChild(SlListboxEmpty);
   protected readonly optionContent = contentChild(SlListboxOptionContent, {
     read: TemplateRef,
   });
