@@ -640,9 +640,10 @@ export function createMessageScroller(initial: MessageScrollerOptions = {}): Mes
 
     destroy() {
       for (const cleanup of cleanups.splice(0)) cleanup();
-      for (const timer of highlightTimers.values()) window.clearTimeout(timer);
+      /* The global, not window's: a server destroys an engine it never connected. */
+      for (const timer of highlightTimers.values()) clearTimeout(timer);
       highlightTimers.clear();
-      window.clearTimeout(programmaticTimer);
+      clearTimeout(programmaticTimer);
       if (frame !== 0 && view !== null) view.cancelAnimationFrame(frame);
       frame = 0;
       parts = null;

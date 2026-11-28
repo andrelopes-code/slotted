@@ -344,3 +344,17 @@ describe('jumping', () => {
     expect(f.viewport.scrollTop).toBe(600);
   });
 });
+
+describe('a server render', () => {
+  /* A server has no window, and an engine that never connected holds no timer. */
+  it('destroys an engine that never connected', () => {
+    const scroller = createMessageScroller({ defaultPosition: 'end' });
+    vi.stubGlobal('window', undefined);
+
+    try {
+      expect(() => scroller.destroy()).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
