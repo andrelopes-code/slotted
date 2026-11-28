@@ -39,6 +39,14 @@ const key = (element: HTMLElement, init: KeyboardEventInit) =>
   element.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
 
 describe('SlColorPicker', () => {
+  it('keeps a read-only picker’s sliders enabled for assistive technology, as React does', () => {
+    const fixture = renderTemplate(`<div slColorPicker defaultValue="#2563EB" readOnly></div>`);
+    const sliders = [...root(fixture).querySelectorAll<HTMLElement>('[role="slider"]')];
+
+    expect(sliders.length).toBeGreaterThan(0);
+    for (const thumb of sliders) expect(thumb.hasAttribute('aria-disabled')).toBe(false);
+  });
+
   it('draws the anatomy and writes the color on the host', () => {
     const fixture = renderTemplate(
       `<div slColorPicker defaultValue="#2563EB" [presets]="presets" contrastWith="#FFFFFF"></div>`,

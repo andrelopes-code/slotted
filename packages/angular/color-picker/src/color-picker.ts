@@ -128,7 +128,7 @@ const optionalBoolean = (value: boolean | string | undefined) =>
         [attr.aria-roledescription]="t('areaRoleDescription')"
         [attr.aria-label]="t('area')"
         [attr.aria-valuetext]="percent(hsva().s) + ', ' + percent(hsva().v)"
-        [attr.aria-disabled]="off() || null"
+        [attr.aria-disabled]="resolvedDisabled() || null"
         [attr.tabindex]="resolvedDisabled() ? -1 : 0"
         (keydown)="areaKey($event)"
       ></div>
@@ -154,7 +154,7 @@ const optionalBoolean = (value: boolean | string | undefined) =>
           [attr.aria-valuemax]="channel === 'hue' ? 360 : 100"
           [attr.aria-valuenow]="channel === 'hue' ? round(hsva().h) : round(hsva().a * 100)"
           [attr.aria-valuetext]="channel === 'hue' ? round(hsva().h) + '°' : percent(hsva().a)"
-          [attr.aria-disabled]="off() || null"
+          [attr.aria-disabled]="resolvedDisabled() || null"
           [attr.tabindex]="resolvedDisabled() ? -1 : 0"
           (keydown)="channelKey($event, channel)"
         ></div>
