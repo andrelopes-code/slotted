@@ -175,6 +175,19 @@ describe('SlCascader', () => {
     expect(node('Portugal')?.getAttribute('aria-checked')).toBe('mixed');
   });
 
+  it('draws the root, the arrow and the tag row as React does', async () => {
+    fixture.componentInstance.mode.set('multiple');
+    fixture.componentInstance.control.setValue(['lis']);
+    await settle();
+
+    const root = fixture.nativeElement.querySelector('sl-cascader') as HTMLElement;
+    expect(root.hasAttribute('aria-label')).toBe(false);
+    expect(root.querySelector("[data-part='arrow']")?.getAttribute('aria-hidden')).toBe('true');
+    const overflow = root.querySelector("[data-part='tags'] > [data-overflow]");
+    expect(overflow?.getAttribute('data-ui')).toBe('tag');
+    expect(overflow?.hasAttribute('hidden')).toBe(true);
+  });
+
   it('refuses a disabled node', async () => {
     press('ArrowDown');
     await settle();
@@ -303,6 +316,9 @@ describe('SlCascaderPanel', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const tree = document.querySelector<HTMLElement>("[role='tree']") as HTMLElement;
+    /* The name goes to the tree; the panel's root keeps none, as React's. */
+    expect(document.querySelector('sl-cascader-panel')?.hasAttribute('aria-label')).toBe(false);
+    expect(tree.getAttribute('aria-label')).toBe('Places');
     expect(tree.getAttribute('tabindex')).toBe('0');
     expect(tree.getAttribute('aria-activedescendant')).toBe(node('Portugal')?.id);
     press('ArrowDown', tree);

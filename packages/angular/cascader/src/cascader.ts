@@ -34,6 +34,10 @@ import type { CascaderCheckedStrategy, CascaderLayoutAxis } from '@slotted/core/
 import type { TreeCollection } from '@slotted/core/collection';
 import { cascaderMessages, type CascaderMessages, type PartialMessages } from '@slotted/core/i18n';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
+import { createWidthGate } from '@slotted/core/measure';
+import type { WidthGateHandle } from '@slotted/core/measure';
+import { createCollapse } from '@slotted/core/overflow';
+import type { CollapseHandle } from '@slotted/core/overflow';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
 import { createPortalRoot } from '@slotted/core/portal';
 import type { PortalRootHandle } from '@slotted/core/portal';
@@ -56,6 +60,9 @@ import { CascaderEngine } from './cascader-engine';
 import type { CascaderLoadRequest, CascaderRoom, CascaderSelectable } from './cascader-engine';
 
 let instances = 0;
+
+/** Under this width the frame draws the summary in place of tags, as the select's does. */
+const NARROW_WIDTH = 120;
 
 const directionOf = (node: Element | null): 'ltr' | 'rtl' =>
   node !== null && node.ownerDocument.defaultView?.getComputedStyle(node).direction === 'rtl'
@@ -268,6 +275,11 @@ abstract class CascaderBase<T> {
     'data-ui-cascader': '',
     'data-part': 'root',
     'data-part-root': '',
+    /* The name a page writes on the element is forwarded to the trigger, and
+       the root keeps none: ARIA 1.2 does not name a generic element. */
+    '[attr.aria-label]': 'null',
+    '[attr.aria-labelledby]': 'null',
+    '[attr.data-narrow]': "narrow() ? '' : null",
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-full-width]': "resolvedFullWidth() ? '' : null",
@@ -324,7 +336,7 @@ abstract class CascaderBase<T> {
     </button>
 
     @if (engine.multiple && engine.emitted().length > 0) {
-      <span data-part="tags" data-part-tags="">
+      <span #tags data-part="tags" data-part-tags="">
         @for (key of engine.emitted(); track key) {
           <span
             data-ui="tag"
@@ -349,6 +361,21 @@ abstract class CascaderBase<T> {
             </button>
           </span>
         }
+        <span
+          #chipOverflow
+          data-ui="tag"
+          data-ui-tag=""
+          data-part="root"
+          data-part-root=""
+          data-size="sm"
+          data-variant="soft"
+          data-overflow
+          hidden
+        >
+          <span data-part="body" data-part-body=""
+            ><span data-part="label" data-part-label="">+{{ collapsedCount() || 1 }}</span></span
+          >
+        </span>
       </span>
     }
 
@@ -375,7 +402,7 @@ abstract class CascaderBase<T> {
           <circle cx="12" cy="12" r="8.875" pathLength="100" /></svg
       ></span>
     } @else {
-      <span data-part="arrow" data-part-arrow=""
+      <span data-part="arrow" data-part-arrow="" aria-hidden="true"
         ><span slIcon><svg slGlyph name="chevron-down"></svg></span
       ></span>
     }
@@ -543,6 +570,14 @@ export class SlCascader<T = unknown>
   private readonly viewContainer = inject(ViewContainerRef);
   private readonly template = viewChild.required<TemplateRef<unknown>>('layer');
   private readonly triggerRef = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  /* The tag row, collapsed as the select's is: what overruns hides behind a measured +N,
+     and under NARROW_WIDTH the frame has no room for a tag at all. */
+  private readonly tags = viewChild<ElementRef<HTMLElement>>('tags');
+  private readonly chipOverflow = viewChild<ElementRef<HTMLElement>>('chipOverflow');
+  protected readonly collapsedCount = signal(0);
+  protected readonly narrow = signal(false);
+  private collapse: CollapseHandle | null = null;
+  private widthGate: WidthGateHandle | null = null;
 
   private view: EmbeddedViewRef<unknown> | null = null;
   private portalRoot: PortalRootHandle | null = null;
@@ -568,6 +603,23 @@ export class SlCascader<T = unknown>
 
     effect(() => {
       this.engine.closeOnSelect = this.closeOnSelect() ?? this.defaults.closeOnSelect;
+    });
+
+    effect(() => {
+      const row = this.tags()?.nativeElement ?? null;
+      const trigger = this.chipOverflow()?.nativeElement ?? null;
+      untracked(() => this.watchTags(row, trigger));
+    });
+
+    /* A value arriving or leaving changes what there is to fit. */
+    effect(() => {
+      this.engine.emitted();
+      untracked(() => this.collapse?.refresh());
+    });
+
+    inject(DestroyRef).onDestroy(() => {
+      this.collapse?.destroy();
+      this.widthGate?.destroy();
     });
 
     let wasOpen = false;
@@ -644,6 +696,29 @@ export class SlCascader<T = unknown>
   protected onTriggerClick(event: MouseEvent) {
     if (this.resolvedDisabled()) return;
     this.setOpen(!this.open(), event.detail === 0 ? 'keyboard' : 'pointer', event);
+  }
+
+  private watchTags(row: HTMLElement | null, trigger: HTMLElement | null) {
+    this.collapse?.destroy();
+    this.collapse = null;
+    this.widthGate?.destroy();
+    this.widthGate = null;
+    this.narrow.set(false);
+    if (row === null || trigger === null) {
+      this.collapsedCount.set(0);
+      return;
+    }
+
+    this.widthGate = createWidthGate(this.host, {
+      at: NARROW_WIDTH,
+      onChange: (narrow) => this.narrow.set(narrow),
+    });
+    this.collapse = createCollapse(row, {
+      collapsible: () => true,
+      onChange: (units) => this.collapsedCount.set(units.length),
+      trigger: () => trigger,
+      units: () => [...row.querySelectorAll<HTMLElement>(':scope > *:not([data-overflow])')],
+    });
   }
 
   protected onRemove(key: string, event: MouseEvent) {
@@ -836,6 +911,8 @@ export class SlCascader<T = unknown>
     'data-ui-cascader': '',
     'data-part': 'content',
     'data-part-content': '',
+    /* The name is the tree's; the panel's root keeps none. */
+    '[attr.aria-label]': 'null',
     '[attr.data-layout]': 'engine.layout()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-selection]': "engine.multiple ? 'multiple' : null",
