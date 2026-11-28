@@ -74,6 +74,16 @@ describe('Stepper', () => {
     expect(html).toContain('data-complete');
   });
 
+  it('names what a step’s trigger controls on the trigger alone, as Angular does', () => {
+    render(<Checkout stepProps={{ 0: { 'aria-controls': 'checkout-form' } }} />);
+
+    const item = root().querySelector('[data-part="item"]') as HTMLElement;
+    expect(item.hasAttribute('aria-controls')).toBe(false);
+    expect(item.querySelector('[data-part="trigger"]')?.getAttribute('aria-controls')).toBe(
+      'checkout-form',
+    );
+  });
+
   it('names the sequence without claiming a role the guide refuses', () => {
     render(<Checkout messages={{ label: 'Checkout' }} />);
 

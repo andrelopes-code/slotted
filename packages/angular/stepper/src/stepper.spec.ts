@@ -30,6 +30,7 @@ import { provideStepperDefaults } from './stepper.constants';
           [disabled]="closed().includes(i) ? true : undefined"
           [invalid]="failed().includes(i)"
           [loading]="waiting().includes(i)"
+          [controls]="i === 0 ? 'checkout-form' : undefined"
         >
           <div slStepperPanel>Body of {{ name }}</div>
         </li>
@@ -80,6 +81,9 @@ describe('SlStepper', () => {
     expect(item(0).tagName).toBe('LI');
     expect(trigger(0).querySelector('[data-part="marker"]')?.textContent?.trim()).toBe('1');
     expect(trigger(0).querySelector('[data-part="label"]')?.textContent).toContain('Cart');
+    expect(item(0).hasAttribute('aria-controls')).toBe(false);
+    expect(trigger(0).getAttribute('aria-controls')).toBe('checkout-form');
+    expect(trigger(1).hasAttribute('aria-controls')).toBe(false);
   });
 
   it('names the sequence without claiming a role the guide refuses', () => {

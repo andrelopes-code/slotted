@@ -156,6 +156,7 @@ export function StepperStep({
   marker,
   ref,
   render,
+  'aria-controls': ariaControls,
   ...nativeProps
 }: StepperStepProps) {
   /**
@@ -198,7 +199,8 @@ export function StepperStep({
   );
 
   const triggerProps = {
-    'aria-controls': nativeProps['aria-controls'],
+    /* What the trigger controls is the trigger's alone; the item names nothing. */
+    'aria-controls': ariaControls,
     'aria-current': current ? ('step' as const) : undefined,
     'data-index': index,
     'data-part': 'trigger',

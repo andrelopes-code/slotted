@@ -282,6 +282,7 @@ export class SlStepperList {
           [attr.aria-current]="current() ? 'step' : null"
           [attr.data-index]="index()"
           [id]="stepper.triggerId(index())"
+          [attr.aria-controls]="controls() ?? null"
           data-part="trigger"
           data-part-trigger=""
         >
@@ -295,6 +296,7 @@ export class SlStepperList {
           [attr.data-index]="index()"
           [attr.href]="unreachable() ? null : (href() ?? null)"
           [id]="stepper.triggerId(index())"
+          [attr.aria-controls]="controls() ?? null"
           data-part="trigger"
           data-part-trigger=""
           (click)="activate($event)"
@@ -308,6 +310,7 @@ export class SlStepperList {
           [attr.aria-disabled]="unreachable() ? 'true' : null"
           [attr.data-index]="index()"
           [id]="stepper.triggerId(index())"
+          [attr.aria-controls]="controls() ?? null"
           data-part="trigger"
           data-part-trigger=""
           type="button"
@@ -375,6 +378,8 @@ export class SlStepperStep {
   readonly stepper = inject(SlStepper);
 
   readonly label = input<string | undefined>(undefined);
+  /** The id of what the trigger controls, such as a wizard's step form. */
+  readonly controls = input<string | undefined>(undefined);
   readonly description = input<string | undefined>(undefined);
   readonly complete = input(undefined, { transform: optionalBoolean });
   readonly disabled = input(undefined, { transform: optionalBoolean });
