@@ -85,7 +85,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div around a TextField',
     required: false,
     purpose:
-      'type="search", clearable, one size step below the family. Absent under searchable={false}.',
+      'type="search", clearable, one size step below the transfer. Absent under searchable={false}.',
   },
   {
     part: 'search-icon',
@@ -210,7 +210,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'search',
     title: 'Searching a pane',
-    note: 'Type fabio or design: the label and the description are searched in the locale, accents apart. The count says 1 of 12 shown, Add all moves only what is shown, and nothing matching says so over a search mark.',
+    note: 'Type fabian or design: the label and the description are searched in the locale, accents apart. The count says 1 of 12 shown, Add all moves only what is shown, and nothing matching says so over a search mark.',
     snippet: defineSnippet({
       id: 'transfer-react-search',
       language: 'tsx',
@@ -293,7 +293,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the transfer does not choose',
     note: 'A description under the name, an unbroken permission key, a translated title that wraps, and a chosen key the collection does not hold — drawn with the key itself, in the muted mono ink, never dropped.',
     snippet: defineSnippet({
       id: 'transfer-react-content',
@@ -332,13 +332,11 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'transfer-react-labels',
       language: 'tsx',
-      label: 'Permissions in Portuguese',
-      source: `<SlottedProvider locale="pt-BR" catalogs={{ 'pt-BR': PT_BR }}>
-  <Transfer
-    items={permissions}
-    messages={{ target: 'Concedidas', moveToTarget: 'Conceder', moveToSource: 'Revogar' }}
-  />
-</SlottedProvider>;`,
+      label: 'Permissions, granted and revoked',
+      source: `<Transfer
+  items={permissions}
+  messages={{ target: 'Granted', moveToTarget: 'Grant', moveToSource: 'Revoke' }}
+/>;`,
     }),
   },
   {
@@ -348,7 +346,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'transfer-react-keyboard',
       language: 'tsx',
-      label: 'The keys are the family’s',
+      label: 'The keys are the transfer’s',
       source: `<Transfer items={people} reorderable />;`,
     }),
   },
@@ -395,7 +393,7 @@ const events: EventRow[] = [
   {
     name: 'onKeyDown and the other native handlers',
     payload: 'the element’s own event',
-    when: 'Reach the root. The family’s own keys are taken in the capture phase of each list, so a handler that calls preventDefault() there first keeps the key.',
+    when: 'Reach the root. The transfer’s own keys are taken in the capture phase of each list, so a handler that calls preventDefault() there first keeps the key.',
   },
 ];
 
@@ -440,7 +438,7 @@ export const REACT_TRANSFER_DOCS = {
         '(item: T, { side, resolved }) => ReactNode',
         'label and description',
         'Transfer',
-        'The content of one option inside the check the family draws; write it with ListboxLabel, ListboxDescription and ListboxMeta',
+        'The content of one option inside the check the transfer draws; write it with ListboxLabel, ListboxDescription and ListboxMeta',
       ],
       [
         'targetKeys',
@@ -639,10 +637,10 @@ export const REACT_TRANSFER_DOCS = {
       ],
     ]),
     accessibility: [
-      'No WAI-ARIA pattern names a dual list; the APG’s Listboxes with Rearrangeable Options example is the closest, and the family follows its second example: each side is a multi-select listbox named by its title, Enter adds from the available list, Delete removes from the chosen one, and Alt+ArrowUp/Down moves an option with focus kept on it.',
+      'No WAI-ARIA pattern names a dual list; the APG’s Listboxes with Rearrangeable Options example is the closest, and the transfer follows its second example: each side is a multi-select listbox named by its title, Enter adds from the available list, Delete removes from the chosen one, and Alt+ArrowUp/Down moves an option with focus kept on it.',
       'Each list is the Listbox family, so its own keyboard stands inside the pane: arrows, Home, End, PageUp, PageDown, Space, Shift ranges, Control+A and typeahead. Enter is the one key taken from it — the listbox selects with it, and here it moves — and Space still selects.',
       'The move buttons say their shortcut through aria-keyshortcuts and keep their focus stop with aria-disabled when there is nothing to move, so the button that just emptied its own selection does not drop focus on the page.',
-      'Every move is announced through the shared polite live region — “Ana Souza moved to Chosen”, “3 moved to Available”, “Revenue moved to position 2” — and a list that a move emptied hands focus to the other list rather than to nothing.',
+      'Every move is announced through the shared polite live region — “Anna Stone moved to Chosen”, “3 moved to Available”, “Revenue moved to position 2” — and a list that a move emptied hands focus to the other list rather than to nothing.',
       'A disabled item keeps its place and aria-disabled, and is skipped by the arrows, by select-all and by Add all; a key the collection does not hold is still announced by its key.',
     ],
     snippets: [
@@ -694,7 +692,7 @@ export const REACT_TRANSFER_DOCS = {
       defineSnippet({
         id: 'transfer-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the transfer for an application',
         source: `[data-ui='transfer'] {
   --slotted-transfer-pane-min-inline-size: 16rem;
 }`,

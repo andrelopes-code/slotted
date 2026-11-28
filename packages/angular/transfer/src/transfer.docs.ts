@@ -86,7 +86,7 @@ const anatomy: AnatomyRow[] = [
     part: 'search',
     element: 'div around an slTextField',
     required: false,
-    purpose: 'type="search", clearable, one size step below the family.',
+    purpose: 'type="search", clearable, one size step below the transfer.',
   },
   {
     part: 'search-icon',
@@ -194,7 +194,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'search',
     title: 'Searching a pane',
-    note: 'Type fabio or design: the label and the description are searched in the locale, accents apart. The count says 1 of 12 shown, Add all moves only what is shown, and nothing matching says so over a search mark.',
+    note: 'Type fabian or design: the label and the description are searched in the locale, accents apart. The count says 1 of 12 shown, Add all moves only what is shown, and nothing matching says so over a search mark.',
     snippet: defineSnippet({
       id: 'transfer-angular-search',
       language: 'angular',
@@ -278,7 +278,7 @@ const scenes: ReferenceSceneMeta[] = [
   },
   {
     id: 'content',
-    title: 'Content the family did not choose',
+    title: 'Content the transfer does not choose',
     note: 'A description under the name, an unbroken permission key, a translated title that wraps, and a chosen key the collection does not hold — drawn with the key itself, in the muted mono ink, never dropped.',
     snippet: defineSnippet({
       id: 'transfer-angular-content',
@@ -306,12 +306,16 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'labels',
     title: 'Words for another product',
-    note: 'Every word is a message: the titles, the four moves, the counts and the announcements. provideSlotted sets the language once; an instance lays its own words over it.',
+    note: 'Every word is a message: the titles, the four moves, the counts and the announcements. The language in force sets them once; an instance lays its own words over it.',
     snippet: defineSnippet({
       id: 'transfer-angular-labels',
-      language: 'ts',
-      label: 'Permissions in Portuguese',
-      source: `providers: [provideSlotted({ locale: 'pt-BR', catalogs: { 'pt-BR': PT_BR } })];`,
+      language: 'angular',
+      label: 'Permissions, granted and revoked',
+      source: `<div
+  slTransfer
+  [items]="permissions"
+  [messages]="{ target: 'Granted', moveToTarget: 'Grant', moveToSource: 'Revoke' }"
+></div>`,
     }),
   },
   {
@@ -321,7 +325,7 @@ const scenes: ReferenceSceneMeta[] = [
     snippet: defineSnippet({
       id: 'transfer-angular-keyboard',
       language: 'angular',
-      label: 'The keys are the family’s',
+      label: 'The keys are the transfer’s',
       source: `<div slTransfer reorderable [items]="people"></div>`,
     }),
   },
@@ -578,7 +582,7 @@ export const ANGULAR_TRANSFER_DOCS = {
         'ng-template, let-item, side',
         'label and description',
         'a child template',
-        'The content of one option inside the check the family draws',
+        'The content of one option inside the check the transfer draws',
       ],
       [
         'slTransferFooter',
@@ -610,11 +614,11 @@ export const ANGULAR_TRANSFER_DOCS = {
       ],
     ]),
     accessibility: [
-      'No WAI-ARIA pattern names a dual list; the APG’s Listboxes with Rearrangeable Options example is the closest, and the family follows its second example: each side is a multi-select listbox named by its title, Enter adds from the available list, Delete removes from the chosen one, and Alt+ArrowUp/Down moves an option with focus kept on it.',
+      'No WAI-ARIA pattern names a dual list; the APG’s Listboxes with Rearrangeable Options example is the closest, and the transfer follows its second example: each side is a multi-select listbox named by its title, Enter adds from the available list, Delete removes from the chosen one, and Alt+ArrowUp/Down moves an option with focus kept on it.',
       'Each list is the slListbox family, so its own keyboard stands inside the pane: arrows, Home, End, PageUp, PageDown, Space, Shift ranges, Control+A and typeahead. Enter is the one key taken from it — the listbox selects with it, and here it moves — and Space still selects.',
       'The move buttons say their shortcut through aria-keyshortcuts and keep their focus stop with aria-disabled when there is nothing to move, so the button that just emptied its own selection does not drop focus on the page.',
-      'Every move is announced through the shared polite live region — “Ana Souza moved to Chosen”, “3 moved to Available” — and a list that a move emptied hands focus to the other list rather than to nothing.',
-      'The select-all box is named on its input, “Select all in Available”: the slCheckbox family takes its name from its label and offers no input for one, so the family writes aria-label on the control after each render and leaves the label empty.',
+      'Every move is announced through the shared polite live region — “Anna Stone moved to Chosen”, “3 moved to Available” — and a list that a move emptied hands focus to the other list rather than to nothing.',
+      'The select-all box is named on its input, “Select all in Available”: the slCheckbox family takes its name from its label and offers no input for one, so the transfer writes aria-label on the control after each render and leaves the label empty.',
     ],
     snippets: [
       defineSnippet({
@@ -637,7 +641,7 @@ export const ANGULAR_TRANSFER_DOCS = {
       defineSnippet({
         id: 'transfer-theming',
         language: 'css',
-        label: 'Retuning the family for an application',
+        label: 'Retuning the transfer for an application',
         source: `[data-ui='transfer'] {
   --slotted-transfer-pane-min-inline-size: 16rem;
 }`,

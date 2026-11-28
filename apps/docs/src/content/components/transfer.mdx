@@ -1,0 +1,78 @@
+---
+title: Transfer
+description: Moves items between an available list and a chosen list, with search, selection, order and keyboard on each side.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## Two lists
+
+`Transfer` in React and `slTransfer` in Angular draws an available list, a chosen list and the move buttons between them. `items` is the whole collection, both sides, and the keys in the target decide which list holds each item. An item is `{ key, label, description?, disabled? }`; `getKey`, `getLabel`, `getDescription` and `isItemDisabled` read another shape. `defaultTargetKeys` sets the chosen keys at the start. The root is a group: name it with `aria-label` or `aria-labelledby`. Add moves the selected items, Add all moves every visible enabled item, and Remove and Remove all do the same toward the available list. In a list, Enter moves the selected items or, with none selected, the active one; Delete moves them back from the chosen list; Control+ArrowRight and Control+ArrowLeft move toward the pane at that side, mirrored in right-to-left. A drag moves an item to the other list: a selected item carries the pane's selection, an unselected one moves alone, and Escape cancels.
+
+## Controlled
+
+`targetKeys` and `selectedKeys` put the two values in the application's state. React calls `onTargetKeysChange(keys, request)` and `onSelectedKeysChange(keys, request)`. Angular binds `[(targetKeys)]` and `[(selectedKeys)]`, and emits `targetKeysChangeRequest` and `selectedKeysChangeRequest` with the request before the change. A request carries the `reason` and, for a move, the `direction` (`target`, `source` or `reorder`) and the `keys` that moved; `cancel()` refuses it. The selection is one set across both lists, and a move takes the moved keys out of it. Select a name, press Add, and read the line under the lists.
+
+<Example name="controlled" wide />
+
+## Search
+
+Each list has a search field. The default match is a locale-aware `contains` over the label and the description. `filter` replaces it and receives the item, the query and the side. Here the filter matches the start of a word in the label, and `defaultSourceQuery` starts the source list with the query `ca`. Under a query the count reads `4 of 8 shown`, select-all and Add all act on what is shown, and a query with no match draws a message over a search mark. `sourceQuery` and `targetQuery` own the queries: React calls `onSourceQueryChange` and `onTargetQueryChange`, Angular binds `[(sourceQuery)]` and `[(targetQuery)]`. `searchable={false}` removes the fields.
+
+<Example name="search" wide />
+
+## Order
+
+Without `reorderable` the chosen list follows the order of `items`. With it the list follows the order of `targetKeys`: a moved key joins the end, Up and Down under the move buttons move the selected items one place, and Alt+ArrowUp and Alt+ArrowDown do the same from the list. A drag inside the chosen list reorders it. Reordering is off while the chosen list has a query, because a place in a subset is not a place in the list. Seven widgets need neither search nor select-all, so the example sets `searchable` and `selectAll` to `false`. `messages` renames the chosen list.
+
+<Example name="reorder" wide />
+
+## Layout
+
+`layout="auto"`, the default, answers the width of the transfer itself: two columns from 36rem, one list at a time below. `columns` and `steps` fix the answer at any width. In steps a switch above the lists names the list that is shown, and the move buttons under it are that list's two moves. `pane` owns the shown list and `defaultPane` starts it. React calls `onPaneChange`; Angular binds `[(pane)]`. Press Chosen on the second transfer and read the line under it.
+
+<Example name="layout" wide />
+
+## Sizes
+
+`size` sets the type step of the lists; the search field and the buttons stand one step below it. `sm`, `md` and `lg` are the values, and `md` is the default. `rows` sets how many options tall each list is, and it is 8 by default; these three use 3. `TransferDefaultsProvider` in React and `provideTransferDefaults` in Angular set `size`, `layout`, `searchable`, `selectAll`, `reorderable` and `rows` once for every transfer under them. A transfer that states one of them keeps its own.
+
+<Example name="sizes" wide />
+
+## States
+
+`disabled` stops every control and keeps each item in the list it is in. `readOnly` keeps both lists reachable and selectable, asks for no move, drag or reorder, and sets `aria-disabled` on the move buttons. `invalid` draws the danger edge on both panes and sets `aria-invalid` on both lists; `required` sets `aria-required` on both. The third transfer has an empty chosen list, which a required field refuses. In Angular a `required` transfer reports `{ required: true }` to a form while its chosen list is empty.
+
+<Example name="states" wide />
+
+## Large collections
+
+`virtual` windows both lists, and `itemSize` gives the block size of one option in pixels. `overscan` sets how many options are drawn on either side of the window, 4 by default. Type-ahead, Shift+click and the moves work across the whole collection, which holds 2000 products here.
+
+<Example name="virtual" wide />
+
+## Loading pages
+
+`items` holds the whole collection, so a source that arrives in pages grows `items` as each page lands. `loading` marks the available list busy with `aria-busy`. `hasMore` draws a loading row at the end of that list, and the list asks for the next page when the reader reaches it: `onLoadMore` in React, `(loadMore)` in Angular. Scroll the available list to the end; each page takes 1.2 seconds.
+
+<Example name="loading" wide />
+
+## Option content
+
+`renderItem` in React and an `ng-template` with `slTransferItem` in Angular write what an option holds inside the check the transfer draws. Write it with the listbox parts: `ListboxLabel`, `ListboxDescription` and `ListboxMeta`, or `slListboxLabel`, `slListboxDescription` and `slListboxMeta`. The function receives the item and `{ side, resolved }`; the template receives the item and `side`. `renderFooter` in React and `slTransferFooter` in Angular put content under a list and receive the side. A disabled item, here `Cancel shipped orders`, cannot be selected or moved, stays in its list, and is skipped by Add all. A chosen key with no item, here `legacy.reports.export`, is drawn with the key as its label and is never dropped, because dropping it would change a form's value without a request.
+
+<Example name="content" wide />
+
+## Forms
+
+`name` submits one hidden input per chosen key, so a bare form posts the set. Move a name, press Save, and read what the form posted. In Angular the transfer is also a `ControlValueAccessor` whose value is the array of chosen keys, so `formControlName`, `formControl` and `ngModel` bind it, and a disabled control disables it.
+
+<Example name="form" wide />
+
+## Words
+
+Every word the transfer writes is a message: the titles, the four moves, the counts, the names of the search and select-all controls, and the announcements. `messages` lays words over the language in force, key by key, and fills the slots in braces: `{total}`, `{count}`, `{item}` and `{pane}`. The keys are `source`, `target`, `search`, `selectAll`, `count`, `countSelected`, `countFiltered`, `paneCount`, `panes`, `empty`, `noResults`, `loading`, `actions`, `moveToTarget`, `moveAllToTarget`, `moveToSource`, `moveAllToSource`, `reorder`, `moveUp`, `moveDown`, `moved`, `movedOne` and `reordered`. Every move is announced through a polite live region with `moved`, `movedOne` or `reordered`.
+
+<Example name="messages" wide />
