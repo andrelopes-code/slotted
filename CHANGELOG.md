@@ -2,6 +2,161 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.43 — 2026-11-29
+
+- docs(examples): the Angular growing example is one component, and a customer is named in plain letters
+- docs(wizard): the page of the family, with 12 examples in both frameworks
+- fix(wizard): the steps name the form while it is drawn, Angular's optional tag is whole, and a destroyed wizard restores nothing
+- fix(stepper): what a step's trigger controls is named on the trigger, in both bindings
+- docs(tour): the page of the family, with 12 examples in both frameworks
+- docs(notification-center): the page of the family, with 12 examples in both frameworks
+- docs(import-export-center): the first section names the application's store
+- docs(import-export-center): the page of the family, with 12 examples in both frameworks
+- fix(import-export-center): the views name what stands in the list's place, and Angular draws tools only when needed
+- fix(import-export-center): the React job's bar is named by its own label, and its time left is in the server render
+- fix(import-export-center): a collapsed details toggle names no details
+- docs(entity-picker): the page of the family, with 12 examples in both frameworks
+- fix(entity-picker): a React single value whose record the page holds is settled in a server render
+- docs(cascader): the page of the family, with 12 examples in both frameworks
+- fix(cascader): the Angular cascader draws its root, arrow and tag row as React does
+- docs(prompt-composer): the page of the family, with 11 examples in both frameworks
+- fix(prompt-composer): an Angular send named by its own words carries no aria-label on a server
+- docs(command-palette): the page of the family, with 12 examples in both frameworks
+- fix(command-palette): the Angular trigger keeps a drawn button's part, and the input no id
+- fix(command-palette): the React palette highlights its first row in a server render
+- fix(live-announcer): a server document builds no region and says nothing
+- docs(message-scroller): the page of the family, with 11 examples in both frameworks
+- fix(message-scroller): a consumer's click on the Angular jump runs first and can refuse it
+- fix(message-scroller): an engine that never connected is destroyed without a window
+- docs(message): the page of the family, with 12 examples in both frameworks
+- fix(message): the React message is named by its author in a server render
+- docs(upload): the page of the family, with 12 examples in both frameworks
+- fix(upload): the Angular upload takes its size, states and description from a field
+- fix(upload): the Angular upload renders on a server
+- docs(attachment): the page of the family, with 12 examples in both frameworks
+- fix(attachment): the React trigger is described by its detail and message in a server render
+- docs(event-calendar): the day-content example names its on-call staff in plain letters
+- docs(color-picker): the page of the family, with 12 examples in both frameworks
+- fix(color-picker): the Angular color field takes its variant, read-only, invalid and required states
+- fix(color-picker): a read-only Angular picker keeps its sliders enabled for assistive technology
+- docs(event-calendar): the page of the family, with 12 examples in both frameworks
+- fix(event-calendar): the Angular title and list days are native headings of the level
+- docs(media-viewer): the page of the family, with 11 examples in both frameworks
+- docs(media-viewer): the React claim story composes its bar with MediaViewerHeading
+- feat(media-viewer): React composes the bar's heading with MediaViewerHeading
+- fix(attachment): the Angular attachment group observes its removals in the browser only
+- fix(media-viewer): the Angular viewer creates its stage controller in the browser only
+- docs(carousel): the page of the family, with 12 examples in both frameworks
+- fix(carousel): a carousel that does not rotate keeps its rotation control hidden
+- docs(chart): the page of the family, with 12 examples in both frameworks
+- fix(chart): the Angular chart draws its actions box only around projected controls
+- docs(sparkline): the page of the family, with 11 examples in both frameworks
+- docs(column-manager): the Angular data-grid example types its columns by its rows
+- docs(transfer): the page of the family, with 12 examples in both frameworks
+- fix(transfer): the Angular transfer names its moves and select-all boxes in a server render
+- fix(listbox): an empty Angular listbox with a message draws no virtual canvas
+- docs(dashboard-grid): the page of the family, with 12 examples in both frameworks
+- fix(column-manager): the Angular part names are written after the view, a menu trigger's included
+- fix(dashboard-grid): the Angular grid names its controls in a server render, and its detail mark as React's
+- docs(column-manager): the page of the family, with 12 examples in both frameworks
+- fix(column-manager): the Angular manager names its footer and trigger in a server render
+- docs(saved-views): the page of the family, with 12 examples in both frameworks
+- docs(data-list): the page of the family, with 12 examples in both frameworks
+- fix(data-list): an Angular group heads itself with a native heading
+- fix(data-list): React selection checkboxes are named by their own label, as Angular's
+- docs(filter-bar): the page of the family, with 12 examples in both frameworks
+- fix(filter-bar): the Angular bar names its parts on the server and its preset select by its input
+- docs(detail-panel): the page description is quoted in its frontmatter
+- docs(fullscreen): the page of the family, with 10 examples in both frameworks
+- docs(action-bar): the page of the family, with 12 examples in both frameworks
+- docs(detail-panel): the page of the family, with 12 examples in both frameworks
+- fix(detail-panel): a React tabbed panel draws its strip and wires its sections in the server render
+- fix(detail-panel): an Angular stacked section heads itself with a native heading
+- docs(app-shell): the page of the family, with 12 examples in both frameworks
+- fix(app-shell): the React aside resizer of a closed pane stays in the DOM, hidden
+- docs(splitter): the page of the family, with 12 examples in both frameworks
+- fix(splitter): the Angular bar renders its role and values on the server
+- docs(scroll-area): the page of the family, with 12 examples in both frameworks
+- docs(highlight): the accent-folding example uses an en-US name
+- docs(markdown): the Angular renderers example compiles under strict templates
+- docs(timeline): the page of the family, with 12 examples in both frameworks
+- docs(highlight): the page of the family, with 12 examples in both frameworks
+- docs(list-item): the page of the family, with 12 examples in both frameworks
+- fix(timeline): the React current word stands beside the title, as Angular's
+- docs(code-block): the page of the family, with 12 examples in both frameworks
+- docs(markdown): the page of the family, with 12 examples in both frameworks
+- fix(code-block): the Angular block matches React's tree, highlights in the browser and folds on Escape
+- fix(markdown): a React task checkbox is named by its own label, as Angular's
+- docs(prose): the page of the family, with 12 examples in both frameworks
+- docs(stat-card): the page of the family, with 12 examples in both frameworks
+- fix(stat-card): React parts a status has no use for stay in the DOM, hidden
+- docs(status-indicator): the page of the family, with 12 examples in both frameworks
+- docs(meter): the page of the family, with 9 examples in both frameworks
+- docs(avatar-group): the page of the family, with 11 examples in both frameworks
+- fix(avatar-group): a React member past the limit stays in the DOM, hidden
+- docs(image): the page of the family, with 12 examples in both frameworks
+- fix(image): an Angular image leaves no alt on its root
+- docs(icon): the page of the family, with 10 examples in both frameworks
+- docs(form): the React examples read the submitted values by key
+- docs(typography): the page names the default tone
+- docs(typography): the page of the family, with 12 examples in both frameworks
+- docs(section): the page of the family, with 12 examples in both frameworks
+- fix(section): an Angular sticky section measures its header in the browser only
+- fix(section): a React section is named by its heading in the server render
+- docs(page): the page of the family, with 11 examples in both frameworks
+- docs(description-list): the page of the family, with 12 examples in both frameworks
+- fix(description-list): the contract and the stories give the copy feedback its real 1.5 seconds
+- docs(form): the page of the family, with 12 examples in both frameworks
+- fix(form): the Angular form renders on the server
+- docs(field-group): the page of the family, with 12 examples in both frameworks
+- fix(datetime-field): the docs exports carry the family's name
+- docs(datetime-range-picker): the page of the family, with 12 examples in both frameworks
+- docs(time-range-picker): the page of the family, with 12 examples in both frameworks
+- docs(datetime-field): the page of the family, with 12 examples in both frameworks
+- docs(time-picker): the page of the family, with 12 examples in both frameworks
+- fix(time-picker): an Angular picker hands invalid to its time field
+- docs(calendar): the page of the family, with 12 examples in both frameworks
+- docs(clock): the page of the family, with 12 examples in both frameworks
+- docs(top-navigation): the page of the family, with 12 examples in both frameworks
+- fix(top-navigation): the Angular bar draws its overflow panel in a server render
+- fix(top-navigation): a React bar with a search draws its toggle in the server render
+- docs(page-header): the page of the family, with 12 examples in both frameworks
+- fix(page-header): a React header that starts collapsed hides its area in the server render
+- docs(stepper): the page of the family, with 12 examples in both frameworks
+- fix(stepper): a React panel of another step stays in the DOM, hidden
+- fix(stepper): an explicit Angular linear=false wins over a linear default
+- fix(stepper): a React stepper reaches and marks its steps in the server render
+- docs(table-of-contents): the page of the family, with 12 examples in both frameworks
+- fix(table-of-contents): the Angular list of a source is empty in a server render
+- docs(navigation-menu): the page of the family, with 11 examples in both frameworks
+- fix(navigation-menu): the Angular root draws its surface in a server render
+- docs(side-navigation): the page of the family, with 12 examples in both frameworks
+- fix(side-navigation): a React trigger beside a link is named by the row label in the server render
+- docs(listbox): the page of the family, with 12 examples in both frameworks
+- fix(listbox): an Angular listbox inside a field takes the field's size, states and description
+- docs(tags-input): the page of the family, with 12 examples in both frameworks
+- fix(tags-input): the Angular control renders on the server and names itself once
+- docs(time-field): the page of the family, with 12 examples in both frameworks
+- docs(date-field): the Angular adornments snippet is formatted
+- docs(date-field): the page of the family, with 12 examples in both frameworks
+- docs(otp-input): the page of the family, with 12 examples in both frameworks
+- fix(otp-input): the Angular control renders on the server
+- fix(otp-input): the Angular element stays a text input and resets to defaultValue
+- docs(currency-field): the page of the family, with 12 examples in both frameworks
+- docs(rating): the page of the family, with 12 examples in both frameworks
+- docs(slider): the page of the family, with 12 examples in both frameworks
+- fix(rating): an Angular rating inside a field is named by the field label
+- fix(rating): the Angular spectrum axis names its labels tick-label, as the contract does
+- fix(slider): a native form reset returns the Angular slider to its default value
+- fix(slider): attributes written on the Angular host move to the input
+- docs(segmented-control): the page of the family, with 14 examples in both frameworks
+- fix(segmented-control): condense vertical renders on the server
+- fix(segmented-control): a mark-only segment is named once, and both bindings draw its label box
+- fix(split-button): the contract counts the seven tones of button
+- docs(split-button): the page of the family, with 11 examples in both frameworks
+- docs(toolbar): the page of the family, with 12 examples in both frameworks
+- docs(button-group): the page of the family, with 12 examples in both frameworks
+
 ## 0.1.0-beta.42 — 2026-11-26
 
 - feat(app-shell): nav-pinned holds commands above the list that scrolls
