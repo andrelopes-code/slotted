@@ -3,3 +3,7 @@ export const SITE_NAME = 'Slotted';
 
 /** The address of a site path: Astro prefixes its assets with `base`, and no written link. */
 export const sitePath = (path: string): string => `${import.meta.env.BASE_URL}${path}`;
+
+export const GITHUB_URL = 'https://github.com/andrelopes-code/slotted';
+
+export const NPM_URL = 'https://www.npmjs.com/package/@slotted/react';

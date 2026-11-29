@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 
 import HeaderTools, { type SearchEntry } from '../islands/HeaderTools';
-import { SITE_NAME, sitePath } from '../lib/site';
+import { GITHUB_URL, SITE_NAME, sitePath } from '../lib/site';
 import type { Framework } from '../runtime/frameworks';
 import { docsNav } from '../lib/nav';
 
@@ -39,35 +39,72 @@ const search: SearchEntry[] = [
 
 const links = [
   { label: 'Docs', href: sitePath('/foundations/introduction/'), match: '/foundations/' },
-  {
-    label: 'Components',
-    href: sitePath(`/${docsFramework}/components/field/`),
-    match: '/components/',
-  },
+  { label: 'React', href: sitePath('/react/components/field/'), match: '/react/' },
+  { label: 'Angular', href: sitePath('/angular/components/field/'), match: '/angular/' },
 ];
 ---
 
 <header class="docs-header">
-  <div class="docs-header-inner">
-    <a class="docs-brand" href={sitePath('/')}>{SITE_NAME}</a>
-    <nav class="docs-header-nav" aria-label="Primary">
-      {
-        links.map((link) => (
-          <a href={link.href} aria-current={path.includes(link.match) ? 'page' : undefined}>
-            {link.label}
-          </a>
-        ))
-      }
-    </nav>
-    <div class="docs-header-tools">
-      <HeaderTools
-        client:idle={{ timeout: 1500 }}
-        framework={framework}
-        frameworkHrefs={frameworkHrefs}
-        search={search}
-        nav={nav}
-        path={path}
-      />
-    </div>
+  <a class="docs-brand" href={sitePath('/')}>{SITE_NAME}</a>
+  <nav class="docs-header-nav" aria-label="Primary">
+    <span class="docs-header-glide" aria-hidden="true"></span>
+    {
+      links.map((link) => (
+        <a href={link.href} aria-current={path.includes(link.match) ? 'page' : undefined}>
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="docs-header-tools">
+    <HeaderTools
+      client:idle={{ timeout: 1500 }}
+      framework={framework}
+      frameworkHrefs={frameworkHrefs}
+      search={search}
+      nav={nav}
+      path={path}
+    />
+    <a class="docs-github" href={GITHUB_URL} aria-label={`${SITE_NAME} on GitHub`} title="GitHub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path
+          d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"
+        ></path>
+      </svg>
+    </a>
   </div>
 </header>
+
+<script>
+  // The glide follows the pointer across the navigation and returns to the current page.
+  const nav = document.querySelector<HTMLElement>('.docs-header-nav');
+  const current = nav?.querySelector<HTMLAnchorElement>('a[aria-current]') ?? null;
+
+  function glideTo(link: HTMLAnchorElement | null) {
+    if (!nav) return;
+
+    if (!link) {
+      delete nav.dataset['glide'];
+      return;
+    }
+
+    nav.style.setProperty('--docs-glide-x', `${link.offsetLeft}px`);
+    nav.style.setProperty('--docs-glide-w', `${link.offsetWidth}px`);
+    nav.dataset['glide'] = 'on';
+  }
+
+  nav?.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+    link.addEventListener('pointerenter', () => {
+      glideTo(link);
+    });
+    link.addEventListener('focus', () => {
+      glideTo(link);
+    });
+  });
+
+  nav?.addEventListener('pointerleave', () => {
+    glideTo(current);
+  });
+
+  glideTo(current);
+</script>

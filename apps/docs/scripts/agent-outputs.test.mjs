@@ -125,11 +125,11 @@ test('a component page declares its Markdown and the index', () => {
 /* The links inside an example are sample content and name no page of the site. */
 const SITE_LINKS = [
   'head link[href^="/"]',
-  '.docs-header a',
+  '.docs-header a:not([href^="https://"])',
   '.docs-nav a',
   '.docs-crumbs a',
-  '.hero-actions a',
-  '.catalog-list a',
+  '.home-actions a',
+  '.home-catalog a',
 ].join(', ');
 
 for (const page of [

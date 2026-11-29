@@ -24,8 +24,18 @@
     --docs-ink-2: color-mix(in oklab, var(--slotted-text) 72%, var(--slotted-surface));
     --docs-hatch: repeating-linear-gradient(315deg, var(--docs-line) 0 1px, transparent 0 50%);
     --docs-frame-radius: calc(var(--slotted-radius-lg) + var(--slotted-space-2));
-    /* The page's ground: the base surface in light, the darkest step of the ramp in dark. */
-    --docs-canvas: var(--slotted-surface);
+    /* The site's palette: a cool ground, a navy ink, the theme's accent as the one color. */
+    --docs-canvas: #f8f9fc;
+    --docs-surface: #ffffff;
+    --docs-ink: #0e1530;
+    --docs-text: #36405c;
+    --docs-muted: #6b7493;
+    --docs-faint: #9aa2bd;
+    --docs-line-strong: #cfd5e4;
+    --docs-tint: #eef1fe;
+    --docs-brand: var(--slotted-tone-accent-solid);
+    --docs-brand-ink: var(--slotted-tone-accent-text);
+    --docs-shadow: 0 1px 2px rgb(14 21 48 / 4%);
     scroll-padding-top: calc(var(--docs-header-h) + var(--slotted-space-8));
     -webkit-text-size-adjust: 100%;
     scrollbar-color: color-mix(in oklab, var(--slotted-text) 22%, transparent) transparent;
@@ -33,7 +43,26 @@
 
   :root[data-slotted-scheme='dark'] {
     --docs-line-amount: 10%;
-    --docs-canvas: var(--slotted-surface-sunken);
+    --docs-canvas: #0a0a0b;
+    --docs-surface: #111113;
+    --docs-ink: #f4f4f5;
+    --docs-text: #d6d6d9;
+    --docs-muted: #9a9aa1;
+    --docs-faint: #626268;
+    --docs-line-strong: #2e2e33;
+    --docs-tint: #18181b;
+    --docs-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+  }
+
+  :root[data-slotted-scheme='high-contrast'] {
+    --docs-canvas: var(--slotted-surface);
+    --docs-surface: var(--slotted-surface);
+    --docs-ink: var(--slotted-text);
+    --docs-text: var(--slotted-text);
+    --docs-muted: var(--slotted-text-muted);
+    --docs-faint: var(--slotted-text-muted);
+    --docs-line-strong: var(--slotted-border-strong);
+    --docs-tint: var(--slotted-tone-secondary-subtle-hover);
   }
 
   /*
@@ -88,7 +117,7 @@
   body {
     margin: 0;
     background: var(--docs-canvas);
-    color: var(--slotted-text);
+    color: var(--docs-text);
     font-family: var(--slotted-font-family-sans);
     font-size: var(--slotted-font-size-lg);
     line-height: var(--docs-leading);
@@ -107,7 +136,8 @@
     .docs-prose a:not(.docs-example a),
     .docs-skip,
     .docs-search,
-    .home a:not(.stage a)
+    .docs-github,
+    .home a
   ):focus-visible {
     outline: var(--slotted-focus-ring-width) solid var(--slotted-focus-ring-color);
     outline-offset: var(--slotted-focus-ring-offset);
@@ -131,93 +161,112 @@
     translate: 0 0;
   }
 
-  /* ── Header ─────────────────────────────────────────────────────────── */
+  /* ── Header: brand, centered navigation, tools ─────────────────────── */
 
   .docs-header {
     position: sticky;
     inset-block-start: 0;
     z-index: 40;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
     block-size: var(--docs-header-h);
+    padding-inline: var(--docs-gutter);
     border-block-end: 1px solid var(--docs-line);
     background: color-mix(in oklab, var(--docs-canvas) 90%, transparent);
     backdrop-filter: blur(10px);
   }
 
-  .docs-header-inner {
-    display: flex;
-    align-items: center;
-    gap: var(--slotted-space-9);
-    block-size: 100%;
-    padding-inline: var(--docs-gutter);
-  }
-
   .docs-brand {
-    color: var(--slotted-text);
-    font-size: var(--slotted-font-size-lg);
-    font-weight: var(--slotted-font-weight-semibold);
-    letter-spacing: -0.02em;
+    justify-self: start;
+    color: var(--docs-ink);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
     text-decoration: none;
   }
 
   .docs-header-nav {
+    position: relative;
     display: none;
-    gap: var(--slotted-space-8);
-    font-size: var(--slotted-font-size-md);
-    line-height: var(--slotted-line-height-md);
+    gap: 0.25rem;
   }
 
   .docs-header-nav a {
-    color: var(--docs-ink-2);
+    position: relative;
+    z-index: 1;
+    padding: 0.4375rem 0.875rem;
+    color: var(--docs-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
     text-decoration: none;
     transition: color var(--slotted-duration-short) var(--slotted-easing-standard);
   }
 
   .docs-header-nav a:hover,
+  .docs-header-nav a:focus-visible,
   .docs-header-nav a[aria-current] {
-    color: var(--slotted-text);
+    color: var(--docs-ink);
+  }
+
+  .docs-header-nav a:focus-visible {
+    outline: none;
+  }
+
+  /* The glide: one tinted pill that moves to the link under the pointer. */
+  .docs-header-glide {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--docs-glide-x, 0);
+    inline-size: var(--docs-glide-w, 0);
+    border-radius: 8px;
+    background: var(--docs-tint);
+    opacity: 0;
+    transition:
+      inset-inline-start 240ms cubic-bezier(0.3, 0.7, 0.2, 1),
+      inline-size 240ms cubic-bezier(0.3, 0.7, 0.2, 1),
+      opacity var(--slotted-duration-short) ease;
+  }
+
+  .docs-header-nav[data-glide] .docs-header-glide {
+    opacity: 1;
   }
 
   .docs-header-tools {
     display: flex;
-    flex: 1;
+    grid-column: 3;
     align-items: center;
-    justify-content: flex-end;
-    gap: var(--slotted-space-4);
-    min-inline-size: 0;
+    justify-self: end;
+    gap: 0.625rem;
   }
 
-  /*
-   * The search trigger: the site's own button, drawn as the field it opens
-   * onto — the glass at the start, the words left-aligned, the shortcut
-   * against the end. Below 48rem it is the glass alone.
-   */
+  /* Search: a quiet line of text that becomes a field under the pointer. */
   .docs-search {
     display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: var(--slotted-space-4);
-    inline-size: var(--slotted-control-height-sm);
-    block-size: var(--slotted-control-height-sm);
+    gap: 0.5rem;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--slotted-radius-md);
-    background: color-mix(in oklab, var(--slotted-text) 3%, transparent);
-    box-shadow: inset 0 0 0 1px var(--docs-line);
-    color: var(--docs-ink-2);
+    border-radius: 10px;
+    background: none;
+    color: var(--docs-muted);
     font: inherit;
-    font-size: var(--slotted-font-size-sm);
-    line-height: var(--slotted-line-height-sm);
+    font-size: 0.875rem;
+    line-height: 1.5;
     cursor: pointer;
     transition:
-      box-shadow var(--slotted-duration-short) var(--slotted-easing-standard),
-      color var(--slotted-duration-short) var(--slotted-easing-standard);
+      background var(--slotted-duration-short) ease,
+      color var(--slotted-duration-short) ease;
   }
 
   .docs-search:hover {
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--slotted-text) 18%, transparent);
-    color: var(--slotted-text);
+    background: var(--docs-tint);
+    color: var(--docs-ink);
   }
 
   .docs-search-label,
@@ -225,31 +274,104 @@
     display: none;
   }
 
-  @media (min-width: 48rem) {
+  .docs-search-label {
+    margin-inline-end: 0.75rem;
+  }
+
+  .docs-search-keys {
+    color: var(--docs-faint);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: color var(--slotted-duration-short) ease;
+  }
+
+  .docs-search:hover .docs-search-keys {
+    color: var(--docs-muted);
+  }
+
+  /* The scheme switch: four glyphs in a capsule, a disc resting on the current one. */
+  .docs-scheme {
+    --docs-scheme-size: 1.625rem;
+
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--docs-line);
+    border-radius: 999px;
+    background: var(--docs-surface);
+  }
+
+  .docs-scheme::before {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: calc(3px + var(--docs-scheme-index, 0) * var(--docs-scheme-size));
+    inline-size: var(--docs-scheme-size);
+    block-size: var(--docs-scheme-size);
+    border-radius: 50%;
+    background: var(--docs-tint);
+    box-shadow: inset 0 0 0 1px var(--docs-line-strong);
+    content: '';
+    transition: inset-inline-start 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .docs-scheme button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--docs-scheme-size);
+    block-size: var(--docs-scheme-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--docs-faint);
+    cursor: pointer;
+    transition: color var(--slotted-duration-short) ease;
+  }
+
+  .docs-scheme button:hover,
+  .docs-scheme button[aria-checked='true'] {
+    color: var(--docs-ink);
+  }
+
+  .docs-scheme button:focus-visible {
+    outline: var(--slotted-focus-ring-width) solid var(--slotted-focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  .docs-github {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 10px;
+    color: var(--docs-muted);
+    transition:
+      color var(--slotted-duration-short) ease,
+      background var(--slotted-duration-short) ease;
+  }
+
+  .docs-github:hover {
+    background: var(--docs-tint);
+    color: var(--docs-ink);
+  }
+
+  @media (min-width: 60rem) {
     .docs-header-nav {
       display: flex;
     }
 
     .docs-search {
-      flex-shrink: 1;
       justify-content: flex-start;
-      inline-size: 100%;
-      max-inline-size: 16rem;
-      padding-inline: var(--slotted-space-5) var(--slotted-space-3);
+      inline-size: auto;
+      padding: 0 0.5rem 0 0.625rem;
     }
 
-    .docs-search-label {
-      display: block;
-      flex: 1;
-      min-inline-size: 0;
-      overflow: hidden;
-      text-align: start;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
+    .docs-search-label,
     .docs-search-keys {
-      display: inline-flex;
+      display: inline;
     }
   }
 

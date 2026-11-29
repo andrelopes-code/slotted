@@ -1,0 +1,40 @@
+---
+import { highlight } from '../lib/highlight';
+
+const reactSource = `<Field required>
+  <FieldLabel>Email</FieldLabel>
+  <TextField type="email" />
+  <FieldDescription>Invoices are sent here.</FieldDescription>
+</Field>`;
+
+const angularSource = `<div slField required>
+  <label slFieldLabel>Email</label>
+  <div slTextField>
+    <input slTextFieldInput type="email" />
+  </div>
+  <span slFieldDescription>Invoices are sent here.</span>
+</div>`;
+
+const panes = [
+  { name: 'React', file: 'billing-email.tsx', lines: await highlight(reactSource, 'tsx') },
+  {
+    name: 'Angular',
+    file: 'billing-email.html',
+    lines: await highlight(angularSource, 'angular-html'),
+  },
+];
+---
+
+<div class="home-bindings">
+  {
+    panes.map((pane) => (
+      <figure class="home-bindings-pane">
+        <figcaption>
+          <span>{pane.name}</span>
+          <span class="home-bindings-file">{pane.file}</span>
+        </figcaption>
+        <pre><code>{pane.lines.map((line) => <span class="home-bindings-line">{line.map((token) => <span class={token.scope ? `home-code-${token.scope}` : undefined}>{token.text}</span>)}</span>)}</code></pre>
+      </figure>
+    ))
+  }
+</div>

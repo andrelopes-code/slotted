@@ -1,4 +1,4 @@
-import { Contrast, Menu as MenuGlyph, Monitor, Moon, Sun } from 'lucide-react';
+import { Menu as MenuGlyph, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { IconButton } from '@slotted/react/button';
@@ -12,12 +12,10 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@slotted/react/drawer';
-import { Glyph, Icon } from '@slotted/react/icon';
-import { Shortcut } from '@slotted/react/kbd';
-import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@slotted/react/menu';
+import { Icon } from '@slotted/react/icon';
 import { Segment, SegmentedControl } from '@slotted/react/segmented-control';
 
-import { applySchemeChoice, readSchemeChoice, type SchemeChoice } from '../lib/scheme';
+import SchemeSwitch from './SchemeSwitch';
 
 export interface SearchEntry {
   id: string;
@@ -38,27 +36,12 @@ interface Props {
   path: string;
 }
 
-const SCHEME_ICONS: Record<SchemeChoice, typeof Sun> = {
-  system: Monitor,
-  light: Sun,
-  dark: Moon,
-  'high-contrast': Contrast,
-};
-
 export default function HeaderTools({ framework, frameworkHrefs, search, nav, path }: Props) {
-  const [scheme, setScheme] = useState<SchemeChoice>('system');
+  const [mod, setMod] = useState('Ctrl');
 
   useEffect(() => {
-    setScheme(readSchemeChoice());
-    const media = matchMedia('(prefers-color-scheme: dark)');
-    const follow = () => {
-      if (readSchemeChoice() === 'system') applySchemeChoice('system');
-    };
-    media.addEventListener('change', follow);
-    return () => media.removeEventListener('change', follow);
+    if (/Mac|iPhone|iPad/.test(navigator.userAgent)) setMod('⌘');
   }, []);
-
-  const SchemeIcon = SCHEME_ICONS[scheme];
 
   return (
     <>
@@ -73,15 +56,13 @@ export default function HeaderTools({ framework, frameworkHrefs, search, nav, pa
         <CommandPaletteTrigger
           render={(props) => (
             <button {...props} type="button" className="docs-search" aria-label="Search">
-              <Icon size="sm">
-                <Glyph name="search" />
-              </Icon>
+              <Search size={15} strokeWidth={2} aria-hidden="true" />
               <span className="docs-search-label" aria-hidden="true">
-                Search documentation
+                Search
               </span>
-              <span className="docs-search-keys" aria-hidden="true">
-                <Shortcut keys="mod+k" separator="" size="xs" variant="outline" />
-              </span>
+              <kbd className="docs-search-keys" aria-hidden="true">
+                {mod} K
+              </kbd>
             </button>
           )}
         />
@@ -104,32 +85,7 @@ export default function HeaderTools({ framework, frameworkHrefs, search, nav, pa
         </SegmentedControl>
       )}
 
-      <Menu>
-        <MenuTrigger
-          render={(props) => (
-            <IconButton {...props} aria-label="Color scheme" size="sm">
-              <Icon size="sm">
-                <SchemeIcon strokeWidth={1.75} />
-              </Icon>
-            </IconButton>
-          )}
-        />
-        <MenuContent>
-          <MenuRadioGroup
-            value={scheme}
-            onValueChange={(value) => {
-              const choice = value as SchemeChoice;
-              setScheme(choice);
-              applySchemeChoice(choice);
-            }}
-          >
-            <MenuRadioItem value="system">System</MenuRadioItem>
-            <MenuRadioItem value="light">Light</MenuRadioItem>
-            <MenuRadioItem value="dark">Dark</MenuRadioItem>
-            <MenuRadioItem value="high-contrast">High contrast</MenuRadioItem>
-          </MenuRadioGroup>
-        </MenuContent>
-      </Menu>
+      <SchemeSwitch />
 
       <div className="docs-nav-toggle">
         <Drawer side="start" size="sm">
