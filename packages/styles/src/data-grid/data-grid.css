@@ -1394,6 +1394,26 @@
     unicode-bidi: plaintext;
   }
 
+  /**
+   * The value stands on its capitals in the middle of the cell, where the
+   * editor that replaces it stands: a field places its value by its capitals,
+   * and a cell that centered its line box drew the value up to 4px from the
+   * draft it turns into. Measured at 13px, a face with a deep descent drew it
+   * 3.97px above the middle and one with a tall ascent 2.03px below. Now all
+   * six measured faces draw within 0.5px. A value a renderer filled with a
+   * block keeps its line.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-data-grid]
+      :is([data-part-cell], [data-part-row-header], [data-part-summary-cell])
+      > span:not([data-ui], [data-part]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   /* A family drawn in a cell by a renderer — a badge, a tag — keeps its own
      size: read on the status column, a badge filled the cell's whole width
      because it was a span standing where the value stands. */

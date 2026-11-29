@@ -369,6 +369,11 @@ export function Cascader<T>(props: CascaderProps<T>) {
       sideOffset: 4,
       boundaryPadding: 8,
       matchWidth: layoutForPlacement !== 'columns',
+      /* Anchored at the control's start, as the reserved width below assumes.
+         A window slid along its side was as wide as the room its own position
+         left: it grew, slid, and grew again, four widths in 50ms on a 412px
+         screen, with a resize loop reported on every open. */
+      shift: false,
       onPositioned: (position) => {
         setRoom((held) =>
           held.available === position.availableWidth

@@ -80,18 +80,24 @@ test('marks a color outside sRGB on the page', () => {
 });
 
 /**
- * A mark beside words is centerd on the band the letters occupy, not on the
- * line box, which keeps room for descenders and drops the mark below the
- * letters (docs/build-briefing.md, _A mark beside a line of text is aligned to
- * the text_). Measured in Chrome: the chevron's center and the letters' band
- * agree to 0.00 px.
+ * The notation is set in capitals (`text-transform: uppercase`), so the band
+ * its letters occupy is the capitals. The band of a mixed word, the midpoint
+ * of the capitals and the lowercase from `docs/build-briefing.md`, put the
+ * chevron below the capitals' middle, and the button centered the name's line
+ * box: 1.4px above its middle in Geist, 4.1px in a face with a deep descent.
+ * The name is trimmed to its capitals and the chevron is centered on them,
+ * within 0.5px in six faces, measured in
+ * `packages/react/src/test/centered-text.browser.test.tsx`.
  */
-test('centers the mark of a worded button on the letters, not on the line box', () => {
+test('centers the chevron of the notation on its capitals', () => {
   const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
-  assert.match(flat, /align-items: baseline;/);
   assert.match(
     flat,
-    /margin-block-start: calc\(\(1cap \+ 1ex\) \/ 4 - var\(--_icon-size\) \/ 2\);/,
+    /\[data-part-eyedropper\]\) \{ --slotted-icon-size: var\(--_icon-size\); align-items: center;/,
   );
-  assert.match(flat, /translate: 0 calc\(var\(--_icon-size\) \/ 2 - \(1cap \+ 1ex\) \/ 4\);/);
+  assert.match(
+    flat,
+    /\[data-part-format-label\]:not\(:has\(> \*\)\) \{ padding-block: calc\(\(1lh - 1cap\) \/ 2\); text-box: trim-both cap alphabetic; \}/,
+  );
+  assert.doesNotMatch(flat, /\(1cap \+ 1ex\) \/ 4/);
 });

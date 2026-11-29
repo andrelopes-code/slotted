@@ -303,6 +303,31 @@
     text-overflow: ellipsis;
   }
 
+  /**
+   * The value's capitals in the middle of the caret's cell, by the baseline
+   * the browser reads from the face, as `text-field` sets it out for its
+   * frame. An `input` centers its line box: measured at `md`, a face with a
+   * tall ascent drew the text 2.5px below the middle of the cell and one with
+   * a deep descent 3.5px above it. Now all six measured faces draw within
+   * 0.5px. The cell has no gap to take back.
+   */
+  @supports (block-size: 1cap) {
+    [data-ui-tags-input] [data-part-field]::before {
+      align-self: baseline;
+      block-size: calc(var(--_row-size) / 2 + 0.5cap);
+      content: '';
+      inline-size: 0;
+      min-block-size: calc(50% + 0.5cap);
+    }
+
+    [data-ui-tags-input] [data-part-field] > [data-part-input] {
+      align-self: baseline;
+      block-size: var(--_row-size);
+      margin-block: calc(-1 * var(--_row-size));
+      min-block-size: 100%;
+    }
+  }
+
   [data-ui-tags-input] [data-part-input]::placeholder {
     color: var(--slotted-tags-input-placeholder-color, var(--slotted-text-muted, GrayText));
     text-overflow: ellipsis;

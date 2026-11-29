@@ -252,6 +252,24 @@
   }
 
   /**
+   * The digits' capitals stand in the middle of the row, whatever room the
+   * face keeps above them and below the baseline. Each field and separator
+   * is text in a flex row of its half, which centers its line box. Measured
+   * at `md`: a face with a tall ascent drew the date 2.5px below the middle, and one
+   * with a deep descent 3.5px above it. Now all six measured faces draw
+   * within 0.5px. The padding gives the line back, so a focused field's
+   * ground keeps its height.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-datetime-field]
+      [data-part-segments]
+      :is([data-part-segment], [data-part-literal]):not(:has(> *)) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /**
    * The literal the locale writes *between* the halves — a comma in `pt-BR`,
    * `en-US` and `de-DE`, a bare space in `fr-FR`, `ja-JP` and `zh-CN`. It sits
    * at the end of the first half rather

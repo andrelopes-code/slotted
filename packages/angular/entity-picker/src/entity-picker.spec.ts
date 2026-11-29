@@ -57,6 +57,7 @@ function recordingSource(fail = false) {
       [source]="source()"
       [favorites]="favorites()"
       [defaultValue]="initial()"
+      [inputValue]="text()"
       [max]="max()"
       [minQueryLength]="minQuery()"
       [createEntity]="maker()"
@@ -74,6 +75,7 @@ class Host {
   readonly source = signal<EntitySource>(recordingSource().source);
   readonly favorites = signal<readonly Entity[]>([]);
   readonly initial = signal<EntityPickerValue | undefined>(undefined);
+  readonly text = signal('');
   readonly max = signal<number | undefined>(undefined);
   readonly minQuery = signal<number | undefined>(undefined);
   readonly maker = signal<((query: string) => Promise<Entity>) | undefined>(undefined);
@@ -118,6 +120,23 @@ describe('SlEntityPicker', () => {
     fixture.componentInstance.spellcheck.set(true);
     fixture.detectChanges();
     expect(input().getAttribute('spellcheck')).toBe('true');
+  });
+
+  /* The field read the chosen name on its first check and wrote it over the
+     text it was given: with nothing chosen, the bound text was emptied. */
+  it('starts from the text it is given in single, and searches it on opening', async () => {
+    const { asked, source } = recordingSource();
+    const fixture = await mount((host) => {
+      host.source.set(source);
+      host.text.set('Ana');
+      host.openOn.set('focus');
+    });
+
+    expect(input().value).toBe('Ana');
+
+    input().focus();
+    await settle(fixture);
+    expect(asked.at(-1)).toBe('Ana');
   });
 
   it('opens on focus with favorites and searches the empty query', async () => {

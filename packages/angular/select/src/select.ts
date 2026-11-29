@@ -3,7 +3,7 @@ import type { MoveIntent } from '@slotted/core/collection';
 import { tabbables } from '@slotted/core/focus';
 import { createWidthGate } from '@slotted/core/measure';
 import type { WidthGateHandle } from '@slotted/core/measure';
-import { createCollapse } from '@slotted/core/overflow';
+import { createCollapse, leadChipRoom } from '@slotted/core/overflow';
 import type { CollapseHandle } from '@slotted/core/overflow';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
@@ -834,6 +834,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
         });
         this.collapse = createCollapse(row, {
           collapsible: () => true,
+          fixedSize: leadChipRoom,
           onChange: (units) => this.collapsedCount.set(units.length),
           trigger: () => trigger,
           units: () => [...row.querySelectorAll<HTMLElement>(':scope > *:not([data-overflow])')],

@@ -1175,14 +1175,20 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
       untracked(() => this.resolver.require(ids));
     });
 
-    /* In single, the field reads the chosen name whenever the reader is not typing. */
+    /* In single, the field reads the chosen name whenever the reader is not
+       typing. Text the field starts from that is not the chosen name is the
+       reader's: the first check wrote the name over a bound `inputValue`. */
+    let starting = true;
     effect(() => {
       this.version();
       if (this.multiple() || this.typed()) return;
       const first = this.chosen()[0];
       const name = first === undefined ? '' : (this.cache.get(first)?.label ?? '');
       untracked(() => {
-        if (this.inputValue() !== name) this.inputValue.set(name);
+        const text = this.inputValue();
+        if (starting && text !== '' && text !== name) this.typed.set(true);
+        else if (text !== name) this.inputValue.set(name);
+        starting = false;
       });
     });
 

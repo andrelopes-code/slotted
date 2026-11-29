@@ -44,6 +44,7 @@ import type {
   ColorPickerFieldProps,
   ColorPickerPartProps,
   ColorPickerProps,
+  ColorPickerSize,
   ColorPickerValueReason,
 } from './color-picker.types';
 
@@ -153,6 +154,8 @@ interface PickerContext extends ColorState {
   previous: string;
   presets: readonly string[] | undefined;
   contrastWith: string | undefined;
+  /** The picker's size, from its prop, its field or the defaults, which its row stands at. */
+  size: ColorPickerSize;
 }
 
 const Context = createContext<PickerContext | null>(null);
@@ -372,7 +375,7 @@ export function ColorPickerInput(props: ColorPickerPartProps) {
       data-mono=""
 
       data-readonly={picker.readOnly ? '' : undefined}
-      data-size="sm"
+      data-size={picker.size}
       data-ui="text-field"
       data-ui-text-field=""
       data-variant="outline"
@@ -417,7 +420,9 @@ export function ColorPickerFormat() {
 
             disabled={picker.disabled || picker.readOnly}
           >
-            {picker.format}
+            <span data-part="format-label" data-part-format-label="">
+              {picker.format}
+            </span>
             <Icon>
               <Glyph name="chevron-down" />
             </Icon>
@@ -590,9 +595,6 @@ export function ColorPickerGamut(props: ColorPickerPartProps) {
   if (picker.parsed === null || picker.parsed.inGamut) return null;
   return (
     <p {...withSelectorKey(props, 'part', 'gamut')} role="status">
-      <Icon>
-        <Glyph name="circle-alert" />
-      </Icon>
       {picker.t('gamut')}
     </p>
   );
@@ -638,6 +640,7 @@ export function ColorPicker({
   const resolvedDisabled = disabled ?? field?.disabled ?? false;
   const resolvedReadOnly = readOnly ?? field?.readOnly ?? false;
   const resolvedInvalid = invalid ?? field?.invalid;
+  const resolvedSize = size ?? field?.size ?? defaults.size;
 
   const rgba = clampToGamut(state.parsed?.rgba ?? { r: 0, g: 0, b: 0, a: 1 });
   const background = contrastWith === undefined ? null : parseColor(contrastWith);
@@ -662,6 +665,7 @@ export function ColorPicker({
     presets: presets ?? defaults.presets,
     previous,
     readOnly: resolvedReadOnly,
+    size: resolvedSize,
     t,
   };
 
@@ -675,7 +679,7 @@ export function ColorPicker({
         data-out-of-gamut={state.parsed !== null && !state.parsed.inGamut ? '' : undefined}
 
         data-readonly={resolvedReadOnly ? '' : undefined}
-        data-size={size ?? field?.size ?? defaults.size}
+        data-size={resolvedSize}
         data-ui="color-picker"
         data-ui-color-picker=""
         style={{ ...runtime, ...style }}

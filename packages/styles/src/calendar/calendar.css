@@ -415,10 +415,10 @@
   [data-ui-calendar] [data-part-period] {
     align-items: center;
     appearance: none;
-    background-color: var(
-      --slotted-calendar-period-background,
-      var(--slotted-surface-sunken, ButtonFace)
-    );
+    /* On the surface it stands on, as a day is. The sunken ground drew a grid of
+       dark tiles, and pure black (#000000) on the #111111 popover of the dark
+       scheme; the pointer's wash and the chosen fill are what mark a tile. */
+    background-color: var(--slotted-calendar-period-background, transparent);
     block-size: var(--slotted-calendar-period-block-size, var(--slotted-target-comfortable, 44px));
     border: 0;
     border-radius: var(--_day-radius);
@@ -434,6 +434,28 @@
         var(--slotted-control-transition-easing),
       color var(--slotted-control-transition-duration) var(--slotted-control-transition-easing);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /**
+   * The figures and names stand on their capitals in the middle of the tile,
+   * whatever room the face keeps above them and below the baseline. A day
+   * centers its line box, and each face puts its figures at a different
+   * height in it: measured at 13px, a face with a tall ascent drew them 2.5px
+   * below the middle, one with a deep descent 3.5px above it, and Liberation
+   * Serif 0.8px below. Now all six measured faces draw within 0.5px. The
+   * trimmed line is centered in the tile's box, and the padding keeps the box
+   * as tall as it was. A day that holds its own content (a mark, a figure of
+   * the `fill` layout) keeps its column.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-calendar]:not([data-layout='fill']) [data-part-day]:not(:has(> *)),
+    [data-ui-calendar] [data-part-period]:not(:has(> *)) {
+      align-content: center;
+      display: block;
+      padding-block: calc((1lh - 1cap) / 2);
+      text-align: center;
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /* ── What a cell can say ──────────────────────────────────────────────
@@ -793,12 +815,25 @@
     color: var(--slotted-calendar-over-selected-color, var(--slotted-tone-danger-on-solid));
   }
 
-  /* Two chosen days side by side are two boxes: each gives the other a rule of air. */
-  [data-ui-calendar]:not([data-layout='fill'])
-    [data-part-cell][data-selected]:not([data-range-start], [data-range-end])
-    [data-part-day] {
+  /**
+   * Every day stands a rule short of its cell on each side, chosen or not, so
+   * two chosen days side by side are two boxes and a day keeps one box through
+   * every state. The rule was the chosen day's alone: choosing a day narrowed
+   * it from 36px to 34px under the pointer, and a run's end stood 2px wider
+   * than the day the pointer had washed before it was pressed.
+   */
+  [data-ui-calendar]:not([data-layout='fill']) [data-part-day] {
     inline-size: calc(var(--_cell-size) - var(--_inset) * 2);
     margin-inline: var(--_inset);
+  }
+
+  /* The band of a run ends where its end day does, a rule inside the cell. */
+  [data-ui-calendar]:not([data-layout='fill']) [data-part-cell][data-range-start]::before {
+    inset-inline-start: var(--slotted-border-width-thin, 1px);
+  }
+
+  [data-ui-calendar]:not([data-layout='fill']) [data-part-cell][data-range-end]::before {
+    inset-inline-end: var(--slotted-border-width-thin, 1px);
   }
 
   [data-ui-calendar] [data-part-day]:focus-visible,

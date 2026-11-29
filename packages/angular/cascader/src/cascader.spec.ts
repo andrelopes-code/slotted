@@ -4,7 +4,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SlCascader, SlCascaderPanel } from './cascader';
 import type { CascaderValue } from './cascader-defaults';
@@ -110,6 +110,25 @@ describe('SlCascader', () => {
     expect(document.querySelector("[data-part='positioner']")?.getAttribute('data-ui')).toBe(
       'cascader',
     );
+  });
+
+  /* `scrollIntoView` scrolled every ancestor of the active node, and on the
+     first open it ran before the layer was placed: a cascader far down a page
+     sent the page to its top. */
+  it('reveals the active node without scrolling the page', async () => {
+    const reveal = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = reveal;
+    try {
+      press('ArrowDown');
+      await settle();
+      press('ArrowRight');
+      await settle();
+      expect(trigger().getAttribute('aria-activedescendant')).toBe(node('Lisboa')?.id);
+      expect(reveal).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 
   it('is a combobox with a tree popup', async () => {

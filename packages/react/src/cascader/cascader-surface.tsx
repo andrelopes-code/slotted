@@ -1,4 +1,5 @@
 import { withSelectorKey } from '@slotted/core/selector-key';
+import { revealWithin } from '@slotted/core/collection';
 import type { CascaderColumnView, CascaderCrumb, CascaderNodeView } from '@slotted/core/cascader';
 import { matchRanges } from '@slotted/core/highlight';
 import { useEffect, useRef } from 'react';
@@ -352,11 +353,16 @@ export function CascaderSurfaceBody<T>({
   );
 }
 
-/** Brings the active node into view; nothing on the surface holds focus. */
+/**
+ * Brings the active node into view inside its column; nothing on the surface
+ * holds focus. Never the page: `scrollIntoView` scrolled every ancestor, and on
+ * the first open it ran before the surface was placed, so a cascader 1960px
+ * down the page sent it to 34px.
+ */
 export function useRevealActive(container: HTMLElement | null, id: string | null) {
   useEffect(() => {
     if (container === null || id === null) return;
     const node = container.ownerDocument.getElementById(id);
-    node?.scrollIntoView?.({ block: 'nearest' });
+    if (node !== null && container.contains(node)) revealWithin(node, container);
   }, [container, id]);
 }

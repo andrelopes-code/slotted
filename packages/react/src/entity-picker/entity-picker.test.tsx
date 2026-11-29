@@ -151,6 +151,18 @@ describe('EntityPicker', () => {
     expect(current?.textContent).not.toContain('Carla');
   });
 
+  /* The field read the chosen name on mount and wrote it over the text it was
+     given: with nothing chosen, `defaultInputValue` drew an empty field. */
+  it('starts from the text it is given in single, and searches it on opening', async () => {
+    const { asked, source } = recordingSource();
+    render(<Picker defaultInputValue="Ana" source={source} />);
+
+    expect(input()).toHaveValue('Ana');
+
+    pressInput();
+    await waitFor(() => expect(asked.at(-1)?.query).toBe('Ana'));
+  });
+
   it('puts the chosen name back when the reader leaves text that chose nothing', async () => {
     const { source } = recordingSource();
     render(<Picker defaultValue="bruno" source={source} />);

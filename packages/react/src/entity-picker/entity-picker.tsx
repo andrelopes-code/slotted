@@ -362,8 +362,16 @@ export function EntityPicker(props: EntityPickerProps) {
     () => defaultInputValue ?? (multiple ? '' : labelOf(initialIds[0])),
   );
   const currentInput = inputValue ?? ownInput;
-  /** Whether the text is the reader's own since the last choice. */
-  const [typed, setTypedFlag] = useState(false);
+  /**
+   * Whether the text is the reader's own since the last choice. Text the
+   * field starts from that is not the chosen name is the reader's: the field
+   * read the chosen name on mount and wrote it over a `defaultInputValue`.
+   */
+  const [typed, setTypedFlag] = useState(() => {
+    if (multiple) return false;
+    const start = inputValue ?? defaultInputValue;
+    return start !== undefined && start !== '' && start !== labelOf(initialIds[0]);
+  });
 
   const query = multiple ? currentInput : typed ? currentInput : '';
 

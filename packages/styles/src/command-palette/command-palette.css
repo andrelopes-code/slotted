@@ -371,6 +371,33 @@
     padding: 0;
   }
 
+  /**
+   * The query's capitals in the middle of the header, by the baseline the
+   * browser reads from the face, as `text-field` sets it out for its frame.
+   * An `input` centers its line box: measured at 13px, a face with a deep
+   * descent drew the query 3.81px above the middle and one with a tall ascent
+   * 3.19px below it. Now all six measured faces draw within 0.5px. The probe
+   * is set in the query's size, and the header's rule is under it.
+   */
+  @supports (block-size: 1cap) {
+    [data-ui-command-palette] > [data-part-header]::before {
+      align-self: baseline;
+      block-size: calc((var(--_header-height) - var(--_border-width)) / 2 + 0.5cap);
+      content: '';
+      font-size: var(--_header-font-size);
+      inline-size: 0;
+      margin-inline-end: calc(-1 * var(--_column-gap));
+      min-block-size: calc(50% + 0.5cap);
+    }
+
+    [data-ui-command-palette] > [data-part-header] > [data-part-input] {
+      align-self: baseline;
+      block-size: calc(var(--_header-height) - var(--_border-width));
+      margin-block: calc(-1 * var(--_header-height));
+      min-block-size: 100%;
+    }
+  }
+
   [data-ui-command-palette] [data-part-input]::placeholder {
     color: var(--_muted);
     opacity: 1;

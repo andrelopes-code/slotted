@@ -343,6 +343,31 @@
     text-overflow: ellipsis;
   }
 
+  /**
+   * The value's capitals in the middle of the caret's cell, by the baseline
+   * the browser reads from the face, as `text-field` sets it out for its
+   * frame. An `input` centers its line box: measured at `md`, a face with a
+   * tall ascent drew the text 2.5px below the middle of the cell and one with
+   * a deep descent 3.5px above it. Now all six measured faces draw within
+   * 0.5px. The cell has no gap to take back.
+   */
+  @supports (block-size: 1cap) {
+    [data-ui-multi-select] [data-part-field]::before {
+      align-self: baseline;
+      block-size: calc(var(--_row-size) / 2 + 0.5cap);
+      content: '';
+      inline-size: 0;
+      min-block-size: calc(50% + 0.5cap);
+    }
+
+    [data-ui-multi-select] [data-part-field] > [data-part-input] {
+      align-self: baseline;
+      block-size: var(--_row-size);
+      margin-block: calc(-1 * var(--_row-size));
+      min-block-size: 100%;
+    }
+  }
+
   [data-ui-multi-select] [data-part-input]::placeholder {
     color: var(--slotted-multi-select-placeholder-color, var(--slotted-text-muted, GrayText));
     text-overflow: ellipsis;
@@ -1316,6 +1341,26 @@
     -webkit-line-clamp: 2;
     overflow: hidden;
     overflow-wrap: anywhere;
+  }
+
+  /**
+   * The option's capitals stand on the middle of its first line, where the
+   * icon and the tick are centered: each is a box one line tall. A face puts
+   * its capitals at its own height in the line box. Measured at 13px, a face
+   * with a deep descent drew the label 4.5px above the icon and one with a
+   * tall ascent 1.5px below it. Now all six measured faces draw within 0.5px.
+   * The padding gives the line its height back, so a two-line label clamps
+   * where it did.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-multi-select]
+      [data-part-item]
+      > [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   [data-ui-multi-select] [data-part-item] > [data-part-description] {

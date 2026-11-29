@@ -177,6 +177,42 @@
     text-overflow: ellipsis;
   }
 
+  /**
+   * The value's capitals stand in the middle of the frame. An `input` centers
+   * its line box, and each face puts its capitals at a different height in
+   * that box. `text-box` does not reach the line inside an `input`. Measured
+   * at `md`: Geist drew the value 1.5px above the middle, a face with a tall
+   * ascent 2.5px below it, and one with a deep descent 3.5px above it. Now
+   * all six measured faces draw within 0.5px of the middle.
+   *
+   * A baseline is the one position the browser reads from the face, so the
+   * frame states where the baseline goes. An empty box ends half the capitals
+   * below the middle, and the input shares its baseline. The input keeps the
+   * frame's height, so the whole frame still focuses it, and its margins take
+   * that height back out of the row. The middle is that of the control
+   * height. `min-block-size` follows a frame stretched taller, where a
+   * percentage resolves. The empty box takes back the gap the row gives it.
+   */
+  @supports (block-size: 1cap) {
+    [data-ui-text-field][data-part-root]::before {
+      align-self: baseline;
+      block-size: calc(
+        (var(--_height) - 2 * var(--slotted-control-border-width, 1px)) / 2 + 0.5cap
+      );
+      content: '';
+      inline-size: 0;
+      margin-inline-end: calc(-1 * var(--_gap));
+      min-block-size: calc(50% + 0.5cap);
+    }
+
+    [data-ui-text-field] > [data-part-input] {
+      align-self: baseline;
+      block-size: var(--_height);
+      margin-block: calc(-1 * var(--_height));
+      min-block-size: calc(100% + 2 * var(--slotted-control-border-width, 1px));
+    }
+  }
+
   [data-ui-text-field] > [data-part-input]::placeholder {
     color: var(--slotted-text-field-placeholder-color, var(--slotted-text-muted, GrayText));
     /* A placeholder longer than the control is clipped at a word rather than

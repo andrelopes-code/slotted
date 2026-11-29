@@ -41,7 +41,7 @@ export const en: ColorPickerMessages = {
   contrastSample: 'Aa',
   eyedropper: 'Pick a color from the screen',
   format: 'Notation: {format}',
-  gamut: 'Outside sRGB: the screen shows the nearest color.',
+  gamut: 'Outside sRGB: color approximated.',
   hue: 'Hue',
   input: 'Color',
   presets: 'Presets',

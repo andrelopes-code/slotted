@@ -177,8 +177,8 @@ const optionalBoolean = (value: boolean | string | undefined) =>
         data-ui-text-field=""
         data-part="root"
         data-part-root=""
-        data-size="sm"
         data-variant="outline"
+        [attr.data-size]="resolvedSize()"
         data-mono=""
         [attr.data-invalid]="inputInvalid() ? '' : null"
         [attr.data-disabled]="resolvedDisabled() ? '' : null"
@@ -208,7 +208,8 @@ const optionalBoolean = (value: boolean | string | undefined) =>
         [disabled]="off()"
         [slMenuTriggerFor]="formats"
       >
-        {{ resolvedFormat() }}<span slIcon><svg slGlyph name="chevron-down"></svg></span>
+        <span data-part="format-label" data-part-format-label="">{{ resolvedFormat() }}</span
+        ><span slIcon><svg slGlyph name="chevron-down"></svg></span>
       </button>
       <sl-menu #formats>
         <sl-menu-radio-group
@@ -235,7 +236,7 @@ const optionalBoolean = (value: boolean | string | undefined) =>
     </div>
     @if (outOfGamut()) {
       <p data-part="gamut" data-part-gamut="" role="status">
-        <span slIcon><svg slGlyph name="circle-alert"></svg></span>{{ t('gamut') }}
+        {{ t('gamut') }}
       </p>
     }
     @if (resolvedPresets().length > 0) {
@@ -289,7 +290,7 @@ const optionalBoolean = (value: boolean | string | undefined) =>
     'data-ui-color-picker': '',
     'data-part': 'root',
     'data-part-root': '',
-    '[attr.data-size]': 'size() ?? field?.resolvedSize() ?? defaults.size',
+    '[attr.data-size]': 'resolvedSize()',
     '[attr.data-format]': 'resolvedFormat()',
     '[attr.data-disabled]': "resolvedDisabled() ? '' : null",
     '[attr.data-readonly]': "resolvedReadOnly() ? '' : null",
@@ -372,6 +373,10 @@ export class SlColorPicker implements ControlValueAccessor {
     () => this.readOnly() ?? this.field?.resolvedReadOnly() ?? false,
   );
   protected readonly off = computed(() => this.resolvedDisabled() || this.resolvedReadOnly());
+  /** The picker's size, from its input, its field or the defaults, which its row stands at. */
+  protected readonly resolvedSize = computed(
+    () => this.size() ?? this.field?.resolvedSize() ?? this.defaults.size,
+  );
   protected readonly channels = computed<('hue' | 'alpha')[]>(() =>
     this.alpha() ? ['hue', 'alpha'] : ['hue'],
   );

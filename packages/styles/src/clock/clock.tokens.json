@@ -28,9 +28,9 @@
   "--slotted-font-weight-semibold",
   "--slotted-radius-sm",
   "--slotted-space-1",
+  "--slotted-space-3",
   "--slotted-space-4",
   "--slotted-space-5",
-  "--slotted-surface-sunken",
   "--slotted-target-comfortable",
   "--slotted-target-min",
   "--slotted-text",
@@ -39,6 +39,6 @@
   "--slotted-tone-accent-on-solid",
   "--slotted-tone-accent-solid",
   "--slotted-tone-accent-solid-hover",
-  "--slotted-tone-accent-subtle-active",
-  "--slotted-tone-accent-subtle-hover"
+  "--slotted-tone-secondary-subtle-active",
+  "--slotted-tone-secondary-subtle-hover"
 ]

@@ -100,6 +100,12 @@ const anatomy: AnatomyRow[] = [
       'The notation — hex, rgb, hsl, oklch — as a menu of radio items; a change rewrites the value.',
   },
   {
+    part: 'format-label',
+    element: 'span',
+    required: false,
+    purpose: 'The name of the notation inside the format button, beside its chevron.',
+  },
+  {
     part: 'eyedropper',
     element: 'button',
     required: false,
@@ -139,7 +145,7 @@ const anatomy: AnatomyRow[] = [
     element: 'p role="status"',
     required: false,
     purpose:
-      'Drawn when an oklch value lies outside sRGB: the value is kept as written and the panel says the screen shows the nearest color.',
+      'Drawn when an oklch value lies outside sRGB: the value is kept as written and the panel says in words, in the warning tone, that the color on screen is approximated.',
   },
 ];
 

@@ -169,6 +169,38 @@
   }
 
   /**
+   * The value's capitals in the middle of the frame, by the baseline the
+   * browser reads from the face, as `text-field` sets it out. An `input`
+   * centers its line box: measured at `md`, a face with a tall ascent drew
+   * the value 2.5px below the middle and one with a deep descent 3.5px above
+   * it. Now all six measured faces draw within 0.5px.
+   */
+  @supports (block-size: 1cap) {
+    [data-ui-number-field][data-part-root]::before {
+      align-self: baseline;
+      block-size: calc(
+        (var(--_height) - 2 * var(--slotted-control-border-width, 1px)) / 2 + 0.5cap
+      );
+      content: '';
+      inline-size: 0;
+      margin-inline-end: calc(-1 * var(--_gap));
+      min-block-size: calc(50% + 0.5cap);
+    }
+
+    [data-ui-number-field] > [data-part-input] {
+      align-self: baseline;
+      block-size: var(--_height);
+      margin-block: calc(-1 * var(--_height));
+      min-block-size: calc(100% + 2 * var(--slotted-control-border-width, 1px));
+    }
+
+    /* The split row has no gap to take back. */
+    [data-ui-number-field][data-part-root][data-stepper='split']::before {
+      margin-inline-end: 0;
+    }
+  }
+
+  /**
    * The one place this family names a side.
    *
    * `plaintext` above pins the value's run to left-to-right, and `text-align`

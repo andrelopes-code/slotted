@@ -162,6 +162,38 @@
     unicode-bidi: plaintext;
   }
 
+  /**
+   * The value's capitals in the middle of the frame, by the baseline the
+   * browser reads from the face, as `text-field` sets it out. An `input`
+   * centers its line box: measured at `md`, a face with a tall ascent drew
+   * the value 2.5px below the middle and one with a deep descent 3.5px above
+   * it. Now all six measured faces draw within 0.5px.
+   */
+  @supports (block-size: 1cap) {
+    [data-ui-currency-field][data-part-root]:not([data-appearance='display'])::before {
+      align-self: baseline;
+      block-size: calc(
+        (var(--_height) - 2 * var(--slotted-control-border-width, 1px)) / 2 + 0.5cap
+      );
+      content: '';
+      inline-size: 0;
+      margin-inline-end: calc(-1 * var(--_gap));
+      min-block-size: calc(50% + 0.5cap);
+    }
+
+    [data-ui-currency-field][data-part-root]:not([data-appearance='display']) > [data-part-input] {
+      align-self: baseline;
+      block-size: var(--_height);
+      margin-block: calc(-1 * var(--_height));
+      min-block-size: calc(100% + 2 * var(--slotted-control-border-width, 1px));
+    }
+
+    /* The split row has no gap to take back. */
+    [data-ui-currency-field][data-part-root][data-stepper='split']::before {
+      margin-inline-end: 0;
+    }
+  }
+
   [data-ui-currency-field] > [data-part-input]::placeholder {
     color: var(--slotted-currency-field-placeholder-color, var(--slotted-text-muted, GrayText));
     text-overflow: ellipsis;

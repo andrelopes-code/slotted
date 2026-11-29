@@ -31,12 +31,13 @@ import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { cascaderFit, cascaderMeasure, pathTo } from '@slotted/core/cascader';
 import type { CascaderCheckedStrategy, CascaderLayoutAxis } from '@slotted/core/cascader';
+import { revealWithin } from '@slotted/core/collection';
 import type { TreeCollection } from '@slotted/core/collection';
 import { cascaderMessages, type CascaderMessages, type PartialMessages } from '@slotted/core/i18n';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import { createWidthGate } from '@slotted/core/measure';
 import type { WidthGateHandle } from '@slotted/core/measure';
-import { createCollapse } from '@slotted/core/overflow';
+import { createCollapse, leadChipRoom } from '@slotted/core/overflow';
 import type { CollapseHandle } from '@slotted/core/overflow';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
 import { createPortalRoot } from '@slotted/core/portal';
@@ -237,12 +238,17 @@ abstract class CascaderBase<T> {
     return true;
   }
 
+  /**
+   * Brings the active node into view inside its column, never the page:
+   * `scrollIntoView` scrolled every ancestor, and on the first open it ran
+   * before the surface was placed, so a cascader far down the page sent it
+   * to its top.
+   */
   protected scrollActive(container: HTMLElement | null) {
     const active = this.engine.activeKey;
     if (container === null || active === null) return;
-    container.ownerDocument.getElementById(this.nodeId(active))?.scrollIntoView?.({
-      block: 'nearest',
-    });
+    const node = container.ownerDocument.getElementById(this.nodeId(active));
+    if (node !== null && container.contains(node)) revealWithin(node, container);
   }
 }
 
@@ -659,6 +665,20 @@ export class SlCascader<T = unknown>
       this.scrollActive(this.layerNode);
     });
 
+    /* The layout is read from the room the first placement measures, so on
+       the first open it changes after the positioner exists: a layout still
+       matched to the trigger centered a 506px window on a 336px trigger, 85px
+       to its start. The positioner follows the layout, as React's is rebuilt
+       on it. */
+    effect(() => {
+      const matchWidth = this.engine.layout() !== 'columns';
+      untracked(() => {
+        if (this.positioner === null) return;
+        this.positioner.setOptions({ matchWidth });
+        void this.positioner.update();
+      });
+    });
+
     inject(DestroyRef).onDestroy(() => this.teardown());
   }
 
@@ -715,6 +735,7 @@ export class SlCascader<T = unknown>
     });
     this.collapse = createCollapse(row, {
       collapsible: () => true,
+      fixedSize: leadChipRoom,
       onChange: (units) => this.collapsedCount.set(units.length),
       trigger: () => trigger,
       units: () => [...row.querySelectorAll<HTMLElement>(':scope > *:not([data-overflow])')],
@@ -797,6 +818,11 @@ export class SlCascader<T = unknown>
       sideOffset: 4,
       boundaryPadding: 8,
       matchWidth: this.engine.layout() !== 'columns',
+      /* Anchored at the control's start, as the reserved width below assumes.
+         A window slid along its side was as wide as the room its own position
+         left: it grew, slid, and grew again, four widths in 50ms on a 412px
+         screen, with a resize loop reported on every open. */
+      shift: false,
       onPositioned: (position) => {
         if (this.room().available !== position.availableWidth) {
           this.room.update((held) => ({ ...held, available: position.availableWidth }));

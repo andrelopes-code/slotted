@@ -13,7 +13,7 @@ export const ptBR: ColorPickerMessages = {
   contrastSample: 'Aa',
   eyedropper: 'Capturar uma cor da tela',
   format: 'Notação: {format}',
-  gamut: 'Fora de sRGB: a tela mostra a cor mais próxima.',
+  gamut: 'Fora de sRGB: cor aproximada.',
   hue: 'Matiz',
   input: 'Cor',
   presets: 'Predefinidas',

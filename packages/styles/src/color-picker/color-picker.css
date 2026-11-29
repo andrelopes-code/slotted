@@ -20,6 +20,9 @@
     --_radius: var(--slotted-radius-md, 6px);
     --_inner-size: var(--slotted-control-inner-size-md, 24px);
     --_icon-size: var(--slotted-control-icon-size-md, 16px);
+    /* The height of the row: the control height of the picker's size, which
+       the text field inside it is drawn at. */
+    --_height: var(--slotted-control-height-md, 34px);
     --_color: var(--slotted-color-picker-color, transparent);
     --_opaque: var(--slotted-color-picker-opaque, transparent);
     --_hue: var(--slotted-color-picker-hue, 0);
@@ -49,6 +52,7 @@
     --_gap: var(--slotted-space-4, 0.5rem);
     --_inner-size: var(--slotted-control-inner-size-sm, 22px);
     --_icon-size: var(--slotted-control-icon-size-sm, 14px);
+    --_height: var(--slotted-control-height-sm, 30px);
 
     font-size: var(--slotted-control-font-size-sm, 12px);
   }
@@ -57,6 +61,7 @@
     --_gap: var(--slotted-space-6, 1rem);
     --_inner-size: var(--slotted-control-inner-size-lg, 28px);
     --_icon-size: var(--slotted-control-icon-size-lg, 18px);
+    --_height: var(--slotted-control-height-lg, 38px);
 
     font-size: var(--slotted-control-font-size-lg, 14px);
   }
@@ -213,11 +218,11 @@
   [data-ui-color-picker] [data-part-swatch],
   [data-ui-color-picker] [data-part-previous] {
     appearance: none;
-    block-size: var(--slotted-control-height-md, 34px);
+    block-size: var(--_height);
     border: 0;
     box-sizing: border-box;
     flex: 0 0 auto;
-    inline-size: calc(var(--slotted-control-height-md, 34px) * 3 / 4);
+    inline-size: calc(var(--_height) * 3 / 4);
     margin: 0;
     padding: 0;
   }
@@ -285,18 +290,24 @@
 
   /* ── Format and eyedropper ──────────────────────────────────────────────
    *
-   * Both are inner controls of the row (R2): no frame and no ground at rest,
-   * one step of ground for hover and one for press.
+   * Two controls of the row, framed and as tall as the text field beside
+   * them, with its edge, ground and corner. They were inner controls with no
+   * frame at the inner size: 24px beside a 30px field and a 34px swatch at
+   * `md`, three heights on one line. Hover and press wash the ground as an
+   * outline button's do.
    */
   [data-ui-color-picker] :is([data-part-format], [data-part-eyedropper]) {
     --slotted-icon-size: var(--_icon-size);
 
     align-items: center;
     appearance: none;
-    background-color: transparent;
-    block-size: var(--_inner-size);
-    border: 0;
+    background-color: var(--slotted-control-surface, Field);
+    block-size: var(--_height);
+    border: var(--slotted-control-border-width, 1px) solid
+      var(--slotted-control-border-color, ButtonBorder);
     border-radius: var(--slotted-control-radius, 4px);
+    box-shadow: var(--slotted-control-shadow, none);
+    box-sizing: border-box;
     color: var(--slotted-text-muted, GrayText);
     cursor: pointer;
     display: inline-flex;
@@ -305,7 +316,7 @@
     font-variant-numeric: tabular-nums;
     gap: var(--slotted-space-2, 0.25rem);
     justify-content: center;
-    min-inline-size: var(--_inner-size);
+    min-inline-size: var(--_height);
     padding: 0;
     position: relative;
     transition: background-color var(--slotted-control-transition-duration)
@@ -315,33 +326,23 @@
   [data-ui-color-picker] [data-part-format] {
     color: var(--slotted-text, CanvasText);
     font-weight: var(--slotted-font-weight-medium, 500);
-    padding-inline: var(--slotted-space-3, 0.375rem);
+    padding-inline: var(--slotted-space-4, 0.5rem);
     text-transform: uppercase;
   }
 
   /**
-   * Words and a mark in one button — a country code over its chevron, a model
-   * name, a notation. The mark is centerd on the band the letters occupy, not
-   * on the line box: the line box keeps room under the baseline for
-   * descenders, so a box centerd in it sits low beside the letters — every
-   * chevron in these buttons did. The rule is the briefing's (_A mark beside a
-   * line of text is aligned to the text_), here in a grid: items share the
-   * baseline, the mark's synthesized baseline is its bottom edge, a negative
-   * start margin takes back the height it would add above the letters, and a
-   * translate puts its center at `(1cap + 1ex) / 4` above the baseline — the
-   * midpoint of the capitals' and the lowercase letters' own centers.
+   * The notation is set in capitals, so its capitals are its whole height:
+   * the name is trimmed to them and the chevron is centered on them. The
+   * button centered the name's line box, and each face puts its capitals at
+   * its own height in it. Measured at 13px, Geist drew the name 1.4px above
+   * the middle, a face with a deep descent 4.1px above it and one with a
+   * tall ascent 1.8px below. Now all six measured faces draw within 0.5px.
    */
-  [data-ui-color-picker] [data-part-format] {
-    align-content: center;
-    align-items: baseline;
-    display: inline-grid;
-    grid-auto-flow: column;
-    justify-content: center;
-  }
-
-  [data-ui-color-picker] [data-part-format] > [data-ui-icon] {
-    margin-block-start: calc((1cap + 1ex) / 4 - var(--_icon-size) / 2);
-    translate: 0 calc(var(--_icon-size) / 2 - (1cap + 1ex) / 4);
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-color-picker] [data-part-format-label]:not(:has(> *)) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   [data-ui-color-picker] :is([data-part-format], [data-part-eyedropper])::after {
@@ -451,6 +452,7 @@
     border-radius: var(--slotted-radius-sm, 4px);
     box-shadow: inset 0 0 0 var(--slotted-border-width-thin, 1px)
       var(--slotted-border-subtle, transparent);
+    box-sizing: border-box;
     color: var(--_color);
     display: inline-grid;
     font-weight: var(--slotted-font-weight-semibold, 600);
@@ -471,6 +473,35 @@
     padding: var(--slotted-space-1, 2px) var(--slotted-space-3, 0.375rem);
   }
 
+  /**
+   * The sample, the ratio and the level stand on their capitals in the middle
+   * of the line, each trimmed to them with its line given back as padding.
+   * The row centered three line boxes, and each face puts its capitals at its
+   * own height in them. Measured at 13px, Geist drew the ratio 0.6px above
+   * the middle and the level 0.1px below it, Liberation Serif the level 2.1px
+   * above, and a face with a deep descent all three 3.6px above. Now all six
+   * measured faces draw within 0.5px.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-color-picker] [data-part-contrast-sample]:not(:has(> *)) {
+      align-content: center;
+      display: block;
+      padding-block: calc((1lh - 1cap) / 2);
+      text-align: center;
+      text-box: trim-both cap alphabetic;
+    }
+
+    [data-ui-color-picker] [data-part-contrast-ratio]:not(:has(> *)) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    [data-ui-color-picker] [data-part-contrast-level]:not(:has(> *)) {
+      padding-block: calc((1lh + 2 * var(--slotted-space-1, 2px) - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   [data-ui-color-picker] [data-part-contrast][data-level^='AA'] [data-part-contrast-level] {
     background: var(--slotted-tone-success-surface, Canvas);
     color: var(--slotted-tone-success-text, CanvasText);
@@ -486,14 +517,18 @@
     color: var(--slotted-tone-danger-text, CanvasText);
   }
 
+  /**
+   * A warning in words, in the warning tone's ink, on one line. The circled
+   * mark it carried said nothing the words do not, and a sentence of 49
+   * characters ran onto a second line of the 256px panel. A sentence longer
+   * than the line, from `messages`, ends in an ellipsis rather than wrap.
+   */
   [data-ui-color-picker] [data-part-gamut] {
-    --slotted-icon-size: var(--_icon-size);
-
-    align-items: center;
     color: var(--slotted-tone-warning-text, CanvasText);
-    display: flex;
     font-size: var(--slotted-font-size-xs, 12px);
-    gap: var(--slotted-space-2, 0.25rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* ── The field's swatch ─────────────────────────────────────────────────

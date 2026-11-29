@@ -208,6 +208,28 @@
     position: relative;
   }
 
+  /**
+   * A chip keeps its width, so the row overflows and the collapse hides what
+   * does not fit. A tag gives up its width in a flex row for its own ellipsis
+   * (`min-inline-size: 0`), and `createCollapse` measures the chips to decide:
+   * twelve chosen values drew twelve 20px circles in a 360px control and a
+   * row that never overflowed. A single name longer than the lane is still cut
+   * by the tag's own `max-inline-size: 100%`.
+   */
+  [data-ui-cascader] > [data-part-tags] > * {
+    flex: none;
+  }
+
+  /**
+   * The first chip gives way, cut by its own ellipsis, down to the floor the
+   * collapse counts it at: three characters and its remove control
+   * (`leadChipRoom`). A first name longer than the lane took the whole of it,
+   * and the control showed "+3" with no chip beside it.
+   */
+  [data-ui-cascader] > [data-part-tags] > :first-child {
+    flex-shrink: 1;
+  }
+
   [data-ui-cascader] [data-part-summary] {
     display: block;
     overflow: hidden;
@@ -1066,6 +1088,24 @@
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+  }
+
+  /**
+   * The node's capitals stand on the middle of its first line, where the
+   * icon, the tick and the expander are centered: each is a box one line
+   * tall. A face puts its capitals at its own height in the line box, so the
+   * label is trimmed to them and the padding gives the line its height back,
+   * as `combobox` does for its options.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-cascader]
+      [data-part-node]
+      > [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /**

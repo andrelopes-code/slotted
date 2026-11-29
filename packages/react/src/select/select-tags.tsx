@@ -1,4 +1,4 @@
-import { createCollapse } from '@slotted/core/overflow';
+import { createCollapse, leadChipRoom } from '@slotted/core/overflow';
 import type { CollapseHandle } from '@slotted/core/overflow';
 import { createWidthGate } from '@slotted/core/measure';
 import '@slotted/styles/tag/tag.css';
@@ -72,6 +72,7 @@ export function ChipRow({
 
     const handle = createCollapse(container, {
       collapsible: () => true,
+      fixedSize: leadChipRoom,
       onChange: (units) => setHidden(units.length),
       trigger: () => overflow.current,
       units: () => [...container.querySelectorAll<HTMLElement>(':scope > *:not([data-overflow])')],
