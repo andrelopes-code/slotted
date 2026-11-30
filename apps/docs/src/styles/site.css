@@ -404,6 +404,9 @@
       position: sticky;
       inset-block-start: var(--docs-header-h);
       align-self: start;
+      /* The padding counts inside the height. Added to it, the column ran 85 pixels past a
+         900-pixel window and the last link ended at 929; inside it, the link ends at 845. */
+      box-sizing: border-box;
       max-block-size: calc(100dvh - var(--docs-header-h));
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -529,7 +532,8 @@
     color: var(--slotted-text);
   }
 
-  .docs-article h1 {
+  /* The page's own title: a descendant selector reached the headings inside every example. */
+  .docs-article > h1 {
     margin: var(--slotted-space-4) 0 0;
     font-size: var(--slotted-font-size-4xl);
     line-height: var(--slotted-line-height-4xl);

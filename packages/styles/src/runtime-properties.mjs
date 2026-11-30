@@ -351,6 +351,13 @@ export const RUNTIME_PROPERTY_PREFIXES = [
   '--slotted-sparkline-at',
   '--slotted-sparkline-from',
   '--slotted-sparkline-to',
+  /**
+   * The folding of `@slotted/core/overflow`, on the bar it folds: the room the
+   * bar keeps however little it is given, the controls with no counterpart
+   * and the trigger. `page-header` reads it as its toolbar's minimum. Only the
+   * measurement knows which controls can go.
+   */
+  '--slotted-collapse-floor',
 ];
 
 /** Whether a custom property is written by script rather than by a theme. */

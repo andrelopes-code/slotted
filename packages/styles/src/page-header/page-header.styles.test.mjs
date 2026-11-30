@@ -364,7 +364,9 @@ test('draws the controls with weight, the pressed pin on a ground, and the arrow
   const navigation = rule(
     `${ui}>*>[data-part-title-area]>[data-part-title-row]>[data-part-navigation]`,
   );
-  assert.match(navigation, /padding-block:var\(--slotted-space-2,0\.25rem\)/);
+  // The arrows center on the row's axis, as the actions do.
+  assert.match(navigation, /min-block-size:var\(--_axis-box\)/);
+  assert.doesNotMatch(navigation, /padding-block/);
   assert.match(
     normalized,
     /\[data-part-navigation\]:dir\(rtl\)\s*:is\(svg,\s*\[data-ui-icon\]\)\s*\{scale:-1 1/,
@@ -413,14 +415,30 @@ test('keeps the actions at the end of their row on a phone', () => {
  * two lines keeps the actions on its first. A heading of one line is shorter
  * than a control — by three pixels with a pointer, by sixteen on a touch
  * screen, where every control is a 44-pixel target — and stood at the top of
- * the row with the button hanging under it. The title's box is at least a
- * control tall and centers its heading, so one line stands on the control's
- * axis and two lines still grow from the top.
+ * the row with the button hanging under it. The row has one axis, the middle
+ * of a box as tall as the tallest of the heading's first line, a control and
+ * the visual; the heading's top margin centers its first line in that box, so
+ * one line stands on the control's axis and two lines still grow from the
+ * top. The title aligns to its start: centered as well, a one-line heading
+ * stood 1.5 to 1.75 pixels under the button's label.
  */
 test('stands a one-line heading on the axis of the control beside it', () => {
+  const row = rule(`${ui}>*>[data-part-title-area]>[data-part-title-row]`);
+  assert.match(
+    row,
+    /--_axis-box:max\(var\(--_line\),var\(--slotted-control-height-md,34px\),var\(--_visual\)\)/,
+  );
   const title = rule(`${ui}>*>[data-part-title-area]>[data-part-title-row]>[data-part-title]`);
-  assert.match(title, /min-block-size:var\(--slotted-control-height-md/);
-  assert.match(title, /align-items:center/);
+  assert.match(title, /align-items:flex-start/);
+  /* The offset is a rule of its own, after the heading's type. */
+  const heading = normalized
+    .split(
+      `${ui}>*>[data-part-title-area]>[data-part-title-row]>[data-part-title]>[data-part-heading]{`,
+    )
+    .slice(1)
+    .map((part) => part.split('}')[0])
+    .join('');
+  assert.match(heading, /margin-block-start:calc\(\(var\(--_axis-box\) - var\(--_line\)\) \/ 2\)/);
 });
 
 /**
@@ -483,11 +501,8 @@ test('folds a menu toolbar before the title row wraps, at every width', () => {
   // actions stayed folded after a window went from 600 pixels back to 1400.
   assert.match(actions, /flex:1 1 0%/);
   assert.doesNotMatch(actions, /flex:0 /);
-  // It never gives way below its menu's trigger and inset: at 390 pixels with touch a cluster at
-  // no minimum put the trigger past the screen's edge.
-  const floor =
-    /min-inline-size:calc\(var\(--slotted-control-height-md,34px\)\+2 \* var\(--slotted-toolbar-inset,max\(var\(--slotted-space-2/;
-  assert.match(actions, floor);
+  // The cluster's minimum is the toolbar's.
+  assert.match(actions, /min-inline-size:auto/);
   // The toolbar fills the cluster, so the room it measures follows the row, and its controls
   // stand at the end without losing the start of a bar that scrolls.
   const bar = rule(
@@ -495,6 +510,14 @@ test('folds a menu toolbar before the title row wraps, at every width', () => {
   );
   assert.match(bar, /flex:1 1 0%/);
   assert.match(bar, /justify-content:safe flex-end/);
+  // It never gives way below the room it cannot fold: the controls with no counterpart and the
+  // trigger, which its folding writes. Before the first measurement that is the trigger and its
+  // inset: at 390 pixels with touch a cluster at no minimum put the trigger past the screen's edge.
+  // Containment keeps the controls themselves out of the minimum, or none would ever fold.
+  const floor =
+    /min-inline-size:var\(--slotted-collapse-floor,calc\(var\(--slotted-control-height-md,34px\)\+2 \* var\(--slotted-toolbar-inset,max\(var\(--slotted-space-2/;
+  assert.match(bar, floor);
+  assert.match(bar, /contain:inline-size/);
   // The title starts from its own width at every width and does not grow past it: the phone's
   // 60% held a SKU's code and its two marks to two lines beside a toolbar that could still have
   // folded, and a title that grew took the room the cluster measures.

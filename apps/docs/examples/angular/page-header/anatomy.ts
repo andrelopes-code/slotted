@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SlAvatar } from '@slotted/angular/avatar';
 import {
   SlBreadcrumb,
@@ -39,7 +39,8 @@ import {
   SlPageHeaderToggle,
   SlPageHeaderVisual,
 } from '@slotted/angular/page-header';
-import { SlTab, SlTabList, SlTabPanel, SlTabs } from '@slotted/angular/tabs';
+import { SlStack } from '@slotted/angular/stack';
+import { SlTab, SlTabList, SlTabs } from '@slotted/angular/tabs';
 import { SlTag, SlTagBody } from '@slotted/angular/tag';
 import { SlToolbar, SlToolbarItem, SlToolbarOverflow } from '@slotted/angular/toolbar';
 import { SlText } from '@slotted/angular/typography';
@@ -82,9 +83,9 @@ import { SlText } from '@slotted/angular/typography';
     SlPageHeaderTitleRow,
     SlPageHeaderToggle,
     SlPageHeaderVisual,
+    SlStack,
     SlTab,
     SlTabList,
-    SlTabPanel,
     SlTabs,
     SlTag,
     SlTagBody,
@@ -94,7 +95,7 @@ import { SlText } from '@slotted/angular/typography';
     SlToolbarOverflow,
   ],
   template: `
-    <div slTabs defaultValue="items">
+    <div slStack [gap]="4">
       <header slPageHeader>
         <div slPageHeaderTitleArea>
           <div slPageHeaderNav>
@@ -171,25 +172,26 @@ import { SlText } from '@slotted/angular/typography';
           <button slPageHeaderPin></button>
         </div>
         <div slPageHeaderTabs>
-          <div slTabList aria-label="Order sections">
-            <div slTab value="summary">Summary</div>
-            <div slTab value="items">Items</div>
-            <div slTab value="history">History</div>
+          <div slTabs [value]="tab()" (valueChange)="tab.set($event.value ?? tab())">
+            <div slTabList aria-label="Order sections">
+              <div slTab controls="order-section" value="summary">Summary</div>
+              <div slTab controls="order-section" value="items">Items</div>
+              <div slTab controls="order-section" value="history">History</div>
+            </div>
           </div>
         </div>
       </header>
-      <div slTabPanel value="summary">
-        <p slText size="sm">Approved by finance on September 8, 2026.</p>
-      </div>
-      <div slTabPanel value="items">
-        <p slText size="sm">36 items across 4 tire models.</p>
-      </div>
-      <div slTabPanel value="history">
-        <p slText size="sm">Created by Marina Duarte on September 7, 2026.</p>
-      </div>
+      <p id="order-section" slText size="sm">{{ sections[tab()] }}</p>
     </div>
 
     <ng-template #reject><button slMenuItem>Reject</button></ng-template>
   `,
 })
-export class PageHeaderAnatomy {}
+export class PageHeaderAnatomy {
+  protected readonly sections: Record<string, string> = {
+    summary: 'Approved by finance on September 8, 2026.',
+    items: '36 items across 4 tire models.',
+    history: 'Created by Marina Duarte on September 7, 2026.',
+  };
+  protected readonly tab = signal('items');
+}

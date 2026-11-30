@@ -51,7 +51,7 @@ A toolbar with `overflow="menu"` keeps the actions on the title row at every wid
 
 ## Tabs
 
-`PageHeaderTabs` is the last part in the root, so once the area has scrolled past, the tabs stay under the title with nothing between. The header holds only the tab list. The panels are written after it, and `Tabs` wraps both so the tabs and their panels stay linked.
+`PageHeaderTabs` is the last part in the root, so once the area has scrolled past, the tabs stay under the title with nothing between. It holds a `Tabs` with its list and no panels. The section the tabs switch is written after the header, and `controls` on each tab names its `id`, so `aria-controls` links every tab to it.
 
 <Example name="tabs" wide />
 

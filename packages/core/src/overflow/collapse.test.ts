@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { collapseState, createCollapse } from './collapse';
+import { collapseFloor, collapseState, createCollapse } from './collapse';
 
 /**
  * The arithmetic of a bar that has to give something up: which units go, and
@@ -234,6 +234,46 @@ describe('collapseState', () => {
  * decision the arithmetic cannot make on its own: whether the control that holds
  * the surface is drawn.
  */
+/**
+ * The room a bar cannot give back: the units with nowhere to go, and the
+ * trigger once anything can go into it. A parent that sizes the bar to what is
+ * left of a row keeps at least this much, or the bar scrolls a pinned control
+ * half out of view.
+ */
+describe('collapseFloor', () => {
+  it('is the trigger alone when every unit can go', () => {
+    expect(collapseFloor({ gap: 8, triggerSize: 24, units: [unit(60), unit(80)] })).toBe(24);
+  });
+
+  it('keeps the units with nowhere to go and the trigger, with a gap between each', () => {
+    expect(
+      collapseFloor({ gap: 8, triggerSize: 24, units: [unit(60), unit(80, false), unit(40)] }),
+    ).toBe(80 + 8 + 24);
+  });
+
+  it('counts no trigger when nothing can go into it', () => {
+    expect(
+      collapseFloor({ gap: 8, triggerSize: 24, units: [unit(60, false), unit(40, false)] }),
+    ).toBe(60 + 8 + 40);
+  });
+
+  it('counts the trigger of a surface that holds something permanently', () => {
+    expect(
+      collapseFloor({ gap: 8, triggerAlways: true, triggerSize: 24, units: [unit(60, false)] }),
+    ).toBe(60 + 8 + 24);
+  });
+
+  it('lets a rule go, because a rule left dividing nothing goes', () => {
+    expect(
+      collapseFloor({
+        gap: 8,
+        triggerSize: 24,
+        units: [unit(60, false), { collapsible: false, divides: true, size: 10 }, unit(40)],
+      }),
+    ).toBe(60 + 8 + 24);
+  });
+});
+
 describe('createCollapse', () => {
   function bar() {
     const container = document.createElement('div');

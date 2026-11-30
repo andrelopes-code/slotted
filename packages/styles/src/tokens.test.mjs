@@ -171,6 +171,7 @@ test('names every runtime prefix once, where a family can find the reason', () =
     '--slotted-sparkline-at',
     '--slotted-sparkline-from',
     '--slotted-sparkline-to',
+    '--slotted-collapse-floor',
   ]);
   assert.equal(isRuntimeProperty('--slotted-positioner-arrow-x'), true);
   assert.equal(isRuntimeProperty('--slotted-space-4'), false);

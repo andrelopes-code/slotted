@@ -120,6 +120,23 @@
     text-align: center;
   }
 
+  /**
+   * The root centers the label's line box on the rule, and a face decides
+   * where its capitals stand inside that box: measured across six faces, the
+   * words sat up to 1.4 pixels off the line. Trimmed to the cap and the
+   * baseline, the box the root centers is the capitals, and the padding gives
+   * the line its height back.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-divider]
+      [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   /* A label that wraps keeps the edge it was placed against. */
   [data-ui-divider][data-align='start'] [data-part-label] {
     text-align: start;

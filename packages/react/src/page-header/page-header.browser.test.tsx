@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 import { cdp, page } from 'vitest/browser';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { Button } from '../button';
+import { Avatar } from '../avatar';
+import { Button, IconButton } from '../button';
 import { MenuItem } from '../menu';
-import { Tab, TabList, Tabs } from '../tabs';
+import { Tab, TabList, TabPanel, Tabs } from '../tabs';
 import { Toolbar, ToolbarItem, ToolbarOverflow } from '../toolbar';
 import { PageHeader } from './page-header';
 import {
@@ -13,7 +14,9 @@ import {
   PageHeaderBack,
   PageHeaderControls,
   PageHeaderHeading,
+  PageHeaderMarks,
   PageHeaderNav,
+  PageHeaderNavigation,
   PageHeaderProgress,
   PageHeaderSubheading,
   PageHeaderTabs,
@@ -21,6 +24,7 @@ import {
   PageHeaderTitleArea,
   PageHeaderTitleRow,
   PageHeaderToggle,
+  PageHeaderVisual,
 } from './page-header-parts';
 
 const strip = (
@@ -282,5 +286,125 @@ describe('the way back', () => {
     expect(style.color).toBe(muted(element.parentElement as Element));
     expect(style.textDecorationLine).toBe('none');
     expect(element.getBoundingClientRect().width).toBeLessThan(200);
+  });
+});
+
+/**
+ * `Tabs` wraps the header and the panels so the tabs in the header stay linked
+ * to the panels under it. The header was auto-placed in the first column of
+ * the tabs grid, an `auto` track; the header's inline-size containment gives
+ * it no minimum width, so the track and the header measured 0 pixels, the
+ * area grew to a word per line, and the scroll collapse folded and opened it
+ * on every frame.
+ */
+describe('a header inside the tabs that link its panels', () => {
+  it('takes the full width of the tabs', () => {
+    render(
+      <div style={{ inlineSize: 640 }}>
+        <Tabs defaultValue="a">
+          <PageHeader>
+            <PageHeaderTitleArea>
+              <PageHeaderHeading>Contracts</PageHeaderHeading>
+            </PageHeaderTitleArea>
+            <PageHeaderTabs>
+              <TabList aria-label="Sections">
+                <Tab value="a">A</Tab>
+              </TabList>
+            </PageHeaderTabs>
+          </PageHeader>
+          <TabPanel value="a">Panel</TabPanel>
+        </Tabs>
+      </div>,
+    );
+    const header = document.querySelector('[data-ui="page-header"]') as HTMLElement;
+
+    expect(header.getBoundingClientRect().width).toBe(640);
+  });
+});
+
+/**
+ * A record's title row at a width where the title wraps: an avatar, a heading
+ * with a mark, a toolbar whose Approve has no counterpart in the menu, and the
+ * record navigation. Each part aligned its own top edge, so the avatar, the
+ * heading's first line, the actions and the arrows stood on four centers up to
+ * 10 pixels apart; and the cluster held only the trigger, so Approve scrolled
+ * half out of a 42-pixel bar and took the trigger with it.
+ */
+describe('a record title row at the width of a pane', () => {
+  async function record() {
+    await page.viewport(1024, 900);
+    render(
+      <div style={{ inlineSize: 630 }}>
+        <PageHeader>
+          <PageHeaderTitleArea>
+            <PageHeaderTitleRow>
+              <PageHeaderVisual>
+                <Avatar name="Aurora Logistics" shape="square" size="lg" />
+              </PageHeaderVisual>
+              <PageHeaderTitle>
+                <PageHeaderHeading>Purchase order PO-2026-004521</PageHeaderHeading>
+                <PageHeaderMarks>
+                  <span data-testid="mark">Under review</span>
+                </PageHeaderMarks>
+                <PageHeaderSubheading>Aurora Logistics LLC</PageHeaderSubheading>
+              </PageHeaderTitle>
+              <PageHeaderActions>
+                <Toolbar aria-label="Order actions" overflow="menu">
+                  <ToolbarItem counterpart={<MenuItem>Reject</MenuItem>}>
+                    <Button variant="outline">Reject</Button>
+                  </ToolbarItem>
+                  <ToolbarItem>
+                    <Button tone="accent">Approve</Button>
+                  </ToolbarItem>
+                  <ToolbarOverflow />
+                </Toolbar>
+              </PageHeaderActions>
+              <PageHeaderNavigation>
+                <IconButton aria-label="Previous order">‹</IconButton>
+              </PageHeaderNavigation>
+            </PageHeaderTitleRow>
+          </PageHeaderTitleArea>
+        </PageHeader>
+      </div>,
+    );
+    for (let i = 0; i < 6; i += 1) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  }
+
+  const center = (element: Element) => {
+    const box = element.getBoundingClientRect();
+    return box.top + box.height / 2;
+  };
+
+  it('keeps a control with no counterpart whole, beside the trigger', async () => {
+    await record();
+    const bar = document.querySelector('[data-ui="toolbar"]')!.getBoundingClientRect();
+    const approve = [...document.querySelectorAll('[data-ui="toolbar"] button')].find(
+      (button) => button.textContent === 'Approve',
+    )!;
+    const trigger = document.querySelector('[data-ui="toolbar"] [data-part="overflow"]')!;
+
+    expect(approve.getBoundingClientRect().left).toBeGreaterThanOrEqual(bar.left);
+    expect(trigger.getBoundingClientRect().right).toBeLessThanOrEqual(bar.right + 0.5);
+    expect(trigger.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('centers the visual, the first line, the mark, the actions and the arrows on one axis', async () => {
+    await record();
+    const avatar = center(document.querySelector('[data-ui="avatar"]')!);
+    const heading = document.querySelector('[data-part="heading"]') as HTMLElement;
+    const lineHeight = Number.parseFloat(getComputedStyle(heading).lineHeight);
+    const firstLine = heading.getBoundingClientRect().top + lineHeight / 2;
+    const approve = [...document.querySelectorAll('[data-ui="toolbar"] button')].find(
+      (button) => button.textContent === 'Approve',
+    )!;
+    const arrow = document.querySelector('[data-part="navigation"] button')!;
+
+    expect(heading.getBoundingClientRect().height).toBeGreaterThan(lineHeight * 1.5);
+    expect(firstLine).toBeCloseTo(avatar, 0);
+    expect(center(document.querySelector('[data-testid="mark"]')!)).toBeCloseTo(avatar, 0);
+    expect(center(approve)).toBeCloseTo(avatar, 0);
+    expect(center(arrow)).toBeCloseTo(avatar, 0);
   });
 });

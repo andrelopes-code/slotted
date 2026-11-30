@@ -127,6 +127,16 @@
     overflow-x: clip;
   }
 
+  /**
+   * `Tabs` wraps the header and the panels under it. Auto-placed, the header
+   * took the first column of the tabs grid, an `auto` track, and the inline-size
+   * containment above gives it no minimum width: it measured 0 pixels, and the
+   * scroll collapse folded and opened its area on every frame.
+   */
+  [data-ui-tabs] > [data-ui-page-header] {
+    grid-column: 1 / -1;
+  }
+
   [data-ui-page-header][data-size='sm'] {
     --_heading-size: var(
       --slotted-page-header-heading-size-sm,
@@ -417,6 +427,18 @@
    * when the width runs out, in the order it has in the DOM.
    */
   [data-ui-page-header] > * > [data-part-title-area] > [data-part-title-row] {
+    /**
+     * The axis of the row: the middle of the heading's first line, of a medium
+     * control, or of the visual, whichever box is tallest. Every part centers
+     * its first line in a box this tall at the top of the row. Each part
+     * aligned its own top edge, and a 48-pixel avatar, the first line of the
+     * heading, the actions and the record navigation stood on four centers,
+     * up to 10 pixels apart.
+     */
+    --_line: calc(var(--_heading-size) * var(--_heading-line-height));
+    --_visual: 0px;
+    --_axis-box: max(var(--_line), var(--slotted-control-height-md, 34px), var(--_visual));
+
     align-items: flex-start;
     display: flex;
     flex-wrap: wrap;
@@ -424,13 +446,49 @@
     min-inline-size: 0;
   }
 
+  [data-ui-page-header]:not([data-expanded]) > * > [data-part-title-area] > [data-part-title-row] {
+    --_line: calc(var(--_snapped-heading-size) * var(--_snapped-heading-line-height));
+  }
+  /* An avatar's height is a token of its size; any other visual is read as no taller than a control. */
+  [data-ui-page-header]
+    > *
+    > [data-part-title-area]
+    > [data-part-title-row]:has(> [data-part-visual] > [data-ui-avatar][data-size='xs']) {
+    --_visual: var(--slotted-avatar-size-xs, 24px);
+  }
+  [data-ui-page-header]
+    > *
+    > [data-part-title-area]
+    > [data-part-title-row]:has(> [data-part-visual] > [data-ui-avatar][data-size='sm']) {
+    --_visual: var(--slotted-avatar-size-sm, 28px);
+  }
+  [data-ui-page-header]
+    > *
+    > [data-part-title-area]
+    > [data-part-title-row]:has(> [data-part-visual] > [data-ui-avatar][data-size='md']) {
+    --_visual: var(--slotted-avatar-size-md, 36px);
+  }
+  [data-ui-page-header]
+    > *
+    > [data-part-title-area]
+    > [data-part-title-row]:has(> [data-part-visual] > [data-ui-avatar][data-size='lg']) {
+    --_visual: var(--slotted-avatar-size-lg, 48px);
+  }
+  [data-ui-page-header]
+    > *
+    > [data-part-title-area]
+    > [data-part-title-row]:has(> [data-part-visual] > [data-ui-avatar][data-size='xl']) {
+    --_visual: var(--slotted-avatar-size-xl, 64px);
+  }
+
   [data-ui-page-header] > * > [data-part-title-area] > [data-part-title-row] > [data-part-visual] {
     align-items: center;
-    /* On the title's first line, as Primer's LeadingVisual: centerd on the
+    /* On the title's first line, as Primer's LeadingVisual: centered on the
        whole column it sank beside the second line of a wrapped title. */
     align-self: flex-start;
     display: inline-flex;
     flex: none;
+    min-block-size: var(--_axis-box);
   }
 
   /**
@@ -440,7 +498,10 @@
    * row, takes the line under it.
    */
   [data-ui-page-header] > * > [data-part-title-area] > [data-part-title-row] > [data-part-title] {
-    align-items: center;
+    /* The start: the heading's margin and the marks' box put each on the axis.
+       Centered as well, a heading of one line beside a taller line box stood
+       1.5 to 1.75 pixels under the label of the button beside it. */
+    align-items: flex-start;
     column-gap: var(--slotted-space-4, 0.5rem);
     display: flex;
     /**
@@ -506,6 +567,16 @@
     white-space: nowrap;
   }
 
+  /* The heading's first line is centered in the axis box; the marks beside it center in one. */
+  [data-ui-page-header]
+    > *
+    > [data-part-title-area]
+    > [data-part-title-row]
+    > [data-part-title]
+    > [data-part-heading] {
+    margin-block-start: calc((var(--_axis-box) - var(--_line)) / 2);
+  }
+
   [data-ui-page-header]
     > *
     > [data-part-title-area]
@@ -513,9 +584,11 @@
     > [data-part-title]
     > [data-part-marks] {
     align-items: center;
+    align-self: flex-start;
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--slotted-space-2, 0.25rem);
+    min-block-size: var(--_axis-box);
     min-inline-size: 0;
   }
   [data-ui-page-header]
@@ -568,6 +641,7 @@
        here folds what does not fit into its menu before that happens. */
     flex-wrap: wrap;
     gap: var(--slotted-action-gap, 8px);
+    min-block-size: var(--_axis-box);
     min-inline-size: 0;
   }
 
@@ -642,7 +716,7 @@
     > [data-part-title-area]
     > [data-part-title-row]:has(> [data-part-actions] > [data-ui-toolbar][data-overflow='menu'])
     > [data-part-title] {
-    align-items: center;
+    align-items: start;
     display: grid;
     flex: 0 1 auto;
     grid-template-columns: minmax(0, auto) auto;
@@ -674,29 +748,42 @@
     > [data-part-title-row]
     > [data-part-actions]:has(> [data-ui-toolbar][data-overflow='menu']) {
     flex: 1 1 0%;
-    min-inline-size: calc(
-      var(--slotted-control-height-md, 34px) + 2 *
-        var(
-          --slotted-toolbar-inset,
-          max(
-            var(--slotted-space-2, 0.25rem),
-            calc(var(--slotted-focus-ring-offset, 2px) + var(--slotted-focus-ring-width, 2px))
-          )
-        )
-    );
+    /* The toolbar's own minimum, below. */
+    min-inline-size: auto;
   }
   /* The toolbar fills the cluster, so the room it measures is the cluster's, and its controls
      stand at the end of the row as they did when the cluster was their own width. `safe`, because
      a bar of pinned controls wider than the room scrolls, and overflow at the start of a scroll
-     container cannot be scrolled to. */
+     container cannot be scrolled to.
+     Its minimum is the room it cannot give back, which its folding writes in
+     `--slotted-collapse-floor`: the controls with no counterpart in the menu, and the trigger.
+     Containment keeps the controls themselves out of that minimum, or none of them would ever
+     fold. With the trigger as the floor, a pinned Approve scrolled half out of a 42-pixel bar
+     and took the trigger with it. Before the first measurement the floor is the trigger: a
+     medium control and the toolbar's inset on either side. */
   [data-ui-page-header]
     > *
     > [data-part-title-area]
     > [data-part-title-row]
     > [data-part-actions]
     > [data-ui-toolbar][data-overflow='menu'] {
+    box-sizing: border-box;
+    contain: inline-size;
     flex: 1 1 0%;
     justify-content: safe flex-end;
+    min-inline-size: var(
+      --slotted-collapse-floor,
+      calc(
+        var(--slotted-control-height-md, 34px) + 2 *
+          var(
+            --slotted-toolbar-inset,
+            max(
+              var(--slotted-space-2, 0.25rem),
+              calc(var(--slotted-focus-ring-offset, 2px) + var(--slotted-focus-ring-width, 2px))
+            )
+          )
+      )
+    );
   }
 
   /**
@@ -716,9 +803,9 @@
     /* The far end of whichever row it lands on: alone on a wrapped row it
        stayed at the start, under the title, in the dense capture. */
     margin-inline-start: auto;
-    /* The toolbar beside it pads its controls by the same step; without it
-       the arrows sat four pixels above the actions' line. */
-    padding-block: var(--slotted-space-2, 0.25rem);
+    /* On the axis, as the actions are. A block padding kept for a toolbar
+       inset the row now gives back set the arrows 3.5 pixels under the actions. */
+    min-block-size: var(--_axis-box);
     padding-inline-start: var(--slotted-space-4, 0.5rem);
   }
   /**
@@ -987,6 +1074,24 @@
   [data-ui-page-header] > * > [data-part-tabs]:empty {
     display: none;
   }
+  /* The first label starts on the content edge the breadcrumbs, the title and the area share:
+     the list gives back the tab's own padding, 13 pixels in a medium list. The marker is as wide
+     as the label, so nothing drawn moves past the edge. A contained track keeps its own edge. */
+  [data-ui-page-header] > * > [data-part-tabs] > [data-ui-tabs][data-variant='line'] {
+    margin-inline-start: calc(-1 * var(--slotted-control-padding-inline-md, 0.75rem));
+  }
+  [data-ui-page-header]
+    > *
+    > [data-part-tabs]
+    > [data-ui-tabs][data-variant='line'][data-size='sm'] {
+    margin-inline-start: calc(-1 * var(--slotted-control-padding-inline-sm, 0.625rem));
+  }
+  [data-ui-page-header]
+    > *
+    > [data-part-tabs]
+    > [data-ui-tabs][data-variant='line'][data-size='lg'] {
+    margin-inline-start: calc(-1 * var(--slotted-control-padding-inline-lg, 1rem));
+  }
   /* Without a pill the tabs sit on the rule. */
   [data-ui-page-header] > * > [data-part-controls]:empty + [data-part-tabs] {
     padding-block-start: 0;
@@ -1173,6 +1278,7 @@
       > [data-part-title]
       > [data-part-marks] {
       flex-basis: 100%;
+      min-block-size: auto;
     }
     [data-ui-page-header]
       > *

@@ -6,6 +6,7 @@ import {
   SectionHeading,
   SectionTitle,
 } from '@slotted/react/section';
+import { Stack } from '@slotted/react/stack';
 import {
   Table,
   TableBody,
@@ -33,29 +34,31 @@ export default function SectionInsetExample() {
         </SectionTitle>
       </SectionHeader>
       <SectionBody>
-        <Text size="sm">Three shipments leave the Reno dock before noon.</Text>
-        <SectionBleed>
-          <Table columns={3}>
-            <TableContent>
-              <TableHead>
-                <TableRow>
-                  <TableColumnHeader>Shipment</TableColumnHeader>
-                  <TableColumnHeader>Carrier</TableColumnHeader>
-                  <TableColumnHeader numeric>Pallets</TableColumnHeader>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {SHIPMENTS.map((shipment) => (
-                  <TableRow key={shipment.id}>
-                    <TableRowHeader>{shipment.id}</TableRowHeader>
-                    <TableCell>{shipment.carrier}</TableCell>
-                    <TableCell numeric>{shipment.pallets}</TableCell>
+        <Stack gap={5}>
+          <Text size="sm">Three shipments leave the Reno dock before noon.</Text>
+          <SectionBleed>
+            <Table columns={3}>
+              <TableContent>
+                <TableHead>
+                  <TableRow>
+                    <TableColumnHeader>Shipment</TableColumnHeader>
+                    <TableColumnHeader>Carrier</TableColumnHeader>
+                    <TableColumnHeader numeric>Pallets</TableColumnHeader>
                   </TableRow>
-                ))}
-              </TableBody>
-            </TableContent>
-          </Table>
-        </SectionBleed>
+                </TableHead>
+                <TableBody>
+                  {SHIPMENTS.map((shipment) => (
+                    <TableRow key={shipment.id}>
+                      <TableRowHeader>{shipment.id}</TableRowHeader>
+                      <TableCell>{shipment.carrier}</TableCell>
+                      <TableCell numeric>{shipment.pallets}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </TableContent>
+            </Table>
+          </SectionBleed>
+        </Stack>
       </SectionBody>
     </Section>
   );

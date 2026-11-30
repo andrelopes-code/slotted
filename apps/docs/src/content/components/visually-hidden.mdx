@@ -1,30 +1,32 @@
 ---
 title: Visually Hidden
-description: Removes content from sight and keeps it in the accessibility tree, so a screen reader reads words the page does not show.
+description: Hides words from the screen and keeps them for screen readers.
 ---
 
 <Example name="basic" />
 
 <Installation />
 
-## Naming an icon-only control
+## What it does
 
-`VisuallyHidden` renders a `span` that is clipped to one pixel and taken out of flow. It is not `display: none` or `visibility: hidden`, which would remove the content from the accessibility tree as well. The button above shows a trash glyph and a screen reader reads "Delete invoice INV-20418". A control that needs only a name can take `aria-label` instead, as `IconButton` does; use `VisuallyHidden` when the words are content, such as a count or a table heading. To hide content from everyone, use the `hidden` attribute.
+`VisuallyHidden` wraps words that a screen reader needs and a sighted reader does not. The words stay in the page and in the accessibility tree; they are drawn in a box of one pixel, clipped, and taken out of the layout, so they take no space. In the example at the top, each row shows a Delete button, and a screen reader announces "Delete invoice INV-20418": read without the row around it, as a list of buttons, each name still says which invoice it deletes. Each example on this page states under it what is visible and what is read aloud.
+
+Two other tools hide content and do something else. The `hidden` attribute hides content from everyone. `aria-hidden="true"` keeps content on screen and hides it from screen readers, which suits a decorative icon. When a control needs only a name and has no other words, `aria-label` gives it that name without an element, as `IconButton` does.
 
 ## Completing a visible count
 
-A visible figure often needs its unit. The bell and the 3 are all a sighted reader sees, and a screen reader reads "3 unread notifications". The hidden words sit in the row after the figure, so they are read in document order. The element is out of flow, so the `gap` of the `Inline` does not open a second space for it and the row measures the same with or without it.
+A figure on screen often lacks its unit. The hidden words go right after the figure, because a screen reader reads in document order. The element takes no space, so the `gap` of the `Inline` around it does not grow.
 
 <Example name="count" />
 
-## Naming a table column
+## Naming a column of controls
 
-A column that holds only controls has no visible heading, and a table cell without a header has no column name for a screen reader. A hidden `Actions` heading names the column. Each button in the column carries its own hidden words, so every row reads "Cancel order SO-10421" and not an anonymous button.
+A column that holds only buttons has no visible heading, and without a heading a screen reader has no name for the column. A hidden `Actions` heading names it. Each Cancel button carries hidden words with its order number, so every row reads as a different action.
 
 <Example name="table-heading" />
 
-## Revealing on focus
+## A skip link that appears on focus
 
-`focusable` stops the hiding while focus is inside the element. The element is then rendered as it was written: the component paints nothing on the revealed state, so the appearance of a skip link belongs to the link. In React, `render` hands the props to the anchor; in Angular, the attribute goes on the anchor itself. Tab into the preview to reveal the link, and press Enter to move focus to the heading, which takes `tabindex="-1"` to receive it.
+`focusable` shows the content while focus is inside it, and hides it again when focus leaves. A skip link uses it: hidden on screen, it appears as the first stop of the Tab key and moves focus past the content in front of the main region. The link inside is an ordinary `Link`; `VisuallyHidden` only decides when it is drawn. The heading the link points to takes `tabindex="-1"`, so it can receive focus. Tab into the preview to reveal the link, and press Enter.
 
 <Example name="skip-link" />

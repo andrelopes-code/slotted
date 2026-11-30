@@ -1,3 +1,5 @@
+import { useId, useState } from 'react';
+
 import { Avatar } from '@slotted/react/avatar';
 import {
   Breadcrumb,
@@ -38,14 +40,24 @@ import {
   PageHeaderToggle,
   PageHeaderVisual,
 } from '@slotted/react/page-header';
-import { Tab, TabList, TabPanel, Tabs } from '@slotted/react/tabs';
+import { Stack } from '@slotted/react/stack';
+import { Tab, TabList, Tabs } from '@slotted/react/tabs';
 import { Text } from '@slotted/react/typography';
 import { Tag } from '@slotted/react/tag';
 import { Toolbar, ToolbarItem, ToolbarOverflow } from '@slotted/react/toolbar';
 
+const SECTIONS: Record<string, string> = {
+  summary: 'Approved by finance on September 8, 2026.',
+  items: '36 items across 4 tire models.',
+  history: 'Created by Marina Duarte on September 7, 2026.',
+};
+
 export default function PageHeaderAnatomy() {
+  const sectionId = useId();
+  const [tab, setTab] = useState('items');
+
   return (
-    <Tabs defaultValue="items">
+    <Stack gap={4}>
       <PageHeader>
         <PageHeaderTitleArea>
           <PageHeaderNav>
@@ -128,22 +140,24 @@ export default function PageHeaderAnatomy() {
           <PageHeaderPin />
         </PageHeaderControls>
         <PageHeaderTabs>
-          <TabList aria-label="Order sections">
-            <Tab value="summary">Summary</Tab>
-            <Tab value="items">Items</Tab>
-            <Tab value="history">History</Tab>
-          </TabList>
+          <Tabs onValueChange={setTab} value={tab}>
+            <TabList aria-label="Order sections">
+              <Tab controls={sectionId} value="summary">
+                Summary
+              </Tab>
+              <Tab controls={sectionId} value="items">
+                Items
+              </Tab>
+              <Tab controls={sectionId} value="history">
+                History
+              </Tab>
+            </TabList>
+          </Tabs>
         </PageHeaderTabs>
       </PageHeader>
-      <TabPanel value="summary">
-        <Text size="sm">Approved by finance on September 8, 2026.</Text>
-      </TabPanel>
-      <TabPanel value="items">
-        <Text size="sm">36 items across 4 tire models.</Text>
-      </TabPanel>
-      <TabPanel value="history">
-        <Text size="sm">Created by Marina Duarte on September 7, 2026.</Text>
-      </TabPanel>
-    </Tabs>
+      <Text id={sectionId} size="sm">
+        {SECTIONS[tab]}
+      </Text>
+    </Stack>
   );
 }

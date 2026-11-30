@@ -7,6 +7,7 @@ import {
   SlSectionHeading,
   SlSectionTitle,
 } from '@slotted/angular/section';
+import { SlStack } from '@slotted/angular/stack';
 import {
   SlTable,
   SlTableBody,
@@ -34,6 +35,7 @@ const SHIPMENTS = [
     SlSectionHeader,
     SlSectionHeading,
     SlSectionTitle,
+    SlStack,
     SlTable,
     SlTableBody,
     SlTableCell,
@@ -52,26 +54,28 @@ const SHIPMENTS = [
         </div>
       </div>
       <div slSectionBody>
-        <p slText size="sm">Three shipments leave the Reno dock before noon.</p>
-        <div slSectionBleed>
-          <div slTable [columns]="3">
-            <div slTableContent>
-              <thead slTableHead>
-                <tr slTableRow>
-                  <th slTableColumnHeader>Shipment</th>
-                  <th slTableColumnHeader>Carrier</th>
-                  <th slTableColumnHeader numeric>Pallets</th>
-                </tr>
-              </thead>
-              <tbody slTableBody>
-                @for (shipment of shipments; track shipment.id) {
+        <div slStack [gap]="5">
+          <p slText size="sm">Three shipments leave the Reno dock before noon.</p>
+          <div slSectionBleed>
+            <div slTable [columns]="3">
+              <div slTableContent>
+                <thead slTableHead>
                   <tr slTableRow>
-                    <th slTableRowHeader>{{ shipment.id }}</th>
-                    <td slTableCell>{{ shipment.carrier }}</td>
-                    <td slTableCell numeric>{{ shipment.pallets }}</td>
+                    <th slTableColumnHeader>Shipment</th>
+                    <th slTableColumnHeader>Carrier</th>
+                    <th slTableColumnHeader numeric>Pallets</th>
                   </tr>
-                }
-              </tbody>
+                </thead>
+                <tbody slTableBody>
+                  @for (shipment of shipments; track shipment.id) {
+                    <tr slTableRow>
+                      <th slTableRowHeader>{{ shipment.id }}</th>
+                      <td slTableCell>{{ shipment.carrier }}</td>
+                      <td slTableCell numeric>{{ shipment.pallets }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </div>
             </div>
           </div>
         </div>
