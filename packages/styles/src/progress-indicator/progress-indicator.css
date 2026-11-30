@@ -614,6 +614,14 @@
    * is taller than the screen: `sticky` keeps the bar on the visible part of
    * the edge. `app-shell` writes it for a content region that scrolls with
    * the document. It is a composition value, not a design token.
+   *
+   * `--slotted-progress-indicator-box-radius` is the corner radius of a box
+   * that does not clip, a card among them: the bar cuts its own ends to it.
+   * The bar is a strip a few pixels tall, and a strip given the box's radius
+   * has its radii scaled down to half its height, so the cut is a clip that
+   * reaches one radius past the strip, where the radius is whole. Without it
+   * the bar's ends stood square over the rounded corners of the card, a
+   * triangle of ink outside the curve at each end. Composition, not a token.
    */
   [data-ui-progress-indicator][data-part-root]:is(
       [data-placement='edge-start'],
@@ -622,6 +630,7 @@
     --_radius: var(--slotted-progress-indicator-radius, var(--slotted-radius-none, 0px));
     --_track-color: var(--slotted-progress-indicator-track-color, transparent);
     --_gap: var(--slotted-progress-indicator-gap, 0);
+    --_box-radius: var(--slotted-progress-indicator-box-radius, 0px);
 
     inset-inline: 0;
     position: var(--slotted-progress-indicator-position, absolute);
@@ -668,9 +677,10 @@
       [data-placement='edge-start'],
       [data-placement='edge-end']
     ) {
+    --_shown: inset(0);
     --_withdrawn: inset(0 0 100% 0);
 
-    clip-path: inset(0);
+    clip-path: var(--_shown);
     transition:
       --slotted-progress-indicator-percent var(--_settle) var(--_spring),
       --slotted-progress-indicator-buffer-percent var(--_settle) var(--_spring),
@@ -683,8 +693,20 @@
     }
   }
 
+  /* The box's corners, on the edge the bar stands on; the clip runs one
+     radius into the box, so the radii are whole. */
+  [data-ui-progress-indicator][data-part-root][data-placement='edge-start'] {
+    --_shown: inset(
+      0 0 calc(-1 * var(--_box-radius)) 0 round var(--_box-radius) var(--_box-radius) 0 0
+    );
+    --_withdrawn: inset(0 0 100% 0 round var(--_box-radius) var(--_box-radius) 0 0);
+  }
+
   [data-ui-progress-indicator][data-part-root][data-placement='edge-end'] {
-    --_withdrawn: inset(100% 0 0 0);
+    --_shown: inset(
+      calc(-1 * var(--_box-radius)) 0 0 0 round 0 0 var(--_box-radius) var(--_box-radius)
+    );
+    --_withdrawn: inset(100% 0 0 0 round 0 0 var(--_box-radius) var(--_box-radius));
   }
 
   [data-ui-progress-indicator][data-part-root]:is(
@@ -1251,6 +1273,68 @@
 
     block-size: var(--_shape);
     inline-size: var(--_shape);
+  }
+
+  /**
+   * A theme that rounds nothing gets a loader with corners: the straight-sided
+   * sequence, a square container, and at rest the four-point star rather
+   * than the clover. The theme says it by its large radius, nought under
+   * `data-slotted-corners="square"` and under any theme that states it; the
+   * query reads the token, so a theme needs no flag of its own.
+   *
+   * A square container shows its turn, which a disc hid, so the container
+   * stands still and the shape carries both turns on two properties, the
+   * linear one on `transform` and the sprung one on `rotate`, as the thumb of
+   * a pending `switch` does.
+   */
+  @container style(--slotted-radius-lg: 0px) or style(--slotted-radius-lg: 0) {
+    [data-ui-progress-indicator][data-part-root][data-shape='morph'] [data-part-track] {
+      animation: none;
+      border-radius: var(--slotted-radius-lg);
+    }
+
+    [data-ui-progress-indicator][data-part-root][data-shape='morph'] [data-part-indicator] {
+      animation:
+        slotted-loader-morph-sharp calc(2 * var(--slotted-duration-loop-slow))
+          var(--slotted-easing-emphasized) infinite,
+        slotted-loader-lurch calc(2 * var(--slotted-duration-loop-slow))
+          var(--slotted-easing-emphasized) infinite,
+        slotted-loader-drift calc(2 * var(--slotted-duration-loop-slow)) linear infinite;
+      clip-path: polygon(
+        50% 0%,
+        56.5% 17.6%,
+        59.7% 26.5%,
+        61.9% 32.3%,
+        63.4% 36.6%,
+        67.7% 38.1%,
+        73.5% 40.3%,
+        82.4% 43.5%,
+        100% 50%,
+        82.4% 56.5%,
+        73.5% 59.7%,
+        67.7% 61.9%,
+        63.4% 63.4%,
+        61.9% 67.7%,
+        59.7% 73.5%,
+        56.5% 82.4%,
+        50% 100%,
+        43.5% 82.4%,
+        40.3% 73.5%,
+        38.1% 67.7%,
+        36.6% 63.4%,
+        32.3% 61.9%,
+        26.5% 59.7%,
+        17.6% 56.5%,
+        0% 50%,
+        17.6% 43.5%,
+        26.5% 40.3%,
+        32.3% 38.1%,
+        36.6% 36.6%,
+        38.1% 32.3%,
+        40.3% 26.5%,
+        43.5% 17.6%
+      );
+    }
   }
 
   /* ── Reduced motion ───────────────────────────────────────────────────

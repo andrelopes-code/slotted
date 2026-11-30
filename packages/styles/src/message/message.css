@@ -42,14 +42,12 @@
         calc(var(--slotted-control-gap-md, 8px) + var(--slotted-space-2, 0.25rem))
       );
       /**
-       * The inner controls of a row — the version pager — at the R2 size: the
-       * glyph plus a step of air on each side, never under the WCAG 2.2 target.
+       * The inner controls of a row — the version pager — at the small control
+       * height, the size of the small icon buttons the actions beside it hold:
+       * the glyph plus a step of air was 24 pixels against their 28.
        */
       --_glyph-size: var(--slotted-control-icon-size-sm, 14px);
-      --_inner-size: max(
-        var(--slotted-target-min, 24px),
-        calc(var(--_glyph-size) + 2 * var(--slotted-space-2, 0.25rem))
-      );
+      --_inner-size: max(var(--slotted-target-min, 24px), var(--slotted-control-height-sm, 28px));
 
       display: grid;
       grid-template-areas: 'body';
@@ -248,6 +246,16 @@
       white-space: nowrap;
     }
 
+    /* The words stand on their capitals between the chevrons: centered as a
+       line box, they stood from 2.75 pixels above the chevrons' middle to 3.25
+       below across six faces. The padding keeps the line's height. */
+    @supports (text-box: trim-both cap alphabetic) {
+      :scope[data-part-root] [data-part-version-label]:not(:has(> *)) {
+        padding-block: calc((1lh - 1cap) / 2);
+        text-box: trim-both cap alphabetic;
+      }
+    }
+
     :scope[data-part-root] :is([data-part-version-previous], [data-part-version-next]) {
       display: inline-grid;
       place-items: center;
@@ -399,8 +407,17 @@
        * bubble is 39, 34 and 28 pixels tall at the three densities, so the
        * corner never meets its twin and a bubble stays a bubble rather than a
        * pill; a stated sixteen made the dense bubble a capsule.
+       *
+       * It is also never more than twice the theme's large radius, so a
+       * bubble takes the theme's corners: sixteen under the default eight, as
+       * before, but sixteen under a square theme too, where every other
+       * surface was square and the bubble alone stayed round. There it is
+       * nought; under the `soft` corners, eight.
        */
-      --_radius: var(--slotted-message-bubble-radius, calc(var(--_pad-block) * 2));
+      --_radius: var(
+        --slotted-message-bubble-radius,
+        min(calc(var(--_pad-block) * 2), calc(var(--slotted-radius-lg, 8px) * 2))
+      );
       --_radius-joined: var(--slotted-message-bubble-radius-joined, var(--slotted-radius-sm, 4px));
       /* The row's inset, restated so a bubble outside a row keeps the density. */
       --_pad-block: var(--slotted-message-bubble-padding-block, var(--slotted-control-gap-md, 8px));
@@ -492,6 +509,8 @@
       --_ground: var(--_surface);
       --_ink: var(--_soft-ink);
       --_edge: color-mix(in oklab, var(--_surface), var(--slotted-border-subtle));
+      /* Registered below, so it is computed here, in the words' own type. */
+      --_message-cap: 1cap;
 
       display: block;
       box-sizing: border-box;
@@ -521,6 +540,29 @@
        */
       overflow-wrap: anywhere;
       unicode-bidi: plaintext;
+    }
+
+    /**
+     * The words stand on their capitals. The padding centered the line box,
+     * and each face puts its capitals elsewhere in it: across six faces the
+     * capitals of a one-line bubble stood from 2.75 pixels above its middle to
+     * 4.25 below. The trim takes the first line to its capitals and the last
+     * to its baseline, and the padding gives each side half of what the line
+     * held beyond the capitals, so the bubble keeps its height and the space
+     * over the first capitals is the space under the last baseline, on one
+     * line or on ten. Words that hold a block (a quote, a list, markdown) keep
+     * the line box, whose first line the trim would not reach.
+     */
+    @supports (text-box: trim-both cap alphabetic) {
+      :scope[data-part-bubble]:not([data-variant='plain'])
+        > [data-part-content]:not(
+          :has(
+            > :is(div, p, ul, ol, dl, table, pre, blockquote, [data-part-quote], [data-ui-inline])
+          )
+        ):not(:has(> :is([data-ui-stack], [data-ui-grid]))) {
+        padding-block: calc(var(--_pad-block, 8px) + (1lh - 1cap) / 2);
+        text-box: trim-both cap alphabetic;
+      }
     }
 
     :scope[data-part-bubble][data-variant='solid'] > [data-part-content] {
@@ -621,17 +663,24 @@
      * ── Meta: the hour and the ticks inside the bubble ────────────────────
      *
      * The hour and the delivery mark ride at the end of the last line, inside
-     * the surface, in the bubble's own ink a step back: a float at the end of
-     * the words, so it shares the last line when there is room and takes a line
-     * of its own, still at the end, when there is not. The bubble never grows a
-     * caption under itself for a fact this small.
+     * the surface, in the bubble's own ink a step back: an inline box after the
+     * words, so it shares the last line when there is room and takes a line of
+     * its own when there is not. The bubble never grows a caption under itself
+     * for a fact this small. It was a float at the end of the line, and a float
+     * in words trimmed to their capitals is placed from the untrimmed line:
+     * Chrome ended the bubble 5.4 pixels lower with the hour than without it,
+     * by an amount each face sets and no length names.
      *
-     * The box is the height of the words' line and its contents stand on that
-     * line's center, a pixel down, where the twelve-pixel digits share the
-     * fourteen-pixel words' baseline to within a pixel and the mark sits on the
-     * same axis as the digits. WhatsApp hangs its meta below the baseline; set
-     * beside a line of text, the hanging meta read as misaligned. Read is the one state that changes the ink: full strength on a
-     * solid fill, the accent on a tinted one; the other marks differ by shape.
+     * The box is one line of the words: a zero-width strut in the words' size
+     * and leading opens it, and the box stands on the line's baseline, in every
+     * face. The hour and the mark are placed from that baseline, on the middle
+     * of the words' capitals. They were centered in the box instead, a pixel
+     * down: the face decides where the capitals stand in a line, and the mark
+     * stood from 1.75 pixels above the hour's capitals to 4 below. WhatsApp
+     * hangs its meta below the baseline; set beside a line of text, the hanging
+     * meta read as misaligned. Read is the one state that changes the ink: full
+     * strength on a solid fill, the accent on a tinted one; the other marks
+     * differ by shape.
      */
     :scope[data-part-bubble] [data-part-meta] {
       /*
@@ -642,31 +691,53 @@
        */
       --_meta-ink: color-mix(in srgb, currentColor 90%, transparent);
       --_read-ink: var(--slotted-tone-accent-text);
+      --_mark: var(--slotted-control-icon-size-sm, 14px);
 
       display: inline-flex;
-      float: inline-end;
-      align-items: center;
+      align-items: baseline;
+      vertical-align: baseline;
       /* A step clear of the hour: at 2 pixels the mark read as the last digit's tail. */
       gap: var(--slotted-space-3, 0.375rem);
-      /* The line rounded down to an even length, so a fourteen-pixel mark and a fourteen-pixel line of digits center on whole pixels. */
-      block-size: round(down, var(--_leading), 2px);
       margin-inline-start: var(--slotted-space-4, 0.5rem);
       color: var(--_meta-ink);
       font-size: var(--slotted-font-size-xs, 0.75rem);
       font-weight: var(--slotted-font-weight-regular, 400);
-      line-height: var(--slotted-control-icon-size-sm, 14px);
+      /* One em: the hour's line stays inside the strut's in every face, so the
+         strut alone is the line. */
+      line-height: 1;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      translate: 0 1px;
+    }
+
+    /* The strut: the words' size and leading, no width, nothing announced.
+       The gap after it is taken back. */
+    :scope[data-part-bubble] [data-part-meta]::before {
+      content: '\200b' / '';
+      margin-inline-end: calc(-1 * var(--slotted-space-3, 0.375rem));
+      font-size: var(--_font-size);
+      line-height: var(--_leading);
+    }
+
+    /* The hour's capitals on the words' capitals: raised by half of what the
+       words' capitals are taller. */
+    :scope[data-part-bubble] [data-part-meta] > :not([data-part-receipt]) {
+      position: relative;
+      inset-block-start: calc((1cap - var(--_message-cap)) / 2);
     }
 
     :scope[data-part-bubble][data-variant='solid'] [data-part-meta] {
       --_read-ink: var(--_on-solid);
     }
 
+    /* The mark stands on the baseline, its bottom edge being its baseline, and
+       is lowered from there to center on the words' capitals. Its margin takes
+       back its height, so a face with a short ascent does not open the line. */
     :scope[data-part-bubble] [data-part-meta] [data-part-receipt] {
       display: inline-grid;
       place-items: center;
+      position: relative;
+      inset-block-start: calc(var(--_mark) / 2 - var(--_message-cap) / 2);
+      margin-block-start: calc(-1 * var(--_mark));
     }
 
     /**
@@ -675,7 +746,7 @@
      * scratches.
      */
     :scope[data-part-bubble] [data-part-meta] [data-part-receipt] > [data-ui-icon] {
-      --slotted-icon-size: var(--slotted-control-icon-size-sm, 14px);
+      --slotted-icon-size: var(--_mark);
     }
 
     :scope[data-part-bubble] [data-part-meta] [data-part-receipt] > span:not([data-ui]) {
@@ -743,6 +814,15 @@
        */
       overflow: clip;
       overflow-clip-margin: content-box;
+    }
+
+    /* Trimmed, the content edge is the last kept line's baseline, and the
+       clip took its descenders. Half of what a line holds beyond its capitals
+       is past them and short of the next line's capitals. */
+    @supports (text-box: trim-both cap alphabetic) {
+      :scope[data-part-bubble][data-clamped]:not([data-revealed]) > [data-part-content] {
+        overflow-clip-margin: content-box calc((1lh - 1cap) / 2);
+      }
     }
 
     :scope[data-part-bubble] > [data-part-more] {
@@ -1530,4 +1610,11 @@
       translate: 0 calc(var(--_dot) * -0.5);
     }
   }
+}
+
+/* Outside the cascade layer: `@property` is a registration, not a rule a layer holds. */
+@property --_message-cap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }

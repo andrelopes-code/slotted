@@ -411,3 +411,75 @@ describe('the bubble of someone writing', () => {
     expect(getComputedStyle(content, '::after').content).toBe('none');
   });
 });
+
+/**
+ * The hour and the mark ride on the words' last line. With the words trimmed
+ * to their capitals and baseline, the meta's line hung below the baseline and
+ * a one-line bubble grew 11 pixels at its foot, more room under the words than
+ * over them. The bubble with the meta is the bubble without it.
+ */
+describe('a bubble with the hour', () => {
+  it.each(['Liberation Sans', 'Liberation Serif', 'Liberation Mono'])(
+    'is as tall as a bubble without it, in %s',
+    (font) => {
+      const words = (meta: boolean) => (
+        <Message align="end" status="read">
+          <MessageBody>
+            <Bubble>
+              <BubbleContent>
+                Refund approved.
+                {meta && (
+                  <BubbleMeta>
+                    <MessageTime dateTime="2026-09-30T10:02">10:02</MessageTime>
+                    <MessageReceipt />
+                  </BubbleMeta>
+                )}
+              </BubbleContent>
+            </Bubble>
+          </MessageBody>
+        </Message>
+      );
+      const { container } = render(
+        <div style={{ ['--slotted-font-family-sans' as string]: font, fontFamily: font }}>
+          {words(false)}
+          {words(true)}
+        </div>,
+      );
+      const [plain, timed] = [...container.querySelectorAll('[data-part="content"]')].map(
+        (content) => content.getBoundingClientRect().height,
+      );
+
+      expect(Math.abs(timed! - plain!)).toBeLessThanOrEqual(0.5);
+    },
+  );
+});
+
+/**
+ * A bubble took sixteen pixels of radius whatever the theme, and stood round
+ * among square surfaces under a theme that rounds nothing. It is twice the
+ * theme's large radius at most: nought there, sixteen under the default.
+ */
+describe('the corners of a bubble', () => {
+  it.each([
+    ['0px', '0px'],
+    ['4px', '8px'],
+    ['8px', '16px'],
+    ['16px', '16px'],
+  ])('under a large radius of %s are %s', (large, corner) => {
+    const { container } = render(
+      <div style={{ ['--slotted-radius-lg' as string]: large }}>
+        <Message>
+          <MessageBody>
+            <Bubble>
+              <BubbleContent>Refund approved.</BubbleContent>
+            </Bubble>
+          </MessageBody>
+        </Message>
+      </div>,
+    );
+    const content = getComputedStyle(container.querySelector('[data-part="content"]')!);
+
+    expect(content.borderTopRightRadius).toBe(corner);
+    expect(content.borderBottomRightRadius).toBe(corner);
+  });
+});

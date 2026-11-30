@@ -45,6 +45,32 @@ const path = Astro.url.pathname;
         ))
       }
     </nav>
+    <script is:inline>
+      /* Each link loads a page, and the list opened at its top: the page just
+         chosen stood below the fold. Before the list paints, it takes back the
+         scroll it had on the page before, and the current link comes into view
+         when it is outside. */
+      (function () {
+        var nav = document.currentScript.previousElementSibling;
+        var key = 'docs-nav-scroll';
+        try {
+          nav.scrollTop = Number(sessionStorage.getItem(key)) || 0;
+        } catch (error) {}
+        var current = nav.querySelector('[aria-current="page"]');
+        if (current) {
+          var box = nav.getBoundingClientRect();
+          var link = current.getBoundingClientRect();
+          if (link.top < box.top || link.bottom > box.bottom) {
+            nav.scrollTop += link.top - box.top - (box.height - link.height) / 2;
+          }
+        }
+        addEventListener('pagehide', function () {
+          try {
+            sessionStorage.setItem(key, String(nav.scrollTop));
+          } catch (error) {}
+        });
+      })();
+    </script>
     <div class="docs-rail" aria-hidden="true"></div>
     <main class="docs-main" id="content">
       <div class="docs-page">

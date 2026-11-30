@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import type { CSSProperties } from 'react';
 import { describe, expect, it } from 'vitest';
 
+import { Card, CardBody } from '../card';
 import { Loader } from './loader';
 import { ProgressBar } from './progress-bar';
 import { ProgressCircle } from './progress-circle';
@@ -168,5 +169,83 @@ describe('a buffered bar', () => {
     );
     const end = buffer!.getBoundingClientRect().right - track.getBoundingClientRect().left;
     expect(end / track.getBoundingClientRect().width).toBeCloseTo(0.6, 2);
+  });
+});
+
+/**
+ * A bar on the edge of a card stood square over the card's rounded corners:
+ * the card does not clip, and a strip a few pixels tall cannot take the
+ * card's radius, which the browser scales down to half the strip. The bar
+ * cuts its own ends to the card's corners.
+ */
+describe('a bar on the edge of a rounded card', () => {
+  it.each(['edge-start', 'edge-end'] as const)(
+    'keeps its ends inside the corners: %s',
+    (placement) => {
+      render(
+        <div style={{ ['--slotted-card-radius' as string]: '16px', inlineSize: 320 }}>
+          <Card>
+            <ProgressBar label="Refreshing" placement={placement} />
+            <CardBody>Orders</CardBody>
+          </Card>
+        </div>,
+      );
+      const bar = document.querySelector<HTMLElement>('[data-ui="progress-indicator"]')!;
+      bar.style.pointerEvents = 'auto';
+      const card = document.querySelector('[data-ui="card"]')!.getBoundingClientRect();
+      const strip = bar.getBoundingClientRect();
+      const y = placement === 'edge-start' ? strip.top + 0.5 : strip.bottom - 0.5;
+      const at = (x: number) => bar.contains(document.elementFromPoint(x, y));
+
+      expect(at(card.left + 1), 'outside the start corner').toBe(false);
+      expect(at(card.right - 1), 'outside the end corner').toBe(false);
+      expect(at(card.left + card.width / 2), 'the middle of the edge').toBe(true);
+    },
+  );
+
+  it('keeps square ends on a box that states no radius', () => {
+    render(
+      <div style={{ position: 'relative', inlineSize: 320, blockSize: 80 }}>
+        <ProgressBar label="Refreshing" placement="edge-start" />
+      </div>,
+    );
+    const bar = document.querySelector<HTMLElement>('[data-ui="progress-indicator"]')!;
+    bar.style.pointerEvents = 'auto';
+    const strip = bar.getBoundingClientRect();
+
+    expect(bar.contains(document.elementFromPoint(strip.left + 0.5, strip.top + 0.5))).toBe(true);
+  });
+});
+
+/**
+ * A theme that rounds nothing drew the loader as a soft shape on a disc. Its
+ * large radius at nought gives it the straight-sided sequence, a square
+ * container that holds still, and the four-point star at rest.
+ */
+describe('a loader under a theme that rounds nothing', () => {
+  it.each([
+    ['0px', true],
+    ['8px', false],
+  ] as const)('at a large radius of %s draws corners: %s', (radius, sharp) => {
+    render(
+      <div
+        style={
+          {
+            ...MOTION,
+            '--slotted-easing-emphasized': 'ease',
+            '--slotted-radius-lg': radius,
+          } as CSSProperties
+        }
+      >
+        <Loader contained label="Signing you in" />
+      </div>,
+    );
+    const track = getComputedStyle(document.querySelector('[data-part="track"]')!);
+    const shape = getComputedStyle(document.querySelector('[data-part="indicator"]')!);
+
+    expect(track.borderTopLeftRadius === '0px').toBe(sharp);
+    expect(track.animationName === 'none').toBe(sharp);
+    expect(shape.animationName.includes('slotted-loader-morph-sharp')).toBe(sharp);
+    expect(shape.animationName.includes('slotted-loader-drift')).toBe(sharp);
   });
 });

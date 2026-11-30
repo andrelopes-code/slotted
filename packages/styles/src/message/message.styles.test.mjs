@@ -107,10 +107,22 @@ test('stops every loop under reduced motion', () => {
 });
 
 /** Two pixels from the hour, and a tick at 3 beside double ticks at 2. */
+/**
+ * The meta was a float centered on its own box. A float in words trimmed to
+ * their capitals is placed from the untrimmed line, and the bubble ended a
+ * line below the baseline with the hour in it; the box also centered the hour
+ * and the mark wherever the face put its capitals. It is an inline box on the
+ * words' baseline, opened by a strut of the words' line.
+ */
 test('sets the delivery mark a step from the hour, every state at one weight', () => {
   assert.match(
     css,
-    /float: inline-end;\s*align-items: center;\s*\/\*[^*]*\*\/\s*gap: var\(--slotted-space-3/,
+    /display: inline-flex;\s*align-items: baseline;\s*vertical-align: baseline;\s*\/\*[^*]*\*\/\s*gap: var\(--slotted-space-3/,
+  );
+  assert.doesNotMatch(css, /\[data-part-meta\] \{[^}]*float:/);
+  assert.match(
+    css,
+    /\[data-part-meta\]::before \{\s*content: '\\200b' \/ '';[^}]*font-size: var\(--_font-size\);\s*line-height: var\(--_leading\);/,
   );
   assert.match(
     css,
@@ -142,5 +154,21 @@ test('draws read as a disc with its ticks knocked out', () => {
   assert.match(
     flat,
     /@media \(forced-colors: active\) \{ \[data-ui-message\] \[data-part-meta\] \[data-part-receipt\]\[data-status='read'\] > \[data-ui-icon\] \{ forced-color-adjust: none; background-color: CanvasText;/,
+  );
+});
+
+/** A bubble kept sixteen pixels of radius under a theme that rounds nothing. */
+test('rounds a bubble no more than twice the theme large radius', () => {
+  assert.match(
+    css,
+    /--_radius: var\(\s*--slotted-message-bubble-radius,\s*min\(calc\(var\(--_pad-block\) \* 2\), calc\(var\(--slotted-radius-lg, 8px\) \* 2\)\)\s*\);/,
+  );
+});
+
+/** The pager's chevrons were 24 pixels beside 28-pixel small icon buttons. */
+test('sizes the version pager as a small control', () => {
+  assert.match(
+    css,
+    /--_inner-size: max\(\s*var\(--slotted-target-min, 24px\),\s*var\(--slotted-control-height-sm, 28px\)\s*\);/,
   );
 });

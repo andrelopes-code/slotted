@@ -458,3 +458,11 @@ test('exercises every declared state in the harness fragment', () => {
 test('publishes its ground to the families inside it', () => {
   assert.match(rule(ui), /--slotted-ground:var\(--_card-surface\)/);
 });
+
+/** The card does not clip, so a bar on its edge is told the card's corners. */
+test('gives a progress bar on its edge the card radius', () => {
+  assert.match(
+    css,
+    /\[data-ui-card\] > \[data-ui-progress-indicator\] \{\s*--slotted-progress-indicator-box-radius: var\(--_card-radius\);/,
+  );
+});

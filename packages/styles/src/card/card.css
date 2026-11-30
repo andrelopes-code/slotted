@@ -95,6 +95,15 @@
   }
 
   /**
+   * A progress bar standing on the card's edge cuts its ends to the card's
+   * corners: the card does not clip, and at a 24-pixel radius the bar's ends
+   * stood square outside the curve.
+   */
+  [data-ui-card] > [data-ui-progress-indicator] {
+    --slotted-progress-indicator-box-radius: var(--_card-radius);
+  }
+
+  /**
    * The edge, at every state. It is a border rather than a box-shadow so that
    * it survives `forced-colors`, where a shadow is removed outright, and it
    * changes width without moving a pixel of content because it is out of flow.
