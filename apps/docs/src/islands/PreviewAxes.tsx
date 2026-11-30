@@ -29,6 +29,11 @@ function setAxis(target: string, axis: Axis, value: string): void {
   const element = document.getElementById(target);
   if (!element) return;
   element.setAttribute('data-slotted-theme', 'default');
+  /* A new theme root derives its colors from the reader's seeds only with this attribute. */
+  element.toggleAttribute(
+    'data-slotted-seeds',
+    document.documentElement.hasAttribute('data-slotted-seeds'),
+  );
   if (value === 'page') element.removeAttribute(`data-slotted-${axis}`);
   else element.setAttribute(`data-slotted-${axis}`, value);
 }

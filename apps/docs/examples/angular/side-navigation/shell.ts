@@ -8,6 +8,7 @@ import {
   SlAppShellNavToggle,
 } from '@slotted/angular/app-shell';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import {
   SlSideNavigation,
   SlSideNavigationCount,
@@ -33,6 +34,8 @@ import {
     SlAppShellNavToggle,
     SlGlyph,
     SlIcon,
+    SlPage,
+    SlPageBody,
     SlSideNavigation,
     SlSideNavigationCount,
     SlSideNavigationGroup,
@@ -94,7 +97,13 @@ import {
         </div>
       </div>
     </nav>
-    <main slAppShellMain><h1>Orders</h1></main>
+    <main slAppShellMain>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <h1>Orders</h1>
+        </div>
+      </div>
+    </main>
   </div>`,
 })
 export class SideNavigationShell {}

@@ -9,6 +9,7 @@ import {
   SlAppShellNavToggle,
 } from '@slotted/angular/app-shell';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import {
   SlSideNavigation,
   SlSideNavigationIcon,
@@ -33,6 +34,8 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
     SlGlyph,
     SlHeading,
     SlIcon,
+    SlPage,
+    SlPageBody,
     SlSideNavigation,
     SlSideNavigationIcon,
     SlSideNavigationItem,
@@ -81,10 +84,14 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
       </div>
     </nav>
     <main slAppShellMain>
-      <div slStack [gap]="2">
-        <h1 slHeading size="md">Orders</h1>
-        <p slText tone="muted">128 open orders, 14 awaiting payment.</p>
-        <p slText size="sm">Last request: {{ reason() }}</p>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <div slStack [gap]="2">
+            <h1 slHeading size="md">Orders</h1>
+            <p slText tone="muted">128 open orders, 14 awaiting payment.</p>
+            <p slText size="sm">Last request: {{ reason() }}</p>
+          </div>
+        </div>
       </div>
     </main>
   </div>`,

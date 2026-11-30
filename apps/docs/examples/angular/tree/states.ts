@@ -42,6 +42,7 @@ const SCOPES: Scope[] = [
         <div
           slTree
           aria-label="Permissions, one node disabled"
+          variant="framed"
           [isNodeDisabled]="locked"
           selectionMode="multiple"
           [expandedKeys]="['finance']"
@@ -57,6 +58,7 @@ const SCOPES: Scope[] = [
         <div
           slTree
           aria-label="Permissions, read only"
+          variant="framed"
           readOnly
           selectionMode="multiple"
           [expandedKeys]="['finance']"
@@ -72,6 +74,7 @@ const SCOPES: Scope[] = [
         <div
           slTree
           aria-label="Permissions, disabled"
+          variant="framed"
           disabled
           selectionMode="multiple"
           [expandedKeys]="['finance']"
@@ -87,8 +90,8 @@ const SCOPES: Scope[] = [
         <div
           slTree
           aria-label="Permissions, invalid"
-          invalid
           variant="framed"
+          invalid
           selectionMode="multiple"
           [expandedKeys]="['finance']"
           [value]="['finance.invoices']"

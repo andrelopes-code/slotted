@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { SlButton } from '@slotted/angular/button';
+import { SlButton, SlButtonStart } from '@slotted/angular/button';
+import { SlGlyph } from '@slotted/angular/icon';
 import { SlMenuItem } from '@slotted/angular/menu';
 import { SlStack } from '@slotted/angular/stack';
 import {
@@ -14,6 +15,8 @@ import { SlText } from '@slotted/angular/typography';
   selector: 'app-toolbar-overflow-menu',
   imports: [
     SlButton,
+    SlButtonStart,
+    SlGlyph,
     SlMenuItem,
     SlStack,
     SlText,
@@ -32,20 +35,35 @@ import { SlText } from '@slotted/angular/typography';
         (overflowChange)="hidden.set($event)"
       >
         <div slToolbarItem>
-          <button slButton tone="accent">Approve</button>
+          <button slButton tone="accent" variant="solid">
+            <span slButtonStart><svg slGlyph name="check"></svg></span>
+            Approve
+          </button>
         </div>
         <div slToolbarSeparator></div>
         <div slToolbarItem [slToolbarItemCounterpart]="print">
-          <button slButton variant="ghost">Print</button>
+          <button slButton>
+            <span slButtonStart><svg slGlyph name="file-text"></svg></span>
+            Print
+          </button>
         </div>
         <div slToolbarItem [slToolbarItemCounterpart]="duplicate">
-          <button slButton variant="ghost">Duplicate</button>
+          <button slButton>
+            <span slButtonStart><svg slGlyph name="copy"></svg></span>
+            Duplicate
+          </button>
         </div>
-        <div slToolbarItem [slToolbarItemCounterpart]="export">
-          <button slButton variant="ghost">Export</button>
+        <div slToolbarItem [slToolbarItemCounterpart]="download">
+          <button slButton>
+            <span slButtonStart><svg slGlyph name="download"></svg></span>
+            Download
+          </button>
         </div>
         <div slToolbarItem [slToolbarItemCounterpart]="archive">
-          <button slButton variant="ghost">Archive</button>
+          <button slButton>
+            <span slButtonStart><svg slGlyph name="file-archive"></svg></span>
+            Archive
+          </button>
         </div>
         <sl-toolbar-overflow />
       </div>
@@ -54,7 +72,7 @@ import { SlText } from '@slotted/angular/typography';
 
     <ng-template #print><button slMenuItem>Print</button></ng-template>
     <ng-template #duplicate><button slMenuItem>Duplicate</button></ng-template>
-    <ng-template #export><button slMenuItem>Export</button></ng-template>
+    <ng-template #download><button slMenuItem>Download</button></ng-template>
     <ng-template #archive><button slMenuItem>Archive</button></ng-template>
   `,
 })

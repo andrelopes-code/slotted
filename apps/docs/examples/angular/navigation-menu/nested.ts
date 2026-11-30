@@ -30,7 +30,7 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
   ],
   template: `
     <div slStack [gap]="4">
-      <nav slNavigationMenu aria-label="Catalog" value="catalog">
+      <nav slNavigationMenu aria-label="Catalog">
         <ul slNavigationMenuList>
           <li slNavigationMenuItem value="catalog">
             <button slNavigationMenuTrigger>Catalog</button>

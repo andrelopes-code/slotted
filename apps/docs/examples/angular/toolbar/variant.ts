@@ -1,20 +1,39 @@
 import { Component } from '@angular/core';
-import { SlButton } from '@slotted/angular/button';
+import { SlButton, SlButtonStart, SlIconButton } from '@slotted/angular/button';
+import { SlGlyph } from '@slotted/angular/icon';
 import { SlStack } from '@slotted/angular/stack';
 import { SlToolbar } from '@slotted/angular/toolbar';
 
 @Component({
   selector: 'app-toolbar-variant',
-  imports: [SlButton, SlStack, SlToolbar],
+  imports: [SlButton, SlButtonStart, SlGlyph, SlIconButton, SlStack, SlToolbar],
   template: `
     <div slStack [gap]="4">
-      <div slToolbar aria-label="Shipment actions, plain" variant="plain">
-        <button slButton variant="ghost">Track</button>
-        <button slButton variant="ghost">Reschedule</button>
+      <div slToolbar aria-label="Shipment SHP-3318, plain" variant="plain">
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="file-text"></svg></span>
+          Packing slip
+        </button>
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="download"></svg></span>
+          Label
+        </button>
+        <button slIconButton aria-label="Copy tracking number">
+          <svg slGlyph name="copy"></svg>
+        </button>
       </div>
-      <div slToolbar aria-label="Shipment actions, framed" variant="outline">
-        <button slButton variant="ghost">Print label</button>
-        <button slButton variant="ghost">Mark delivered</button>
+      <div slToolbar aria-label="Shipment SHP-3318, framed" variant="outline">
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="file-text"></svg></span>
+          Packing slip
+        </button>
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="download"></svg></span>
+          Label
+        </button>
+        <button slIconButton aria-label="Copy tracking number">
+          <svg slGlyph name="copy"></svg>
+        </button>
       </div>
     </div>
   `,

@@ -1,21 +1,40 @@
 import { Component } from '@angular/core';
-import { SlButton } from '@slotted/angular/button';
+import { SlButton, SlButtonStart, SlIconButton } from '@slotted/angular/button';
+import { SlGlyph } from '@slotted/angular/icon';
 import { SlStack } from '@slotted/angular/stack';
 import { provideToolbarDefaults, SlToolbar } from '@slotted/angular/toolbar';
 
 @Component({
   selector: 'app-toolbar-defaults',
-  imports: [SlButton, SlStack, SlToolbar],
+  imports: [SlButton, SlButtonStart, SlGlyph, SlIconButton, SlStack, SlToolbar],
   providers: [provideToolbarDefaults({ size: 'sm', variant: 'outline' })],
   template: `
     <div slStack [gap]="4">
       <div slToolbar aria-label="Inventory actions">
-        <button slButton size="sm" variant="ghost">Count</button>
-        <button slButton size="sm" variant="ghost">Adjust</button>
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="plus"></svg></span>
+          Count
+        </button>
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="pencil"></svg></span>
+          Adjust
+        </button>
+        <button slIconButton aria-label="Download stock sheet">
+          <svg slGlyph name="download"></svg>
+        </button>
       </div>
       <div slToolbar aria-label="Inventory actions, frameless" size="lg" variant="plain">
-        <button slButton size="lg" variant="ghost">Transfer</button>
-        <button slButton size="lg" variant="ghost">Receive</button>
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="plus"></svg></span>
+          Count
+        </button>
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="pencil"></svg></span>
+          Adjust
+        </button>
+        <button slIconButton aria-label="Download stock sheet">
+          <svg slGlyph name="download"></svg>
+        </button>
       </div>
     </div>
   `,

@@ -40,6 +40,7 @@ export default function TreeStates() {
         </Text>
         <Tree
           aria-label="Permissions, one node disabled"
+          variant="framed"
           isNodeDisabled={(scope) => scope.locked === true}
           selectionMode="multiple"
           defaultExpandedKeys={['finance']}
@@ -56,6 +57,7 @@ export default function TreeStates() {
         </Text>
         <Tree
           aria-label="Permissions, read only"
+          variant="framed"
           readOnly
           selectionMode="multiple"
           defaultExpandedKeys={['finance']}
@@ -72,6 +74,7 @@ export default function TreeStates() {
         </Text>
         <Tree
           aria-label="Permissions, disabled"
+          variant="framed"
           disabled
           selectionMode="multiple"
           defaultExpandedKeys={['finance']}
@@ -88,8 +91,8 @@ export default function TreeStates() {
         </Text>
         <Tree
           aria-label="Permissions, invalid"
-          invalid
           variant="framed"
+          invalid
           selectionMode="multiple"
           defaultExpandedKeys={['finance']}
           defaultValue={['finance.invoices']}

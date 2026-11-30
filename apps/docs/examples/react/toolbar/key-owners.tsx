@@ -1,14 +1,24 @@
-import { Button } from '@slotted/react/button';
+import { ToggleButton } from '@slotted/react/button';
+import { Glyph, Icon } from '@slotted/react/icon';
 import { TextField } from '@slotted/react/text-field';
-import { Toolbar, ToolbarSpacer } from '@slotted/react/toolbar';
+import { Toolbar, ToolbarSeparator } from '@slotted/react/toolbar';
 
 export default function ToolbarKeyOwners() {
   return (
     <Toolbar aria-label="Order filters" variant="outline">
-      <Button variant="outline">All</Button>
-      <Button variant="outline">Open</Button>
-      <ToolbarSpacer />
-      <TextField aria-label="Search orders" placeholder="Search orders" type="search" />
+      <TextField
+        aria-label="Search orders"
+        placeholder="Search orders"
+        start={
+          <Icon>
+            <Glyph name="search" />
+          </Icon>
+        }
+        type="search"
+      />
+      <ToolbarSeparator />
+      <ToggleButton defaultPressed>Open</ToggleButton>
+      <ToggleButton>Backordered</ToggleButton>
     </Toolbar>
   );
 }

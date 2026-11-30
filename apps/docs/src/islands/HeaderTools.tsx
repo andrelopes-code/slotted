@@ -15,6 +15,7 @@ import {
 import { Icon } from '@slotted/react/icon';
 import { Segment, SegmentedControl } from '@slotted/react/segmented-control';
 
+import AppearanceControl from './AppearanceControl';
 import SchemeSwitch from './SchemeSwitch';
 
 export interface SearchEntry {
@@ -86,6 +87,7 @@ export default function HeaderTools({ framework, frameworkHrefs, search, nav, pa
       )}
 
       <SchemeSwitch />
+      <AppearanceControl />
 
       <div className="docs-nav-toggle">
         <Drawer side="start" size="sm">

@@ -4,6 +4,7 @@ import { Avatar } from '@slotted/react/avatar';
 import { Button } from '@slotted/react/button';
 import { Container } from '@slotted/react/container';
 import { Inline } from '@slotted/react/inline';
+import { Page, PageBody } from '@slotted/react/page';
 import { Stack } from '@slotted/react/stack';
 import {
   TopNavigation,
@@ -27,7 +28,7 @@ export default function TopNavigationPanel() {
   const [reason, setReason] = useState('none');
 
   return (
-    <Stack gap={4}>
+    <Stack gap={0}>
       <Container size="measure">
         <TopNavigation
           defaultValue="dashboard"
@@ -92,20 +93,24 @@ export default function TopNavigationPanel() {
           </TopNavigationActions>
         </TopNavigation>
       </Container>
-      <Inline gap={3}>
-        <Button
-          onClick={() => {
-            setOpen(true);
-          }}
-          tone="secondary"
-          variant="outline"
-        >
-          Open the panel
-        </Button>
-        <Text size="sm" tone="muted">
-          Panel {open ? 'open' : 'closed'}, last reason: {reason}
-        </Text>
-      </Inline>
+      <Page ground="surface" landmark="none">
+        <PageBody>
+          <Inline align="center" gap={3}>
+            <Button
+              onClick={() => {
+                setOpen(true);
+              }}
+              tone="secondary"
+              variant="outline"
+            >
+              Open the panel
+            </Button>
+            <Text size="sm" tone="muted">
+              Panel {open ? 'open' : 'closed'}, last reason: {reason}
+            </Text>
+          </Inline>
+        </PageBody>
+      </Page>
     </Stack>
   );
 }

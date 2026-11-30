@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { Button } from '@slotted/react/button';
+import { Glyph } from '@slotted/react/icon';
 import { MenuItem } from '@slotted/react/menu';
 import { Stack } from '@slotted/react/stack';
 import { Toolbar, ToolbarItem, ToolbarOverflow, ToolbarSeparator } from '@slotted/react/toolbar';
@@ -18,20 +19,22 @@ export default function ToolbarOverflowMenu() {
         variant="outline"
       >
         <ToolbarItem>
-          <Button tone="accent">Approve</Button>
+          <Button start={<Glyph name="check" />} tone="accent" variant="solid">
+            Approve
+          </Button>
         </ToolbarItem>
         <ToolbarSeparator />
         <ToolbarItem counterpart={<MenuItem>Print</MenuItem>}>
-          <Button variant="ghost">Print</Button>
+          <Button start={<Glyph name="file-text" />}>Print</Button>
         </ToolbarItem>
         <ToolbarItem counterpart={<MenuItem>Duplicate</MenuItem>}>
-          <Button variant="ghost">Duplicate</Button>
+          <Button start={<Glyph name="copy" />}>Duplicate</Button>
         </ToolbarItem>
-        <ToolbarItem counterpart={<MenuItem>Export</MenuItem>}>
-          <Button variant="ghost">Export</Button>
+        <ToolbarItem counterpart={<MenuItem>Download</MenuItem>}>
+          <Button start={<Glyph name="download" />}>Download</Button>
         </ToolbarItem>
         <ToolbarItem counterpart={<MenuItem>Archive</MenuItem>}>
-          <Button variant="ghost">Archive</Button>
+          <Button start={<Glyph name="file-archive" />}>Archive</Button>
         </ToolbarItem>
         <ToolbarOverflow />
       </Toolbar>

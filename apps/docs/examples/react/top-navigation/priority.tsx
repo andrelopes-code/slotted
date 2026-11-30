@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Avatar } from '@slotted/react/avatar';
 import { Container } from '@slotted/react/container';
+import { Page, PageBody } from '@slotted/react/page';
 import { Stack } from '@slotted/react/stack';
 import {
   TopNavigation,
@@ -24,7 +25,7 @@ export default function TopNavigationPriority() {
   const [folded, setFolded] = useState<readonly string[]>([]);
 
   return (
-    <Stack gap={4}>
+    <Stack gap={0}>
       <Container size="measure">
         <TopNavigation defaultValue="dashboard" onCollapseChange={setFolded}>
           <TopNavigationBrand>
@@ -88,9 +89,15 @@ export default function TopNavigationPriority() {
           </TopNavigationActions>
         </TopNavigation>
       </Container>
-      <Text size="sm" tone="muted">
-        {folded.length === 0 ? 'Nothing folded.' : 'Folded into More: ' + folded.join(', ') + '.'}
-      </Text>
+      <Page ground="surface" landmark="none">
+        <PageBody>
+          <Text size="sm" tone="muted">
+            {folded.length === 0
+              ? 'Nothing folded.'
+              : 'Folded into More: ' + folded.join(', ') + '.'}
+          </Text>
+        </PageBody>
+      </Page>
     </Stack>
   );
 }

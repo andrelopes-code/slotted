@@ -1,0 +1,236 @@
+/*
+ * From Uiverse.io by mdanarul_9390 - https://uiverse.io/mdanarul_9390/slimy-swan-21
+ * MIT License, Copyright (c) mdanarul_9390 (Md Anarul Sarder)
+ *
+ * The header's appearance trigger: blurred colour bubbles drift under a pill,
+ * and a dark inner fill covers them on hover.
+ */
+
+@layer docs {
+  .docs-customize {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    block-size: 2rem;
+    padding-inline: 0.875rem;
+    overflow: hidden;
+    border: none;
+    border-radius: 999px;
+    background: #000;
+    color: #fff;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    isolation: isolate;
+    transition: transform 0.2s ease;
+  }
+
+  .docs-customize:active {
+    transform: scale(0.96);
+  }
+
+  .docs-customize:focus-visible {
+    outline: var(--slotted-focus-ring-width) solid var(--slotted-focus-ring-color);
+    outline-offset: var(--slotted-focus-ring-offset);
+  }
+
+  .docs-customize::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    z-index: 12;
+    border-radius: inherit;
+    background: #000;
+    opacity: 0;
+    transform: scale(0.95);
+    transition:
+      opacity 0.5s ease,
+      transform 0.5s ease;
+  }
+
+  .docs-customize:hover::before,
+  .docs-customize[aria-expanded='true']::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .docs-customize-label {
+    position: relative;
+    z-index: 15;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .docs-customize-label--text {
+    text-box: trim-both cap alphabetic;
+  }
+
+  .docs-customize-bubble {
+    position: absolute;
+    z-index: 0;
+    inline-size: 6rem;
+    block-size: 6rem;
+    border-radius: 50%;
+    filter: blur(6px);
+    animation: ease-in-out infinite;
+  }
+
+  .docs-customize-bubble:nth-child(1) {
+    inset-block-start: -20%;
+    inset-inline-start: -10%;
+    background: #ff007f;
+    animation-name: docs-customize-up-right;
+    animation-duration: 6s;
+  }
+
+  .docs-customize-bubble:nth-child(2) {
+    inset-block-start: 0%;
+    inset-inline-start: 10%;
+    background: #ff6a00;
+    animation-name: docs-customize-down-left;
+    animation-duration: 5s;
+    animation-delay: 1s;
+  }
+
+  .docs-customize-bubble:nth-child(3) {
+    inset-block-start: 20%;
+    inset-inline-start: 50%;
+    background: #ffcc00;
+    animation-name: docs-customize-right;
+    animation-duration: 4s;
+    animation-delay: 2s;
+  }
+
+  .docs-customize-bubble:nth-child(4) {
+    inset-block-start: -20%;
+    inset-inline-start: 70%;
+    background: #00fff0;
+    animation-name: docs-customize-up-left;
+    animation-duration: 7s;
+    animation-delay: 3s;
+  }
+
+  .docs-customize-bubble:nth-child(5) {
+    inset-block-start: 30%;
+    inset-inline-start: -10%;
+    background: #9d00ff;
+    animation-name: docs-customize-down-right;
+    animation-duration: 3s;
+    animation-delay: 4s;
+  }
+
+  .docs-customize-bubble:nth-child(6) {
+    inset-block-start: -10%;
+    inset-inline-start: 30%;
+    background: #ff007f;
+    animation-name: docs-customize-left;
+    animation-duration: 8s;
+    animation-delay: 0.5s;
+  }
+
+  .docs-customize-bubble:nth-child(7) {
+    inset-block-start: 40%;
+    inset-inline-start: 60%;
+    background: #ff6a00;
+    animation-name: docs-customize-up;
+    animation-duration: 6s;
+    animation-delay: 1.5s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .docs-customize-bubble {
+      animation: none;
+    }
+  }
+
+  @keyframes docs-customize-up-right {
+    25% {
+      transform: translate(100%, -100%);
+    }
+    50% {
+      transform: translate(-50%, 50%);
+    }
+    75% {
+      transform: translate(50%, -50%);
+    }
+  }
+
+  @keyframes docs-customize-down-left {
+    25% {
+      transform: translate(-100%, 100%);
+    }
+    50% {
+      transform: translate(50%, -50%);
+    }
+    75% {
+      transform: translate(-50%, 50%);
+    }
+  }
+
+  @keyframes docs-customize-right {
+    25% {
+      transform: translate(100%, 0);
+    }
+    50% {
+      transform: translate(-100%, 50%);
+    }
+    75% {
+      transform: translate(50%, -50%);
+    }
+  }
+
+  @keyframes docs-customize-up-left {
+    25% {
+      transform: translate(-100%, -100%);
+    }
+    50% {
+      transform: translate(50%, 50%);
+    }
+    75% {
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  @keyframes docs-customize-down-right {
+    25% {
+      transform: translate(100%, 100%);
+    }
+    50% {
+      transform: translate(-50%, -50%);
+    }
+    75% {
+      transform: translate(50%, 50%);
+    }
+  }
+
+  @keyframes docs-customize-left {
+    25% {
+      transform: translate(-100%, 0);
+    }
+    50% {
+      transform: translate(100%, -50%);
+    }
+    75% {
+      transform: translate(-50%, 50%);
+    }
+  }
+
+  @keyframes docs-customize-up {
+    25% {
+      transform: translate(0, -100%);
+    }
+    50% {
+      transform: translate(50%, 50%);
+    }
+    75% {
+      transform: translate(-50%, -50%);
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { Button } from '@slotted/react/button';
 import { Container } from '@slotted/react/container';
 import { Glyph, Icon } from '@slotted/react/icon';
 import { Inline } from '@slotted/react/inline';
+import { Page, PageBody } from '@slotted/react/page';
 import { Stack } from '@slotted/react/stack';
 import { TextField } from '@slotted/react/text-field';
 import {
@@ -25,7 +26,7 @@ export default function TopNavigationSearchExample() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Stack gap={4}>
+    <Stack gap={0}>
       <Container size="measure">
         <TopNavigation onSearchOpenChange={setOpen} searchOpen={open}>
           <TopNavigationBrand>
@@ -80,20 +81,24 @@ export default function TopNavigationSearchExample() {
           </TopNavigationActions>
         </TopNavigation>
       </Container>
-      <Inline gap={3}>
-        <Button
-          onClick={() => {
-            setOpen(true);
-          }}
-          tone="secondary"
-          variant="outline"
-        >
-          Open the search
-        </Button>
-        <Text size="sm" tone="muted">
-          Search {open ? 'open' : 'closed'}
-        </Text>
-      </Inline>
+      <Page ground="surface" landmark="none">
+        <PageBody>
+          <Inline align="center" gap={3}>
+            <Button
+              onClick={() => {
+                setOpen(true);
+              }}
+              tone="secondary"
+              variant="outline"
+            >
+              Open the search
+            </Button>
+            <Text size="sm" tone="muted">
+              Search {open ? 'open' : 'closed'}
+            </Text>
+          </Inline>
+        </PageBody>
+      </Page>
     </Stack>
   );
 }

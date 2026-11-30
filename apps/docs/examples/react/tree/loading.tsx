@@ -34,7 +34,7 @@ export default function TreeLoading() {
         <Tree aria-label="Stock locations" loading={loading}>
           {ROWS.map((row) => (
             <TreeNode
-              hasChildren
+              hasChildren={!loading}
               key={row.id}
               label={loading ? <Skeleton /> : row.name}
               textValue={row.name}

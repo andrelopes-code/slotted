@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { SlAvatar } from '@slotted/angular/avatar';
 import { SlContainer } from '@slotted/angular/container';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import { SlStack } from '@slotted/angular/stack';
 import {
   SlTopNavigation,
@@ -24,6 +25,8 @@ import { SlText } from '@slotted/angular/typography';
   imports: [
     SlAvatar,
     SlContainer,
+    SlPage,
+    SlPageBody,
     SlStack,
     SlText,
     SlTopNavigation,
@@ -41,7 +44,7 @@ import { SlText } from '@slotted/angular/typography';
     SlTopNavigationNotifications,
   ],
   template: `
-    <div slStack [gap]="4">
+    <div slStack [gap]="0">
       <div slContainer size="measure">
         <header slTopNavigation value="dashboard" (collapseChange)="folded.set($event)">
           <div slTopNavigationBrand>
@@ -104,13 +107,17 @@ import { SlText } from '@slotted/angular/typography';
           </div>
         </header>
       </div>
-      <p slText size="sm" tone="muted">
-        @if (folded().length === 0) {
-          Nothing folded.
-        } @else {
-          Folded into More: {{ folded().join(', ') }}.
-        }
-      </p>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <p slText size="sm" tone="muted">
+            @if (folded().length === 0) {
+              Nothing folded.
+            } @else {
+              Folded into More: {{ folded().join(', ') }}.
+            }
+          </p>
+        </div>
+      </div>
     </div>
   `,
 })

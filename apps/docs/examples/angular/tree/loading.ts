@@ -28,7 +28,7 @@ const ROWS = [
       >
         <div slTree aria-label="Stock locations" [loading]="loading()">
           @for (row of rows; track row.id) {
-            <li slTreeNode hasChildren [textValue]="row.name" [value]="row.id">
+            <li slTreeNode [hasChildren]="!loading()" [textValue]="row.name" [value]="row.id">
               @if (loading()) {
                 <span slTreeLabel slSkeleton></span>
               } @else {

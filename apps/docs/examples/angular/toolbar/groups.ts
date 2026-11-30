@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { SlButton, SlToggleButton } from '@slotted/angular/button';
+import { SlButton, SlButtonStart, SlToggleButton } from '@slotted/angular/button';
+import { SlGlyph } from '@slotted/angular/icon';
 import {
   SlToolbar,
   SlToolbarGroup,
@@ -11,6 +12,8 @@ import {
   selector: 'app-toolbar-groups',
   imports: [
     SlButton,
+    SlButtonStart,
+    SlGlyph,
     SlToggleButton,
     SlToolbar,
     SlToolbarGroup,
@@ -19,14 +22,21 @@ import {
   ],
   template: `
     <div slToolbar aria-label="Order lines" variant="outline">
-      <div slToolbarGroup aria-label="Filters">
-        <button slToggleButton defaultPressed variant="outline">Open</button>
-        <button slToggleButton variant="outline">Backordered</button>
+      <div slToolbarGroup aria-label="Status">
+        <button slToggleButton defaultPressed>Open</button>
+        <button slToggleButton>Backordered</button>
+        <button slToggleButton>Shipped</button>
       </div>
       <div slToolbarSeparator></div>
-      <button slButton variant="ghost">Export</button>
+      <button slButton>
+        <span slButtonStart><svg slGlyph name="download"></svg></span>
+        Export
+      </button>
       <div slToolbarSpacer></div>
-      <button slButton tone="danger">Delete lines</button>
+      <button slButton tone="danger">
+        <span slButtonStart><svg slGlyph name="trash"></svg></span>
+        Delete lines
+      </button>
     </div>
   `,
 })

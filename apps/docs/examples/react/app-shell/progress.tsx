@@ -12,6 +12,7 @@ import {
 import { Button } from '@slotted/react/button';
 import { Glyph, Icon } from '@slotted/react/icon';
 import { Inline } from '@slotted/react/inline';
+import { Page, PageBody } from '@slotted/react/page';
 import {
   SideNavigation,
   SideNavigationIcon,
@@ -78,15 +79,19 @@ export default function AppShellProgressExample() {
         </AppShellNavBody>
       </AppShellNav>
       <AppShellMain>
-        <Stack gap={2}>
-          <Heading level={1} size="md">
-            Orders
-          </Heading>
-          <Text tone="muted">128 open orders, 14 awaiting payment.</Text>
-          <Inline gap={2}>
-            <Button onClick={handleRefresh}>Open reports</Button>
-          </Inline>
-        </Stack>
+        <Page ground="surface" landmark="none">
+          <PageBody>
+            <Stack gap={2}>
+              <Heading level={1} size="md">
+                Orders
+              </Heading>
+              <Text tone="muted">128 open orders, 14 awaiting payment.</Text>
+              <Inline gap={2}>
+                <Button onClick={handleRefresh}>Open reports</Button>
+              </Inline>
+            </Stack>
+          </PageBody>
+        </Page>
       </AppShellMain>
       <AppShellProgress loading={loading} />
     </AppShell>

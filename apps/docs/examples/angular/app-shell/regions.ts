@@ -17,6 +17,7 @@ import {
 import { SlAvatar } from '@slotted/angular/avatar';
 import { SlButton, SlIconButton } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import {
   SlSideNavigation,
   SlSideNavigationIcon,
@@ -51,6 +52,8 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
     SlHeading,
     SlIcon,
     SlIconButton,
+    SlPage,
+    SlPageBody,
     SlSideNavigation,
     SlSideNavigationIcon,
     SlSideNavigationItem,
@@ -121,9 +124,13 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
       <div slAppShellNavFooter><p slText size="sm" tone="muted">Maria Chen, shift lead</p></div>
     </nav>
     <main slAppShellMain>
-      <div slStack [gap]="2">
-        <h1 slHeading size="md">Orders</h1>
-        <p slText tone="muted">128 open orders, 14 awaiting payment.</p>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <div slStack [gap]="2">
+            <h1 slHeading size="md">Orders</h1>
+            <p slText tone="muted">128 open orders, 14 awaiting payment.</p>
+          </div>
+        </div>
       </div>
     </main>
     <footer slAppShellFooter>Northwind Traders, EU region</footer>

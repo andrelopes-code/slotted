@@ -3,6 +3,7 @@ import { SlAvatar } from '@slotted/angular/avatar';
 import { SlButton } from '@slotted/angular/button';
 import { SlContainer } from '@slotted/angular/container';
 import { SlInline } from '@slotted/angular/inline';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import { SlStack } from '@slotted/angular/stack';
 import {
   SlTopNavigation,
@@ -28,6 +29,8 @@ import { SlText } from '@slotted/angular/typography';
     SlButton,
     SlContainer,
     SlInline,
+    SlPage,
+    SlPageBody,
     SlStack,
     SlText,
     SlTopNavigation,
@@ -45,7 +48,7 @@ import { SlText } from '@slotted/angular/typography';
     SlTopNavigationNotifications,
   ],
   template: `
-    <div slStack [gap]="4">
+    <div slStack [gap]="0">
       <div slContainer size="measure">
         <header
           slTopNavigation
@@ -107,13 +110,17 @@ import { SlText } from '@slotted/angular/typography';
           </div>
         </header>
       </div>
-      <div slInline [gap]="3">
-        <button slButton tone="secondary" variant="outline" (click)="open.set(true)">
-          Open the panel
-        </button>
-        <p slText size="sm" tone="muted">
-          Panel {{ open() ? 'open' : 'closed' }}, last reason: {{ reason() }}
-        </p>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <div slInline align="center" [gap]="3">
+            <button slButton tone="secondary" variant="outline" (click)="open.set(true)">
+              Open the panel
+            </button>
+            <p slText size="sm" tone="muted">
+              Panel {{ open() ? 'open' : 'closed' }}, last reason: {{ reason() }}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   `,

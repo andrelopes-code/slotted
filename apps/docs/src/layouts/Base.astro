@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono';
 import '@slotted/theme/styles.css';
 import '@slotted/themes/default.css';
 import '../styles/site.css';
+import '../styles/appearance.css';
 
 import SiteHeader from '../components/SiteHeader.astro';
 import { sitePath } from '../lib/site';
@@ -55,6 +56,23 @@ const pageTitle = title === 'Slotted' ? title : `${title} — Slotted`;
               ? 'dark'
               : 'light';
         document.documentElement.setAttribute('data-slotted-scheme', scheme);
+      })();
+    </script>
+    <script is:inline>
+      /* Before first paint: the reader's appearance, written by the appearance
+         inspector as one rule over every theme root. */
+      (function () {
+        var stored = null;
+        try {
+          stored = JSON.parse(localStorage.getItem('docs-appearance-css') || 'null');
+        } catch (error) {}
+        if (!stored || !stored.css) return;
+        var style = document.createElement('style');
+        style.id = 'docs-appearance-style';
+        style.textContent = stored.css;
+        document.head.appendChild(style);
+        if (stored.seeds) document.documentElement.setAttribute('data-slotted-seeds', '');
+        if (stored.custom) document.documentElement.setAttribute('data-docs-custom', stored.custom);
       })();
     </script>
   </head>

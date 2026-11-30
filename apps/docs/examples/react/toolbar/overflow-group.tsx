@@ -1,4 +1,5 @@
 import { Button } from '@slotted/react/button';
+import { Glyph } from '@slotted/react/icon';
 import { MenuItem } from '@slotted/react/menu';
 import {
   Toolbar,
@@ -14,24 +15,35 @@ export default function ToolbarOverflowGroup() {
   return (
     <Toolbar aria-label="Sales report" overflow="menu" variant="outline">
       <ToolbarItem>
-        <Button tone="accent">Generate</Button>
+        <Button start={<Glyph name="trending-up" />} tone="accent" variant="solid">
+          Generate
+        </Button>
       </ToolbarItem>
       <ToolbarSeparator />
       <ToolbarGroup
         aria-label="Period"
         counterpart={
           <>
-            <MenuItem>Day</MenuItem>
             <MenuItem>Week</MenuItem>
             <MenuItem>Month</MenuItem>
-            <MenuItem>Quarter</MenuItem>
           </>
         }
       >
-        <Button variant="ghost">Day</Button>
-        <Button variant="ghost">Week</Button>
-        <Button variant="ghost">Month</Button>
-        <Button variant="ghost">Quarter</Button>
+        <Button>Week</Button>
+        <Button>Month</Button>
+      </ToolbarGroup>
+      <ToolbarSeparator />
+      <ToolbarGroup
+        aria-label="Export"
+        counterpart={
+          <>
+            <MenuItem>Export to Excel</MenuItem>
+            <MenuItem>Export to PDF</MenuItem>
+          </>
+        }
+      >
+        <Button start={<Glyph name="file-spreadsheet" />}>Excel</Button>
+        <Button start={<Glyph name="file-text" />}>PDF</Button>
       </ToolbarGroup>
       <ToolbarOverflow label={label} />
     </Toolbar>

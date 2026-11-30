@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { SlAvatar } from '@slotted/angular/avatar';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import { SlStack } from '@slotted/angular/stack';
 import {
   SlTopNavigation,
@@ -22,6 +23,8 @@ import { SlText } from '@slotted/angular/typography';
   selector: 'app-top-navigation-current',
   imports: [
     SlAvatar,
+    SlPage,
+    SlPageBody,
     SlStack,
     SlText,
     SlTopNavigation,
@@ -39,7 +42,7 @@ import { SlText } from '@slotted/angular/typography';
     SlTopNavigationNotifications,
   ],
   template: `
-    <div slStack [gap]="4">
+    <div slStack [gap]="0">
       <header slTopNavigation [(value)]="value">
         <div slTopNavigationBrand>
           <a slTopNavigationHome href="#home">
@@ -94,7 +97,11 @@ import { SlText } from '@slotted/angular/typography';
           </button>
         </div>
       </header>
-      <p slText size="sm" tone="muted">Current destination: {{ value() }}</p>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <p slText size="sm" tone="muted">Current destination: {{ value() }}</p>
+        </div>
+      </div>
     </div>
   `,
 })

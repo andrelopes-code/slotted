@@ -18,7 +18,7 @@ import { Heading, Text } from '@slotted/react/typography';
 export default function NavigationMenuRich() {
   return (
     <Stack gap={4}>
-      <NavigationMenu aria-label="Warehouse" defaultValue="operations" arrow>
+      <NavigationMenu aria-label="Warehouse" arrow>
         <NavigationMenuList>
           <NavigationMenuItem value="operations">
             <NavigationMenuTrigger>Operations</NavigationMenuTrigger>

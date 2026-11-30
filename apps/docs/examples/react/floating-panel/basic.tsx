@@ -8,6 +8,7 @@ import {
   FloatingPanelHandle,
   FloatingPanelTitle,
 } from '@slotted/react/floating-panel';
+import { Inline } from '@slotted/react/inline';
 import { Stack } from '@slotted/react/stack';
 import { Text } from '@slotted/react/typography';
 
@@ -24,10 +25,27 @@ export default function FloatingPanelBasic() {
           <FloatingPanelClose />
         </FloatingPanelHandle>
         <FloatingPanelBody>
-          <Stack gap={2}>
-            <Text size="sm">Order 48213, 14 cases</Text>
-            <Text size="sm">Freight $86.40</Text>
-            <Text size="sm">Total $1,326.40</Text>
+          <Stack gap={3}>
+            <Inline justify="between">
+              <Text size="sm" tone="muted">
+                Order 48213
+              </Text>
+              <Text size="sm">14 cases</Text>
+            </Inline>
+            <Inline justify="between">
+              <Text size="sm" tone="muted">
+                Freight
+              </Text>
+              <Text size="sm">$86.40</Text>
+            </Inline>
+            <Inline justify="between">
+              <Text size="sm" weight="semibold">
+                Total
+              </Text>
+              <Text size="sm" weight="semibold">
+                $1,326.40
+              </Text>
+            </Inline>
           </Stack>
         </FloatingPanelBody>
       </FloatingPanel>

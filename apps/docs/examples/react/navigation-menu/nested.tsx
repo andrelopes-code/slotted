@@ -14,7 +14,7 @@ import { Heading, Text } from '@slotted/react/typography';
 export default function NavigationMenuNested() {
   return (
     <Stack gap={4}>
-      <NavigationMenu aria-label="Catalog" defaultValue="catalog">
+      <NavigationMenu aria-label="Catalog">
         <NavigationMenuList>
           <NavigationMenuItem value="catalog">
             <NavigationMenuTrigger>Catalog</NavigationMenuTrigger>

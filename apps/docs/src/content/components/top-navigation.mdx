@@ -3,7 +3,7 @@ title: Top navigation
 description: The bar across the top of an application, with the brand, the destinations, a search and the global controls, folding by priority as its width shrinks.
 ---
 
-<Example name="basic" wide />
+<Example name="basic" page />
 
 <Installation />
 
@@ -15,64 +15,64 @@ The bar is a `header`, the banner landmark of the page. `TopNavigationBrand` hol
 
 Each destination takes a `priority`: `high`, `medium` (the default) or `low`. The bar measures its own width, not the window's. Under 1024 pixels the `low` destinations fold into a button named More, under 600 pixels the `medium` ones fold too, and under 480 pixels the `high` ones fold. A folded destination moves into the panel as the same element, so a link keeps its `href` and a section keeps its menu. The set that folded is read from the width and cannot be assigned: `onCollapseChange` in React and `collapseChange` in Angular report the values of the folded items. The bar below stands in a narrow container and lists what folded.
 
-<Example name="priority" wide />
+<Example name="priority" page />
 
 ## The panel
 
 More opens a panel under the bar that holds what did not fit. `moreOpen` owns its state: `onMoreOpenChange` in React and `moreOpenChangeRequest` in Angular carry the reason of each request, one of `pointer`, `keyboard`, `select` (a link in the panel was pressed), `escape`, `outsidePress`, `resize` or `programmatic`. In Angular `[(moreOpen)]` binds the state in both directions. Escape closes the panel and returns focus to More. The button below sets the state directly, so the readout keeps the reason of the last request made from the bar.
 
-<Example name="panel" wide />
+<Example name="panel" page />
 
 ## Search
 
 A search region holds the application's text field and stands after the destinations. At 600 pixels and wider it is always visible and `searchOpen` has no effect. Under 600 pixels the region is hidden and the bar draws a search button among the actions. Pressing it sets `searchOpen`, and the field takes the whole bar and receives focus. Escape, the close button, focus leaving the field and a width past 600 pixels close it. `onSearchOpenChange` in React and `searchOpenChangeRequest` in Angular carry the reason.
 
-<Example name="search" wide />
+<Example name="search" page />
 
 ## Sections
 
 A destination that opens a set of links is an item with a `TopNavigationTrigger` followed by a `NavigationMenuContent`. The `nav` part is a navigation menu, so the content opens on the surface shared by all sections under the bar, and a resting pointer opens it after a delay. A section folded into the panel opens its links in line under its trigger.
 
-<Example name="sections" wide />
+<Example name="sections" page />
 
 ## Current destination
 
 `value` names the current destination. A press on a link asks `value` to move with the reason `pointer` or `keyboard`; the navigation itself stays the anchor's. Pass `value` with `onValueChange` in React, or bind `[(value)]` in Angular, to own the state. A link that states `current` itself, or that carries the `aria-current` a router writes, wins over `value`. While the current destination is folded, More carries `data-current`, so the reader still sees where they are.
 
-<Example name="current" wide />
+<Example name="current" page />
 
 ## States
 
 `disabled` on an item keeps its link in the DOM with the `href`, sets `aria-disabled` and refuses the press, so the destination stays reachable for a reader who hears that it is unavailable. The current destination is painted with the accent surface and text.
 
-<Example name="states" wide />
+<Example name="states" page />
 
 ## Context
 
 `TopNavigationContext` holds what the application is right now, such as a workspace or an environment, as the consumer's own content. Here it holds a menu trigger and a badge. Under 600 pixels the same elements move to the top of the panel, so the menu still opens from there. The bar is a query container named `slotted-top-navigation`, so anything placed in context, search or actions can answer the bar's width with `@container slotted-top-navigation (inline-size < 600px)`.
 
-<Example name="context" wide />
+<Example name="context" page />
 
 ## Global controls
 
 `TopNavigationHelp` is a link when it has an `href` and a button when the consumer wraps it in a popover or a menu. `TopNavigationNotifications` draws a bell, and `TopNavigationCount` stands over its corner as a disc that becomes a pill from two digits; the count sits inside the button, so it is part of the accessible name. `TopNavigationAction` is a control of the product's own: it projects a glyph and takes its name from `aria-label` in React and from `label` in Angular. `TopNavigationAccount` wraps an avatar and, when the bar is 600 pixels or wider, the name beside it. The notifications, the actions and the account never fold.
 
-<Example name="actions" wide />
+<Example name="actions" page />
 
 ## Size
 
 `size` sets the control height of every control in the bar, and the height of the bar with them: `sm`, `md` (the default) or `lg`.
 
-<Example name="size" wide />
+<Example name="size" page />
 
 ## Frame and landmark
 
 `frame` decides whether the bar paints its own ground, its rule and its inset. In React `landmark` decides whether the root is a `header`, which is the banner landmark, or a `div`; in Angular the element the template writes decides. Both default to `true` on their own page. Inside `app-shell` both resolve to `false`, because the shell's banner already paints the ground and is already the banner landmark. The second bar below stands in a card, which paints a surface of its own, and states both.
 
-<Example name="frame" wide />
+<Example name="frame" page />
 
 ## Defaults for an application
 
 `TopNavigationDefaultsProvider` in React and `provideTopNavigationDefaults` in Angular set `size`, `frame` and `landmark` for every bar below them. A bar that states one of them keeps its own. The first bar below reads the large step from the provider and the second states `sm`.
 
-<Example name="defaults" wide />
+<Example name="defaults" page />

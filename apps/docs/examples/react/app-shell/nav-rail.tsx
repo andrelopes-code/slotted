@@ -12,6 +12,7 @@ import {
 } from '@slotted/react/app-shell';
 import { IconButton } from '@slotted/react/button';
 import { Glyph, Icon } from '@slotted/react/icon';
+import { Page, PageBody } from '@slotted/react/page';
 import {
   SideNavigation,
   SideNavigationIcon,
@@ -153,12 +154,16 @@ export default function AppShellNavRailExample() {
         </AppShellNavBody>
       </AppShellNav>
       <AppShellMain>
-        <Stack gap={2}>
-          <Heading level={1} size="md">
-            Orders
-          </Heading>
-          <Text tone="muted">128 open orders, 14 awaiting payment.</Text>
-        </Stack>
+        <Page ground="surface" landmark="none">
+          <PageBody>
+            <Stack gap={2}>
+              <Heading level={1} size="md">
+                Orders
+              </Heading>
+              <Text tone="muted">128 open orders, 14 awaiting payment.</Text>
+            </Stack>
+          </PageBody>
+        </Page>
       </AppShellMain>
     </AppShell>
   );

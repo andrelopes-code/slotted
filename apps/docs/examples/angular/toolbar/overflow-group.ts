@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { SlButton } from '@slotted/angular/button';
+import { SlButton, SlButtonStart } from '@slotted/angular/button';
+import { SlGlyph } from '@slotted/angular/icon';
 import { SlMenuItem } from '@slotted/angular/menu';
 import {
   SlToolbar,
@@ -13,6 +14,8 @@ import {
   selector: 'app-toolbar-overflow-group',
   imports: [
     SlButton,
+    SlButtonStart,
+    SlGlyph,
     SlMenuItem,
     SlToolbar,
     SlToolbarGroup,
@@ -23,23 +26,37 @@ import {
   template: `
     <div slToolbar aria-label="Sales report" overflow="menu" variant="outline">
       <div slToolbarItem>
-        <button slButton tone="accent">Generate</button>
+        <button slButton tone="accent" variant="solid">
+          <span slButtonStart><svg slGlyph name="trending-up"></svg></span>
+          Generate
+        </button>
       </div>
       <div slToolbarSeparator></div>
       <div slToolbarGroup aria-label="Period" [slToolbarGroupCounterpart]="period">
-        <button slButton variant="ghost">Day</button>
-        <button slButton variant="ghost">Week</button>
-        <button slButton variant="ghost">Month</button>
-        <button slButton variant="ghost">Quarter</button>
+        <button slButton>Week</button>
+        <button slButton>Month</button>
+      </div>
+      <div slToolbarSeparator></div>
+      <div slToolbarGroup aria-label="Export" [slToolbarGroupCounterpart]="exports">
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="file-spreadsheet"></svg></span>
+          Excel
+        </button>
+        <button slButton>
+          <span slButtonStart><svg slGlyph name="file-text"></svg></span>
+          PDF
+        </button>
       </div>
       <sl-toolbar-overflow [label]="label" />
     </div>
 
     <ng-template #period>
-      <button slMenuItem>Day</button>
       <button slMenuItem>Week</button>
       <button slMenuItem>Month</button>
-      <button slMenuItem>Quarter</button>
+    </ng-template>
+    <ng-template #exports>
+      <button slMenuItem>Export to Excel</button>
+      <button slMenuItem>Export to PDF</button>
     </ng-template>
   `,
 })

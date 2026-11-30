@@ -4,6 +4,7 @@ import { SlButton } from '@slotted/angular/button';
 import { SlContainer } from '@slotted/angular/container';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlInline } from '@slotted/angular/inline';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import { SlStack } from '@slotted/angular/stack';
 import { SlTextField, SlTextFieldInput, SlTextFieldStart } from '@slotted/angular/text-field';
 import {
@@ -29,6 +30,8 @@ import { SlText } from '@slotted/angular/typography';
     SlGlyph,
     SlIcon,
     SlInline,
+    SlPage,
+    SlPageBody,
     SlStack,
     SlText,
     SlTextField,
@@ -46,7 +49,7 @@ import { SlText } from '@slotted/angular/typography';
     SlTopNavigationSearch,
   ],
   template: `
-    <div slStack [gap]="4">
+    <div slStack [gap]="0">
       <div slContainer size="measure">
         <header slTopNavigation [(searchOpen)]="open">
           <div slTopNavigationBrand>
@@ -100,11 +103,15 @@ import { SlText } from '@slotted/angular/typography';
           </div>
         </header>
       </div>
-      <div slInline [gap]="3">
-        <button slButton tone="secondary" variant="outline" (click)="open.set(true)">
-          Open the search
-        </button>
-        <p slText size="sm" tone="muted">Search {{ open() ? 'open' : 'closed' }}</p>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <div slInline align="center" [gap]="3">
+            <button slButton tone="secondary" variant="outline" (click)="open.set(true)">
+              Open the search
+            </button>
+            <p slText size="sm" tone="muted">Search {{ open() ? 'open' : 'closed' }}</p>
+          </div>
+        </div>
       </div>
     </div>
   `,

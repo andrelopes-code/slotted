@@ -12,6 +12,7 @@ import {
 import { SlButton } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlInline } from '@slotted/angular/inline';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import {
   SlSideNavigation,
   SlSideNavigationIcon,
@@ -39,6 +40,8 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
     SlHeading,
     SlIcon,
     SlInline,
+    SlPage,
+    SlPageBody,
     SlSideNavigation,
     SlSideNavigationIcon,
     SlSideNavigationItem,
@@ -82,10 +85,14 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
       </div>
     </nav>
     <main slAppShellMain>
-      <div slStack [gap]="2">
-        <h1 slHeading size="md">Orders</h1>
-        <p slText tone="muted">128 open orders, 14 awaiting payment.</p>
-        <div slInline [gap]="2"><button slButton (click)="refresh()">Open reports</button></div>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <div slStack [gap]="2">
+            <h1 slHeading size="md">Orders</h1>
+            <p slText tone="muted">128 open orders, 14 awaiting payment.</p>
+            <div slInline [gap]="2"><button slButton (click)="refresh()">Open reports</button></div>
+          </div>
+        </div>
       </div>
     </main>
     <div slAppShellProgress [loading]="loading()"></div>

@@ -7,6 +7,7 @@ import {
   AppShellNavToggle,
 } from '@slotted/react/app-shell';
 import { Glyph, Icon } from '@slotted/react/icon';
+import { Page, PageBody } from '@slotted/react/page';
 import {
   SideNavigation,
   SideNavigationCount,
@@ -86,7 +87,11 @@ export default function SideNavigationShell() {
         </SideNavigation>
       </AppShellNav>
       <AppShellMain>
-        <h1>Orders</h1>
+        <Page ground="surface" landmark="none">
+          <PageBody>
+            <h1>Orders</h1>
+          </PageBody>
+        </Page>
       </AppShellMain>
     </AppShell>
   );

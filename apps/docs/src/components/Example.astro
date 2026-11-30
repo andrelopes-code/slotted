@@ -11,12 +11,16 @@ interface Props {
   family?: string;
   /** A preview that needs the full column width rather than a centered column. */
   wide?: boolean;
+  /** A whole screen (a shell, a banner over its page): edge to edge, the height of a small window. */
+  page?: boolean;
+  /** A control that opens its panel in flow, under itself: the frame keeps the room the panel opens into. */
+  room?: boolean;
 }
 
 const framework = Astro.params['framework'] as Framework;
 const family = Astro.props.family ?? Astro.locals.family;
 if (!family) throw new Error(`<Example name="${Astro.props.name}"> outside a family page`);
-const { name, wide = false } = Astro.props;
+const { name, wide = false, page = false, room = false } = Astro.props;
 const id = `${family}/${name}`;
 
 /* An example the framework does not have yet draws nothing: another framework's
@@ -34,7 +38,12 @@ const previewId = `preview-${family}-${name}`;
 
 {
   present && (
-    <figure class="docs-example" data-wide={wide ? '' : undefined}>
+    <figure
+      class="docs-example"
+      data-wide={wide || page ? '' : undefined}
+      data-page={page ? '' : undefined}
+      data-room={room ? '' : undefined}
+    >
       <ExampleFrame
         client:idle={{ timeout: 1500 }}
         stageId={previewId}

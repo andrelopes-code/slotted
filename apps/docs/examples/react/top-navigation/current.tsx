@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { Avatar } from '@slotted/react/avatar';
+import { Page, PageBody } from '@slotted/react/page';
 import { Stack } from '@slotted/react/stack';
 import {
   TopNavigation,
@@ -23,7 +24,7 @@ export default function TopNavigationCurrent() {
   const [value, setValue] = useState<string | null>('orders');
 
   return (
-    <Stack gap={4}>
+    <Stack gap={0}>
       <TopNavigation onValueChange={setValue} value={value}>
         <TopNavigationBrand>
           <TopNavigationHome href="#home">
@@ -79,9 +80,13 @@ export default function TopNavigationCurrent() {
           </TopNavigationAccount>
         </TopNavigationActions>
       </TopNavigation>
-      <Text size="sm" tone="muted">
-        Current destination: {value}
-      </Text>
+      <Page ground="surface" landmark="none">
+        <PageBody>
+          <Text size="sm" tone="muted">
+            Current destination: {value}
+          </Text>
+        </PageBody>
+      </Page>
     </Stack>
   );
 }

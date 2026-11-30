@@ -1,0 +1,210 @@
+import { DEFAULT_APPEARANCE, type Appearance } from './appearance';
+
+export interface AppearancePreset {
+  name: string;
+  note: string;
+  appearance: Appearance;
+}
+
+/**
+ * Whole appearances, each one after a design tradition and set on every axis
+ * at once: six seeds tuned to one another, corners, line, type, density,
+ * depth and motion. Radius, border, weight and density land on the stops the
+ * inspector's controls show.
+ */
+export const PRESETS: readonly AppearancePreset[] = [
+  { name: 'Default', note: 'The theme as shipped', appearance: DEFAULT_APPEARANCE },
+  /* International Typographic Style: one grotesque, flat planes, signal red. */
+  preset('Swiss', 'Grotesque, flat, red', {
+    accent: '#d52b1e',
+    neutral: '#737373',
+    success: '#15803d',
+    warning: '#eab308',
+    danger: '#9f1239',
+    info: '#1d4ed8',
+    radius: 0,
+    font: 'grotesque',
+    weight: 700,
+    tracking: -0.01,
+    shadows: 'none',
+    motion: 0.75,
+  }),
+  /* Book and newspaper typography: an old-style serif, ink accent, open measure. */
+  preset('Editorial', 'Old-style serif, ink', {
+    accent: '#1c1917',
+    neutral: '#78716c',
+    success: '#4d7c0f',
+    warning: '#d97706',
+    danger: '#9f1239',
+    info: '#1e3a8a',
+    radius: 0,
+    font: 'oldstyle',
+    textScale: 1.075,
+    weight: 500,
+    tracking: 0.01,
+    height: 36,
+    spacing: 1.1,
+    shadows: 'none',
+    ring: 1.5,
+  }),
+  /* Tonal systems: a purple seed, pill buttons, round containers, larger targets. */
+  preset('Tonal', 'Pill buttons, purple', {
+    accent: '#6750a4',
+    neutral: '#79747e',
+    success: '#386a20',
+    warning: '#e8a317',
+    danger: '#b3261e',
+    info: '#0061a4',
+    radius: 12,
+    pill: true,
+    font: 'system',
+    weight: 500,
+    tracking: 0.01,
+    height: 40,
+    spacing: 1.15,
+    ring: 3,
+    motion: 1.25,
+  }),
+  /* Enterprise product suites: square, flat, tall fields, regular-weight labels. */
+  preset('Enterprise', 'Square, flat, roomy', {
+    accent: '#0f62fe',
+    neutral: '#697077',
+    success: '#198038',
+    warning: '#f1c21b',
+    danger: '#da1e28',
+    info: '#0043ce',
+    radius: 0,
+    font: 'grotesque',
+    weight: 400,
+    tracking: 0.01,
+    height: 40,
+    shadows: 'none',
+    motion: 0.75,
+  }),
+  /* Consumer apps: rounded type, pills, deep shadows, unhurried motion. */
+  preset('Soft', 'Rounded type, airy', {
+    accent: '#7c3aed',
+    neutral: '#78716c',
+    success: '#16a34a',
+    warning: '#f59e0b',
+    danger: '#e11d48',
+    info: '#0ea5e9',
+    radius: 12,
+    pill: true,
+    font: 'rounded',
+    textScale: 1.025,
+    height: 40,
+    spacing: 1.15,
+    shadows: 'deep',
+    ring: 3,
+    motion: 1.25,
+  }),
+  /* Neo-brutalism: a 2px line, square corners, an offset shadow in the ink. */
+  preset('Brutalist', 'Hard edges, offset', {
+    accent: '#ff4f00',
+    neutral: '#737373',
+    success: '#16a34a',
+    warning: '#facc15',
+    danger: '#e11d48',
+    info: '#2563eb',
+    radius: 0,
+    border: 2,
+    font: 'industrial',
+    weight: 700,
+    tracking: 0.02,
+    height: 38,
+    shadows: 'hard',
+    ring: 3,
+    motion: 0.5,
+  }),
+  /* Scandinavian calm: muted sage, a humanist sans, soft corners. */
+  preset('Nordic', 'Calm sage, humanist', {
+    accent: '#2f6f62',
+    neutral: '#6f7b72',
+    success: '#4f7942',
+    warning: '#d4a017',
+    danger: '#b4443c',
+    info: '#4a7c9b',
+    radius: 6,
+    font: 'humanist',
+    weight: 500,
+    height: 36,
+    spacing: 1.1,
+    motion: 1.25,
+  }),
+  /* Developer tools: monospace, dense, square, no motion. */
+  preset('Terminal', 'Monospace, dense', {
+    accent: '#16a34a',
+    neutral: '#737373',
+    success: '#15803d',
+    warning: '#ca8a04',
+    danger: '#dc2626',
+    info: '#0891b2',
+    radius: 0,
+    font: 'mono',
+    textScale: 0.95,
+    weight: 500,
+    height: 26,
+    spacing: 0.85,
+    shadows: 'none',
+    ring: 1.5,
+    motion: 0,
+  }),
+  /* Data-heavy screens: small type, compact rows, a teal accent. */
+  preset('Ledger', 'Compact, small type', {
+    accent: '#0f766e',
+    neutral: '#6b7280',
+    success: '#15803d',
+    warning: '#d97706',
+    danger: '#b91c1c',
+    info: '#0369a1',
+    radius: 2,
+    font: 'system',
+    textScale: 0.95,
+    weight: 500,
+    height: 30,
+    spacing: 0.92,
+    shadows: 'none',
+    motion: 0.5,
+  }),
+  /* Saturated product marketing: bold pink, pills, a heavier line. */
+  preset('Pop', 'Bold, pink, pill', {
+    accent: '#db2777',
+    neutral: '#71717a',
+    success: '#059669',
+    warning: '#f59e0b',
+    danger: '#dc2626',
+    info: '#6366f1',
+    radius: 8,
+    pill: true,
+    border: 1.5,
+    weight: 700,
+    tracking: -0.01,
+    height: 36,
+    shadows: 'deep',
+    ring: 3,
+  }),
+  /* Luxury retail: a transitional serif, bronze, wide tracking, slow motion. */
+  preset('Atelier', 'Serif, bronze, wide', {
+    accent: '#a16207',
+    neutral: '#857a6b',
+    success: '#4d7c0f',
+    warning: '#ca8a04',
+    danger: '#9f1239',
+    info: '#1e40af',
+    radius: 0,
+    font: 'transitional',
+    textScale: 1.05,
+    weight: 500,
+    tracking: 0.04,
+    height: 42,
+    spacing: 1.3,
+    shadows: 'none',
+    ring: 1.5,
+    motion: 1.5,
+  }),
+];
+
+function preset(name: string, note: string, changes: Partial<Appearance>): AppearancePreset {
+  return { name, note, appearance: { ...DEFAULT_APPEARANCE, ...changes } };
+}

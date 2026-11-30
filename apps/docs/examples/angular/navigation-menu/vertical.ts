@@ -21,7 +21,7 @@ import {
     SlNavigationMenuTrigger,
   ],
   template: `
-    <nav slNavigationMenu aria-label="Sections" value="finance" orientation="vertical">
+    <nav slNavigationMenu aria-label="Sections" orientation="vertical">
       <ul slNavigationMenuList>
         <li slNavigationMenuItem value="dashboard">
           <a slNavigationMenuLink href="#dashboard">Dashboard</a>

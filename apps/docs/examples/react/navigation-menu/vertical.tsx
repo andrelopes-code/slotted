@@ -10,7 +10,7 @@ import {
 
 export default function NavigationMenuVertical() {
   return (
-    <NavigationMenu aria-label="Sections" defaultValue="finance" orientation="vertical">
+    <NavigationMenu aria-label="Sections" orientation="vertical">
       <NavigationMenuList>
         <NavigationMenuItem value="dashboard">
           <NavigationMenuLink href="#dashboard">Dashboard</NavigationMenuLink>

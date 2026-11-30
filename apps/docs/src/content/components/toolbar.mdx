@@ -3,7 +3,7 @@ title: Toolbar
 description: Holds a set of controls as one tab stop, moved through with the arrow keys, and can fold what does not fit into a menu.
 ---
 
-<Example name="basic" />
+<Example name="basic" wide />
 
 <Installation />
 
@@ -11,7 +11,7 @@ description: Holds a set of controls as one tab stop, moved through with the arr
 
 A toolbar is a container for controls that belong to one surface, such as the actions of a purchase order. The bar is a single tab stop: Tab enters it on the control that last had focus, or on the first control that is not disabled, and Tab again leaves it. The arrow keys move between the controls, Home and End reach the first and the last, and the arrows wrap past the ends. Name the bar with `aria-label` or `aria-labelledby`; the toolbar writes no name of its own.
 
-Any focusable descendant is an item, so a `Button`, a link, a checkbox or a text field goes in without a wrapper. The pattern uses the `toolbar` role for three or more controls. The toolbar does not enforce that count, so a bar that loses a button to a permission filter keeps its role.
+Any focusable descendant is an item, so a `Button`, a link, a checkbox or a text field goes in without a wrapper. Every button on the bar defaults to the bar's size, the `ghost` variant and the `secondary` tone, so a row of actions reads as one bar. A button that states an axis keeps it: the primary action above sets `tone="accent"` and `variant="solid"`. The pattern uses the `toolbar` role for three or more controls. The toolbar does not enforce that count, so a bar that loses a button to a permission filter keeps its role.
 
 ## Orientation
 
@@ -27,7 +27,7 @@ Any focusable descendant is an item, so a `Button`, a link, a checkbox or a text
 
 ## Sizes
 
-`size` sets the inset of the bar, the gap between controls and the inset of the separator, in three steps: `sm`, `md` and `lg`. It does not resize the controls inside the bar. Set the size on each control as well, so a bar can hold a small icon button beside a medium select.
+`size` sets the inset of the bar, the gap between controls and the inset of the separator, in three steps: `sm`, `md` and `lg`. Every button on the bar takes the same step, and a link takes the type size of the step. Controls of other families, such as a text field or a select, keep their own size; set it on the control when the bar is not `md`.
 
 <Example name="sizes" />
 
@@ -73,9 +73,9 @@ The bar measures its own width, so the container must give it a width that does 
 
 ## Overflow: groups and the trigger name
 
-A `ToolbarGroup` takes a `counterpart` too, so a whole run folds together and keeps its place as a set of menu items. A separator hides when no visible unit follows it, and becomes a menu separator when it sits between two folded units. The trigger names itself with the count, such as "3 more actions", in the language in force. `label` replaces that name with a string or with a function of the count.
+A `ToolbarGroup` takes a `counterpart` too, so a whole run folds together and keeps its place as a set of menu items. Here the export formats fold as one run, the separator before them hides, and the primary action stays on the bar. A separator hides when no visible unit follows it, and becomes a menu separator when it sits between two folded units. The trigger names itself with the count, such as "3 more actions", in the language in force. `label` replaces that name with a string or with a function of the count.
 
-<Example name="overflow-group" wide />
+<Example name="overflow-group" />
 
 ## Defaults
 

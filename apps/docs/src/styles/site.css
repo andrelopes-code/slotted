@@ -65,6 +65,18 @@
     --docs-tint: var(--slotted-tone-secondary-subtle-hover);
   }
 
+  /* A reader's neutral seed from the appearance inspector: the site's own palette follows it. */
+  :root[data-docs-custom] {
+    --docs-canvas: var(--slotted-surface-sunken);
+    --docs-surface: var(--slotted-surface);
+    --docs-ink: var(--slotted-text);
+    --docs-text: var(--slotted-text);
+    --docs-muted: var(--slotted-text-muted);
+    --docs-faint: color-mix(in oklab, var(--slotted-text-muted) 70%, var(--slotted-surface));
+    --docs-line-strong: var(--slotted-border-strong);
+    --docs-tint: var(--slotted-tone-secondary-subtle-hover);
+  }
+
   /*
    * ── A deeper dark, for this site only ─────────────────────────────────
    *
@@ -220,7 +232,7 @@
     inset-block: 0;
     inset-inline-start: var(--docs-glide-x, 0);
     inline-size: var(--docs-glide-w, 0);
-    border-radius: 8px;
+    border-radius: var(--slotted-radius-lg);
     background: var(--docs-tint);
     opacity: 0;
     transition:
@@ -252,7 +264,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--slotted-radius-lg);
     background: none;
     color: var(--docs-muted);
     font: inherit;
@@ -346,7 +358,7 @@
     place-items: center;
     inline-size: 2.25rem;
     block-size: 2.25rem;
-    border-radius: 10px;
+    border-radius: var(--slotted-radius-lg);
     color: var(--docs-muted);
     transition:
       color var(--slotted-duration-short) ease,
@@ -502,9 +514,10 @@
     .docs-toc {
       display: block;
       position: sticky;
-      inset-block-start: var(--docs-header-h);
+      /* Rests at the page's top padding, so the column holds still from the first scroll. */
+      inset-block-start: calc(var(--docs-header-h) + var(--slotted-space-10));
       align-self: start;
-      max-block-size: calc(100dvh - var(--docs-header-h));
+      max-block-size: calc(100dvh - var(--docs-header-h) - var(--slotted-space-10));
       overflow-y: auto;
       padding-block: var(--slotted-space-2) var(--slotted-space-9);
     }
@@ -787,10 +800,6 @@
     overflow: clip;
   }
 
-  .docs-example-frame {
-    padding-block-start: var(--slotted-space-2);
-  }
-
   /* One track with a zero minimum: a wide table inside scrolls in its own
      region instead of widening the frame past the column at 390px. */
   .docs-example-stage {
@@ -812,6 +821,42 @@
 
   .docs-example[data-wide] .docs-example-preview {
     inline-size: 100%;
+  }
+
+  /*
+   * A whole screen — a shell, a banner over its page — drawn edge to edge in
+   * a frame the height of a small window. A shell that scrolls its content is
+   * the height it is given: in the padded, content-sized stage it was given
+   * none and measured 0 pixels, its regions clipped away and its skip link
+   * left standing over the frame.
+   */
+  .docs-example[data-page] .docs-example-stage {
+    block-size: min(36rem, 85svh);
+    min-block-size: 0;
+    padding: 0;
+    place-items: stretch;
+  }
+
+  .docs-example[data-page] .docs-example-preview {
+    block-size: 100%;
+    inline-size: 100%;
+    overflow: auto;
+  }
+
+  /*
+   * A panel drawn in flow under its control — a navigation menu's — is clipped
+   * by the frame, which clips its own corners. Measured on the navigation-menu
+   * page, the open panels passed the frame's bottom edge by up to 101 pixels.
+   * The control stands at the top and the frame keeps the room below it.
+   */
+  .docs-example[data-room] .docs-example-stage {
+    min-block-size: 30rem;
+    place-items: start center;
+  }
+
+  /* Angular's host element draws no box, so a shell's `100%` reads the frame. */
+  .docs-example[data-page] .docs-example-preview > [ng-version] {
+    display: contents;
   }
 
   /*

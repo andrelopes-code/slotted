@@ -16,6 +16,7 @@ import {
 import { SlButton } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlInline } from '@slotted/angular/inline';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import {
   SlSideNavigation,
   SlSideNavigationIcon,
@@ -47,6 +48,8 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
     SlHeading,
     SlIcon,
     SlInline,
+    SlPage,
+    SlPageBody,
     SlSideNavigation,
     SlSideNavigationIcon,
     SlSideNavigationItem,
@@ -94,16 +97,30 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
       </div>
     </nav>
     <main slAppShellMain>
-      <div slStack [gap]="2">
-        <h1 slHeading size="md">Shipments</h1>
-        <div slInline [gap]="2">
-          <button slButton (click)="selected.set('SH-3101')" tone="secondary" variant="outline">
-            SH-3101</button
-          ><button slButton (click)="selected.set('SH-3102')" tone="secondary" variant="outline">
-            SH-3102</button
-          ><button slButton (click)="selected.set('SH-3103')" tone="secondary" variant="outline">
-            SH-3103
-          </button>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <div slStack [gap]="2">
+            <h1 slHeading size="md">Shipments</h1>
+            <div slInline [gap]="2">
+              <button slButton (click)="selected.set('SH-3101')" tone="secondary" variant="outline">
+                SH-3101</button
+              ><button
+                slButton
+                (click)="selected.set('SH-3102')"
+                tone="secondary"
+                variant="outline"
+              >
+                SH-3102</button
+              ><button
+                slButton
+                (click)="selected.set('SH-3103')"
+                tone="secondary"
+                variant="outline"
+              >
+                SH-3103
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </main>

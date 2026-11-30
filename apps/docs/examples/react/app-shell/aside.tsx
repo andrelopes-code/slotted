@@ -16,6 +16,7 @@ import {
 import { Button } from '@slotted/react/button';
 import { Glyph, Icon } from '@slotted/react/icon';
 import { Inline } from '@slotted/react/inline';
+import { Page, PageBody } from '@slotted/react/page';
 import {
   SideNavigation,
   SideNavigationIcon,
@@ -87,22 +88,26 @@ export default function AppShellAsideExample() {
         </AppShellNavBody>
       </AppShellNav>
       <AppShellMain>
-        <Stack gap={2}>
-          <Heading level={1} size="md">
-            Shipments
-          </Heading>
-          <Inline gap={2}>
-            <Button onClick={() => setSelected('SH-3101')} tone="secondary" variant="outline">
-              SH-3101
-            </Button>
-            <Button onClick={() => setSelected('SH-3102')} tone="secondary" variant="outline">
-              SH-3102
-            </Button>
-            <Button onClick={() => setSelected('SH-3103')} tone="secondary" variant="outline">
-              SH-3103
-            </Button>
-          </Inline>
-        </Stack>
+        <Page ground="surface" landmark="none">
+          <PageBody>
+            <Stack gap={2}>
+              <Heading level={1} size="md">
+                Shipments
+              </Heading>
+              <Inline gap={2}>
+                <Button onClick={() => setSelected('SH-3101')} tone="secondary" variant="outline">
+                  SH-3101
+                </Button>
+                <Button onClick={() => setSelected('SH-3102')} tone="secondary" variant="outline">
+                  SH-3102
+                </Button>
+                <Button onClick={() => setSelected('SH-3103')} tone="secondary" variant="outline">
+                  SH-3103
+                </Button>
+              </Inline>
+            </Stack>
+          </PageBody>
+        </Page>
       </AppShellMain>
       <AppShellAside>
         <AppShellAsideHeader>

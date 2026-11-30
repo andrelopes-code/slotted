@@ -10,6 +10,7 @@ import {
   SlAppShellNavToggle,
 } from '@slotted/angular/app-shell';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
+import { SlPage, SlPageBody } from '@slotted/angular/page';
 import { SlSegment, SlSegmentedControl } from '@slotted/angular/segmented-control';
 import {
   SlSideNavigation,
@@ -35,6 +36,8 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
     SlGlyph,
     SlHeading,
     SlIcon,
+    SlPage,
+    SlPageBody,
     SlSegment,
     SlSegmentedControl,
     SlSideNavigation,
@@ -46,55 +49,57 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
     SlStack,
     SlText,
   ],
-  template: `<div slStack [gap]="3">
-    <div
-      slSegmentedControl
-      aria-label="Closed navigation"
-      [value]="collapsedTo()"
-      (valueChange)="setCollapsedTo($event)"
-    >
-      <label slSegment value="rail">Rail</label><label slSegment value="hidden">Hidden</label>
-    </div>
-    <div slAppShell [collapsedTo]="collapsedTo()" [navOpen]="false">
-      <header slAppShellBanner>
-        <div slAppShellBrand><button slAppShellNavToggle></button><span>Northwind</span></div>
-      </header>
-      <nav slAppShellNav>
-        <div slAppShellNavBody>
-          <div slSideNavigation value="orders">
-            <ul slSideNavigationList>
-              <li slSideNavigationItem value="orders">
-                <a slSideNavigationLink href="#orders"
-                  ><span slSideNavigationIcon
-                    ><span slIcon><svg slGlyph name="inbox"></svg></span></span
-                  ><span slSideNavigationLabel>Orders</span></a
-                >
-              </li>
-              <li slSideNavigationItem value="shipments">
-                <a slSideNavigationLink href="#shipments"
-                  ><span slSideNavigationIcon
-                    ><span slIcon><svg slGlyph name="calendar"></svg></span></span
-                  ><span slSideNavigationLabel>Shipments</span></a
-                >
-              </li>
-              <li slSideNavigationItem value="reports">
-                <a slSideNavigationLink href="#reports"
-                  ><span slSideNavigationIcon
-                    ><span slIcon><svg slGlyph name="trending-up"></svg></span></span
-                  ><span slSideNavigationLabel>Reports</span></a
-                >
-              </li>
-            </ul>
+  template: `<div slAppShell [collapsedTo]="collapsedTo()" [navOpen]="false">
+    <header slAppShellBanner>
+      <div slAppShellBrand><button slAppShellNavToggle></button><span>Northwind</span></div>
+    </header>
+    <nav slAppShellNav>
+      <div slAppShellNavBody>
+        <div slSideNavigation value="orders">
+          <ul slSideNavigationList>
+            <li slSideNavigationItem value="orders">
+              <a slSideNavigationLink href="#orders"
+                ><span slSideNavigationIcon
+                  ><span slIcon><svg slGlyph name="inbox"></svg></span></span
+                ><span slSideNavigationLabel>Orders</span></a
+              >
+            </li>
+            <li slSideNavigationItem value="shipments">
+              <a slSideNavigationLink href="#shipments"
+                ><span slSideNavigationIcon
+                  ><span slIcon><svg slGlyph name="calendar"></svg></span></span
+                ><span slSideNavigationLabel>Shipments</span></a
+              >
+            </li>
+            <li slSideNavigationItem value="reports">
+              <a slSideNavigationLink href="#reports"
+                ><span slSideNavigationIcon
+                  ><span slIcon><svg slGlyph name="trending-up"></svg></span></span
+                ><span slSideNavigationLabel>Reports</span></a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <main slAppShellMain>
+      <div slPage ground="surface" landmark="none">
+        <div slPageBody>
+          <div slStack [gap]="2">
+            <h1 slHeading size="md">Reports</h1>
+            <p slText tone="muted">Margin by warehouse, updated at 06:00.</p>
+          </div>
+          <div
+            slSegmentedControl
+            aria-label="Closed navigation"
+            [value]="collapsedTo()"
+            (valueChange)="setCollapsedTo($event)"
+          >
+            <label slSegment value="rail">Rail</label><label slSegment value="hidden">Hidden</label>
           </div>
         </div>
-      </nav>
-      <main slAppShellMain>
-        <div slStack [gap]="2">
-          <h1 slHeading size="md">Reports</h1>
-          <p slText tone="muted">Margin by warehouse, updated at 06:00.</p>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
   </div>`,
 })
 export class AppShellRailExample {

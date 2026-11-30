@@ -3,7 +3,7 @@ title: Navigation menu
 description: The sections of a site or an application in a row or a column, each a button that opens a panel of links on one shared surface.
 ---
 
-<Example name="basic" />
+<Example name="basic" room />
 
 <Installation />
 
@@ -15,58 +15,58 @@ A `NavigationMenu` is a navigation landmark holding a list of items. An item is 
 
 A link in a panel can carry a mark, a title and a description. `NavigationMenuIcon` holds the mark, `NavigationMenuLabel` the title and `NavigationMenuDescription` the text, which is cut to two lines on screen and stays whole in the page. `columns` on the content sets 1, 2 or 3 columns of links, and the panel's width follows; below 480 pixels of panel the links fall to one column. `arrow` draws a mark on the surface's edge that points at the open trigger and slides between triggers.
 
-<Example name="rich" wide />
+<Example name="rich" wide room />
 
 ## Groups and a footer
 
 `NavigationMenuGroup` is a titled column of the panel: it carries `role="group"` and takes its name from its `NavigationMenuGroupLabel`, so a screen reader announces the title with the links under it. `NavigationMenuFooter` is the panel's last row under a rule, for a call to action. Following a link inside a panel closes every level; set `closeOnSelect` to `false` on the menu or on one link to keep the panel open.
 
-<Example name="groups" wide />
+<Example name="groups" wide room />
 
 ## Current page
 
 `current` on a link marks the page the reader is on: the link takes `aria-current="page"` and the accent ground. With a router, an `aria-current="page"` the router writes is read instead. The trigger of the section that holds the current link takes the accent ink, so the reader sees which section they are in while every panel is closed. In Angular, `routerLinkActive` with `ariaCurrentWhenActive="page"` writes the attribute.
 
-<Example name="current" />
+<Example name="current" room />
 
 ## Vertical
 
 `orientation="vertical"` turns the list into a column, as in a sidebar. A panel opens beside the column, level with its trigger, and the indicator points at it. When the column has no room at its end, the panel drops under the trigger instead of clipping at the window's edge. ArrowUp and ArrowDown move between the controls of the column, and ArrowRight enters an open panel.
 
-<Example name="vertical" wide />
+<Example name="vertical" wide room />
 
 ## Second level
 
 A `NavigationMenu` inside a panel is a second level. It renders a `div` instead of a landmark, is vertical, and draws no surface of its own: its list is a column at the start of the panel, and its open section stands beside it on the same surface. Following a link at either level closes both.
 
-<Example name="nested" wide />
+<Example name="nested" wide room />
 
 ## States
 
 An open section sets `aria-expanded` and `data-open` on its trigger. `disabled` on an item gives its trigger the native `disabled` attribute and the section never opens. `disabled` on a link sets `aria-disabled` and refuses the press, keeps the `href` and leaves the link in the tab order. A current link keeps `aria-current` whether or not its section is open.
 
-<Example name="states" wide />
+<Example name="states" wide room />
 
 ## Sizes
 
 `size` sets the control step of every trigger and top-level link: `sm`, `md` or `lg`, the heights of the field and the button of the same step. The default is `md`.
 
-<Example name="sizes" />
+<Example name="sizes" room />
 
 ## Controlled
 
 Pass `value` to own the open section. A request to move it calls `onValueChange(value, request)` in React and emits `valueChangeRequest` in Angular. `request.reason` is `pointer`, `keyboard`, `escape`, `outsidePress`, `blur`, `select` or `programmatic`, and the menu moves only when the new value is passed back. In Angular, `[(value)]` binds the section two ways, and `valueChangeRequest` carries the reason. The card lists the last three requests.
 
-<Example name="controlled" />
+<Example name="controlled" room />
 
 ## Defaults
 
 `NavigationMenuDefaultsProvider` in React and `provideNavigationMenuDefaults` in Angular set `size`, `openDelay`, `closeDelay`, `closeOnSelect` and `arrow` once for every menu under them. A menu that states a value itself keeps it. Here the arrow is on, the size is `sm` and a section opens 50 milliseconds after the pointer rests on its trigger.
 
-<Example name="defaults" />
+<Example name="defaults" room />
 
 ## Keyboard and focus
 
 Tab reaches every trigger, every top-level link and the links of an open panel after its trigger. Enter and Space toggle a section. ArrowLeft and ArrowRight walk the row of controls, Home and End reach its ends, ArrowDown enters an open panel, ArrowUp from its first link returns to the trigger, and Escape closes the section and returns focus to its trigger. The arrow keys are a shortcut over the tab order, not a replacement: every control stays a tab stop. The root's handle in React, and the instance in Angular through `exportAs`, expose `open(value)`, `close()` and `focus(value?)`; the buttons below call them.
 
-<Example name="keyboard" />
+<Example name="keyboard" room />

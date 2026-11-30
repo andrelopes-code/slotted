@@ -14,7 +14,7 @@ import { Heading, Text } from '@slotted/react/typography';
 export default function NavigationMenuStates() {
   return (
     <Stack gap={4}>
-      <NavigationMenu aria-label="States" defaultValue="orders">
+      <NavigationMenu aria-label="States">
         <NavigationMenuList>
           <NavigationMenuItem value="dashboard">
             <NavigationMenuLink href="#dashboard" current>
@@ -34,9 +34,18 @@ export default function NavigationMenuStates() {
               </NavigationMenuLinks>
             </NavigationMenuContent>
           </NavigationMenuItem>
-          <NavigationMenuItem value="suppliers">
+          <NavigationMenuItem disabled value="suppliers">
             <NavigationMenuTrigger>Suppliers</NavigationMenuTrigger>
-            <NavigationMenuContent />
+            <NavigationMenuContent>
+              <NavigationMenuLinks>
+                <li>
+                  <NavigationMenuLink href="#supplier-list">Supplier list</NavigationMenuLink>
+                </li>
+                <li>
+                  <NavigationMenuLink href="#purchase-orders">Purchase orders</NavigationMenuLink>
+                </li>
+              </NavigationMenuLinks>
+            </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem value="archive">
             <NavigationMenuLink href="#archive" disabled>

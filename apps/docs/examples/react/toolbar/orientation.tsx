@@ -1,21 +1,38 @@
-import { Button } from '@slotted/react/button';
+import { IconButton } from '@slotted/react/button';
+import { Glyph } from '@slotted/react/icon';
 import { Inline } from '@slotted/react/inline';
 import { Toolbar, ToolbarSeparator } from '@slotted/react/toolbar';
+import { Text } from '@slotted/react/typography';
 
 export default function ToolbarOrientation() {
   return (
     <Inline align="start" gap={8}>
-      <Toolbar aria-label="Shipment actions" variant="outline">
-        <Button variant="ghost">Track</Button>
-        <Button variant="ghost">Reschedule</Button>
+      <Toolbar aria-label="Invoice INV-2041" variant="outline">
+        <IconButton aria-label="Previous page">
+          <Glyph name="chevron-left" />
+        </IconButton>
+        <Text size="sm" tone="muted">
+          Page 2 of 3
+        </Text>
+        <IconButton aria-label="Next page">
+          <Glyph name="chevron-right" />
+        </IconButton>
         <ToolbarSeparator />
-        <Button variant="ghost">Cancel</Button>
+        <IconButton aria-label="Download invoice">
+          <Glyph name="download" />
+        </IconButton>
       </Toolbar>
-      <Toolbar aria-label="Warehouse zones" orientation="vertical" variant="outline">
-        <Button variant="ghost">Receiving</Button>
-        <Button variant="ghost">Picking</Button>
+      <Toolbar aria-label="Warehouse map" orientation="vertical" variant="outline">
+        <IconButton aria-label="Zoom in">
+          <Glyph name="plus" />
+        </IconButton>
+        <IconButton aria-label="Zoom out">
+          <Glyph name="minus" />
+        </IconButton>
         <ToolbarSeparator />
-        <Button variant="ghost">Returns</Button>
+        <IconButton aria-label="Fit to screen">
+          <Glyph name="maximize" />
+        </IconButton>
       </Toolbar>
     </Inline>
   );
