@@ -491,3 +491,11 @@ test('hides every placeholder it renders, and makes a loading region unreachable
     }
   }
 });
+
+/** Withdrawn inside the delay, a row whose label held only a placeholder had no line and then grew. */
+test('lays a waiting placeholder out and paints nothing of it', () => {
+  assert.match(
+    css,
+    /\[data-ui-skeleton\]\[data-waiting\] \{\s*animation: none;\s*visibility: hidden;/,
+  );
+});

@@ -215,3 +215,17 @@ test('reserves the item anatomy in the first-load skeleton', () => {
   );
   assert.ok(new Set(widths).size > 3, 'the bars vary in length');
 });
+
+/**
+ * A group's name in a field label's type read as one more pair of the record
+ * above it, and the band of sunken ground that followed read as a slab. The
+ * name is `list`'s ruled heading, with more room above than below.
+ */
+test('sets the name of a group as a ruled heading nearer its own rows', () => {
+  const heading = normalized.match(
+    /\[data-ui-data-list\] \[data-ui-list\] \[data-part-section-label\]\{([^}]*)\}/,
+  )?.[1];
+
+  assert.equal(heading, 'padding-block-start:calc(2 * var(--_section-inset-block));');
+  assert.match(fragment, /data-part="section-label" data-variant="ruled"/);
+});

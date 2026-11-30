@@ -22,7 +22,7 @@ test('declares one member, because every part reads one list', () => {
   assert.deepEqual(Object.keys(contract.members), ['descriptionList']);
 });
 
-test('names the eleven parts a pair is made of', () => {
+test('names the twelve parts a pair is made of', () => {
   assert.deepEqual(list.parts, [
     'root',
     'list',
@@ -34,6 +34,7 @@ test('names the eleven parts a pair is made of', () => {
     'placeholder',
     'copy',
     'toggle',
+    'label',
     'action',
   ]);
 });

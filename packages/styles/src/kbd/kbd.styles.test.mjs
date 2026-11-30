@@ -421,3 +421,17 @@ test('gives every hidden legend a word, and every word a hidden legend', () => {
     );
   }
 });
+
+/** In a face with a tall ascent, one key grew a 24-pixel line to 26.3 pixels. */
+test('keeps a key written into a sentence out of the line height', () => {
+  const rule = css.match(
+    /\[data-ui-kbd\]\[data-part-shortcut\]\[data-size='inherit'\] \{([^}]*)\}/,
+  )?.[1];
+
+  assert.ok(
+    css.includes(
+      "[data-ui-kbd][data-part-root][data-size='inherit']:not([data-ui-kbd][data-part-shortcut] > *),",
+    ),
+  );
+  assert.match(rule ?? '', /margin-block: calc\(var\(--_size\) \/ -2\);/);
+});

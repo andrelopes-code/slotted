@@ -36,12 +36,26 @@ const WORKSPACES = ['Northwind Operations', 'Northwind Europe', 'Northwind Whole
   ],
   template: `
     <button slButton variant="ghost" [slMenuTriggerFor]="account">
-      <span slButtonStart><span slAvatar decorative name="Maria Chen" size="sm"></span></span>
+      <span slButtonStart
+        ><span
+          slAvatar
+          decorative
+          name="Maria Chen"
+          src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          size="sm"
+        ></span
+      ></span>
       Maria Chen
     </button>
     <sl-menu #account align="end">
       <div slMenuHeader>
-        <span slAvatar decorative name="Maria Chen" size="md"></span>
+        <span
+          slAvatar
+          decorative
+          name="Maria Chen"
+          src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          size="md"
+        ></span>
         <span data-part="label">Maria Chen</span>
         <span slMenuItemDescription>maria.chen&#64;northwind.example</span>
       </div>

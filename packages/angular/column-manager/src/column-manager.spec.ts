@@ -382,6 +382,19 @@ describe('SlColumnManager', () => {
     ).not.toBeNull();
   });
 
+  /** The drawer is a side pane, and a pane beside a grid is one the reader sizes. */
+  it('gives the drawer an edge the reader can move, named for the panel', async () => {
+    const fixture = await setup((host) => host.presentation.set('drawer'));
+    fixture.componentInstance.manager().show();
+    await settle(fixture);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await settle(fixture);
+
+    const resizer = document.querySelector('[data-ui="drawer"] [role="separator"]');
+    expect(resizer?.getAttribute('data-part')).toBe('resizer');
+    expect(resizer?.getAttribute('aria-label')).toBe('Columns');
+  });
+
   it('speaks the language in force, and follows a change of it in place', async () => {
     const locale = signal('pt-BR');
     TestBed.configureTestingModule({

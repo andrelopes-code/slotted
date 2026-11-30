@@ -27,7 +27,11 @@ const TREE: MarkdownNode = {
 };
 
 const EXTENSIONS: MarkdownExtensions = {
-  mention: ({ element }) => <Tag size="sm">@{String(element.node.value)}</Tag>,
+  mention: ({ element }) => (
+    <Tag inline size="sm">
+      @{String(element.node.value)}
+    </Tag>
+  ),
 };
 
 export default function MarkdownRenderersExample() {

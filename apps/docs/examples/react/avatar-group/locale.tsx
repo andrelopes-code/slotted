@@ -11,10 +11,22 @@ export default function AvatarGroupLocale() {
           en
         </Text>
         <AvatarGroup aria-label="Employees" total={1240} overflowLabel="1,236 more employees">
-          <Avatar name="Maria Chen" />
-          <Avatar name="Tomas Reyes" />
-          <Avatar name="Priya Raman" />
-          <Avatar name="Samuel Okafor" />
+          <Avatar
+            name="Maria Chen"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
+          <Avatar
+            name="Tomas Reyes"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Tomas%20Reyes&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
+          <Avatar
+            name="Priya Raman"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Priya%20Raman&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
+          <Avatar
+            name="Samuel Okafor"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Samuel%20Okafor&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
         </AvatarGroup>
       </Stack>
       <Stack gap={2}>
@@ -27,10 +39,22 @@ export default function AvatarGroupLocale() {
           total={1240}
           overflowLabel="1,236 more employees"
         >
-          <Avatar name="Maria Chen" />
-          <Avatar name="Tomas Reyes" />
-          <Avatar name="Priya Raman" />
-          <Avatar name="Samuel Okafor" />
+          <Avatar
+            name="Maria Chen"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
+          <Avatar
+            name="Tomas Reyes"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Tomas%20Reyes&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
+          <Avatar
+            name="Priya Raman"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Priya%20Raman&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
+          <Avatar
+            name="Samuel Okafor"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Samuel%20Okafor&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
         </AvatarGroup>
       </Stack>
     </Stack>

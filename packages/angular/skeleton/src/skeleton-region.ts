@@ -115,6 +115,8 @@ export class SlSkeletonRegion {
 
   /** Whether the placeholders are painted, which is not the `loading` input. */
   readonly painted = signal(false);
+  /** Loading, inside the delay: the boxes are reserved and nothing is painted. */
+  readonly waiting = computed(() => this.loading() && !this.painted());
 
   /**
    * Emptying a live region announces nothing, which is what makes one load one

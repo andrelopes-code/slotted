@@ -23,7 +23,7 @@ import {
 import type { AfterViewInit, OnInit } from '@angular/core';
 import { SlButton } from '@slotted/angular/button';
 import { SlCheckbox, SlCheckboxDescription } from '@slotted/angular/checkbox';
-import { SlDrawer } from '@slotted/angular/drawer';
+import { SlDrawer, SlDrawerResizer } from '@slotted/angular/drawer';
 import { injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlMenu, SlMenuItem, SlMenuTrigger } from '@slotted/angular/menu';
@@ -164,6 +164,7 @@ export class SlColumnManagerPart implements AfterViewInit {
     SlCheckboxDescription,
     SlColumnManagerPart,
     SlDrawer,
+    SlDrawerResizer,
     SlGlyph,
     SlIcon,
     SlMenu,
@@ -204,6 +205,9 @@ export class SlColumnManagerPart implements AfterViewInit {
           (openChangeRequest)="onLayerRequest($event)"
         >
           <ng-container [ngTemplateOutlet]="panel" />
+          <!-- A pane beside a grid is one the reader sizes: long descriptions
+               wrap on three lines in the 252-pixel drawer. -->
+          <div slDrawerResizer [attr.aria-label]="t('title')"></div>
         </sl-drawer>
       }
       @default {

@@ -10,7 +10,11 @@ export default function BadgeOverlap() {
     <Inline gap={8}>
       <Stack gap={2}>
         <BadgeAnchor overlap="rectangle" placement="bottom-end">
-          <Avatar name="Marta Okafor" size="lg" />
+          <Avatar
+            name="Marta Okafor"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Marta%20Okafor&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+            size="lg"
+          />
           <Badge shape="dot" size="sm" tone="success" variant="solid">
             <VisuallyHidden>Online</VisuallyHidden>
           </Badge>
@@ -21,7 +25,11 @@ export default function BadgeOverlap() {
       </Stack>
       <Stack gap={2}>
         <BadgeAnchor overlap="circle" placement="bottom-end">
-          <Avatar name="Marta Okafor" size="lg" />
+          <Avatar
+            name="Marta Okafor"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Marta%20Okafor&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+            size="lg"
+          />
           <Badge shape="dot" size="sm" tone="success" variant="solid">
             <VisuallyHidden>Online</VisuallyHidden>
           </Badge>
@@ -32,7 +40,11 @@ export default function BadgeOverlap() {
       </Stack>
       <Stack gap={2}>
         <BadgeAnchor offset={{ x: 2, y: 2 }} overlap="circle" placement="bottom-end">
-          <Avatar name="Marta Okafor" size="lg" />
+          <Avatar
+            name="Marta Okafor"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Marta%20Okafor&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+            size="lg"
+          />
           <Badge shape="dot" size="sm" tone="success" variant="solid">
             <VisuallyHidden>Online</VisuallyHidden>
           </Badge>

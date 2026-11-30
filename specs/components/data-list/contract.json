@@ -105,7 +105,7 @@
   },
   "group": {
     "source": "query.group through applyQuery",
-    "renders": "list's section, section-label and section-list per group node; the label is the column's label, the value and the count",
+    "renders": "list's section, section-label (the ruled variant) and section-list per group node; the label is the column's label, the value and the count",
     "open": "always; a list has no collapsible group row"
   },
   "loading": {

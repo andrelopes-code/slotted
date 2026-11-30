@@ -65,8 +65,8 @@ describe('the words of a panel', () => {
   });
 
   it('write a run of times, the half of the day they share written once', () => {
-    const write = (...parts: Parameters<typeof shortTimeRun>) =>
-      shortTimeRun(...parts).replaceAll(/\s/g, ' ');
+    /* Not masked: a run must read the same on a server and in a browser. */
+    const write = shortTimeRun;
 
     expect(write(plainTime(9), plainTime(11, 45), 'en-US', { hourCycle: 12 })).toBe(
       '9:00 – 11:45 AM',
@@ -80,8 +80,9 @@ describe('the words of a panel', () => {
     expect(shortDay(plainDate(2026, 11, 30), 'en-US')).toBe('Mon, Nov 30');
     expect(headDay(plainDate(2026, 11, 30), today, 'en-US')).toBe('Mon, November 30');
     expect(headDay(plainDate(2027, 1, 4), today, 'en-US')).toBe('Mon, January 4, 2027');
+    /* Plain spaces: the thin ones were Node's ICU, and Chromium writes spaces. */
     expect(shortRun(plainDate(2026, 11, 27), plainDate(2026, 12, 4), 'en-US')).toBe(
-      'Nov 27\u2009–\u2009Dec 4',
+      'Nov 27 – Dec 4',
     );
     expect(monthMeta(plainDate(2026, 12, 1), today, 'en-US')).toBe('next month');
     expect(monthMeta(plainDate(2027, 2, 1), today, 'en-US')).toBe('in 3 months');

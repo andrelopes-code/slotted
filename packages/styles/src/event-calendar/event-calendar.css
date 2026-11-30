@@ -220,6 +220,47 @@
     padding-inline: 0;
   }
 
+  /**
+   * A row centers each line box, and each face puts its capitals at a
+   * different height inside it. In the six faces the alignment test draws,
+   * the filter's words stood up to 2.75 pixels off the funnel, the words of
+   * "today" up to 3.5 off the arrows beside them, the title up to 4.38 off the
+   * arrows, and an event's title up to 3.25 off its dot or its bar. Each text
+   * is trimmed to its capitals and given its half-leading back, so what is
+   * centered is the capitals: 0.5 pixels or less in every face.
+   *
+   * "Today" is words alone in its button, a flex container whose text no
+   * selector reaches, so the button becomes the trimmed block and its padding
+   * gives it back the control's height inside its border.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-event-calendar]
+      :is(
+        [data-part-filter] > [data-part-label],
+        [data-part-header] > [data-part-title],
+        [data-part-event] > [data-part-event-time],
+        [data-part-event] > [data-part-event-title]
+      ):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    [data-ui-event-calendar] [data-part-today]:not(:has(> *)) {
+      /* The control's height inside its two borders. */
+      --_inside: calc(
+        var(--slotted-control-height-md, 34px) - 2 * var(--slotted-border-width-thin, 1px)
+      );
+
+      block-size: auto;
+      display: inline-block;
+      padding-block: calc((var(--_inside) - 1cap) / 2);
+      text-align: center;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   [data-ui-event-calendar] [data-part-today]:hover:not([data-disabled]),
   [data-ui-event-calendar] [data-part-filter]:hover:not([data-disabled]),
   [data-ui-event-calendar] [data-part-previous]:hover:not([data-disabled]),
@@ -1018,7 +1059,21 @@
     border-style: dashed;
   }
 
+  /**
+   * A cancelled event recedes to the muted ink. A bar and a block write in
+   * `--_ink`, which the solid slot of an open event replaces with white, so
+   * the cancelled one recedes through `--_ink` too: written as its color, the
+   * grey won over the white and an open cancelled event read 1.1:1 on its
+   * darkened slot. A line in the month and a row of the list have no ink of
+   * their own and take the grey directly.
+   */
   [data-ui-event-calendar] [data-part-event][data-status='cancelled'] {
+    --_ink: var(--slotted-text-muted, #5b6b7f);
+  }
+
+  [data-ui-event-calendar]
+    :is([data-part-day-events], [data-part-list-events])
+    [data-part-event][data-status='cancelled']:not([data-bar]) {
     color: var(--slotted-text-muted, #5b6b7f);
   }
 
@@ -1859,6 +1914,20 @@
     [data-ui-event-calendar] [data-part-views] {
       margin-inline-start: 0;
     }
+
+    /* With no actions the filter takes the fourth column as well and stands
+       at its end. Held to the third, it stopped 8.4 pixels short of the edge:
+       the navigation above spans both columns, is wider than the filter and
+       its margin, and the empty fourth column took the difference. */
+    [data-ui-event-calendar] > [data-part-header]:not(:has(> [data-part-actions])) {
+      grid-template-areas:
+        'title title navigation navigation'
+        'views . filter filter';
+    }
+
+    [data-ui-event-calendar] [data-part-filter] {
+      justify-self: end;
+    }
   }
 
   /**
@@ -2033,6 +2102,13 @@
         'navigation . filter actions'
         'views views views views';
       grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+
+    [data-ui-event-calendar] > [data-part-header]:not(:has(> [data-part-actions])) {
+      grid-template-areas:
+        'title title title title'
+        'navigation . filter filter'
+        'views views views views';
     }
 
     [data-ui-event-calendar] [data-part-navigation] {

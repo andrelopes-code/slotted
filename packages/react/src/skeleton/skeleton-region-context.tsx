@@ -11,6 +11,8 @@ import type { SkeletonAnimation } from './skeleton.types';
 export interface SkeletonRegionValue {
   animation: SkeletonAnimation | undefined;
   loading: boolean;
+  /** Loading, inside the delay: the boxes are reserved and nothing is painted. */
+  waiting: boolean;
 }
 
 const SkeletonRegionContext = createContext<SkeletonRegionValue | null>(null);

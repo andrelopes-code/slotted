@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Stack } from '../stack';
 import { Text } from '../typography';
-import { Skeleton, SkeletonRegion } from './index';
+import { Skeleton, SkeletonRegion, SkeletonText } from './index';
 
 /**
  * A box that covers content has that content's own geometry: nothing around it
@@ -55,6 +55,44 @@ function boxes(container: HTMLElement) {
     return [left, top, width, height].map(Math.round);
   });
 }
+
+/**
+ * Below a region's `delay` nothing is drawn, and nothing may move either. The
+ * placeholders were withdrawn instead (`display: contents`), so a row whose
+ * label held only a placeholder had no line at all for the first 200
+ * milliseconds and grew when the placeholders appeared: the jump the delay
+ * exists to prevent. While the region waits, every placeholder keeps the box
+ * it is about to paint and paints nothing.
+ */
+describe('a region waiting out its delay', () => {
+  it('reserves the boxes it is about to paint, and paints none of them', async () => {
+    const { container } = render(
+      <SkeletonRegion delay={200} loading>
+        <div data-row="">
+          <div data-label="">
+            <Skeleton inlineSize="6rem" />
+          </div>
+          <div>
+            <SkeletonText lines={2} />
+          </div>
+        </div>
+      </SkeletonRegion>,
+    );
+    const row = container.querySelector<HTMLElement>('[data-row]')!;
+    const waiting = row.getBoundingClientRect().height;
+    const placeholder = container.querySelector<HTMLElement>('[data-label] [data-ui="skeleton"]')!;
+
+    expect(getComputedStyle(placeholder).visibility).toBe('hidden');
+    expect(placeholder.getAttribute('aria-hidden')).toBe('true');
+
+    await expect
+      .poll(() => container.querySelector('[data-part="region"][data-loading]'))
+      .not.toBeNull();
+
+    expect(getComputedStyle(placeholder).visibility).toBe('visible');
+    expect(row.getBoundingClientRect().height).toBeCloseTo(waiting, 1);
+  });
+});
 
 /**
  * A covered text drew its placeholder over its whole line box, leading and

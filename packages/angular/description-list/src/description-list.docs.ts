@@ -102,6 +102,13 @@ const anatomy: AnatomyRow[] = [
       'Reveals a clamped value and clamps it again, and appears only where the value wants more room than the clamp gives it. It carries aria-expanded, which is the APG Disclosure pattern.',
   },
   {
+    part: 'label',
+    element: 'span, drawn by the component',
+    required: false,
+    purpose:
+      'The words of the toggle, beside its chevron. They are trimmed to their capitals so the row centers the capitals on the chevron in any font.',
+  },
+  {
     part: 'action',
     element: 'dd[slDescriptionListAction], exportAs="slDescriptionListAction"',
     required: false,

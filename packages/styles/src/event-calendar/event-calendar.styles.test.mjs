@@ -106,3 +106,23 @@ test('takes the ground it is placed on, and mixes its fills over that ground', (
   const direct = normalized.match(/var\(--slotted-surface,#ffffff\)/g) ?? [];
   assert.equal(direct.length, 1, 'only `--_base` reads the surface; every fill reads `--_base`');
 });
+
+/** Written as a color, the cancelled grey beat the white of an open event's solid slot: 1.1:1. */
+test('mutes a cancelled bar or block through its ink, which the solid slot replaces', () => {
+  assert.ok(
+    normalized.includes(
+      "[data-ui-event-calendar][data-part-event][data-status='cancelled']{--_ink:var(--slotted-text-muted",
+    ),
+  );
+  assert.ok(
+    !normalized.includes(
+      "[data-ui-event-calendar][data-part-event][data-status='cancelled']{color:",
+    ),
+  );
+});
+
+/** Held to the third column, the filter stopped 8.4 pixels short of the end edge. */
+test('lets the filter reach the end edge when there are no actions', () => {
+  assert.ok(normalized.includes("'views.filterfilter'"));
+  assert.ok(normalized.includes("'navigation.filterfilter'"));
+});

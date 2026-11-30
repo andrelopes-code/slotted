@@ -688,15 +688,19 @@
     /* A shadow rather than a border, and the reason is the pointer. A border is
        part of the row's box and outside the box that paints hover, so the top
        pixel of every ruled row answered nothing: the reader saw a one-pixel
-       strip where the fill stopped short of the rule. Drawn outward the rule
-       takes no layout at all — it lands on the last pixel of the row above,
-       which is painted before it — so `content` fills the row and every pixel
-       of it is hoverable.
+       strip where the fill stopped short of the rule. A shadow takes no layout
+       at all, so `content` fills the row and every pixel of it is hoverable.
+
+       Inset, on the row's own first pixels and over its fill. Drawn outward,
+       its sides lay on the row's edges, and while the hover fill faded
+       Chromium painted them: a framed outline at both sides of the row for
+       about three frames after the pointer left — 11 frames on the docs
+       elements scene under the Pop appearance, 0 inset.
 
        The offset is physical because `box-shadow` has no logical form. It costs
        nothing here: the rule runs along the block axis, which is vertical in
        both directions this library supports. */
-    --_rule-shadow: 0 calc(var(--_rule-width) * -1) 0 0 var(--_rule);
+    --_rule-shadow: inset 0 var(--_rule-width) 0 0 var(--_rule);
   }
 
   /**

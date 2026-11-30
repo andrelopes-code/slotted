@@ -34,7 +34,11 @@ import { SlText } from '@slotted/angular/typography';
           <div slPopoverContent>
             <div slPopoverBody>
               <div slInline align="center" [gap]="3">
-                <span slAvatar name="Nancy Davolio"></span>
+                <span
+                  slAvatar
+                  name="Nancy Davolio"
+                  src="https://api.dicebear.com/11.x/lorelei/svg?seed=Nancy%20Davolio&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+                ></span>
                 <div slStack [gap]="1">
                   <span slText weight="semibold">Nancy Davolio</span>
                   <span slText size="sm" tone="muted">Sales Representative, Seattle</span>

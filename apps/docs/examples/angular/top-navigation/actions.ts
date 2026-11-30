@@ -131,7 +131,13 @@ import {
           </ng-template>
         </ng-container>
         <button slTopNavigationAccount [slMenuTriggerFor]="account">
-          <span slAvatar decorative name="Maria Chen" size="xs"></span>
+          <span
+            slAvatar
+            decorative
+            name="Maria Chen"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+            size="xs"
+          ></span>
           <span>Maria Chen</span>
         </button>
         <sl-menu #account align="end">

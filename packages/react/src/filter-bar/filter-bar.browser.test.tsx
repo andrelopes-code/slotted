@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { setFilter } from '@slotted/core/filter';
 import type { FilterGroup } from '@slotted/core/filter';
 import { describe, expect, it } from 'vitest';
 
@@ -42,5 +43,40 @@ describe('a filter bar on a phone', () => {
     const { box } = bar(ONE);
 
     expect(box('bar').top).toBeGreaterThanOrEqual(box('search').bottom);
+  });
+});
+
+/**
+ * A chip's value truncates, so it clips, and it stood on the control's line
+ * of `1`: a 13-pixel box around 13-pixel type, clipping 1.85 pixels below the
+ * baseline. The tail of `g` in `Pending` reaches 2.9 pixels below it and was
+ * cut. The clip holds the type's whole descent at every size.
+ */
+describe('the value of a filter chip', () => {
+  it.each(['sm', 'md', 'lg'] as const)('keeps its descenders inside its clip at %s', (size) => {
+    const { container } = render(
+      <div style={{ inlineSize: 800 }}>
+        <FilterBar
+          defaultValue={{ join: 'and', rules: [{ field: 'status', filter: setFilter(['p']) }] }}
+          fields={[
+            {
+              key: 'status',
+              kind: 'set',
+              label: 'Status',
+              options: [{ label: 'Pending, Shipping', value: 'p' }],
+            },
+          ]}
+          size={size}
+        />
+      </div>,
+    );
+    const value = container.querySelector<HTMLElement>('[data-part="chip-value"] [data-value]')!;
+    const glyphs = document.createRange();
+    glyphs.selectNodeContents(value);
+
+    expect(getComputedStyle(value).overflow).not.toBe('visible');
+    expect(glyphs.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      value.getBoundingClientRect().bottom + 0.5,
+    );
   });
 });

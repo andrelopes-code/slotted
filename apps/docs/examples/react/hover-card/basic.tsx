@@ -14,7 +14,10 @@ export default function HoverCardBasic() {
         <HoverCardContent>
           <PopoverBody>
             <Inline align="center" gap={3}>
-              <Avatar name="Nancy Davolio" />
+              <Avatar
+                name="Nancy Davolio"
+                src="https://api.dicebear.com/11.x/lorelei/svg?seed=Nancy%20Davolio&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+              />
               <Stack gap={1}>
                 <Text weight="semibold">Nancy Davolio</Text>
                 <Text size="sm" tone="muted">

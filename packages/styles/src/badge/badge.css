@@ -245,23 +245,31 @@
    * number.
    *
    * It is also the only badge whose entire meaning is a graphic, so WCAG 2.2
-   * 1.4.11 binds its edge rather than merely decorating it. The rim is
-   * `--slotted-border-strong`, the one border token the theme holds to 3:1
-   * against the surface it separates: a `secondary` dot rimmed with its own
-   * tone border would measure 2.56:1 in `light` and 1.78:1 in `dark`.
+   * 1.4.11 binds its edge rather than merely decorating it. The rim is the
+   * tone's `text` role, the one tone color the theme holds to the text ratio
+   * on every surface, so the disc keeps its own hue: the rim used to be
+   * `--slotted-border-strong` on every dot, a grey ring around a green or red
+   * disc. The fill is no answer, because the theme holds `solid` to nothing
+   * (`warning` measures 1.47:1 in `light`), and neither is the tone `border`
+   * (2.81:1 for `warning`). A `secondary` dot keeps `--slotted-border-strong`,
+   * the neutral edge the theme holds to 3:1, since its `text` is near-black.
    *
    * A dot renders no value, so nothing is clipped. Text a consumer forces into
    * one overflows rather than disappearing.
    */
   [data-ui-badge][data-part-root][data-shape='dot'] {
     block-size: var(--_dot-size);
-    border-color: var(--slotted-badge-dot-border-color, var(--slotted-border-strong, CanvasText));
+    border-color: var(--slotted-badge-dot-border-color, var(--_text, CanvasText));
     border-radius: var(--slotted-radius-full, 9999px);
     inline-size: var(--_dot-size);
     min-block-size: 0;
     min-inline-size: 0;
     padding-block: 0;
     padding-inline: 0;
+  }
+
+  [data-ui-badge][data-part-root][data-shape='dot'][data-tone='secondary'] {
+    border-color: var(--slotted-badge-dot-border-color, var(--slotted-border-strong, CanvasText));
   }
 
   /* ── Inline: a badge no taller than the line it stands on ────────────── */

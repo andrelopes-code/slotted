@@ -410,6 +410,38 @@
     font-weight: var(--slotted-font-weight-regular, 400);
   }
 
+  /**
+   * The words of a chip stand on a line of text, not on the control's line of
+   * `1`. The value truncates, so it clips, and a 13-pixel box around 13-pixel
+   * type clipped 1.85 pixels below the baseline: the tail of `g` reaches 2.9
+   * and was cut. The text's own line leaves the clip the whole descent.
+   */
+  [data-ui-filter-bar] [data-part-chip] > * > span:not([data-ui]) {
+    line-height: var(--slotted-line-height-sm, 1.45);
+  }
+
+  /**
+   * A chip centers each line box beside its glyph, and each face puts its
+   * capitals at a different height inside it: in the six faces the alignment
+   * test draws, the field's name stood up to 2.75 pixels off its glyph, the
+   * operator up to 3.75 and the value up to 2.5 off the remove control's.
+   * Each run is trimmed to its capitals and given its half-leading back as
+   * padding, so the chip centers the capitals and the clip keeps the descent.
+   * The operator's words are a run of their own for the same reason: loose in
+   * its button they were an anonymous flex item no rule reaches.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-filter-bar]
+      [data-part-chip]
+      > *
+      > span:not([data-ui]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   [data-ui-filter-bar] [data-part-chip-value] {
     font-weight: var(--slotted-font-weight-medium, 500);
     min-inline-size: 0;

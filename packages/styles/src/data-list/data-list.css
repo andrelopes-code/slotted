@@ -237,6 +237,18 @@
   }
 
   /**
+   * A group's name. In `list`'s caption — twelve pixels, semibold, muted — it
+   * took the type of a field label, and `Region: Lisbon · 2` read as one more
+   * pair of the record above it. The binding sets it as `ruled`: the page's
+   * ink over a rule that opens the group, no ground. It stands nearer its own
+   * rows than the record above: twice the list's heading inset above it (8px
+   * before, 16px now at the middle size), once below.
+   */
+  [data-ui-data-list] [data-ui-list] [data-part-section-label] {
+    padding-block-start: calc(2 * var(--_section-inset-block));
+  }
+
+  /**
    * The value read at a glance — a balance, a total — is the record's own ink
    * and weight rather than `end`'s metadata grey: it is the figure a reader
    * scans the column for. `--_text` is the row's ink at rest, which the row

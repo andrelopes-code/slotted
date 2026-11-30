@@ -81,7 +81,11 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
       <div slAppShellActions>
         <button slIconButton aria-label="Notifications" tone="secondary" variant="ghost">
           <svg slGlyph name="bell"></svg></button
-        ><span slAvatar name="Maria Chen"></span>
+        ><span
+          slAvatar
+          name="Maria Chen"
+          src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+        ></span>
       </div>
     </header>
     <nav slAppShellNav>

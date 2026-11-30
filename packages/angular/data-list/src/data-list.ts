@@ -462,19 +462,19 @@ interface RecordView<Row> {
           <li slListSection>
             @switch (min(node.level + 2, 6)) {
               @case (2) {
-                <h2 slListSectionLabel>{{ sectionLabel(node) }}</h2>
+                <h2 slListSectionLabel variant="ruled">{{ sectionLabel(node) }}</h2>
               }
               @case (3) {
-                <h3 slListSectionLabel>{{ sectionLabel(node) }}</h3>
+                <h3 slListSectionLabel variant="ruled">{{ sectionLabel(node) }}</h3>
               }
               @case (4) {
-                <h4 slListSectionLabel>{{ sectionLabel(node) }}</h4>
+                <h4 slListSectionLabel variant="ruled">{{ sectionLabel(node) }}</h4>
               }
               @case (5) {
-                <h5 slListSectionLabel>{{ sectionLabel(node) }}</h5>
+                <h5 slListSectionLabel variant="ruled">{{ sectionLabel(node) }}</h5>
               }
               @default {
-                <h6 slListSectionLabel>{{ sectionLabel(node) }}</h6>
+                <h6 slListSectionLabel variant="ruled">{{ sectionLabel(node) }}</h6>
               }
             }
             <ul slListSectionList>

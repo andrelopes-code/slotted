@@ -354,7 +354,7 @@ const pressReason = (event: MouseEvent) => (event.detail === 0 ? 'keyboard' : 'p
             [slMenuTriggerFor]="filterMenu"
           >
             <span slIcon><svg slGlyph name="funnel"></svg></span>
-            <span>{{ t('calendars') }}</span>
+            <span data-part="label" data-part-label="">{{ t('calendars') }}</span>
             <span slIcon><svg slGlyph name="chevron-down"></svg></span>
           </button>
           <sl-menu #filterMenu>

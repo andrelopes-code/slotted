@@ -261,3 +261,13 @@ test('renders every part, every state and every mark in the harness fragment', (
     assert.ok(fragment.includes(`data-token="${scope}"`), `harness paints no ${scope}`);
   }
 });
+
+/** The block does not clip, and a square hover ground stood outside its rounded bottom. */
+test('rounds the reveal control on the block inner corners in every state', () => {
+  const reveal =
+    normalized.match(/\[data-ui-code-block\]>\[data-part-reveal\]\{([^}]*)\}/)?.[1] ?? '';
+  const inner = 'max(0px,var(--_radius)-var(--slotted-border-width-thin,1px))';
+
+  assert.ok(reveal.includes(`border-end-end-radius:${inner}`));
+  assert.ok(reveal.includes(`border-end-start-radius:${inner}`));
+});

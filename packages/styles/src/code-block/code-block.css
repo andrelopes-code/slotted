@@ -485,12 +485,20 @@
     padding-inline: var(--_inset-inline);
     text-align: start;
     transition: background-color var(--_duration) var(--_easing);
+    /**
+     * The control is flush with the bottom of the block, and the block does
+     * not clip (a clip would cut the focus ring and the copy control's). With
+     * no corners of its own, its hover ground was square and stood outside
+     * the block's border at the bottom: 17 pixels of each corner at an
+     * 18-pixel radius. It takes the block's inner corners, the radius less
+     * the border it sits inside.
+     */
+    border-end-end-radius: max(0px, var(--_radius) - var(--slotted-border-width-thin, 1px));
+    border-end-start-radius: max(0px, var(--_radius) - var(--slotted-border-width-thin, 1px));
   }
 
-  /** The control is flush with the block's edge, so its ring is drawn inside it and takes the block's corners. */
+  /** The control is flush with the block's edge, so its ring is drawn inside it, on its own corners. */
   [data-ui-code-block] > [data-part-reveal]:focus-visible {
-    border-end-end-radius: var(--_radius);
-    border-end-start-radius: var(--_radius);
     outline-offset: calc(var(--slotted-focus-ring-offset, 2px) * -1);
   }
 

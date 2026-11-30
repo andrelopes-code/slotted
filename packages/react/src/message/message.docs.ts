@@ -210,7 +210,7 @@ const bubbleAnatomy: AnatomyRow[] = [
     part: 'typing',
     element: 'span',
     required: false,
-    purpose: 'Three dots in a wave, role img, named “Typing”; the bubble trails two circles.',
+    purpose: 'Three dots in a wave, role img, named “Typing”, inside the bubble.',
   },
   {
     part: 'retry',
@@ -556,7 +556,7 @@ const bubbleScenes: ReferenceSceneMeta[] = [
   {
     id: 'typing',
     title: 'Someone is writing',
-    note: 'Three dots rise and brighten in a wave in the writer’s bubble, which trails two circles of its own fill and edge and arrives rising from them. It is one image named for assistive technology.',
+    note: 'Three dots rise and brighten in a wave in the writer’s bubble, which arrives rising like any message. It is one image named for assistive technology.',
     snippet: defineSnippet({
       id: 'message-react-typing',
       language: 'tsx',

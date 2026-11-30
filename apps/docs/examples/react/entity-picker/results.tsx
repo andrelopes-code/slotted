@@ -13,6 +13,9 @@ const records: Entity[] = [
     description: 'ana.souza@northwind.io',
     meta: 'Admin',
     group: 'People',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Ana%20Souza&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'usr_ana2',
@@ -27,6 +30,9 @@ const records: Entity[] = [
     description: 'On leave until 14 October',
     disabled: true,
     group: 'People',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Elisa%20Prado&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'team_finance',

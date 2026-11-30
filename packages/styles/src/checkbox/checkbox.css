@@ -413,6 +413,15 @@
   /**
    * Aligned under the label rather than under the box, and never inside the
    * label: inside, it would join the accessible name, and a paragraph of help
+    /**
+     * With no label to reach, the wash is the target: the 24-pixel square the
+     * pointer hits, centered on the box. Half the label gap made it 28 pixels
+     * at `md` in `comfortable`, six pixels off the box, and in a data-list row
+     * it stood three pixels from the row's edge and two from a selected row's
+     * inner border. At the target it stands four pixels off a 16-pixel box.
+     */
+    --_halo-spread: max(0px, (var(--_target) - var(--_size)) / 2);
+
    * text that toggles a value when it is clicked is a paragraph nobody reads.
    */
   [data-ui-checkbox] [data-part-description] {

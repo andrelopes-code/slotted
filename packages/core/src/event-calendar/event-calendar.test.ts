@@ -7,6 +7,7 @@ import {
   compareOccurrences,
   contextSlot,
   formatHour,
+  formatOccurrence,
   formatTimeRange,
   movePlacement,
   nextAllowedPlacement,
@@ -438,12 +439,11 @@ describe('viewTitle', () => {
     expect(viewTitle('month', viewRange('month', at, options), at, { locale: 'en-US' })).toBe(
       'September 2026',
     );
-    expect(
-      viewTitle('week', viewRange('week', at, options), at, { locale: 'en-US' }).replace(
-        /\s/g,
-        ' ',
-      ),
-    ).toBe('Sep 21 – 27, 2026');
+    /* Plain spaces, not masked: Node's ICU writes U+2009 around the dash and
+       Chromium a space, and the server's text failed to hydrate. */
+    expect(viewTitle('week', viewRange('week', at, options), at, { locale: 'en-US' })).toBe(
+      'Sep 21 – 27, 2026',
+    );
     expect(viewTitle('day', viewRange('day', at, options), at, { locale: 'en-US' })).toBe(
       'Thursday, September 24, 2026',
     );
@@ -466,7 +466,7 @@ describe('calendarColor', () => {
 
 describe('formatHour', () => {
   it('writes the period on a 12-hour clock and the minutes on a 24-hour one', () => {
-    expect(formatHour(10, { locale: 'en-US' }).replace(/\s/g, ' ')).toBe('10 AM');
+    expect(formatHour(10, { locale: 'en-US' })).toBe('10 AM');
     expect(formatHour(10, { locale: 'pt-BR' })).toBe('10:00');
     expect(formatHour(0, { locale: 'en-GB' })).toBe('00:00');
     expect(formatHour(13, { locale: 'en-US', hourCycle: 'h23' })).toBe('13:00');
@@ -477,13 +477,32 @@ describe('formatTimeRange', () => {
   it('shares what the two ends share, and writes one time once', () => {
     const ten = { hour: 10, minute: 0, second: 0 };
     const eleven = { hour: 11, minute: 0, second: 0 };
-    expect(formatTimeRange(ten, eleven, { locale: 'en-US' }).replace(/\s/g, ' ')).toBe(
-      '10:00 – 11:00 AM',
-    );
-    expect(formatTimeRange(ten, eleven, { locale: 'pt-BR' }).replace(/\s/g, ' ')).toBe(
-      '10:00 – 11:00',
-    );
+    /* The same plain spaces on a server and in a browser: Node's ICU wrote
+       U+2009 around the dash and U+202F before the period, Chromium spaces. */
+    expect(formatTimeRange(ten, eleven, { locale: 'en-US' })).toBe('10:00 – 11:00 AM');
+    expect(formatTimeRange(ten, eleven, { locale: 'pt-BR' })).toBe('10:00 – 11:00');
     expect(formatTimeRange(ten, ten, { locale: 'pt-BR' })).toBe('10:00');
+  });
+});
+
+describe('formatOccurrence', () => {
+  /* An event's name is rendered on the server and again in the browser; the
+     run of an all-day event wrote U+2009 around its dash in Node's ICU and a
+     space in Chromium's, and the server's tree failed to hydrate. */
+  it('writes a run of days with plain spaces', () => {
+    const midnight = { hour: 0, minute: 0, second: 0 };
+    const occurrence = {
+      key: 'receiving',
+      event: { id: 'receiving', title: 'Receiving', start: '2026-10-06', end: '2026-10-09' },
+      allDay: true,
+      start: { date: d('2026-10-06'), time: midnight },
+      end: { date: d('2026-10-09'), time: midnight },
+      recurring: false,
+    } as EventOccurrence;
+
+    expect(formatOccurrence(occurrence, { locale: 'en-US' })).toBe(
+      'Tuesday, October 6 – Thursday, October 8',
+    );
   });
 });
 

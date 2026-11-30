@@ -854,6 +854,60 @@ describe('the slide of a side drawer', () => {
 });
 
 /**
+ * The separator of a side drawer is a rail inside the panel's edge. Laid over
+ * the rows, a 14px transparent strip, every rule that runs the panel's width —
+ * the header's, a list's — crossed its lines and its grip; centered on the
+ * border it stood half over the page. The panel pads its edge by the rail, so
+ * the separator lies wholly inside the panel and no row passes under it, and
+ * its reach still meets the 24px target.
+ */
+describe('the separator of a side drawer', () => {
+  it.each([
+    ['start', 'ltr'],
+    ['end', 'ltr'],
+    ['start', 'rtl'],
+    ['end', 'rtl'],
+  ] as const)('is a rail inside the panel on side %s, %s', async (side, dir) => {
+    render(
+      <div dir={dir}>
+        <Drawer mount="eager" open side={side}>
+          <DrawerPanel>
+            <DrawerHeader>
+              <DrawerTitle>Columns</DrawerTitle>
+            </DrawerHeader>
+            <DrawerBody>Body</DrawerBody>
+            <DrawerResizer aria-label="Columns" />
+          </DrawerPanel>
+        </Drawer>
+      </div>,
+    );
+    for (let index = 0; index < 5; index += 1) await frame();
+    const panel = document.querySelector<HTMLElement>('[data-ui="drawer"] [data-part="panel"]')!;
+    await vi.waitFor(() => expect(getComputedStyle(panel).translate).toMatch(/^(none|0px)/));
+    const resizer = panel.querySelector<HTMLElement>('[data-part="resizer"]')!;
+    const rail = resizer.getBoundingClientRect();
+    const inner = panel.getBoundingClientRect();
+    const style = getComputedStyle(panel);
+    const left = inner.left + parseFloat(style.borderLeftWidth);
+    const right = inner.right - parseFloat(style.borderRightWidth);
+    const rows = [...panel.children].filter((child) => child !== resizer);
+    const reach = getComputedStyle(resizer, '::before');
+
+    expect(rail.left).toBeGreaterThanOrEqual(left - 0.5);
+    expect(rail.right).toBeLessThanOrEqual(right + 0.5);
+    expect(Math.min(rail.left - left, right - rail.right)).toBeLessThanOrEqual(0.5);
+    for (const row of rows) {
+      const box = row.getBoundingClientRect();
+
+      expect(Math.min(box.right, rail.right) - Math.max(box.left, rail.left)).toBeLessThanOrEqual(
+        0.5,
+      );
+    }
+    expect(parseFloat(reach.width)).toBeGreaterThanOrEqual(24);
+  });
+});
+
+/**
  * Inside a sheet that moves with its content (`drag="panel"`), a region's
  * scroll passes on to the sheet unless the region carries
  * `data-drawer-drag="none"`. The message scroller contained its overscroll, so

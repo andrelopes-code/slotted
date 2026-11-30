@@ -339,6 +339,18 @@
     display: contents;
   }
 
+  /**
+   * Below a region's `delay` nothing is drawn, and nothing may move either:
+   * withdrawn with `display: contents`, a row whose label held only a
+   * placeholder had no line at all for the first 200 milliseconds and grew
+   * when the placeholders appeared. While the region waits, every placeholder
+   * keeps the box it is about to paint and paints nothing.
+   */
+  [data-ui-skeleton][data-waiting] {
+    animation: none;
+    visibility: hidden;
+  }
+
   /* ── The region ─────────────────────────────────────────────────────────
    *
    * A region stands for a block of content, so it takes the inline size of

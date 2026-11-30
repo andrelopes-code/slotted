@@ -52,7 +52,10 @@ export default function AppShellRegionsExample() {
           <IconButton aria-label="Notifications" tone="secondary" variant="ghost">
             <Glyph name="bell" />
           </IconButton>
-          <Avatar name="Maria Chen" />
+          <Avatar
+            name="Maria Chen"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
         </AppShellActions>
       </AppShellBanner>
       <AppShellNav>

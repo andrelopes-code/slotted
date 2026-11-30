@@ -252,3 +252,12 @@ test('the harness fragment exercises every part, layout and size', () => {
   assert.match(fragment, /aria-label="/, 'no scene names the list');
   assert.match(fragment, /data-disabled=""/, 'no scene holds a deactivated member');
 });
+
+/** `+1,236` in a disc as wide as a face broke onto two lines; the summary is a pill. */
+test('grows the summary around its count, on one line, never narrower than a face', () => {
+  const summary = rule(`${ui} [data-part-overflow] ${member}`);
+
+  assert.ok(summary.includes('inline-size:auto'));
+  assert.ok(summary.includes('min-inline-size:var(--_size)'));
+  assert.ok(summary.includes('white-space:nowrap'));
+});

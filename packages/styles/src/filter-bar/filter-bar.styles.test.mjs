@@ -452,3 +452,11 @@ test('makes the builder row’s remove and more full touch targets on a coarse p
     ),
   );
 });
+
+/** On the control's line of `1`, the value's clip cut the tail of `g` 1.85 pixels below the baseline. */
+test('sets the words of a chip on a line of text, so a clip keeps the descent', () => {
+  assert.match(
+    css,
+    /\[data-ui-filter-bar\] \[data-part-chip\] > \* > span:not\(\[data-ui\]\) \{\s*line-height: var\(--slotted-line-height-sm/,
+  );
+});

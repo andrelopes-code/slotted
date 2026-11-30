@@ -212,7 +212,7 @@ test('draws every mark it owns as geometry, and the missing value is not one', (
   );
   assert.match(
     fragment,
-    /data-part="toggle"[^>]*>[^<]*<span data-ui="icon"[^>]*><svg data-part="glyph" data-glyph="chevron-down">/,
+    /data-part="toggle"[^>]*>\s*<span data-part="label">[^<]*<\/span>\s*<span data-ui="icon"[^>]*><svg data-part="glyph" data-glyph="chevron-down">/,
   );
   assert.ok(
     !normalized.includes('[data-part-placeholder]:empty'),

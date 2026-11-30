@@ -12,14 +12,19 @@ import {
   CollapsibleTrigger,
 } from '../collapsible';
 import { Markdown } from '../markdown';
+import { DEFAULT_THEME_TONES } from '../test/default-theme-tones';
 import { Text } from '../typography';
 import {
   Bubble,
   BubbleContent,
+  BubbleMeta,
+  BubbleTyping,
   Message,
   MessageActivity,
   MessageActivityStep,
   MessageBody,
+  MessageReceipt,
+  MessageTime,
   type MessageActivityProps,
 } from './index';
 
@@ -281,4 +286,128 @@ describe('the tile of an activity step', () => {
       words: step.lastElementChild!,
     }));
   }
+});
+
+/**
+ * The hour and the delivery mark stood two pixels apart, and the four marks
+ * were not one set: the single tick of `sent` was drawn at a stroke of 3 and
+ * the double tick and the clock at 2, so a later state looked lighter than an
+ * earlier one. The mark stands a clear step from the hour, and every state is
+ * drawn at one weight.
+ */
+describe('the delivery mark in a bubble', () => {
+  it('stands apart from the hour, and every state shares one stroke', () => {
+    const { container } = render(
+      <div>
+        {(['sending', 'sent', 'delivered', 'read'] as const).map((status) => (
+          <Message align="end" key={status} status={status}>
+            <MessageBody>
+              <Bubble>
+                <BubbleContent>
+                  Refund approved.
+                  <BubbleMeta>
+                    <MessageTime dateTime="2026-09-30T10:02">10:02</MessageTime>
+                    <MessageReceipt />
+                  </BubbleMeta>
+                </BubbleContent>
+              </Bubble>
+            </MessageBody>
+          </Message>
+        ))}
+      </div>,
+    );
+    /* The stroke as drawn: `read` sets its ticks smaller inside a disc and
+       thickens the stroke by as much, so the set is compared scaled. */
+    const strokes = [...container.querySelectorAll<SVGElement>('[data-part="receipt"] svg')].map(
+      (svg) =>
+        /* Chromium reports a computed `calc()` stroke as `calc(2.82843px)`. */
+        (
+          parseFloat(
+            getComputedStyle(svg.querySelector('path')!).strokeWidth.replace(/^calc\(/, ''),
+          ) * (parseFloat(getComputedStyle(svg).scale) || 1)
+        ).toFixed(1),
+    );
+    const time = container.querySelector('[data-part="meta"] time')!.getBoundingClientRect();
+    const mark = container.querySelector('[data-part="receipt"] svg')!.getBoundingClientRect();
+
+    expect(new Set(strokes).size).toBe(1);
+    expect(mark.left - time.right).toBeGreaterThanOrEqual(5.5);
+  });
+});
+
+/**
+ * `read` and `delivered` drew the same double tick and differed only by ink:
+ * on a solid bubble 100% against 90% of the bubble's ink, which no reader
+ * tells apart. `read` is the ticks knocked out of a disc in the mark's ink —
+ * a difference of shape, which holds on every fill and in forced colors.
+ */
+describe('the read mark in a bubble', () => {
+  it.each(['solid', 'soft'] as const)(
+    'is a disc with the ticks knocked out, apart from delivered (%s)',
+    (variant) => {
+      /* The theme's tones: this package does not load the themes, and the
+         bubble's ground resolves to nothing without them. */
+      const { container } = render(
+        <div style={DEFAULT_THEME_TONES.light as CSSProperties}>
+          {(['delivered', 'read'] as const).map((status) => (
+            <Message align="end" key={status} status={status}>
+              <MessageBody>
+                <Bubble variant={variant}>
+                  <BubbleContent>
+                    Refund approved.
+                    <BubbleMeta>
+                      <MessageTime dateTime="2026-09-30T10:02">10:02</MessageTime>
+                      <MessageReceipt />
+                    </BubbleMeta>
+                  </BubbleContent>
+                </Bubble>
+              </MessageBody>
+            </Message>
+          ))}
+        </div>,
+      );
+      const [delivered, read] = [
+        ...container.querySelectorAll<HTMLElement>('[data-part="receipt"] > [data-ui="icon"]'),
+      ];
+      const ground = getComputedStyle(
+        read!.closest<HTMLElement>('[data-part="content"]')!,
+      ).backgroundColor;
+      const disc = getComputedStyle(read!);
+      const box = read!.getBoundingClientRect();
+      const ticks = read!.querySelector('svg')!.getBoundingClientRect();
+
+      expect(getComputedStyle(delivered!).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      expect(disc.backgroundColor).toBe(disc.color);
+      expect(disc.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+      expect(parseFloat(disc.borderTopLeftRadius)).toBeGreaterThanOrEqual(box.width / 2);
+      expect(getComputedStyle(read!.querySelector('svg')!).color).toBe(ground);
+      expect(Math.abs(ticks.width - box.width / Math.SQRT2)).toBeLessThanOrEqual(0.5);
+    },
+  );
+});
+
+/**
+ * The bubble of someone writing trailed two small circles from its foot, the
+ * way a thought is drawn in a comic. Beside every other bubble, which has no
+ * tail, the trail read as stray dots. The writing bubble is the same surface
+ * as every other one, with the three dots inside it.
+ */
+describe('the bubble of someone writing', () => {
+  it('draws nothing outside its surface', () => {
+    const { container } = render(
+      <Message>
+        <MessageBody>
+          <Bubble>
+            <BubbleContent>
+              <BubbleTyping aria-label="Marta is typing" />
+            </BubbleContent>
+          </Bubble>
+        </MessageBody>
+      </Message>,
+    );
+    const content = container.querySelector('[data-part="content"]')!;
+
+    expect(getComputedStyle(content, '::before').content).toBe('none');
+    expect(getComputedStyle(content, '::after').content).toBe('none');
+  });
 });

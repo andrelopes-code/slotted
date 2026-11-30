@@ -35,6 +35,7 @@ import {
   wallClockIn,
 } from '../date';
 import type { PlainDate, PlainDateTime, PlainTime } from '../date';
+import { plainSpaces } from '../date/time-format';
 import { occurrenceDates, parseRRule } from '../recurrence';
 import type { RecurrenceRule } from '../recurrence';
 
@@ -1064,12 +1065,14 @@ export function viewTitle(
       year: 'numeric',
     }).format(utcOf(date));
   }
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).formatRange(utcOf(range.start), utcOf(range.end));
+  return plainSpaces(
+    new Intl.DateTimeFormat(locale, {
+      timeZone: 'UTC',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).formatRange(utcOf(range.start), utcOf(range.end)),
+  );
 }
 
 export interface TimeFormatOptions {
@@ -1106,7 +1109,7 @@ export function formatTimeRange(
   });
   return secondsOfDay(start) === secondsOfDay(end)
     ? format.format(utcOf(day, start))
-    : format.formatRange(utcOf(day, start), utcOf(day, end));
+    : plainSpaces(format.formatRange(utcOf(day, start), utcOf(day, end)));
 }
 
 /**
@@ -1148,7 +1151,7 @@ export function formatOccurrence(
     });
     return isSameDate(last, occurrence.start.date)
       ? format.format(utcOf(last))
-      : format.formatRange(utcOf(occurrence.start.date), utcOf(last));
+      : plainSpaces(format.formatRange(utcOf(occurrence.start.date), utcOf(last)));
   }
   const start = utcOf(occurrence.start.date, occurrence.start.time);
   const end = utcOf(occurrence.end.date, occurrence.end.time);
@@ -1161,16 +1164,18 @@ export function formatOccurrence(
     });
     return compareDateTime(occurrence.start, occurrence.end) === 0
       ? format.format(start)
-      : format.formatRange(start, end);
+      : plainSpaces(format.formatRange(start, end));
   }
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-    ...cycle,
-  }).formatRange(start, end);
+  return plainSpaces(
+    new Intl.DateTimeFormat(locale, {
+      timeZone: 'UTC',
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+      ...cycle,
+    }).formatRange(start, end),
+  );
 }
 
 /**

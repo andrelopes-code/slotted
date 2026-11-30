@@ -59,7 +59,12 @@ export default function TopNavigationSize() {
             <TopNavigationCount>3</TopNavigationCount>
           </TopNavigationNotifications>
           <TopNavigationAccount>
-            <Avatar decorative name="Maria Chen" size="xs" />
+            <Avatar
+              decorative
+              name="Maria Chen"
+              src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+              size="xs"
+            />
           </TopNavigationAccount>
         </TopNavigationActions>
       </TopNavigation>
@@ -103,7 +108,12 @@ export default function TopNavigationSize() {
             <TopNavigationCount>3</TopNavigationCount>
           </TopNavigationNotifications>
           <TopNavigationAccount>
-            <Avatar decorative name="Maria Chen" size="xs" />
+            <Avatar
+              decorative
+              name="Maria Chen"
+              src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+              size="xs"
+            />
           </TopNavigationAccount>
         </TopNavigationActions>
       </TopNavigation>
@@ -147,7 +157,12 @@ export default function TopNavigationSize() {
             <TopNavigationCount>3</TopNavigationCount>
           </TopNavigationNotifications>
           <TopNavigationAccount>
-            <Avatar decorative name="Maria Chen" size="xs" />
+            <Avatar
+              decorative
+              name="Maria Chen"
+              src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+              size="xs"
+            />
           </TopNavigationAccount>
         </TopNavigationActions>
       </TopNavigation>

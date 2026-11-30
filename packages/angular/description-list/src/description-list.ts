@@ -250,7 +250,9 @@ export class SlDescriptionListHint {}
         (click)="onToggle($event)"
         (keydown)="onKeydown($event)"
       >
-        {{ revealed() ? list.t('collapse') : list.t('reveal') }}
+        <span data-part="label" data-part-label="">{{
+          revealed() ? list.t('collapse') : list.t('reveal')
+        }}</span>
         <span slIcon><svg slGlyph name="chevron-down"></svg></span>
       </button>
     }

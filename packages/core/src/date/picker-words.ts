@@ -6,6 +6,7 @@ import type { PlainDateTime } from './plain-date-time';
 import { secondsOfDay } from './plain-time';
 import type { PlainTime, TimeGranularity } from './plain-time';
 import { relativeDays } from './relative';
+import { plainSpaces } from './time-format';
 import { dateTimeRangeSeconds, durationLabel, timeRangeSeconds } from './time-range';
 
 type Words = FamilyTranslator<PickerPanelMessages>;
@@ -41,7 +42,9 @@ export function headDay(date: PlainDate, today: PlainDate, locale: string): stri
 
 /** A run of days, the parts the two ends share written once: "Nov 27 – Dec 4". */
 export function shortRun(start: PlainDate, end: PlainDate, locale: string): string {
-  return dayFormat(locale, { day: 'numeric', month: 'short' }).formatRange(utc(start), utc(end));
+  return plainSpaces(
+    dayFormat(locale, { day: 'numeric', month: 'short' }).formatRange(utc(start), utc(end)),
+  );
 }
 
 /** A weekday and how far its date is from today: "Fri, in 2 days". */
@@ -86,7 +89,7 @@ export function shortTimeRun(
     ...(hourCycle === undefined ? {} : { hourCycle: hourCycle === 24 ? 'h23' : 'h12' }),
   });
 
-  return format.formatRange(secondsOfDay(start) * 1000, secondsOfDay(end) * 1000);
+  return plainSpaces(format.formatRange(secondsOfDay(start) * 1000, secondsOfDay(end) * 1000));
 }
 
 /** How far a month is from this one: "next month", "in 3 months". */

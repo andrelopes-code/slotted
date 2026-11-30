@@ -182,13 +182,19 @@ test('gives the text a box of its own, and trims it where the engine can', () =>
 
 /**
  * The dot is the only badge whose whole meaning is a graphic, so WCAG 2.2
- * 1.4.11 binds its edge. `--slotted-border-strong` is the one border token the
- * theme holds to 3:1 against the surface; the tone borders are held to nothing,
- * and `secondary` measures 2.56:1 in `light`.
+ * 1.4.11 binds its edge. The rim is the tone's `text` role, the one tone color
+ * the theme holds to a ratio on every surface; `--slotted-border-strong` on
+ * every dot drew a grey ring around a green or red disc. The neutral dot keeps
+ * the neutral edge, because the neutral `text` is near-black.
  */
-test('rims the dot with the one border the theme holds to a ratio', () => {
+test('rims the dot in its own tone, held to a ratio', () => {
   assert.ok(
     rule(`${root}[data-shape='dot']`).includes(
+      'border-color:var(--slotted-badge-dot-border-color,var(--_text',
+    ),
+  );
+  assert.ok(
+    rule(`${root}[data-shape='dot'][data-tone='secondary']`).includes(
       'border-color:var(--slotted-badge-dot-border-color,var(--slotted-border-strong',
     ),
   );

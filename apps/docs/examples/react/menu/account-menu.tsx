@@ -32,7 +32,14 @@ export default function MenuAccountMenu() {
         render={(props) => (
           <Button
             {...props}
-            start={<Avatar decorative name="Maria Chen" size="sm" />}
+            start={
+              <Avatar
+                decorative
+                name="Maria Chen"
+                src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+                size="sm"
+              />
+            }
             variant="ghost"
           >
             Maria Chen
@@ -41,7 +48,12 @@ export default function MenuAccountMenu() {
       />
       <MenuContent>
         <MenuHeader>
-          <Avatar decorative name="Maria Chen" size="md" />
+          <Avatar
+            decorative
+            name="Maria Chen"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+            size="md"
+          />
           <MenuItemLabel>Maria Chen</MenuItemLabel>
           <MenuItemDescription>maria.chen@northwind.example</MenuItemDescription>
         </MenuHeader>

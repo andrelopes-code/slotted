@@ -54,3 +54,30 @@ test('filters the footer’s backdrop from its own token, except under reduced t
     ),
   );
 });
+
+/**
+ * On an inline side the separator is a rail: the panel pads that edge by the
+ * gutter and the separator stands in the padding, so no row and no rule runs
+ * under it. Laid over the rows the rules crossed its grip; centered on the
+ * border it stood half over the page.
+ */
+test('stands an inline-side separator in a rail the panel pads for it', () => {
+  for (const [side, edge] of [
+    ['start', 'end'],
+    ['end', 'start'],
+  ]) {
+    const panel = `[data-ui-drawer][data-side='${side}'] > [data-part-panel]:has(> [data-part-resizer]) {`;
+    const at = css.indexOf(panel);
+
+    assert.ok(at >= 0, `no rail rule for side ${side}`);
+    const body = css.slice(at, css.indexOf('}', at));
+
+    assert.match(body, new RegExp(`padding-inline-${edge}: var\\(--_resizer-thickness\\)`));
+    assert.match(body, new RegExp(`--_row-padding-inline-${edge}: var\\(--_padding-inline\\)`));
+    assert.doesNotMatch(
+      body,
+      /overflow/,
+      'the panel keeps its clip, so nothing stands past its edge',
+    );
+  }
+});

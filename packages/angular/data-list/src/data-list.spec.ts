@@ -353,6 +353,8 @@ describe('SlDataList', () => {
     const heading = root().querySelector('[data-part=section-label]') as HTMLElement;
     expect(heading.tagName).toBe('H3');
     expect(heading.hasAttribute('role')).toBe(false);
+    /* The ruled heading, not the caption: in a caption the name read as a field label. */
+    expect(heading.dataset['variant']).toBe('ruled');
   });
 
   it('tells empty, no results and error apart, and clears the filter in one change', async () => {

@@ -192,9 +192,13 @@ test('rules between rows only in the divided variants, one hairline in the subtl
     /--_rule-width:var\(--slotted-list-item-border-width,var\(--slotted-border-width-thin,1px\)\)/,
   );
   assert.match(rule(root), /--_rule-shadow:0 0 0 0 transparent/);
+  /* Inset, not drawn outward: an outer shadow's sides lie on the row's own
+     edges, and while the hover fill faded Chromium painted them for about
+     three frames — 11 frames with the flash on the docs elements scene under
+     the Pop appearance, 0 with the rule inset. */
   assert.match(
     rule(`${ui}:is([data-variant='ruled'],[data-variant='framed']):not(:first-child)`),
-    /--_rule-shadow:0 calc\(var\(--_rule-width\) \* -1\) 0 0 var\(--_rule\)/,
+    /--_rule-shadow:inset 0 var\(--_rule-width\) 0 0 var\(--_rule\)/,
   );
   assert.doesNotMatch(rule(`${ui}[data-variant='plain']`), /--_rule-shadow/);
 });

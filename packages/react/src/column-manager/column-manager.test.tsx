@@ -336,6 +336,17 @@ describe('ColumnManager layers and trigger', () => {
     );
   });
 
+  /** The drawer is a side pane, and a pane beside a grid is one the reader sizes. */
+  it('gives the drawer an edge the reader can move, named for the panel', async () => {
+    const ref = { current: null as ColumnManagerHandle | null };
+    render(<ColumnManager columns={COLUMNS} presentation="drawer" ref={ref} />);
+    act(() => ref.current!.show());
+
+    const resizer = await screen.findByRole('separator', { name: 'Columns' });
+    expect(resizer).toHaveAttribute('data-part', 'resizer');
+    expect(resizer.closest('[data-ui="drawer"]')).not.toBeNull();
+  });
+
   it('asks to open with a reason and waits when open is controlled', () => {
     const onOpenChange = vi.fn();
     const ref = { current: null as ColumnManagerHandle | null };

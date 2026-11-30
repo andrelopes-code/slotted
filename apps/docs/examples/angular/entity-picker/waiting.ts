@@ -12,30 +12,45 @@ const people: Entity[] = [
     label: 'Daniel Okafor',
     description: 'daniel.okafor@northwind.io',
     meta: 'Operations',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Daniel%20Okafor&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'usr_fabian',
     label: 'Fabian Nolan',
     description: 'fabian.nolan@northwind.io',
     meta: 'Support',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Fabian%20Nolan&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'usr_grace',
     label: 'Grace Park',
     description: 'grace.park@northwind.io',
     meta: 'Logistics',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Grace%20Park&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'usr_marta',
     label: 'Marta Silva',
     description: 'marta.silva@northwind.io',
     meta: 'Finance',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Marta%20Silva&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'usr_otis',
     label: 'Otis Reed',
     description: 'otis.reed@northwind.io',
     meta: 'Procurement',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Otis%20Reed&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   { id: 'usr_hugo', label: 'Hugo Matos', description: 'hugo.matos@northwind.io', meta: 'Sales' },
   { id: 'usr_iara', label: 'Iara Costa', description: 'iara.costa@northwind.io', meta: 'Design' },
@@ -44,24 +59,36 @@ const people: Entity[] = [
     label: 'Kenji Mori',
     description: 'kenji.mori@northwind.io',
     meta: 'Operations',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Kenji%20Mori&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'usr_nadia',
     label: 'Nadia Haddad',
     description: 'nadia.haddad@northwind.io',
     meta: 'Finance',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Nadia%20Haddad&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'usr_paula',
     label: 'Paula Antunes',
     description: 'paula.antunes@northwind.io',
     meta: 'Support',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Paula%20Antunes&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
   {
     id: 'usr_ravi',
     label: 'Ravi Menon',
     description: 'ravi.menon@northwind.io',
     meta: 'Logistics',
+    avatar: {
+      src: 'https://api.dicebear.com/11.x/lorelei/svg?seed=Ravi%20Menon&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
+    },
   },
 ];
 

@@ -311,7 +311,7 @@ export const Typing: Story = {
     <Grid columns={1}>
       <Scene
         label="Marta is writing"
-        note="The dots rise in a wave inside her bubble, which trails two circles of its own fill; the line under it is for the eye, the dots carry the name."
+        note="The dots rise in a wave inside her bubble; the line under it is for the eye, the dots carry the name."
       >
         <Message aria-label={MARTA}>
           <MessageAvatar>

@@ -263,5 +263,16 @@
     --slotted-avatar-initials-size: round(nearest, calc(var(--_size) * 0.36), 1px);
 
     font-variant-numeric: tabular-nums;
+    /**
+     * The summary is a count, not a face, and a count has no fixed width. As a
+     * disc as wide as a face, `+1,236` broke after its fourth figure in a
+     * 36-pixel circle and stood on two lines. It is a pill now: never narrower
+     * than a face, as wide as its figures need beyond that, with the inset a
+     * pair of initials leaves in the disc (a fifth of the size on each side).
+     */
+    inline-size: auto;
+    min-inline-size: var(--_size);
+    padding-inline: calc(var(--_size) * 0.2);
+    white-space: nowrap;
   }
 }

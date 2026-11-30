@@ -194,3 +194,46 @@ describe('an inline tag beside a title', () => {
     expect(container.querySelector('p')!.getBoundingClientRect().height).toBeCloseTo(19.6, 0);
   });
 });
+
+/**
+ * A chip written into wrapping prose — a mention — stood as tall as the line
+ * (`min(1lh, own size)`), so a chip at the start of one line touched the chip
+ * at the start of the next: no air at all between `@dana.ortiz` and
+ * `@luis.mendes` in a 22.4-pixel paragraph line. An inline chip is the
+ * midpoint of the text's em box and its line, so two lines of chips keep half
+ * the leading between them and the words still fit inside.
+ */
+describe('inline chips on consecutive lines', () => {
+  it.each(
+    ([13, 16] as const).flatMap((fontSize) =>
+      ([1.3, 1.5, 1.6, 1.75] as const).flatMap((lineHeight) =>
+        (['sm', 'md'] as const).map((size) => ({ fontSize, lineHeight, size })),
+      ),
+    ),
+  )(
+    'leave air between them at $fontSize px / $lineHeight, $size',
+    ({ fontSize, lineHeight, size }) => {
+      const { container } = render(
+        <p style={{ fontSize, inlineSize: 80, lineHeight, margin: 0 }}>
+          <Tag inline size={size}>
+            @dana
+          </Tag>{' '}
+          <Tag inline size={size}>
+            @luis
+          </Tag>
+        </p>,
+      );
+      const [first, second] = [...container.querySelectorAll('[data-ui="tag"]')].map((tag) =>
+        tag.getBoundingClientRect(),
+      ) as [DOMRect, DOMRect];
+      const line = fontSize * lineHeight;
+      const words = document.createRange();
+      words.selectNodeContents(container.querySelector('[data-ui="tag"] [data-part="body"]')!);
+      const glyphs = words.getBoundingClientRect();
+
+      expect(second.top).toBeGreaterThan(first.bottom);
+      expect(second.top - first.bottom).toBeCloseTo((line - fontSize) / 2, 0);
+      expect(glyphs.height).toBeLessThanOrEqual(first.height + 0.5);
+    },
+  );
+});

@@ -646,7 +646,8 @@
       display: inline-flex;
       float: inline-end;
       align-items: center;
-      gap: var(--slotted-space-1, 0.125rem);
+      /* A step clear of the hour: at 2 pixels the mark read as the last digit's tail. */
+      gap: var(--slotted-space-3, 0.375rem);
       /* The line rounded down to an even length, so a fourteen-pixel mark and a fourteen-pixel line of digits center on whole pixels. */
       block-size: round(down, var(--_leading), 2px);
       margin-inline-start: var(--slotted-space-4, 0.5rem);
@@ -688,6 +689,20 @@
 
     :scope[data-part-bubble] [data-part-meta] [data-part-receipt][data-status='read'] {
       color: var(--_read-ink);
+    }
+
+    /**
+     * `read` and `delivered` drew the same double tick and differed only by
+     * ink: on a solid bubble 100% against 90% of the bubble's ink, which no
+     * reader tells apart. `read` is the ticks knocked out of a disc in its
+     * ink, a difference of shape rather than of color.
+     */
+    :scope[data-part-bubble]
+      [data-part-meta]
+      [data-part-receipt][data-status='read']
+      > [data-ui-icon] {
+      background-color: currentColor;
+      border-radius: var(--slotted-radius-full, 9999px);
     }
 
     /** A clock that breathes while the message is on its way. */
@@ -903,14 +918,13 @@
     }
 
     /**
-     * The bubble of someone writing trails two small circles from its foot on
-     * the sender's side, the way a thought is drawn, and arrives from them: it
-     * rises and fades in on the enter curve, and its trail follows one step
-     * behind. The circles are the surface's own fill and edge, so they answer
-     * every painting and every scheme with the bubble.
+     * The bubble of someone writing is the same surface as every other bubble,
+     * with the dots inside it, and it arrives the way a message does: it rises
+     * and fades in on the enter curve. It used to trail two small circles from
+     * its foot, the way a thought is drawn; beside bubbles that have no tail
+     * they read as stray dots.
      */
     :scope[data-part-bubble] > [data-part-content]:has(> [data-part-typing]) {
-      position: relative;
       padding-inline: calc(var(--_pad-inline) + var(--slotted-space-1, 0.125rem));
       transition:
         opacity var(--slotted-duration-medium) var(--slotted-easing-enter, ease-out),
@@ -920,40 +934,6 @@
         opacity: 0;
         translate: 0 var(--slotted-space-3, 0.375rem);
       }
-    }
-
-    :scope[data-part-bubble] > [data-part-content]:has(> [data-part-typing])::before,
-    :scope[data-part-bubble] > [data-part-content]:has(> [data-part-typing])::after {
-      content: '';
-      position: absolute;
-      box-sizing: border-box;
-      border: inherit;
-      border-radius: var(--slotted-radius-full, 9999px);
-      background-color: inherit;
-      animation: slotted-message-trail var(--slotted-duration-loop-slow)
-        var(--slotted-easing-standard, ease) infinite alternate;
-    }
-
-    :scope[data-part-bubble] > [data-part-content]:has(> [data-part-typing])::before {
-      inset-block-end: calc(var(--slotted-space-1, 0.125rem) * -1);
-      inset-inline-start: calc(var(--slotted-space-1, 0.125rem) * -1);
-      inline-size: var(--slotted-space-4, 0.5rem);
-      block-size: var(--slotted-space-4, 0.5rem);
-    }
-
-    :scope[data-part-bubble] > [data-part-content]:has(> [data-part-typing])::after {
-      inset-block-end: calc(var(--slotted-space-3, 0.375rem) * -1);
-      inset-inline-start: calc(var(--slotted-space-3, 0.375rem) * -1);
-      inline-size: var(--slotted-space-2, 0.25rem);
-      block-size: var(--slotted-space-2, 0.25rem);
-      animation-delay: calc(var(--slotted-duration-loop-slow) / -2);
-    }
-
-    /** The line under a writing bubble clears the trail. */
-    :scope[data-part-root]
-      > [data-part-body]:has(> [data-part-bubble] [data-part-typing])
-      > [data-part-footer] {
-      margin-block-start: var(--slotted-space-2, 0.25rem);
     }
 
     :scope[data-part-bubble] [data-part-typing] > span {
@@ -1053,8 +1033,6 @@
       :scope[data-part-bubble] [data-part-caret],
       :scope[data-part-bubble] [data-part-stream-chunk],
       :scope[data-part-bubble] [data-part-typing] > span,
-      :scope[data-part-bubble] > [data-part-content]:has(> [data-part-typing])::before,
-      :scope[data-part-bubble] > [data-part-content]:has(> [data-part-typing])::after,
       :scope[data-part-bubble]
         [data-part-meta]
         [data-part-receipt][data-status='sending']
@@ -1245,6 +1223,48 @@
    * family's parts end the message scope above it. The row's custom
    * properties reach it by inheritance.
    */
+  /**
+   * The four delivery marks are one set, drawn at one weight. The glyph library
+   * draws the single tick at a stroke of 3, for a checkbox, and the double tick
+   * and the clock at 2, so `sent` looked heavier than the `delivered` that
+   * follows it. The glyph is another family's, past the family's `@scope`.
+   */
+  [data-ui-message] [data-part-receipt] > [data-ui-icon] > svg {
+    stroke-width: 2;
+  }
+
+  /* The ticks of `read`, in the bubble's ground over the disc. Scaled by
+     1/√2 so the glyph's square lands inside the disc, and the stroke widened
+     by as much, so the drawn line stays the set's 2. */
+  [data-ui-message]
+    [data-part-meta]
+    [data-part-receipt][data-status='read']
+    > [data-ui-icon]
+    > svg {
+    --_knock: calc(1 / sqrt(2));
+
+    color: var(--_ground, Canvas);
+    scale: var(--_knock);
+    stroke-width: calc(2 / var(--_knock));
+  }
+
+  /* Forced colors repaint the disc as the page: it is drawn in the system's
+     text color with the ticks in the page's, so `read` keeps its shape. */
+  @media (forced-colors: active) {
+    [data-ui-message] [data-part-meta] [data-part-receipt][data-status='read'] > [data-ui-icon] {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    [data-ui-message]
+      [data-part-meta]
+      [data-part-receipt][data-status='read']
+      > [data-ui-icon]
+      > svg {
+      color: Canvas;
+    }
+  }
+
   @scope ([data-part-activity]) {
     /* ── Activity ───────────────────────────────────────────────────────────
      *
@@ -1303,6 +1323,23 @@
       @starting-style {
         opacity: 0;
         translate: 0 var(--slotted-message-activity-rise, var(--slotted-space-2, 0.25rem));
+      }
+    }
+
+    /**
+     * A step centers its line box on the mark beside it, and each face puts
+     * its capitals at a different height inside that box: in the six faces
+     * the alignment test draws, the words stood up to 3.5 pixels off the tick
+     * and off the source tile. The words are trimmed to their capitals and
+     * given their half-leading back, so the step centers the capitals.
+     */
+    @supports (text-box: trim-both cap alphabetic) {
+      [data-part-activity-step]
+        > span:last-child:not(
+          :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+        ) {
+        padding-block: calc((1lh - 1cap) / 2);
+        text-box: trim-both cap alphabetic;
       }
     }
 
@@ -1477,16 +1514,6 @@
     to {
       opacity: 0.5;
       scale: 0.72;
-    }
-  }
-
-  @keyframes slotted-message-trail {
-    from {
-      opacity: 1;
-    }
-
-    to {
-      opacity: 0.55;
     }
   }
 

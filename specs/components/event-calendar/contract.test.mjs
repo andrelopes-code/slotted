@@ -30,6 +30,7 @@ test('declares the parts of the design, each described', () => {
     'next',
     'views',
     'filter',
+    'label',
     'actions',
     'body',
     'loader',

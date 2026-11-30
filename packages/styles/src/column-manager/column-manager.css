@@ -345,6 +345,39 @@
   }
 
   /**
+   * The status ran straight after the label, one space apart, and `Order
+   * Required` read as one name. A dot in the status's own ink stands between
+   * the two: a drawn disc and not a character, so no font is relied on and the
+   * name a screen reader hears is unchanged. It is centered on the band
+   * between the capitals and the lowercase, `(1cap + 1ex) / 2`, the band the
+   * build briefing names for a mark set inside a run of text. The disc is a
+   * border around an empty box rather than a fill, because forced colors
+   * paint every background with the system's `Canvas` and keep a border.
+   */
+  [data-ui-column-manager]
+    > [data-part-list]
+    > [data-part-section]
+    > [data-part-item]
+    > [data-part-visibility]
+    [data-part-status]::before {
+    /* An even number of pixels: a border is drawn on whole pixels, so a
+       0.25em disc (2.6 pixels at 10.5) came out as two. */
+    --_dot: max(2px, round(nearest, 0.375em, 2px));
+
+    block-size: 0;
+    border: calc(var(--_dot) / 2) solid currentColor;
+    border-radius: var(--slotted-radius-full, 9999px);
+    content: '';
+    display: inline-block;
+    inline-size: 0;
+    /* The label's own space stands before it, so the start margin is the
+       smaller one: 4.75 pixels before the disc and 5.25 after it, with a
+       13-pixel label and a 10.5-pixel status. */
+    margin-inline: var(--slotted-space-1, 0.125rem) var(--slotted-space-3, 0.375rem);
+    vertical-align: calc((((1cap + 1ex) / 2) - var(--_dot)) / 2);
+  }
+
+  /**
    * Where a pointer drop would land: a line of no height between two rows, so
    * nothing moves while the reader aims. It is drawn in the section's inset
    * and in the accent solid, the color the grid's own drop line takes.
@@ -401,17 +434,22 @@
   }
 
   /**
-   * Below 20rem the four actions stand two by two — the pair that acts at once
-   * over the pair that settles the draft — rather than wrapping one by one.
+   * Below 20rem the actions share the rows and fill them, and an action never
+   * gives up part of its label to fit: one that does not fit beside the
+   * others takes a row of its own. The footer used to be a grid of two equal
+   * columns here, and a label wider than half the panel was cut with no way
+   * to read it: `Restore defaults` needs 112 pixels and had 87 of the
+   * 252-pixel drawer.
    */
   @container column-manager (max-width: 20rem) {
-    [data-ui-column-manager] > [data-part-footer] {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     [data-ui-column-manager] > [data-part-footer] > [data-part-cancel] {
       margin-inline-start: 0;
+    }
+
+    [data-ui-column-manager]
+      > [data-part-footer]
+      > :is([data-part-show-all], [data-part-reset], [data-part-cancel], [data-part-apply]) {
+      flex: 1 0 auto;
     }
   }
 

@@ -59,7 +59,10 @@ export function Skeleton({
 }: SkeletonProps) {
   const defaults = useSkeletonDefaults();
   const region = useSkeletonRegion();
-  const painted = loading ?? region?.loading ?? true;
+  /* Inside a region's delay the box is laid out and not painted, so nothing
+     moves when it appears. */
+  const waiting = loading === undefined && region?.waiting === true;
+  const painted = (loading ?? region?.loading ?? true) || waiting;
   const resolved = {
     animation: animation ?? region?.animation ?? defaults.animation ?? 'shimmer',
   };
@@ -70,6 +73,7 @@ export function Skeleton({
     children,
     'data-animation': resolved.animation,
     'data-loading': painted || undefined,
+    'data-waiting': waiting || undefined,
     'data-part': 'root',
     'data-shape': shape,
     'data-size': size,

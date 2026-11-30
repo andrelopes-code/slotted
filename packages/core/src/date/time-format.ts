@@ -353,13 +353,14 @@ export function createTimeFormat(options: TimeFormatOptions = {}): TimeFormat {
 }
 
 /**
- * The text with every no-break space written as a plain one.
+ * The text with every no-break and thin space written as a plain one.
  *
  * ICU writes U+202F before the day period in Node and in some browsers, and
- * U+0020 in others. A time rendered on a server and again in a browser then
- * differed by one character, and React discarded the server's tree. One space
- * in every engine is the same text everywhere.
+ * U+0020 in others; a range's dash stands between U+2009 in Node 24 (ICU 78)
+ * and between spaces in Chromium. A time rendered on a server and again in a
+ * browser then differed by one character, and React discarded the server's
+ * tree. One space in every engine is the same text everywhere.
  */
 export function plainSpaces(text: string): string {
-  return text.replace(/[\u00a0\u202f]/g, ' ');
+  return text.replace(/[\u00a0\u2009\u202f]/g, ' ');
 }

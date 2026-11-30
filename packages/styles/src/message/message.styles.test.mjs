@@ -105,3 +105,42 @@ test('stops every loop under reduced motion', () => {
     );
   }
 });
+
+/** Two pixels from the hour, and a tick at 3 beside double ticks at 2. */
+test('sets the delivery mark a step from the hour, every state at one weight', () => {
+  assert.match(
+    css,
+    /float: inline-end;\s*align-items: center;\s*\/\*[^*]*\*\/\s*gap: var\(--slotted-space-3/,
+  );
+  assert.match(
+    css,
+    /\[data-ui-message\] \[data-part-receipt\] > \[data-ui-icon\] > svg \{\s*stroke-width: 2;/,
+  );
+});
+
+/** Two trailing circles beside tailless bubbles read as stray dots. */
+test('draws the bubble of someone writing without a trail', () => {
+  assert.doesNotMatch(css, /\[data-part-typing\]\)::(before|after)/);
+  assert.doesNotMatch(css, /slotted-message-trail/);
+});
+
+/**
+ * `read` drew the double tick of `delivered` and differed only by ink. It is
+ * the ticks knocked out of a disc in its ink, and forced colors keep the disc.
+ */
+test('draws read as a disc with its ticks knocked out', () => {
+  const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+
+  assert.match(
+    flat,
+    /\[data-part-receipt\]\[data-status='read'\] > \[data-ui-icon\] \{ background-color: currentColor; border-radius: var\(--slotted-radius-full, 9999px\);/,
+  );
+  assert.match(
+    flat,
+    /--_knock: calc\(1 \/ sqrt\(2\)\); color: var\(--_ground, Canvas\); scale: var\(--_knock\); stroke-width: calc\(2 \/ var\(--_knock\)\);/,
+  );
+  assert.match(
+    flat,
+    /@media \(forced-colors: active\) \{ \[data-ui-message\] \[data-part-meta\] \[data-part-receipt\]\[data-status='read'\] > \[data-ui-icon\] \{ forced-color-adjust: none; background-color: CanvasText;/,
+  );
+});

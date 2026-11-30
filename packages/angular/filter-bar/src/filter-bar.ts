@@ -1281,7 +1281,7 @@ interface PendingRule {
                   aria-disabled="true"
                   [disabled]="disabled()"
                 >
-                  {{ chip.operator }}
+                  <span>{{ chip.operator }}</span>
                 </button>
               } @else {
                 <button
@@ -1292,7 +1292,7 @@ interface PendingRule {
                   [disabled]="disabled()"
                   [slMenuTriggerFor]="operatorMenu"
                 >
-                  {{ chip.operator }}
+                  <span>{{ chip.operator }}</span>
                 </button>
                 <sl-menu #operatorMenu [aria-label]="t('operator')">
                   <sl-menu-radio-group

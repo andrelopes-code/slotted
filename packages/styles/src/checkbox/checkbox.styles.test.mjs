@@ -567,3 +567,8 @@ test('closes the wash around a box whose label shows nothing, and gives it no ga
     /inset-inline-start:calc\(-1 \* var\(--_target\)\)/,
   );
 });
+
+/** A box named by hidden text washed half the label gap around itself: 28 pixels at `md`. */
+test('washes the target, and nothing wider, around a box with no visible label', () => {
+  assert.match(css, /--_halo-spread: max\(0px, \(var\(--_target\) - var\(--_size\)\) \/ 2\);/);
+});

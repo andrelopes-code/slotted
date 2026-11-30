@@ -658,6 +658,7 @@ export function DataList<Row>({
         <ListSection
           key={node.key}
           label={`${column?.label ?? node.column}: ${node.text} · ${new Intl.NumberFormat(locale).format(node.count)}`}
+          labelVariant="ruled"
           level={String(Math.min(node.level + 2, 6)) as ListSectionLevel}
         >
           {renderNodes(node.children)}

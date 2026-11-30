@@ -855,7 +855,7 @@ export function FilterBar({
           type="button"
           {...(unknown ? { 'aria-disabled': true as const } : lockProps)}
         >
-          {words.operator}
+          <span>{words.operator}</span>
         </button>
       ) : (
         <Menu>
@@ -867,7 +867,7 @@ export function FilterBar({
                 disabled={segmentDisabled}
                 type="button"
               >
-                {words.operator}
+                <span>{words.operator}</span>
               </button>
             )}
           />

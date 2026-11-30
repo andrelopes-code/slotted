@@ -142,7 +142,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'timing',
     title: 'The flash, and the flash in reverse',
-    note: 'delay withholds the paint until the wait is worth reporting; minDuration holds a placeholder that did appear. Both are zero unless an application sets them.',
+    note: 'delay withholds the paint until the wait is worth reporting, and during it every placeholder keeps its box unpainted, marked data-waiting, so nothing moves when it appears; minDuration holds a placeholder that did appear. Both are zero unless an application sets them.',
     snippet: defineSnippet({
       id: 'skeleton-react-timing',
       language: 'tsx',

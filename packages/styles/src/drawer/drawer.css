@@ -28,9 +28,9 @@
    * The resizer is a four-pixel gutter whose pointer reach is
    * `--slotted-target-min`, the WCAG 2.2 floor, drawn by a transparent
    * pseudo-element centerd on it; it is a row of the panel's grid on a block
-   * side and an overlay on its inner edge on an inline side. The section that draws it says why the two
-   * differ; in one sentence, every rule in this panel runs across the inline
-   * axis, and a column would cut all of them.
+   * side and lies on the panel's border on an inline side. The section that
+   * draws it says why the two differ; in one sentence, every rule in this panel
+   * runs across the inline axis, and a column would cut all of them.
    *
    * Every part is reached with a child combinator. A drawer opened from inside
    * a drawer is the ordinary case, and a descendant rule would paint the inner
@@ -829,10 +829,13 @@
    * axis. A resizer row above the header or below the footer crosses none of
    * them, while a resizer *column* would cut all of them — the first capture
    * showed exactly that, a rule under the header stopping short of the panel's
-   * own edge, which reads as an unfinished line rather than as a track. A line
-   * cannot cross an opaque box, so on an inline side the separator lies over
-   * the panel instead and the rows keep clear of it with
-   * `--_row-padding-inline-*`.
+   * own edge, which reads as an unfinished line rather than as a track. Laid
+   * over the panel's inner edge instead, the separator had every such rule
+   * cross its lines and its grip, and centered on the panel's border it read
+   * as a defect, half inside the panel and half over the page. On an inline
+   * side it is a rail of its own: the panel pads that edge by the gutter, the
+   * separator stands in the padding, and the rows — their rules included —
+   * start after it.
    *
    * The cost is written rather than hidden: on `side="start"` the separator
    * sits at the panel's inline-end edge, which is where a left-to-right
@@ -917,6 +920,32 @@
 
   [data-ui-drawer][data-side='end'] > [data-part-panel] > [data-part-resizer] {
     inset-inline-start: 0;
+  }
+
+  /* The rail. Laid over the rows, the separator had every rule that runs the
+     panel's width cross its lines and its grip — the header's, a list's, and
+     the grip stood 12px from a list's drag handles. The panel pads its edge by
+     the gutter and the separator stands in that padding, so the rows and their
+     rules start after it: 0px of any row under the separator, against the
+     whole 14px gutter before. The rows then keep the panel's own inset. */
+  [data-ui-drawer][data-side='start'] > [data-part-panel]:has(> [data-part-resizer]) {
+    padding-inline-end: var(--_resizer-thickness);
+    --_row-padding-inline-end: var(--_padding-inline);
+  }
+
+  [data-ui-drawer][data-side='end'] > [data-part-panel]:has(> [data-part-resizer]) {
+    padding-inline-start: var(--_resizer-thickness);
+    --_row-padding-inline-start: var(--_padding-inline);
+  }
+
+  /* The reach runs inward from the rail, into the rows' own inset: the panel
+     clips at its edge, and a reach centered on the rail lost its outer half. */
+  [data-ui-drawer][data-side='start'] > [data-part-panel] > [data-part-resizer]::before {
+    inset-inline: calc(var(--_resizer-thickness) - var(--_resizer-reach)) 0;
+  }
+
+  [data-ui-drawer][data-side='end'] > [data-part-panel] > [data-part-resizer]::before {
+    inset-inline: 0 calc(var(--_resizer-thickness) - var(--_resizer-reach));
   }
 
   [data-ui-drawer][data-side='top'] > [data-part-panel] > [data-part-resizer],

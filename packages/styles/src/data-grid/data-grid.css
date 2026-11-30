@@ -2220,6 +2220,12 @@
     );
     position: sticky;
     inset-inline-start: 0;
+    /* No wider than the scroller, so the sticky cell has room to move: as wide
+       as the row it spans (1060px in a 630px scroller), it left with the
+       columns and its label stood at -388px after a 430px scroll; held to the
+       frame it stays at 42px. Its grid area still bounds it, so a label before
+       an aggregate stops at that aggregate's column. */
+    max-inline-size: var(--slotted-data-grid-viewport, 100%);
   }
 
   [data-ui-data-grid] [data-part-group-row] > [role='gridcell']:first-child > span {

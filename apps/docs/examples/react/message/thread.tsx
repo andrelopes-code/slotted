@@ -20,7 +20,10 @@ export default function MessageThreadExample() {
       <Stack gap={4}>
         <Message>
           <MessageAvatar>
-            <Avatar name="Emily Parker" />
+            <Avatar
+              name="Emily Parker"
+              src="https://api.dicebear.com/11.x/lorelei/svg?seed=Emily%20Parker&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+            />
           </MessageAvatar>
           <MessageBody>
             <MessageHeader>
@@ -37,7 +40,10 @@ export default function MessageThreadExample() {
         </Message>
         <Message>
           <MessageAvatar>
-            <Avatar name="Tomas Berg" />
+            <Avatar
+              name="Tomas Berg"
+              src="https://api.dicebear.com/11.x/lorelei/svg?seed=Tomas%20Berg&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+            />
           </MessageAvatar>
           <MessageBody>
             <MessageHeader>

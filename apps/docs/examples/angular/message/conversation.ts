@@ -47,7 +47,12 @@ import { SlStack } from '@slotted/angular/stack';
         </article>
         <article slMessage>
           <div slMessageAvatar>
-            <span slAvatar name="Marta Silva" size="sm"></span>
+            <span
+              slAvatar
+              name="Marta Silva"
+              src="https://api.dicebear.com/11.x/lorelei/svg?seed=Marta%20Silva&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+              size="sm"
+            ></span>
           </div>
           <div slMessageBody>
             <div slBubble>

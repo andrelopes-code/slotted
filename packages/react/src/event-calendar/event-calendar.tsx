@@ -1337,7 +1337,9 @@ export function EventCalendar<E extends CalendarEvent = CalendarEvent>({
                 <Icon>
                   <Glyph name="funnel" />
                 </Icon>
-                <span>{t('calendars')}</span>
+                <span data-part="label" data-part-label="">
+                  {t('calendars')}
+                </span>
                 <Icon>
                   <Glyph name="chevron-down" />
                 </Icon>

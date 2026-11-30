@@ -75,9 +75,10 @@ export function SkeletonRegion({
     wasPainted.current = painted;
   }, [painted, onReveal]);
 
+  const waiting = loading && !painted;
   const region = useMemo(
-    () => ({ animation: resolved.animation, loading: painted }),
-    [resolved.animation, painted],
+    () => ({ animation: resolved.animation, loading: painted, waiting }),
+    [resolved.animation, painted, waiting],
   );
 
   const announcement = painted ? resolved.label : (resolved.loadedLabel ?? '');

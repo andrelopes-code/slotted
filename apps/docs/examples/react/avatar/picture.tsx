@@ -7,7 +7,7 @@ import { Stack } from '@slotted/react/stack';
 import { Text } from '@slotted/react/typography';
 
 const PORTRAIT =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23c7d2fe'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%234338ca'/%3E%3Cpath d='M10 64a22 22 0 0 1 44 0Z' fill='%234338ca'/%3E%3C/svg%3E";
+  'https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf';
 const UNREADABLE = 'data:image/png;base64,AAAA';
 
 export default function AvatarPicture() {

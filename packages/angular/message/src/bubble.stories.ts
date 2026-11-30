@@ -264,7 +264,7 @@ export const Typing: Story = {
     template: page(
       scene(
         'Marta is writing',
-        'The dots rise in a wave inside her bubble, which trails two circles of its own fill; the line under it is for the eye, the dots carry the name.',
+        'The dots rise in a wave inside her bubble; the line under it is for the eye, the dots carry the name.',
         `<article slMessage aria-label="Marta Silva">
           <div slMessageAvatar><span slAvatar name="Marta Silva" size="sm"></span></div>
           <div slMessageBody>

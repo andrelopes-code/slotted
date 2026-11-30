@@ -84,6 +84,13 @@ const anatomy: AnatomyRow[] = [
       'Checkbox items, one per calendar with its swatch; with two calendars or more. Only its funnel shows under 480 pixels.',
   },
   {
+    part: 'label',
+    element: 'span, inside the filter',
+    required: false,
+    purpose:
+      'The words of the filter, between its funnel and its chevron. They are trimmed to their capitals so the row centers the capitals on the funnel in any font.',
+  },
+  {
     part: 'actions',
     element: 'div',
     required: false,

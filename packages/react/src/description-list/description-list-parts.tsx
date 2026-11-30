@@ -362,7 +362,9 @@ export function DescriptionListDescription({
             onKeyDown={remember}
             type="button"
           >
-            {current ? list.t('collapse') : list.t('reveal')}
+            <span data-part="label" data-part-label="">
+              {current ? list.t('collapse') : list.t('reveal')}
+            </span>
             <Icon>
               <Glyph name="chevron-down" />
             </Icon>

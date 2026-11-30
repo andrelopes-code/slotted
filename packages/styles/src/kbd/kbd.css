@@ -367,6 +367,20 @@
     }
   }
 
+  /**
+   * A key or a combination written into a sentence takes no height of its own
+   * in the line: its margin box is a line of no height through its center, so
+   * the box is drawn where `middle` puts it and the line box is the
+   * sentence's. Its extent counted otherwise, and in a face whose ascent and
+   * descent are not the usual pair it reached past the line's: a 16-pixel
+   * sentence on 24-pixel lines grew to 26.3 pixels around one key. A key
+   * inside a combination is a flex item, which the combination places.
+   */
+  [data-ui-kbd][data-part-root][data-size='inherit']:not([data-ui-kbd][data-part-shortcut] > *),
+  [data-ui-kbd][data-part-shortcut][data-size='inherit'] {
+    margin-block: calc(var(--_size) / -2);
+  }
+
   /* ── Painting ──────────────────────────────────────────────────────────── */
 
   /**

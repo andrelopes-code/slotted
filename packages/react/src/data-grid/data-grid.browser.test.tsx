@@ -268,6 +268,58 @@ describe('DataGrid group row over an aggregating first column', () => {
 });
 
 /**
+ * A group row's label stays in view while the columns scroll sideways. The
+ * first cell was sticky but as wide as the row it sticks in, 1060px against a
+ * 630px scroller on the docs grouping example, so it had no room to move and
+ * the label left with the columns: 42px from the scroller's start before a
+ * 430px scroll, -388px after. Held to the scroller's width, the cell sticks;
+ * an aggregate after it keeps its column, and the label stops at its start.
+ */
+describe('DataGrid group row scrolled sideways', () => {
+  it.each([
+    ['without aggregates', undefined],
+    ['before an aggregate', 'sum' as const],
+  ])('keeps its label inside the scroller %s', async (_, aggregate) => {
+    const { container } = render(
+      <div style={{ inlineSize: 360 }}>
+        <DataGrid<Entry>
+          aria-label="Entries"
+          columnOverflow="scroll"
+          columns={[
+            { id: 'group', label: 'Group', accessor: () => 'Northwind' },
+            { id: 'payee', label: 'Payee', width: 300 },
+            { id: 'note', label: 'Note', accessor: () => 'Settled', width: 300 },
+            { id: 'amount', label: 'Amount', kind: 'number', width: 120, aggregate },
+          ]}
+          defaultColumnState={{ hidden: ['group'] }}
+          defaultQuery={{ ...emptyQuery(), group: ['group'] }}
+          rowKey="id"
+          rows={ROWS.slice(0, 5)}
+          virtualize={false}
+        />
+      </div>,
+    );
+    await frame();
+    await frame();
+    const scroller = container.querySelector<HTMLElement>('[data-part="scroll"]')!;
+    const group = container.querySelector<HTMLElement>('[data-part="group-row"]')!;
+    const label = group.querySelector<HTMLElement>('[role="gridcell"]:first-child > span')!;
+
+    scroller.scrollLeft = scroller.scrollWidth - scroller.clientWidth;
+    await frame();
+    await frame();
+    const view = scroller.getBoundingClientRect();
+    const text = label.getBoundingClientRect();
+    const sum = group.querySelector<HTMLElement>('[data-aggregate]');
+
+    expect(scroller.scrollLeft).toBeGreaterThan(300);
+    expect(text.left).toBeGreaterThanOrEqual(view.left);
+    expect(text.right).toBeLessThanOrEqual(view.right);
+    if (sum) expect(text.right).toBeLessThanOrEqual(sum.getBoundingClientRect().left);
+  });
+});
+
+/**
  * `data-align` is a name other families write with another meaning: an Inline
  * in a cell centers its items across the flow, and the grid's alignment rules
  * reach only the grid's own cells.

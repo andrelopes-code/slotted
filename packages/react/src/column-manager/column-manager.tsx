@@ -41,7 +41,7 @@ import {
 
 import { Button } from '../button';
 import { Checkbox } from '../checkbox';
-import { Drawer, DrawerPanel, useDrawer } from '../drawer';
+import { Drawer, DrawerPanel, DrawerResizer, useDrawer } from '../drawer';
 import { useMessages } from '../i18n';
 import { Glyph, Icon } from '../icon';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../menu';
@@ -822,7 +822,12 @@ export function ColumnManager<Row = unknown>({
         size="sm"
       >
         <DrawerBridge trigger={triggerNode} />
-        <DrawerPanel aria-labelledby={titleId}>{panelNode}</DrawerPanel>
+        <DrawerPanel aria-labelledby={titleId}>
+          {panelNode}
+          {/* A pane beside a grid is one the reader sizes: long descriptions
+              wrap on three lines in the 252-pixel drawer. */}
+          <DrawerResizer aria-label={t('title')} />
+        </DrawerPanel>
       </Drawer>
     );
   }

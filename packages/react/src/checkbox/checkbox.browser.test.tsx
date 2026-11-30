@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { TextField } from '../text-field';
+import { VisuallyHidden } from '../visually-hidden';
 import { Checkbox } from './checkbox';
 
 /**
@@ -100,6 +101,46 @@ function row(variant: 'control' | 'plain', gap: string, height: string) {
 }
 
 /** The box of the label's `::after`, from its used insets against the label. */
+/**
+ * A box named by hidden text, as in a table row or a data list, has no label
+ * for the wash to reach, and the wash still stood half the label gap off the
+ * box: 28 pixels square at `md`, six pixels off a 16-pixel box, and three
+ * pixels from the edge of a data-list row. It is the target now, the 24-pixel
+ * square the pointer hits, centered on the box at every size and gap.
+ */
+describe('a checkbox named by hidden text', () => {
+  it.each(
+    (['sm', 'md', 'lg'] as const).flatMap((size) =>
+      (['8px', '12px', '16px'] as const).map((gap) => ({ gap, size })),
+    ),
+  )('washes the 24-pixel target around the box: $size, gap $gap', ({ gap, size }) => {
+    const { container } = render(
+      <div
+        style={
+          {
+            '--slotted-control-label-gap-sm': gap,
+            '--slotted-control-label-gap-md': gap,
+            '--slotted-control-label-gap-lg': gap,
+          } as CSSProperties
+        }
+      >
+        <Checkbox size={size}>
+          <VisuallyHidden>Select Acme Logistics</VisuallyHidden>
+        </Checkbox>
+      </div>,
+    );
+    const root = container.querySelector('[data-ui="checkbox"]')!;
+    const box = root.querySelector('input')!.getBoundingClientRect();
+    const halo = haloBox(root.querySelector('label')!);
+
+    expect(root.hasAttribute('data-label-hidden')).toBe(true);
+    expect(halo.bottom - halo.top).toBeCloseTo(24, 0);
+    expect(halo.right - halo.left).toBeCloseTo(24, 0);
+    expect((halo.top + halo.bottom) / 2).toBeCloseTo(box.top + box.height / 2, 0);
+    expect((halo.left + halo.right) / 2).toBeCloseTo(box.left + box.width / 2, 0);
+  });
+});
+
 function haloBox(label: HTMLElement) {
   const box = label.getBoundingClientRect();
   const style = getComputedStyle(label, '::after');

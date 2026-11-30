@@ -70,7 +70,7 @@
     "reorder": "within the zone, never across: withColumnMoved over the zone's ids in the state's order. A pointer drag through @slotted/core/drag with one vertical container per section; Alt+ArrowUp/Down on the handle is the controller's moveBy, then messages.moved is announced and focus stays on the handle",
     "pin": "the pin menu asks withColumnPinned with the reason the menu reports; a column pinned to the start joins the start zone last and one pinned to the end joins the end zone first, next to the middle, as withColumnPinned writes it",
     "confirm": "under apply=confirm every action edits a draft read from the state when the layer opens; Apply asks once with the reason submit; Cancel, Escape and any close of the layer discard the draft",
-    "presentation": "popover composes the popover family anchored on the trigger at size lg, the root --slotted-column-manager-inline-size wide; drawer composes the drawer family at side end, size sm; inline renders the root in place, for a host the application already owns"
+    "presentation": "popover composes the popover family anchored on the trigger at size lg, the root --slotted-column-manager-inline-size wide; drawer composes the drawer family at side end, size sm, with the drawer's resizer named by the title text, so the reader can widen the pane; inline renders the root in place, for a host the application already owns"
   },
   "itemAttributes": {
     "hidden": "data-hidden",

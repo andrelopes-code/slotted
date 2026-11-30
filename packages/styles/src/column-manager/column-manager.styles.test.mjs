@@ -108,7 +108,24 @@ test('answers its own width and regroups the footer below 20rem', () => {
   assert.match(css, /@container column-manager \(max-width: 20rem\)/);
 });
 
+/** Two equal columns cut `Restore defaults` to `Restore defa…` in the 252-pixel drawer. */
+test('never cuts a footer action to fit the narrow footer', () => {
+  const narrow = css.slice(css.indexOf('@container column-manager (max-width: 20rem)'));
+
+  assert.doesNotMatch(narrow, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(narrow, /\[data-part-apply\]\) \{\s*flex: 1 0 auto;/);
+});
+
 test('styles the count on the trigger the family marks, not on any button', () => {
   assert.ok(normalized.includes('[data-column-manager-trigger] [data-part-count]{'));
   assert.ok(!normalized.includes('[data-ui-button] [data-part-count]'));
+});
+
+/** `Order Required` read as one name: a disc stands between the label and its status. */
+test('sets the status apart from the label behind a drawn disc', () => {
+  const dot = normalized.match(/\[data-part-status\]::before\{([^}]*)\}/)?.[1] ?? '';
+
+  assert.match(dot, /content:''/);
+  assert.ok(dot.includes('border:calc(var(--_dot) / 2) solid currentColor'));
+  assert.ok(dot.includes('vertical-align:calc((((1cap + 1ex) / 2) - var(--_dot)) / 2)'));
 });

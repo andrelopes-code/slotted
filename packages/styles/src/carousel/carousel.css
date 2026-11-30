@@ -205,6 +205,20 @@
     translate: var(--slotted-carousel-overscroll, none);
   }
 
+  /**
+   * A vertical viewport divides its height into one band per slide, and a
+   * block fills a band's width but not its height: two 68-pixel cards stood at
+   * the top of two 152-pixel bands, 100 pixels apart where the gap is 16. The
+   * slide is a one-row grid, so what it holds fills the band and the space
+   * between two slides is the gap. A picture is not stretched: a replaced
+   * element aligns to the start of its area and keeps its proportions.
+   */
+  [data-ui-carousel][data-orientation='vertical'] > [data-part-viewport] > [data-part-slide] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   [data-ui-carousel][data-align='center'] > [data-part-viewport] > [data-part-slide] {
     scroll-snap-align: center;
   }

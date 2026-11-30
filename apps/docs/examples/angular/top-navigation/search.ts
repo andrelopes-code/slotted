@@ -89,7 +89,13 @@ import { SlText } from '@slotted/angular/typography';
           <div slTopNavigationActions>
             <button slTopNavigationNotifications><span slTopNavigationCount>3</span></button>
             <button slTopNavigationAccount>
-              <span slAvatar decorative name="Maria Chen" size="xs"></span>
+              <span
+                slAvatar
+                decorative
+                name="Maria Chen"
+                src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+                size="xs"
+              ></span>
             </button>
           </div>
         </header>

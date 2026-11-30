@@ -44,7 +44,12 @@ import {
           time="2026-09-12T10:15:00"
           title="Approved the revised quote for the shipment program"
         >
-          <span slTimelineMarker slAvatar name="Ana Ribeiro"></span>
+          <span
+            slTimelineMarker
+            slAvatar
+            name="Ana Ribeiro"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Ana%20Ribeiro&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          ></span>
         </li>
         <li
           slTimelineItem

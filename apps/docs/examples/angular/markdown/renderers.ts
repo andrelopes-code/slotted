@@ -22,7 +22,7 @@ import type { MarkdownNode } from '@slotted/core/markdown';
     <div slStack [gap]="4">
       <div slMarkdown size="md" [tree]="tree">
         <ng-template slMarkdownNode="mention" let-element>
-          <span slTag size="sm"
+          <span slTag inline size="sm"
             ><span slTagBody>&#64;{{ element.node?.value }}</span></span
           >
         </ng-template>

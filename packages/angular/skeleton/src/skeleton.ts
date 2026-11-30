@@ -57,6 +57,7 @@ import {
     '[attr.data-size]': 'size()',
     '[attr.data-animation]': 'animationValue()',
     '[attr.data-loading]': 'painted() ? "" : null',
+    '[attr.data-waiting]': 'waiting() ? "" : null',
     '[attr.aria-hidden]': 'ariaHidden()',
     '[attr.inert]': 'painted() ? "" : null',
     '[style.--slotted-skeleton-inline-size]': 'inlineSize()',
@@ -84,7 +85,14 @@ export class SlSkeleton {
     optional: true,
   });
 
-  readonly painted = computed(() => this.loading() ?? this.region?.painted() ?? true);
+  /* Inside a region's delay the box is laid out and not painted, so nothing
+     moves when it appears. */
+  readonly waiting = computed(
+    () => this.loading() === undefined && this.region?.waiting() === true,
+  );
+  readonly painted = computed(
+    () => (this.loading() ?? this.region?.painted() ?? true) || this.waiting(),
+  );
   readonly animationValue = computed(
     () =>
       this.animation() ??

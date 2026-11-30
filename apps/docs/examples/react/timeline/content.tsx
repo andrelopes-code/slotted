@@ -15,7 +15,12 @@ export default function TimelineContent() {
       <TimelineItem
         actor="Ana Ribeiro"
         description="Total changed from $4,200.00 to $3,860.00."
-        marker={<Avatar name="Ana Ribeiro" />}
+        marker={
+          <Avatar
+            name="Ana Ribeiro"
+            src="https://api.dicebear.com/11.x/lorelei/svg?seed=Ana%20Ribeiro&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
+          />
+        }
         time="2026-09-12T10:15:00"
         title="Approved the revised quote for the shipment program"
       />

@@ -669,3 +669,15 @@ test('refuses a press on busy rows through a veil, not an inherited property', (
     /position:relative/,
   );
 });
+
+/**
+ * A group row's first cell sticks to the scroller's start, and is held to the
+ * scroller's width: as wide as the row it spans it had no room to move, and
+ * the label left with the columns.
+ */
+test('holds the group row’s sticky label cell to the frame', () => {
+  const cell = rule("[data-ui-data-grid] [data-part-group-row] > [role='gridcell']:first-child");
+  assert.match(cell, /position:sticky;/);
+  assert.match(cell, /inset-inline-start:0;/);
+  assert.match(cell, /max-inline-size:var\(--slotted-data-grid-viewport,100%\);/);
+});

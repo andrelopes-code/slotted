@@ -262,6 +262,23 @@ describe('SlSkeletonRegion timing', () => {
     expect(region.hasAttribute('data-loading')).toBe(true);
   });
 
+  /**
+   * Below the delay nothing is drawn and nothing may move: every placeholder
+   * keeps the box it is about to paint, marked waiting, with its rows laid out.
+   */
+  it('reserves the boxes of its placeholders while it waits out the delay', () => {
+    const { fixture, box, text, rows } = mount((host) => host.delay.set(200));
+
+    expect(box.hasAttribute('data-loading')).toBe(true);
+    expect(box.hasAttribute('data-waiting')).toBe(true);
+    expect(text.hasAttribute('data-waiting')).toBe(true);
+    expect(rows().length).toBeGreaterThan(0);
+
+    vi.advanceTimersByTime(200);
+    fixture.detectChanges();
+    expect(box.hasAttribute('data-waiting')).toBe(false);
+  });
+
   /** The flash: data that arrives before the delay draws no placeholder at all. */
   it('never paints when the data arrives inside the delay', () => {
     const { fixture, host, region } = mount((instance) => instance.delay.set(200));

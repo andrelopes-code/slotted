@@ -37,7 +37,10 @@ export function SkeletonText({
 }: SkeletonTextProps) {
   const defaults = useSkeletonDefaults();
   const region = useSkeletonRegion();
-  const painted = loading ?? region?.loading ?? true;
+  /* Inside a region's delay the box is laid out and not painted, so nothing
+     moves when it appears. */
+  const waiting = loading === undefined && region?.waiting === true;
+  const painted = (loading ?? region?.loading ?? true) || waiting;
   const resolvedAnimation = animation ?? region?.animation ?? defaults.animation ?? 'shimmer';
   const resolvedLastLine = lastLineSize ?? defaults.lastLineSize;
 
@@ -56,6 +59,7 @@ export function SkeletonText({
       : null,
     'data-animation': resolvedAnimation,
     'data-loading': painted || undefined,
+    'data-waiting': waiting || undefined,
     'data-part': 'text',
     'data-ui': 'skeleton',
     inert: painted || undefined,
