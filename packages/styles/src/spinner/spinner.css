@@ -4,9 +4,8 @@
    * way — a button that is working, a select or combobox whose options are
    * still on their way — is drawn here, and a host names it and places it.
    *
-   * The pattern is Material's and the platform's progress ring: an arc that
-   * chases itself around a faint track, growing from its head and closing
-   * from its tail, so the eye reads work rather than a wheel.
+   * The pattern is the platform's progress ring: an arc of three tenths of
+   * the circle that turns over a faint track.
    *
    * The drawing is vector and inline: the host writes an `svg` of two circles
    * inside the box, the track and the arc, stroked in the host's ink. No
@@ -14,12 +13,15 @@
    * `data:` URLs, and a page whose policy allows images from its own origin
    * alone refused both: the ring was absent.
    *
-   * The turn is the box's `rotate`, which the compositor runs: the arc used to
-   * turn inside the mask image, which is rasterised again on the main thread
-   * for every frame, and with the main thread busy for two seconds the ring
-   * drew no frame at all (`tools/harness/scenarios/spinner-busy.mjs`). The
-   * dash still opens and travels on the main thread; under load the arc keeps
-   * turning at the length it had.
+   * The turn is the box's `rotate`, which the compositor runs, and it is the
+   * only motion: the arc used to turn inside the mask image, which is
+   * rasterised again on the main thread for every frame, and with the main
+   * thread busy for two seconds the ring drew no frame at all
+   * (`tools/harness/scenarios/spinner-busy.mjs`). The arc then opened and
+   * closed by an animated dash, which the main thread runs: on a page whose
+   * main thread stalled 40 ms in every 70, the arc's ends changed speed three
+   * to six times more than on a calm page, and the ring shook. An arc of one
+   * length moves with the box alone.
    *
    * It was gradients before the masks — a conic arc, two radial caps and a
    * radial mask, three angles animated as custom properties. A conic
@@ -35,8 +37,7 @@
   [data-ui-spinner] {
     --_size: var(--slotted-spinner-size, var(--slotted-control-icon-size-md, 16px));
 
-    /* A turn and a dash out of step, so the arc never comes back to the same place. */
-    animation: slotted-spinner-turn calc(var(--slotted-duration-loop-slow) * 1.25) linear infinite;
+    animation: slotted-spinner-turn var(--slotted-duration-loop) linear infinite;
     block-size: var(--_size);
     color: inherit;
     display: inline-block;
@@ -70,15 +71,10 @@
     stroke-opacity: 0.2;
   }
 
-  /*
-   * The arc: a dash of one to seventy hundredths of the circle that opens in
-   * the first half of the cycle and travels on in the second, from the top.
-   * Each half eases on its own.
-   */
+  /* The arc: three tenths of the circle, from the top. */
   [data-ui-spinner] > svg > circle:last-child {
-    animation: slotted-spinner-arc var(--slotted-duration-loop-slow) infinite;
     rotate: -90deg;
-    stroke-dasharray: 1 150;
+    stroke-dasharray: 30 70;
     stroke-linecap: round;
     transform-origin: center;
   }
@@ -86,23 +82,6 @@
   @keyframes slotted-spinner-turn {
     to {
       rotate: 360deg;
-    }
-  }
-
-  @keyframes slotted-spinner-arc {
-    0% {
-      animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
-      stroke-dasharray: 1 150;
-      stroke-dashoffset: 0;
-    }
-    50% {
-      animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
-      stroke-dasharray: 70 150;
-      stroke-dashoffset: -28;
-    }
-    100% {
-      stroke-dasharray: 70 150;
-      stroke-dashoffset: -99;
     }
   }
 
@@ -115,8 +94,7 @@
 
   /* Still: a track with an arc of three quarters resting on it. */
   @media (prefers-reduced-motion: reduce) {
-    [data-ui-spinner],
-    [data-ui-spinner] > svg > circle:last-child {
+    [data-ui-spinner] {
       animation: none;
     }
 

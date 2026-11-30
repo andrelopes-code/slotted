@@ -78,19 +78,21 @@ test('is drawn to the measure of the glyph it stands in for', () => {
 
 /**
  * The box turns by `rotate`, which the compositor runs while the main thread
- * is busy; the dash opens and travels on its own cycle, out of step with the
- * turn. `tools/harness/scenarios/spinner-busy.mjs` counts the frames.
+ * is busy (`tools/harness/scenarios/spinner-busy.mjs` counts the frames), and
+ * nothing else moves. A dash animated on the arc runs on the main thread: on a
+ * page whose main thread stalls 40 ms in every 70, the arc's ends changed speed
+ * three to six times more than on a calm page, and the ring shook.
  */
-test('turns the box on the compositor and chases its tail on the arc', () => {
+test('moves on the compositor alone: the box turns and the arc keeps its length', () => {
   assert.match(
     rule(ui),
-    /animation:slotted-spinner-turn calc\(var\(--slotted-duration-loop-slow\) \* 1\.25\) linear infinite/,
+    /animation:slotted-spinner-turn var\(--slotted-duration-loop\) linear infinite/,
   );
   assert.match(normalized, /@keyframes slotted-spinner-turn\{to\{rotate:360deg;\}\}/);
-  const arc = normalized.split('@keyframes slotted-spinner-arc{')[1] ?? '';
-  assert.match(arc, /stroke-dasharray:1 150;stroke-dashoffset:0/);
-  assert.match(arc, /stroke-dasharray:70 150;stroke-dashoffset:-28/);
-  assert.match(arc, /stroke-dasharray:70 150;stroke-dashoffset:-99/);
+  assert.doesNotMatch(normalized, /@keyframes slotted-spinner-arc/);
+  const arc = rule(`${ui} > svg > circle:last-child`);
+  assert.match(arc, /stroke-dasharray:30 70/);
+  assert.doesNotMatch(arc, /animation/);
 });
 
 test('arrives on a fade rather than a cut', () => {

@@ -39,7 +39,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 200, height: 200 } });
   await page.setContent(
     /* The loop duration is the default theme's, which this page does not load. */
-    `<!doctype html><style>${css}</style><div style="color:#000;padding:20px;--slotted-spinner-size:48px;--slotted-duration-loop-slow:1.6s">${ring}</div>`,
+    `<!doctype html><style>${css}</style><div style="color:#000;padding:20px;--slotted-spinner-size:48px;--slotted-duration-loop:1.1s">${ring}</div>`,
   );
   await page.waitForTimeout(300);
 
