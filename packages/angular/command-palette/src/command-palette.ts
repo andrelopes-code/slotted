@@ -147,7 +147,6 @@ export class SlCommandPaletteEmpty {
         [size]="resolvedSize()"
         [outsidePress]="resolvedOutsidePress()"
         [initialFocus]="inputElement()"
-        escape="none"
         fullScreen="narrow"
         placement="top"
         surface="plain"
@@ -940,6 +939,24 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
   }
 
   protected onDialogRequest(request: DialogChangeRequest) {
+    /**
+     * Escape takes one step back before it closes: the query first, then the
+     * page. The layer answers the key wherever focus is; heard on the input
+     * alone, it did nothing once a press on the scrim had taken focus away.
+     */
+    if (request.reason === 'escape') {
+      const source = request.source instanceof Event ? request.source : undefined;
+      if (this.query() !== '') {
+        request.cancel();
+        this.setQuery('', 'clear', source);
+        return;
+      }
+      if (this.pages().length > 0) {
+        request.cancel();
+        this.setPages(this.pages().slice(0, -1), 'keyboard', source);
+        return;
+      }
+    }
     const reason: CommandPaletteOpenReason =
       request.reason === 'outsidePress' || request.reason === 'escape'
         ? request.reason
@@ -1023,6 +1040,9 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
         return;
       }
       case 'Escape':
+        /* A palette in a layer hears Escape through the layer, wherever focus
+           is; only the inline one, which has no layer, answers it here. */
+        if (!this.inline()) return;
         if (this.query() !== '') {
           event.preventDefault();
           event.stopPropagation();
@@ -1033,11 +1053,6 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
           event.preventDefault();
           event.stopPropagation();
           this.setPages(this.pages().slice(0, -1), 'keyboard', event);
-          return;
-        }
-        if (!this.inline()) {
-          event.preventDefault();
-          this.setOpen(false, 'escape', event);
         }
         return;
       case 'Backspace':

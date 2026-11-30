@@ -92,7 +92,10 @@
     border-radius: var(--_trigger-radius);
     box-sizing: border-box;
     color: inherit;
-    cursor: default;
+    /* The hand (SL11): the trigger is pressed as the menu items under it are,
+       and drew the arrow beside items, tabs and navigation triggers that draw
+       the hand. */
+    cursor: pointer;
     font: inherit;
     /* A trigger is a label a reader scans, not a call to action. Control
        typography sets a control's own weight at semibold, which reads as five

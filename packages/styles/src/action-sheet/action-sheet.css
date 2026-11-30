@@ -23,8 +23,12 @@
    * list, which a group may hold one level down.
    */
   [data-ui-action-sheet] {
-    /** The row's inset, which the header, every item and the footer share. */
-    --_inset: var(--slotted-control-padding-inline-lg, 16px);
+    /**
+     * The row's inset, which the header, every item and the footer share: the
+     * drawer's own inset, so the sheet's words start where a bottom drawer's
+     * do (16 pixels before, 20 now).
+     */
+    --_inset: var(--slotted-space-7, 1.25rem);
     --_gap: var(--slotted-control-gap-lg, 8px);
     /**
      * The words of an action. The body step under a fine pointer, where the
@@ -60,13 +64,14 @@
     --_list-inset: var(--slotted-space-2, 0.25rem);
 
     /**
-     * Every row of the panel's grid. The panel of a bottom sheet is four rows —
-     * resizer, header, body, footer — with the body the one flexible row. A box
-     * auto-placed in the first row alone sits in an `auto` track, which a capped
-     * panel does not shrink below its content; spanning all four puts the
-     * flexible row under the root, and the list is what scrolls.
+     * The row under the grip. The panel of a `drag="panel"` sheet is as tall as
+     * its content, which the sheet measures off its rows and writes back as the
+     * panel's minimum height; its last row takes what is left of that height.
+     * A root that spanned the last row grew with the height it was measured
+     * for: rows on half pixels each rounded up, and the sheet climbed two
+     * pixels a frame to the top of the screen.
      */
-    grid-row: 1 / -1;
+    grid-row: 2;
     /**
      * The family's measure. The binding hands the same value to `drawer`'s
      * panel as `--slotted-drawer-sheet-inline-size`, so the panel and the root
@@ -101,9 +106,10 @@
   /* ── Header ───────────────────────────────────────────────────────────── */
 
   /**
-   * The title is the context and the actions are the content, so the title is
-   * set small and the actions large — the hierarchy UIKit and Ionic draw, and
-   * the reverse of `drawer`, whose title names a task the body carries out.
+   * The header is a bottom drawer's: its title and description sizes, under
+   * the same grip. The sheet is drawn on `drawer` and opens beside drawers of
+   * the same application, and a smaller title of its own made the two read as
+   * two unrelated surfaces.
    */
   [data-ui-action-sheet] > [data-part-header] {
     border-block-end: var(--_rule-size) solid var(--_rule);
@@ -119,7 +125,7 @@
       --slotted-font-family-heading,
       var(--slotted-font-family-sans, ui-sans-serif, system-ui, sans-serif)
     );
-    font-size: var(--slotted-font-size-md, 0.875rem);
+    font-size: var(--slotted-font-size-lg, 1rem);
     font-weight: var(--slotted-font-weight-semibold, 600);
     line-height: var(--slotted-line-height-md, 1.5);
     margin: 0;
@@ -128,8 +134,8 @@
 
   [data-ui-action-sheet] [data-part-message] {
     color: var(--_muted);
-    font-size: var(--slotted-font-size-sm, 0.8125rem);
-    line-height: var(--slotted-line-height-sm, 1.45);
+    font-size: var(--slotted-font-size-md, 0.875rem);
+    line-height: var(--slotted-line-height-md, 1.5);
     margin: 0;
     overflow-wrap: anywhere;
   }
@@ -321,6 +327,23 @@
     grid-row: 1;
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  /**
+   * The mark centers on the label's first line box, and a face decides where
+   * its capitals stand inside it: measured across six faces, the mark sat from
+   * 3.5 pixels above to 4.5 below the capitals. Trimmed to the cap and the
+   * baseline, with the line's height given back as padding, the first line
+   * box is centered on the capitals and the mark with it (0.5 at most).
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-action-sheet]
+      [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   [data-ui-action-sheet] [data-part-description] {

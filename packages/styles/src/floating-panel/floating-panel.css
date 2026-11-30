@@ -13,9 +13,21 @@
    */
   [data-ui-floating-panel][data-part-root] {
     --_inset: var(--slotted-floating-panel-inset, var(--slotted-space-6, 16px));
+    /**
+     * The panel's own padding, which the body uses and the header lines its
+     * glyphs on: the grip's glyph starts on the body's start edge and the close
+     * glyph ends on its end edge.
+     */
+    --_padding: var(--slotted-floating-panel-padding, var(--slotted-space-6, 1rem));
+    --_control: var(--slotted-control-inner-size-md, 24px);
+    --_glyph: var(--slotted-control-icon-size-md, 16px);
     background-color: var(--slotted-floating-panel-surface, var(--slotted-surface-raised, Canvas));
+    /**
+     * The edge every raised surface of the library draws (popover, menu,
+     * drawer): the strong border drew a dark frame no other layer has.
+     */
     border: var(--slotted-border-width-thin, 1px) solid
-      var(--slotted-floating-panel-border-color, var(--slotted-border-strong, CanvasText));
+      var(--slotted-floating-panel-border-color, var(--slotted-border-subtle, CanvasText));
     border-radius: var(--slotted-floating-panel-radius, var(--slotted-radius-lg, 8px));
     box-shadow: var(--slotted-floating-panel-shadow, var(--slotted-shadow-lg, none));
     -webkit-backdrop-filter: var(--slotted-floating-panel-backdrop-filter, none);
@@ -33,6 +45,15 @@
     /* One limit in a corner and at a place: a move never resizes the panel. */
     max-block-size: calc(100dvh - 2 * var(--_inset));
     max-inline-size: calc(100vw - 2 * var(--_inset));
+    /**
+     * A tool's measure. Sized by its content alone, a panel of three short
+     * lines was 170 pixels wide and its title and close crowded the grip.
+     */
+    min-inline-size: min(
+      var(--slotted-floating-panel-min-inline-size, 18rem),
+      calc(100vw - 2 * var(--_inset))
+    );
+    overflow: hidden;
     position: fixed;
     translate: clamp(0px, var(--_x, 0px), calc(100vw - 100%))
       clamp(0px, var(--_y, 0px), calc(100dvh - 100%));
@@ -72,6 +93,12 @@
     inset-inline-end: var(--_inset);
   }
 
+  /**
+   * The header is a control row: a control's height, the panel's padding less
+   * the space a glyph leaves in its 24-pixel box, so the glyphs line up with
+   * the body's edges. It was 32 pixels tall with 6 pixels at its sides, and
+   * its words stood 10 pixels in from the body's.
+   */
   [data-ui-floating-panel] > [data-part-handle] {
     align-items: center;
     border-block-end: var(--slotted-border-width-thin, 1px) solid
@@ -79,8 +106,9 @@
     cursor: grab;
     display: flex;
     gap: var(--slotted-space-3, 0.375rem);
+    min-block-size: var(--slotted-control-height-lg, 40px);
     padding-block: var(--slotted-space-2, 0.25rem);
-    padding-inline: var(--slotted-space-3, 0.375rem);
+    padding-inline: calc(var(--_padding) - (var(--_control) - var(--_glyph)) / 2);
     /* A press on the handle is a drag, never a scroll of the page. */
     touch-action: none;
     user-select: none;
@@ -96,27 +124,48 @@
       --slotted-font-family-heading,
       var(--slotted-font-family-sans, system-ui, sans-serif)
     );
-    font-size: inherit;
+    font-size: var(--slotted-font-size-md, 0.875rem);
     font-weight: var(--slotted-font-weight-semibold, 600);
+    line-height: var(--slotted-line-height-md, 1.5);
     margin: 0;
     min-inline-size: 0;
-    overflow: hidden;
+    /* Clipped along the line only, so the trimmed words keep their accents
+       and descenders. */
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /**
+   * The header centers the title's line box between the grip and the close,
+   * and a face decides where its capitals stand inside it: measured across six
+   * faces, the title sat from 2.5 pixels above to 3.4 below the glyphs.
+   * Trimmed to the cap and the baseline, with the line's height given back as
+   * padding, it is centered on its capitals (0.5 at most).
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-floating-panel]
+      > [data-part-handle]
+      > [data-part-title]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   [data-ui-floating-panel] > [data-part-handle] > :is([data-part-grip], [data-part-close]) {
     align-items: center;
     appearance: none;
     background-color: transparent;
-    block-size: var(--slotted-control-inner-size-md, 24px);
+    block-size: var(--_control);
     border: 0;
     border-radius: var(--slotted-radius-sm, 4px);
     color: var(--slotted-text-muted, GrayText);
     cursor: inherit;
     display: inline-flex;
     flex: none;
-    inline-size: var(--slotted-control-inner-size-md, 24px);
+    inline-size: var(--_control);
     justify-content: center;
     padding: 0;
   }
@@ -141,7 +190,7 @@
   [data-ui-floating-panel] > [data-part-body] {
     min-block-size: 0;
     overflow: auto;
-    padding: var(--slotted-space-5, 0.75rem);
+    padding: var(--_padding);
   }
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {

@@ -342,16 +342,24 @@
    * the label, where it was.
    *
    * A press answers at once and releases at the control's own pace. The
-   * active rules set the transition into the state to the instant step,
-   * so the fill, the shadow and the shift land on the same frame the button
-   * went down on; the base rule's duration is what the release eases out
-   * with, because a transition's timing is read from the state being
-   * entered. A filled control drops one hairline and loses its shadow —
-   * Primer's press, chosen over Radix's brightness filter: the control that
-   * was lifted off the page is put down on it. A bare control has no shadow
-   * to lose and nothing to put down, so it takes the darker neutral ground
-   * and nothing moves.
+   * active rule sets the transition into the state to the instant step, so
+   * the fill, the shadow and the shift land on the same frame the button went
+   * down on; the base rule's duration is what the release eases out with,
+   * because a transition's timing is read from the state being entered.
+   *
+   * The press is one motion for every variant, every shape and a toggle in
+   * either state: the control drops one hairline and loses its shadow —
+   * Primer's press, chosen over Radix's brightness filter. A ghost control
+   * has no shadow to lose and still drops, because a row that holds a solid
+   * and a ghost action is one row of buttons, and a press that moved one of
+   * them and not the other read as two kinds of control. The variant rules
+   * below change only the ground.
    */
+  [data-ui-button]:active:not(:disabled):not([data-disabled]):not([data-loading]) {
+    box-shadow: none;
+    transform: translateY(var(--slotted-border-width-thin, 1px));
+    transition-duration: var(--slotted-duration-instant);
+  }
 
   [data-ui-button][data-variant='solid']:hover:not(:disabled):not([data-disabled]):not(
       [data-loading]
@@ -363,9 +371,6 @@
       [data-loading]
     ):not([data-pressed]) {
     background: var(--_solid-active, Highlight);
-    box-shadow: none;
-    transform: translateY(var(--slotted-border-width-thin, 1px));
-    transition-duration: var(--slotted-duration-instant);
   }
 
   [data-ui-button][data-variant='outline']:hover:not(:disabled):not([data-disabled]):not(
@@ -384,7 +389,6 @@
       [data-loading]
     ):not([data-pressed]) {
     background: var(--_bare-active, var(--slotted-tone-secondary-subtle-active, ButtonFace));
-    transition-duration: var(--slotted-duration-instant);
   }
 
   /**
@@ -398,7 +402,6 @@
 
   [data-ui-button][data-pressed]:active:not(:disabled):not([data-disabled]):not([data-loading]) {
     background: var(--slotted-tone-accent-subtle-active, Highlight);
-    transition-duration: var(--slotted-duration-instant);
   }
 
   /* ── Focus ────────────────────────────────────────────────────────────── */
@@ -635,6 +638,12 @@
       [data-ui-button]:not([data-shape])[data-loading] [data-part-indicator] {
         opacity: 0;
         position: absolute;
+      }
+
+      /* The slot the ring stood in draws its glyph again: the band, not the ring, shows the wait. */
+      [data-ui-button]:not([data-shape])[data-loading]
+        :is([data-part-start], [data-part-end]):has(> [data-part-indicator]) {
+        visibility: visible;
       }
     }
   }
@@ -958,6 +967,11 @@
       [data-loading]
     ):not([data-pressed]) {
     background: transparent;
+  }
+
+  /* A control inside a sentence is part of the line, and the press does not move the line. */
+  [data-ui-button][data-inline]:active:not(:disabled):not([data-disabled]):not([data-loading]) {
+    transform: none;
   }
 
   [data-ui-button][data-inline]:not([data-shape]):disabled,

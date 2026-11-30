@@ -731,3 +731,13 @@ test('the navigation region scrolls what overflows it along the block axis', () 
   assert.match(body, /overflow-y: auto;/);
   assert.doesNotMatch(body, /overflow: hidden;/);
 });
+
+/**
+ * A skip link at rest is transparent and takes no press: the translate alone
+ * hid it only when the shell was the top of the document.
+ */
+test('draws a skip link nowhere until it is focused', () => {
+  const { body } = rule('[data-ui-app-shell] > [data-part-skip] > a:not(:focus-visible) {');
+  assert.match(body, /opacity: 0;/);
+  assert.match(body, /pointer-events: none;/);
+});

@@ -399,6 +399,25 @@ describe('SlCommandPalette in a dialog', () => {
     expect(document.activeElement).toBe(document.querySelector('[role="combobox"]'));
   });
 
+  /* A press on the scrim took focus off the field, and the field was the
+     only place Escape was heard: the palette could not be left any more. */
+  it('clears and closes with Escape when focus has left the field', () => {
+    key(document.body, 'k', { ctrlKey: true });
+    fixture.detectChanges();
+    const field = document.querySelector('[role="combobox"]') as HTMLInputElement;
+    field.value = 'in';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    field.blur();
+    key(document.body, 'Escape');
+    fixture.detectChanges();
+    expect(field.value).toBe('');
+    expect(host.open()).toBe(true);
+    key(document.body, 'Escape');
+    fixture.detectChanges();
+    expect(host.open()).toBe(false);
+  });
+
   it('opens on the hotkey and closes with Escape in steps', () => {
     key(document.body, 'k', { ctrlKey: true });
     fixture.detectChanges();

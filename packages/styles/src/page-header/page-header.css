@@ -553,6 +553,29 @@
     /* No transition on the size: text re-rasterised on every frame of a
        font-size change blurs and settles with a jolt, so the step is a cut. */
   }
+
+  /**
+   * The title stands on the axis of the buttons beside it, and the axis
+   * centers the heading's line box, inside which a face decides where its
+   * capitals stand: measured across six faces, the heading sat from 4.5 pixels
+   * above to 5.3 below the labels of the buttons. Trimmed to the cap and the
+   * baseline, with half of what each line held beyond the capitals given back
+   * as padding, the heading keeps its height and its first line's capitals
+   * are the center of its first line box, which is the axis.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-page-header]
+      > *
+      > [data-part-title-area]
+      > [data-part-title-row]
+      > [data-part-title]
+      > [data-part-heading]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
   [data-ui-page-header]:not([data-expanded])
     > *
     > [data-part-title-area]

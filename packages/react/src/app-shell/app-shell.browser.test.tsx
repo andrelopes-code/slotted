@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import type { CSSProperties, ReactNode } from 'react';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AppShell } from './app-shell';
@@ -192,5 +192,47 @@ describe('an absolutely positioned descendant of a scrolling region', () => {
 
     expect(scroller.scrollTop).toBe(100);
     expect(target.getBoundingClientRect().top).toBeCloseTo(before - 100, 0);
+  });
+});
+
+/**
+ * A skip link is hidden until it is focused. It was hidden only by being
+ * moved twice its height above the shell, which takes it off the screen when
+ * the shell is the top of the document. A shell below anything else — a
+ * preview, a page with a notice above it — painted both links over that
+ * content, 59 pixels above the banner.
+ */
+describe('a skip link at rest', () => {
+  it('is not drawn, wherever the shell stands, until it is focused', async () => {
+    render(
+      <div>
+        <div style={{ blockSize: 200 }} />
+        <AppShell>
+          <AppShellNav>
+            <AppShellNavBody>
+              <a href="#orders">Orders</a>
+            </AppShellNavBody>
+          </AppShellNav>
+          <AppShellMain>
+            <p>Orders</p>
+          </AppShellMain>
+        </AppShell>
+      </div>,
+    );
+    const links = [...document.querySelectorAll<HTMLElement>('[data-part="skip"] > a')];
+    expect(links.length).toBe(2);
+
+    for (const link of links) {
+      const box = link.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      expect(Number(getComputedStyle(link).opacity)).toBe(0);
+      expect(hit === link || link.contains(hit)).toBe(false);
+    }
+
+    await userEvent.tab();
+    const focused = document.activeElement as HTMLElement;
+    expect(links).toContain(focused);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(Number(getComputedStyle(focused).opacity)).toBe(1);
   });
 });

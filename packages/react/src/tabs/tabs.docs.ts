@@ -111,7 +111,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div, or the element render returns',
     required: false,
     purpose:
-      'A slot at the end of the tab row, for controls that act on what the tabs show. Put a Toolbar in it: one Tab stop however many buttons it holds.',
+      'A slot at the end of the tab row, for controls that act on what the tabs show. Put a Toolbar in it: one Tab stop however many buttons it holds, and its own inset keeps them off the edges of the row. A bare control keeps `--slotted-tabs-actions-inset` above and below it, and the row grows to hold that.',
   },
 ];
 

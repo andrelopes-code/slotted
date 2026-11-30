@@ -195,10 +195,10 @@ test('keeps saying which item is on when the group is unavailable', () => {
   assert.match(disabledEdge[1], /border-color:var\([^)]*disabled-border-color/);
 });
 /** The label keeps its string; the library truncates without removing content. */
-test('clips a long label rather than dropping it', () => {
+test('clips a long label along the line rather than dropping it', () => {
   assert.match(
     dense,
-    /\[data-part-label\]\{overflow:hidden;text-overflow:ellipsis;white-space:nowrap/,
+    /\[data-part-label\]\{min-inline-size:0;overflow-x:clip;text-overflow:ellipsis;white-space:nowrap/,
   );
 });
 

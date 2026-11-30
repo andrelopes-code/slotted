@@ -688,6 +688,39 @@
     }
   }
 
+  /**
+   * The mark and the close button are centered on the title's first line box,
+   * and a face decides where its capitals stand inside that box: measured
+   * across six faces, the close button sat from 3.75 pixels above to 4.25
+   * below the capitals of the title. The title is trimmed to the cap and the
+   * baseline and given half of what the line held beyond the capitals on each
+   * side, so it keeps its height and the capitals of its first line are the
+   * center of its first line box in every face. The close button stood at the
+   * top of the row; it takes the same margin the mark does.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-dialog]
+      > [data-part-viewport]
+      > [data-part-content]
+      > :is(form > [data-part-header], [data-part-header])
+      > [data-part-title]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    [data-ui-dialog]
+      > [data-part-viewport]
+      > [data-part-content]
+      > :is(form > [data-part-header], [data-part-header])
+      > [data-part-close] {
+      margin-block-start: calc(
+        (var(--_title-font-size) * var(--_title-line-height) - var(--_close-size)) / 2
+      );
+    }
+  }
+
   /* ── The close button ─────────────────────────────────────────────────── */
 
   /**

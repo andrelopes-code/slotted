@@ -425,6 +425,40 @@
     white-space: nowrap;
   }
 
+  /**
+   * The bar centers each action's line box, and a face decides where its
+   * capitals stand inside that box (`navigation-menu` records the measure). A
+   * section's words are trimmed to the cap and the baseline, with the line's
+   * height given back as padding, so the chevron centers on the capitals. A
+   * link that holds only words is a block, trimmed, with the control's height
+   * given back around the capitals, so it stands as tall as a section with
+   * its words on the same line.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-top-navigation]
+      :is([data-part-nav] > [data-part-list], [data-part-panel-list])
+      > [data-part-item]
+      > [data-part-trigger]
+      > [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    :where(
+        [data-ui-top-navigation]
+          :is([data-part-nav] > [data-part-list], [data-part-panel-list])
+          > [data-part-item]
+      )
+      > [data-part-link]:not(:has(> *)) {
+      display: inline-block;
+      min-block-size: 0;
+      padding-block: calc((var(--_control-height) - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   [data-ui-top-navigation]
     [data-part-item]:not([data-disabled])
     > [data-part-link]:not([data-current], [aria-current='page']):hover,
@@ -811,12 +845,19 @@
    * as the list holds an item of a priority that has folded; the script
    * shows it by the count it writes, which is what a list whose folded items
    * have all moved into the panel is left with.
+   *
+   * Both rules name the list: the list is the navigation menu's, whose own
+   * item rule shows every item with the same weight the hiding rule had, so
+   * whichever stylesheet loaded last decided. In React it was the menu's, and
+   * a bar with nothing folded drew `more` over an empty panel.
    */
-  [data-ui-top-navigation] [data-part-item]:has(> [data-part-more]) {
+  [data-ui-top-navigation] [data-part-list] > [data-part-item]:has(> [data-part-more]) {
     display: none;
   }
 
-  [data-ui-top-navigation] [data-part-item]:has(> [data-part-more][data-overflow]) {
+  [data-ui-top-navigation]
+    [data-part-list]
+    > [data-part-item]:has(> [data-part-more][data-overflow]) {
     display: flex;
   }
 

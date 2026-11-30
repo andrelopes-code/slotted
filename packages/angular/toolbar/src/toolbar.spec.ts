@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
+import { SlButton } from '@slotted/angular/button';
 import { provideSlotted } from '@slotted/angular/i18n';
 import { SlMenuItem } from '@slotted/angular/menu';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
@@ -379,5 +380,40 @@ describe('SlToolbar under overflow="menu"', () => {
     first.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'End' }));
 
     expect(document.activeElement).toBe(trigger());
+  });
+});
+
+describe('SlToolbar buttons', () => {
+  @Component({
+    standalone: true,
+    imports: [SlButton, SlToolbar],
+    template: `<div slToolbar aria-label="Order" [size]="size()">
+      <button slButton type="button">Refresh</button>
+      <button slButton type="button" size="lg" tone="accent" variant="solid">Save</button>
+    </div>`,
+  })
+  class ButtonsHost {
+    readonly size = signal<'sm' | 'md' | 'lg'>('sm');
+  }
+
+  it('hands its step, ghost and the secondary tone to the buttons on it, under what they state', async () => {
+    const fixture = TestBed.createComponent(ButtonsHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const [handed, stated] = [
+      ...(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLElement>),
+    ] as [HTMLElement, HTMLElement];
+
+    expect(handed.dataset['size']).toBe('sm');
+    expect(handed.dataset['variant']).toBe('ghost');
+    expect(handed.dataset['tone']).toBe('secondary');
+    expect(stated.dataset['size']).toBe('lg');
+    expect(stated.dataset['variant']).toBe('solid');
+    expect(stated.dataset['tone']).toBe('accent');
+
+    fixture.componentInstance.size.set('lg');
+    await fixture.whenStable();
+
+    expect(handed.dataset['size']).toBe('lg');
   });
 });

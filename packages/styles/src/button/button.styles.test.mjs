@@ -371,29 +371,38 @@ test('keeps an unavailable control legible, and leaves the disabled grey to :dis
 
 /**
  * A press answers at once and releases at the control's pace: the `:active`
- * rules enter on the instant step and the base rule's duration eases the
- * release. A filled control drops one hairline and loses its shadow — the
- * control that was lifted off the page is put down on it; a bare control has
- * nothing to put down, so only its ground changes, to the darker neutral step
- * that pairs with the neutral hover ground.
+ * rule enters on the instant step and the base rule's duration eases the
+ * release. Every variant, shape and toggle state drops one hairline and loses
+ * its shadow, so a row that mixes variants presses as one row; the variant
+ * rules change only the ground. A control inside a sentence does not move.
  */
-test('presses a filled control down by a hairline, and a bare one only in color', () => {
+test('presses every variant down by the same hairline, and changes only the ground per variant', () => {
   /* Every space taken out, because the selectors are reflowed across lines. */
   const compact = declarations.replace(/\s+/g, '');
   const block = (selector) => compact.split(`${selector}{`)[1]?.split('}')[0] ?? '';
-  const guard = ':not(:disabled):not([data-disabled]):not([data-loading]):not([data-pressed])';
-  const solid = block(`${ui}[data-variant='solid']:active${guard}`);
+  const enabled = ':not(:disabled):not([data-disabled]):not([data-loading])';
+  const guard = `${enabled}:not([data-pressed])`;
   assert.equal(
-    solid,
-    'background:var(--_solid-active,Highlight);box-shadow:none;transform:translateY(var(--slotted-border-width-thin,1px));transition-duration:var(--slotted-duration-instant);',
-  );
-  const bare = block(
-    `${ui}[data-variant='outline']:active${guard},${ui}[data-variant='ghost']:active${guard}`,
+    block(`${ui}:active${enabled}`),
+    'box-shadow:none;transform:translateY(var(--slotted-border-width-thin,1px));transition-duration:var(--slotted-duration-instant);',
   );
   assert.equal(
-    bare,
-    'background:var(--_bare-active,var(--slotted-tone-secondary-subtle-active,ButtonFace));transition-duration:var(--slotted-duration-instant);',
+    block(`${ui}[data-variant='solid']:active${guard}`),
+    'background:var(--_solid-active,Highlight);',
   );
+  assert.equal(
+    block(
+      `${ui}[data-variant='outline']:active${guard},${ui}[data-variant='ghost']:active${guard}`,
+    ),
+    'background:var(--_bare-active,var(--slotted-tone-secondary-subtle-active,ButtonFace));',
+  );
+  assert.equal(
+    block(`${ui}[data-pressed]:active${enabled}`),
+    'background:var(--slotted-tone-accent-subtle-active,Highlight);',
+  );
+  /* No variant moves on its own: the hairline is written once. */
+  assert.equal(compact.match(/transform:translateY/g)?.length, 1);
+  assert.equal(block(`${ui}[data-inline]:active${enabled}`), 'transform:none;');
   assert.doesNotMatch(
     declarations,
     /--_subtle-active/,
@@ -416,9 +425,8 @@ test('holds hover and active back for every stronger state', () => {
     );
   }
   /**
-   * Every one of these selectors mentions `[data-pressed]`, because the ones
-   * that are not about a toggle hold themselves back for it. What separates
-   * them is whether the compound targets it.
+   * The toggle's own two rules target `[data-pressed]`; every other rule either
+   * holds itself back for it or, like the press motion, applies to both states.
    */
   const momentary = weak.filter((candidate) => !/\[data-pressed\]:(hover|active)/.test(candidate));
   assert.equal(momentary.length + 2, weak.length, 'the toggle answers the pointer twice, no more');
@@ -520,6 +528,13 @@ test('waits behind the label rather than over it', () => {
     ?.split('}')[0];
   assert.ok(stepped?.includes('opacity:0'), 'the ring is drawn under the band');
   assert.ok(stepped.includes('position:absolute'), 'the ring keeps the width of the glyph');
+
+  const slot = dense
+    .split(
+      `${ui}:not([data-shape])[data-loading]:is([data-part-start],[data-part-end]):has(>[data-part-indicator]){`,
+    )[1]
+    ?.split('}')[0];
+  assert.ok(slot?.includes('visibility:visible'), 'the glyph the ring stood in for is not drawn');
 });
 
 /**

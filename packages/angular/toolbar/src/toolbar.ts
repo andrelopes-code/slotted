@@ -19,6 +19,8 @@ import {
   TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
+import { BUTTON_DEFAULTS_TOKEN } from '@slotted/angular/button';
+import type { ButtonDefaults } from '@slotted/angular/button';
 
 import { injectToolbarDefaults } from './toolbar-defaults';
 import type {
@@ -103,7 +105,9 @@ function ruleBetween(from: Element, to: Element) {
  * `button`, `link`, `checkbox`, `switch` and `text-field` — and a menu trigger,
  * and a consumer's own control — drop in unwrapped.
  *
- * **The bar paints itself and nothing inside it.** A bar out of action is
+ * **The bar paints itself, and hands its buttons their appearance.** Every
+ * button on the bar takes the bar's step, `ghost` and the `secondary` tone,
+ * unless it states its own. A bar out of action is
  * `<fieldset disabled>` around it: the platform disables every control inside,
  * and a natively disabled control cannot be focused, so the arrows skip exactly
  * those.
@@ -116,6 +120,7 @@ function ruleBetween(from: Element, to: Element) {
   styleUrl: '../../../styles/src/toolbar/toolbar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  providers: [provideBarButtons()],
   host: {
     'data-ui': 'toolbar',
     'data-ui-toolbar': '',
@@ -279,6 +284,31 @@ export class SlToolbar {
   }
 
   private collapse: CollapseHandle | null = null;
+}
+
+/**
+ * What the bar hands the buttons on it, through the button family's own
+ * defaults token, so an axis a button states itself still wins. The step is
+ * read through a getter so that a button's `computed` tracks the bar's signal
+ * rather than the value it had when the first button was created.
+ */
+function provideBarButtons() {
+  return {
+    provide: BUTTON_DEFAULTS_TOKEN,
+    useFactory: (): ButtonDefaults => {
+      const bar = inject(SlToolbar);
+      const inherited = inject(BUTTON_DEFAULTS_TOKEN, { skipSelf: true });
+
+      return {
+        ...inherited,
+        tone: 'secondary',
+        variant: 'ghost',
+        get size() {
+          return bar.resolvedSize();
+        },
+      };
+    },
+  };
 }
 
 /**

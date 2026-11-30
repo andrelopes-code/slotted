@@ -349,6 +349,24 @@
   }
 
   /**
+   * The segment centers the label's line box, and a face decides where its
+   * capitals stand inside that box: measured across six faces, the words sat
+   * from 2.75 pixels above to 2.25 below the icon beside them. Trimmed to the
+   * cap and the baseline, the box the segment centers is the capitals, and the
+   * padding gives the line its height back, as every trimmed label in the
+   * library does.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-segmented-control]
+      [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /**
    * ── The thumb ─────────────────────────────────────────────────────────
    *
    * One column wide, moved by its own width times the checked index. The

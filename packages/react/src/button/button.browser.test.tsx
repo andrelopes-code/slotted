@@ -57,27 +57,58 @@ describe('a control waiting in its glyph slot', () => {
     expect(ringBox.right).toBeLessThanOrEqual(slotBox.right);
   });
 
-  it('draws the ring in a button’s start slot, and not the glyph beside it', () => {
-    render(
-      <Button
-        loading
-        start={
-          <Icon>
-            <Glyph name="rotate-ccw" />
-          </Icon>
-        }
-      >
-        Refresh
-      </Button>,
-    );
-    const slot = document.querySelector('[data-part="start"]') as HTMLElement;
-    const glyph = slot.querySelector('[data-ui="icon"]') as HTMLElement;
-    const ring = slot.querySelector('[data-part="indicator"]') as HTMLElement;
+  /* Where the band can move, the band is the picture of the wait: the glyph
+     stays drawn and the ring steps out of sight. */
+  it('keeps the glyph of a button’s start slot drawn while the band shows the wait', () => {
+    render(<LoadingRefresh />);
+    const { glyph, ring } = startSlot();
 
-    expect(getComputedStyle(glyph).visibility).toBe('hidden');
-    expect(getComputedStyle(ring).visibility).toBe('visible');
+    expect(getComputedStyle(glyph).visibility).toBe('visible');
+    expect(getComputedStyle(ring).opacity).toBe('0');
+  });
+
+  /* Where it cannot, the ring is the picture, and it takes the glyph's box. */
+  it('draws the ring in a button’s start slot, and not the glyph beside it, under reduced motion', async () => {
+    await cdp().send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+
+    try {
+      render(<LoadingRefresh />);
+      const { glyph, ring } = startSlot();
+
+      expect(getComputedStyle(glyph).visibility).toBe('hidden');
+      expect(getComputedStyle(ring).visibility).toBe('visible');
+      expect(getComputedStyle(ring).opacity).toBe('1');
+    } finally {
+      await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+    }
   });
 });
+
+function LoadingRefresh() {
+  return (
+    <Button
+      loading
+      start={
+        <Icon>
+          <Glyph name="rotate-ccw" />
+        </Icon>
+      }
+    >
+      Refresh
+    </Button>
+  );
+}
+
+function startSlot() {
+  const slot = document.querySelector('[data-part="start"]') as HTMLElement;
+
+  return {
+    glyph: slot.querySelector('[data-ui="icon"]') as HTMLElement,
+    ring: slot.querySelector('[data-part="indicator"]') as HTMLElement,
+  };
+}
 
 /**
  * Squeezed in a row, a label broke inside its words — "Corri|gir", "Anul|ar" —

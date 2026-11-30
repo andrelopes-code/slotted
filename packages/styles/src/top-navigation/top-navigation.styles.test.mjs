@@ -345,3 +345,15 @@ test('never shrinks the brand under its marks', () => {
   assert.ok(narrowHome, 'no rule for home at the high step');
   assert.match(narrowHome.body, /grid-template-columns:\s*auto/);
 });
+
+/**
+ * The rule that hides `more` outweighs the navigation menu's item rule, which
+ * shows every item: at equal weight the stylesheet loaded last decided, and a
+ * bar with nothing folded drew `more` over an empty panel.
+ */
+test('hides more with more weight than the menu item rule', () => {
+  assert.match(
+    css,
+    /\[data-ui-top-navigation\] \[data-part-list\] > \[data-part-item\]:has\(> \[data-part-more\]\) \{\n\s*display: none;/,
+  );
+});

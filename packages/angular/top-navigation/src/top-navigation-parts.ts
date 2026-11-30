@@ -567,7 +567,8 @@ export class SlTopNavigationLink {
   standalone: true,
   exportAs: 'slTopNavigationTrigger',
   imports: [SlGlyph, SlIcon],
-  template: `<ng-content /><span data-part="indicator" data-part-indicator="" aria-hidden="true"
+  template: `<span data-part="label" data-part-label=""><ng-content /></span
+    ><span data-part="indicator" data-part-indicator="" aria-hidden="true"
       ><span slIcon><svg slGlyph name="chevron-down"></svg></span
     ></span>`,
   styleUrl: '../../../styles/src/navigation-menu/navigation-menu.css',

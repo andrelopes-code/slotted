@@ -165,7 +165,7 @@ export class SlNavigationMenuTriggerWiring {
   standalone: true,
   exportAs: 'slNavigationMenuTrigger',
   imports: [SlGlyph, SlIcon],
-  template: `<ng-content />
+  template: `<span data-part="label" data-part-label=""><ng-content /></span>
     <span data-part="indicator" data-part-indicator="" aria-hidden="true"
       ><span slIcon [directional]="vertical()"
         ><svg slGlyph [name]="vertical() ? 'chevron-right' : 'chevron-down'"></svg></span

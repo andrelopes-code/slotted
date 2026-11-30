@@ -1,5 +1,5 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -84,9 +84,12 @@ describe('ActionSheet', () => {
     const dialog = screen.getByRole('dialog', { name: 'Share report' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleDescription("Recipients see today's version.");
-    expect(screen.getByRole('menu', { name: 'Share report' })).toBeInTheDocument();
+    const menu = screen.getByRole('menu', { name: 'Share report' });
     expect(screen.getByRole('group', { name: 'Export' })).toBeInTheDocument();
-    expect(screen.getByRole('separator')).toBeInTheDocument();
+    /* Two separators: the list's own, and the drawer's resizer above the
+       header, the grip a bottom drawer draws. */
+    expect(within(menu).getByRole('separator')).toBeInTheDocument();
+    expect(dialog.querySelector('[data-part="resizer"]')).toHaveAttribute('role', 'separator');
   });
 
   it('wires the trigger to the panel it opens', () => {

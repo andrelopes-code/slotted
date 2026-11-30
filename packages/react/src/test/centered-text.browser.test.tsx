@@ -1,9 +1,11 @@
+import '@slotted/styles/column-manager/column-manager.css';
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { plainDate, plainDateTime, plainTime } from '@slotted/core/date';
 
+import { Button } from '../button';
 import { Calendar } from '../calendar';
 import { Clock } from '../clock';
 import { ColorPicker } from '../color-picker';
@@ -174,6 +176,21 @@ const CASES: readonly Case[] = [
 
 /** A tile of a grid of choices: one size, set by the control scale of the density. */
 const TILES: readonly Case[] = [
+  [
+    'column manager trigger count',
+    '[data-part-count]',
+    '[data-part-count]',
+    /* The trigger's markup as the binding writes it, without a manager to count. */
+    () => (
+      <Button data-column-manager-trigger="">
+        Columns
+        <span aria-hidden="true" data-part="count" data-part-count="">
+          11
+        </span>
+      </Button>
+    ),
+    'whole',
+  ],
   [
     'calendar day',
     '[data-part-cell]:not([data-outside-month], [data-selected]) [data-part-day]',

@@ -1,4 +1,4 @@
-import { SlDrawer } from '@slotted/angular/drawer';
+import { SlDrawer, SlDrawerResizer } from '@slotted/angular/drawer';
 import type { DrawerChangeRequest } from '@slotted/angular/drawer';
 import { injectMessages } from '@slotted/angular/i18n';
 import {
@@ -84,7 +84,7 @@ const MEASURE = 'var(--slotted-action-sheet-inline-size, 32rem)';
   selector: 'sl-action-sheet',
   standalone: true,
   exportAs: 'slActionSheet',
-  imports: [SlDrawer],
+  imports: [SlDrawer, SlDrawerResizer],
   template: `
     <sl-drawer
       #drawer
@@ -105,6 +105,8 @@ const MEASURE = 'var(--slotted-action-sheet-inline-size, 32rem)';
       (openChangeRequest)="fromDrawer($event)"
       (closed)="onClosed()"
     >
+      <!-- A bottom drawer's grip: the sheet drags and resizes as one. -->
+      <div slDrawerResizer></div>
       <div data-ui="action-sheet" data-ui-action-sheet="" data-part="root" data-part-root="">
         <ng-content />
       </div>

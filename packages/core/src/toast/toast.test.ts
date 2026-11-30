@@ -16,7 +16,15 @@ function recorder() {
   };
 }
 
-function store(options: Parameters<typeof createToastStore<Payload>>[0] = {}) {
+/**
+ * A store with a region drawing it, as an application has: a message on its way
+ * out stays until the region reports that its exit has finished. `drawn: false`
+ * is a store nothing has subscribed to.
+ */
+function store(
+  options: Parameters<typeof createToastStore<Payload>>[0] = {},
+  { drawn = true }: { drawn?: boolean } = {},
+) {
   const spoken = recorder();
   const reasons: ToastReason[] = [];
   const handle = createToastStore<Payload>({
@@ -24,6 +32,8 @@ function store(options: Parameters<typeof createToastStore<Payload>>[0] = {}) {
     onRequest: (request) => reasons.push(request.reason as ToastReason),
     ...options,
   });
+  if (drawn) handle.subscribe(() => undefined);
+
   return { handle, spoken, reasons };
 }
 
@@ -75,6 +85,37 @@ describe('the queue', () => {
 
     expect(titles(handle.snapshot.visible)).toEqual(['b', 'a']);
     expect(titles(handle.snapshot.queued)).toEqual(['c']);
+  });
+
+  /**
+   * A message on its way out keeps its place until the region says its exit
+   * has finished. With no region to draw it, that never happens: the message
+   * held a place in the limit for good, and what came after waited behind it.
+   */
+  it('lets a message nobody is drawing leave at once, so it holds no place in the limit', () => {
+    const { handle } = store({ limit: 2 }, { drawn: false });
+    handle.show({ data: { title: 'a' } });
+    handle.show({ data: { title: 'b' } });
+    handle.clear();
+    handle.show({ data: { title: 'c' } });
+
+    expect(titles(handle.snapshot.visible)).toEqual(['c']);
+    expect(handle.snapshot.queued).toEqual([]);
+  });
+
+  it('lets a message leave at once when the region that drew it goes away mid-exit', () => {
+    const { handle } = store({ limit: 2 }, { drawn: false });
+    const unsubscribe = handle.subscribe(() => undefined);
+    handle.show({ data: { title: 'a' } });
+    handle.show({ data: { title: 'b' } });
+    handle.dismiss(handle.snapshot.visible[0]!.id);
+
+    expect(handle.snapshot.visible.map((message) => message.status)).toContain('closing');
+
+    unsubscribe();
+    handle.show({ data: { title: 'c' } });
+
+    expect(titles(handle.snapshot.visible)).toEqual(['c', 'a']);
   });
 });
 

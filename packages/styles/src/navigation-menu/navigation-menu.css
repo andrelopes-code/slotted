@@ -270,6 +270,39 @@
     white-space: nowrap;
   }
 
+  /**
+   * The control centers the words' line box, and a face decides where its
+   * capitals stand inside that box: measured across six faces, the words sat
+   * from 2.5 pixels above to 3.5 below the chevron beside them. The trigger's
+   * words are trimmed to the cap and the baseline, so the box the trigger
+   * centers is the capitals, and the padding gives the line its height back.
+   *
+   * A top-level link that holds only words has no box of its own to trim: the
+   * text of a flex container is an anonymous box. It is a block instead,
+   * trimmed, with the control's height given back around the capitals as
+   * padding, so it stands as tall as a trigger with its words on the same line.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-navigation-menu]
+      > [data-part-list]
+      > [data-part-item]
+      > [data-part-trigger]
+      > [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    :where([data-ui-navigation-menu] > [data-part-list] > [data-part-item])
+      > [data-part-link]:not(:has(> *)) {
+      display: inline-block;
+      min-block-size: 0;
+      padding-block: calc((var(--_control-height) - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   [data-ui-navigation-menu]
     > [data-part-list]
     > [data-part-item]:not([data-disabled])

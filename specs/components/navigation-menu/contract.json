@@ -50,7 +50,7 @@
     "group": "a column of the panel with a title: role=group and aria-labelledby to group-label",
     "group-label": "a group's title in the small type and the muted ink",
     "icon": "a rich link's mark, aligned to the text of its label",
-    "label": "a rich link's title",
+    "label": "a rich link's title, and the words of a trigger",
     "description": "a rich link's description: two lines to the eye, whole in the DOM",
     "footer": "the panel's last row, under a rule: the consumer's call to action",
     "viewport": "the shared surface: ground, edge, shadow and radius, sized and placed from the measured content. data-open, and data-positioned once the script has placed it. Without script it is not drawn and the open content paints its own surface",

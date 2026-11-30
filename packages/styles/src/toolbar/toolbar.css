@@ -2,9 +2,10 @@
   /**
    * A set of controls that share one tab stop.
    *
-   * The family paints the bar and nothing inside it: every control keeps its
-   * own fill, its own states and its own type step, which is what lets one bar
-   * hold a small icon button beside a medium select. Three families arrange
+   * The sheet paints the bar and nothing inside it: every control keeps its
+   * own fill, its own states and its own type step. The component hands the
+   * buttons on the bar their default step and appearance through the button
+   * family's own defaults, which is where a button that states its own wins. Three families arrange
    * controls in a row and each owns one question — `button-group` owns the
    * shape of a run of actions, `tabs` owns the selection of a view, and this
    * one owns the keyboard.
@@ -35,6 +36,8 @@
      * maximum of itself.
      */
     --_pad: var(--_inset);
+    /* A link on the bar is set at the bar's type step, as the controls beside it are. */
+    --slotted-link-font-size: var(--_font-size);
 
     align-items: center;
     display: flex;
@@ -42,6 +45,24 @@
     gap: var(--slotted-toolbar-gap, var(--_gap));
     min-inline-size: 0;
     padding: var(--slotted-toolbar-inset, var(--_pad));
+  }
+
+  /**
+   * A line of text on the bar — "Page 2 of 3" between two arrows — stands
+   * beside controls whose labels are trimmed to their capitals, and the bar
+   * centers its line box: measured across six faces, it sat from 3.25 pixels
+   * above to 3.75 below the icon beside it. A text that is an item of the bar
+   * is trimmed to the cap and the baseline and given its height back as
+   * padding, so its capitals are centered on the bar as the labels are.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-toolbar]
+      > :where([data-ui-typography]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   [data-ui-toolbar][data-size='sm'] {

@@ -11,7 +11,7 @@
   "patternStatus": "No APG pattern describes an action sheet. The layer answers the modal dialog pattern and the list of actions answers the menu pattern, each item by item",
   "composes": ["drawer", "focus", "typeahead", "state"],
   "identity": {
-    "reason": "The family renders drawer with side=bottom and size=content, and its own root sits inside drawer's panel spanning every row of the panel's grid (grid-row: 1 / -1), so the panel's flexible row is the one that shrinks when the sheet reaches its cap and the root shrinks with it. drawer owns the layer, the scrim, the slide, the width, the portal, dismissable-layer, presence, the focus scope, the drag and the keyboard inset; this family owns the header, the menu and the cancel. Each stylesheet reaches only its own children, so identity.test.mjs holds.",
+    "reason": "The family renders drawer with side=bottom and size=content, and its own root sits inside drawer's panel under drawer's resizer, spanning the other rows of the panel's grid (grid-row: 2 / -1), as a bottom drawer's header, body and footer do, so the panel's flexible row is the one that shrinks when the sheet reaches its cap and the root shrinks with it. drawer owns the layer, the scrim, the slide, the width, the portal, dismissable-layer, presence, the focus scope, the drag and the keyboard inset; this family owns the header, the menu and the cancel. Each stylesheet reaches only its own children, so identity.test.mjs holds.",
     "cost": "The sheet's radius, surface and scrim are drawer's and no longer this family's own tokens. The measure stays the family's, and crossing into drawer's panel costs one custom property written by each binding"
   },
   "wiring": {
@@ -32,7 +32,7 @@
   "keyboard": [
     {
       "key": "Tab",
-      "effect": "moves between the two tabbable stops of the panel — the list, which is one stop by roving tabindex, and the cancel — and wraps from the last to the first while modal. It does not close the sheet, which is the departure from the menu pattern: the menu is the content of a dialog, and a dialog contains focus",
+      "effect": "moves between the three tabbable stops of the panel — drawer's resizer, the list, which is one stop by roving tabindex, and the cancel — and wraps from the last to the first while modal. It does not close the sheet, which is the departure from the menu pattern: the menu is the content of a dialog, and a dialog contains focus",
       "focus": "the item the list last held, or the cancel",
       "source": "@slotted/core/focus"
     },

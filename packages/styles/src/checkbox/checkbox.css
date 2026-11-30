@@ -287,6 +287,30 @@
   }
 
   /**
+   * `--_lift` centers the box on the first line box, and a face decides where
+   * its capitals stand inside that box: the room above them and below the
+   * baseline differs from one face to the next, and measured across six, the
+   * box sat from 1.5 pixels above to 4.5 below the capitals beside it. The
+   * trim takes the line to the cap and the baseline, and the padding gives
+   * each side half of what the line held beyond the capitals, so the label
+   * keeps its height and the capitals of the first line are the center of its
+   * first line box in every face.
+   *
+   * A label whose words sit in a block of their own — a layout holding a word
+   * and a tag, a paragraph — has no line of its own for the trim to take, and
+   * the padding would only make it taller, so it keeps its line box.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-checkbox]
+      [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /**
    * The gap between the control and its text is the grid's, not the label's
    * padding: a padding is laid out in the label's own direction, and a label
    * in Arabic inside a row in Portuguese put it on the far side, against

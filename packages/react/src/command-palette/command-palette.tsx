@@ -75,8 +75,12 @@ function compose<E extends { defaultPrevented: boolean }>(
   ours: (event: E) => void,
 ) {
   return (event: E) => {
+    /* Only the consumer's preventDefault() refuses ours. In Chromium the layer
+       stack marks every Escape handled before the input hears it (a close
+       watcher would answer it too), and the palette never closed by Escape. */
+    const marked = event.defaultPrevented;
     theirs?.(event);
-    if (!event.defaultPrevented) ours(event);
+    if (marked || !event.defaultPrevented) ours(event);
   };
 }
 
@@ -541,6 +545,9 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
         return;
       }
       case 'Escape':
+        /* A palette in a layer hears Escape through the layer, wherever focus
+           is; only the inline one, which has no layer, answers it here. */
+        if (!inline) return;
         if (currentQuery !== '') {
           event.preventDefault();
           event.stopPropagation();
@@ -551,11 +558,6 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
           event.preventDefault();
           event.stopPropagation();
           setPages(currentPages.slice(0, -1), 'keyboard', event);
-          return;
-        }
-        if (!inline) {
-          event.preventDefault();
-          setOpen(false, 'escape', event);
         }
         return;
       case 'Backspace':
@@ -1023,10 +1025,28 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
       {marker}
       <Dialog
         container={layerContainer}
-        escape="none"
         fullScreen="narrow"
         initialFocus={inputRef}
         onOpenChange={(next, request: DialogChangeRequest) => {
+          /**
+           * Escape takes one step back before it closes: the query first, then
+           * the page. The layer answers the key wherever focus is; heard on the
+           * input alone, it did nothing once a press on the scrim had taken
+           * focus away.
+           */
+          if (request.reason === 'escape') {
+            const { currentPages: pages, currentQuery: query } = latest.current;
+            if (query !== '') {
+              request.cancel();
+              setQuery('', 'clear', request.source);
+              return;
+            }
+            if (pages.length > 0) {
+              request.cancel();
+              setPages(pages.slice(0, -1), 'keyboard', request.source);
+              return;
+            }
+          }
           const reason: CommandPaletteOpenReason =
             request.reason === 'outsidePress' || request.reason === 'escape'
               ? request.reason

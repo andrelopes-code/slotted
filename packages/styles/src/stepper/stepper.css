@@ -326,7 +326,28 @@
     font-weight: var(--slotted-stepper-label-weight, var(--slotted-font-weight-medium, 500));
     line-height: var(--slotted-stepper-line-height, var(--slotted-line-height-sm, 1.45));
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    /* A word breaks only when it alone is wider than its column. `anywhere`
+       counted every letter as a break, so a squeezed row of six long names
+       fell to one-letter columns. */
+    overflow-wrap: break-word;
+  }
+
+  /**
+   * The trigger centers the label's line box, and a face decides where its
+   * capitals stand inside that box: measured across six faces, the label sat
+   * from 2.5 pixels above to 3.5 below the marker beside it. Trimmed to the cap
+   * and the baseline, the box the trigger centers is the capitals, and the
+   * padding gives the line its height back, as every trimmed label in the
+   * library does.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-stepper]
+      [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   [data-ui-stepper] :is([data-current], [data-complete]) [data-part-label] {
@@ -429,17 +450,34 @@
    */
   [data-ui-stepper][data-orientation='horizontal'][data-label-placement='end']
     [data-part-separator] {
-    align-self: center;
+    /* On the marker's center line, not the item's: a three-line label pulled
+       the connector down to its middle. */
+    align-self: flex-start;
     block-size: var(--_rule);
+    margin-block-start: calc((var(--_marker) - var(--_rule)) / 2);
     flex: 1 1 auto;
     margin-inline: var(--slotted-stepper-track-gap, var(--slotted-space-5, 0.75rem));
     min-inline-size: var(--slotted-stepper-track-min, var(--slotted-space-8, 1.5rem));
     position: static;
   }
 
+  /**
+   * In a row the marker stands beside the label's first line, not the middle
+   * of its block: centered on the block, a step whose name took three lines
+   * sat 11.75 pixels below its neighbours, and the connectors between them
+   * stood at as many heights. On the first line, every marker and connector of
+   * the row shares one center line (0.75 pixels at most, measured).
+   */
   [data-ui-stepper][data-orientation='horizontal'][data-label-placement='end'] [data-part-trigger] {
+    align-items: flex-start;
     flex: 0 1 auto;
     min-inline-size: 0;
+  }
+
+  [data-ui-stepper][data-orientation='horizontal'][data-label-placement='end']
+    [data-part-trigger]
+    > [data-part-label] {
+    margin-block-start: max(0px, calc((var(--_marker) - 1lh) / 2));
   }
 
   /**
@@ -553,6 +591,14 @@
 
     [data-ui-stepper][data-orientation='horizontal'] [data-part-item]:last-child {
       padding-block-end: 0;
+    }
+
+    /* The row's first-line offset goes with the row: the column centers the
+       label on the marker again. */
+    [data-ui-stepper][data-orientation='horizontal'][data-label-placement]
+      [data-part-trigger]
+      > [data-part-label] {
+      margin-block-start: 0;
     }
 
     [data-ui-stepper][data-orientation='horizontal'][data-label-placement] [data-part-trigger] {

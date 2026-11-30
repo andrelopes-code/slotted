@@ -234,9 +234,29 @@
   [data-ui-select] [data-part-value] {
     flex: 1 1 auto;
     min-inline-size: 0;
-    overflow: hidden;
+    /* Clipped along the line only: a face with a deep descent draws below the
+       line box, and `hidden` cut it off. */
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /**
+   * The trigger centers the value's line box, and a face decides where its
+   * capitals stand inside that box: measured across six faces, the value sat
+   * from 2.5 pixels above to 3.5 below the arrow beside it. Trimmed to the cap
+   * and the baseline, the box the trigger centers is the capitals, and the
+   * padding gives the line its height back, as every trimmed label in the
+   * library does.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-select]
+      [data-part-value]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /**

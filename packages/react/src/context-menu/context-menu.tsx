@@ -56,9 +56,25 @@ function attach<T>(node: T, ...refs: (Ref<T> | undefined)[]) {
 }
 
 /** A rectangle with no size at the point the reader pressed. */
-function pointAnchor(x: number, y: number): PositionerAnchor {
-  const rect = new DOMRect(x, y, 0, 0);
-  return { getBoundingClientRect: () => rect };
+function pointAnchor(target: Element, x: number, y: number): PositionerAnchor {
+  /**
+   * The point is kept inside the target, as a dropdown's anchor is its
+   * trigger: kept on the screen, a scroll carried the target away and left
+   * the menu standing over whatever scrolled under it (0 pixels of 30 moved,
+   * measured in the browser test). The target is the context element, so
+   * every scrolling ancestor of it moves the menu.
+   */
+  const origin = target.getBoundingClientRect();
+  const dx = x - origin.left;
+  const dy = y - origin.top;
+  const anchor = {
+    contextElement: target,
+    getBoundingClientRect: () => {
+      const box = target.getBoundingClientRect();
+      return new DOMRect(box.left + dx, box.top + dy, 0, 0);
+    },
+  };
+  return anchor;
 }
 
 /** Past this many pixels a held finger is a scroll, not a press. */
@@ -202,7 +218,11 @@ export function ContextMenuTrigger({
     cancelPress();
     /* Windows fires `contextmenu` for the key the family already answered. */
     if (Date.now() - openedByKeyboardAt.current < KEYBOARD_ECHO) return;
-    openAt(pointAnchor(event.clientX, event.clientY), 'pointer', event.nativeEvent);
+    openAt(
+      pointAnchor(event.currentTarget, event.clientX, event.clientY),
+      'pointer',
+      event.nativeEvent,
+    );
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -228,6 +248,7 @@ export function ContextMenuTrigger({
 
     cancelPress();
     const { clientX: x, clientY: y } = event;
+    const target = event.currentTarget;
     const source = event.nativeEvent;
     press.current = {
       x,
@@ -235,7 +256,7 @@ export function ContextMenuTrigger({
       timer: setTimeout(() => {
         press.current = null;
         setPressed(false);
-        openAt(pointAnchor(x, y), 'pointer', source);
+        openAt(pointAnchor(target, x, y), 'pointer', source);
       }, family.longPressDelay),
     };
     setPressed(true);

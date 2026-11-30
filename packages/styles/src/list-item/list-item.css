@@ -367,6 +367,32 @@
     justify-content: end;
   }
 
+  /**
+   * The number stands on the title's baseline because the two share a face, a
+   * size and a line height. The title below is trimmed to its capitals and
+   * given its leading back as padding, so the number takes the same trim and
+   * the same padding, or a face whose ascent and descent differ would part the
+   * two baselines. A trim needs a block container (`badge` records why), so
+   * the number is a block aligned to the end of its column instead of a flex
+   * row justified there.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-list-item][data-marker='number']:not(
+        :has(
+          > [data-part-content]
+            > [data-part-body]
+            > [data-part-label]
+            > :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid])
+        )
+      )::before {
+      display: block;
+      padding-block-end: calc((1lh - 1cap) / 2);
+      padding-block-start: calc(var(--_pad-block) + (1lh - 1cap) / 2);
+      text-align: end;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   /* The mark already stands in its own gutter, so the box beside it gives up
      the padding it would otherwise repeat. */
   [data-ui-list-item]:is([data-marker='bullet'], [data-marker='number']) > [data-part-content] {
@@ -530,6 +556,28 @@
        in another script takes its own paragraph direction and leaves the row
        around it alone. */
     unicode-bidi: plaintext;
+  }
+
+  /**
+   * The leading visual and the marker are centered on the title's first line
+   * box, and a face decides where its capitals stand inside that box: measured
+   * across six faces, an icon sat from 1.5 pixels above to 4.5 below the
+   * capitals beside it. The trim takes the line to the cap and the baseline,
+   * and the padding gives each side half of what the line held beyond the
+   * capitals, so the title keeps its height and the capitals of its first
+   * line are the center of its first line box in every face (`checkbox`
+   * records the same).
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-list-item]
+      > [data-part-content]
+      > [data-part-body]
+      > [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   [data-ui-list-item] > [data-part-content] > [data-part-body] > [data-part-description] {

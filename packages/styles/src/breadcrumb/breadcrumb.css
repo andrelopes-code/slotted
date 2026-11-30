@@ -153,7 +153,9 @@
     max-inline-size: var(--slotted-breadcrumb-item-measure, 100%);
     /* A flex item refuses to shrink below its content until it is told to. */
     min-inline-size: 0;
-    overflow: hidden;
+    /* Clipped along the line only: a face with a deep descent draws below the
+       line box, and `hidden` cut it off. */
+    overflow-x: clip;
     text-decoration-color: transparent;
     text-decoration-line: underline;
     text-decoration-thickness: var(--slotted-breadcrumb-underline-thickness, from-font);
@@ -167,6 +169,24 @@
 
   [data-ui-breadcrumb] [data-part-link] {
     color: inherit;
+  }
+
+  /**
+   * The list centers each crumb's line box, and a face decides where its
+   * capitals stand inside that box: measured across six faces, the words sat
+   * from 2.5 pixels above to 3.5 below the separator between them. Trimmed to
+   * the cap and the baseline, the box the list centers is the capitals, and the
+   * padding gives the line its height back, so the target a link offers the
+   * pointer is the height it was.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-breadcrumb]
+      :is([data-part-link], [data-part-page], [data-part-trigger]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /**

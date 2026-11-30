@@ -116,11 +116,22 @@ test('sizes the bar and never the controls in it', () => {
   for (const line of declarations.split('}')) {
     if (!line.includes('font-size')) continue;
     assert.ok(
-      line.includes('[data-part-overflow]') || line.includes('--_font-size:'),
+      line.includes('[data-part-overflow]') ||
+        line.includes('--_font-size:') ||
+        line.includes('--slotted-link-font-size:'),
       'a type step is set on something other than the one control this family draws',
     );
   }
   assert.match(rule(ui), /padding:var\(--slotted-toolbar-inset,var\(--_pad\)\)/);
+});
+
+/**
+ * A link has no type step of its own: it inherits the size of the text it sits
+ * in. On the bar it stands beside controls, so the bar states its step through
+ * the token `link` reads for an action slot, as `section` does.
+ */
+test('sets a link on the bar at the type step of the bar', () => {
+  assert.match(rule(ui), /--slotted-link-font-size:var\(--_font-size\)/);
 });
 
 /**

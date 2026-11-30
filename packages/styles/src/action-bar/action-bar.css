@@ -173,6 +173,24 @@
   }
 
   /**
+   * A status that is a sentence and nothing else: the bar centers its line box
+   * beside the buttons, whose labels are trimmed to their capitals, and a face
+   * decides where the sentence's capitals stand inside that box — measured
+   * across six faces, from 3 pixels above to 3 below the labels of the buttons.
+   * The text of a flex container is an anonymous box no rule reaches and a trim
+   * does not apply to a flex container, so a status that holds no element is a
+   * block, trimmed to the cap and the baseline, with its height given back as
+   * padding. A status that holds a component leaves the alignment to it.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-action-bar] [data-part-status]:not(:has(> *)) {
+      display: block;
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /**
    * **The anchor, and it is the whole of the third scope line.** The run is
    * pushed to the bar's end edge by a margin rather than placed by a
    * `justify-content`, so it is anchored to that edge and not to its

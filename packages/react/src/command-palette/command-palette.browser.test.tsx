@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import type { CSSProperties } from 'react';
-import { cdp, page } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { press } from '../test/press';
@@ -44,6 +44,49 @@ describe('a press inside the open palette', () => {
     expect(document.elementFromPoint(point.x, point.y)).toBe(list);
     await press(list, pointer, point);
     expect(document.activeElement).toBe(input);
+  });
+});
+
+/**
+ * Escape in a real browser: Chromium holds a close watcher for the open
+ * dialog, so the layer stack marks every Escape handled before the input
+ * hears it. The input skipped any key already marked, so the palette never
+ * closed by Escape in Chromium, though it did in jsdom.
+ */
+describe('Escape in the open palette', () => {
+  afterEach(cleanup);
+
+  it('clears the query, then closes', async () => {
+    render(<CommandPalette defaultOpen items={ITEMS} />);
+    const input = screen.getByRole('combobox');
+    input.focus();
+    await userEvent.keyboard('dep');
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('combobox')).toHaveProperty('value', '');
+
+    await userEvent.keyboard('{Escape}');
+    await frame();
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  /* A press on the scrim that closes nothing (`outsidePress="none"`) took
+     focus off the input, and the input was the only place Escape was heard:
+     the palette could not be left with the keyboard any more. */
+  it('clears and closes when focus has left the input', async () => {
+    render(<CommandPalette defaultOpen items={ITEMS} outsidePress="none" />);
+    const input = screen.getByRole('combobox');
+    input.focus();
+    await userEvent.keyboard('dep');
+    input.blur();
+    expect(document.activeElement).not.toBe(input);
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('combobox')).toHaveProperty('value', '');
+
+    await userEvent.keyboard('{Escape}');
+    await frame();
+    expect(screen.queryByRole('combobox')).toBeNull();
   });
 });
 

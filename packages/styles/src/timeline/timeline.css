@@ -649,6 +649,47 @@
     overflow-wrap: anywhere;
   }
 
+  /**
+   * The dot is centered on the first line box, and a face decides where its
+   * capitals stand inside that box: measured across six faces, the dot sat
+   * from 2 pixels above to 4 below the capitals of the title. The trim takes
+   * the line to the cap and the baseline, and the padding gives each side half
+   * of what the line held beyond the capitals, so the title keeps its height
+   * and the capitals of its first line are the center of its first line box in
+   * every face (`checkbox` records the same). The timestamp beside the title
+   * and the column across the rail take the same trim and padding in their
+   * smaller step, so their capitals stay centered on the same line.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-timeline]
+      :is([data-part-title], [data-part-content] > [data-part-time]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ),
+    [data-ui-timeline]
+      [data-part-opposite]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    /**
+     * The dot is still placed at a whole pixel, and now from where the title's
+     * capitals are drawn rather than from the middle of the line: the browser
+     * draws the trimmed title's baseline at the whole pixel nearest to half
+     * the line plus half the cap height, so the capitals' drawn center is that
+     * pixel less half the cap height. Rounded from the middle of the line, the
+     * two roundings added up to a pixel between the dot and the capitals.
+     */
+    [data-ui-timeline] [data-part-marker] {
+      --_lift: round(
+        nearest,
+        round(nearest, (var(--_leading) + 1cap) / 2, 1px) - (1cap + var(--_marker)) / 2,
+        1px
+      );
+    }
+  }
+
   [data-ui-timeline] [data-part-content] > [data-part-time] {
     grid-column: 2;
     grid-row: 1;

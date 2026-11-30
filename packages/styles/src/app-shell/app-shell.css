@@ -340,9 +340,23 @@
     padding-inline: var(--slotted-space-5, 0.75rem);
     position: absolute;
     text-decoration: none;
-    transition: translate var(--_duration) var(--_easing);
+    transition:
+      opacity var(--_duration) var(--_easing),
+      translate var(--_duration) var(--_easing);
     translate: 0 -200%;
     white-space: nowrap;
+  }
+
+  /**
+   * Moved above the shell, a link is off the screen only when the shell is the
+   * top of the document: a shell below a notice or inside a preview painted
+   * both links over that content, 59 pixels above its banner. Transparent and
+   * deaf to the pointer at rest, the link is drawn nowhere until it is focused,
+   * and it stays in the tab order.
+   */
+  [data-ui-app-shell] > [data-part-skip] > a:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
   }
 
   [data-ui-app-shell] > [data-part-skip] > a:focus-visible {

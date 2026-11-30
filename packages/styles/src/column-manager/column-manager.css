@@ -458,25 +458,57 @@
    * is reached by the attribute this family writes on it rather than by a
    * part it could not keep. The count is a chip beside the words, in the
    * accent pair, as the notification center draws an unread count.
+   *
+   * The chip is one square measure taken from its own type, so a single digit
+   * is a circle and two digits a pill in every theme. It was the type plus
+   * two space steps tall and plus two larger ones wide: an oval, and taller
+   * than the trimmed label of a wide-spaced theme, which clips what overflows.
    */
   [data-part-trigger][data-column-manager-trigger],
   [data-column-manager-trigger] {
     --_count-size: var(--slotted-font-size-xs, 0.75rem);
+    /* Registered below, so it is computed here, in the trigger's own type. */
+    --_column-manager-trigger-cap: 1cap;
   }
 
+  /**
+   * The bottom edge is the chip's baseline (layout containment), raised by
+   * half the trigger's cap less half the chip, so the chip is centered on the
+   * capitals of the words beside it rather than standing on their baseline.
+   */
   [data-column-manager-trigger] [data-part-count] {
+    --_count-box: round(calc(var(--_count-size) * 4 / 3), 1px);
+
     background-color: var(--slotted-tone-accent-surface, Canvas);
+    block-size: var(--_count-box);
     border-radius: var(--slotted-radius-full, 9999px);
     box-sizing: border-box;
     color: var(--slotted-tone-accent-text, LinkText);
+    contain: layout;
     display: inline-block;
     font-size: var(--_count-size);
     font-variant-numeric: tabular-nums;
     font-weight: var(--slotted-font-weight-semibold, 600);
-    line-height: calc(var(--_count-size) + 2 * var(--slotted-space-1, 0.125rem));
+    line-height: var(--_count-box);
     margin-inline-start: var(--slotted-space-3, 0.375rem);
-    min-inline-size: calc(var(--_count-size) + 2 * var(--slotted-space-2, 0.25rem));
-    padding-inline: var(--slotted-space-2, 0.25rem);
+    min-inline-size: var(--_count-box);
+    padding-inline: calc((var(--_count-box) - 1cap) / 2);
     text-align: center;
+    vertical-align: calc(var(--_column-manager-trigger-cap) / 2 - var(--_count-box) / 2);
   }
+
+  /** The figures stand on their capitals, centered in the chip whatever the face. */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-column-manager-trigger] [data-part-count]:not(:has(> *)) {
+      padding-block: calc((var(--_count-box) - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+}
+
+/* Outside the cascade layer: `@property` is a registration, not a rule a layer holds. */
+@property --_column-manager-trigger-cap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }

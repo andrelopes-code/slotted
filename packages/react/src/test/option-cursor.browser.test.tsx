@@ -7,6 +7,7 @@ import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem } from '../combo
 import { EntityPicker, localEntitySource } from '../entity-picker';
 import { Listbox, ListboxLabel, ListboxOption } from '../listbox';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../menu';
+import { Menubar } from '../menubar';
 import {
   MultiSelect,
   MultiSelectContent,
@@ -92,6 +93,20 @@ const CASES: readonly (readonly [string, string, ReactNode])[] = [
       entities={PEOPLE}
       source={localEntitySource(PEOPLE)}
     />,
+  ],
+  /* A menubar's trigger is pressed as a menu item is: it drew the arrow,
+     beside items, tabs and navigation triggers that draw the hand. */
+  [
+    'menubar',
+    '[data-ui-menubar] > [data-part-trigger]',
+    <Menubar aria-label="Operations">
+      <Menu value="orders">
+        <MenuTrigger>Orders</MenuTrigger>
+        <MenuContent>
+          <MenuItem>New order</MenuItem>
+        </MenuContent>
+      </Menu>
+    </Menubar>,
   ],
   [
     'menu',

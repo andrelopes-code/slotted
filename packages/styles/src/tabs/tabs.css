@@ -178,11 +178,20 @@
    * shadow is the box's, so the line does not scroll with the tabs.
    */
   [data-ui-tabs][data-variant='line'][data-track='line'] > [data-part-list] {
-    /* How far the hover bar reaches past an item to stand on the track. */
-    --_track-reach: var(--_track-size);
+    /**
+     * The air between the bars and the track. The bars stood directly on the
+     * track (0 pixels), so the line and the mark read as one thick stroke. The
+     * list's padding grows by the same amount, which raises the tabs with the
+     * bar: a count or a tag on a tab's last pixels stays clear of it, and only
+     * the track keeps its place (2 pixels, measured in the browser test).
+     */
+    --_marker-gap: var(--slotted-tabs-marker-gap, 2px);
+    --_marker-offset: calc(var(--slotted-tabs-marker-offset, 1px) + var(--_marker-gap));
+    /* How far the hover bar reaches past an item to stand where the marker does. */
+    --_track-reach: calc(var(--_track-size) + var(--_marker-gap));
 
     box-shadow: inset 0 calc(-1 * var(--_track-size)) 0 var(--_track-color);
-    padding-block-end: var(--_track-size);
+    padding-block-end: calc(var(--_track-size) + var(--_marker-gap));
   }
 
   /**
@@ -227,7 +236,7 @@
     > [data-part-list] {
     box-shadow: inset calc(-1 * var(--_track-size)) 0 0 var(--_track-color);
     padding-block-end: 0;
-    padding-inline-end: var(--_track-size);
+    padding-inline-end: calc(var(--_track-size) + var(--_marker-gap));
   }
 
   [data-ui-tabs][data-orientation='vertical'][data-variant='line'][data-track='line']:dir(rtl)
@@ -262,7 +271,9 @@
     > :where([data-part-item])
     > :where([data-part-tab])
     > [data-part-label] {
-    overflow: hidden;
+    /* Clipped along the line only, so the descenders and the accents above
+       the cap height stay whole once the line is trimmed to the capitals. */
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -340,6 +351,26 @@
     > [data-part-label] {
     min-inline-size: 0;
     unicode-bidi: plaintext;
+  }
+
+  /**
+   * The tab centers the label's line box, and a face decides where its capitals
+   * stand inside that box: measured across six faces, the words sat up to 2.9
+   * pixels off the icon beside them. Trimmed to the cap and the baseline, the
+   * box the tab centers is the capitals, and the padding gives the line its
+   * height back, as every trimmed label in the library does.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-tabs]
+      > :where([data-part-list])
+      > :where([data-part-item])
+      > :where([data-part-tab])
+      > [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /**
@@ -641,9 +672,13 @@
 
     background-color: var(--slotted-tabs-contained-background, var(--slotted-surface-sunken));
     border-radius: var(--slotted-radius-md, 6px);
-    justify-self: start;
     max-inline-size: 100%;
     padding: var(--slotted-space-1, 0.125rem);
+  }
+
+  /** The track hugs its tabs; equal shares stretch it across the line instead. */
+  [data-ui-tabs][data-variant='contained']:not([data-fit='equal']) > [data-part-list] {
+    justify-self: start;
   }
 
   [data-ui-tabs][data-variant='contained'] > :where([data-part-list]) > [data-part-item] {
@@ -915,6 +950,20 @@
     min-inline-size: 0;
   }
 
+  /**
+   * The air between a bare control and the row's edges. A small icon button
+   * is as tall as a small tab, so centred in a row the tab alone made, it
+   * filled the row and met the edge the list stands on: with `track="none"`
+   * that edge is a card header's own line. The margin makes the row grow
+   * instead, the list and its tabs stretch with it, and the marker stays on
+   * the edge. A Toolbar pads itself by its own inset, and a margin on top of
+   * it made a medium row grow by five pixels beside a small Toolbar (both
+   * cases measured in the browser test).
+   */
+  [data-ui-tabs] > [data-part-actions]:not(:has(> [data-ui-toolbar])) {
+    margin-block: var(--slotted-tabs-actions-inset, var(--slotted-space-2, 0.25rem));
+  }
+
   [data-ui-tabs][data-orientation='vertical'] > [data-part-actions] {
     grid-column: 1;
     grid-row: 2;
@@ -1021,15 +1070,22 @@
   @media (forced-colors: active) {
     /* A shadow is not drawn under forced colors: the track is a border again. */
     [data-ui-tabs][data-variant='line'][data-track='line'] > [data-part-list] {
+      /* The border is the track, outside the padding the bars are placed in:
+         the padding is the gap alone, and the bars stand on its edge. */
+      --_marker-offset: calc(
+        var(--slotted-tabs-marker-offset, 1px) - var(--_track-size) + var(--_marker-gap)
+      );
+      --_track-reach: var(--_marker-gap);
+
       border-block-end: var(--_track-size) solid CanvasText;
-      padding-block-end: 0;
+      padding-block-end: var(--_marker-gap);
     }
 
     [data-ui-tabs][data-orientation='vertical'][data-variant='line'][data-track='line']
       > [data-part-list] {
       border-block-end: 0;
       border-inline-end: var(--_track-size) solid CanvasText;
-      padding-inline-end: 0;
+      padding-inline-end: var(--_marker-gap);
     }
 
     /* The marker's ground would flatten to Canvas with every other ground. */

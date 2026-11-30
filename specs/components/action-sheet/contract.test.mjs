@@ -41,7 +41,9 @@ test('cites both patterns it answers', () => {
 test('composes drawer for the layer and keeps only the menu', () => {
   assert.deepEqual(contract.composes, ['drawer', 'focus', 'typeahead', 'state']);
   assert.match(contract.identity.reason, /inside drawer's panel/);
-  assert.match(contract.identity.reason, /grid-row: 1 \/ -1/);
+  /* Under drawer's resizer, the grip a bottom drawer draws: the root spans
+     the three rows after it rather than all four. */
+  assert.match(contract.identity.reason, /grid-row: 2 \/ -1/);
   assert.ok(contract.identity.cost.length > 0, 'the cost of the composition is not written down');
 });
 

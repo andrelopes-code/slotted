@@ -164,6 +164,15 @@ test('scrolls a list that does not fit instead of wrapping it', () => {
   assert.match(rule(at("[data-fit='equal']", 'label')), /text-overflow:ellipsis/);
 });
 
+/** A contained track hugs its tabs, unless the tabs take equal shares of the line. */
+test('stretches a contained list that takes equal shares', () => {
+  assert.doesNotMatch(rule(at("[data-variant='contained']", 'list')), /justify-self:start/);
+  assert.match(
+    rule(at("[data-variant='contained']:not([data-fit='equal'])", 'list')),
+    /justify-self:start/,
+  );
+});
+
 /**
  * The platform's scrollbar is the affordance until the family draws its own,
  * and `data-overflowing` is the only signal the family has that a script is
@@ -220,7 +229,9 @@ test('spans the tab’s content box and stands over the track', () => {
     track,
     /box-shadow:inset 0 calc\(-1 \* var\(--_track-size\)\) 0 var\(--_track-color\)/,
   );
-  assert.match(track, /padding-block-end:var\(--_track-size\)/);
+  /* The padding is the track and the marker gap above it: the bars used to
+     stand directly on the track, and the tabs now rise with them. */
+  assert.match(track, /padding-block-end:calc\(var\(--_track-size\) \+ var\(--_marker-gap\)\)/);
 });
 
 /** The measurement is physical, so the inset on the left edge swaps under `:dir(rtl)`. */
@@ -469,6 +480,19 @@ test('keeps the list edge to edge when nothing stands beside it', () => {
   );
 });
 
+/**
+ * A bare control in the actions slot keeps a step of air from the row's
+ * edges, and a Toolbar keeps it with its own padding: the geometry is in
+ * `tabs-actions.browser.test.tsx`.
+ */
+test('keeps a bare action off the edges of the row, and a Toolbar to its own inset', () => {
+  assert.doesNotMatch(rule(part('actions')), /margin-block:/);
+  assert.match(
+    rule(`${part('actions')}:not(:has(>[data-ui-toolbar]))`),
+    /margin-block:var\(--slotted-tabs-actions-inset,var\(--slotted-space-2,0\.25rem\)\)/,
+  );
+});
+
 /** One explicit row: a list with no panel beside it sits on its own edge, with no gap under it. */
 test('keeps no row gap under a list that has no panel', () => {
   const root = /\[data-ui-tabs\]\s*\{([\s\S]*?)\n\s*\}/.exec(css)?.[1] ?? '';
@@ -514,4 +538,23 @@ test('keeps a vertical list as far from its panel as a horizontal one', () => {
     rule(`${ui}[data-orientation='vertical']`),
     /column-gap:var\(--slotted-tabs-gap,var\(--slotted-space-6,1rem\)\)/,
   );
+});
+
+/**
+ * The bars stand two pixels above the track and the list's padding grows by
+ * the same amount, so the tabs rise with the bar and only the track stays.
+ */
+test('raises the bars and the tabs over the track by the marker gap', () => {
+  assert.match(normalized, /--_marker-gap:var\(--slotted-tabs-marker-gap,2px\)/);
+  assert.match(
+    normalized,
+    /--_marker-offset:calc\(var\(--slotted-tabs-marker-offset,1px\) \+ var\(--_marker-gap\)\)/,
+  );
+  assert.match(
+    normalized,
+    /padding-inline-end:calc\(var\(--_track-size\) \+ var\(--_marker-gap\)\)/,
+  );
+  /* Under forced colors the track is a border, and the padding is the gap alone. */
+  assert.match(normalized, /padding-block-end:var\(--_marker-gap\);/);
+  assert.match(normalized, /padding-inline-end:var\(--_marker-gap\);/);
 });

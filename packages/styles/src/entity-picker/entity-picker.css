@@ -113,7 +113,11 @@
     min-inline-size: 0;
   }
 
+  /* `select` states `flex-basis: content`, which outranks its `inline-size`
+     in a flex row: the select stopped at its value and left a gap before
+     the frame. It grows to the scope's measure instead. */
   [data-ui-entity-picker] > [data-part-scope] > [data-ui-select][data-part-root] {
+    flex: 1 1 0;
     inline-size: 100%;
   }
 

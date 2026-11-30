@@ -69,7 +69,7 @@ export interface ToolbarProps extends ComponentPropsWithRef<'div'> {
   onOverflowChange?: ((hidden: number) => void) | undefined;
   /** Renders the bar into another element. */
   render?: ((props: ToolbarRootProps) => ReactNode) | undefined;
-  /** Defaults to the provider, then to `md`. Sizes the bar, never its controls. */
+  /** Defaults to the provider, then to `md`. Sizes the bar and the buttons on it that state no size. */
   size?: ToolbarSize | undefined;
   /** Defaults to the provider, then to `plain`. */
   variant?: ToolbarVariant | undefined;

@@ -626,7 +626,9 @@
      * truncation.
      */
     min-inline-size: 0;
-    overflow: hidden;
+    /* Clipped along the line only, so the descenders and the accents above
+       the cap height stay whole once the line is trimmed to the capitals. */
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -698,7 +700,7 @@
     font-size: var(--_secondary-font-size);
     max-inline-size: 40%;
     min-inline-size: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -720,6 +722,26 @@
      */
     margin-inline-start: auto;
     padding-inline-start: var(--_gap);
+  }
+
+  /**
+   * The row centers each line box, and a face decides where its capitals stand
+   * inside one: measured across six faces, the name sat from 2.5 pixels above to
+   * 3.5 below the chevron and the icon beside it. Trimmed to the cap and the
+   * baseline, every box the row centers is the capitals — the name, and the
+   * description and the count beside it in a smaller step, which keep sharing
+   * the name's line. The padding gives each line its height back, as every
+   * trimmed label in the library does.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-tree]
+      [data-part-row]
+      :is([data-part-label], [data-part-description], [data-part-meta]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /**

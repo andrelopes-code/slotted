@@ -1204,6 +1204,37 @@
     color: var(--slotted-drawer-title-color, var(--slotted-text, CanvasText));
   }
 
+  /**
+   * The close button stands at the top of the title's row, and a face decides
+   * where its capitals stand inside the title's line box: measured across six
+   * faces, the button sat from 3.5 pixels above to 4.4 below the capitals of
+   * the title. The title is trimmed to the cap and the baseline and given half
+   * of what the line held beyond the capitals on each side, so it keeps its
+   * height and the capitals of its first line are the center of its first
+   * line box, and the button is moved down by half of what that line is
+   * taller than the button.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-drawer]
+      > [data-part-panel]
+      > :is(form > [data-part-header], [data-part-header])
+      > [data-part-title]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    [data-ui-drawer]
+      > [data-part-panel]
+      > :is(form > [data-part-header], [data-part-header])
+      > [data-part-close] {
+      margin-block-start: calc(
+        (var(--_title-font-size) * var(--slotted-line-height-lg, 1.5) - var(--_close-size)) / 2
+      );
+    }
+  }
+
   /* Actions take a column between the words and the close button, on the title's row. */
   [data-ui-drawer] > [data-part-panel] > form > [data-part-header]:has(> [data-part-actions]),
   [data-ui-drawer] > [data-part-panel] > [data-part-header]:has(> [data-part-actions]) {

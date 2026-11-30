@@ -158,9 +158,13 @@ test('fills the connector from where the reader has been', () => {
 test('measures the connector from the marker in both placements', () => {
   assert.ok(
     normalized.includes(
-      "[data-label-placement='end'][data-part-separator]{align-self:center;block-size:var(--_rule);flex:11auto",
+      "[data-label-placement='end'][data-part-separator]{align-self:flex-start;block-size:var(--_rule);margin-block-start:calc((var(--_marker)-var(--_rule))/2);flex:11auto",
     ),
   );
+  /* On the marker's center line, not the item's: centered on the item, the
+     connector followed a three-line label down by 11.75 pixels. */
+  assert.ok(normalized.includes('margin-block-start:max(0px,calc((var(--_marker)-1lh)/2))'));
+  assert.ok(normalized.includes('overflow-wrap:break-word'));
   assert.ok(normalized.includes('inset-inline-start:calc(50%+0.5*var(--_marker)+var(--_gap))'));
   assert.ok(normalized.includes('inset-inline-start:calc(0.5*(var(--_marker)-var(--_rule)))'));
 });

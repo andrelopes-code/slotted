@@ -203,8 +203,10 @@
     > [data-part-header]
     > [data-part-trigger]
     > [data-part-label] {
-    overflow: hidden;
+    /* Clipped along the line only, so the descenders and the accents above
+       the cap height stay whole once the line is trimmed to the capitals. */
     overflow-wrap: normal;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -329,6 +331,22 @@
 
   [data-ui-collapsible] > [data-part-header] > [data-part-trigger] > [data-part-label] {
     align-self: first baseline;
+  }
+
+  /**
+   * The box shares the title's first baseline, and the mark was centered in
+   * it — on the middle of the line, where a face decides its capitals do not
+   * stand: measured across six faces, the chevron sat from 2.25 pixels above
+   * to 4.75 below the capitals beside it. The box is a line instead, and the
+   * icon stands in it as an icon stands in text, on the baseline and raised by
+   * half the cap height less half its own (`icon` records the expression), so
+   * its center is the capitals' center in every face — whatever the title
+   * holds, because the baseline is the title's own.
+   */
+  @supports (block-size: 1cap) {
+    [data-ui-collapsible] > [data-part-header] > [data-part-trigger] > [data-part-indicator] {
+      display: block;
+    }
   }
 
   [data-ui-collapsible]

@@ -8,6 +8,7 @@ import type { CollapseHandle } from '@slotted/core/overflow';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { ButtonDefaultsProvider } from '../button/button-defaults';
 import { ToolbarOverflowContext, UNIT_ATTRIBUTE } from './toolbar-context';
 import type { ToolbarCollapsedUnit, ToolbarOverflowValue } from './toolbar-context';
 import { useToolbarDefaults } from './toolbar-defaults';
@@ -220,7 +221,13 @@ export function Toolbar({
     ...nativeProps,
     ...(resolvedOverflow === 'menu' ? { 'data-collapsed': String(collapsed.length) } : {}),
     ...(resolvedOrientation === 'vertical' ? { 'aria-orientation': 'vertical' as const } : {}),
-    children,
+    /* The bar hands its step and a neutral, unframed appearance to the buttons on it, through
+       the button family's own defaults; a button that states an axis itself still wins. */
+    children: (
+      <ButtonDefaultsProvider size={resolvedSize} tone="secondary" variant="ghost">
+        {children}
+      </ButtonDefaultsProvider>
+    ),
     className,
     'data-orientation': resolvedOrientation,
     'data-overflow': resolvedOverflow,

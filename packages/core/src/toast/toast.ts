@@ -492,6 +492,7 @@ export function createToastStore<Data = unknown>(
     const closing: ToastMessage<Data> = { ...message, status: 'closing' };
     replace(messages.map((current) => (current.id === id ? closing : current)));
     report(closing, 'closing');
+    settleUnobserved();
   }
 
   function remove(id: string) {
@@ -513,6 +514,19 @@ export function createToastStore<Data = unknown>(
     const leaving = messages;
     replace(messages.map((message) => ({ ...message, status: 'closing' as const })));
     for (const message of leaving) report(message, 'closing');
+    settleUnobserved();
+  }
+
+  /**
+   * A message on its way out leaves the document when the region reports that
+   * its exit has finished. With nothing subscribed — no region was mounted, or
+   * the one that drew it went away mid-exit — no exit is running to finish, and
+   * the message kept its place in the limit for good, holding every message
+   * after it in the queue. It leaves at once instead.
+   */
+  function settleUnobserved() {
+    if (listeners.size > 0) return;
+    for (const message of messages) if (message.status === 'closing') remove(message.id);
   }
 
   return {
@@ -521,7 +535,10 @@ export function createToastStore<Data = unknown>(
     },
     subscribe(listener) {
       listeners.add(listener);
-      return () => listeners.delete(listener);
+      return () => {
+        listeners.delete(listener);
+        settleUnobserved();
+      };
     },
     onRequest(listener) {
       requested.add(listener);

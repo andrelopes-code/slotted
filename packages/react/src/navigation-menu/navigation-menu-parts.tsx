@@ -193,7 +193,12 @@ export function NavigationMenuTrigger({
       onPointerEnter={handlePointerEnter}
       ref={(node) => attach(node, item.setTrigger, ref)}
     >
-      {children}
+      {/* The words in a box of their own: text that is a flex container's
+          own child is an anonymous box no rule reaches, and the label is
+          trimmed to its capitals so the chevron centers on them. */}
+      <span data-part="label" data-part-label="">
+        {children}
+      </span>
       <span aria-hidden="true" data-part="indicator" data-part-indicator="">
         <Icon directional={vertical}>
           <Glyph name={vertical ? 'chevron-right' : 'chevron-down'} />

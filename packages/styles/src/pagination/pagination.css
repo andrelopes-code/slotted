@@ -71,6 +71,23 @@
     margin-inline: var(--slotted-pagination-text-gap, var(--slotted-space-4, 0.5rem));
   }
 
+  /**
+   * The row centers each sentence's line box, and a face decides where its
+   * capitals stand inside that box: measured across six faces, the range sat
+   * from 2.5 pixels above to 3.5 below the arrows beside it. Trimmed to the cap
+   * and the baseline, the box the row centers is the capitals, as it is in the
+   * buttons beside it, and the padding gives the line its height back.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-pagination]
+      :is([data-part-status], [data-part-summary], [data-part-page-size-label]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   /* The air belongs between things, never against the family's own edge. */
   [data-ui-pagination]
     :is([data-part-status], [data-part-summary], [data-part-page-size-label]):first-child {
@@ -129,6 +146,25 @@
       border-color var(--slotted-control-transition-duration)
         var(--slotted-control-transition-easing),
       color var(--slotted-control-transition-duration) var(--slotted-control-transition-easing);
+  }
+
+  /**
+   * A page number is its digits and nothing else, laid out by the item's flex
+   * row, which centers their line box: measured across six faces, the digits
+   * sat from 2.5 pixels above to 3.5 below the chevrons beside them. The text
+   * of a flex container is an anonymous box a trim does not reach, so a number
+   * that holds no element is a block, trimmed to the cap and the baseline,
+   * with the target's height inside its edge given back around the digits.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-pagination] [data-part-page]:not(:has(> *)) {
+      display: block;
+      padding-block: calc(
+        (var(--_target) - 2 * var(--slotted-control-border-width, 1px) - 1cap) / 2
+      );
+      text-align: center;
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /**

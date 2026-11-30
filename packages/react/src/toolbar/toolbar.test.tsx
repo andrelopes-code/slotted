@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/toolbar/contract.json';
+import { Button } from '../button';
 import { SlottedProvider } from '../i18n';
 import { MenuItem } from '../menu';
 import { Toolbar } from './toolbar';
@@ -501,5 +502,25 @@ describe('Toolbar under overflow="menu"', () => {
     fireEvent.click(trigger());
     const items = await screen.findAllByRole('menuitem');
     expect(items).toHaveLength(2);
+  });
+
+  it('hands its step, ghost and the secondary tone to the buttons on it, under what they state', () => {
+    render(
+      <Toolbar aria-label="Order" size="sm">
+        <Button>Refresh</Button>
+        <Button size="lg" tone="accent" variant="solid">
+          Save
+        </Button>
+      </Toolbar>,
+    );
+
+    const [handed, stated] = controls() as [HTMLElement, HTMLElement];
+
+    expect(handed.dataset['size']).toBe('sm');
+    expect(handed.dataset['variant']).toBe('ghost');
+    expect(handed.dataset['tone']).toBe('secondary');
+    expect(stated.dataset['size']).toBe('lg');
+    expect(stated.dataset['variant']).toBe('solid');
+    expect(stated.dataset['tone']).toBe('accent');
   });
 });

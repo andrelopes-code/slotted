@@ -13,7 +13,14 @@ import type {
   Ref,
 } from 'react';
 
-import { DrawerDescription, DrawerPanel, DrawerTitle, DrawerTrigger, useDrawer } from '../drawer';
+import {
+  DrawerDescription,
+  DrawerPanel,
+  DrawerResizer,
+  DrawerTitle,
+  DrawerTrigger,
+  useDrawer,
+} from '../drawer';
 import type { DrawerPanelRootProps, DrawerTriggerRootProps } from '../drawer';
 import { useActionSheet } from './action-sheet';
 import { entryTarget, items, ITEM_SELECTOR } from './action-sheet-entry';
@@ -139,6 +146,8 @@ export function ActionSheetContent({
               render(props as unknown as ActionSheetContentRootProps),
           })}
     >
+      {/* A bottom drawer's grip: the sheet drags and resizes as one. */}
+      <DrawerResizer />
       <div data-part="root" data-part-root="" data-ui="action-sheet" data-ui-action-sheet="">
         {children}
       </div>

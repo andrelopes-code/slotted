@@ -120,7 +120,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'sizes',
     title: 'The step the bar sits at',
-    note: 'The size moves the bar’s own inset, gap and separator inset and never the controls inside it, which is what lets one bar hold a small icon button beside a medium select.',
+    note: 'The size moves the bar’s own inset, gap and separator inset, and every button on the bar takes the same step. A button that states its own size keeps it.',
     snippet: defineSnippet({
       id: 'toolbar-react-sizes',
       language: 'tsx',
@@ -283,7 +283,7 @@ export const REACT_TOOLBAR_DOCS = {
         "'sm' | 'md' | 'lg'",
         'md',
         'Toolbar, ToolbarDefaultsProvider',
-        'The bar’s own inset, gap and separator inset, from the control scales. It never touches the controls inside it: a bar that resized another family’s control would own state it cannot see',
+        'The bar’s own inset, gap and separator inset, from the control scales, and the default size of every button on the bar. Buttons on the bar also default to `ghost` and the `secondary` tone; a button that states an axis itself keeps it',
       ],
       [
         'variant',
