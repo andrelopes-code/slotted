@@ -32,6 +32,7 @@ import type {
   FocusEvent,
   KeyboardEvent,
   MouseEvent,
+  PointerEvent,
   Ref,
 } from 'react';
 
@@ -54,6 +55,9 @@ import type {
 export const NARROW_WIDTH = 120;
 
 const AXES = Object.keys(TAGS_INPUT_FALLBACK) as (keyof TagsInputDefaults)[];
+
+/** What answers a press inside the frame itself; the frame's own ground goes to the field. */
+const FRAME_OWNERS = "[data-ui-tag], button, input, [role='listbox']";
 
 function compose<E extends { defaultPrevented: boolean }>(
   theirs: ((event: E) => void) | undefined,
@@ -613,6 +617,18 @@ export function TagsInput({
     inputNode?.focus({ preventScroll: true });
   };
 
+  /* A press on the frame's own ground, beside the values or under the last
+     row, goes to the field, which may be scrolled out of a row of three
+     lines: the row scrolls to it and the page does not move. */
+  const onFramePointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (inputNode === null || inputNode.disabled) return;
+    if (event.target instanceof Element && event.target.closest(FRAME_OWNERS) !== null) return;
+
+    event.preventDefault();
+    inputNode.focus({ preventScroll: true });
+    revealWithin(inputNode, event.currentTarget);
+  };
+
   const setInput = useCallback(
     (element: HTMLInputElement | null) => {
       setInputNode(element);
@@ -665,6 +681,7 @@ export function TagsInput({
     style,
     onBlur: onFrameBlur,
     onFocus: onFrameFocus,
+    onPointerDown: onFramePointerDown,
     'data-overflow': resolved.overflow,
     'data-part': 'root',
     ...selectorKeyProps('part', 'root'),

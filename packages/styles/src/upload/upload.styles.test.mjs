@@ -284,16 +284,16 @@ test('owns its own container and queries it by name', () => {
 /**
  * The bar is `progress-indicator`'s. What this family owes is the room it
  * stands in; a second bar here would be a second answer to one question.
+ *
+ * The room is a line of the row's content, inside its inset. It was the row's
+ * bottom edge, laid over the border from side to side and clipped by the
+ * row's corners, where nothing else in the row stands; these assertions held
+ * that edge and now hold the inset.
  */
 test('gives the composed bar room and draws none of its own', () => {
   const progress = rule(`${ui} [data-part-progress]`);
-  assert.ok(progress.includes('position:absolute'));
-  assert.ok(progress.includes('inset-block-end:0'), 'the bar is not the row’s own bottom edge');
-  assert.ok(progress.includes('inset-inline:0'));
-  assert.ok(
-    rule(`${ui} [data-part-item]`).includes('overflow:hidden'),
-    'the row does not clip the bar to its own corners',
-  );
+  assert.ok(!progress.includes('position:absolute'), 'the bar left the row’s content');
+  assert.ok(progress.includes('grid-column:1 / -1'), 'the bar does not span the row');
   assert.ok(!/background-color/.test(progress), 'the family drew a track of its own');
   assert.ok(
     !normalized.includes(`data-ui='progress-indicator'`),

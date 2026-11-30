@@ -320,10 +320,10 @@ const composition: ApiRow[] = apiRows([
   ],
   [
     'focus()',
-    '() => void',
+    '(options?: FocusOptions) => void',
     '—',
     'SlClock',
-    'Puts the reader on the chosen hour, or on the one the clock opens at. Reached through exportAs.',
+    'Puts the reader on the chosen hour, or on the one the clock opens at, with the options HTMLElement.focus takes. Reached through exportAs.',
   ],
 ]);
 

@@ -277,9 +277,12 @@ export class SlClock implements OnInit {
     this.ownValue.set(this.defaultValue() ?? null);
   }
 
-  /** Puts focus on the chosen hour, or on the one the clock opens at. */
-  focus(): void {
-    this.element.querySelector<HTMLElement>('[role="option"][tabindex="0"]')?.focus();
+  /**
+   * Puts focus on the chosen hour, or on the one the clock opens at. The
+   * options are the ones `HTMLElement.focus` takes.
+   */
+  focus(options?: FocusOptions): void {
+    this.element.querySelector<HTMLElement>('[role="option"][tabindex="0"]')?.focus(options);
   }
 
   protected isStop(grid: ClockGridView, cell: ClockCell): boolean {

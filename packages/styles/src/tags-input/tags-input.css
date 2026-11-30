@@ -95,7 +95,15 @@
     background-color: var(--slotted-tags-input-background, var(--slotted-control-surface, Field));
     border: var(--slotted-control-border-width, 1px) solid
       var(--slotted-tags-input-border-color, var(--slotted-control-border-color, ButtonBorder));
-    border-radius: var(--slotted-tags-input-radius, var(--slotted-control-radius, 4px));
+    /* Capped at half the one-line height, the pill a one-line control draws.
+       With the control radius at 9999 pixels (a pill theme) a frame that grows
+       took half its whole height: three rows of tags, 86 pixels, drew
+       43-pixel corners and the tags ran past them. Capped, the corner is 17
+       pixels at md. A one-line control is unchanged. */
+    border-radius: min(
+      var(--slotted-tags-input-radius, var(--slotted-control-radius, 4px)),
+      var(--_height) / 2
+    );
     box-shadow: var(--slotted-tags-input-shadow, var(--slotted-control-shadow, none));
     box-sizing: border-box;
     color: var(--slotted-tags-input-color, var(--slotted-text, CanvasText));

@@ -201,6 +201,27 @@
     white-space: nowrap;
   }
 
+  /**
+   * The header centers its line boxes, and a line box's middle is not its
+   * capitals' middle: each face keeps its own room above the capitals and
+   * below the baseline. The title stood 1.25 to 1.5 pixels off the select-all
+   * box in Liberation Mono and Top Heavy, and 4.5 in Bottom Heavy. Trimmed to
+   * their capitals and given the half-leading back, the title and the count
+   * keep one line's height and the header centers their capitals on the box.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-transfer]
+      > [data-part-body]
+      > [data-part-pane]
+      > [data-part-pane-header]
+      > :is([data-part-title], [data-part-count]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   [data-ui-transfer] > [data-part-body] > [data-part-pane] > [data-part-search] {
     padding-block-end: var(--slotted-space-4, 0.5rem);
     padding-inline: var(--slotted-space-4, 0.5rem);

@@ -24,8 +24,11 @@ export interface ClockSlotState {
 
 /** The imperative action a consumer cannot express declaratively. */
 export interface ClockHandle {
-  /** Puts focus on the chosen hour, or on the one the clock opens at. */
-  focus(): void;
+  /**
+   * Puts focus on the chosen hour, or on the one the clock opens at. The
+   * options are the ones `HTMLElement.focus` takes.
+   */
+  focus(options?: FocusOptions): void;
 }
 
 export interface ClockRootProps extends HTMLAttributes<HTMLElement> {

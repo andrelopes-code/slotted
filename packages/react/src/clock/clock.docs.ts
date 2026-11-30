@@ -329,7 +329,7 @@ const composition: ApiRow[] = apiRows([
     'Ref<ClockHandle>',
     '—',
     'Clock',
-    'focus() puts the reader on the chosen hour, or on the one the clock opens at.',
+    'focus(options) puts the reader on the chosen hour, or on the one the clock opens at, with the options HTMLElement.focus takes.',
   ],
 ]);
 

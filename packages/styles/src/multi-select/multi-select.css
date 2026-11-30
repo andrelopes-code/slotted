@@ -118,7 +118,15 @@
     background-color: var(--slotted-multi-select-background, var(--slotted-control-surface, Field));
     border: var(--slotted-control-border-width, 1px) solid
       var(--slotted-multi-select-border-color, var(--slotted-control-border-color, ButtonBorder));
-    border-radius: var(--slotted-multi-select-radius, var(--slotted-control-radius, 4px));
+    /* Capped at half the one-line height, the pill a one-line control draws.
+       With the control radius at 9999 pixels (a pill theme) a frame that grows
+       took half its whole height: three rows of chips, 86 pixels, drew
+       43-pixel corners and the chips ran past them. Capped, the corner is 17
+       pixels at md. A one-line control is unchanged. */
+    border-radius: min(
+      var(--slotted-multi-select-radius, var(--slotted-control-radius, 4px)),
+      var(--_height) / 2
+    );
     box-shadow: var(--slotted-multi-select-shadow, var(--slotted-control-shadow, none));
     box-sizing: border-box;
     color: var(--slotted-multi-select-color, var(--slotted-text, CanvasText));
@@ -438,11 +446,10 @@
     text-box: auto; /* refine the alignment */
     align-self: center;
     color: var(--slotted-multi-select-counter-color, var(--slotted-text-muted, GrayText));
-    /* It gives way before the buttons do: under 120 pixels the counter, the
-       clear button and the trigger needed 127 pixels of a 112-pixel frame, and
-       the trigger ran past the border. The grid's aria-label carries the count
-       whole. */
-    flex: 0 1 auto;
+    /* Whole while the chips can wrap: a counter that shrank with the row gave
+       way in proportion to its width, and "2 of 3" was drawn in 20.4 of its
+       32 pixels, as "2 o…", beside chips that had a second line to go to. */
+    flex: none;
     font-size: var(--slotted-font-size-xs, 0.75rem);
     min-inline-size: 0;
     overflow: hidden;
@@ -477,6 +484,14 @@
      is what shortens when even that room runs out. */
   [data-ui-multi-select][data-narrow] > [data-part-control] {
     flex-basis: 0;
+  }
+
+  /* Too narrow for a chip, the count gives way before the buttons do: under
+     120 pixels the counter, the clear button and the trigger needed 127
+     pixels of a 112-pixel frame, and the trigger ran past the border. The
+     grid's aria-label carries the count whole. */
+  [data-ui-multi-select][data-narrow] > [data-part-counter] {
+    flex: 0 1 auto;
   }
 
   /* ── The two buttons inside the frame ─────────────────────────────────── */

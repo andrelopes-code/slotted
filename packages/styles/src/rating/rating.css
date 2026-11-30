@@ -352,11 +352,14 @@
   }
 
   /**
-   * Invalid is the empty stars in the danger pair — a ground and the edge
-   * that holds the ratio against it — so a required rating left empty is
-   * marked on the stars themselves, beside the message `field` writes.
+   * Invalid is the whole row in danger: the empty stars in the danger pair —
+   * a ground and the edge that holds the ratio against it — and the lit stars
+   * in the danger solid, as a checked invalid checkbox and an invalid
+   * slider's indicator are. The lit stars kept the warning yellow before, and
+   * a rating refused with a value read as one control in two tones.
    */
   [data-ui-rating][data-part-root][data-invalid] {
+    --_on: var(--slotted-tone-danger-solid);
     --_off: var(--slotted-rating-invalid-color, var(--slotted-tone-danger-surface));
     --_off-edge: var(--slotted-tone-danger-border);
     --slotted-focus-ring-color: var(--slotted-focus-ring-color-invalid);
@@ -365,11 +368,12 @@
   /*
    * Width as well as color (WCAG 1.4.1): in `high-contrast` the danger pair is
    * the page's white and the edge's black, which an empty star already wears.
-   * The empty star's outline grows by the edge every invalid control adds. A
+   * Every star's outline grows by the edge every invalid control adds. A
    * stroke grows about its path inside the drawing's own box, so no star and
    * no label moves.
    */
-  [data-ui-rating][data-part-root][data-invalid] [data-part-symbol] svg {
+  [data-ui-rating][data-part-root][data-invalid] :is([data-part-symbol], [data-part-fill]) svg {
+    stroke: var(--_off-edge);
     stroke-width: calc(
       var(--_stroke) * 1px +
         var(--slotted-rating-invalid-edge-width, var(--slotted-control-invalid-edge-width, 1px))
@@ -463,7 +467,7 @@
   @supports (text-box: trim-both cap alphabetic) {
     [data-ui-rating][data-part-root] > :is([data-part-value], [data-part-count]),
     [data-ui-rating] [data-part-level-count],
-    [data-ui-rating] [data-part-level-label] > span:not([data-ui]) {
+    [data-ui-rating] :is([data-part-level-label], [data-part-tick-label]) > span:not([data-ui]) {
       text-box: trim-both var(--slotted-text-box-edge, cap alphabetic);
     }
   }
@@ -737,6 +741,40 @@
     white-space: nowrap;
   }
 
+  /**
+   * The spectrum's figure, its scale, the insight and the mean's label are
+   * centerd on their capitals. The insight is centerd on the figure's line,
+   * and a line box's middle is not its capitals' middle: the pill stood 2.94
+   * pixels off the figure's capitals in Liberation Mono and up to 8.44 in
+   * faces with distorted metrics. Its own word, and the mean's in its pill,
+   * sat 1.19 to 4.36 pixels off the pill's middle. Each text is trimmed to its
+   * capitals and given its half-leading back, so every box keeps its height
+   * and its middle is the capitals' middle: the figure's line is centerd on
+   * the figure's capitals, and the insight's center lands on them.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-rating][data-variant='spectrum']
+      > [data-part-aggregate]
+      > :is([data-part-value], [data-part-scale]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ),
+    [data-ui-rating]
+      [data-part-mean-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    [data-ui-rating]
+      [data-part-insight]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc(var(--slotted-space-1, 0.125rem) + (1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   [data-ui-rating] :is([data-part-insight], [data-part-bucket])[data-tone='success'] {
     --_tint-surface: var(--slotted-tone-success-surface);
     --_tint-border: var(--slotted-tone-success-border);
@@ -959,10 +997,17 @@
     row-gap: var(--slotted-space-2, 0.25rem);
   }
 
+  /**
+   * The bucket is a line of text with its swatch in it, not a flex row: as a
+   * flex row its words were anonymous items centerd by their line box, and
+   * the swatch stood 0.64 to 1.39 pixels off their capitals in Liberation
+   * Sans, Serif and Mono, and up to 4.64 in faces with distorted metrics. An
+   * empty inline block sits on the baseline by its bottom edge, so raising it
+   * by half the capitals less half its own size puts its middle on the
+   * capitals' middle, on any face and on the first line of a wrapped bucket.
+   */
   [data-ui-rating] [data-part-bucket] {
-    align-items: center;
-    column-gap: var(--slotted-space-2, 0.25rem);
-    display: inline-flex;
+    display: block;
   }
 
   [data-ui-rating] [data-part-bucket] > strong {
@@ -972,12 +1017,16 @@
   }
 
   [data-ui-rating] [data-part-swatch] {
+    --_swatch: var(--slotted-space-4, 0.5rem);
+
     background-color: var(--_mark);
-    block-size: var(--slotted-space-4, 0.5rem);
+    block-size: var(--_swatch);
     border-radius: var(--slotted-radius-full, 9999px);
     box-shadow: inset 0 0 0 var(--slotted-border-width-thin, 1px) var(--_edge);
-    flex: none;
-    inline-size: var(--slotted-space-4, 0.5rem);
+    display: inline-block;
+    inline-size: var(--_swatch);
+    margin-inline-end: var(--slotted-space-2, 0.25rem);
+    vertical-align: calc(0.5cap - 0.5 * var(--_swatch));
   }
 
   /* ── Histogram display ────────────────────────────────────────────────── */
@@ -1039,7 +1088,8 @@
    * it — the shape carries the value, as it does in every scheme.
    */
   @media (forced-colors: active) {
-    [data-ui-rating][data-part-root] {
+    [data-ui-rating][data-part-root],
+    [data-ui-rating][data-part-root][data-invalid] {
       --_on: CanvasText;
       --_off: Canvas;
       --_edge: CanvasText;

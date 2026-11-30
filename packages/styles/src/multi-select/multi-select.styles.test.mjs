@@ -35,10 +35,17 @@ test('takes a hidden option and a hidden group out of the list', () => {
  * frame. At 112 pixels they needed 127 and the trigger ran 15 pixels past the
  * border, so the chevron was cut. The counter gives way instead: it shrinks
  * and ends in an ellipsis, and the grid's aria-label still carries the count.
+ *
+ * Only in a frame too narrow for a chip. A counter that could always shrink
+ * gave way with the row of chips, in proportion to its width, and "2 of 3"
+ * was drawn as "2 o…" in a 336-pixel frame whose chips had a second line to
+ * wrap to; the assertion that it always shrinks is now the narrow rule's.
  */
 test('lets the counter shrink so the buttons stay inside a narrow frame', () => {
   const rules = declarationsFor('[data-ui-multi-select] > [data-part-counter]');
-  assert.match(rules, /flex:0 1 auto/, 'the counter does not shrink');
+  assert.match(rules, /flex:none/, 'the counter shrinks beside chips that can wrap');
+  const narrow = declarationsFor('[data-ui-multi-select][data-narrow] > [data-part-counter]');
+  assert.match(narrow, /flex:0 1 auto/, 'the counter does not shrink in a narrow frame');
   assert.match(rules, /min-inline-size:0/, 'the counter keeps its content width');
   assert.match(rules, /overflow:hidden/, 'the counter draws past its box');
   assert.match(rules, /text-overflow:ellipsis/, 'a cut counter gives no sign of it');

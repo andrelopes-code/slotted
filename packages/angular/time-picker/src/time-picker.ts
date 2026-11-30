@@ -364,7 +364,9 @@ export class SlTimePicker implements OnInit {
     (request) => this.valueChange.emit(request),
   );
   protected readonly layer = new PickerLayer({
-    focusPanel: () => this.clockRef()?.focus(),
+    /* The panel is focused before it is placed, and a focus that scrolled to it
+       took the page to the top on every opening. */
+    focusPanel: () => this.clockRef()?.focus({ preventScroll: true }),
     left: () => this.draft.set(this.state.held()),
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),

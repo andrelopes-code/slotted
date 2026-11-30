@@ -55,7 +55,15 @@
      */
     border: var(--slotted-control-border-width, 1px) solid
       var(--slotted-textarea-border-color, var(--slotted-control-border-color, ButtonBorder));
-    border-radius: var(--slotted-textarea-radius, var(--slotted-control-radius, 4px));
+    /* Capped at half the one-line height, the pill a one-line control draws.
+       With the control radius at 9999 pixels (a pill theme) a frame that grows
+       took half its whole height: an eight-row textarea, 170.5 pixels,
+       drew 85-pixel corners and its text stood under the curve. Capped, the
+       corner is 17 pixels at md. A one-line control is unchanged. */
+    border-radius: min(
+      var(--slotted-textarea-radius, var(--slotted-control-radius, 4px)),
+      var(--_height) / 2
+    );
     /** The shadow every framed control carries, and the reason the border can soften. */
     box-shadow: var(--slotted-textarea-shadow, var(--slotted-control-shadow, none));
     box-sizing: border-box;

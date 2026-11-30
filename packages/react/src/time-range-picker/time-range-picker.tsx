@@ -102,7 +102,9 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
   });
   const layer = usePickerLayer({
     defaultOpen,
-    focusPanel: () => clockRefs[position].current?.focus(),
+    /* The panel is focused before it is placed, and a focus that scrolled to it
+       took the page to the top on every opening. */
+    focusPanel: () => clockRefs[position].current?.focus({ preventScroll: true }),
     onOpenChange,
     open,
     placement: config.placement,

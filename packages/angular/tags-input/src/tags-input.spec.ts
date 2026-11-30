@@ -99,6 +99,24 @@ describe('SlTagsInput', () => {
     fixture = TestBed.createComponent(Host);
   });
 
+  /* A press on the frame's empty ground went nowhere: the field is the last
+     cell of a row that scrolls at three lines, and a reader with many values
+     had to scroll the row to find where to type. The press takes focus to the
+     field; a press on a value or a button keeps its own meaning. */
+  it('takes a press on the empty frame to the field, and leaves a press on a value alone', async () => {
+    fixture.componentInstance.defaultValue.set(['a', 'b']);
+    await settle(fixture);
+    const pointer = (target: Element) =>
+      target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+
+    expect(pointer(root().querySelector("[data-part='chips']")!)).toBe(false);
+    expect(document.activeElement).toBe(field());
+
+    field().blur();
+    expect(pointer(chips()[0]!)).toBe(true);
+    expect(document.activeElement).not.toBe(field());
+  });
+
   it('is a text box inside a layout grid, and no combobox', async () => {
     fixture.componentInstance.defaultValue.set(['a']);
     await settle(fixture);

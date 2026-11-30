@@ -275,6 +275,27 @@
   }
 
   /**
+   * The indicator is centerd on the row, and the row is the label's line box,
+   * whose middle is not the middle of the capitals: each face keeps its own
+   * room above the capitals and below the baseline. A `Beta` badge stood 0.66
+   * to 1.66 pixels off the label's capitals in Liberation Sans, Serif and
+   * Mono, and 2.09 to 3.91 in faces with distorted metrics. Trimmed to its
+   * capitals and given the half-leading back, the label's box is still one
+   * line tall and its middle is the capitals' middle, so the badge sits on
+   * them in every face; the action and the counter stay on its baseline.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-field]
+      > [data-part-header]
+      > [data-part-label]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /**
    * The action and the counter belong to the end of the row. The first of the
    * two that is present takes the free space; a counter after an action stands
    * a second step of the row gap away from it, twelve pixels in all, the same

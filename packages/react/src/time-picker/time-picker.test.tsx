@@ -228,6 +228,19 @@ describe('opening', () => {
     expect(options('Hours')[14]).toHaveFocus();
   });
 
+  /* The panel takes focus before it is placed, at the top of the document, and
+     a focus that scrolled to it took the page to the top on every opening. */
+  it('takes focus without scrolling the page to the panel', async () => {
+    draw({ defaultValue: HALF_PAST_TWO });
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
+    fireEvent.click(trigger());
+    await nextFrame();
+    expect(focus.mock.contexts.at(-1)).toBe(options('Hours')[14]);
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    focus.mockRestore();
+  });
+
   it('leaves focus in the field from the chord', async () => {
     draw({ defaultValue: HALF_PAST_TWO });
     segment('hour').focus();

@@ -172,7 +172,12 @@ test('centers the text beside the stars on its ink', () => {
     /\[data-ui-rating\]\[data-part-root\]>:is\(\[data-part-value\],\[data-part-count\]\)/,
   );
   assert.match(trimmed, /\[data-part-level-count\]/);
-  assert.match(trimmed, /\[data-part-level-label\]>span:not\(\[data-ui\]\)/);
+  /* The spectrum's axis sets the same figure beside the same star as the
+     histogram's level: both numbers are trimmed. */
+  assert.match(
+    trimmed,
+    /:is\(\[data-part-level-label\],\[data-part-tick-label\]\)>span:not\(\[data-ui\]\)/,
+  );
   assert.match(trimmed, /text-box:trim-both var\(--slotted-text-box-edge,cap alphabetic\)/);
   assert.doesNotMatch(trimmed.split('}')[0], /aggregate/);
 });
@@ -206,4 +211,13 @@ test('keeps the lit and unlit shapes apart under forced colors', () => {
   assert.match(forced, /--_on:CanvasText/);
   assert.match(forced, /--_off:Canvas;/);
   assert.match(forced, /--_off-edge:CanvasText/);
+});
+
+/* A rating refused with a value is one control in one tone: the lit stars take
+   the danger solid, as a checked invalid checkbox does. */
+test('lights the chosen stars of an invalid rating in the danger solid', () => {
+  assert.match(
+    rule(`${ui}[data-part-root][data-invalid]`),
+    /--_on:var\(--slotted-tone-danger-solid\)/,
+  );
 });

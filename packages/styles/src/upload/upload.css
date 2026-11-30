@@ -596,9 +596,8 @@
    * sits under the name with the status, where it lines up with the name above
    * it and needs no reserved width anywhere.
    *
-   * **The bar left the flow.** It is the row's own bottom edge, so a row is the
-   * same height whether it is waiting, sending or done, and progress is
-   * readable straight down a list of nine.
+   * **The bar is content.** It stands under the name and the status, inside
+   * the row's inset like everything else in the row; see `progress`.
    *
    * **The row has a surface and an edge.** Before, a file was a naked line of
    * text with icons beside it, and only a failed one had a box; a file is a
@@ -623,11 +622,6 @@
       'preview body actions'
       'message message message';
     grid-template-columns: auto minmax(0, 1fr) auto;
-    /*
-     * The bar is a child positioned against this box, and the corner radius is
-     * what clips it to the row's own shape.
-     */
-    overflow: hidden;
     padding-block: var(--_item-inset-block);
     padding-inline: var(--_item-inset-inline);
     position: relative;
@@ -955,17 +949,22 @@
   }
 
   /**
-   * The bar is the row's own bottom edge. It is `progress-indicator`, drawn
-   * where the family put it: the family says how much room a bar gets and
-   * nothing about how it is drawn, because a second bar here would be a second
-   * answer to one question, drifting from the first the moment either is
-   * retuned.
+   * The bar is `progress-indicator`, drawn where the family put it: the family
+   * says how much room a bar gets and nothing about how it is drawn, because a
+   * second bar here would be a second answer to one question, drifting from
+   * the first the moment either is retuned.
+   *
+   * It is the last line of the row's content, across the whole row inside its
+   * inset, in every layout: it spans the grid's columns and takes the first
+   * free row, the one under the name and the status. It was the row's bottom
+   * edge, laid over the border from side to side (0 pixels from each edge,
+   * where the row's content keeps 12 and 8); it now keeps the row's inset.
+   * A row that sends is one line of bar taller than a row that waits.
    */
   [data-ui-upload] [data-part-progress] {
     display: block;
-    inset-block-end: 0;
-    inset-inline: 0;
-    position: absolute;
+    grid-column: 1 / -1;
+    margin-block-start: var(--slotted-space-2, 0.25rem);
   }
 
   /* ── A row's controls ──────────────────────────────────────────────────

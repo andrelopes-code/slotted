@@ -372,10 +372,20 @@
   }
 
   /**
-   * The optional mark sits after the name on the heading's line. Its own
-   * baseline alignment is `tag`'s. The part opens with a space, which keeps
-   * the name and the mark two words in the heading's accessible name; the
-   * margin adds to that space what a tag's frame needs to stand clear.
+   * The optional mark sits after the name on the heading's line, centerd on
+   * the name's capitals. The part opens with a space, which keeps the name
+   * and the mark two words in the heading's accessible name; the margin adds
+   * to that space what a tag's frame needs to stand clear.
+   *
+   * `middle` put the tag's center on the lowercase's middle, and the tag's
+   * text on the part's baseline left it to the face: the tag stood 0.8 to
+   * 1.76 pixels off the name's capitals in Liberation Sans, Serif and Mono,
+   * and up to 5.71 in faces with distorted metrics. The tag's word is trimmed
+   * to its capitals and centerd in its frame, so the frame's middle is half
+   * the tag's cap above the tag's baseline: the part raises its baseline by
+   * half the name's cap (its `cap` is the heading's), the tag lowers its own
+   * by half of its cap, and the two middles meet on any face and on any line
+   * the heading wraps to.
    */
   [data-ui-wizard]
     > [data-part-layout]
@@ -385,7 +395,18 @@
     > [data-part-step-title]
     > [data-part-optional] {
     margin-inline-start: var(--slotted-space-1, 0.125rem);
-    vertical-align: middle;
+    vertical-align: 0.5cap;
+  }
+
+  [data-ui-wizard]
+    > [data-part-layout]
+    > [data-part-main]
+    > [data-part-step]
+    > [data-part-step-header]
+    > [data-part-step-title]
+    > [data-part-optional]
+    > [data-ui-tag] {
+    vertical-align: -0.5cap;
   }
 
   [data-ui-wizard]
@@ -668,11 +689,14 @@
 
     /**
      * The open list stands under the bar, in the flow, on a sunken ground
-     * so it reads as the bar's content rather than as the step.
+     * so it reads as the bar's content rather than as the step. It is a
+     * region, not a control, and takes a container's corner: with the
+     * control radius of a pill theme (9999 pixels) a 170-pixel list became a
+     * stadium and its markers stood on the curve.
      */
     [data-ui-wizard] > [data-part-layout] > [data-part-progress][data-open] > [data-ui-stepper] {
       background-color: var(--slotted-surface-sunken, Canvas);
-      border-radius: var(--slotted-control-radius, 6px);
+      border-radius: var(--slotted-radius-md, 6px);
       padding: var(--slotted-space-5, 0.75rem);
     }
 

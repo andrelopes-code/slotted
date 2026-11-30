@@ -88,7 +88,9 @@ export function TimePicker(props: TimePickerProps) {
   });
   const layer = usePickerLayer({
     defaultOpen,
-    focusPanel: () => clockRef.current?.focus(),
+    /* The panel is focused before it is placed, and a focus that scrolled to it
+       took the page to the top on every opening. */
+    focusPanel: () => clockRef.current?.focus({ preventScroll: true }),
     onOpenChange,
     open,
     placement: config.placement,

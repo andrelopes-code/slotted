@@ -7,7 +7,7 @@ import { plainTime, toISOTime } from '@slotted/core/date';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { PlainTime } from '@slotted/core/date';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/time-picker/contract.json';
 import { SlTimePicker } from './time-picker';
@@ -219,6 +219,18 @@ describe('opening', () => {
 
     press(fixture, trigger(fixture));
     expect(document.activeElement).toBe(options(fixture, 'Hours')[14]);
+  });
+
+  /* The panel takes focus before it is placed, at the top of the document, and
+     a focus that scrolled to it took the page to the top on every opening. */
+  it('takes focus without scrolling the page to the panel', () => {
+    const fixture = render(picker('[defaultValue]="halfPastTwo"'));
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
+    press(fixture, trigger(fixture));
+    expect(focus.mock.contexts.at(-1)).toBe(options(fixture, 'Hours')[14]);
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    focus.mockRestore();
   });
 
   it('leaves focus in the field from the chord', () => {

@@ -24,6 +24,22 @@ const chipLabels = () =>
 const root = () => document.querySelector("[data-ui='tags-input']") as HTMLElement;
 
 describe('TagsInput', () => {
+  /* A press on the frame's empty ground went nowhere: the field is the last
+     cell of a row that scrolls at three lines, and a reader with many values
+     had to scroll the row to find where to type. The press takes focus to the
+     field; a press on a value or a button keeps its own meaning. */
+  it('takes a press on the empty frame to the field, and leaves a press on a value alone', () => {
+    render(<Basic defaultValue={['ana@example.com', 'wei@example.com']} />);
+    const row = root().querySelector<HTMLElement>("[data-part='chips']")!;
+
+    expect(fireEvent.pointerDown(row)).toBe(false);
+    expect(input()).toHaveFocus();
+
+    input().blur();
+    expect(fireEvent.pointerDown(chips()[0]!)).toBe(true);
+    expect(input()).not.toHaveFocus();
+  });
+
   it('is a text box inside a layout grid, and no combobox', () => {
     render(<Basic defaultValue={['ana@example.com']} />);
     expect(input()).not.toHaveAttribute('role');

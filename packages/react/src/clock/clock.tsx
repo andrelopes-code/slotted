@@ -46,8 +46,8 @@ export function Clock({
   const rootRef = useRef<HTMLElement>(null);
 
   useImperativeHandle(ref, () => ({
-    focus: () =>
-      rootRef.current?.querySelector<HTMLElement>('[role="option"][tabindex="0"]')?.focus(),
+    focus: (options?: FocusOptions) =>
+      rootRef.current?.querySelector<HTMLElement>('[role="option"][tabindex="0"]')?.focus(options),
   }));
 
   const held = value === undefined ? own : value;

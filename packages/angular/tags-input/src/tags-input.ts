@@ -112,6 +112,9 @@ function longDuration(element: HTMLElement) {
  * highlighted until an arrow key moves, and the text the reader typed still
  * commits as it does without them.
  */
+/** What answers a press inside the frame itself; the frame's own ground goes to the field. */
+const FRAME_OWNERS = "[data-ui-tag], button, input, [role='listbox']";
+
 @Component({
   selector: 'sl-tags-input',
   standalone: true,
@@ -145,6 +148,7 @@ function longDuration(element: HTMLElement) {
     '[attr.data-expanded]': "resolvedOverflow() === 'collapse' && expanded() ? '' : null",
     '(focusin)': 'onFocusIn()',
     '(focusout)': 'onFocusOut($event)',
+    '(pointerdown)': 'onFramePointerDown($event)',
   },
   template: `
     <div
@@ -1174,6 +1178,19 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
   protected onClear(event: MouseEvent) {
     this.clear(event);
     this.focus();
+  }
+
+  /* A press on the frame's own ground, beside the values or under the last
+     row, goes to the field, which may be scrolled out of a row of three
+     lines: the row scrolls to it and the page does not move. */
+  protected onFramePointerDown(event: PointerEvent) {
+    const input = this.controlRef().nativeElement;
+    if (input.disabled) return;
+    if (event.target instanceof Element && event.target.closest(FRAME_OWNERS) !== null) return;
+
+    event.preventDefault();
+    input.focus({ preventScroll: true });
+    revealWithin(input, this.host.nativeElement);
   }
 
   protected onRemoveClick(index: number, event: MouseEvent) {
