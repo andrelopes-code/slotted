@@ -8,7 +8,14 @@ import {
   SlMessageScrollerUnread,
   SlMessageScrollerViewport,
 } from '@slotted/angular/message-scroller';
-import { SlText } from '@slotted/angular/typography';
+import {
+  SlBubble,
+  SlBubbleContent,
+  SlMessage,
+  SlMessageAuthor,
+  SlMessageBody,
+  SlMessageHeader,
+} from '@slotted/angular/message';
 
 const READ = [
   { id: 'r1', author: 'Dana Reyes', text: 'Is the Antwerp transfer on track?' },
@@ -24,6 +31,12 @@ const UNREAD = [
 @Component({
   selector: 'app-message-scroller-unread',
   imports: [
+    SlBubble,
+    SlBubbleContent,
+    SlMessage,
+    SlMessageAuthor,
+    SlMessageBody,
+    SlMessageHeader,
     SlMessageScrollerUnread,
     SlAspectRatio,
     SlMessageScroller,
@@ -31,7 +44,6 @@ const UNREAD = [
     SlMessageScrollerItem,
     SlMessageScrollerJump,
     SlMessageScrollerViewport,
-    SlText,
   ],
   template: `
     <div slAspectRatio ratio="landscape">
@@ -40,8 +52,16 @@ const UNREAD = [
           <div slMessageScrollerContent>
             @for (row of read; track row.id) {
               <div slMessageScrollerItem [messageId]="row.id">
-                <p slText size="sm" weight="semibold">{{ row.author }}</p>
-                <p slText size="sm">{{ row.text }}</p>
+                <article slMessage>
+                  <div slMessageBody>
+                    <div slMessageHeader>
+                      <span slMessageAuthor>{{ row.author }}</span>
+                    </div>
+                    <div slBubble>
+                      <div slBubbleContent>{{ row.text }}</div>
+                    </div>
+                  </div>
+                </article>
               </div>
             }
 
@@ -51,8 +71,16 @@ const UNREAD = [
 
             @for (row of unread; track row.id) {
               <div slMessageScrollerItem [messageId]="row.id">
-                <p slText size="sm" weight="semibold">{{ row.author }}</p>
-                <p slText size="sm">{{ row.text }}</p>
+                <article slMessage>
+                  <div slMessageBody>
+                    <div slMessageHeader>
+                      <span slMessageAuthor>{{ row.author }}</span>
+                    </div>
+                    <div slBubble>
+                      <div slBubbleContent>{{ row.text }}</div>
+                    </div>
+                  </div>
+                </article>
               </div>
             }
           </div>

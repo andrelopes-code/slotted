@@ -3,7 +3,7 @@ import { Stack } from '@slotted/react/stack';
 
 export default function InlineMessageSizes() {
   return (
-    <Stack gap={3}>
+    <Stack gap={5}>
       <InlineMessage size="sm" tone="danger">
         The reorder point must be a whole number.
       </InlineMessage>

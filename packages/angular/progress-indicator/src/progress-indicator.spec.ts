@@ -417,6 +417,8 @@ describe('the contract this binding answers', () => {
   it('paints every part the contract names, across the three components', () => {
     const fixture = mount();
     fixture.componentInstance.showValue.set(true);
+    /* The buffer is a part drawn only for a bar given one. */
+    fixture.componentInstance.buffer.set(70);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const rendered = new Set(

@@ -10,7 +10,6 @@ import {
   isFinishedJob,
   jobAnnouncement,
   jobControls,
-  jobGlyph,
   jobOutcome,
   jobProgressText,
   jobStatusText,
@@ -85,7 +84,6 @@ import type {
   ImportExportRequest,
   ImportExportView,
 } from './import-export-center.types';
-import { SPINNER_RING } from '../button/spinner-ring';
 
 /** The mark of a file's kind, the drawing `upload` puts in the same tile. */
 const KIND_GLYPH: Record<FileKind, GlyphName> = {
@@ -438,7 +436,6 @@ function Job({ context, job }: { context: JobContext; job: ImportExportJob }) {
   const outcome = jobOutcome(job);
   const controls = jobControls(job, clock);
   const expanded = context.expanded.has(job.key) && controls.controls.includes('toggle');
-  const mark = jobGlyph(job);
   const file = job.direction === 'export' ? (job.result ?? job.source) : (job.source ?? job.result);
   const when =
     job.status === 'succeeded' || job.status === 'failed'
@@ -618,17 +615,6 @@ function Job({ context, job }: { context: JobContext; job: ImportExportJob }) {
           </p>
         </div>
         <div data-part="status" data-part-status="" id={ids.status}>
-          <span aria-hidden="true" data-part="mark" data-part-mark="">
-            {mark === 'spinner' ? (
-              <span data-ui="spinner" data-ui-spinner="">
-                {SPINNER_RING}
-              </span>
-            ) : (
-              <Icon>
-                <Glyph name={mark} />
-              </Icon>
-            )}
-          </span>
           <span data-part="status-label" data-part-status-label="">
             <span>{jobStatusText(job, t)}</span>
             {job.stage === undefined || job.stage === '' ? null : (
@@ -1190,7 +1176,9 @@ export function ImportExportCenter({
                       <Skeleton shape="block" />
                     </span>
                     <div data-part="body" data-part-body="">
-                      <SkeletonText lines={2} />
+                      <div data-part="heading" data-part-heading="">
+                        <SkeletonText lines={2} />
+                      </div>
                       <SkeletonText lines={1} />
                     </div>
                   </li>

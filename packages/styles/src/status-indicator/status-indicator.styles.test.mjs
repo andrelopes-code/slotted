@@ -219,7 +219,7 @@ test('puts the mark on the first line, however far the label runs', () => {
   assert.ok(
     rule(root).includes('line-height:round(up,1em * var(--slotted-line-height-md,1.5),2px)'),
   );
-  assert.ok(!/align-items|1lh/.test(normalized), 'the mark is placed by the line, not by a box');
+  assert.ok(!/align-items|1lh/.test(mark), 'the mark is placed by the line, not by a box');
 });
 
 /**
@@ -274,20 +274,22 @@ test('takes the gap back when the label holds nothing a reader can see', () => {
  * glyph fills its counters and blurs the silhouette the icon mark exists to
  * keep.
  */
-test('pulses a filled wave behind a dot, and none behind a glyph', () => {
-  const wave = rule(`${ui}[data-pulse] [data-part-mark]::after`);
+/**
+ * The wave is a second shadow of the dot, under its halo. A disc scaled behind
+ * the mark was a layer of its own, snapped to the pixel apart from the dot,
+ * and grew from a point half a pixel off the dot's center.
+ */
+test('pulses a band the dot draws around itself, and none around a glyph', () => {
+  const wave = rule(`${ui}[data-mark='dot'][data-pulse] [data-part-mark]`);
   assert.ok(wave.includes('animation:slotted-status-indicator-pulse'));
-  assert.ok(wave.includes('background-color:var(--_rim)'));
-  assert.ok(wave.includes('inset:0'));
-  assert.ok(wave.includes('z-index:-1'));
-  assert.ok(!wave.includes('border:'), 'a hairline ring reads as a grey circle');
-  assert.ok(wave.includes('var(--slotted-easing-enter)'));
-  assert.ok(rule(`${ui}[data-pulse]`).includes('isolation:isolate'));
-  assert.ok(normalized.includes('70%,to{opacity:0;scale:3;}'));
-  assert.equal(
-    rule(`${ui}[data-mark='icon'][data-pulse] [data-part-mark]::after`),
-    'content:none;',
+  assert.ok(!normalized.includes('[data-part-mark]::after'), 'a second layer leaves the center');
+  assert.ok(!/@keyframes slotted-status-indicator-pulse\{[^@]*(scale|opacity):/.test(normalized));
+  assert.ok(
+    normalized.includes(
+      'to{box-shadow:0 0 0 var(--_halo-width) var(--_halo),0 0 0 calc(var(--_halo-width) * 3) transparent;}',
+    ),
   );
+  assert.ok(!rule(`${ui}[data-mark='icon'] [data-part-mark]`).includes('animation'));
   assert.ok(!rule(`${ui}[data-mark='icon'] [data-part-mark]`).includes('mask'));
 });
 
@@ -316,11 +318,9 @@ test('withdraws the endless ring under reduced motion rather than shortening it'
   const query = normalized.slice(normalized.indexOf('@media (prefers-reduced-motion:reduce)'));
   assert.ok(
     query.startsWith(
-      `@media (prefers-reduced-motion:reduce){${ui}[data-pulse] [data-part-mark]::after{`,
+      `@media (prefers-reduced-motion:reduce){${ui}[data-mark='dot'][data-pulse] [data-part-mark]{animation:none`,
     ),
   );
-  assert.ok(query.includes('animation:none'));
-  assert.ok(query.includes('content:none'));
 });
 
 /**
@@ -337,7 +337,7 @@ test('keeps the mark visible under forced colors and withdraws the ring', () => 
       `${ui}[data-mark='dot'][data-status='unknown'] [data-part-mark]{background-color:Canvas`,
     ),
   );
-  assert.ok(query.includes(`${ui}[data-pulse] [data-part-mark]::after{content:none`));
+  assert.ok(query.includes(`${ui}[data-mark='dot'][data-pulse] [data-part-mark]{animation:none`));
 });
 
 /**

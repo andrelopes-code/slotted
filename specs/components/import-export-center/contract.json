@@ -69,8 +69,7 @@
     "name": "the stem, shrinking to an ellipsis before the extension",
     "extension": "the last dot and what follows it, which does not shrink",
     "time": "a time element with the ISO value in datetime",
-    "status": "the mark, the word for the job's state and the consumer's stage",
-    "mark": "an Icon with the status glyph, or spinner while running, in the line's own size, in a column of its own beside status-label",
+    "status": "the word for the job's state, in the outcome's tone, and the consumer's stage; no mark",
     "stage": "the consumer's phase sentence after the word, in the muted voice, after a drawn separator",
     "progress": "the composed progress-indicator and the text beside it; present while running",
     "progress-text": "processed of total in the job's unit, the percentage, and the time left when known",
@@ -94,7 +93,7 @@
     "empty": "the view's empty page, or the consumer's",
     "error": "status=error: result-state with the control that asks onReload",
     "footer": "the consumer's footer; absent when not written",
-    "status-label": "the word for the job's state and the consumer's stage, one run that wraps inside its column and never under the mark"
+    "status-label": "the word for the job's state and the consumer's stage, one run that wraps under the first word"
   },
   "wiring": {
     "aria-labelledby": "on the root and the list, naming the title; on every job control, its own id and the job-title's id, so the name is Download Invoices Q3",
@@ -127,15 +126,6 @@
     "partial": "warning",
     "failed": "danger",
     "canceled": "secondary"
-  },
-  "statusGlyph": {
-    "queued": "clock",
-    "running": "spinner",
-    "success": "circle-check",
-    "partial": "circle-alert",
-    "failed": "circle-x",
-    "canceled": "circle",
-    "reason": "every glyph is a circle or a clock, and a running job draws spinner, the ring every family shows for an indeterminate wait; a triangle is refused in this library, and circle-x is already the failure, so a cancelled job draws the empty circle"
   },
   "controls": {
     "queued": ["cancel", "toggle"],
@@ -449,7 +439,6 @@
         "extension",
         "time",
         "status",
-        "mark",
         "status-label",
         "stage",
         "progress",

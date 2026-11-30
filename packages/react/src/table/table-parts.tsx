@@ -1,4 +1,5 @@
 import { placeholderWidth } from '@slotted/core/loading';
+import { titleClipped } from '@slotted/core/overflow';
 import { keyedProps, withSelectorKey } from '@slotted/core/selector-key';
 import { isRowAction } from '@slotted/core/pointer-intent';
 import {
@@ -8,6 +9,7 @@ import {
   useRef,
   type CSSProperties,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   type Ref,
   type RefObject,
@@ -86,6 +88,24 @@ function cellAttributes(
             ...(stickyOffset === undefined ? {} : { '--slotted-table-sticky-inset': stickyOffset }),
           } as CSSProperties,
         }),
+  };
+}
+
+/**
+ * A truncated cell hands its whole text to the platform's hint when the pointer
+ * arrives and it is cut; the consumer's own handler runs first.
+ */
+function truncation(
+  text: TableCellAxes['text'],
+  onPointerEnter: ((event: PointerEvent<HTMLTableCellElement>) => void) | undefined,
+) {
+  if (text !== 'truncate') return {};
+
+  return {
+    onPointerEnter: (event: PointerEvent<HTMLTableCellElement>) => {
+      onPointerEnter?.(event);
+      titleClipped(event.currentTarget);
+    },
   };
 }
 
@@ -320,6 +340,7 @@ export function TableRowHeader({
     <th
       {...nativeProps}
       {...cellAttributes({ align, blockAlign, numeric, sticky, stickyOffset, text }, style)}
+      {...truncation(text, nativeProps.onPointerEnter)}
       data-part="row-header"
       data-part-row-header=""
       ref={ref}
@@ -343,6 +364,7 @@ export function TableCell({
     <td
       {...nativeProps}
       {...cellAttributes({ align, blockAlign, numeric, sticky, stickyOffset, text }, style)}
+      {...truncation(text, nativeProps.onPointerEnter)}
       data-part="cell"
       data-part-cell=""
       ref={ref}

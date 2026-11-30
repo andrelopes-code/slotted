@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { Stack } from '../stack';
+import { Text } from '../typography';
 import { Skeleton, SkeletonRegion } from './index';
 
 /**
@@ -52,4 +54,53 @@ function boxes(container: HTMLElement) {
     const { height, left, top, width } = box.getBoundingClientRect();
     return [left, top, width, height].map(Math.round);
   });
+}
+
+/**
+ * A covered text drew its placeholder over its whole line box, leading and
+ * all, so a title and a subtitle two pixels apart drew two bars two pixels
+ * apart, where the words themselves stand clear of each other. The bar is the
+ * text's capitals, in its own face and size, as a paragraph row draws it.
+ */
+describe('two covered texts on consecutive lines', () => {
+  it('draw bars as far apart as their words', () => {
+    render(
+      <Stack gap={1}>
+        <Skeleton loading>
+          <Text data-probe="title">Tomás Rivera</Text>
+        </Skeleton>
+        <Skeleton loading>
+          <Text data-probe="detail" size="sm">
+            Invoice 4821, due 30 Nov
+          </Text>
+        </Skeleton>
+      </Stack>,
+    );
+
+    const title = paintedBar(document.querySelector('[data-probe="title"]')!);
+    const detail = paintedBar(document.querySelector('[data-probe="detail"]')!);
+
+    expect(detail.top - title.bottom).toBeGreaterThanOrEqual(8);
+    expect(title.bottom - title.top).toBeLessThan(
+      document.querySelector('[data-probe="title"]')!.getBoundingClientRect().height,
+    );
+  });
+});
+
+/** The box that paints a covered text's placeholder: the cover, or the text's own bar. */
+function paintedBar(text: Element): { top: number; bottom: number } {
+  const cover = text.parentElement!;
+  if (getComputedStyle(cover).backgroundColor !== 'rgba(0, 0, 0, 0)') {
+    const box = cover.getBoundingClientRect();
+
+    return { top: box.top, bottom: box.bottom };
+  }
+
+  const box = text.getBoundingClientRect();
+  const bar = getComputedStyle(text, '::before');
+
+  return {
+    top: box.top + parseFloat(bar.top),
+    bottom: box.bottom - parseFloat(bar.bottom),
+  };
 }

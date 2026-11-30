@@ -32,3 +32,26 @@ export function isClipped(element: Element, tolerance: number = CLIP_TOLERANCE):
   if (overflow === 'visible') return false;
   return element.scrollWidth > element.clientWidth + tolerance;
 }
+
+/** Marks a `title` this module wrote, so it is never mistaken for the consumer's. */
+const OWN_TITLE = 'data-clipped-title';
+
+/**
+ * Hands the whole text of a cut box to the platform's own hint, read at the
+ * moment the pointer arrives: a table cell under `text="truncate"` showed
+ * * `Leave at the loading dock beh…` with nothing anywhere that showed the rest.
+ * A box that fits drops the hint it was given, and a `title` the consumer wrote
+ * is theirs and stays.
+ */
+export function titleClipped(element: HTMLElement): void {
+  const own = element.hasAttribute(OWN_TITLE);
+  if (element.hasAttribute('title') && !own) return;
+
+  if (isClipped(element)) {
+    element.title = (element.textContent ?? '').trim();
+    element.setAttribute(OWN_TITLE, '');
+  } else if (own) {
+    element.removeAttribute('title');
+    element.removeAttribute(OWN_TITLE);
+  }
+}

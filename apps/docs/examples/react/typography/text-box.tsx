@@ -4,29 +4,42 @@ import { Text } from '@slotted/react/typography';
 
 export default function TypographyTextBox() {
   return (
-    <Stack gap={4}>
-      <Inline gap={3} align="center">
-        <Text size="3xl">37</Text>
-        <Text size="sm" tone="muted">
-          orders late
+    <Stack gap={6}>
+      <Stack gap={3}>
+        <Text size="xs" tone="muted">
+          Full line box: the two tops do not meet
         </Text>
-      </Inline>
-      <Inline gap={3} align="center">
-        <Text size="3xl" textBox="both">
-          37
+        <Inline align="start" gap={3}>
+          <Text size="3xl">37</Text>
+          <Text size="sm">Orders late</Text>
+        </Inline>
+      </Stack>
+      <Stack gap={3}>
+        <Text size="xs" tone="muted">
+          Trimmed to the capitals: both start at the cap height
         </Text>
-        <Text size="sm" textBox="both" tone="muted">
-          orders late
+        <Inline align="start" gap={3}>
+          <Text size="3xl" textBox="both">
+            37
+          </Text>
+          <Text size="sm" textBox="both">
+            Orders late
+          </Text>
+        </Inline>
+      </Stack>
+      <Stack gap={3}>
+        <Text size="xs" tone="muted">
+          Trimmed to the lowercase: both start at the x-height
         </Text>
-      </Inline>
-      <Inline gap={3} align="center">
-        <Text size="3xl" textBox={{ trim: 'both', edge: 'ex' }}>
-          37
-        </Text>
-        <Text size="sm" textBox={{ trim: 'both', edge: 'ex' }} tone="muted">
-          orders late
-        </Text>
-      </Inline>
+        <Inline align="start" gap={3}>
+          <Text size="3xl" textBox={{ trim: 'both', edge: 'ex' }}>
+            37
+          </Text>
+          <Text size="sm" textBox={{ trim: 'both', edge: 'ex' }}>
+            Orders late
+          </Text>
+        </Inline>
+      </Stack>
     </Stack>
   );
 }

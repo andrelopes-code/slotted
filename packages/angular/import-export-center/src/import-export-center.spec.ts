@@ -216,10 +216,11 @@ describe('SlImportExportCenter', () => {
     );
   });
 
-  it('derives the outcome and draws spinner for a running job', () => {
+  /* The status is said in words alone: no glyph or spinner beside them. */
+  it('derives the outcome and says the status with no mark', () => {
     expect(job('catalog').dataset['outcome']).toBe('partial');
     expect(job('invoices').dataset['outcome']).toBe('success');
-    expect(job('crm').querySelector('[data-part="mark"] [data-ui="spinner"]')).toBeTruthy();
+    expect(job('crm').querySelector('[data-part="status"] [data-ui="spinner"]')).toBeNull();
     expect(job('catalog').querySelector('[data-part="status-label"]')?.textContent).toContain(
       // language: pt-BR
       'Concluído com 12 erros',

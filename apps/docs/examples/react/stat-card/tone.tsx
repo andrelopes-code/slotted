@@ -28,7 +28,7 @@ const CARDS = [
 export default function StatCardTone() {
   return (
     <StatCardDefaultsProvider layout="stacked" size="sm">
-      <Grid gap={4} minItemWidth="xs">
+      <Grid gap={4} minItemWidth="sm">
         {CARDS.map((card) => (
           <StatCard key={card.tone} tone={card.tone}>
             <StatCardHeader>

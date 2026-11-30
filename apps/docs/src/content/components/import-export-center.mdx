@@ -13,7 +13,7 @@ The center draws the jobs it is given and holds none of their facts: a store, a 
 
 ## Statuses and outcomes
 
-A job has five statuses: `queued`, `running`, `succeeded`, `failed` and `canceled`. The center derives a fourth outcome from the counts: a `succeeded` job with `counts.failed` or `errorCount` above zero is `partial`, drawn as a warning with the failed-row count in its words, so a status written in haste never paints failed rows green. Each state has a word, a mark and a tone; the example lists queued, running, completed, completed with errors, failed and canceled. `views` with one entry draws no strip.
+A job has five statuses: `queued`, `running`, `succeeded`, `failed` and `canceled`. The center derives a fourth outcome from the counts: a `succeeded` job with `counts.failed` or `errorCount` above zero is `partial`, drawn as a warning with the failed-row count in its words, so a status written in haste never paints failed rows green. Each state has a word and a tone; the example lists queued, running, completed, completed with errors, failed and canceled. `views` with one entry draws no strip.
 
 <Example name="statuses" wide />
 

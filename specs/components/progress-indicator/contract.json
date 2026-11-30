@@ -48,7 +48,7 @@
       },
       "capabilities": ["measurement", "appearance", "size", "placement", "loading", "decorative"],
       "states": ["default", "indeterminate", "complete"],
-      "parts": ["root", "label", "value", "track", "indicator"]
+      "parts": ["root", "label", "value", "track", "buffer", "indicator"]
     }
   },
   "scenarios": {

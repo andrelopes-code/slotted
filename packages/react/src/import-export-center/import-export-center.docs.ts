@@ -136,13 +136,7 @@ const anatomy: AnatomyRow[] = anatomyRows([
     'status',
     'div',
     false,
-    'A grid of two columns: the mark, and the words beside it. The words never wrap under the mark. Its id describes every control of the job.',
-  ],
-  [
-    'mark',
-    'span, aria-hidden',
-    false,
-    'An Icon with the status glyph — clock, circle-check, circle-alert, circle-x, circle — or spinner while running, the line’s own size, centered on the band between the cap height and the x-height.',
+    'The word for the job’s state, in the outcome’s tone, and the stage. Its id describes every control of the job.',
   ],
   [
     'status-label',
@@ -313,7 +307,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'statuses',
     title: 'Five statuses, four outcomes',
-    note: 'Queued, running, succeeded, succeeded with failed rows, failed and cancelled, each with its word, its mark and its tone. The partial row is derived: the store wrote succeeded and counts.failed 12, and the family refused to paint it green.',
+    note: 'Queued, running, succeeded, succeeded with failed rows, failed and cancelled, each with its word and its tone. The partial row is derived: the store wrote succeeded and counts.failed 12, and the family refused to paint it green.',
     snippet: defineSnippet({
       id: 'import-export-center-react-statuses',
       language: 'tsx',
@@ -740,7 +734,7 @@ export const REACT_IMPORT_EXPORT_CENTER_DOCS = {
       'Every control of a job is named by its own words and the job title — aria-labelledby holds both ids, so a reader hears Download Q3 Invoices and not five Download in a row — and described by the job’s status line. The remove control is an icon, so its name is aria-label and a tooltip shows the same words on hover, on keyboard focus and on a press held on touch.',
       'A job reaching another state is announced once, politely, through the shared live announcer — Import CRM Contacts completed with 12 errors — and nothing is said on the first render or while the bar moves; the bar is a progressbar named by the job title with the progress text as aria-valuetext for a reader who asks. A toast from useJobToasts carries the same sentence, which the announcer does not repeat.',
       'Focus never falls to the body. A job that finishes while focus is on Cancel keeps focus in the job, on its first remaining control or on its title; a removed job hands focus to the same control of the job now in its place, then of the one before, then to the list — focusDestination in @slotted/core/import-export-center decides it for both bindings.',
-      'Color never says a state alone: the outcome has a word and a mark as well as a tone, every mark a circle or a clock, and partial is a warning with its failed-row count in the words. Under forced colors the tile keeps its square as an edge, the marks draw in the system’s ink, and a running mark that turns stops under reduced motion while the bar still says how far the job is.',
+      'Color never says a state alone: the outcome is a word as well as a tone, and partial is a warning with its failed-row count in the words. Under forced colors the tile keeps its square as an edge, and the bar still says how far a running job is.',
     ],
     snippets: [
       defineSnippet({
@@ -786,9 +780,6 @@ export const REACT_IMPORT_EXPORT_CENTER_DOCS = {
           <p data-part="meta">…</p>
         </div>
         <div data-part="status" id=":r1:-catalog-status">
-          <span data-part="mark" aria-hidden="true">
-            …
-          </span>
           <span data-part="status-label">Completed with 12 errors</span>
         </div>
         <p data-part="summary">…</p>

@@ -28,7 +28,7 @@ const CARDS = [
 
 export default function StatCardAttention() {
   return (
-    <Grid gap={4} minItemWidth="xs">
+    <Grid gap={4} minItemWidth="sm">
       {CARDS.map((card) => (
         <StatCard key={card.label} attention={card.attention} delta={card.delta} goodWhen="down">
           <StatCardHeader>

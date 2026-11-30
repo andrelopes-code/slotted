@@ -25,7 +25,7 @@ import {
   ],
   providers: [provideStatCardDefaults({ layout: 'stacked', size: 'sm' })],
   template: `
-    <div slGrid [gap]="4" minItemWidth="xs">
+    <div slGrid [gap]="4" minItemWidth="sm">
       @for (card of cards; track card.tone) {
         <div slStatCard [tone]="card.tone">
           <div slStatCardHeader>

@@ -3,6 +3,16 @@ import { useEffect, useState } from 'react';
 import { AspectRatio } from '@slotted/react/aspect-ratio';
 import { Button } from '@slotted/react/button';
 import {
+  Bubble,
+  BubbleCaret,
+  BubbleContent,
+  BubbleStream,
+  Message,
+  MessageAuthor,
+  MessageBody,
+  MessageHeader,
+} from '@slotted/react/message';
+import {
   MessageScroller,
   MessageScrollerContent,
   MessageScrollerItem,
@@ -100,18 +110,33 @@ export default function MessageScrollerBusyExample() {
             <MessageScrollerContent>
               {ROWS.map((row) => (
                 <MessageScrollerItem key={row.id} messageId={row.id} anchor={row.own}>
-                  <Text size="sm" weight="semibold">
-                    {row.author}
-                  </Text>
-                  <Text size="sm">{row.text}</Text>
+                  <Message align={row.own ? 'end' : 'start'}>
+                    <MessageBody>
+                      <MessageHeader>
+                        <MessageAuthor>{row.author}</MessageAuthor>
+                      </MessageHeader>
+                      <Bubble>
+                        <BubbleContent>{row.text}</BubbleContent>
+                      </Bubble>
+                    </MessageBody>
+                  </Message>
                 </MessageScrollerItem>
               ))}
               {length === null ? null : (
                 <MessageScrollerItem messageId="live">
-                  <Text size="sm" weight="semibold">
-                    Dispatch assistant
-                  </Text>
-                  <Text size="sm">{REPLY.slice(0, length)}</Text>
+                  <Message status={streaming ? 'streaming' : undefined}>
+                    <MessageBody>
+                      <MessageHeader>
+                        <MessageAuthor>Dispatch assistant</MessageAuthor>
+                      </MessageHeader>
+                      <Bubble>
+                        <BubbleContent>
+                          <BubbleStream text={REPLY.slice(0, length)} />
+                          {streaming ? <BubbleCaret /> : null}
+                        </BubbleContent>
+                      </Bubble>
+                    </MessageBody>
+                  </Message>
                 </MessageScrollerItem>
               )}
             </MessageScrollerContent>

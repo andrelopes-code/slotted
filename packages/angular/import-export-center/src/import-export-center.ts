@@ -53,7 +53,6 @@ import {
   isFinishedJob,
   jobAnnouncement,
   jobControls,
-  jobGlyph,
   jobOutcome,
   jobProgressText,
   jobStatusText,
@@ -197,7 +196,6 @@ interface JobView {
   kind: FileKind;
   kindGlyph: GlyphName;
   directionText: string;
-  mark: GlyphName | 'spinner';
   file: { stem: string; extension: string; size: string | null } | null;
   time: FormattedTimestamp | null;
   statusText: string;
@@ -421,7 +419,9 @@ export class SlImportExportCenterFooter {}
                 ><span slSkeleton shape="block"></span
               ></span>
               <div data-part="body" data-part-body="">
-                <span slSkeletonText [lines]="2"></span>
+                <div data-part="heading" data-part-heading="">
+                  <span slSkeletonText [lines]="2"></span>
+                </div>
                 <span slSkeletonText [lines]="1"></span>
               </div>
             </li>
@@ -571,17 +571,6 @@ export class SlImportExportCenterFooter {}
             </p>
           </div>
           <div data-part="status" data-part-status="" [id]="view.ids.status">
-            <span data-part="mark" data-part-mark="" aria-hidden="true">
-              @if (view.mark === 'spinner') {
-                <span data-ui="spinner" data-ui-spinner=""
-                  ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <circle cx="12" cy="12" r="8.875" />
-                    <circle cx="12" cy="12" r="8.875" pathLength="100" /></svg
-                ></span>
-              } @else {
-                <span slIcon><svg slGlyph [name]="view.mark"></svg></span>
-              }
-            </span>
             <span data-part="status-label" data-part-status-label=""
               ><span>{{ view.statusText }}</span>
               @if (view.job.stage) {
@@ -1113,7 +1102,6 @@ export class SlImportExportCenter {
         : controls.download === 'result'
           ? (job.result ?? null)
           : null;
-    const mark = jobGlyph(job);
 
     return {
       controls,
@@ -1143,7 +1131,6 @@ export class SlImportExportCenter {
       directionText: t(job.direction),
       kind,
       kindGlyph: KIND_GLYPH[kind],
-      mark,
       message: this.messageOf(job, clock),
       ordered: controls.controls.filter((part) => part !== 'remove'),
       outcome: jobOutcome(job),

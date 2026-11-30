@@ -25,7 +25,7 @@ import {
     SlStatCardValue,
   ],
   template: `
-    <div slGrid [gap]="4" minItemWidth="xs">
+    <div slGrid [gap]="4" minItemWidth="sm">
       @for (card of cards; track card.status) {
         <div slStatCard [delta]="-0.003" goodWhen="down" [status]="card.status">
           <div slStatCardHeader>

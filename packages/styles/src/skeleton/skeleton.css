@@ -246,6 +246,50 @@
     visibility: hidden;
   }
 
+  /**
+   * A covered text draws its own placeholder: the bar of a paragraph row, one
+   * cap tall in the middle of its line, in the text's own face and size. The
+   * cover painted the whole line box, leading and all, and a title and a
+   * subtitle two pixels apart drew two bars nought pixels apart, where the
+   * words stand fourteen apart. The cover keeps the geometry and paints
+   * nothing; the bar is drawn by the text, because only the text's own `1lh`
+   * and `1cap` are the text's. A text of several lines draws one bar from the
+   * first line's capitals to the last line's.
+   */
+  [data-ui-skeleton][data-part-root][data-loading]:has(> [data-ui-typography]:only-child) {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  [data-ui-skeleton][data-part-root][data-loading]:has(> [data-ui-typography]:only-child)::after {
+    content: none;
+  }
+
+  [data-ui-skeleton][data-part-root][data-loading] > [data-ui-typography]:only-child {
+    position: relative;
+  }
+
+  /* A waiting cover paints nothing, its bar included. */
+  [data-ui-skeleton][data-part-root][data-loading]:not([data-waiting])
+    > [data-ui-typography]:only-child::before,
+  [data-ui-skeleton][data-part-root][data-loading]:not([data-waiting])
+    > [data-ui-typography]:only-child::after {
+    border-radius: var(--slotted-radius-full, 9999px);
+    box-sizing: border-box;
+    inset-block: calc((1lh - 1cap) / 2);
+    inset-inline: 0;
+    pointer-events: none;
+    position: absolute;
+    visibility: visible;
+  }
+
+  [data-ui-skeleton][data-part-root][data-loading] > [data-ui-typography]:only-child::before {
+    background-color: var(--_fill);
+    border: var(--slotted-skeleton-border-width, var(--slotted-border-width-thin, 1px)) solid
+      var(--_edge);
+    content: '';
+  }
+
   /* ── The paragraph ──────────────────────────────────────────────────────
    *
    * Rows of exactly one line box, so `n` rows occupy exactly the `n` lines of
@@ -393,13 +437,65 @@
      four that select a layer, and lost, so the loop ran under reduced motion. */
   @media (prefers-reduced-motion: no-preference) {
     [data-ui-skeleton][data-part-root][data-animation='pulse'][data-loading]::after,
-    [data-ui-skeleton][data-animation='pulse'][data-loading] [data-part-line]::after {
+    [data-ui-skeleton][data-animation='pulse'][data-loading] [data-part-line]::after,
+    [data-ui-skeleton][data-part-root][data-animation='pulse'][data-loading]
+      > [data-ui-typography]:only-child::after {
       animation-name: slotted-skeleton-pulse;
     }
 
     [data-ui-skeleton][data-part-root][data-animation='shimmer'][data-loading]::after,
-    [data-ui-skeleton][data-animation='shimmer'][data-loading] [data-part-line]::after {
+    [data-ui-skeleton][data-animation='shimmer'][data-loading] [data-part-line]::after,
+    [data-ui-skeleton][data-part-root][data-animation='shimmer'][data-loading]
+      > [data-ui-typography]:only-child::after {
       animation-name: slotted-skeleton-sweep;
+    }
+  }
+
+  /**
+   * The motion layer of a covered text lies on its bar, as the bar does: the
+   * cover's own layer is the whole line box and would light the leading the
+   * bar leaves clear. It reads the cover's animation and phase.
+   */
+  [data-ui-skeleton][data-part-root][data-loading]:is(
+      [data-animation='pulse'],
+      [data-animation='shimmer']
+    )
+    > [data-ui-typography]:only-child::after {
+    animation-delay: calc(
+      var(--slotted-skeleton-phase, 0) * var(--slotted-duration-loop-slow) * -1
+    );
+    animation-duration: var(--slotted-duration-loop-slow);
+    animation-iteration-count: infinite;
+    content: '';
+    overflow: clip;
+  }
+
+  [data-ui-skeleton][data-part-root][data-animation='pulse'][data-loading]
+    > [data-ui-typography]:only-child::after {
+    animation-timing-function: ease-in-out;
+    background-color: var(--_trough);
+    opacity: 0;
+  }
+
+  [data-ui-skeleton][data-part-root][data-animation='shimmer'][data-loading]
+    > [data-ui-typography]:only-child::after {
+    animation-timing-function: linear;
+    background-image: linear-gradient(
+      90deg,
+      transparent 14%,
+      var(--_highlight) 50%,
+      transparent 86%
+    );
+  }
+
+  [data-ui-skeleton][data-part-root][data-animation='shimmer'][data-loading]:dir(rtl)
+    > [data-ui-typography]:only-child::after {
+    animation-direction: reverse;
+  }
+
+  @media (forced-colors: active) {
+    [data-ui-skeleton][data-part-root][data-loading] > [data-ui-typography]:only-child::after {
+      background-image: none;
     }
   }
 

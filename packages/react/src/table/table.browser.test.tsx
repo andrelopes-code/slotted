@@ -14,6 +14,8 @@ import {
   TableGroupRow,
   TableHead,
   TableRow,
+  TableColumnActions,
+  TableSetFilter,
 } from './index';
 
 const COLUMNS = ['Date', 'Payee', 'Category', 'Account', 'Status', 'Notes', 'Amount'];
@@ -428,5 +430,87 @@ describe('a group band in a table wider than its scroller', () => {
       );
       expect(end.getBoundingClientRect().right).toBeCloseTo(viewEnd - inset, 0);
     }
+  });
+});
+
+/**
+ * A cell under `text="truncate"` cut its note with nothing anywhere that
+ * showed the rest. The pointer arriving on a cut cell hands the whole note to
+ * the platform's hint; a cell that fits gets none.
+ */
+describe('a truncated cell under the pointer', () => {
+  it('shows the whole text only when the text is cut', async () => {
+    const note = 'Leave at the loading dock behind the warehouse; the office closes at noon.';
+    render(
+      <Table columns={2} layout="fixed" style={{ inlineSize: 320 }}>
+        <TableContent aria-label="Delivery notes">
+          <TableBody>
+            <TableRow>
+              <TableCell data-probe="cut" text="truncate">
+                {note}
+              </TableCell>
+              <TableCell data-probe="fits" text="truncate">
+                Dock 4
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </TableContent>
+      </Table>,
+    );
+    const cut = document.querySelector('[data-probe="cut"]') as HTMLElement;
+    const fits = document.querySelector('[data-probe="fits"]') as HTMLElement;
+
+    await userEvent.hover(cut);
+    await userEvent.hover(fits);
+
+    expect(cut.title).toBe(note);
+    expect(fits.hasAttribute('title')).toBe(false);
+  });
+});
+
+/**
+ * The values of a set filter answer the pointer with a ground pulled out to
+ * the panel's inset. The list scrolls and clips, so the pull at the start was
+ * cut off: the ground started at the checkbox, square there and round at the
+ * end. The covering row's rule was drawn inside its ground, and the ground
+ * hugged the checkbox's own line.
+ */
+describe('the values of a set filter', () => {
+  it('draw each row whole, with the checkbox inside its ground and the rule outside', async () => {
+    render(
+      <Table>
+        <TableContent aria-label="Orders">
+          <TableHead>
+            <TableRow>
+              <TableColumnHeader>
+                Status
+                <TableColumnActions>
+                  <TableSetFilter
+                    columnLabel="status"
+                    options={['Processing', 'On hold', 'Shipped'].map((value) => ({ value }))}
+                  />
+                </TableColumnActions>
+              </TableColumnHeader>
+            </TableRow>
+          </TableHead>
+        </TableContent>
+      </Table>,
+    );
+
+    await userEvent.click(document.querySelector('[data-part="filter"]') as HTMLElement);
+    const list = document.querySelector('[data-part="filter-list"]') as HTMLElement;
+    const options = [...list.querySelectorAll<HTMLElement>('[data-part="filter-option"]')];
+    const edge = list.getBoundingClientRect();
+
+    for (const option of options) {
+      const ground = option.getBoundingClientRect();
+      const mark = option.querySelector('[data-part="indicator"]')!.getBoundingClientRect();
+      expect(ground.left).toBeGreaterThanOrEqual(edge.left - 0.5);
+      expect(ground.right).toBeLessThanOrEqual(edge.right + 0.5);
+      expect(mark.left - ground.left).toBeGreaterThanOrEqual(7.5);
+      expect(ground.height).toBeGreaterThanOrEqual(mark.height + 8);
+    }
+
+    expect(getComputedStyle(options[0]!).borderBlockEndWidth).toBe('0px');
   });
 });

@@ -60,15 +60,10 @@ export default function SavedViewsHandleExample() {
             setApplied(`${request.action} · ${request.reason}`);
           }}
         />
-        <Button onClick={() => handle.current?.open()} size="sm" tone="secondary" variant="outline">
+        <Button onClick={() => handle.current?.open()} tone="secondary" variant="outline">
           Open the views
         </Button>
-        <Button
-          onClick={() => handle.current?.apply('high')}
-          size="sm"
-          tone="secondary"
-          variant="outline"
-        >
+        <Button onClick={() => handle.current?.apply('high')} tone="secondary" variant="outline">
           Apply High value
         </Button>
       </Inline>

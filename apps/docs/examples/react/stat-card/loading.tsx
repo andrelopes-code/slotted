@@ -40,7 +40,7 @@ export default function StatCardLoading() {
         <Button onClick={handleToggle}>{loading ? 'Show values' : 'Show loading'}</Button>
       </Inline>
 
-      <Grid gap={4} minItemWidth="xs">
+      <Grid gap={4} minItemWidth="sm">
         {CARDS.map((card) => (
           <StatCard key={card.label} delta={card.delta} loading={loading}>
             <StatCardHeader>

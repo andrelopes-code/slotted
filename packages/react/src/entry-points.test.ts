@@ -50,3 +50,28 @@ describe('entry points', () => {
     }
   });
 });
+
+/**
+ * A family's stylesheet reaches `dist/styles/<family>.css` and `styles.css`
+ * only through an import in its own modules: the build follows the imports.
+ * `saved-views` had none, and its published sheet held every rule of the
+ * families it renders and not one of its own.
+ */
+describe('family stylesheets', () => {
+  const styles = join(packageRoot, '..', 'styles', 'src');
+
+  it.each(families.filter((family) => existsSync(join(styles, family, `${family}.css`))))(
+    '%s imports its own stylesheet',
+    (family) => {
+      const sources = readdirSync(join(packageRoot, 'src', family))
+        .filter((file) => file.endsWith('.tsx') || file.endsWith('.ts'))
+        .map((file) => readFileSync(join(packageRoot, 'src', family, file), 'utf8'));
+
+      const imported = sources.some((source) =>
+        source.includes(`import '@slotted/styles/${family}/${family}.css';`),
+      );
+
+      expect(imported).toBe(true);
+    },
+  );
+});

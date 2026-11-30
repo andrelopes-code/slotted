@@ -122,15 +122,14 @@ describe('ImportExportCenter', () => {
     expect(job('crm').dataset['outcome']).toBeUndefined();
   });
 
-  it('draws the ring of spinner for a running job and a glyph otherwise', () => {
+  /* The word in the outcome's tone says the status; a glyph beside every
+     status was a second column of icons beside the tiles. */
+  it('says the status in words, with no mark beside them', () => {
     render(<Center />);
-    expect(job('crm').querySelector('[data-part="mark"] [data-ui="spinner"]')).toBeTruthy();
-    expect(
-      job('invoices').querySelector('[data-part="mark"] [data-glyph="circle-check"]'),
-    ).toBeTruthy();
-    expect(
-      job('catalog').querySelector('[data-part="mark"] [data-glyph="circle-alert"]'),
-    ).toBeTruthy();
+    for (const key of ['crm', 'invoices', 'catalog']) {
+      const status = job(key).querySelector('[data-part="status"]')!;
+      expect(status.querySelector('[data-ui="icon"], [data-ui="spinner"]')).toBeNull();
+    }
   });
 
   it('names every control by its words and the job title', () => {
@@ -313,6 +312,22 @@ describe('ImportExportCenter', () => {
     const list = screen.getByRole('list', { hidden: true });
     expect(list.getAttribute('aria-busy')).toBe('true');
     expect(list.querySelectorAll('[data-part="job"][aria-hidden="true"]')).toHaveLength(3);
+  });
+
+  /**
+   * A skeleton job has a job's anatomy: the name and its meta in the heading,
+   * the status after it. Both placeholders stood outside a heading, so the
+   * wide grid put them in the status column and left the name's empty.
+   */
+  it('stands the name and meta of a skeleton job in its heading', () => {
+    render(<Center jobs={[]} loading />);
+    const job = screen.getByRole('list', { hidden: true }).querySelector('[data-part="job"]')!;
+    const body = job.querySelector('[data-part="body"]')!;
+
+    expect(
+      body.querySelector(':scope > [data-part="heading"] > [data-ui="skeleton"]'),
+    ).not.toBeNull();
+    expect(body.querySelector(':scope > [data-ui="skeleton"]')).not.toBeNull();
   });
 
   it('asks for the next page from the more control', () => {

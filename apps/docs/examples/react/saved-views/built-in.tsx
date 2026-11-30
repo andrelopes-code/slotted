@@ -64,7 +64,6 @@ export default function SavedViewsBuiltIn() {
         />
         <Button
           onClick={() => setCurrent(sortedByTotal(current))}
-          size="sm"
           tone="secondary"
           variant="outline"
         >

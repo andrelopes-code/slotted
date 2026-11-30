@@ -3,7 +3,7 @@ import { Stack } from '@slotted/react/stack';
 
 export default function InlineMessageTones() {
   return (
-    <Stack gap={2}>
+    <Stack gap={5}>
       <InlineMessage tone="secondary">Use the SKU printed on the shelf label.</InlineMessage>
       <InlineMessage tone="accent">Prices are shown in euros.</InlineMessage>
       <InlineMessage tone="info">Carrier rates were updated on Monday.</InlineMessage>

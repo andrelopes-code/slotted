@@ -9,8 +9,15 @@ import {
   SlMessageScrollerJump,
   SlMessageScrollerViewport,
 } from '@slotted/angular/message-scroller';
+import {
+  SlBubble,
+  SlBubbleContent,
+  SlMessage,
+  SlMessageAuthor,
+  SlMessageBody,
+  SlMessageHeader,
+} from '@slotted/angular/message';
 import { SlStack } from '@slotted/angular/stack';
-import { SlText } from '@slotted/angular/typography';
 
 const TURNS = [
   { id: 'q1', label: 'Pickup' },
@@ -68,6 +75,12 @@ const ROWS = [
 @Component({
   selector: 'app-message-scroller-navigator',
   imports: [
+    SlBubble,
+    SlBubbleContent,
+    SlMessage,
+    SlMessageAuthor,
+    SlMessageBody,
+    SlMessageHeader,
     SlButton,
     SlInline,
     SlStack,
@@ -77,7 +90,6 @@ const ROWS = [
     SlMessageScrollerItem,
     SlMessageScrollerJump,
     SlMessageScrollerViewport,
-    SlText,
   ],
   template: `
     <div slStack [gap]="3">
@@ -105,8 +117,16 @@ const ROWS = [
             <div slMessageScrollerContent>
               @for (row of rows; track row.id) {
                 <div slMessageScrollerItem [messageId]="row.id" [anchor]="row.own">
-                  <p slText size="sm" weight="semibold">{{ row.author }}</p>
-                  <p slText size="sm">{{ row.text }}</p>
+                  <article slMessage [align]="row.own ? 'end' : 'start'">
+                    <div slMessageBody>
+                      <div slMessageHeader>
+                        <span slMessageAuthor>{{ row.author }}</span>
+                      </div>
+                      <div slBubble>
+                        <div slBubbleContent>{{ row.text }}</div>
+                      </div>
+                    </div>
+                  </article>
                 </div>
               }
             </div>

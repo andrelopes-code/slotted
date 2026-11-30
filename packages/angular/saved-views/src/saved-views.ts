@@ -312,7 +312,8 @@ export class SlSavedViewsPart {
       <button data-part="revert" data-part-revert="" type="button" (click)="revert($event)">
         <!-- An arrow that turns back turns the other way in a right-to-left document. -->
         <span slIcon size="sm" directional><svg slGlyph name="rotate-ccw"></svg></span>
-        {{ t('revert') }}
+        <!-- Its own box, so the words can be trimmed to their capitals. -->
+        <span data-label>{{ t('revert') }}</span>
       </button>
     }
 

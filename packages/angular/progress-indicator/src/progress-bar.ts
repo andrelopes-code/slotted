@@ -69,6 +69,9 @@ import {
       <span data-part="value" data-part-value="">{{ valueTextValue() }}</span>
     }
     <div data-part="track" data-part-track="">
+      @if (bufferedAttribute() !== null) {
+        <div data-part="buffer" data-part-buffer=""></div>
+      }
       <!-- Each paint draws the indicator again, so its sweep starts at the
            leading edge: the branch changes with the paint's parity. -->
       @if (paint() % 2 === 0) {

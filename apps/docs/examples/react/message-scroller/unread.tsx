@@ -1,5 +1,13 @@
 import { AspectRatio } from '@slotted/react/aspect-ratio';
 import {
+  Bubble,
+  BubbleContent,
+  Message,
+  MessageAuthor,
+  MessageBody,
+  MessageHeader,
+} from '@slotted/react/message';
+import {
   MessageScroller,
   MessageScrollerContent,
   MessageScrollerItem,
@@ -7,7 +15,6 @@ import {
   MessageScrollerUnread,
   MessageScrollerViewport,
 } from '@slotted/react/message-scroller';
-import { Text } from '@slotted/react/typography';
 
 const READ = [
   { id: 'r1', author: 'Dana Reyes', text: 'Is the Antwerp transfer on track?' },
@@ -28,10 +35,16 @@ export default function MessageScrollerUnreadExample() {
           <MessageScrollerContent>
             {READ.map((row) => (
               <MessageScrollerItem key={row.id} messageId={row.id}>
-                <Text size="sm" weight="semibold">
-                  {row.author}
-                </Text>
-                <Text size="sm">{row.text}</Text>
+                <Message>
+                  <MessageBody>
+                    <MessageHeader>
+                      <MessageAuthor>{row.author}</MessageAuthor>
+                    </MessageHeader>
+                    <Bubble>
+                      <BubbleContent>{row.text}</BubbleContent>
+                    </Bubble>
+                  </MessageBody>
+                </Message>
               </MessageScrollerItem>
             ))}
 
@@ -41,10 +54,16 @@ export default function MessageScrollerUnreadExample() {
 
             {UNREAD.map((row) => (
               <MessageScrollerItem key={row.id} messageId={row.id}>
-                <Text size="sm" weight="semibold">
-                  {row.author}
-                </Text>
-                <Text size="sm">{row.text}</Text>
+                <Message>
+                  <MessageBody>
+                    <MessageHeader>
+                      <MessageAuthor>{row.author}</MessageAuthor>
+                    </MessageHeader>
+                    <Bubble>
+                      <BubbleContent>{row.text}</BubbleContent>
+                    </Bubble>
+                  </MessageBody>
+                </Message>
               </MessageScrollerItem>
             ))}
           </MessageScrollerContent>

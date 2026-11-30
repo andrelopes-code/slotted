@@ -571,13 +571,22 @@
     --slotted-icon-size: var(--_glyph-size);
 
     align-items: center;
-    align-self: start;
+    /**
+     * On the title's capitals, by the recipe the mark above uses: the box
+     * stands on the title's baseline (layout containment makes its bottom edge
+     * its baseline), gives back its height so the row is the title's, and goes
+     * down half its size less half a cap. Centered on the first line box, it
+     * sat 3.5 px off the capitals in a face with a deep descent, 2.5 the other
+     * way in one with a tall ascent and 1.25 in Liberation Mono.
+     */
+    align-self: baseline;
     appearance: none;
     background-color: transparent;
     block-size: var(--_close-size);
     border: 0;
     border-radius: var(--slotted-toast-close-radius, var(--slotted-control-radius, 4px));
     color: inherit;
+    contain: layout;
     cursor: pointer;
     display: inline-flex;
     flex: none;
@@ -587,12 +596,13 @@
     grid-column: 3;
     grid-row: 1;
     inline-size: var(--_close-size);
+    inset-block-start: round(nearest, (var(--_close-size) - 1cap) / 2, 1px);
     justify-content: center;
-    margin-block-end: calc((1lh - var(--_close-size)) / 2);
-    margin-block-start: calc((1lh - var(--_close-size)) / 2);
+    margin-block-start: calc(-1 * var(--_close-size));
     margin-inline-end: calc((1lh - var(--_close-size)) / 2);
     margin-inline-start: var(--_column-gap);
     padding: 0;
+    position: relative;
     transition:
       background-color var(--slotted-control-transition-duration)
         var(--slotted-control-transition-easing),

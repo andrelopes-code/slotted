@@ -47,6 +47,10 @@
    */
   [data-ui-loading-overlay][data-part-root][data-scope='page'] {
     inset: 0;
+    /* The root covers the viewport from the moment it mounts, waiting or not:
+       with pointer events of its own, an idle overlay took every click on the
+       page. Only the scrim takes them, while it waits. */
+    pointer-events: none;
     position: fixed;
     z-index: var(--slotted-z-index-overlay, 1000);
   }
@@ -372,6 +376,41 @@
      */
     margin-block-start: calc(-1 * var(--_gap));
     overflow-wrap: anywhere;
+  }
+
+  /**
+   * The words stand on their capitals. Laid on one row, the panel centers the
+   * mark, the label and the control on their boxes, and each face puts its
+   * capitals elsewhere in a line box: the label sat 3.5 px off the mark in a
+   * face with a deep descent, 2.5 the other way in one with a tall ascent.
+   * Trimmed to the cap and the baseline, with the line given back as padding,
+   * every face lands within half a pixel, and a stacked panel keeps its height.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-loading-overlay]
+      > [data-part-scrim]
+      > [data-part-panel]
+      > :is([data-part-label], [data-part-description]):not(:has(> *)) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    /* The default control's word is its only content: the button becomes a
+       trimmed block and its padding gives back the control's height. The
+       root's part raises it over the control's own display, stated later. */
+    [data-ui-loading-overlay][data-part-root]
+      > [data-part-scrim]
+      > [data-part-panel]
+      > [data-part-cancel]:not([data-ui]):not(:has(> *)) {
+      --_inside: calc(
+        var(--slotted-control-height-sm, 30px) - 2 * var(--slotted-control-border-width, 1px)
+      );
+
+      display: block;
+      padding-block: calc((var(--_inside) - 1cap) / 2);
+      text-align: center;
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /* ── The control ────────────────────────────────────────────────────────

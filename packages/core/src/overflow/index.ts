@@ -1,4 +1,4 @@
-export { CLIP_TOLERANCE, isClipped } from './clip';
+export { CLIP_TOLERANCE, isClipped, titleClipped } from './clip';
 export { collapseState, createCollapse } from './collapse';
 export { condenseState, createCondense, NOT_STACKED } from './condense';
 export { leadChipRoom } from './lead-chip';

@@ -367,7 +367,7 @@
   }
 
   /**
-   * The track, which paints the buffer and nothing else. The remaining track
+   * The track, which paints nothing of its own. The remaining track
    * is a pseudo-element rather than this element's own background, because
    * M3's gap is air between two rounded bars: a background that ran the whole
    * length would fill it, and a gradient stopped at a percentage would need a
@@ -381,7 +381,6 @@
    * crests flat in the first capture of this family.
    */
   [data-ui-progress-indicator][data-shape='linear'] [data-part-track] {
-    background-color: var(--_buffer-color);
     block-size: var(--_thickness);
     border-radius: var(--_radius);
     inline-size: 100%;
@@ -421,6 +420,21 @@
     inline-size: var(--_thickness);
     inset-block: 0;
     inset-inline-end: 0;
+    position: absolute;
+  }
+
+  /**
+   * The buffer, a bar of its own from the start to its value, under the fill
+   * and one gap before the remaining track. It was the track's ground showing
+   * between the two, and the remaining track's rounded start bit into it: the
+   * buffer ended in a hollow curve where the fill and the track end round.
+   */
+  [data-ui-progress-indicator][data-shape='linear'] [data-part-track] > [data-part-buffer] {
+    background-color: var(--_buffer-color);
+    border-radius: inherit;
+    inline-size: calc(1% * var(--_buffer-percent));
+    inset-block: 0;
+    inset-inline-start: 0;
     position: absolute;
   }
 
@@ -547,9 +561,13 @@
       --slotted-progress-indicator-travel-size: 46;
     }
 
+    /* Past the end by twenty, so the window has left the track while the
+       easing still carries it, at 46% of the pass: stopped on the end it
+       crawled its last pixels for half the pass and never left before the
+       next one began. */
     100% {
       --slotted-progress-indicator-travel-size: 14;
-      --slotted-progress-indicator-travel-start: 100;
+      --slotted-progress-indicator-travel-start: 120;
     }
   }
 
@@ -1011,11 +1029,15 @@
       var(--slotted-easing-standard) infinite;
   }
 
+  /* A window that starts past the end paints nothing: its round cap reached
+     back over the track's last pixel and left a dot there. */
   [data-ui-progress-indicator][data-shape='linear'][data-wave][data-indeterminate]
     [data-part-indicator]
     path {
     --_window-start: var(--slotted-progress-indicator-travel-start);
     --_window-size: var(--slotted-progress-indicator-travel-size);
+
+    stroke-opacity: clamp(0, calc((100 - var(--_window-start)) * 1000), 1);
   }
 
   /* ── The wavy ring ────────────────────────────────────────────────────
@@ -1329,6 +1351,11 @@
     [data-ui-progress-indicator][data-shape='linear'] [data-part-track]::before,
     [data-ui-progress-indicator][data-shape='linear'] [data-part-track]::after {
       content: none;
+    }
+
+    /* The system paints every ground in Canvas: a buffer would be a bar of nothing. */
+    [data-ui-progress-indicator][data-shape='linear'] [data-part-buffer] {
+      display: none;
     }
 
     /**

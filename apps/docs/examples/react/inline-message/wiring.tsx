@@ -1,17 +1,17 @@
 import { useId } from 'react';
 
+import { Button } from '@slotted/react/button';
 import { InlineMessage } from '@slotted/react/inline-message';
 import { Stack } from '@slotted/react/stack';
-import { TextField } from '@slotted/react/text-field';
 
 export default function InlineMessageWiring() {
   const messageId = useId();
 
   return (
-    <Stack gap={2}>
-      <TextField aria-errormessage={messageId} aria-label="EIN" defaultValue="12-345678" invalid />
-      <InlineMessage id={messageId} tone="danger">
-        The EIN has 8 digits and needs 9.
+    <Stack align="start" gap={3}>
+      <Button aria-describedby={messageId}>Publish catalog</Button>
+      <InlineMessage id={messageId} tone="warning">
+        3 products have no price and stay hidden.
       </InlineMessage>
     </Stack>
   );

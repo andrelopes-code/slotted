@@ -57,7 +57,14 @@ const anatomy: AnatomyRow[] = [
     element: 'div, or an svg circle',
     required: true,
     purpose:
-      'The ground the indicator is drawn on: painted for the bar, painted for a determinate ring, and transparent for the loader unless contained. The remaining track, the buffer and the stop indicator are drawn on it and are not parts.',
+      'The ground the indicator is drawn on: painted for the bar, painted for a determinate ring, and transparent for the loader unless contained. The remaining track and the stop indicator are drawn on it and are not parts.',
+  },
+  {
+    part: 'buffer',
+    element: 'div',
+    required: false,
+    purpose:
+      'The buffer of a bar given one: a bar of its own from the start to the buffered value, under the indicator and one gap before the remaining track. Rendered only when buffer is set.',
   },
   {
     part: 'indicator',

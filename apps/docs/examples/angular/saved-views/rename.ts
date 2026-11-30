@@ -62,7 +62,7 @@ function sortedByTotal(view: GridView): GridView {
           (stateChangeRequest)="last.set($event.action + ' · ' + $event.reason)"
           (viewApply)="current.set($event.view)"
         />
-        <button slButton size="sm" tone="secondary" variant="outline" (click)="sortByTotal()">
+        <button slButton tone="secondary" variant="outline" (click)="sortByTotal()">
           Sort by total
         </button>
       </div>

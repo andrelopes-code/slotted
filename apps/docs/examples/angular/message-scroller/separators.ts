@@ -8,7 +8,14 @@ import {
   SlMessageScrollerSeparator,
   SlMessageScrollerViewport,
 } from '@slotted/angular/message-scroller';
-import { SlText } from '@slotted/angular/typography';
+import {
+  SlBubble,
+  SlBubbleContent,
+  SlMessage,
+  SlMessageAuthor,
+  SlMessageBody,
+  SlMessageHeader,
+} from '@slotted/angular/message';
 
 const ITEMS = [
   { id: 's1', kind: 'day', text: 'Yesterday' },
@@ -63,6 +70,12 @@ const ITEMS = [
 @Component({
   selector: 'app-message-scroller-separators',
   imports: [
+    SlBubble,
+    SlBubbleContent,
+    SlMessage,
+    SlMessageAuthor,
+    SlMessageBody,
+    SlMessageHeader,
     SlMessageScrollerSeparator,
     SlAspectRatio,
     SlMessageScroller,
@@ -70,7 +83,6 @@ const ITEMS = [
     SlMessageScrollerItem,
     SlMessageScrollerJump,
     SlMessageScrollerViewport,
-    SlText,
   ],
   template: `
     <div slAspectRatio ratio="square">
@@ -80,8 +92,16 @@ const ITEMS = [
             @for (item of items; track item.id) {
               <div slMessageScrollerItem>
                 @if (item.kind === 'message') {
-                  <p slText size="sm" weight="semibold">{{ item.author }}</p>
-                  <p slText size="sm">{{ item.text }}</p>
+                  <article slMessage>
+                    <div slMessageBody>
+                      <div slMessageHeader>
+                        <span slMessageAuthor>{{ item.author }}</span>
+                      </div>
+                      <div slBubble>
+                        <div slBubbleContent>{{ item.text }}</div>
+                      </div>
+                    </div>
+                  </article>
                 } @else {
                   <div slMessageScrollerSeparator [sticky]="item.kind === 'day'">
                     {{ item.text }}

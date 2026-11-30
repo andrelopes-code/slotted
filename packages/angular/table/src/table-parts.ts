@@ -14,6 +14,7 @@ import {
   output,
   ViewEncapsulation,
 } from '@angular/core';
+import { titleClipped } from '@slotted/core/overflow';
 import { isRowAction } from '@slotted/core/pointer-intent';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlCheckbox } from '@slotted/angular/checkbox';
@@ -43,6 +44,7 @@ import type { TableAlign, TableSticky, TableText } from './table-defaults';
     '[attr.data-text]': 'text() ?? null',
     '[attr.data-sticky]': 'sticky() ?? null',
     '[style.--slotted-table-sticky-inset]': 'stickyOffset() ?? null',
+    '(pointerenter)': 'revealClipped()',
   },
 })
 export class SlTableCellAxes {
@@ -63,6 +65,17 @@ export class SlTableCellAxes {
    * mean reading the layout during change detection.
    */
   readonly stickyOffset = input<string | undefined>(undefined);
+
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+
+  /**
+   * A truncated cell hands its whole text to the platform's hint when the
+   * pointer arrives and it is cut. A column header shows its own hint instead.
+   */
+  protected revealClipped() {
+    if (this.text() !== 'truncate' || this.host.matches('[data-part="column-header"]')) return;
+    titleClipped(this.host);
+  }
 }
 
 /**

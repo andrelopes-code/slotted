@@ -70,7 +70,9 @@
      */
     --_inset-block: var(--slotted-tag-inset-block, var(--slotted-space-2, 0.25rem));
     --_inset-inline: var(--slotted-tag-inset-inline, var(--slotted-space-4, 0.5rem));
-    --_gap: var(--slotted-space-2, 0.25rem);
+    /* Six pixels beside a 14-pixel glyph: four read as the glyph touching the
+       first letter. The button's own ratio is eight beside sixteen. */
+    --_gap: var(--slotted-space-3, 0.375rem);
 
     --_line-height: var(--slotted-line-height-xs, 1.4);
     --_edge-width: var(--slotted-tag-border-width, var(--slotted-border-width-thin, 1px));
@@ -281,7 +283,7 @@
     --_inner-size: var(--slotted-control-inner-size-md, 24px);
     --_inset-block: var(--slotted-tag-inset-block, var(--slotted-space-3, 0.375rem));
     --_inset-inline: var(--slotted-tag-inset-inline, var(--slotted-space-5, 0.75rem));
-    --_gap: var(--slotted-space-3, 0.375rem);
+    --_gap: var(--slotted-space-4, 0.5rem);
   }
 
   /* ── Inline: a chip no taller than the line it stands on ─────────────── */
@@ -293,9 +295,15 @@
    * and the text's, and the words inside take the step or nine tenths of the
    * text, whichever is smaller. What the chip leaves of the line is its
    * margin, so it stands at the line's center and the line keeps its height.
+   *
+   * One line of the text is not the line: it is the midpoint of the text's em
+   * box and its line, so a chip at the start of one line of prose and a chip
+   * at the start of the next keep half the leading between them. At the
+   * whole line, `@dana.ortiz` and `@luis.mendes` touched in a 22.4-pixel
+   * paragraph line.
    */
   [data-ui-tag][data-part-root][data-inline] {
-    --_block-size: min(1lh, var(--_own-size));
+    --_block-size: min((1lh + 1em) / 2, var(--_own-size));
 
     block-size: var(--_block-size);
     font-size: inherit;
@@ -392,7 +400,9 @@
    * inside it.
    */
   [data-ui-tag] [data-part-body]:has(+ [data-part-remove]) {
-    padding-inline-end: var(--_gap);
+    /* A step under the glyph gap: the X's square already centers it seven
+       pixels off, so the end stays where it was when the gap was a step less. */
+    padding-inline-end: calc(var(--_gap) - var(--slotted-space-1, 0.125rem));
   }
 
   [data-ui-tag] [data-part-body]:is(a, button) {

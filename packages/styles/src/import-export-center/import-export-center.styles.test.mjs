@@ -49,27 +49,10 @@ test('exercises every declared part in the fragment', () => {
   }
 });
 
-/**
- * The status mark is centerd on the band `toast` measured for a mark beside a
- * line of text, `(1cap + 1ex) / 2` tall from the baseline: its center is half
- * the band above the baseline. The box sits on the baseline with its center at
- * `0.5em`, so it moves down by `0.5em` less a quarter of `1cap + 1ex`, rounded
- * to a whole pixel.
- *
- * The first version divided by two instead of four — the center on the band's
- * top — and the mark stood four pixels above the words on every status line,
- * which a reviewer saw at once and no test caught. Measured in Chrome with
- * Geist at 13px after the fix: the mark's center 4.50px above the baseline
- * against a band midpoint of 4.15px, the whole-pixel snap.
- */
-test('centers the status mark on the middle of the cap and x-height band', () => {
-  const mark = declarations(`${ui} [data-part-status]>[data-part-mark]`);
-  assert.match(mark, /--slotted-icon-size:1em/);
-  assert.match(mark, /align-self:baseline/);
-  assert.match(
-    mark,
-    /inset-block-start:round\(nearest,calc\(0\.5em - \(1cap \+ 1ex\) \/ 4\),1px\)/,
-  );
+/* The status line has no mark: the word in the outcome's tone says it. */
+test('draws no mark beside the status', () => {
+  assert.doesNotMatch(normalized, /data-part-mark/);
+  assert.doesNotMatch(fragment, /data-part="mark"/);
 });
 
 /**
@@ -92,31 +75,10 @@ test('centers the separator dot on the middle of the x-height, and moves no word
   );
 });
 
-/**
- * A running job draws `spinner`, not a glyph set turning: the family holds no
- * animation of its own, and the ring freezes itself under reduced motion.
- */
-test('draws the running mark with spinner and animates nothing of its own', () => {
+/** The family holds no animation of its own. */
+test('animates nothing of its own', () => {
   assert.doesNotMatch(normalized, /@keyframes/);
   assert.doesNotMatch(normalized, /animation:/);
-  assert.doesNotMatch(fragment, /data-glyph="loader-circle"/);
-  assert.match(fragment, /data-part="mark" aria-hidden="true"\s*><span data-ui="spinner">/);
-  assert.match(
-    declarations(`${ui} [data-part-status]>[data-part-mark]`),
-    /--slotted-spinner-size:1em/,
-  );
-});
-
-/**
- * The mark and the words never part: the mark has a column of its own and the
- * words wrap inside the column beside it.
- */
-test('keeps the mark beside its words at every width', () => {
-  const status = declarations(`${ui} [data-part-body]>[data-part-status]`);
-  assert.match(status, /display:grid/);
-  assert.match(status, /grid-template-columns:auto minmax\(0,1fr\)/);
-  assert.match(status, /column-gap:var\(--_mark-gap\)/);
-  assert.match(normalized, /--_mark-gap:var\(--slotted-space-3,0\.375rem\)/);
 });
 
 /**

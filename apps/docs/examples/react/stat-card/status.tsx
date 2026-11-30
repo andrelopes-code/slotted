@@ -28,7 +28,7 @@ const CARDS = [
 
 export default function StatCardStatusExample() {
   return (
-    <Grid gap={4} minItemWidth="xs">
+    <Grid gap={4} minItemWidth="sm">
       {CARDS.map((card) => (
         <StatCard key={card.status} delta={-0.003} goodWhen="down" status={card.status}>
           <StatCardHeader>

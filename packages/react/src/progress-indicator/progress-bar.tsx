@@ -96,6 +96,9 @@ export function ProgressBar({
         {progressLabel(resolved)}
         {progressValue(resolved)}
         <div data-part="track" data-part-track="">
+          {resolved.geometry.buffer === null ? null : (
+            <div data-part="buffer" data-part-buffer="" />
+          )}
           {wave ? (
             <svg
               aria-hidden="true"

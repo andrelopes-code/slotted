@@ -4,7 +4,7 @@ import { Stack } from '@slotted/react/stack';
 
 export default function InlineMessageMarks() {
   return (
-    <Stack gap={2}>
+    <Stack gap={5}>
       <InlineMessage mark="glyph" tone="warning">
         Carrier pickup moved to 14:00.
       </InlineMessage>

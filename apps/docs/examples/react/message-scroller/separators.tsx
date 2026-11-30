@@ -1,5 +1,13 @@
 import { AspectRatio } from '@slotted/react/aspect-ratio';
 import {
+  Bubble,
+  BubbleContent,
+  Message,
+  MessageAuthor,
+  MessageBody,
+  MessageHeader,
+} from '@slotted/react/message';
+import {
   MessageScroller,
   MessageScrollerContent,
   MessageScrollerItem,
@@ -7,7 +15,6 @@ import {
   MessageScrollerSeparator,
   MessageScrollerViewport,
 } from '@slotted/react/message-scroller';
-import { Text } from '@slotted/react/typography';
 
 const ITEMS = [
   { id: 's1', kind: 'day', text: 'Yesterday' },
@@ -69,10 +76,16 @@ export default function MessageScrollerSeparatorsExample() {
               <MessageScrollerItem key={item.id}>
                 {item.kind === 'message' ? (
                   <>
-                    <Text size="sm" weight="semibold">
-                      {item.author}
-                    </Text>
-                    <Text size="sm">{item.text}</Text>
+                    <Message>
+                      <MessageBody>
+                        <MessageHeader>
+                          <MessageAuthor>{item.author}</MessageAuthor>
+                        </MessageHeader>
+                        <Bubble>
+                          <BubbleContent>{item.text}</BubbleContent>
+                        </Bubble>
+                      </MessageBody>
+                    </Message>
                   </>
                 ) : (
                   <MessageScrollerSeparator sticky={item.kind === 'day'}>

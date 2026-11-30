@@ -8,6 +8,16 @@ import {
   SlMessageScrollerJump,
   SlMessageScrollerViewport,
 } from '@slotted/angular/message-scroller';
+import {
+  SlBubble,
+  SlBubbleCaret,
+  SlBubbleContent,
+  SlBubbleStream,
+  SlMessage,
+  SlMessageAuthor,
+  SlMessageBody,
+  SlMessageHeader,
+} from '@slotted/angular/message';
 import { SlStack } from '@slotted/angular/stack';
 import { SlText } from '@slotted/angular/typography';
 
@@ -63,6 +73,14 @@ const ROWS = [
 @Component({
   selector: 'app-message-scroller-busy',
   imports: [
+    SlBubble,
+    SlBubbleCaret,
+    SlBubbleContent,
+    SlBubbleStream,
+    SlMessage,
+    SlMessageAuthor,
+    SlMessageBody,
+    SlMessageHeader,
     SlButton,
     SlStack,
     SlAspectRatio,
@@ -91,14 +109,35 @@ const ROWS = [
             <div slMessageScrollerContent>
               @for (row of rows; track row.id) {
                 <div slMessageScrollerItem [messageId]="row.id" [anchor]="row.own">
-                  <p slText size="sm" weight="semibold">{{ row.author }}</p>
-                  <p slText size="sm">{{ row.text }}</p>
+                  <article slMessage [align]="row.own ? 'end' : 'start'">
+                    <div slMessageBody>
+                      <div slMessageHeader>
+                        <span slMessageAuthor>{{ row.author }}</span>
+                      </div>
+                      <div slBubble>
+                        <div slBubbleContent>{{ row.text }}</div>
+                      </div>
+                    </div>
+                  </article>
                 </div>
               }
               @if (length() !== null) {
                 <div slMessageScrollerItem messageId="live">
-                  <p slText size="sm" weight="semibold">Dispatch assistant</p>
-                  <p slText size="sm">{{ text() }}</p>
+                  <article slMessage [status]="streaming() ? 'streaming' : undefined">
+                    <div slMessageBody>
+                      <div slMessageHeader>
+                        <span slMessageAuthor>Dispatch assistant</span>
+                      </div>
+                      <div slBubble>
+                        <div slBubbleContent>
+                          <span slBubbleStream [text]="text()"></span>
+                          @if (streaming()) {
+                            <span slBubbleCaret></span>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </article>
                 </div>
               }
             </div>

@@ -26,7 +26,7 @@
     "root": "a div: data-ui=saved-views, role=group, aria-label=messages.label, data-modified, data-open; the trigger and revert in one row",
     "trigger": "a button naming the view in use — messages.builtIn when activeId is null — truncated with its whole name kept in the DOM, then modified, then a chevron; opens the layer",
     "modified": "a span inside the trigger: a dot in the accent solid and the word messages.modified; present only with data-modified",
-    "revert": "a button beside the trigger that asks for the view in use again (action revert); present only with data-modified",
+    "revert": "a button beside the trigger that asks for the view in use again (action revert), its words in a span carrying data-label; present only with data-modified",
     "panel": "a div inside the popover's content carrying data-ui=saved-views: the list, the save-as form and the footer, at --slotted-saved-views-panel-inline-size",
     "list": "a ul, role=list: the built-in view first, then the saved views in the order the state holds them",
     "item": "an li per view: data-current on the view in use, data-default on the default, data-built-in on the built-in view, data-editing while its form or confirmation replaces it",

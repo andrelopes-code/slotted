@@ -55,7 +55,7 @@ A check that returns after a moment sets `loading` while it runs and `tone` when
 
 ## Holding the line open
 
-`reserve` holds one line of the message open whether or not it has a sentence, and the mark and the word withdraw when it has none. Render the message every time and nothing below it moves when the error arrives. Both columns render the message; only the second has a sentence, and the second fields sit at the same height.
+`reserve` holds one line of the message open whether or not it has a sentence, and the mark and the word withdraw when it has none. Render the message every time and nothing below it moves when the sentence arrives. Both columns render the message; only the second has a sentence, and the lines under both messages sit at the same height.
 
 <Example name="reserve" wide />
 
@@ -67,6 +67,6 @@ Put the answers a message offers after its sentence: `InlineMessageActions` in R
 
 ## Pointing a control at the message
 
-A message does not know which control it describes. Set `aria-invalid` on the control and `aria-errormessage` to the identifier of the message; on `TextField`, `invalid` writes `aria-invalid`. In React, pass the message an `id` from `useId`. In Angular, `exportAs` hands the identifier to the template: `#message="slInlineMessage"` and `message.messageId`. A message with no `id` generates one, and an `id` you write is never replaced.
+A message does not know which control it describes. Set `aria-describedby` on the control to the identifier of the message, and a screen reader reads the sentence after the control's name. In React, pass the message an `id` from `useId`. In Angular, `exportAs` hands the identifier to the template: `#message="slInlineMessage"` and `message.messageId`. A message with no `id` generates one, and an `id` you write is never replaced. An error on a form field belongs to the field: `FieldError` draws it without a mark and wires `aria-errormessage` itself.
 
 <Example name="wiring" />

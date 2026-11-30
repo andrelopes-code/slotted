@@ -246,3 +246,24 @@ test('hands its glyph size to an icon placed in a slot', () => {
   assert.ok(rule.includes('--slotted-icon-size:var(--_icon-size)'));
   assert.ok(rule.includes('font-size:var(--_icon-size)'));
 });
+
+/** At the whole line, chips at the start of two lines of prose touched. */
+test('draws an inline chip at the midpoint of the em box and the line', () => {
+  assert.match(css, /--_block-size: min\(\(1lh \+ 1em\) \/ 2, var\(--_own-size\)\);/);
+});
+
+/**
+ * The room between a glyph and the words. Four pixels beside a 14-pixel glyph
+ * at `md` read as the glyph touching the first letter; six is the space step
+ * the button family's own ratio reaches (eight beside sixteen), and `lg` keeps
+ * the same ratio at its larger glyph.
+ */
+test('keeps the glyph a step and a half of space from the words', () => {
+  const root = css.match(/\[data-ui-tag\]\[data-part-root\] \{[^}]*?--_gap: ([^;]+);/);
+  const large = css.match(
+    /\[data-ui-tag\]\[data-part-root\]\[data-size='lg'\] \{[^}]*?--_gap: ([^;]+);/,
+  );
+
+  assert.equal(root?.[1], 'var(--slotted-space-3, 0.375rem)');
+  assert.equal(large?.[1], 'var(--slotted-space-4, 0.5rem)');
+});

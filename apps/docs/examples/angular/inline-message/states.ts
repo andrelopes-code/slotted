@@ -6,7 +6,7 @@ import { SlStack } from '@slotted/angular/stack';
   selector: 'app-inline-message-states',
   imports: [SlInlineMessage, SlStack],
   template: `
-    <div slStack [gap]="2">
+    <div slStack [gap]="5">
       <p slInlineMessage loading>Checking the carrier rates…</p>
       <p slInlineMessage disabled tone="danger">
         The address cannot be edited while the order ships.

@@ -51,7 +51,7 @@ description: Sets text and headings on the type scale, with the heading rank tak
 
 ## Text box
 
-`textBox` takes the half-leading off the start, the end or both edges of the box, so a text of one size shares its top edge, bottom edge and optical center with a text of another size beside it. The first row keeps the full line box. The second trims to the cap height and the baseline. The third passes an object whose `edge` is `ex`, which trims to the height of a lowercase letter.
+`textBox` takes the half-leading off the start, the end or both edges of the box, so a text of one size shares its top edge, bottom edge and optical center with a text of another size beside it. Each row aligns its two texts by their top edges. The first keeps the full line box: the two boxes share a top edge and the tops of the letters do not meet. The second trims to the cap height and the baseline, and both texts start at the top of their capitals. The third passes an object whose `edge` is `ex`, which trims to the height of a lowercase letter.
 
 <Example name="text-box" />
 

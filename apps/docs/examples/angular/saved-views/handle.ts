@@ -55,16 +55,10 @@ const views: SavedViewsState = {
           [defaultState]="views"
           (viewApply)="handleViewApply($event)"
         />
-        <button slButton size="sm" tone="secondary" variant="outline" (click)="savedViews.show()">
+        <button slButton tone="secondary" variant="outline" (click)="savedViews.show()">
           Open the views
         </button>
-        <button
-          slButton
-          size="sm"
-          tone="secondary"
-          variant="outline"
-          (click)="savedViews.apply('high')"
-        >
+        <button slButton tone="secondary" variant="outline" (click)="savedViews.apply('high')">
           Apply High value
         </button>
       </div>

@@ -178,16 +178,16 @@
   }
 
   [data-ui-notification-center] > [data-part-header] > [data-part-title] {
-    align-items: center;
     color: var(--_text);
-    display: inline-flex;
+    /* A block with the count inline, so the words have a line the trim below
+       can reach: in a flex box they were an anonymous item no rule touched. */
+    display: block;
     font-family: var(
       --slotted-font-family-heading,
       var(--slotted-font-family-sans, ui-sans-serif, system-ui, sans-serif)
     );
     font-size: var(--_title-size);
     font-weight: var(--slotted-font-weight-semibold, 600);
-    gap: var(--slotted-space-3, 0.375rem);
     letter-spacing: -0.01em;
     line-height: var(--_title-line-height);
     margin: 0;
@@ -223,9 +223,53 @@
     padding-inline: var(--slotted-space-2, 0.25rem);
   }
 
+  /**
+   * On the title's capitals: the pill's bottom edge is its baseline (layout
+   * containment), raised by half the title's cap less half the pill. The cap
+   * resolves in the count's own size, so it is scaled up by the ratio of the
+   * two sizes to be the title's.
+   */
   [data-ui-notification-center] > [data-part-header] > [data-part-title] > [data-part-count] {
     background-color: var(--slotted-tone-accent-surface, Canvas);
     color: var(--slotted-tone-accent-text, Highlight);
+    contain: layout;
+    margin-inline-start: var(--slotted-space-3, 0.375rem);
+    vertical-align: calc(
+      0.5cap * tan(atan2(var(--_title-size), var(--_count-size))) - var(--_count-box) / 2
+    );
+  }
+
+  /**
+   * The header's words, the count's figures and a text-only control of the
+   * consumer's stand on their capitals. The row centers boxes, and each face
+   * puts its capitals elsewhere in a line: the title sat 4.5 px off the count
+   * and Mark all as read in a face with a deep descent, and the figures 3.5 px
+   * off the middle of their pill. Trimmed to the cap and the baseline, with
+   * the height given back as padding, every face lands within half a pixel.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-notification-center]
+      > [data-part-header]
+      > [data-part-title]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    [data-ui-notification-center] > [data-part-header] > [data-part-actions] > :not(:has(> *)) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    [data-ui-notification-center] [data-part-count]:not(:has(> *)) {
+      --_inside: calc(var(--_count-box) - 2 * var(--slotted-border-width-thin, 1px));
+
+      display: inline-block;
+      padding-block: calc((var(--_inside) - 1cap) / 2);
+      text-align: center;
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /** The slot a Button sits in, pushed to the end of the row; the consumer's actions after it. */
@@ -566,6 +610,25 @@
     overflow: hidden;
     overflow-wrap: anywhere;
     text-decoration: none;
+  }
+
+  /**
+   * The title stands on its capitals. The visual and the controls are centered
+   * on the title's first line box, and each face puts its capitals elsewhere
+   * in it: they sat 3.75 px off the capitals in a face with a deep descent and
+   * 3.25 the other way in one with a tall ascent. Trimmed to the cap and the
+   * baseline, with the line given back as padding, the first line's capitals
+   * are its middle and every face lands within half a pixel.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-notification-center]
+      > [data-part-feed]
+      [data-part-item]
+      > [data-part-content]
+      > [data-part-title]:not(:has(> *)) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /** Unread says so with weight as well as with the dot and the wash. */

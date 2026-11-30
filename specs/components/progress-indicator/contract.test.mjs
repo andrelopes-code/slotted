@@ -16,12 +16,14 @@ test('satisfies the shared contract schema', () => {
   assertContractShape(contract);
 });
 
-test('is one family with one member, three components and five parts', () => {
+/* `buffer` is a part since the buffer became a bar of its own: drawn as the
+   track's ground, the remaining track's rounded start bit into it. */
+test('is one family with one member, three components and six parts', () => {
   assert.equal(contract.family, 'progress-indicator');
   assert.equal(contract.ui, 'progress-indicator');
   assert.deepEqual(Object.keys(contract.members), ['progressIndicator']);
   assert.deepEqual(Object.keys(contract.components), ['progressBar', 'progressCircle', 'loader']);
-  assert.deepEqual(member.parts, ['root', 'label', 'value', 'track', 'indicator']);
+  assert.deepEqual(member.parts, ['root', 'label', 'value', 'track', 'buffer', 'indicator']);
 });
 
 /**

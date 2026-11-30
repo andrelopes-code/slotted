@@ -9,7 +9,6 @@
  * `specs/components/import-export-center/contract.json` holds the table each
  * function implements.
  */
-import type { GlyphName } from '../glyph';
 import { timestampOf, zonedEpoch } from '../timeline';
 import type { TimestampValue } from '../timeline';
 import type { FamilyTranslator, ImportExportCenterMessages } from '../i18n';
@@ -37,8 +36,6 @@ export type JobOutcome = 'success' | 'partial' | 'failed' | 'canceled';
 export type JobTone = 'secondary' | 'accent' | 'success' | 'warning' | 'danger';
 
 /** A status glyph, or the ring `spinner` draws for the running job. */
-export type JobMark = GlyphName | 'spinner';
-
 export type JobFileRole = 'source' | 'result' | 'errors';
 
 export type JobControl = 'download' | 'cancel' | 'retry' | 'toggle' | 'remove';
@@ -166,22 +163,8 @@ const TONE: Record<JobStatus | JobOutcome, JobTone> = {
   canceled: 'secondary',
 };
 
-const MARK: Record<JobStatus | JobOutcome, JobMark> = {
-  queued: 'clock',
-  running: 'spinner',
-  succeeded: 'circle-check',
-  success: 'circle-check',
-  partial: 'circle-alert',
-  failed: 'circle-x',
-  canceled: 'circle',
-};
-
 export function jobTone(job: ImportExportJob): JobTone {
   return TONE[jobOutcome(job) ?? job.status];
-}
-
-export function jobGlyph(job: ImportExportJob): JobMark {
-  return MARK[jobOutcome(job) ?? job.status];
 }
 
 function epochOf(value: TimestampValue, timeZone: string | undefined): number | null {

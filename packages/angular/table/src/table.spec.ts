@@ -1347,3 +1347,52 @@ describe('rows of a ledger', () => {
     expect(first?.hasAttribute('tabindex')).toBe(false);
   });
 });
+
+/**
+ * A cell under `text="truncate"` cut its note with nothing anywhere that
+ * showed the rest. The pointer arriving on a cut cell hands the whole note to
+ * the platform's hint; a cell that fits gets none.
+ */
+@Component({
+  standalone: true,
+  imports: [SlTable, SlTableContent, SlTableBody, SlTableRow, SlTableCell],
+  template: `
+    <div slTable [columns]="2" layout="fixed">
+      <table slTableContent aria-label="Delivery notes">
+        <tbody slTableBody>
+          <tr slTableRow>
+            <td slTableCell text="truncate" data-probe="cut">{{ note }}</td>
+            <td slTableCell text="truncate" data-probe="fits">Dock 4</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `,
+})
+class TruncatedCellHost {
+  readonly note = 'Leave at the loading dock behind the warehouse; the office closes at noon.';
+}
+
+describe('a truncated cell under the pointer', () => {
+  it('shows the whole text only when the text is cut', () => {
+    const fixture = TestBed.createComponent(TruncatedCellHost);
+    fixture.detectChanges();
+    const cut = fixture.nativeElement.querySelector('[data-probe="cut"]') as HTMLElement;
+    const fits = fixture.nativeElement.querySelector('[data-probe="fits"]') as HTMLElement;
+    widths(cut, 120, 480);
+    widths(fits, 120, 48);
+
+    cut.dispatchEvent(new Event('pointerenter'));
+    fits.dispatchEvent(new Event('pointerenter'));
+
+    expect(cut.title).toBe(fixture.componentInstance.note);
+    expect(fits.hasAttribute('title')).toBe(false);
+  });
+});
+
+/* jsdom lays nothing out and does not expand `overflow`, so the box is described. */
+function widths(element: HTMLElement, client: number, scroll: number) {
+  element.style.overflowX = 'hidden';
+  Object.defineProperty(element, 'clientWidth', { value: client, configurable: true });
+  Object.defineProperty(element, 'scrollWidth', { value: scroll, configurable: true });
+}

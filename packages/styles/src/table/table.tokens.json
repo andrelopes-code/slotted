@@ -6,6 +6,7 @@
   "--slotted-control-font-size-md",
   "--slotted-control-gap-md",
   "--slotted-control-height-md",
+  "--slotted-control-height-sm",
   "--slotted-control-icon-size-md",
   "--slotted-control-padding-inline-md",
   "--slotted-control-transition-duration",

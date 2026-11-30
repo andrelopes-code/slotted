@@ -13,7 +13,6 @@ import {
   isActiveJob,
   jobAnnouncement,
   jobControls,
-  jobGlyph,
   jobNotice,
   jobOutcome,
   jobProgressText,
@@ -67,19 +66,18 @@ describe('failedRows', () => {
   });
 });
 
-describe('jobTone and jobGlyph', () => {
-  it('maps every state to the tone and the mark the contract declares', () => {
-    const cases: Array<[Partial<ImportExportJob>, string, string]> = [
-      [{ status: 'queued' }, 'secondary', 'clock'],
-      [{ status: 'running' }, 'accent', 'spinner'],
-      [{ status: 'succeeded' }, 'success', 'circle-check'],
-      [{ status: 'succeeded', counts: { failed: 1 } }, 'warning', 'circle-alert'],
-      [{ status: 'failed' }, 'danger', 'circle-x'],
-      [{ status: 'canceled' }, 'secondary', 'circle'],
+describe('jobTone', () => {
+  it('maps every state to the tone the contract declares', () => {
+    const cases: Array<[Partial<ImportExportJob>, string]> = [
+      [{ status: 'queued' }, 'secondary'],
+      [{ status: 'running' }, 'accent'],
+      [{ status: 'succeeded' }, 'success'],
+      [{ status: 'succeeded', counts: { failed: 1 } }, 'warning'],
+      [{ status: 'failed' }, 'danger'],
+      [{ status: 'canceled' }, 'secondary'],
     ];
-    for (const [patch, tone, glyph] of cases) {
+    for (const [patch, tone] of cases) {
       expect(jobTone(job(patch))).toBe(tone);
-      expect(jobGlyph(job(patch))).toBe(glyph);
     }
   });
 });

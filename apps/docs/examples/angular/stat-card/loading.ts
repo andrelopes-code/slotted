@@ -42,7 +42,7 @@ import {
         </button>
       </div>
 
-      <div slGrid [gap]="4" minItemWidth="xs">
+      <div slGrid [gap]="4" minItemWidth="sm">
         @for (card of cards; track card.label) {
           <div slStatCard [delta]="card.delta" [loading]="loading()">
             <div slStatCardHeader>

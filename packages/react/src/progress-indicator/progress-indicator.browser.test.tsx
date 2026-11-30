@@ -116,3 +116,57 @@ describe('an indicator that is not loading', () => {
     expect(getComputedStyle(root).display).toBe('none');
   });
 });
+
+/**
+ * The travelling wave of an unknown wait stopped on the track's end: the
+ * easing carried it the last pixels for half the pass, and a sliver and then
+ * a dot stood on the end until the next pass began at the start. It ends past
+ * the end and paints nothing once it has left.
+ */
+describe('the travelling wave of an unknown wait', () => {
+  it('has left the track before the pass ends', async () => {
+    render(
+      <div style={{ ...MOTION, '--slotted-duration-loop': '1s' } as CSSProperties}>
+        <ProgressBar label="Preparing your export" size="lg" wave />
+      </div>,
+    );
+    const find = () =>
+      document
+        .getAnimations()
+        .find(
+          (animation) =>
+            (animation as CSSAnimation).animationName === 'slotted-progress-indicator-travel',
+        );
+    await expect.poll(find).toBeDefined();
+    const travel = find()!;
+    const duration = Number(travel.effect!.getTiming().duration);
+    travel.pause();
+    travel.currentTime = duration * 0.9;
+
+    const path = document.querySelector('[data-part="indicator"] path')!;
+
+    expect(Number(getComputedStyle(path).strokeOpacity)).toBe(0);
+  });
+});
+
+/**
+ * The buffer was the track's own ground, showing between the fill and the
+ * remaining track: the remaining track's rounded start bit into it, so the
+ * buffer ended in a hollow curve. It is a bar of its own, rounded outward,
+ * with the track's air between it and the rest.
+ */
+describe('a buffered bar', () => {
+  it('draws the buffer as a bar of its own, ending one gap before the track', () => {
+    render(<ProgressBar buffer={60} label="Processing uploaded pages" size="lg" value={34} />);
+    const track = document.querySelector('[data-part="track"]') as HTMLElement;
+    const buffer = track.querySelector('[data-part="buffer"]') as HTMLElement | null;
+
+    expect(buffer).not.toBeNull();
+    expect(getComputedStyle(track).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(getComputedStyle(buffer!).borderTopRightRadius).toBe(
+      getComputedStyle(track).borderTopRightRadius,
+    );
+    const end = buffer!.getBoundingClientRect().right - track.getBoundingClientRect().left;
+    expect(end / track.getBoundingClientRect().width).toBeCloseTo(0.6, 2);
+  });
+});

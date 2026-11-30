@@ -1831,12 +1831,22 @@
    * and about the height Excel's opens at; past that the reader searches.
    */
   [data-ui-table][data-part-filter-panel] [data-part-filter-list] {
+    --_option: var(--slotted-control-height-sm, 30px);
+
     display: grid;
-    gap: var(--_gap);
-    max-block-size: calc(var(--_line) * 9);
+    /* Rows a hairline apart, so the ground under the pointer moves from one
+       to the next rather than jumping a gap. */
+    gap: var(--slotted-space-1, 2px);
+    /* Eight and a half rows: the half says the list goes on. */
+    max-block-size: calc((var(--_option) + var(--slotted-space-1, 2px)) * 8.5);
     overflow-y: auto;
-    /* The scrollbar sits outside the rows rather than over them. */
-    padding-inline-end: var(--_gap);
+    /**
+     * The list, not the row, reaches out to the panel's inset. The list clips
+     * what it scrolls, and a row pulled out by a margin of its own was cut at
+     * the start: its ground began at the checkbox, square there and round at
+     * the end, with no room between the two.
+     */
+    margin-inline: calc(var(--_gap) * -1);
   }
 
   /**
@@ -1855,10 +1865,13 @@
 
     align-items: center;
     border-radius: var(--slotted-table-control-radius, var(--slotted-radius-sm, 4px));
+    box-sizing: border-box;
     display: flex;
     gap: var(--_gap);
     justify-content: space-between;
-    margin-inline: calc(var(--_gap) * -1);
+    /* A row at the small control's height: the ground hugged the checkbox's
+       own line, nineteen and a half pixels, with no room above or below. */
+    min-block-size: var(--_option);
     padding-inline: var(--_gap);
   }
 
@@ -1873,11 +1886,26 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* The covering checkbox is a row of the same list and a boundary at once: it
-     answers for everything under it, so the rule says where "everything" ends. */
+  /**
+   * The covering checkbox is a row of the same list and a boundary at once: it
+   * answers for everything under it, so the rule says where "everything" ends.
+   * The rule stands in the room under the row, on the panel's content width,
+   * rather than inside the row: drawn as its border, it sat inside the ground
+   * the pointer lights.
+   */
   [data-ui-table][data-part-filter-panel] [data-part-filter-option][data-covering] {
-    border-block-end: var(--_rule-width) solid var(--_rule);
-    padding-block-end: var(--_gap);
+    margin-block-end: var(--_gap);
+    position: relative;
+  }
+
+  [data-ui-table][data-part-filter-panel] [data-part-filter-option][data-covering]::after {
+    /* A border rather than a ground, so forced colors keep it. */
+    border-block-start: var(--_rule-width) solid var(--_rule);
+    content: '';
+    inset-block-end: calc((var(--_gap) + var(--slotted-space-1, 2px) + var(--_rule-width)) / -2);
+    inset-inline: var(--_gap);
+    pointer-events: none;
+    position: absolute;
   }
 
   [data-ui-table][data-part-filter-panel] [data-part-filter-empty] {

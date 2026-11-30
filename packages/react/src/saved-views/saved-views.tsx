@@ -1,4 +1,5 @@
 import { withSelectorKey } from '@slotted/core/selector-key';
+import '@slotted/styles/saved-views/saved-views.css';
 import {
   BUILT_IN_VIEW_ID,
   emptySavedViews,
@@ -557,7 +558,8 @@ export function SavedViews({
           <Icon directional size="sm">
             <Glyph name="rotate-ccw" />
           </Icon>
-          {t('revert')}
+          {/* Its own box, so the words can be trimmed to their capitals. */}
+          <span data-label="">{t('revert')}</span>
         </button>
       ) : null}
     </div>

@@ -33,6 +33,15 @@
       min-block-size: 0;
       min-inline-size: 0;
       overflow: hidden;
+      /**
+       * The frame takes its height from its parent, never from its rows. An
+       * aspect-ratio frame in a flex column grows around taller content, as it
+       * does for any child but a replaced one: the rows stood a square 320 px
+       * frame as tall as all of them, and the room kept under an arriving
+       * question, measured against that height, grew it, which grew the room
+       * again (9084 px after twenty frames). Size containment holds 320 px.
+       */
+      contain: size;
       color: var(--slotted-text);
       font-family: var(--slotted-font-family-sans, sans-serif);
     }

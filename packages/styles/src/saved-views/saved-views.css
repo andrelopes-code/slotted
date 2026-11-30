@@ -119,10 +119,10 @@
    * and the state is never color alone.
    */
   [data-ui-saved-views] > [data-part-trigger] > [data-part-modified] {
-    display: inline-flex;
+    /* A block, so the trim below can reach its line: a flex box has none. */
+    display: block;
     flex: none;
-    align-items: center;
-    gap: var(--slotted-space-2, 0.25rem);
+    white-space: nowrap;
     color: var(--_muted);
     /* The trigger's own size: the type scale's small step is larger than the
        control's text at dense, and the mark outgrew the name it qualifies. */
@@ -130,13 +130,34 @@
     font-weight: var(--slotted-font-weight-regular, 400);
   }
 
+  /* The dot on the word's capitals, measured from its baseline: half a cap up, less half the dot. */
   [data-ui-saved-views] > [data-part-trigger] > [data-part-modified]::before {
     content: '';
-    flex: none;
+    display: inline-block;
+    margin-inline-end: var(--slotted-space-2, 0.25rem);
+    vertical-align: calc(0.5cap - var(--slotted-space-4, 0.5rem) / 2);
     inline-size: var(--slotted-space-4, 0.5rem);
     block-size: var(--slotted-space-4, 0.5rem);
     border-radius: var(--slotted-radius-full, 9999px);
     background-color: var(--slotted-tone-accent-solid);
+  }
+
+  /**
+   * The words of the trigger and of Revert, and the modified word, stand on
+   * their capitals. The row centers each line box, and each face puts its
+   * capitals elsewhere in it: the name sat 4.5 px below the chevron's center
+   * in a face with a deep descent and 1.25 in Liberation Mono. Trimmed to the
+   * cap and the baseline, with the line's height given back as padding, every
+   * face lands within half a pixel.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-saved-views]
+      > :is([data-part-trigger], [data-part-revert])
+      > [data-label]:not(:has(> *)),
+    [data-ui-saved-views] > [data-part-trigger] > [data-part-modified]:not(:has(> *)) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   /** Revert: a ghost control with the counter-clockwise arrow, at the trigger's height. */

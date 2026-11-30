@@ -4,6 +4,14 @@ import { AspectRatio } from '@slotted/react/aspect-ratio';
 import { Button } from '@slotted/react/button';
 import { Inline } from '@slotted/react/inline';
 import {
+  Bubble,
+  BubbleContent,
+  Message,
+  MessageAuthor,
+  MessageBody,
+  MessageHeader,
+} from '@slotted/react/message';
+import {
   MessageScroller,
   MessageScrollerContent,
   MessageScrollerItem,
@@ -12,7 +20,6 @@ import {
 } from '@slotted/react/message-scroller';
 import type { MessageScrollerPosition } from '@slotted/react/message-scroller';
 import { Stack } from '@slotted/react/stack';
-import { Text } from '@slotted/react/typography';
 
 const POSITIONS: MessageScrollerPosition[] = ['start', 'end', 'last-anchor'];
 
@@ -86,10 +93,16 @@ export default function MessageScrollerPositionExample() {
             <MessageScrollerContent>
               {ROWS.map((row) => (
                 <MessageScrollerItem key={row.id} messageId={row.id} anchor={row.own}>
-                  <Text size="sm" weight="semibold">
-                    {row.author}
-                  </Text>
-                  <Text size="sm">{row.text}</Text>
+                  <Message align={row.own ? 'end' : 'start'}>
+                    <MessageBody>
+                      <MessageHeader>
+                        <MessageAuthor>{row.author}</MessageAuthor>
+                      </MessageHeader>
+                      <Bubble>
+                        <BubbleContent>{row.text}</BubbleContent>
+                      </Bubble>
+                    </MessageBody>
+                  </Message>
                 </MessageScrollerItem>
               ))}
             </MessageScrollerContent>

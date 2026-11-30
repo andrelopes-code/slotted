@@ -1,24 +1,18 @@
 import { Component } from '@angular/core';
+import { SlButton } from '@slotted/angular/button';
 import { SlInlineMessage } from '@slotted/angular/inline-message';
 import { SlStack } from '@slotted/angular/stack';
-import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
 
 @Component({
   selector: 'app-inline-message-wiring',
-  imports: [SlInlineMessage, SlStack, SlTextField, SlTextFieldInput],
+  imports: [SlButton, SlInlineMessage, SlStack],
   template: `
-    <div slStack [gap]="2">
-      <div slTextField>
-        <input
-          slTextFieldInput
-          aria-label="EIN"
-          invalid
-          value="12-345678"
-          [attr.aria-errormessage]="message.messageId"
-        />
-      </div>
-      <p slInlineMessage #message="slInlineMessage" tone="danger">
-        The EIN has 8 digits and needs 9.
+    <div slStack align="start" [gap]="3">
+      <button slButton type="button" [attr.aria-describedby]="message.messageId">
+        Publish catalog
+      </button>
+      <p slInlineMessage #message="slInlineMessage" tone="warning">
+        3 products have no price and stay hidden.
       </p>
     </div>
   `,

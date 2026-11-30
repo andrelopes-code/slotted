@@ -6,7 +6,7 @@ import { SlStack } from '@slotted/angular/stack';
   selector: 'app-inline-message-sizes',
   imports: [SlInlineMessage, SlStack],
   template: `
-    <div slStack [gap]="3">
+    <div slStack [gap]="5">
       <p slInlineMessage size="sm" tone="danger">The reorder point must be a whole number.</p>
       <p slInlineMessage size="md" tone="danger">
         The reorder point must be lower than the stock ceiling.

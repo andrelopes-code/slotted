@@ -53,12 +53,11 @@ test('keeps success, partial and failure apart, and derives partial from the cou
   assert.ok(!contract.statuses.includes('partial'), 'partial is derived, not written');
 });
 
-test('draws a circle or a clock for every status and never a triangle', () => {
-  for (const key of ['queued', 'running', 'success', 'partial', 'failed', 'canceled']) {
-    assert.equal(typeof contract.statusGlyph[key], 'string', key);
-    assert.doesNotMatch(contract.statusGlyph[key], /triangle/);
-  }
-  assert.notEqual(contract.statusGlyph.canceled, contract.statusGlyph.failed);
+/* The status line has no mark: the word in the outcome's tone says it, and a
+   glyph beside every status was a second column of icons beside the tiles. */
+test('says the status in words alone', () => {
+  assert.equal(contract.statusGlyph, undefined);
+  assert.ok(!contract.members.importExportCenter.parts.includes('mark'));
 });
 
 /**

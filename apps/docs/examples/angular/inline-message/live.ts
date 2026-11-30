@@ -1,6 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
 import { SlButton } from '@slotted/angular/button';
-import { SlInline } from '@slotted/angular/inline';
 import { SlInlineMessage } from '@slotted/angular/inline-message';
 import { SlStack } from '@slotted/angular/stack';
 
@@ -8,19 +7,21 @@ type Status = 'failed' | 'idle' | 'saved';
 
 @Component({
   selector: 'app-inline-message-live',
-  imports: [SlButton, SlInline, SlInlineMessage, SlStack],
+  imports: [SlButton, SlInlineMessage, SlStack],
   template: `
-    <div slStack [gap]="4">
-      <div slInline [gap]="2">
+    <div slStack [gap]="6">
+      <div slStack align="start" [gap]="3">
         <button slButton type="button" variant="outline" (click)="status.set('saved')">
           Save prices
         </button>
+        <p slInlineMessage live="polite" reserve tone="success">{{ saved() }}</p>
+      </div>
+      <div slStack align="start" [gap]="3">
         <button slButton type="button" variant="outline" (click)="status.set('failed')">
           Lose connection
         </button>
+        <p slInlineMessage live="assertive" reserve tone="danger">{{ failed() }}</p>
       </div>
-      <p slInlineMessage live="polite" reserve tone="success">{{ saved() }}</p>
-      <p slInlineMessage live="assertive" reserve tone="danger">{{ failed() }}</p>
     </div>
   `,
 })

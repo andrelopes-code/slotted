@@ -11,7 +11,7 @@
    *   │ list ▸ job …                                                 │
    *   │   job ▸ visual · body ▸ heading ▸ job-title                  │
    *   │                             meta                             │
-   *   │                         status ▸ mark · word · stage         │
+   *   │                         status ▸ word · stage                │
    *   │                         progress ▸ bar · progress-text       │
    *   │                         summary · message                    │
    *   │               controls ▸ download · retry · cancel · toggle  │
@@ -78,13 +78,6 @@
         var(--slotted-border-width-thin, 1px)
     );
     --_rule-size: var(--slotted-border-width-thin, 1px);
-    /**
-     * The air between a status mark and its words. A step below the 8 pixels
-     * the other marks keep: this mark is the line's own size, 13 pixels at
-     * `md`, and its artwork is inset a pixel inside its box, so eight read as
-     * a gap the eye had to cross.
-     */
-    --_mark-gap: var(--slotted-space-3, 0.375rem);
     /** The dot between two items of a line, and the gap it hangs in. */
     --_separator: 3px;
     --_separator-gap: var(--slotted-space-5, 0.75rem);
@@ -320,20 +313,23 @@
   }
 
   /**
-   * The tile. The kind's color from the File kind scale `upload` owns, the
-   * kind's glyph — an `Icon` the binding draws from the kind — knocked out of
-   * it in the scale's foreground. Aligned to the job title's first line box,
-   * so the tile and the name start on one line.
+   * The tile. The kind's color from the File kind scale `upload` owns, drawn
+   * as the glyph — an `Icon` the binding draws from the kind — on a wash of
+   * the same color. Knocked out of a solid square, the glyph was a stamp in a
+   * column of stamps, the loudest thing in every row and louder than the
+   * status that row is about; the wash keeps the kind legible at a glance and
+   * leaves the status the one colored word. The glyph is the kind's color
+   * pulled a quarter toward the text, so a light kind still reads on its wash.
    */
   [data-ui-import-export-center] [data-part-job] > [data-part-visual] {
     --_kind-tile: var(--slotted-upload-kind-other);
     --slotted-icon-size: var(--_glyph);
 
     align-items: center;
-    background-color: var(--_kind-tile);
+    background-color: color-mix(in oklab, var(--_kind-tile) 14%, var(--slotted-surface, Canvas));
     block-size: var(--_tile);
-    border-radius: var(--slotted-radius-sm, 4px);
-    color: var(--slotted-upload-kind-foreground);
+    border-radius: var(--slotted-radius-md, 6px);
+    color: color-mix(in oklab, var(--_kind-tile) 75%, var(--slotted-text, CanvasText));
     display: inline-flex;
     grid-area: visual;
     inline-size: var(--_tile);
@@ -558,45 +554,16 @@
   }
 
   /**
-   * The status line: the mark, the word in the outcome's tone, and the
-   * consumer's stage in the muted voice. The mark takes the line's own size
-   * and sits a step of air before the word.
-   *
-   * It is centerd on the band `toast` measured for a mark beside a line of
-   * text: the midpoint of the cap height and the x-height, `(1cap + 1ex) / 2`
-   * tall from the baseline, so the mark's center is half that band above the
-   * baseline. The box is baseline-aligned — its bottom edge on the baseline,
-   * its center `0.5em` above it — and moved down by the difference, rounded
-   * to a whole pixel so the mark snaps with the glyphs beside it. The first
-   * version put the center on the band's top instead of its middle, and the
-   * mark stood four pixels above the words at every size.
+   * The status line: the word in the outcome's tone and the consumer's stage
+   * in the muted voice. No mark: the word and its tone say the outcome, and a
+   * glyph beside every status was a second column of icons beside the tiles.
    */
   [data-ui-import-export-center] [data-part-body] > [data-part-status] {
-    align-items: baseline;
     color: var(--_tone-text);
-    column-gap: var(--_mark-gap);
-    display: grid;
     font-size: var(--_meta-size);
     font-weight: var(--slotted-font-weight-medium, 500);
-    grid-template-columns: auto minmax(0, 1fr);
     line-height: var(--_meta-line-height);
     min-inline-size: 0;
-  }
-
-  /**
-   * The mark has a column of its own and the words the column beside it, so
-   * the two never part: a narrow job wraps the words inside their column,
-   * under the first word and never under the mark.
-   */
-  [data-ui-import-export-center] [data-part-status] > [data-part-mark] {
-    --slotted-icon-size: 1em;
-    --slotted-spinner-size: 1em;
-
-    align-self: baseline;
-    block-size: 1em;
-    inline-size: 1em;
-    position: relative;
-    inset-block-start: round(nearest, calc(0.5em - (1cap + 1ex) / 4), 1px);
   }
 
   /**
@@ -633,33 +600,10 @@
     white-space: nowrap;
   }
 
-  /*
-   * The icon fills the mark out of flow. The mark then has no content to take
-   * a baseline from, so it sits on the line by its bottom edge, which is what
-   * the offset above measures from; an icon in flow gave the mark the icon's
-   * baseline and raised it off the line.
-   */
-  [data-ui-import-export-center] [data-part-status] > [data-part-mark] > [data-ui-icon],
-  [data-ui-import-export-center] [data-part-status] > [data-part-mark] > [data-ui-spinner] {
-    inset: 0;
-    position: absolute;
-  }
-
   [data-ui-import-export-center] [data-part-status-label] > [data-part-stage] {
     color: var(--_muted);
     font-weight: var(--slotted-font-weight-regular, 400);
   }
-
-  /**
-   * A running job's mark is `spinner`, the ring every family shows for an
-   * indeterminate wait: an arc that opens and closes around a faint track,
-   * repainted by angle rather than a glyph set turning. It stands in the
-   * glyph's box at the glyph's size — the ring keeps the inset the icon set
-   * keeps — so the running line and the finished line are one measure, and
-   * it freezes on its own track under reduced motion. The first version
-   * turned `loader-circle` here, the static arc the spinner was built to
-   * replace.
-   */
 
   /**
    * The bar and what it measures. The bar is `progress-indicator`'s, at its
@@ -823,21 +767,20 @@
 
   /**
    * What the toggle shows, under the words and the controls: the counts, the
-   * files and the rows that failed, on the sunken ground so the region reads
-   * as the job's own and not as the next job.
+   * files and the rows that failed, on the job's own ground under a rule, in
+   * the words' column. A card on the sunken ground read as a second surface
+   * inside the row, darker than everything around it, with the table of
+   * errors a third box inside that; the rule says where the job's summary
+   * ends, and the column says whose details these are.
    */
   [data-ui-import-export-center] [data-part-job] > [data-part-details] {
-    background-color: var(--slotted-surface-sunken, Canvas);
-    /* The family's rule as the region's edge: faint on the sunken ground in light and dark, and the one separation left where high-contrast paints the sunken ground as the page. */
-    border: var(--_rule-size) solid var(--_rule);
-    border-radius: var(--slotted-radius-md, 6px);
+    border-block-start: var(--_rule-size) solid var(--_rule);
     display: grid;
     gap: var(--_gap);
     grid-area: details;
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
-    padding-block: var(--slotted-space-5, 0.75rem);
-    padding-inline: var(--slotted-space-5, 0.75rem);
+    padding-block-start: var(--slotted-space-5, 0.75rem);
   }
 
   [data-ui-import-export-center] [data-part-job] > [data-part-details][hidden] {
@@ -1145,10 +1088,6 @@
     [data-ui-import-export-center] [data-part-job] > [data-part-visual] {
       border: var(--slotted-border-width-thin, 1px) solid CanvasText;
       color: CanvasText;
-    }
-
-    [data-ui-import-export-center] [data-part-job] > [data-part-details] {
-      border-color: CanvasText;
     }
   }
 }

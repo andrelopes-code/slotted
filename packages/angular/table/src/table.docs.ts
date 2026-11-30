@@ -959,7 +959,7 @@ export const ANGULAR_TABLE_DOCS = {
         "'wrap' | 'truncate' | 'nowrap'",
         'wrap',
         'the three cell parts',
-        'What a value longer than its column does',
+        'What a value longer than its column does. A cell cut by truncate shows its whole text in the browser hint under the pointer.',
       ],
       [
         'sticky',

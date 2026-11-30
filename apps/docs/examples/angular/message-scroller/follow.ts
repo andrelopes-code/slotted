@@ -8,8 +8,17 @@ import {
   SlMessageScrollerJump,
   SlMessageScrollerViewport,
 } from '@slotted/angular/message-scroller';
+import {
+  SlBubble,
+  SlBubbleCaret,
+  SlBubbleContent,
+  SlBubbleStream,
+  SlMessage,
+  SlMessageAuthor,
+  SlMessageBody,
+  SlMessageHeader,
+} from '@slotted/angular/message';
 import { SlStack } from '@slotted/angular/stack';
-import { SlText } from '@slotted/angular/typography';
 
 const REPLY =
   'Pallet P-7731 reached the Rotterdam hub at 19:48. The temperature log stayed between -19 and -18 degrees C for the whole trip, so no quality hold is needed. The receiving team can release the pallet to the cold room.';
@@ -63,6 +72,14 @@ const ROWS = [
 @Component({
   selector: 'app-message-scroller-follow',
   imports: [
+    SlBubble,
+    SlBubbleCaret,
+    SlBubbleContent,
+    SlBubbleStream,
+    SlMessage,
+    SlMessageAuthor,
+    SlMessageBody,
+    SlMessageHeader,
     SlButton,
     SlStack,
     SlAspectRatio,
@@ -71,7 +88,6 @@ const ROWS = [
     SlMessageScrollerItem,
     SlMessageScrollerJump,
     SlMessageScrollerViewport,
-    SlText,
   ],
   template: `
     <div slStack [gap]="3">
@@ -83,14 +99,35 @@ const ROWS = [
             <div slMessageScrollerContent>
               @for (row of rows; track row.id) {
                 <div slMessageScrollerItem [messageId]="row.id" [anchor]="row.own">
-                  <p slText size="sm" weight="semibold">{{ row.author }}</p>
-                  <p slText size="sm">{{ row.text }}</p>
+                  <article slMessage [align]="row.own ? 'end' : 'start'">
+                    <div slMessageBody>
+                      <div slMessageHeader>
+                        <span slMessageAuthor>{{ row.author }}</span>
+                      </div>
+                      <div slBubble>
+                        <div slBubbleContent>{{ row.text }}</div>
+                      </div>
+                    </div>
+                  </article>
                 </div>
               }
               @if (length() !== null) {
                 <div slMessageScrollerItem messageId="live">
-                  <p slText size="sm" weight="semibold">Dispatch assistant</p>
-                  <p slText size="sm">{{ text() }}</p>
+                  <article slMessage [status]="streaming() ? 'streaming' : undefined">
+                    <div slMessageBody>
+                      <div slMessageHeader>
+                        <span slMessageAuthor>Dispatch assistant</span>
+                      </div>
+                      <div slBubble>
+                        <div slBubbleContent>
+                          <span slBubbleStream [text]="text()"></span>
+                          @if (streaming()) {
+                            <span slBubbleCaret></span>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </article>
                 </div>
               }
             </div>

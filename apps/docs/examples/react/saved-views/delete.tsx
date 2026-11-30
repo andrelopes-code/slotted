@@ -65,7 +65,6 @@ export default function SavedViewsDelete() {
         />
         <Button
           onClick={() => setCurrent(sortedByTotal(current))}
-          size="sm"
           tone="secondary"
           variant="outline"
         >

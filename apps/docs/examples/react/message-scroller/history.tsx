@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 
 import { AspectRatio } from '@slotted/react/aspect-ratio';
 import {
+  Bubble,
+  BubbleContent,
+  Message,
+  MessageAuthor,
+  MessageBody,
+  MessageHeader,
+} from '@slotted/react/message';
+import {
   MessageScroller,
   MessageScrollerContent,
   MessageScrollerItem,
@@ -120,10 +128,16 @@ export default function MessageScrollerHistoryExample() {
               {loading ? <MessageScrollerLoader /> : null}
               {rows.map((row) => (
                 <MessageScrollerItem key={row.id} messageId={row.id} anchor={row.own}>
-                  <Text size="sm" weight="semibold">
-                    {row.author}
-                  </Text>
-                  <Text size="sm">{row.text}</Text>
+                  <Message align={row.own ? 'end' : 'start'}>
+                    <MessageBody>
+                      <MessageHeader>
+                        <MessageAuthor>{row.author}</MessageAuthor>
+                      </MessageHeader>
+                      <Bubble>
+                        <BubbleContent>{row.text}</BubbleContent>
+                      </Bubble>
+                    </MessageBody>
+                  </Message>
                 </MessageScrollerItem>
               ))}
             </MessageScrollerContent>
