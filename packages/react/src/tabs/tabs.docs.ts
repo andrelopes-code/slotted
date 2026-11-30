@@ -503,7 +503,7 @@ export const REACT_TABS_DOCS = {
         'ReactNode',
         '—',
         'Tab',
-        'Content after the label, such as a Badge with a count, placed in the end part beside the words.',
+        'Content after the label, such as an inline Badge with a count, placed in the end part beside the words, whose line is the band of the tab clear of the marker.',
       ],
       [
         'controls',

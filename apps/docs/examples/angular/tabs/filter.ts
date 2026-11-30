@@ -59,7 +59,13 @@ const matching = (filter: string) =>
             <div slTab controls="orders-by-status" [value]="item.value">
               {{ item.label }}
               <span slTabEnd
-                ><span slBadge showZero size="sm" [count]="matching(item.value).length"></span
+                ><span
+                  slBadge
+                  inline
+                  showZero
+                  size="sm"
+                  [count]="matching(item.value).length"
+                ></span
               ></span>
             </div>
           }

@@ -17,6 +17,7 @@ import { Icon } from '@slotted/react/icon';
 import { Tab, TabActions, TabList, TabPanel, Tabs } from '@slotted/react/tabs';
 
 import PreviewAxes from './PreviewAxes';
+import PreviewDialog, { pageLayer } from './PreviewDialog';
 
 interface Props {
   /** The id of the stage the preview renders in, which the axes menu re-scopes. */
@@ -87,7 +88,10 @@ export default function ExampleFrame({
         </TabList>
         <TabActions style={{ marginInlineEnd: 'var(--slotted-space-4)' }}>
           {tab === 'preview' ? (
-            <PreviewAxes target={stageId} />
+            <>
+              <PreviewAxes target={stageId} />
+              <PreviewDialog stageId={stageId} title={fileName.replace(/\.\w+$/, '')} />
+            </>
           ) : (
             <>
               <IconButton
@@ -161,7 +165,7 @@ function CodeDialog({
   fileName,
 }: Pick<Props, 'code' | 'tokens' | 'language' | 'fileName'>) {
   return (
-    <Dialog size="xl" fullscreenToggle>
+    <Dialog container={pageLayer()} size="xl" fullscreenToggle>
       <DialogTrigger
         render={(props) => (
           <IconButton {...props} aria-label="Expand code" size="sm" variant="ghost">

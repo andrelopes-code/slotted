@@ -21,6 +21,7 @@ import type {
   TooltipAlign,
   TooltipChangeRequest,
   TooltipDescribes,
+  TooltipFollowPointer,
   TooltipMount,
   TooltipOpenOn,
   TooltipOpenReason,
@@ -35,6 +36,7 @@ export type {
   TooltipChangeRequest,
   TooltipDefaults,
   TooltipDescribes,
+  TooltipFollowPointer,
   TooltipMount,
   TooltipOpenOn,
   TooltipOpenReason,
@@ -114,6 +116,15 @@ export class SlTooltip implements OnInit {
   readonly hideWhenDetached = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
   });
+  /**
+   * Stand against the pointer over the trigger rather than against the
+   * trigger's box, for a trigger with no small point of its own — a chart, a
+   * row, a long bar. The bare attribute is `true`. Default `false`.
+   */
+  readonly followPointer = input<
+    TooltipFollowPointer | undefined,
+    TooltipFollowPointer | string | undefined
+  >(undefined, { transform: followPointerInput });
   readonly portal = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
   });
@@ -172,6 +183,9 @@ export class SlTooltip implements OnInit {
   );
   readonly resolvedFlip = computed(() => (this.flip() ?? this.defaults.flip) === true);
   readonly resolvedShift = computed(() => (this.shift() ?? this.defaults.shift) === true);
+  readonly resolvedFollowPointer = computed(
+    () => this.followPointer() ?? this.defaults.followPointer,
+  );
   readonly resolvedHideWhenDetached = computed(
     () => (this.hideWhenDetached() ?? this.defaults.hideWhenDetached) === true,
   );
@@ -303,4 +317,16 @@ export class SlTooltip implements OnInit {
     if (!next) this.group.lastClosedAt = Date.now();
     if (moved) this.open.set(next);
   }
+}
+
+/** The attribute's word for how the hint follows: present alone is `true`. */
+function followPointerInput(
+  value: TooltipFollowPointer | string | undefined,
+): TooltipFollowPointer | undefined {
+  if (value === undefined || typeof value === 'boolean') return value;
+  if (value === '' || value === 'true') return true;
+  if (value === 'false') return false;
+  if (value === 'x' || value === 'y' || value === 'entry') return value;
+
+  return undefined;
 }

@@ -21,6 +21,7 @@
   "--slotted-app-shell-frame-image",
   "--slotted-app-shell-gutter",
   "--slotted-app-shell-main-color",
+  "--slotted-app-shell-main-min",
   "--slotted-app-shell-main-surface",
   "--slotted-app-shell-nav-color",
   "--slotted-app-shell-nav-overlay-size",

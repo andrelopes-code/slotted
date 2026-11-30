@@ -491,7 +491,7 @@ export const ANGULAR_TABS_DOCS = {
         'directive',
         '—',
         'an element inside slTab',
-        'Marks the content after the label, such as a badge with a count, and places it in the end part beside the words.',
+        'Marks the content after the label, such as an inline badge with a count, and places it in the end part beside the words, whose line is the band of the tab clear of the marker.',
       ],
       [
         'controls',

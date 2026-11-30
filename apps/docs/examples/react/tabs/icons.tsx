@@ -45,7 +45,9 @@ export default function TabsIcons() {
                 <Glyph name={view.icon} />
               </Icon>
             }
-            end={view.count === undefined ? undefined : <Badge count={view.count} size="sm" />}
+            end={
+              view.count === undefined ? undefined : <Badge count={view.count} inline size="sm" />
+            }
           >
             {view.label}
           </Tab>

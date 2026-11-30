@@ -1,9 +1,30 @@
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setPortalContainer } from '@slotted/core/portal';
+import type { PositionerOptions } from '@slotted/core/positioner';
+
+const { positioned, noted } = vi.hoisted(() => ({
+  positioned: [] as PositionerOptions[],
+  noted: [] as { element: Element; x: number }[],
+}));
+
+/* The positioner as it is, with the options and the notes it is handed recorded. */
+vi.mock('@slotted/core/positioner', async (actual) => {
+  const real = await actual<typeof import('@slotted/core/positioner')>();
+  return Object.assign({}, real, {
+    createPositioner(...args: Parameters<typeof real.createPositioner>) {
+      positioned.push(args[2] ?? {});
+      return real.createPositioner(...args);
+    },
+    notePointer(...args: Parameters<typeof real.notePointer>) {
+      if (args[1].type !== 'pointerleave') noted.push({ element: args[0], x: args[1].clientX });
+      real.notePointer(...args);
+    },
+  });
+});
 
 import contract from '../../../../specs/components/tooltip/contract.json';
 import { SlTooltip } from './tooltip';
@@ -68,7 +89,7 @@ function trigger(fixture: ComponentFixture<Host>): HTMLButtonElement {
  * The positioner measures asynchronously, so settling takes two passes: one for
  * the template, one for the frame the measurement lands in.
  */
-async function settle(fixture: ComponentFixture<Host>) {
+async function settle(fixture: ComponentFixture<unknown>) {
   fixture.detectChanges();
   await fixture.whenStable();
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -386,5 +407,73 @@ describe('provideSlottedPortalContainer', () => {
     fixture.destroy();
     setPortalContainer(null);
     outlet.remove();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [SlTooltip, SlTooltipTrigger, SlTooltipLayer, SlTooltipContent, SlTooltipArrow],
+  template: `
+    <div style="padding: 80px 0 0 20px">
+      <ng-container slTooltip [followPointer]="follow()" [openDelay]="0">
+        <div slTooltipTrigger tabindex="0" style="inline-size: 360px; block-size: 40px">
+          Throughput, March
+        </div>
+        <ng-template slTooltipLayer>
+          <div slTooltipContent>1,284 orders</div>
+          <div slTooltipArrow></div>
+        </ng-template>
+      </ng-container>
+    </div>
+  `,
+})
+class Following {
+  readonly follow = signal<boolean | 'x' | 'y' | 'entry'>('x');
+}
+
+/**
+ * A trigger as wide as a row of a chart has no small point to stand a hint
+ * against. Under `followPointer` the trigger notes the pointer and the layer
+ * asks the positioner to follow it; where the hint then stands is the core's
+ * and is measured in the React browser suite, since these specs lay nothing out.
+ */
+describe('followPointer', () => {
+  it('notes the pointer on the trigger and hands the positioner its mode', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [Following] }).compileComponents();
+    const fixture = TestBed.createComponent(Following);
+    await settle(fixture);
+    const target = fixture.nativeElement.querySelector('[slTooltipTrigger]') as HTMLElement;
+    const at = (x: number) => ({ pointerType: 'mouse', clientX: x, clientY: 20 });
+
+    target.dispatchEvent(new PointerEvent('pointerenter', at(300)));
+    target.dispatchEvent(new PointerEvent('pointermove', at(80)));
+    await settle(fixture);
+
+    expect(positioned.at(-1)?.follow).toBe('x');
+    expect(noted.at(-1)).toEqual({ element: target, x: 80 });
+    fixture.destroy();
+  });
+
+  it('notes no move under entry, and follows nothing by default', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [Following] }).compileComponents();
+    const fixture = TestBed.createComponent(Following);
+    fixture.componentInstance.follow.set('entry');
+    await settle(fixture);
+    const target = fixture.nativeElement.querySelector('[slTooltipTrigger]') as HTMLElement;
+    noted.length = 0;
+
+    target.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse', clientX: 300 }));
+    target.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 80 }));
+    await settle(fixture);
+
+    expect(noted.map((note) => note.x)).toEqual([300]);
+    expect(positioned.at(-1)?.follow).toBe('entry');
+
+    fixture.componentInstance.follow.set(false);
+    await settle(fixture);
+    expect(positioned.at(-1)?.follow).toBeUndefined();
+    fixture.destroy();
   });
 });

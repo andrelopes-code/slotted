@@ -27,6 +27,7 @@ import type {
   PopoverPresentation,
   PopoverSide,
   PopoverSize,
+  PopoverFollowPointer,
   PopoverStrategy,
   PopoverWidth,
 } from './popover-defaults';
@@ -41,6 +42,7 @@ export type {
   PopoverPresentation,
   PopoverSide,
   PopoverSize,
+  PopoverFollowPointer,
   PopoverStrategy,
   PopoverWidth,
 } from './popover-defaults';
@@ -123,6 +125,15 @@ export class SlPopover implements OnInit {
   readonly hideWhenDetached = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
   });
+  /**
+   * Stand against the pointer over the trigger rather than against the
+   * trigger's box, for a trigger with no small point of its own. The bare
+   * attribute is `true`. Default `false`.
+   */
+  readonly followPointer = input<
+    PopoverFollowPointer | undefined,
+    PopoverFollowPointer | string | undefined
+  >(undefined, { transform: followPointerInput });
   readonly portal = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
   });
@@ -186,6 +197,9 @@ export class SlPopover implements OnInit {
   );
   readonly resolvedFlip = computed(() => (this.flip() ?? this.defaults.flip) === true);
   readonly resolvedShift = computed(() => (this.shift() ?? this.defaults.shift) === true);
+  readonly resolvedFollowPointer = computed(
+    () => this.followPointer() ?? this.defaults.followPointer,
+  );
   readonly resolvedHideWhenDetached = computed(
     () => (this.hideWhenDetached() ?? this.defaults.hideWhenDetached) === true,
   );
@@ -252,4 +266,16 @@ export class SlPopover implements OnInit {
     if (next) this.everOpened.set(true);
     if (moved) this.open.set(next);
   }
+}
+
+/** The attribute's word for how the panel follows: present alone is `true`. */
+function followPointerInput(
+  value: PopoverFollowPointer | string | undefined,
+): PopoverFollowPointer | undefined {
+  if (value === undefined || typeof value === 'boolean') return value;
+  if (value === '' || value === 'true') return true;
+  if (value === 'false') return false;
+  if (value === 'x' || value === 'y' || value === 'entry') return value;
+
+  return undefined;
 }

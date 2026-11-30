@@ -4,7 +4,8 @@ import '@slotted/styles/app-shell/app-shell.css';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import { createFocusScope, focusTarget } from '@slotted/core/focus';
 import { appShellMessages } from '@slotted/core/i18n';
-import { clamp, COMPACT_BELOW, createWidthGate } from '@slotted/core/measure';
+import { clamp, COMPACT_BELOW, createRoomGate, createWidthGate } from '@slotted/core/measure';
+import type { RoomGateHandle } from '@slotted/core/measure';
 import { setPortalContainer } from '@slotted/core/portal';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
@@ -176,6 +177,8 @@ export function AppShell({
 
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [narrow, setNarrow] = useState<boolean | undefined>(undefined);
+  /** The content would be narrower than its minimum with the pane beside it. */
+  const [cramped, setCramped] = useState(false);
 
   /**
    * The resolved mode. `undefined` until the gate has measured, which is what
@@ -193,13 +196,13 @@ export function AppShell({
           ? 'overlay'
           : 'inline';
 
-  /** The pane's mode, resolved the same way against the same width. */
+  /** The pane's mode: the same width, and the content's room beside it. */
   const resolvedAsideMode =
     wantedAsideMode !== 'auto'
       ? wantedAsideMode
       : narrow === undefined
         ? undefined
-        : narrow
+        : narrow || cramped
           ? 'overlay'
           : 'inline';
 
@@ -362,6 +365,42 @@ export function AppShell({
   }, [root, measures]);
 
   /**
+   * The pane stands beside the content while the two hold its width and the
+   * content's minimum (`--slotted-app-shell-main-min`), measured as drawn:
+   * a 670-pixel shell above the 600-pixel line left the content 130 pixels
+   * beside a 280-pixel pane. Measured again when the pane opens or closes.
+   */
+  const room = useRef<RoomGateHandle | null>(null);
+  const asideShown = useRef(currentAsideOpen);
+  asideShown.current = currentAsideOpen;
+  useEffect(() => {
+    if (root === null || wantedAsideMode !== 'auto') {
+      setCramped(false);
+      return undefined;
+    }
+    const { aside, main } = nodes.current;
+    const gate = createRoomGate({
+      content: () => nodes.current.main,
+      /* Beside the content only while it stands in line and is shown. */
+      beside: () =>
+        root.getAttribute('data-aside-mode') === 'overlay' || !asideShown.current
+          ? null
+          : nodes.current.aside,
+      need: () =>
+        Number.parseFloat(getComputedStyle(root).getPropertyValue('--_app-shell-pane-need')) || 0,
+      watch: [root, ...(main ? [main] : []), ...(aside ? [aside] : [])],
+      onChange: setCramped,
+    });
+    room.current = gate;
+    setCramped(gate.cramped());
+    return () => {
+      gate.destroy();
+      room.current = null;
+    };
+  }, [root, wantedAsideMode]);
+  useEffect(() => room.current?.refresh(), [currentAsideOpen, resolvedAsideMode]);
+
+  /**
    * Crossing into the overlaid mode with the region open closes it, and says
    * `resize` while doing so. That is the whole argument for the reason: a
    * product persisting the reader's own choice writes
@@ -401,7 +440,7 @@ export function AppShell({
     const left = !overlay && asideWasOverlay.current;
     asideWasOverlay.current = overlay;
     if (resolvedAsideMode === undefined) return;
-    if (overlay && currentAsideOpen && (entered || narrow === true)) {
+    if (overlay && currentAsideOpen && (entered || narrow === true || cramped)) {
       asideClosedByResize.current = true;
       setAsideOpen(false, 'resize');
     } else if (left && asideClosedByResize.current) {

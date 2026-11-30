@@ -3,7 +3,7 @@ import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import { attachGripDismiss } from '@slotted/core/extent';
 import { createFocusScope } from '@slotted/core/focus';
 import { createPortalRoot } from '@slotted/core/portal';
-import { createPositioner } from '@slotted/core/positioner';
+import { createPositioner, notePointer, pointerFollow } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
@@ -16,7 +16,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Glyph, Icon } from '../icon';
@@ -114,6 +114,13 @@ export function PopoverTrigger({ children, ref, render, ...nativeProps }: Popove
     popover.toggle(!popover.open, event.detail === 0 ? 'keyboard' : 'pointer', event.nativeEvent);
   };
 
+  /* The press is where `entry` opens; the other modes take the pointer's moves too. */
+  const onPointer = (event: PointerEvent<HTMLElement>) => {
+    if (popover.followPointer === false) return;
+    if (event.type === 'pointermove' && popover.followPointer === 'entry') return;
+    notePointer(event.currentTarget, event);
+  };
+
   const rootProps: PopoverTriggerRootProps = {
     ...nativeProps,
     children,
@@ -125,6 +132,9 @@ export function PopoverTrigger({ children, ref, render, ...nativeProps }: Popove
     'aria-haspopup': 'dialog',
     ...(popover.open ? { 'data-open': '' } : {}),
     onClick: compose(nativeProps.onClick, onClick),
+    onPointerDown: compose(nativeProps.onPointerDown, onPointer),
+    onPointerLeave: compose(nativeProps.onPointerLeave, onPointer),
+    onPointerMove: compose(nativeProps.onPointerMove, onPointer),
   };
 
   const setNode = useCallback(
@@ -256,6 +266,7 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
     arrowPadding,
     collisionPadding,
     flip,
+    followPointer,
     hideWhenDetached,
     sheet,
     shift,
@@ -310,6 +321,7 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
       alignOffset: alignOffset + alignInset(node, side, align, width),
       boundaryPadding: collisionPadding,
       flip,
+      follow: pointerFollow(followPointer),
       hideWhenDetached,
       matchWidth: width === 'anchor',
       shift,
@@ -337,6 +349,7 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
     arrowPadding,
     collisionPadding,
     flip,
+    followPointer,
     hideWhenDetached,
     node,
     reposition,

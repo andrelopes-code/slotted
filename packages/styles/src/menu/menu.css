@@ -112,8 +112,12 @@
     /**
      * The cap. Measure belongs to `container`, so the family offers no axis for
      * it and still has to stop a `max-content` surface from setting one command
-     * the width of the page. Wide enough for a label and a shortcut beside it,
-     * narrow enough to hang off a button.
+     * the width of the page. It is the longest line a label or a description
+     * runs before it wraps, not the surface's width: on the surface, a
+     * shortcut or a value took its width out of the label's — beside
+     * "Ctrl+Backspace" in a 224-pixel menu the label column was 69 pixels,
+     * and "Notifications" and "dashboard" broke inside the word. The icon,
+     * the value and the shortcut add to the measure now.
      */
     --_measure: var(--slotted-menu-measure, 16rem);
     /**
@@ -149,7 +153,7 @@
 
     box-sizing: border-box;
     inline-size: max-content;
-    max-inline-size: min(var(--_measure), var(--slotted-positioner-available-width, 100vw));
+    max-inline-size: var(--slotted-positioner-available-width, 100vw);
     min-inline-size: var(--_min-measure);
 
     /**
@@ -702,12 +706,47 @@
     font-size: var(--_icon-size);
   }
 
-  /* Column two, and the only column that gives way. */
+  /* Column two, and the only column that gives way: at the measure, between
+     words; inside a word only when the room the positioner reports is
+     narrower than the word. */
   [data-ui-menu] [data-part-label] {
     grid-column: 2;
     grid-row: 1;
+    max-inline-size: var(--_measure);
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  /**
+   * The icon is centered on the label's first line box, and a face decides
+   * where its capitals stand inside that box: measured across six faces, the
+   * icon sat from 2.5 pixels above to 3.5 below the capitals beside it. The
+   * trim takes the line to the cap and the baseline, and the padding gives each
+   * side half of what the line held beyond the capitals, so the label keeps
+   * its height and the capitals of its first line are the center of its first
+   * line box in every face (`checkbox` records the same). The shortcut at the
+   * end takes the same trim and padding, so it stays on the label's baseline.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-menu]
+      [data-part-item]
+      > :is([data-part-label], [data-part-shortcut]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+
+    /* The value is a flex row, and a trim does not reach the anonymous box its
+       text becomes: given the padding alone, it stood 30.8 pixels tall, the
+       row grew to it, and its capitals sat 3 to 9 pixels below the label's
+       across six faces. A value of words alone is a block, trimmed as the
+       label is; one that holds elements keeps the row and no padding. */
+    [data-ui-menu] [data-part-item] > [data-part-meta]:not(:has(> *)) {
+      display: block;
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
   [data-ui-menu] [data-part-description] {
@@ -716,6 +755,7 @@
     grid-column: 2;
     grid-row: 2;
     line-height: var(--_secondary-leading);
+    max-inline-size: var(--_measure);
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }

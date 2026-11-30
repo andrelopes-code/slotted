@@ -1261,6 +1261,17 @@ own tone surface for all of them and not only for the default seed. On the
 default seed the ceiling sits below the seed's own lightness, 0.527, and takes
 the text to 0.494: 5.25:1 on `#dcfce7` where it read 4.57:1.
 
+The warning ramp left yellow for amber. The `warning` seed was `#facc15`,
+and yellow is vivid only while it is light: the recipe darkened its text,
+border and pressed steps along the same hue and read them as olive brown,
+`#854d0e` for the text. The seed is `#fbbf24` now, and the light scheme's
+border and pressed steps turn 22 degrees toward orange with the seed's chroma,
+`#da7700`, and its text 31 degrees with 0.95 of it, `#aa4700`: 5.82:1 on the
+page and 5.17:1 on its own surface. The label on a warning fill reads 8.71:1.
+The dark and high-contrast schemes follow the seed. Fourteen tokens across the
+three schemes move past the 0.02 `packages/themes/test/reproduction.test.mjs`
+allows, and the test lists them.
+
 The dark scheme's `--slotted-tone-accent-border` and `--slotted-tone-accent-text`
 left `#60a5fa` and `#93c5fd` for `#75a0fc` and `#a2c0ff`, 0.025 and 0.022 in
 OKLab, and the focus ring, which aliases the border, moved with them. The

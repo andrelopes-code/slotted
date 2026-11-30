@@ -161,6 +161,13 @@ const api = apiRows([
     'Whether the tooltip slides along its edge to stay inside the boundary.',
   ],
   [
+    'followPointer',
+    "boolean | 'x' | 'y' | 'entry'",
+    'false',
+    'slTooltip',
+    "Whether the hint stands against the pointer over the trigger instead of the trigger's box, for a trigger with no small point of its own such as a chart, a row or a long bar. true follows the pointer; x takes its horizontal position on the trigger's edge; y the converse; entry holds the point the pointer entered at. Focus from the keyboard stands it against the trigger. A hint that follows on both axes moves away from a pointer heading for it, so its content is read, not hovered.",
+  ],
+  [
     'hideWhenDetached',
     'boolean',
     'true',

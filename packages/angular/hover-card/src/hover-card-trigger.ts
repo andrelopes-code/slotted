@@ -1,5 +1,6 @@
 import { hostSelectorKey } from '@slotted/core/selector-key';
 import { tabbables } from '@slotted/core/focus';
+import { notePointer } from '@slotted/core/positioner';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -45,6 +46,7 @@ import { SlHoverCard } from './hover-card';
     '[attr.aria-expanded]': 'card.resolvedNavigable() ? open() : null',
     '[attr.aria-controls]': 'card.resolvedNavigable() && open() ? card.contentId : null',
     '(pointerenter)': 'onPointerEnter($event)',
+    '(pointermove)': 'onPointerMove($event)',
     '(pointerleave)': 'onPointerLeave($event)',
     '(pointerdown)': 'onPointerDown($event)',
     '(click)': 'onClick($event)',
@@ -89,6 +91,7 @@ export class SlHoverCardTrigger {
 
   protected onPointerEnter(source: Event) {
     const event = source as PointerEvent;
+    if (this.card.resolvedFollowPointer() !== false) notePointer(this.element, event);
     if (this.card.disabled() || event.pointerType === 'touch') return;
     this.claim();
     if (this.card.isOpen() && this.anchors()) {
@@ -104,8 +107,16 @@ export class SlHoverCardTrigger {
    * `closeDelay` once the pointer has parked somewhere else. Leaving with an
    * open still pending cancels the open.
    */
+  /* `entry` holds the point the pointer entered at; the others take its moves. */
+  protected onPointerMove(source: Event) {
+    const follow = this.card.resolvedFollowPointer();
+    if (follow === false || follow === 'entry') return;
+    notePointer(this.element, source as PointerEvent);
+  }
+
   protected onPointerLeave(source: Event) {
     const event = source as PointerEvent;
+    notePointer(this.element, event);
     if (event.pointerType === 'touch') return;
     if (!this.card.isOpen() || !this.anchors()) {
       this.card.cancelPending();

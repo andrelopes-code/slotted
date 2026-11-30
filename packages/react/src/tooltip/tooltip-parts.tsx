@@ -1,7 +1,7 @@
 import { keyedProps } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import { createPortalRoot } from '@slotted/core/portal';
-import { createPositioner } from '@slotted/core/positioner';
+import { createPositioner, notePointer, pointerFollow } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
@@ -65,11 +65,19 @@ export function TooltipTrigger({ children, ref, render, ...nativeProps }: Toolti
   const holding = useRef(false);
 
   const onPointerEnter = (event: PointerEvent<HTMLElement>) => {
+    if (tooltip.followPointer !== false) notePointer(event.currentTarget, event);
     if (tooltip.openOn !== 'hover' || event.pointerType === 'touch') return;
     tooltip.openAfterDelay(event.nativeEvent);
   };
 
+  /* `entry` holds the point the pointer entered at; the others take its moves. */
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (tooltip.followPointer === false || tooltip.followPointer === 'entry') return;
+    notePointer(event.currentTarget, event);
+  };
+
   const onPointerLeave = (event: PointerEvent<HTMLElement>) => {
+    notePointer(event.currentTarget, event);
     holding.current = false;
     if (tooltip.openOn === 'manual') return;
     tooltip.closeAfterDelay(event.nativeEvent);
@@ -134,6 +142,7 @@ export function TooltipTrigger({ children, ref, render, ...nativeProps }: Toolti
     onPointerDown: compose(nativeProps.onPointerDown, onPointerDown),
     onPointerEnter: compose(nativeProps.onPointerEnter, onPointerEnter),
     onPointerLeave: compose(nativeProps.onPointerLeave, onPointerLeave),
+    onPointerMove: compose(nativeProps.onPointerMove, onPointerMove),
     onPointerUp: compose(nativeProps.onPointerUp, releasePress),
   };
 
@@ -253,6 +262,7 @@ export function TooltipLayer({ children, ref, render, ...nativeProps }: TooltipL
     arrowPadding,
     collisionPadding,
     flip,
+    followPointer,
     hideWhenDetached,
     shift,
     side,
@@ -283,6 +293,7 @@ export function TooltipLayer({ children, ref, render, ...nativeProps }: TooltipL
       alignOffset,
       boundaryPadding: collisionPadding,
       flip,
+      follow: pointerFollow(followPointer),
       hideWhenDetached,
       shift,
       side,
@@ -308,6 +319,7 @@ export function TooltipLayer({ children, ref, render, ...nativeProps }: TooltipL
     arrowPadding,
     collisionPadding,
     flip,
+    followPointer,
     hideWhenDetached,
     node,
     reposition,

@@ -642,6 +642,20 @@
     text-align: center;
   }
 
+  /**
+   * The bar centers the level's line box between two icon buttons, and a face
+   * decides where its figures stand inside that box: from 2.5 pixels above to
+   * 3.5 below the icons across six faces. Trimmed to the cap and the
+   * baseline, with the half-leading given back, the figures are the middle
+   * of the bar.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-media-viewer] [data-part-zoom-level]:not(:has(> *)) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   /* A rule between the level and the two whole-picture actions, fit and rotate. */
   [data-ui-media-viewer] [data-part-zoom] > [data-part-fit] {
     margin-inline-start: var(--slotted-space-2, 0.25rem);

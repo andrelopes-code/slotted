@@ -78,7 +78,7 @@ export default function TabsRecordHeader() {
             Overview
           </Tab>
           <Tab
-            end={<Badge count={LINES.length} size="sm" />}
+            end={<Badge count={LINES.length} inline size="sm" />}
             start={
               <Icon>
                 <Glyph name="inbox" />
@@ -89,7 +89,7 @@ export default function TabsRecordHeader() {
             Items
           </Tab>
           <Tab
-            end={<Badge count={ACTIVITY.length} size="sm" />}
+            end={<Badge count={ACTIVITY.length} inline size="sm" />}
             start={
               <Icon>
                 <Glyph name="clock" />

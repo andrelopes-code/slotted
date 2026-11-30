@@ -1,3 +1,4 @@
+import type { FollowPointer } from '@slotted/core/positioner';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode } from 'react';
 
@@ -53,6 +54,15 @@ export type TooltipMount = 'active' | 'lazy' | 'eager';
 /** `fixed` for a layer inside `overflow: hidden`, `absolute` for one inside a transform. */
 export type TooltipStrategy = 'absolute' | 'fixed';
 
+/**
+ * What the hint stands against while the pointer is over the trigger. `false`,
+ * the trigger's box; `true`, the pointer, following it; `'x'`, the pointer's
+ * horizontal position on the trigger's edge, as over a bar of a chart; `'y'`,
+ * the converse; `'entry'`, the point the pointer entered at, held there. Focus
+ * from the keyboard always stands it against the trigger.
+ */
+export type TooltipFollowPointer = FollowPointer;
+
 /** Why the hint opened or closed. */
 export type TooltipOpenReason = Extract<
   ChangeRequest<boolean>['reason'],
@@ -84,6 +94,7 @@ export interface TooltipDefaults {
   collisionPadding: number;
   describes: TooltipDescribes;
   flip: boolean;
+  followPointer: TooltipFollowPointer;
   /**
    * After one tooltip closes, the next opens with no delay inside this window,
    * so reading a row of icon buttons pays the warmup once. It is held by the
@@ -142,6 +153,7 @@ export interface TooltipContextValue {
   describes: TooltipDescribes;
   disabled: boolean;
   flip: boolean;
+  followPointer: TooltipFollowPointer;
   hideWhenDetached: boolean;
   hoverable: boolean;
   mount: TooltipMount;
@@ -229,6 +241,12 @@ export interface TooltipProps {
   /** The tooltip never opens. The trigger's own `disabled` is the consumer's. */
   disabled?: boolean | undefined;
   flip?: boolean | undefined;
+  /**
+   * Stand against the pointer over the trigger rather than against the
+   * trigger's box, for a trigger with no small point of its own — a chart, a
+   * row, a long bar. Default `false`.
+   */
+  followPointer?: TooltipFollowPointer | undefined;
   /** Closes when the anchor leaves the screen or the document. Default `true`. */
   hideWhenDetached?: boolean | undefined;
   /**

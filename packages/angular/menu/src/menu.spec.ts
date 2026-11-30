@@ -12,6 +12,7 @@ import {
   SlMenuItem,
   SlMenuItemDescription,
   SlMenuItemIcon,
+  SlMenuItemLabel,
   SlMenuItemMeta,
   SlMenuRadioGroup,
   SlMenuSeparator,
@@ -562,13 +563,21 @@ describe('SlMenu three levels deep', () => {
 
 @Component({
   standalone: true,
-  imports: [SlMenu, SlMenuHeader, SlMenuItem, SlMenuItemDescription, SlMenuItemMeta, SlMenuTrigger],
+  imports: [
+    SlMenu,
+    SlMenuHeader,
+    SlMenuItem,
+    SlMenuItemDescription,
+    SlMenuItemLabel,
+    SlMenuItemMeta,
+    SlMenuTrigger,
+  ],
   template: `
     <button [slMenuTriggerFor]="account">Account</button>
     <sl-menu #account aria-describedby="help">
       <div slMenuHeader>
         <span aria-hidden="true">AL</span>
-        <span data-part="label" data-part-label="">Ada Lovelace</span>
+        <span slMenuItemLabel>Ada Lovelace</span>
         <span slMenuItemDescription>ada@analytical.engine</span>
       </div>
       <button slMenuItem>Inbox <span slMenuItemMeta>12</span></button>
@@ -600,6 +609,13 @@ describe('SlMenu header and meta', () => {
     const header = document.querySelector<HTMLElement>("[data-part='header']");
     expect(header).not.toBeNull();
     expect(surface()?.getAttribute('aria-describedby')).toBe(`help ${header?.id}`);
+  });
+
+  /* The documented name was a plain `data-part="label"` element, which the
+     stylesheet does not key on: it stood in the media's column. */
+  it("names the header's label with the part key the stylesheet sets beside the media", () => {
+    const label = document.querySelector("[data-part='header'] > [data-part='label']");
+    expect(label?.hasAttribute('data-part-label')).toBe(true);
   });
 
   it('keeps the header out of the ring the arrows walk', () => {

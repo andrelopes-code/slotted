@@ -24,6 +24,7 @@ import {
   SlMenuItem,
   SlMenuItemDescription,
   SlMenuItemIcon,
+  SlMenuItemLabel,
   SlMenuItemMeta,
   SlMenuRadioGroup,
   SlMenuSeparator,
@@ -82,6 +83,7 @@ const meta: Meta<MenuStoryArgs> = {
         SlMenuItem,
         SlMenuItemDescription,
         SlMenuItemIcon,
+        SlMenuItemLabel,
         SlMenuItemMeta,
         SlMenuRadioGroup,
         SlMenuSeparator,
@@ -365,7 +367,7 @@ export const Header: Story = {
         <sl-menu #account [open]="pictured" [portal]="false">
           <div slMenuHeader>
             <span slAvatar name="Ada Lovelace" size="md" decorative></span>
-            <span data-part="label" data-part-label="">Ada Lovelace</span>
+            <span slMenuItemLabel>Ada Lovelace</span>
             <span slMenuItemDescription>ada@analytical.engine</span>
           </div>
           <hr slMenuSeparator />

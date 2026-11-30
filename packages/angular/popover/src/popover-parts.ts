@@ -5,7 +5,7 @@ import { attachGripDismiss } from '@slotted/core/extent';
 import { createFocusScope } from '@slotted/core/focus';
 import { createPortalRoot } from '@slotted/core/portal';
 import type { PortalRootHandle } from '@slotted/core/portal';
-import { createPositioner } from '@slotted/core/positioner';
+import { createPositioner, notePointer, pointerFollow } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceStatus } from '@slotted/core/presence';
@@ -111,6 +111,17 @@ export class SlPopoverTrigger implements AfterViewInit {
     };
     this.native.addEventListener('click', onClick);
     this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+
+    /* The press is where `entry` opens; the other modes take the pointer's moves too. */
+    const onPointer = (event: PointerEvent) => {
+      const follow = this.popover.resolvedFollowPointer();
+      if (follow === false || (event.type === 'pointermove' && follow === 'entry')) return;
+      notePointer(this.native, event);
+    };
+    for (const type of ['pointerdown', 'pointermove', 'pointerleave'] as const) {
+      this.native.addEventListener(type, onPointer);
+      this.destroyRef.onDestroy(() => this.native.removeEventListener(type, onPointer));
+    }
   }
 }
 
@@ -282,6 +293,7 @@ export class SlPopoverLayer {
         (layer === null ? 0 : alignInset(layer, side, align, width)),
       boundaryPadding: this.popover.resolvedCollisionPadding(),
       flip: this.popover.resolvedFlip(),
+      follow: pointerFollow(this.popover.resolvedFollowPointer()),
       hideWhenDetached: this.popover.resolvedHideWhenDetached(),
       matchWidth: width === 'anchor',
       shift: this.popover.resolvedShift(),

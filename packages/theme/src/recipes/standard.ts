@@ -428,13 +428,13 @@ export const standard: Recipe = {
     '--slotted-tone-warning-solid-active': {
       seed: 'warning',
       l: {
-        offset: -0.18,
+        offset: -0.171,
       },
       c: {
-        scale: 0.822,
+        scale: 1.02,
         max: 0.25,
       },
-      h: -16,
+      h: -22,
       bounds: [
         {
           side: 'floor',
@@ -459,24 +459,24 @@ export const standard: Recipe = {
     '--slotted-tone-warning-border': {
       seed: 'warning',
       l: {
-        offset: -0.18,
+        offset: -0.171,
       },
       c: {
-        scale: 0.822,
+        scale: 1.02,
         max: 0.25,
       },
-      h: -16,
+      h: -22,
     },
     '--slotted-tone-warning-text': {
       seed: 'warning',
       l: {
-        offset: -0.384,
+        offset: -0.282,
       },
       c: {
-        scale: 0.597,
+        scale: 0.95,
         max: 0.25,
       },
-      h: -30,
+      h: -31,
       bounds: [
         {
           side: 'ceiling',

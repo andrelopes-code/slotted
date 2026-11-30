@@ -248,7 +248,7 @@
   },
   "measure": {
     "value": "14rem / 16rem / 20rem by size",
-    "reason": "Wide enough for a command with a shortcut beside it, narrow enough to hang off a button. The label column wraps at the cap and the shortcut column never shrinks, which is what stops a long translated label from eating its own shortcut. `width: 'anchor'` replaces the floor and the cap with the trigger's measured width, capped by the available width, as popover's does: an account switcher as wide as the sidebar row that opens it. A submenu is always `content`."
+    "reason": "The longest line a label or a description runs before it wraps between words, not the surface's width: the icon, the value and the shortcut add to it, so none of them takes its width out of the label's and a word breaks only when the room the positioner reports is narrower than the word. On the surface the cap left a 69-pixel label column beside \"Ctrl+Backspace\", and \"Notifications\" broke inside the word. The shortcut column never shrinks, which is what stops a long translated label from eating its own shortcut. `width: 'anchor'` replaces the floor and the cap with the trigger's measured width, capped by the available width, as popover's does: an account switcher as wide as the sidebar row that opens it. A submenu is always `content`."
   },
   "declined": {
     "modal": {

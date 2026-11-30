@@ -65,6 +65,28 @@ describe('the control of a closed peek', () => {
     );
   });
 
+  /* The default control was a bare `button`: the browser's own face, 13.33px
+     type and grey bevel, beside a family drawn in the theme's controls. */
+  it('draws the default control as the small secondary outline Button', async () => {
+    render(
+      <>
+        <Peek />
+
+        <Peek
+          render={({ children, ...props }) => (
+            <Button size="sm" tone="secondary" variant="outline" {...props}>
+              {children}
+            </Button>
+          )}
+        />
+      </>,
+    );
+    await document.fonts.ready;
+    const [own, button] = screen.getAllByRole('button', { name: 'Show more' }).map(face);
+
+    expect(own).toEqual(button);
+  });
+
   it('gives the whole peek to the content when no control is drawn', () => {
     const { container } = render(<Peek more={false} />);
     const content = container.querySelector('[data-part="content"]')!;
@@ -113,6 +135,21 @@ function placeIn(control: HTMLElement) {
   const from = panel.getBoundingClientRect();
 
   return { top: box.top - from.bottom, center: box.left + box.width / 2 - from.left };
+}
+
+/** What a reader sees of a control: its box, edge, ground and type. */
+function face(control: HTMLElement) {
+  const style = getComputedStyle(control);
+
+  return {
+    height: control.getBoundingClientRect().height,
+    width: control.getBoundingClientRect().width,
+    background: style.backgroundColor,
+    border: style.borderTop,
+    radius: style.borderTopLeftRadius,
+    font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+    color: style.color,
+  };
 }
 
 /** The contrast of the strongest ink under a control with the ground it stands on. */

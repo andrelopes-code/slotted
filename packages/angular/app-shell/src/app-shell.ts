@@ -12,7 +12,8 @@ import {
 import type { ExtentRect, ExtentSide } from '@slotted/core/extent';
 import { createFocusScope, focusTarget } from '@slotted/core/focus';
 import { appShellMessages, type AppShellMessages, type PartialMessages } from '@slotted/core/i18n';
-import { clamp, COMPACT_BELOW, createWidthGate } from '@slotted/core/measure';
+import { clamp, COMPACT_BELOW, createRoomGate, createWidthGate } from '@slotted/core/measure';
+import type { RoomGateHandle } from '@slotted/core/measure';
 import { setPortalContainer } from '@slotted/core/portal';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
@@ -33,6 +34,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -220,6 +222,9 @@ export class SlAppShell {
   private readonly defaults = injectAppShellDefaults();
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly narrow = signal<boolean | undefined>(undefined);
+  /** The content would be narrower than its minimum with the pane beside it. */
+  private readonly cramped = signal(false);
+  private room: RoomGateHandle | null = null;
   /** Whether a pointer is moving the pane's edge, which the host reports as `data-dragging`. */
   readonly asideDragging = signal(false);
   /** The limits, ordered and inside `[0, 1]`. */
@@ -271,12 +276,14 @@ export class SlAppShell {
   readonly resolvedNavSize = computed(() => this.navSize() ?? this.defaults.navSize);
   readonly resolvedAsideSize = computed(() => this.asideSize() ?? this.defaults.asideSize);
   private readonly wantedAsideMode = computed(() => this.asideMode() ?? this.defaults.asideMode);
-  /** The pane's mode, resolved the same way against the same width. */
+  /** The pane's mode: the same width, and the content's room beside it. */
   readonly resolvedAsideMode = computed<'inline' | 'overlay' | null>(() => {
     const wanted = this.wantedAsideMode();
     if (wanted !== 'auto') return wanted;
     const narrow = this.narrow();
-    return narrow === undefined ? null : narrow ? 'overlay' : 'inline';
+    if (narrow === undefined) return null;
+
+    return narrow || this.cramped() ? 'overlay' : 'inline';
   });
   readonly asideOverlay = computed(
     () => this.resolvedAsideMode() === 'overlay' && this.asideOpen() && this.regions().aside,
@@ -385,6 +392,39 @@ export class SlAppShell {
       });
       this.narrow.set(gate.narrow());
       destroyRef.onDestroy(() => gate.destroy());
+
+      /* The pane stands beside the content while the two hold its width and
+         the content's minimum (`--slotted-app-shell-main-min`), measured as
+         drawn: a 670-pixel shell above the 600-pixel line left the content
+         130 pixels beside a 280-pixel pane. */
+      const part = (name: string) => this.host.querySelector(`:scope > [data-part="${name}"]`);
+      const main = part('main');
+      const aside = part('aside');
+      this.room = createRoomGate({
+        content: () => part('main'),
+        beside: () =>
+          this.host.getAttribute('data-aside-mode') === 'overlay' || !this.asideOpen()
+            ? null
+            : part('aside'),
+        need: () =>
+          Number.parseFloat(
+            getComputedStyle(this.host).getPropertyValue('--_app-shell-pane-need'),
+          ) || 0,
+        watch: [this.host, ...(main ? [main] : []), ...(aside ? [aside] : [])],
+        onChange: (cramped) => this.cramped.set(cramped),
+      });
+      this.cramped.set(this.room.cramped());
+      destroyRef.onDestroy(() => {
+        this.room?.destroy();
+        this.room = null;
+      });
+    });
+
+    /* Measured again when the pane opens or closes, which no size reports. */
+    effect(() => {
+      this.asideOpen();
+      this.resolvedAsideMode();
+      untracked(() => this.room?.refresh());
     });
 
     /**

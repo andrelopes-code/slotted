@@ -85,7 +85,7 @@ export default function MediaViewerActionsExample() {
         <MediaViewerBar>
           <MediaViewerHeading />
           <MediaViewerActions>
-            <Button onClick={handleFlag} size="sm" tone="neutral" variant="ghost">
+            <Button onClick={handleFlag} tone="neutral" variant="ghost">
               Flag for claim
             </Button>
             <MediaViewerDownload />

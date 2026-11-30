@@ -57,7 +57,7 @@ const VIEWS: { value: string; label: string; icon: GlyphName; count?: number; pa
             ></span>
             {{ view.label }}
             @if (view.count !== undefined) {
-              <span slTabEnd><span slBadge size="sm" [count]="view.count"></span></span>
+              <span slTabEnd><span slBadge inline size="sm" [count]="view.count"></span></span>
             }
           </div>
         }

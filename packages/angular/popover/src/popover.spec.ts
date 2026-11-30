@@ -5,6 +5,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
+import type { PositionerOptions } from '@slotted/core/positioner';
+
+const { positioned, noted } = vi.hoisted(() => ({
+  positioned: [] as PositionerOptions[],
+  noted: [] as { type: string; x: number }[],
+}));
+
+/* The positioner as it is, with the options and the notes it is handed recorded. */
+vi.mock('@slotted/core/positioner', async (actual) => {
+  const real = await actual<typeof import('@slotted/core/positioner')>();
+  return Object.assign({}, real, {
+    createPositioner(...args: Parameters<typeof real.createPositioner>) {
+      positioned.push(args[2] ?? {});
+      return real.createPositioner(...args);
+    },
+    notePointer(...args: Parameters<typeof real.notePointer>) {
+      noted.push({ type: args[1].type, x: args[1].clientX });
+      real.notePointer(...args);
+    },
+  });
+});
 
 import contract from '../../../../specs/components/popover/contract.json';
 import { SlPopover } from './popover';
@@ -651,5 +672,45 @@ describe('slPopover presented as a sheet', () => {
     expect(panel()?.hasAttribute('aria-modal')).toBe(false);
     expect(panel()?.getAttribute('aria-label')).toBe('Savings rate');
     expect(guards()).toHaveLength(2);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [SlPopover, SlPopoverTrigger, SlPopoverLayer, SlPopoverContent],
+  template: `
+    <ng-container slPopover followPointer="entry">
+      <button slPopoverTrigger type="button">Canvas</button>
+      <ng-template slPopoverLayer>
+        <div slPopoverContent>Add a note here</div>
+      </ng-template>
+    </ng-container>
+  `,
+})
+class Pressed {}
+
+/**
+ * A popover opened from a wide surface stands where it was pressed under
+ * `followPointer="entry"`: the trigger notes the press and the layer asks the
+ * positioner for the mode. Where it then stands is the core's, measured in the
+ * React browser suite; these specs lay nothing out.
+ */
+describe('followPointer', () => {
+  it('notes the press, not the moves, and hands the positioner its mode', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [Pressed] }).compileComponents();
+    const fixture = TestBed.createComponent(Pressed);
+    await settle(fixture);
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    noted.length = 0;
+
+    trigger.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 40 }));
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', clientX: 90 }));
+    trigger.click();
+    await settle(fixture);
+
+    expect(noted).toEqual([{ type: 'pointerdown', x: 90 }]);
+    expect(positioned.at(-1)?.follow).toBe('entry');
+    fixture.destroy();
   });
 });

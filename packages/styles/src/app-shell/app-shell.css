@@ -131,6 +131,14 @@
     --_nav-overlay-size: var(--slotted-app-shell-nav-overlay-size, 20rem);
     --_aside-size: var(--slotted-app-shell-aside-size-md, 20rem);
     /**
+     * The room the pane needs to stand beside the content: its own width and
+     * the content's minimum. Under it the binding lays the pane over the
+     * content instead (`createRoomGate`). Above 600 pixels the pane stood
+     * beside the content whatever that left: in a 670-pixel shell with a
+     * 240-pixel navigation, the content was 130 pixels wide.
+     */
+    --_app-shell-pane-need: calc(var(--_aside-size) + var(--slotted-app-shell-main-min, 20rem));
+    /**
      * A rail is one mark column with a row's inset on each side, so a closed
      * region is exactly as wide as the marks it holds and reads as a centerd
      * strip rather than as a column with its air on one side.
@@ -2118,4 +2126,15 @@
   [data-ui-app-shell] > [data-part-scrim][data-status='exiting'] {
     opacity: 0;
   }
+}
+
+/*
+ * Registered as a length so the binding reads the pane's need in pixels from
+ * the computed style. Outside `@layer slotted.components` because `@property`
+ * is a registration, not a rule a cascade layer holds.
+ */
+@property --_app-shell-pane-need {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }

@@ -23,6 +23,7 @@ export const TOOLTIP_FALLBACK: TooltipDefaults = {
   collisionPadding: 8,
   describes: 'description',
   flip: true,
+  followPointer: false,
   groupDelay: 400,
   hideWhenDetached: true,
   hoverable: true,

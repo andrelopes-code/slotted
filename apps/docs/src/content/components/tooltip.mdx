@@ -55,6 +55,12 @@ The tooltip wraps at 18rem, 14rem at `size="sm"`, and an unbroken string such as
 
 <Example name="long-content" />
 
+## Large triggers
+
+A trigger with no small point of its own, such as a bar of a chart, a row or a capacity meter, leaves a hint centered on it far from where the reader points. `followPointer` stands the hint against the pointer instead: `true` follows it, `"x"` takes its horizontal position on the trigger's edge, `"y"` the converse, and `"entry"` holds the point where it entered. Focus from the keyboard stands the hint against the trigger. A hint that follows on both axes moves away from a pointer heading for it, so it suits words that are read rather than hovered. Each meter here takes `"x"`.
+
+<Example name="follow-pointer" />
+
 ## In a toolbar
 
 A toolbar of icon buttons is where tooltips usually live. `TooltipDefaultsProvider` in React and `provideTooltipDefaults` in Angular set `describes="label"` and `size="sm"` once for every tooltip under them, and they hold the group window, so moving along the row pays the open delay once. The arrow keys move focus between the buttons, and each focused button shows its tooltip.

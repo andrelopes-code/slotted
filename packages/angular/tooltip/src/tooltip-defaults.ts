@@ -1,4 +1,5 @@
 import { setPortalContainer } from '@slotted/core/portal';
+import type { FollowPointer } from '@slotted/core/positioner';
 import type { ChangeRequest } from '@slotted/core/state';
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import type { Provider } from '@angular/core';
@@ -41,6 +42,15 @@ export type TooltipMount = 'active' | 'lazy' | 'eager';
 export type TooltipStrategy = 'absolute' | 'fixed';
 
 /**
+ * What the hint stands against while the pointer is over the trigger. `false`,
+ * the trigger's box; `true`, the pointer, following it; `'x'`, the pointer's
+ * horizontal position on the trigger's edge, as over a bar of a chart; `'y'`,
+ * the converse; `'entry'`, the point the pointer entered at, held there. Focus
+ * from the keyboard always stands it against the trigger.
+ */
+export type TooltipFollowPointer = FollowPointer;
+
+/**
  * What `openChangeRequest` carries: the value asked for, the previous one, the
  * reason, the originating event and `cancel()`. The name React's binding gives
  * the same request.
@@ -64,6 +74,7 @@ export interface TooltipDefaults {
   collisionPadding: number;
   describes: TooltipDescribes;
   flip: boolean;
+  followPointer: TooltipFollowPointer;
   groupDelay: number;
   hideWhenDetached: boolean;
   hoverable: boolean;
@@ -101,6 +112,7 @@ export const TOOLTIP_FALLBACK: TooltipDefaults = {
   collisionPadding: 8,
   describes: 'description',
   flip: true,
+  followPointer: false,
   groupDelay: 400,
   hideWhenDetached: true,
   hoverable: true,

@@ -106,14 +106,14 @@ const ACTIVITY = [
               ><span slIcon><svg slGlyph name="inbox"></svg></span
             ></span>
             Items
-            <span slTabEnd><span slBadge size="sm" [count]="lines.length"></span></span>
+            <span slTabEnd><span slBadge inline size="sm" [count]="lines.length"></span></span>
           </div>
           <div slTab value="activity">
             <span slTabStart
               ><span slIcon><svg slGlyph name="clock"></svg></span
             ></span>
             Activity
-            <span slTabEnd><span slBadge size="sm" [count]="activity.length"></span></span>
+            <span slTabEnd><span slBadge inline size="sm" [count]="activity.length"></span></span>
           </div>
         </div>
         <div slTabPanel value="overview">

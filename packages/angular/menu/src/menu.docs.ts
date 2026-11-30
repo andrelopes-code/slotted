@@ -25,9 +25,9 @@ export const ANGULAR_MENU_TOKENS = menuTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { SlMenu, SlMenuEmpty, SlMenuGroup, SlMenuHeader, SlMenuItem, SlMenuItemDescription, SlMenuItemIcon, SlMenuItemMeta, SlMenuRadioGroup, SlMenuSeparator, SlMenuTrigger } from '@slotted/angular/menu';",
+    "import { SlMenu, SlMenuEmpty, SlMenuGroup, SlMenuHeader, SlMenuItem, SlMenuItemDescription, SlMenuItemIcon, SlMenuItemLabel, SlMenuItemMeta, SlMenuRadioGroup, SlMenuSeparator, SlMenuTrigger } from '@slotted/angular/menu';",
   selector:
-    'sl-menu, [slMenuTriggerFor], button[slMenuItem], a[slMenuItem], button[slMenuCheckboxItem], button[slMenuRadioItem], sl-menu-group, sl-menu-radio-group, hr[slMenuSeparator], [slMenuHeader], [slMenuItemIcon], [slMenuItemDescription], [slMenuItemMeta], [slMenuEmpty]',
+    'sl-menu, [slMenuTriggerFor], button[slMenuItem], a[slMenuItem], button[slMenuCheckboxItem], button[slMenuRadioItem], sl-menu-group, sl-menu-radio-group, hr[slMenuSeparator], [slMenuHeader], [slMenuItemIcon], [slMenuItemLabel], [slMenuItemDescription], [slMenuItemMeta], [slMenuEmpty]',
   exportAs: 'slMenu, slMenuTrigger, slMenuItem, slMenuGroup, slMenuRadioGroup',
 };
 
@@ -85,7 +85,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div[slMenuHeader]',
     required: false,
     purpose:
-      'Who the menu belongs to: an avatar or a mark, a name in an element with data-part="label" and a line under it in slMenuItemDescription. It is not an item and never takes focus; the surface references it with aria-describedby, so a screen reader announces it once as the menu opens.',
+      'Who the menu belongs to: an avatar or a mark, a name in slMenuItemLabel and a line under it in slMenuItemDescription. It is not an item and never takes focus; the surface references it with aria-describedby, so a screen reader announces it once as the menu opens.',
   },
   {
     part: 'group',
@@ -307,7 +307,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<sl-menu #account>
   <div slMenuHeader>
     <span slAvatar name="Ada Lovelace" size="md" decorative></span>
-    <span data-part="label">Ada Lovelace</span>
+    <span slMenuItemLabel>Ada Lovelace</span>
     <span slMenuItemDescription>ada@analytical.engine</span>
   </div>
   <hr slMenuSeparator />
@@ -713,7 +713,7 @@ const composition = apiRows([
     'directive',
     '—',
     'sl-menu',
-    'The block above the commands. Its children are the media, an element with data-part="label" and an slMenuItemDescription, and the surface is described by it.',
+    'The block above the commands. Its children are the media, an slMenuItemLabel and an slMenuItemDescription, and the surface is described by it.',
   ],
   [
     'slMenuItemIcon, slMenuItemDescription, slMenuItemMeta',

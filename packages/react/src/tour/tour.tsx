@@ -335,6 +335,10 @@ export function Tour<Step extends TourStep = TourStep>(props: TourProps<Step>) {
       return;
     }
     controller.reset();
+    /* The controller forgets the shown step; so does the stage, as Angular's
+       does. Kept, it reopened on the same step with the card already placed
+       against the same target, so nothing marked it ready again. */
+    setShown(null);
     setPending(false);
   }, [controller, currentId, isOpen]);
 

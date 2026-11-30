@@ -59,14 +59,7 @@ const PHOTOS = [FRONT, REAR, LABEL];
       </div>
       <span slText size="sm" tone="muted">{{ flagged() }}</span>
       <sl-media-viewer [(open)]="open" [(value)]="value" [items]="files">
-        <button
-          slButton
-          slMediaViewerAction
-          size="sm"
-          tone="neutral"
-          variant="ghost"
-          (click)="flag()"
-        >
+        <button slButton slMediaViewerAction tone="neutral" variant="ghost" (click)="flag()">
           Flag for claim
         </button>
       </sl-media-viewer>

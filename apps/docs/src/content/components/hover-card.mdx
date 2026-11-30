@@ -35,6 +35,8 @@ A card with a control inside is declared with `navigable`. The panel then become
 
 The card is the popover family behind a hover trigger, so `side`, `align`, `size`, `width` and the other popover options go on the card. The card prefers the side it is given and flips when the viewport has no room. `sideOffset` defaults to 4 so the arrow stays clear of the trigger's highlight.
 
+A link that wraps across lines anchors the card to the line nearest the side the card opens on. A wide target, such as a row or a route, can take `followPointer`, as the tooltip does: the card stands at the pointer, and stays where it stood when the pointer leaves for it.
+
 <Example name="placement" />
 
 ## Controlled

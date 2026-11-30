@@ -135,7 +135,15 @@ describe('DetailPanel', () => {
 
   it('under tabs renders the strip from the sections and wires each section as its tab’s panel', () => {
     render(<Order layout="tabs" />);
-    expect(tabs().map((tab) => tab.textContent)).toEqual(['Lines 4', 'History']);
+    /* The count stands in the tab's end slot, beside the words rather than
+       inside them; the browser names the tab "Lines 4" across the two. */
+    expect(tabs().map((tab) => tab.querySelector('[data-part="label"]')?.textContent)).toEqual([
+      'Lines',
+      'History',
+    ]);
+    expect(tabs()[0]?.querySelector('[data-part="end"] > [data-ui="badge"]')?.textContent).toBe(
+      '4',
+    );
     const [first, second] = sections();
     expect(first?.getAttribute('role')).toBe('tabpanel');
     expect(first?.tabIndex).toBe(0);
@@ -156,7 +164,11 @@ describe('DetailPanel', () => {
     host.innerHTML = renderToString(<Order layout="tabs" />);
 
     const strip = [...host.querySelectorAll('[role="tab"]')];
-    expect(strip.map((tab) => tab.textContent)).toEqual(['Lines 4', 'History']);
+    expect(strip.map((tab) => tab.querySelector('[data-part="label"]')?.textContent)).toEqual([
+      'Lines',
+      'History',
+    ]);
+    expect(strip[0]?.querySelector('[data-part="end"] > [data-ui="badge"]')?.textContent).toBe('4');
     const first = host.querySelector('[role="tabpanel"]');
     expect(first?.id).toBe(strip[0]?.getAttribute('aria-controls'));
     expect(first?.getAttribute('aria-labelledby')).toBe(strip[0]?.id);

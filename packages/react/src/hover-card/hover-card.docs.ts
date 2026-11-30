@@ -266,6 +266,13 @@ const api = apiRows([
     'The card never opens. The link keeps working, and carries no disabled state.',
   ],
   [
+    'followPointer',
+    "boolean | 'x' | 'y' | 'entry'",
+    'false',
+    'HoverCard',
+    "Whether the card stands against the pointer over the link instead of the link's box, for a wide target such as a row or a route. true follows the pointer; x takes its horizontal position on the target's edge; y the converse; entry holds the point the pointer entered at. Once the pointer leaves for the card, the card stays where it stood. Opened from the keyboard, it stands against the link.",
+  ],
+  [
     'sideOffset',
     'number',
     '4',

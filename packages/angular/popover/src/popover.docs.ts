@@ -210,6 +210,13 @@ const api = apiRows([
     'Whether the panel slides along its side to stay inside the boundary.',
   ],
   [
+    'followPointer',
+    "boolean | 'x' | 'y' | 'entry'",
+    'false',
+    'slPopover',
+    "Whether the panel stands against the pointer over the trigger instead of the trigger's box, for a trigger with no small point of its own. true follows the pointer; x takes its horizontal position on the trigger's edge; y the converse; entry holds the point it opened at: where the pointer pressed for a popover, where it entered for a hover card. Opened from the keyboard, it stands against the trigger.",
+  ],
+  [
     'hideWhenDetached',
     'boolean',
     'false',

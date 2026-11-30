@@ -8,6 +8,7 @@ import {
   SlMenuItem,
   SlMenuItemDescription,
   SlMenuItemIcon,
+  SlMenuItemLabel,
   SlMenuItemMeta,
   SlMenuRadioGroup,
   SlMenuSeparator,
@@ -29,6 +30,7 @@ const WORKSPACES = ['Northwind Operations', 'Northwind Europe', 'Northwind Whole
     SlMenuItem,
     SlMenuItemDescription,
     SlMenuItemIcon,
+    SlMenuItemLabel,
     SlMenuItemMeta,
     SlMenuRadioGroup,
     SlMenuSeparator,
@@ -56,7 +58,7 @@ const WORKSPACES = ['Northwind Operations', 'Northwind Europe', 'Northwind Whole
           src="https://api.dicebear.com/11.x/lorelei/svg?seed=Maria%20Chen&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
           size="md"
         ></span>
-        <span data-part="label">Maria Chen</span>
+        <span slMenuItemLabel>Maria Chen</span>
         <span slMenuItemDescription>maria.chen&#64;northwind.example</span>
       </div>
       <hr slMenuSeparator />

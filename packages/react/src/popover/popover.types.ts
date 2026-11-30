@@ -1,4 +1,5 @@
 import type { FamilyTranslator, PartialMessages, PopoverMessages } from '@slotted/core/i18n';
+import type { FollowPointer } from '@slotted/core/positioner';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { AriaRole, ComponentPropsWithRef, HTMLAttributes, ReactNode, Ref } from 'react';
 
@@ -35,6 +36,16 @@ export type PopoverPresentation = 'popover' | 'auto';
 
 /** `fixed` for a layer inside `overflow: hidden`, `absolute` for one inside a transform. */
 export type PopoverStrategy = 'absolute' | 'fixed';
+
+/**
+ * What the panel stands against while the pointer is over the trigger.
+ * `false`, the trigger's box; `true`, the pointer, following it; `'x'` and
+ * `'y'`, the pointer along one axis and the trigger's edge along the other;
+ * `'entry'`, the point the pointer opened it at — where it entered for a hover
+ * card, where it pressed for a popover — held there. Opened from the keyboard,
+ * it stands against the trigger.
+ */
+export type PopoverFollowPointer = FollowPointer;
 
 /** Why the panel opened or closed. */
 export type PopoverOpenReason = Extract<
@@ -78,6 +89,7 @@ export interface PopoverDefaults {
   closeOnOutsidePress: boolean;
   collisionPadding: number;
   flip: boolean;
+  followPointer: PopoverFollowPointer;
   hideWhenDetached: boolean;
   mount: PopoverMount;
   portal: boolean;
@@ -122,6 +134,7 @@ export interface PopoverContextValue {
   disabled: boolean;
   finalFocus: PopoverFocusTarget | undefined;
   flip: boolean;
+  followPointer: PopoverFollowPointer;
   hasDescription: boolean;
   hasTitle: boolean;
   hideWhenDetached: boolean;
@@ -216,6 +229,11 @@ export interface PopoverProps {
    */
   finalFocus?: PopoverFocusTarget | undefined;
   flip?: boolean | undefined;
+  /**
+   * Stand against the pointer over the trigger rather than against the
+   * trigger's box, for a trigger with no small point of its own. Default `false`.
+   */
+  followPointer?: PopoverFollowPointer | undefined;
   hideWhenDetached?: boolean | undefined;
   /** What takes focus on open instead of the panel — a search field, usually. */
   initialFocus?: PopoverFocusTarget | undefined;

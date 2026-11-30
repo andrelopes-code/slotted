@@ -319,12 +319,26 @@ export class SlMenuItemDescription {
 export class SlMenuItemMeta {}
 
 /**
+ * The name in a header: the element the stylesheet sets beside the media,
+ * as `MenuItemLabel` is in React. A plain `data-part="label"` element was
+ * the documented name, and the stylesheet keys the part on
+ * `data-part-label`, so the name stood in the media's column, under the
+ * avatar.
+ */
+@Directive({
+  selector: '[slMenuItemLabel]',
+  standalone: true,
+  host: { 'data-part': 'label', 'data-part-label': '' },
+})
+export class SlMenuItemLabel {}
+
+/**
  * Who the menu belongs to: an avatar, a name, a line under it, above the
  * commands. Not an item — the arrows and typeahead never reach it, because a
  * `menu` owns only items, groups and separators — so the surface names it as
- * its description and a reader hears it once, as the menu opens. The name is a
- * `data-part="label"` element and the line under it `slMenuItemDescription`;
- * any other child is the media, set beside both.
+ * its description and a reader hears it once, as the menu opens. The name is
+ * `slMenuItemLabel` and the line under it `slMenuItemDescription`; any other
+ * child is the media, set beside both.
  */
 @Directive({
   selector: '[slMenuHeader]',

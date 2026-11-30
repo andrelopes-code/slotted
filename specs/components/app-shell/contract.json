@@ -55,6 +55,7 @@
     "reason": "Every one of the five is an HTML sectioning element in the context of the body, which the APG's HTML Sectioning Elements table maps to the landmark with no ARIA written. The root being a div is what keeps that true"
   },
   "overlayAt": 600,
+  "asideRoom": "Under asideMode auto the pane is also an overlay wherever it would leave the content narrower than --slotted-app-shell-main-min, 20rem by default. The binding measures the content and the pane as drawn and compares them to the pane's width plus that minimum, which the stylesheet publishes as the registered length --_app-shell-pane-need; above 600 pixels a 670-pixel shell with its navigation and a pane had left the content 130 pixels wide",
   "overlayAtReason": "The inline size of the shell, not of the window: container-type inline-size on the root, and the condition is literal because @container (min-width: var(--x)) is invalid — rule 4 of docs/token-foundation.md. The number is COMPACT_BELOW of @slotted/core/measure, the limit of the compact size class. It is declared here because the stylesheet needs it literal and the script needs it to know whether the keyboard and the focus are in overlay mode; app-shell.styles.test.mjs reads the @container condition and compares it to this value, which is what stops the two drifting",
   "navMode": {
     "inline": "the navigation is a column of the grid. open is the wide column, closed is what collapsedTo names",

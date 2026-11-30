@@ -3,6 +3,7 @@ import '@slotted/styles/hover-card/hover-card.css';
 
 import { tabbables } from '@slotted/core/focus';
 import { createPointerIntent } from '@slotted/core/pointer-intent';
+import { notePointer } from '@slotted/core/positioner';
 import type { PointerIntentHandle } from '@slotted/core/pointer-intent';
 import { createControllable } from '@slotted/core/state';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -236,7 +237,14 @@ export function HoverCardTrigger({ children, ref, render, ...nativeProps }: Hove
     if (node !== null && popover.triggerNode !== node) popover.setTriggerNode(node);
   };
 
+  /* `entry` holds the point the pointer entered at; the others take its moves. */
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (popover.followPointer === false || popover.followPointer === 'entry') return;
+    notePointer(event.currentTarget, event);
+  };
+
   const onPointerEnter = (event: PointerEvent<HTMLElement>) => {
+    if (popover.followPointer !== false) notePointer(event.currentTarget, event);
     if (card.disabled || event.pointerType === 'touch') return;
     claim();
     if (card.open && anchors) {
@@ -350,6 +358,7 @@ export function HoverCardTrigger({ children, ref, render, ...nativeProps }: Hove
     onPointerDown: compose(nativeProps.onPointerDown, onPointerDown),
     onPointerEnter: compose(nativeProps.onPointerEnter, onPointerEnter),
     onPointerLeave: compose(nativeProps.onPointerLeave, onPointerLeave),
+    onPointerMove: compose(nativeProps.onPointerMove, onPointerMove),
   });
 
   if (render !== undefined) return render({ ...rootProps, ref: setRoot });

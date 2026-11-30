@@ -21,6 +21,14 @@ const DEVIATIONS = new Set([
   'dark --slotted-surface-sunken',
   'dark --slotted-border-subtle',
   'dark --slotted-control-border-color',
+  /* The warning ramp moved to amber: the seed and the steps the recipe derives from it. */
+  ...['light', 'dark', 'high-contrast'].flatMap((scheme) =>
+    ['solid', 'solid-hover', 'solid-active', 'text'].map(
+      (step) => `${scheme} --slotted-tone-warning-${step}`,
+    ),
+  ),
+  'light --slotted-tone-warning-border',
+  'dark --slotted-tone-warning-border',
 ]);
 
 const reference = JSON.parse(

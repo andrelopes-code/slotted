@@ -10,6 +10,7 @@ export {
   SlMenuItem,
   SlMenuItemDescription,
   SlMenuItemIcon,
+  SlMenuItemLabel,
   SlMenuItemMeta,
   SlMenuRadioGroup,
   SlMenuSeparator,

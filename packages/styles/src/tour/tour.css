@@ -481,7 +481,11 @@
 
   /**
    * The step's own content, and the only part that scrolls. The shadow at each
-   * edge is popover's, for the reason recorded there.
+   * edge is popover's, for the reason recorded there. Scrolling, it clips what
+   * its content draws past its own box, so the space above it and the space
+   * the footer kept above itself are the body's padding: as a margin and the
+   * footer's padding, the hover ground a checkbox draws 6.25 pixels past its
+   * row was cut flat.
    */
   [data-ui-tour] [data-part-content] > [data-part-body] {
     flex: 1 1 auto;
@@ -493,26 +497,36 @@
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
     unicode-bidi: plaintext;
-    margin-block-start: var(--_row-gap);
+    padding-block-start: var(--_row-gap);
     padding-inline: var(--_inset-inline);
 
+    /* Each cover is solid as deep as its shadow runs, and each shadow starts
+       a pixel inside the edge, for the hairline popover records. */
     background:
-      linear-gradient(var(--_surface) 30%, transparent) center top / 100%
-        var(--slotted-space-4, 0.5rem) no-repeat local,
-      linear-gradient(transparent, var(--_surface) 70%) center bottom / 100%
-        var(--slotted-space-4, 0.5rem) no-repeat local,
+      linear-gradient(var(--_surface) var(--slotted-space-3, 0.375rem), transparent) center top /
+        100% var(--slotted-space-4, 0.5rem) no-repeat local,
+      linear-gradient(transparent, var(--_surface) calc(100% - var(--slotted-space-3, 0.375rem)))
+        center bottom / 100% var(--slotted-space-4, 0.5rem) no-repeat local,
       radial-gradient(
           farthest-side at 50% 0,
           color-mix(in oklab, var(--_text) 12%, transparent),
           transparent
         )
-        center top / 100% var(--slotted-space-3, 0.375rem) no-repeat scroll,
+        50% 1px / 100% var(--slotted-space-3, 0.375rem) no-repeat scroll,
       radial-gradient(
           farthest-side at 50% 100%,
           color-mix(in oklab, var(--_text) 12%, transparent),
           transparent
         )
-        center bottom / 100% var(--slotted-space-3, 0.375rem) no-repeat scroll;
+        50% calc(100% - 1px) / 100% var(--slotted-space-3, 0.375rem) no-repeat scroll;
+  }
+
+  [data-ui-tour] [data-part-content] > [data-part-body]:has(+ [data-part-footer]) {
+    padding-block-end: var(--_inset-block);
+  }
+
+  [data-ui-tour] [data-part-content] > [data-part-body] + [data-part-footer] {
+    padding-block-start: 0;
   }
 
   /**

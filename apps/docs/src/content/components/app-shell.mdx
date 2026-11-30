@@ -21,7 +21,7 @@ Each region is the element that already carries its landmark, so no role is writ
 
 ## Sides and sizes
 
-`navSide` puts the navigation at the `start` or the `end` of the line, and the pane sits at the other end. `navSize` and `asideSize` take `sm`, `md` or `lg`, steps on the shell's own scale that a theme retunes. Every distance is logical, so a right-to-left document mirrors the frame.
+`navSide` puts the navigation at the `start` or the `end` of the line, and the pane sits at the other end. `navSize` and `asideSize` take `sm`, `md` or `lg`, steps on the shell's own scale that a theme retunes. Every distance is logical, so a right-to-left document mirrors the frame. The pane stands beside the content only while the content keeps `--slotted-app-shell-main-min`, 20rem by default; with less room it becomes a layer over the content, as it does under 600 pixels. Use the expand control of the preview to see this shell at the width of the window.
 
 <Example name="sides" wide />
 

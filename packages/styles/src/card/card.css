@@ -368,6 +368,21 @@
   }
 
   /**
+   * The corner and the title share their first baseline, so the corner's
+   * words stand on the title's first line whatever the face, and stay there
+   * when the title wraps. Centered on the block of the title and its
+   * description, a badge sat between the two lines, 8.7 to 15.7 pixels under
+   * the title's capitals across six faces. The corner still spans the rows,
+   * so a taller one grows the last row, not the distance from the title to
+   * the description.
+   */
+  [data-ui-card]
+    > [data-part-header]
+    > :is([data-part-actions], :nth-child(1 of :not([data-part-actions], [data-part-selection]))) {
+    align-self: first baseline;
+  }
+
+  /**
    * The place a choice card keeps for its control. It is the slot and not the
    * glyph: `checkbox radio-group` owns where a check and a dot are drawn, and a
    * card drawing its own would be the second answer to that question.

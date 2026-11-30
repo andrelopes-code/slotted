@@ -33,7 +33,7 @@ description: A row of tabs over a set of panels, for switching between views of 
 
 ## Icons and counts
 
-`start` puts an icon before the label and `end` puts a count or a status after it; in Angular, mark those elements with `slTabStart` and `slTabEnd`. Both stand beside the label inside the tab, so the tab's gap spaces them and only the words are cut under `fit="equal"`. A `Badge` with `count` hides itself at zero unless it has `showZero`.
+`start` puts an icon before the label and `end` puts a count or a status after it; in Angular, mark those elements with `slTabStart` and `slTabEnd`. Both stand beside the label inside the tab, so the tab's gap spaces them and only the words are cut under `fit="equal"`. Write a count as a `Badge` with `inline`: the slot's line is the band of the tab clear of the marker, so the badge keeps its own size where the tab has room and grows no taller than that band in a dense theme. A `Badge` with `count` hides itself at zero unless it has `showZero`.
 
 <Example name="icons" wide />
 

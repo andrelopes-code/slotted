@@ -20,6 +20,7 @@ export const POPOVER_FALLBACK: PopoverDefaults = {
   closeOnOutsidePress: true,
   collisionPadding: 8,
   flip: true,
+  followPointer: false,
   hideWhenDetached: false,
   mount: 'active',
   portal: true,

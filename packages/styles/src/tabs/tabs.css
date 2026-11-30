@@ -348,6 +348,13 @@
    * row centers it, and neither shrinks: under `fit="equal"` the label is what
    * gives way. An icon box reads `--slotted-icon-size` from the slot, so it
    * takes the tab's icon step.
+   *
+   * The slot's line is the band of the tab clear of the marker and a step of
+   * air above it, so a count written as an `inline` badge is no taller than
+   * that band. With the tab's own line, one em, the pill shrank to 11 pixels
+   * around a 13.9-pixel line of figures; at its own size, 17.4 pixels in the
+   * 26-pixel tab of a dense theme, it stood 0.3 pixels off the marker. A tab
+   * with room keeps the badge at its own size.
    */
   [data-ui-tabs]
     > :where([data-part-list])
@@ -359,6 +366,13 @@
     align-items: center;
     display: inline-flex;
     flex: none;
+    line-height: calc(
+      var(--_height) - 2 *
+        (
+          var(--_marker-size) + var(--slotted-tabs-marker-offset, 1px) +
+            var(--slotted-space-1, 0.125rem)
+        )
+    );
   }
 
   /**

@@ -697,7 +697,7 @@ export const ANGULAR_APP_SHELL_DOCS = {
         "'inline' | 'overlay' | 'auto'",
         'auto',
         'slAppShell, provideAppShellDefaults',
-        'How the pane occupies space: the navigation’s pair, resolved on the same width. inline is a column beside the content, or a row under it when there is no room; overlay is a layer from the end the navigation is not on.',
+        'How the pane occupies space. auto is overlay below 600 pixels of the shell’s own inline size, and also wherever the pane beside the content would leave the content narrower than --slotted-app-shell-main-min (20rem by default); inline otherwise. inline is a column beside the content, or a row under it when there is no room; overlay is a layer from the end the navigation is not on.',
       ],
       [
         'navSide',

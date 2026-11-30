@@ -503,6 +503,11 @@
      * where the content itself contributes nothing — so a closed panel kept
      * eight pixels of dead space under every header, which the reference page
      * showed as a gap between the last row and the rule that closes the set.
+     *
+     * The padding moves with the track, over its duration and on its curve.
+     * Without a transition it went to nought on the first frame of a close,
+     * and the words jumped up by the whole padding (8 pixels at `md`) before
+     * the panel had moved.
      */
     padding-block-end: 0;
     padding-block-start: 0;
@@ -510,6 +515,8 @@
     transition:
       content-visibility var(--slotted-duration-medium) allow-discrete,
       opacity var(--slotted-duration-medium)
+        var(--slotted-control-transition-easing, var(--slotted-easing-standard)),
+      padding-block var(--slotted-duration-medium)
         var(--slotted-control-transition-easing, var(--slotted-easing-standard));
   }
 
@@ -577,6 +584,84 @@
     margin-block: calc(-1 * var(--_overlap)) var(--_padding-block);
     position: relative;
     z-index: 1;
+  }
+
+  /**
+   * The control the family draws when no other family's root is given: the
+   * small secondary outline button, read from the same tokens. The bare
+   * element stood in the browser's face, 21 pixels tall in 13.33px Arial with
+   * a grey bevel, under a panel drawn in the theme. A Button given through
+   * `render` (`slButton` in Angular) carries `data-ui` and draws itself.
+   */
+  [data-ui-collapsible] > [data-collapsible-more]:not([data-ui]) {
+    appearance: none;
+    background: transparent;
+    border: var(--slotted-control-border-width, 1px) solid
+      var(--slotted-control-border-color, ButtonBorder);
+    border-radius: var(--slotted-control-radius, 4px);
+    box-shadow: var(--slotted-control-shadow, none);
+    box-sizing: border-box;
+    color: var(--slotted-tone-secondary-text, ButtonText);
+    cursor: pointer;
+    font-family: var(--slotted-control-font-family, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--slotted-control-font-size-sm, 12px);
+    font-weight: var(--slotted-control-font-weight, 600);
+    letter-spacing: var(--slotted-control-letter-spacing, 0);
+    line-height: var(--slotted-control-line-height, 1);
+    max-inline-size: 100%;
+    min-block-size: var(--slotted-control-height-sm, 30px);
+    padding-block: 0;
+    padding-inline: var(--slotted-control-padding-inline-sm, 10px);
+    text-align: center;
+    text-wrap: balance;
+    touch-action: manipulation;
+    transition:
+      background-color var(--slotted-control-transition-duration)
+        var(--slotted-control-transition-easing),
+      transform var(--slotted-control-transition-duration) var(--slotted-control-transition-easing);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /**
+   * The label is the element's own text, centered by its line box: a face
+   * decides where its capitals stand in that box. Trimmed to the cap and the
+   * baseline, with the control's height inside its edge given back around
+   * the capitals, the word stands on the control's middle in every face.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-collapsible] > [data-collapsible-more]:not([data-ui]):not(:has(> *)) {
+      --_inside: calc(
+        var(--slotted-control-height-sm, 30px) - 2 * var(--slotted-control-border-width, 1px)
+      );
+
+      padding-block: calc((var(--_inside) - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  [data-ui-collapsible]
+    > [data-collapsible-more]:not([data-ui]):hover:enabled:not([data-disabled]) {
+    background: var(--slotted-tone-secondary-subtle-hover, ButtonFace);
+  }
+
+  [data-ui-collapsible]
+    > [data-collapsible-more]:not([data-ui]):active:enabled:not([data-disabled]) {
+    background: var(--slotted-tone-secondary-subtle-active, ButtonFace);
+    box-shadow: none;
+    transform: translateY(var(--slotted-border-width-thin, 1px));
+    transition-duration: var(--slotted-duration-instant);
+  }
+
+  [data-ui-collapsible] > [data-collapsible-more]:not([data-ui]):focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-focus-ring-offset, 2px);
+  }
+
+  [data-ui-collapsible] > [data-collapsible-more]:not([data-ui]):disabled {
+    border-color: var(--slotted-disabled-border, GrayText);
+    color: var(--slotted-disabled-foreground, GrayText);
+    cursor: not-allowed;
   }
 
   @media (forced-colors: active) {

@@ -185,8 +185,8 @@
   }
 
   /**
-   * The one fill that cannot hold its edge: `#facc15` is 1.53:1 on the light
-   * surface. The tone's border role is the same hue a step darker, 2.94:1 in
+   * The one fill that cannot hold its edge: `#fbbf24` is 1.60:1 on the light
+   * surface. The tone's border role is the same hue a step darker, 3.04:1 in
    * light, the fill itself in dark and black in `high-contrast` — an edge that
    * reads as the dot's own rim rather than as a second color around it.
    */

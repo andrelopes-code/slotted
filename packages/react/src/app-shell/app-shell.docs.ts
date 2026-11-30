@@ -739,7 +739,7 @@ export const REACT_APP_SHELL_DOCS = {
         "'inline' | 'overlay' | 'auto'",
         'auto',
         'AppShell, AppShellDefaultsProvider',
-        'How the pane occupies space: the navigation’s pair, resolved on the same width. inline is a column beside the content, or a row under it when there is no room; overlay is a layer from the end the navigation is not on.',
+        'How the pane occupies space. auto is overlay below 600 pixels of the shell’s own inline size, and also wherever the pane beside the content would leave the content narrower than --slotted-app-shell-main-min (20rem by default); inline otherwise. inline is a column beside the content, or a row under it when there is no room; overlay is a layer from the end the navigation is not on.',
       ],
       [
         'navSide',
@@ -991,6 +991,7 @@ export const REACT_APP_SHELL_DOCS = {
   --slotted-app-shell-aside-size-sm: 16rem;
   --slotted-app-shell-aside-size-md: 20rem;
   --slotted-app-shell-aside-size-lg: 26rem;
+  --slotted-app-shell-main-min: 20rem;
   --slotted-app-shell-banner-block-size: 3.5rem;
   --slotted-app-shell-radius: var(--slotted-radius-md);
   --slotted-app-shell-elevation: var(--slotted-shadow-sm);

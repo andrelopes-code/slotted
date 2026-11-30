@@ -14,7 +14,7 @@ import {
 } from '@slotted/angular/section';
 import type { SectionLevel } from '@slotted/angular/section';
 import { SlSkeletonText } from '@slotted/angular/skeleton';
-import { SlTab, SlTabList, SlTabs } from '@slotted/angular/tabs';
+import { SlTab, SlTabEnd, SlTabList, SlTabs } from '@slotted/angular/tabs';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -271,21 +271,27 @@ export class SlDetailPanelBody {
   standalone: true,
   exportAs: 'slDetailPanelTabs',
   hostDirectives: [SlPageHeaderTabs],
-  imports: [SlBadge, SlTab, SlTabList, SlTabs],
+  imports: [SlBadge, SlTab, SlTabEnd, SlTabList, SlTabs],
   template: `@if (panel.resolvedLayout() === 'tabs') {
     <div slTabs track="none" [value]="panel.current()" (valueChange)="forward($event)">
       <div slTabList [attr.aria-label]="label()">
         @for (section of panel.sections(); track section.name()) {
           <div slTab [value]="section.name()" [disabled]="section.disabled()">
-            {{ section.label() }}&ngsp;
+            {{ section.label() }}
+            <!-- The count stands beside the words in the tab's own slot, no
+                 taller than their line: written inside the words it sat on
+                 their baseline, 1.1 to 1.6 pixels under their capitals. -->
             @if (section.count() !== undefined) {
-              <span
-                slBadge
-                [count]="section.count()"
-                shape="pill"
-                size="sm"
-                tone="secondary"
-                variant="soft"
+              <span slTabEnd
+                ><span
+                  slBadge
+                  [count]="section.count()"
+                  inline
+                  shape="pill"
+                  size="sm"
+                  tone="secondary"
+                  variant="soft"
+                ></span
               ></span>
             }
           </div>

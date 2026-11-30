@@ -194,6 +194,7 @@
     "flip": [true, false],
     "shift": [true, false],
     "hideWhenDetached": [true, false],
+    "followPointer": [false, true, "x", "y", "entry"],
     "portal": [true, false],
     "disabled": [true, false]
   },
@@ -211,6 +212,7 @@
     "flip": ["prop", "defaults", true],
     "shift": ["prop", "defaults", true],
     "hideWhenDetached": ["prop", "defaults", false],
+    "followPointer": ["prop", "defaults", false],
     "portal": ["prop", "defaults", true],
     "disabled": ["prop", "defaults", false]
   },
@@ -229,6 +231,7 @@
       "flip",
       "shift",
       "hideWhenDetached",
+      "followPointer",
       "portal",
       "sideOffset",
       "alignOffset",
@@ -264,6 +267,7 @@
         "flip": true,
         "shift": true,
         "hideWhenDetached": false,
+        "followPointer": false,
         "portal": true,
         "presentation": "popover",
         "disabled": false,

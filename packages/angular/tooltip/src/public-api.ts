@@ -4,6 +4,7 @@ export type {
   TooltipChangeRequest,
   TooltipDefaults,
   TooltipDescribes,
+  TooltipFollowPointer,
   TooltipMount,
   TooltipOpenOn,
   TooltipOpenReason,

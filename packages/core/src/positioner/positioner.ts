@@ -28,6 +28,7 @@ import {
   detectOverflow,
   flip as flipMiddleware,
   hide as hideMiddleware,
+  inline as inlineMiddleware,
   offset as offsetMiddleware,
   shift as shiftMiddleware,
   size as sizeMiddleware,
@@ -37,6 +38,8 @@ import type { Middleware } from '@floating-ui/dom';
 
 import type { PhysicalSide, PositionAlign, PositionSide, WritingDirection } from './geometry';
 import { fromPlacement, resolveSide, toPlacement, transformOrigin } from './geometry';
+import { followRect, pointerAt } from './pointer';
+import type { PointerFollow, PointerPoint } from './pointer';
 
 /** An element, or anything that can report a rectangle — a pointer, a text range. */
 export type PositionerAnchor = Element | { getBoundingClientRect: () => DOMRect };
@@ -91,6 +94,14 @@ export interface PositionerOptions {
    * the panel and the anchor share an edge. Default `false`.
    */
   matchWidth?: boolean;
+  /**
+   * Stand against the pointer over the anchor rather than against the
+   * anchor's box (`pointer.ts`). The point is the one the trigger noted when
+   * the layer opened; without one — an opening from the keyboard — the layer
+   * stands against the anchor. Every mode but `entry` follows the pointer's
+   * moves over the anchor, one placement per frame.
+   */
+  follow?: PointerFollow | undefined;
   onPositioned?: (position: ResolvedPosition) => void;
 }
 
@@ -153,6 +164,15 @@ export function createPositioner(
   let settings: PositionerOptions = { ...options };
   let stopAutoUpdate: (() => void) | null = null;
   let destroyed = false;
+  /**
+   * The pointer's last move over the anchor, held when it leaves so a layer
+   * the pointer is heading for stays where it stood; and the point `entry`
+   * opened at. A new hover over the anchor, or focus from the keyboard,
+   * starts again.
+   */
+  let point: PointerPoint | undefined;
+  let entry: PointerPoint | undefined;
+  let stopFollowing: (() => void) | null = null;
   /* Only the newest measurement may write: an earlier one resolving late is stale. */
   let generation = 0;
 
@@ -209,7 +229,14 @@ export function createPositioner(
     let availableWidth = 0;
     let availableHeight = 0;
 
+    const target = reference();
     const middleware = [
+      /* An anchor written inside a sentence wraps, and its box is the union
+         of its lines: a hover card was centered on that union and pointed at
+         the empty middle of the paragraph, between "Order" at the end of one
+         line and "10248" at the start of the next. Over more than one line,
+         the layer stands against the line nearest its side. */
+      ...(target === current && wraps(current) ? [inlineMiddleware()] : []),
       offsetMiddleware({
         mainAxis: settings.sideOffset ?? 0,
         crossAxis: settings.alignOffset ?? 0,
@@ -262,7 +289,7 @@ export function createPositioner(
      * a microtask.
      */
     const anchorRect = current.getBoundingClientRect();
-    const result = await computePosition(current, floating, {
+    const result = await computePosition(target, floating, {
       placement: toPlacement(side, placementAlign),
       strategy,
       middleware,
@@ -324,6 +351,75 @@ export function createPositioner(
   }
 
   /**
+   * What the engine places the layer against: the anchor, or the rectangle at
+   * the pointer over it. The virtual one names the anchor as its context, so
+   * the engine finds the anchor's clipping and scrolling ancestors.
+   */
+  function reference(): PositionerAnchor & { contextElement?: Element } {
+    const element = anchorElement(current);
+    const mode = settings.follow;
+    if (element === null || mode === undefined) return current;
+    /* The trigger's own note first: it holds the entry for `entry`, and the
+       point the pointer stood at when a layer mounted ahead of time opens. */
+    if (mode === 'entry') entry ??= pointerAt(element);
+    const at = mode === 'entry' ? entry : (point ?? pointerAt(element));
+    if (at === undefined) return current;
+
+    return {
+      getBoundingClientRect: () => followRect(element, at, mode === 'entry' ? 'both' : mode),
+      contextElement: element,
+    };
+  }
+
+  /**
+   * One placement per frame while the pointer moves over the anchor. `entry`
+   * holds the point it opened at, and a touch has no hover to follow.
+   */
+  function follow() {
+    stopFollowing?.();
+    stopFollowing = null;
+    const element = anchorElement(current);
+    if (element === null || settings.follow === undefined) return;
+
+    let frame = 0;
+    const onMove = (event: Event) => {
+      const move = event as PointerEvent;
+      if (move.pointerType === 'touch' || settings.follow === 'entry') return;
+      point = { x: move.clientX, y: move.clientY };
+      if (frame !== 0 || view === null) return;
+      frame = view.requestAnimationFrame(() => {
+        frame = 0;
+        void update();
+      });
+    };
+    /* A new hover starts again; a press is where `entry` opens a popover. */
+    const onEnter = () => {
+      point = undefined;
+      entry = undefined;
+    };
+    const onPress = () => {
+      entry = undefined;
+    };
+    /* Focus from the keyboard stands the layer against the anchor. */
+    const onFocus = () => {
+      if (!element.matches(':focus-visible')) return;
+      point = undefined;
+      entry = undefined;
+    };
+    element.addEventListener('pointermove', onMove, { passive: true });
+    element.addEventListener('pointerenter', onEnter, { passive: true });
+    element.addEventListener('pointerdown', onPress, { passive: true });
+    element.addEventListener('focusin', onFocus);
+    stopFollowing = () => {
+      element.removeEventListener('pointermove', onMove);
+      element.removeEventListener('pointerenter', onEnter);
+      element.removeEventListener('pointerdown', onPress);
+      element.removeEventListener('focusin', onFocus);
+      if (frame !== 0) view?.cancelAnimationFrame(frame);
+    };
+  }
+
+  /**
    * The anchor's size, the layer's own size, every scroll between them and the
    * viewport. The floating element's own growth is the one the Angular CDK's
    * reposition strategy misses, and it is what an async list arriving in an
@@ -356,15 +452,22 @@ export function createPositioner(
     watch();
   }
 
+  follow();
+
   return {
     update,
     setAnchor(next) {
       current = next;
+      point = undefined;
+      entry = undefined;
+      follow();
       if (destroyed || watchFrame !== 0) return;
       watch();
     },
     setOptions(next) {
+      const following = settings.follow;
       settings = { ...settings, ...next };
+      if (settings.follow !== following) follow();
       void update();
     },
     destroy() {
@@ -373,6 +476,8 @@ export function createPositioner(
       if (watchFrame !== 0) view?.cancelAnimationFrame(watchFrame);
       stopAutoUpdate?.();
       stopAutoUpdate = null;
+      stopFollowing?.();
+      stopFollowing = null;
     },
   };
 }
@@ -418,4 +523,9 @@ function roomMiddleware(
       };
     },
   };
+}
+
+/** Whether the anchor is an inline box broken over more than one line. */
+function wraps(anchor: PositionerAnchor): boolean {
+  return anchor instanceof Element && anchor.getClientRects().length > 1;
 }

@@ -14,7 +14,7 @@ export default defineTheme({
     neutral: '#64748b',
     success: '#15803d',
     info: 'oklch(0.6 0.15 255)',
-    warning: '#facc15',
+    warning: '#fbbf24',
     danger: '#dc2626',
   },
   recipe: recipes.standard,

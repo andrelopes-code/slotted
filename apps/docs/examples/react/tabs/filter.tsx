@@ -45,7 +45,7 @@ export default function TabsFilter() {
             <Tab
               key={item.value}
               controls={tableId}
-              end={<Badge count={matching(item.value).length} showZero size="sm" />}
+              end={<Badge count={matching(item.value).length} inline showZero size="sm" />}
               value={item.value}
             >
               {item.label}

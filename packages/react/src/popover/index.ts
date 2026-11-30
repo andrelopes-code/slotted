@@ -39,6 +39,7 @@ export type {
   PopoverProps,
   PopoverSide,
   PopoverSize,
+  PopoverFollowPointer,
   PopoverStrategy,
   PopoverTitleProps,
   PopoverTriggerProps,

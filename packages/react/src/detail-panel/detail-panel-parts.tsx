@@ -239,14 +239,29 @@ export function DetailPanelTabs({ children, label }: DetailPanelTabsProps) {
       <StripBridge />
       <TabList aria-label={label}>
         {panel.sections.map((entry) => (
-          <Tab disabled={entry.disabled} key={entry.name} value={entry.name}>
+          <Tab
+            disabled={entry.disabled}
+            /* The count stands beside the words in the tab's own slot, no
+               taller than their line: written inside the words it sat on
+               their baseline, 1.1 to 1.6 pixels under their capitals, and
+               17.4 pixels tall it stood 1.3 pixels off the mark of a
+               26-pixel tab. */
+            end={
+              entry.count === undefined ? undefined : (
+                <Badge
+                  count={entry.count}
+                  inline
+                  shape="pill"
+                  size="sm"
+                  tone="secondary"
+                  variant="soft"
+                />
+              )
+            }
+            key={entry.name}
+            value={entry.name}
+          >
             {entry.label}
-            {entry.count === undefined ? null : (
-              <>
-                {' '}
-                <Badge count={entry.count} shape="pill" size="sm" tone="secondary" variant="soft" />
-              </>
-            )}
           </Tab>
         ))}
       </TabList>

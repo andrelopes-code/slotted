@@ -9,6 +9,7 @@ export type {
   PopoverPresentation,
   PopoverSide,
   PopoverSize,
+  PopoverFollowPointer,
   PopoverStrategy,
   PopoverWidth,
 } from './popover';

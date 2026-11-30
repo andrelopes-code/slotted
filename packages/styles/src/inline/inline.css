@@ -106,6 +106,25 @@
   }
 
   /**
+   * A run centers each child's box, and a face decides where the capitals of
+   * a line of type stand inside its box: a sentence beside a button, whose
+   * label is trimmed to its capitals, sat from 3 pixels above to 3 below them
+   * across six faces. A Typography child of words alone is trimmed to the cap
+   * and the baseline and given its half-leading back, so it keeps its height
+   * and the run centers its capitals. One that trims itself (`textBox`) keeps
+   * its own.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-inline]
+      > [data-ui-typography]:not([data-text-box]):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /**
    * `justify` positions children along the flow, which for a run is the inline
    * axis. The keywords are the logical ones, so a right-to-left document is the
    * same component mirrored rather than a second stylesheet.

@@ -3,7 +3,7 @@ import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
 import { createPortalRoot } from '@slotted/core/portal';
 import type { PortalRootHandle } from '@slotted/core/portal';
-import { createPositioner } from '@slotted/core/positioner';
+import { createPositioner, notePointer, pointerFollow } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceStatus } from '@slotted/core/presence';
@@ -52,6 +52,7 @@ import { SLOTTED_PORTAL_CONTAINER } from './tooltip-defaults';
     '[attr.aria-labelledby]': 'labelledBy()',
     '[attr.data-open]': "tooltip.isOpen() ? '' : null",
     '(pointerenter)': 'onPointerEnter($event)',
+    '(pointermove)': 'onPointerMove($event)',
     '(pointerleave)': 'onPointerLeave($event)',
     '(pointerdown)': 'onPointerDown($event)',
     '(pointerup)': 'onPointerRelease()',
@@ -90,11 +91,20 @@ export class SlTooltipTrigger {
   }
 
   protected onPointerEnter(event: PointerEvent) {
+    if (this.tooltip.resolvedFollowPointer() !== false) notePointer(this.native, event);
     if (this.tooltip.resolvedOpenOn() !== 'hover' || event.pointerType === 'touch') return;
     this.tooltip.openAfterDelay(event);
   }
 
+  /* `entry` holds the point the pointer entered at; the others take its moves. */
+  protected onPointerMove(event: PointerEvent) {
+    const follow = this.tooltip.resolvedFollowPointer();
+    if (follow === false || follow === 'entry') return;
+    notePointer(this.native, event);
+  }
+
   protected onPointerLeave(event: PointerEvent) {
+    notePointer(this.native, event);
     this.holding = false;
     if (this.tooltip.resolvedOpenOn() === 'manual') return;
     this.tooltip.closeAfterDelay(event);
@@ -287,6 +297,7 @@ export class SlTooltipLayer {
       alignOffset: this.tooltip.resolvedAlignOffset(),
       boundaryPadding: this.tooltip.resolvedCollisionPadding(),
       flip: this.tooltip.resolvedFlip(),
+      follow: pointerFollow(this.tooltip.resolvedFollowPointer()),
       hideWhenDetached: this.tooltip.resolvedHideWhenDetached(),
       shift: this.tooltip.resolvedShift(),
       side: this.tooltip.resolvedSide(),
