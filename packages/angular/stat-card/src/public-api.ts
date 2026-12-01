@@ -1,5 +1,7 @@
 export { SlStatCard } from './stat-card';
 export { SlStatCardDelta } from './stat-card-delta';
+export { SlStatCardGroup } from './stat-card-group';
+export type { StatCardGroupForm } from './stat-card-group';
 export { SlStatDelta } from './stat-delta';
 export {
   SlStatCardAction,

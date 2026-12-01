@@ -9,6 +9,7 @@ import { provideSparklineDefaults, SlSparkline } from '@slotted/angular/sparklin
 import { SlStatCard } from './stat-card';
 import { SlStatCardDelta } from './stat-card-delta';
 import { SlStatDelta } from './stat-delta';
+import { SlStatCardGroup } from './stat-card-group';
 import {
   SlStatCardAction,
   SlStatCardComparison,
@@ -405,5 +406,34 @@ describe('SlStatDelta', () => {
     fixture.detectChanges();
     expect(root.hasAttribute('hidden')).toBe(true);
     expect(root.querySelector('[data-part="delta"]')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [SlStatCardGroup, SlStatCard],
+  template: `<div slStatCardGroup [form]="form()">
+    <div slStatCard></div>
+    <div slStatCard attention="danger"></div>
+  </div>`,
+})
+class GroupHost {
+  readonly form = signal<'auto' | 'grid' | 'panel'>('auto');
+}
+
+describe('SlStatCardGroup', () => {
+  it('draws the panel in the compact size class and the grid otherwise, or the form it is given', () => {
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    const fixture = TestBed.createComponent(GroupHost);
+    fixture.detectChanges();
+    const group = (fixture.nativeElement as HTMLElement).querySelector('[data-variant="group"]')!;
+
+    expect(group.getAttribute('data-ui')).toBe('stat-card');
+    expect(group.getAttribute('data-form')).toBe('panel');
+
+    fixture.componentInstance.form.set('grid');
+    fixture.detectChanges();
+    expect(group.getAttribute('data-form')).toBe('grid');
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   });
 });

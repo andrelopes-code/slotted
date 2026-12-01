@@ -20,8 +20,8 @@ const contract = JSON.parse(
   ),
 );
 const ui = `[data-ui-${contract.ui.toLowerCase()}]`;
-/* The card's own root: the standalone delta is the family's too, and draws no frame. */
-const card = `${ui}:where(:not([data-variant='delta']))`;
+/* The card's own root: the standalone delta and the group are the family's too, and draw no card frame. */
+const card = `${ui}:where(:not([data-variant]))`;
 const css = readFileSync(new URL('./stat-card.css', import.meta.url), 'utf8');
 const fragment = withoutSelectorKeys(
   readFileSync(new URL('./stat-card.harness.html', import.meta.url), 'utf8'),

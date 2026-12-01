@@ -570,4 +570,48 @@ export const REACT_STAT_CARD_DOCS = {
       }),
     ],
   },
+  statCardGroup: {
+    imports: { source: "import { StatCardGroup } from '@slotted/react';" },
+    anatomy: [
+      {
+        part: 'root',
+        element: 'div',
+        required: true,
+        purpose:
+          'Holds the page’s figures, carrying data-variant="group" and data-form. grid: the tiles each card draws, in columns of the card’s least width. panel: one surface, the card’s fill, edge and corners, and each card a row of one height.',
+      },
+    ],
+    scenes: [],
+    api: apiRows([
+      [
+        'form',
+        "'auto' | 'grid' | 'panel'",
+        'auto',
+        'StatCardGroup',
+        'auto draws the panel in the compact size class — the page’s, or the viewport’s outside a page — and the grid otherwise.',
+      ],
+    ]),
+    composition: apiRows([
+      [
+        'children',
+        'ReactNode',
+        '—',
+        'StatCardGroup',
+        'The StatCards. In the panel the first in danger, else in warning, else the first, leads at the figure’s size with its trend; every other card is a row with its label and value on one line and its comparison and delta under them.',
+      ],
+    ]),
+    accessibility: [
+      'The panel moves the lead to the top by order, not in the DOM: the reading and focus order stay the order the page wrote, which is the order of the desk’s tiles.',
+      'Each card keeps its group role and its name; the rows are the same figures, read the same way.',
+    ],
+    snippets: [
+      defineSnippet({
+        id: 'stat-card-group-react',
+        language: 'tsx',
+        label: 'A page’s figures, by its size class',
+        source:
+          '<StatCardGroup>\n  <StatCard attention="danger">…</StatCard>\n  <StatCard>…</StatCard>\n  <StatCard>…</StatCard>\n</StatCardGroup>;',
+      }),
+    ],
+  },
 } as const;

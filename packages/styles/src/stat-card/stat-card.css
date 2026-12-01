@@ -10,7 +10,7 @@
    * in: a container cannot change its own tracks
    * (`docs/build-briefing.md`, _Decisions already taken_).
    */
-  [data-ui-stat-card]:where(:not([data-variant='delta'])) {
+  [data-ui-stat-card]:where(:not([data-variant])) {
     --_edge-width: var(--slotted-stat-card-border-width, var(--slotted-border-width-thin, 1px));
     --_radius: var(--slotted-stat-card-radius, var(--slotted-radius-lg, 8px));
     --_inset-block: var(--slotted-stat-card-padding-block, var(--slotted-space-6, 1rem));
@@ -94,7 +94,7 @@
   }
 
   /* The edge, out of flow, so a frame that changes width moves no text. */
-  [data-ui-stat-card]:where(:not([data-variant='delta']))::before {
+  [data-ui-stat-card]:where(:not([data-variant]))::before {
     border: var(--_edge-width) solid var(--_edge);
     border-radius: inherit;
     content: '';
@@ -880,6 +880,255 @@
     :scope[data-loading] [data-part-value] {
       align-items: center;
       min-block-size: calc(var(--_value-size) * var(--_value-line));
+    }
+  }
+
+  /* ── Group: the figures of a page, as tiles or as one panel ──────────── */
+
+  /**
+   * `StatCardGroup` holds a page's figures. On a desk it is a grid of the
+   * tiles each card draws. In the compact size class it is one panel — the
+   * card's fill, edge and corners, once — and each card inside is a row: its
+   * label and value on one line, its comparison and delta under them, a
+   * hairline between rows, every row one height. The first figure in danger,
+   * else in warning, else the first figure, leads at the figure's size with
+   * its trend, on the tone's surface when it asks for attention. A row reads
+   * its geometry from custom properties its root sets, so the lead restates
+   * the properties and not the rules.
+   */
+  [data-ui-stat-card][data-variant='group'] {
+    display: grid;
+    gap: var(--slotted-space-6, 1rem);
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(
+          100%,
+          var(--slotted-stat-card-min-inline-size, calc(var(--slotted-space-12, 4rem) * 2.5))
+        ),
+        1fr
+      )
+    );
+  }
+
+  [data-ui-stat-card][data-variant='group'][data-form='panel'] {
+    --_panel-edge: var(
+      --slotted-stat-card-border-color,
+      var(--slotted-border-subtle, ButtonBorder)
+    );
+
+    background-color: var(--slotted-stat-card-background, var(--slotted-surface-raised, Canvas));
+    border-radius: var(--slotted-stat-card-radius, var(--slotted-radius-lg, 8px));
+    box-shadow: var(--slotted-stat-card-shadow, none);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    /* The edge stands over the lead's ground. */
+    isolation: isolate;
+    padding-inline: var(--slotted-space-6, 1rem);
+    position: relative;
+  }
+
+  /* The panel's edge, out of flow, as a card draws its own. */
+  [data-ui-stat-card][data-variant='group'][data-form='panel']::before {
+    border: var(--slotted-stat-card-border-width, var(--slotted-border-width-thin, 1px)) solid
+      var(--_panel-edge);
+    border-radius: inherit;
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+  }
+
+  /* A row: no surface of its own, one height, a hairline above it. */
+  [data-ui-stat-card][data-variant='group'][data-form='panel'] > [data-ui-stat-card] {
+    /* The value spans the last two columns and the delta takes the last one, so the label
+       reaches the value and the comparison reaches the delta, each row by its own content. */
+    --_areas: 'label value value' 'note note delta';
+    --_columns: minmax(0, 1fr) auto max-content;
+    --_label-size: var(--slotted-font-size-xl, 1.125rem);
+    --_label-ink: var(--slotted-stat-card-color, var(--slotted-text, CanvasText));
+    --_value-size: var(--slotted-font-size-2xl, 1.25rem);
+    --_value-line: var(--slotted-line-height-2xl, 1.4);
+    --_prose-size: var(--slotted-font-size-md, 0.875rem);
+    --_delta-size: var(--slotted-font-size-md, 0.875rem);
+    --_value-justify: end;
+    --_value-skeleton: 6rem;
+
+    background-color: transparent;
+    block-size: 4rem;
+    border-block-start: var(--slotted-border-width-thin, 1px) solid
+      var(--slotted-border-subtle, ButtonBorder);
+    border-radius: 0;
+    box-shadow: none;
+    justify-content: center;
+    min-inline-size: 0;
+    padding: 0;
+  }
+
+  [data-ui-stat-card][data-variant='group'][data-form='panel'] > [data-ui-stat-card]::before {
+    content: none;
+  }
+
+  [data-ui-stat-card][data-variant='group'][data-form='panel']
+    > [data-ui-stat-card][data-attention='warning'] {
+    --_lead-ground: var(--slotted-tone-warning-surface);
+  }
+
+  [data-ui-stat-card][data-variant='group'][data-form='panel']
+    > [data-ui-stat-card][data-attention='danger'] {
+    --_lead-ground: var(--slotted-tone-danger-surface);
+  }
+
+  /* The lead: the first figure in danger, else in warning, else the first figure. */
+  @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
+    [data-variant='group'][data-form='panel']:has(> [data-attention='danger'])
+      > :scope:nth-child(1 of [data-attention='danger']),
+    [data-variant='group'][data-form='panel']:not(:has(> [data-attention='danger'])):has(
+        > [data-attention='warning']
+      )
+      > :scope:nth-child(1 of [data-attention='warning']),
+    [data-variant='group'][data-form='panel']:not(:has(> [data-attention])) > :scope:first-child {
+      --_areas: 'label label label' 'value delta trend' 'note note note';
+      --_columns: auto minmax(0, 1fr) 5rem;
+      --_label-size: var(--slotted-font-size-lg, 1rem);
+      --_label-ink: var(--slotted-stat-card-color-muted, var(--slotted-text-muted, GrayText));
+      --_value-size: var(--slotted-font-size-4xl, 2rem);
+      --_value-line: var(--slotted-line-height-4xl, 1.2);
+      --_unit-size: var(--slotted-font-size-xl, 1.125rem);
+      --_trend-display: block;
+      --_value-justify: start;
+      --_value-skeleton: 8rem;
+
+      background-color: var(--_lead-ground, transparent);
+      block-size: auto;
+      border-block-start: 0;
+      border-start-end-radius: inherit;
+      border-start-start-radius: inherit;
+      margin-inline: calc(-1 * var(--slotted-space-6, 1rem));
+      order: -1;
+      padding-block: var(--slotted-space-6, 1rem);
+      padding-inline: var(--slotted-space-6, 1rem);
+    }
+  }
+
+  /* Without a delta, the comparison takes the row's width. */
+  @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
+    [data-variant='group'][data-form='panel']
+      > :scope:not(
+        :has(> [data-part-body] > [data-part-figure] > [data-part-delta]:not([hidden]))
+      ) {
+      --_areas: 'label value value' 'note note note';
+    }
+  }
+
+  @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
+    [data-variant='group'][data-form='panel'] > :scope > [data-part-body] {
+      align-content: center;
+      align-items: baseline;
+      column-gap: var(--slotted-space-4, 0.5rem);
+      grid-template-areas: var(--_areas);
+      grid-template-columns: var(--_columns);
+      grid-template-rows: auto;
+      row-gap: var(--slotted-space-1, 0.125rem);
+    }
+
+    [data-variant='group'][data-form='panel'] > :scope > [data-part-body] > [data-part-figure] {
+      display: contents;
+    }
+
+    [data-variant='group'][data-form='panel'] > :scope > [data-part-body] > [data-part-header] {
+      grid-area: label;
+      min-inline-size: 0;
+    }
+
+    [data-variant='group'][data-form='panel']
+      > :scope
+      > [data-part-body]
+      > [data-part-header]
+      [data-part-label] {
+      color: var(--_label-ink);
+      font-size: var(--_label-size);
+      line-height: var(--slotted-line-height-xl, 1.45);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    [data-variant='group'][data-form='panel']
+      > :scope
+      > [data-part-body]
+      > [data-part-figure]
+      > [data-part-value] {
+      font-variant-numeric: tabular-nums;
+      grid-area: value;
+      justify-self: var(--_value-justify);
+      white-space: nowrap;
+    }
+
+    [data-variant='group'][data-form='panel']
+      > :scope
+      > [data-part-body]
+      > [data-part-figure]
+      > [data-part-value]
+      > [data-part-unit] {
+      font-size: var(--_unit-size, var(--_delta-size));
+    }
+
+    [data-variant='group'][data-form='panel']
+      > :scope
+      > [data-part-body]
+      > [data-part-figure]
+      > [data-part-delta] {
+      font-weight: var(--slotted-font-weight-medium, 500);
+      grid-area: delta;
+      justify-self: var(--_value-justify);
+    }
+
+    [data-variant='group'][data-form='panel']
+      > :scope
+      > [data-part-body]
+      > [data-part-figure]
+      > [data-part-comparison],
+    [data-variant='group'][data-form='panel'] > :scope > [data-part-body] > [data-part-message] {
+      grid-area: note;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    [data-variant='group'][data-form='panel'] > :scope > [data-part-body] > [data-part-trend] {
+      display: var(--_trend-display, none);
+      grid-area: trend;
+    }
+
+    /* A missing value is a dash at the regular weight; a waiting one a bar of its own width. */
+    [data-variant='group'][data-form='panel']
+      > :scope:is([data-status='empty'], [data-status='error'])
+      > [data-part-body]
+      > [data-part-figure]
+      > [data-part-value] {
+      font-weight: var(--slotted-font-weight-regular, 400);
+    }
+
+    [data-variant='group'][data-form='panel']
+      > :scope[data-loading]
+      > [data-part-body]
+      > [data-part-figure]
+      > [data-part-value]
+      > * {
+      inline-size: var(--_value-skeleton);
+    }
+
+    [data-variant='group'][data-form='panel']
+      > :scope[data-loading]
+      > [data-part-body]
+      > [data-part-figure]
+      > [data-part-comparison]
+      > * {
+      max-inline-size: 12rem;
     }
   }
 

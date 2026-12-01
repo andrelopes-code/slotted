@@ -57,6 +57,15 @@
       "capabilities": ["appearance", "content"],
       "states": ["default"],
       "parts": ["root", "delta", "indicator"]
+    },
+    "statCardGroup": {
+      "nativeElement": "div",
+      "defaults": {
+        "form": "auto"
+      },
+      "capabilities": ["appearance", "content"],
+      "states": ["default"],
+      "parts": ["root"]
     }
   },
   "messages": ["down", "empty", "flat", "up"],

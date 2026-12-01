@@ -31,7 +31,7 @@ test('names the identifier a consumer selects the family by', () => {
  * taken_.
  */
 test('is one figure whose regions are parts rather than families', () => {
-  assert.deepEqual(Object.keys(contract.members), ['stat-card', 'statDelta']);
+  assert.deepEqual(Object.keys(contract.members), ['stat-card', 'statDelta', 'statCardGroup']);
   assert.equal(member.nativeElement, 'div');
   assert.deepEqual(member.parts, [
     'root',
@@ -146,4 +146,16 @@ test('draws the delta on its own as a second member', () => {
   assert.equal(delta.nativeElement, 'span');
   assert.deepEqual(delta.parts, ['root', 'delta', 'indicator']);
   assert.deepEqual(delta.defaults, { format: 'percent', goodWhen: 'up' });
+});
+
+/**
+ * A page's figures, drawn by the page's size class: a grid of tiles on a desk,
+ * one panel of rows in the compact size class. Its root holds the cards.
+ */
+test('draws a group of figures as a third member', () => {
+  const group = contract.members.statCardGroup;
+
+  assert.equal(group.nativeElement, 'div');
+  assert.deepEqual(group.parts, ['root']);
+  assert.deepEqual(group.defaults, { form: 'auto' });
 });

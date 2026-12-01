@@ -154,6 +154,25 @@ export interface StatCardDeltaProps extends ComponentPropsWithRef<'span'> {
   render?: (props: StatCardDeltaRootProps) => ReactNode;
 }
 
+/** How a group draws its figures: by the page's size class, or always one form. */
+export type StatCardGroupForm = 'auto' | 'grid' | 'panel';
+
+export interface StatCardGroupRootProps extends ComponentPropsWithRef<'div'> {
+  'data-ui': 'stat-card';
+  'data-part': 'root';
+  'data-variant': 'group';
+  'data-form': 'grid' | 'panel';
+}
+
+/** A page's figures: a grid of tiles on a desk, one panel of rows on a phone. */
+export interface StatCardGroupProps extends ComponentPropsWithRef<'div'> {
+  /** The `StatCard`s. */
+  children?: ReactNode;
+  /** Default `auto`: the panel in the compact size class, the grid otherwise. */
+  form?: StatCardGroupForm | undefined;
+  render?: (props: StatCardGroupRootProps) => ReactNode;
+}
+
 export interface StatDeltaRootProps extends ComponentPropsWithRef<'span'> {
   'data-ui': 'stat-card';
   'data-part': 'root';

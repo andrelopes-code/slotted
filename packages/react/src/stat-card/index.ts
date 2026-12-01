@@ -2,6 +2,7 @@ export { StatCard } from './stat-card';
 export { toneOf, trendOf, useStatCard } from './stat-card-context';
 export { StatCardDefaultsProvider, useStatCardDefaults } from './stat-card-defaults';
 export { StatCardDelta } from './stat-card-delta';
+export { StatCardGroup } from './stat-card-group';
 export { StatDelta } from './stat-delta';
 export {
   StatCardAction,
@@ -31,6 +32,9 @@ export type {
   StatCardDeltaRootProps,
   StatCardFigureProps,
   StatCardFill,
+  StatCardGroupForm,
+  StatCardGroupProps,
+  StatCardGroupRootProps,
   StatCardGoodWhen,
   StatCardHeaderProps,
   StatCardLabelProps,

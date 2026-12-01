@@ -1,6 +1,7 @@
 import { render, renderHook } from '@testing-library/react';
 import type { CSSProperties, ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 
 import { Button } from '../button';
 import { Link } from '../link';
@@ -17,6 +18,7 @@ import {
 } from './stat-card-parts';
 import { StatCardValue } from './stat-card-value';
 import { StatDelta } from './stat-delta';
+import { StatCardGroup } from './stat-card-group';
 import type { StatCardProps } from './stat-card.types';
 import { useCountTransition } from './use-count-transition';
 
@@ -379,4 +381,136 @@ function tokenColor(token: string) {
   probe.remove();
 
   return color;
+}
+
+/**
+ * Below 600 pixels a page's figures fell to one column of full tiles or two
+ * columns of wrapped comparisons. In the compact size class a group of cards
+ * is one panel of rows of one height, led by the figure that asks for
+ * attention.
+ */
+describe('a group of figures in the compact size class', () => {
+  it('is one panel of rows, led by the figure in danger at the lead size', async () => {
+    await page.viewport(390, 844);
+    render(
+      <StatCardGroup>
+        <Figure label="Open balance" value={38000} note="Of a total line of $38,000.00" />
+        <Figure
+          attention="danger"
+          label="Overdue"
+          value={4120}
+          note="Three invoices past 30 days"
+          delta={0.12}
+        />
+        <Figure label="Paid this month" value={12900} note="Eleven invoices" delta={-0.04} />
+      </StatCardGroup>,
+    );
+    const group = document.querySelector<HTMLElement>('[data-variant="group"]')!;
+    const rows = [...group.querySelectorAll<HTMLElement>(':scope > [data-ui="stat-card"]')];
+    const ordered = [...rows].sort(
+      (a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top,
+    );
+    const value = (row: HTMLElement) =>
+      parseFloat(getComputedStyle(row.querySelector('[data-part="value"]')!).fontSize);
+
+    expect(group).toHaveAttribute('data-form', 'panel');
+    for (const row of rows) expect(getComputedStyle(row, '::before').content).toBe('none');
+    expect(ordered[0]).toBe(rows[1]);
+    expect(value(rows[1]!)).toBeGreaterThan(value(rows[0]!));
+    expect(rows[0]!.getBoundingClientRect().height).toBeCloseTo(
+      rows[2]!.getBoundingClientRect().height,
+      0,
+    );
+    for (const row of [rows[0]!, rows[2]!]) {
+      const note = row.querySelector<HTMLElement>('[data-part="comparison"]')!;
+      expect(note.scrollWidth).toBeLessThanOrEqual(note.clientWidth);
+    }
+  });
+
+  /* A 38-character note takes the row's width; beside a delta the row leaves it 29. */
+  it('fits labels, values and notes of the longest stated length at 320 pixels', async () => {
+    await page.viewport(320, 700);
+    /* The finding's frame: a 14 pixel root, a 292 pixel panel and a UI sans of Arial's metrics;
+       the frame's fallback face is a tenth wider than any UI face. */
+    document.documentElement.style.fontSize = '14px';
+    await document.fonts.load("14px 'Liberation Sans'", 'Committed');
+    render(
+      <StatCardGroup
+        style={
+          { '--slotted-font-family-sans': "'Liberation Sans'", inlineSize: 292 } as CSSProperties
+        }
+      >
+        <Figure
+          label="Committed revenues"
+          value={1234567.89}
+          note="Of a total line of $1,500,000.00 in Q4"
+        />
+        <Figure
+          delta={-0.073}
+          label="Uncollected amount"
+          value={1234567.89}
+          note="Eleven invoices, four clients"
+        />
+      </StatCardGroup>,
+    );
+    const group = document.querySelector<HTMLElement>('[data-variant="group"]')!;
+
+    for (const part of ['label', 'value', 'comparison']) {
+      for (const element of group.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)) {
+        expect(element.scrollWidth, part).toBeLessThanOrEqual(element.clientWidth + 0.5);
+        expect(element.getBoundingClientRect().height, part).toBeLessThan(
+          parseFloat(getComputedStyle(element).lineHeight) * 1.5 + 2,
+        );
+      }
+    }
+
+    document.documentElement.style.removeProperty('font-size');
+  });
+
+  it('is a grid of tiles on a desk', async () => {
+    await page.viewport(1280, 900);
+    render(
+      <StatCardGroup>
+        <Figure label="Open balance" value={38000} note="Of a total line" />
+        <Figure label="Overdue" value={4120} note="Three invoices" />
+      </StatCardGroup>,
+    );
+    const group = document.querySelector<HTMLElement>('[data-variant="group"]')!;
+    const [first, second] = group.querySelectorAll<HTMLElement>(':scope > [data-ui="stat-card"]');
+
+    expect(group).toHaveAttribute('data-form', 'grid');
+    expect(getComputedStyle(first!, '::before').content).not.toBe('none');
+    expect(first!.getBoundingClientRect().top).toBeCloseTo(second!.getBoundingClientRect().top, 0);
+  });
+});
+
+function Figure({
+  attention,
+  delta,
+  label,
+  note,
+  value,
+}: {
+  attention?: 'warning' | 'danger';
+  delta?: number;
+  label: string;
+  note: string;
+  value: number;
+}) {
+  return (
+    <StatCard
+      size="sm"
+      {...(attention ? { attention } : {})}
+      {...(delta === undefined ? {} : { delta })}
+    >
+      <StatCardHeader>
+        <StatCardLabel>{label}</StatCardLabel>
+      </StatCardHeader>
+      <StatCardFigure>
+        <StatCardValue value={value} />
+        {delta === undefined ? null : <StatCardDelta />}
+        <StatCardComparison>{note}</StatCardComparison>
+      </StatCardFigure>
+    </StatCard>
+  );
 }
