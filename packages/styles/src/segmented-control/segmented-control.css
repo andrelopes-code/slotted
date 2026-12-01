@@ -130,7 +130,8 @@
 
   /* A small control's radios reach the comfortable target above and below the track on a coarse pointer. */
   @media (pointer: coarse) {
-    [data-ui-segmented-control][data-part-root][data-size='sm'] [data-part-control] {
+    [data-ui-segmented-control][data-part-root][data-size='sm']:not([data-orientation='vertical'])
+      [data-part-control] {
       inset-block: min(
         -1 * (var(--_inset) + var(--_border-width)),
         (var(--_inner) - var(--slotted-target-comfortable, 44px)) / 2

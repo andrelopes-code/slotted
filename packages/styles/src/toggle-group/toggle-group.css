@@ -83,11 +83,51 @@
   /* ── Size ─────────────────────────────────────────────────────────────── */
 
   [data-ui-toggle-group][data-part-root][data-size='sm'] {
-    --_height: var(--slotted-control-height-sm, 30px);
+    /* The fine-pointer height on every pointer, as `toggle`'s: a coarse
+       pointer reaches the target through the item's hit area. */
+    --_height: var(--slotted-control-fine-height-sm, var(--slotted-control-height-sm, 30px));
     --_padding-inline: var(--slotted-control-padding-inline-sm, 10px);
     --_font-size: var(--slotted-control-font-size-sm, 12px);
     --_icon-size: var(--slotted-control-icon-size-sm, 14px);
     --_gap: var(--slotted-control-gap-sm, 6px);
+  }
+
+  /**
+   * A small item's hit area on a coarse pointer: unpainted, out of flow, the
+   * comfortable target across the bar. The items touch, so it reaches past
+   * the bar's two ends only, never over a neighbour.
+   */
+  @media (pointer: coarse) {
+    [data-ui-toggle-group][data-part-root][data-size='sm'] [data-part-item]::after {
+      content: '';
+      inset-block: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
+      inset-inline: 0;
+      position: absolute;
+    }
+
+    [data-ui-toggle-group][data-part-root][data-size='sm'] [data-part-item]:first-child::after {
+      inset-inline-start: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
+    }
+
+    [data-ui-toggle-group][data-part-root][data-size='sm'] [data-part-item]:last-child::after {
+      inset-inline-end: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
+    }
+
+    [data-ui-toggle-group][data-part-root][data-size='sm'][data-orientation='vertical']
+      [data-part-item]::after {
+      inset-block: 0;
+      inset-inline: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
+    }
+
+    [data-ui-toggle-group][data-part-root][data-size='sm'][data-orientation='vertical']
+      [data-part-item]:first-child::after {
+      inset-block-start: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
+    }
+
+    [data-ui-toggle-group][data-part-root][data-size='sm'][data-orientation='vertical']
+      [data-part-item]:last-child::after {
+      inset-block-end: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
+    }
   }
 
   [data-ui-toggle-group][data-part-root][data-size='lg'] {

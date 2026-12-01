@@ -2,12 +2,14 @@ import { render } from '@testing-library/react';
 import { cdp, page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { Button } from './button';
+import { Button, IconButton } from './button';
+import { ButtonGroup } from './button-group';
 import { Chart } from './chart';
 import { Segment, SegmentedControl } from './segmented-control';
 import { StatCard, StatCardAction, StatCardFigure, StatCardLabel } from './stat-card';
 import { installControlHeights } from './test/control-heights';
 import { Toggle } from './toggle';
+import { ToggleGroup, ToggleGroupItem } from './toggle-group';
 
 /**
  * A small control is placed in tight slots: a stat card's action, a chart
@@ -81,6 +83,79 @@ describe('a small control on a coarse pointer', () => {
       expect(document.elementFromPoint(x, rect.top - 6)).toBe(hit);
       expect(document.elementFromPoint(x, rect.bottom + 6)).toBe(hit);
     }
+  });
+
+  /*
+   * The control after another paints over it, reach and all, so a reach that
+   * lay over the control before took a press inside that control's own box.
+   */
+  it.each(['horizontal', 'vertical'] as const)(
+    'never takes a press inside the box of the control before it (%s)',
+    (orientation) => {
+      const { container } = render(
+        <div style={{ padding: 40 }}>
+          <ButtonGroup aria-label="Edit" orientation={orientation}>
+            <IconButton aria-label="Undo" size="sm">
+              U
+            </IconButton>
+            <IconButton aria-label="Redo" size="sm">
+              R
+            </IconButton>
+          </ButtonGroup>
+          <ToggleGroup aria-label="Align" orientation={orientation} size="sm">
+            <ToggleGroupItem value="start">S</ToggleGroupItem>
+            <ToggleGroupItem value="end">E</ToggleGroupItem>
+          </ToggleGroup>
+        </div>,
+      );
+      const pairs = [
+        container.querySelectorAll<HTMLElement>('[data-ui="button"]'),
+        container.querySelectorAll<HTMLElement>('[data-ui="toggle-group"] [data-part="item"]'),
+      ];
+
+      for (const [first, second] of pairs.map((list) => [...list])) {
+        const a = first!.getBoundingClientRect();
+        const b = second!.getBoundingClientRect();
+        const inA =
+          orientation === 'horizontal'
+            ? { x: a.right - 2, y: a.top + a.height / 2 }
+            : { x: a.left + a.width / 2, y: a.bottom - 2 };
+        const inB =
+          orientation === 'horizontal'
+            ? { x: b.left + 2, y: b.top + b.height / 2 }
+            : { x: b.left + b.width / 2, y: b.top + 2 };
+
+        expect(document.elementFromPoint(inA.x, inA.y)).toBe(first);
+        expect(document.elementFromPoint(inB.x, inB.y)).toBe(second);
+      }
+    },
+  );
+
+  it('keeps a small toggle group at its fine-pointer height, its reach above and below', async () => {
+    const heights: number[] = [];
+
+    for (const touch of [false, true]) {
+      await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+      const { container, unmount } = render(
+        <div style={{ padding: 40 }}>
+          <ToggleGroup aria-label="Align" size="sm">
+            <ToggleGroupItem value="start">Start</ToggleGroupItem>
+            <ToggleGroupItem value="end">End</ToggleGroupItem>
+          </ToggleGroup>
+        </div>,
+      );
+      const item = container.querySelector<HTMLElement>('[data-part="item"]')!;
+      const box = item.getBoundingClientRect();
+      heights.push(box.height);
+
+      if (touch) {
+        expect(document.elementFromPoint(box.left + 10, box.top - 6)).toBe(item);
+        expect(document.elementFromPoint(box.left + 10, box.bottom + 6)).toBe(item);
+      }
+      unmount();
+    }
+
+    expect(heights[1]).toBe(heights[0]);
   });
 
   it('stays inside a stat card and a chart card', () => {

@@ -111,6 +111,19 @@
       inset-inline: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
       position: absolute;
     }
+
+    /* A control paints over the one before it, so its reach never lies over that
+       one: the earlier box keeps every point of itself, and the room between
+       them is the earlier control's. */
+    :not([data-orientation='vertical'])
+      > [data-ui-toggle][data-part-root][data-size='sm']:not(:first-child)::after {
+      inset-inline-start: 0;
+    }
+
+    [data-orientation='vertical']
+      > [data-ui-toggle][data-part-root][data-size='sm']:not(:first-child)::after {
+      inset-block-start: 0;
+    }
   }
 
   [data-ui-toggle][data-part-root][data-size='lg'] {

@@ -1,6 +1,7 @@
 [
   "--slotted-control-border-color",
   "--slotted-control-border-width",
+  "--slotted-control-fine-height-sm",
   "--slotted-control-font-family",
   "--slotted-control-font-size-lg",
   "--slotted-control-font-size-md",
@@ -34,6 +35,7 @@
   "--slotted-font-weight-medium",
   "--slotted-radius-full",
   "--slotted-space-3",
+  "--slotted-target-comfortable",
   "--slotted-text",
   "--slotted-toggle-group-active-background",
   "--slotted-toggle-group-border-color",
