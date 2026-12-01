@@ -86,6 +86,16 @@
     transition: none;
   }
 
+  /**
+   * A translate or a transform makes the layer the containing block of its
+   * fixed scrim, which would then scroll away with the panel: none, open or
+   * not, whatever a family's own presentation moves its layer by.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet][data-open] {
+    translate: none;
+    transform: none;
+  }
+
   [data-ui][data-presentation='sheet'][data-sheet]::-webkit-scrollbar {
     display: none;
   }
