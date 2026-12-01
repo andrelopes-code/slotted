@@ -92,7 +92,8 @@
     --_secondary-font-size: var(--slotted-control-font-size-sm, 12px);
     --_icon-size: var(--slotted-control-icon-size-md, 16px);
     --_column-gap: var(--slotted-control-gap-md, 8px);
-    --_header-height: var(--slotted-control-height-lg, 38px);
+    --_header-base: var(--slotted-control-height-lg, 38px);
+    --_header-height: var(--_header-base);
     --_header-font-size: var(--slotted-control-font-size-lg, 14px);
     --_header-icon-size: var(--slotted-control-icon-size-lg, 18px);
     --_header-inset: var(--slotted-control-padding-inline-lg, 16px);
@@ -166,7 +167,7 @@
     --_font-size: var(--slotted-control-font-size-sm, 12px);
     --_icon-size: var(--slotted-control-icon-size-sm, 14px);
     --_column-gap: var(--slotted-control-gap-sm, 6px);
-    --_header-height: var(--slotted-control-height-md, 34px);
+    --_header-base: var(--slotted-control-height-md, 34px);
     --_header-font-size: var(--slotted-control-font-size-md, 13px);
     --_header-icon-size: var(--slotted-control-icon-size-md, 16px);
     --_header-inset: var(--slotted-control-padding-inline-md, 13px);
@@ -181,7 +182,7 @@
     --_column-gap: var(--slotted-control-gap-lg, 8px);
     /* Nothing in control geometry stands above `lg`, so the header takes its
        type from the text scale and its air from the space scale instead. */
-    --_header-height: calc(var(--slotted-control-height-lg, 38px) + var(--slotted-space-4, 0.5rem));
+    --_header-base: calc(var(--slotted-control-height-lg, 38px) + var(--slotted-space-4, 0.5rem));
     --_header-font-size: var(--slotted-font-size-lg, 1rem);
     --_header-icon-size: var(--slotted-control-inner-size-sm, 22px);
     --_chip-size: var(--slotted-control-inner-size-lg, 28px);
@@ -1087,6 +1088,18 @@
          where a full-screen palette ends. */
       inset: 0;
       position: absolute;
+    }
+
+    /* The header keeps a step of air above and below the close, whose height
+       the theme raises to the comfortable target under a coarse pointer. */
+    [data-ui-command-palette][data-presentation='dialog'] {
+      --_header-height: max(
+        var(--_header-base),
+        calc(
+          var(--slotted-control-height-sm, 30px) + 2 * var(--slotted-space-2, 0.25rem) +
+            var(--_border-width)
+        )
+      );
     }
 
     /* No scrim to press: the word that closes stands at the end of the field. */

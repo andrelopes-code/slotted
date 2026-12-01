@@ -1,8 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import type { CSSProperties } from 'react';
 import { cdp, page, userEvent } from 'vitest/browser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { installControlHeights } from '../test/control-heights';
 import { press } from '../test/press';
 import { CommandPalette } from './command-palette';
 import type { CommandPaletteItem } from './command-palette.types';
@@ -294,3 +295,40 @@ async function roughness(label: Element, rows: Element) {
     row: step(band.bottom + 4, inner.bottom - band.bottom - 8),
   };
 }
+
+/**
+ * On a touch screen the theme raises the small control height to the
+ * comfortable target, and the full-screen header was that same height: the
+ * close touched the header's top and its rule, and its fill covered the whole
+ * header. The header keeps a step of air above and below the close at every
+ * pointer.
+ */
+describe('the close of a full-screen palette', () => {
+  let removeHeights = () => {};
+  beforeEach(() => {
+    removeHeights = installControlHeights();
+  });
+  afterEach(async () => {
+    removeHeights();
+    await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await page.viewport(412, 915);
+  });
+
+  it.each([true, false])('stands inside the header, with touch %s', async (touch) => {
+    await page.viewport(390, 844);
+    await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+    render(<CommandPalette defaultOpen groups={GROUPS} items={ITEMS} presentation="dialog" />);
+    await frame();
+
+    const header = document.querySelector<HTMLElement>('[data-part="header"]')!;
+    const close = header.querySelector<HTMLElement>('[data-part="close"]')!;
+    const outer = header.getBoundingClientRect();
+    const inner = close.getBoundingClientRect();
+    const rule = parseFloat(getComputedStyle(header).borderBlockEndWidth);
+
+    expect(matchMedia('(pointer: coarse)').matches).toBe(touch);
+    expect(inner.height).toBeGreaterThan(0);
+    expect(inner.top - outer.top).toBeGreaterThanOrEqual(4);
+    expect(outer.bottom - rule - inner.bottom).toBeGreaterThanOrEqual(4);
+  });
+});
