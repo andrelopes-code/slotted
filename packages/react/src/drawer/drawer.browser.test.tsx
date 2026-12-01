@@ -424,10 +424,11 @@ describe('a bottom sheet on the platform scroll', () => {
           <DrawerResizer />
           <DrawerHeader>
             <DrawerTitle>Title</DrawerTitle>
-            <DrawerClose />
           </DrawerHeader>
           <DrawerBody>Body</DrawerBody>
-          <DrawerFooter>Footer</DrawerFooter>
+          <DrawerFooter>
+            <DrawerClose>Done</DrawerClose>
+          </DrawerFooter>
         </DrawerPanel>
       </Drawer>,
     );

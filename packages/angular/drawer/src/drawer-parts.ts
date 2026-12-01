@@ -205,7 +205,11 @@ export class SlDrawerBody {
   exportAs: 'slDrawerFooter',
   host: { 'data-part': 'footer', 'data-part-footer': '' },
 })
-export class SlDrawerFooter {}
+export class SlDrawerFooter {
+  constructor() {
+    inject(DestroyRef).onDestroy(inject(SlDrawer).register('footer'));
+  }
+}
 
 /**
  * The ✕ in the corner. It carries `dismiss`, which is the word the closed
@@ -223,8 +227,10 @@ export class SlDrawerFooter {}
   ></ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    'data-part': 'close',
-    'data-part-close': '',
+    /* A bottom sheet is left by its grip, the scrim and the footer's "Close", within reach of the thumb. */
+    '[attr.data-part]': "inSheetHeader() ? null : 'close'",
+    '[attr.data-part-close]': "inSheetHeader() ? null : ''",
+    '[style.display]': "inSheetHeader() ? 'none' : null",
     type: 'button',
     '[attr.aria-label]': 'label()',
     '(click)': 'press($event)',
@@ -238,7 +244,10 @@ export class SlDrawerClose {
   /** A consumer's own `aria-label`, which wins over the catalog. */
   private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
 
+  private readonly header = inject(SlDrawerHeader, { optional: true });
+
   protected readonly label = computed(() => this.ownLabel ?? this.drawer.t('close'));
+  protected readonly inSheetHeader = computed(() => this.header !== null && this.drawer.sheet());
 
   protected press(event: MouseEvent) {
     if (event.defaultPrevented) return;
@@ -320,7 +329,7 @@ export class SlDrawerResizer {
   constructor() {
     /* The separator the drawer draws for itself is not one the consumer wrote. */
     if (inject(new HostAttributeToken('data-implicit'), { optional: true }) !== null) return;
-    inject(DestroyRef).onDestroy(this.drawer.registerResizer());
+    inject(DestroyRef).onDestroy(this.drawer.register('resizer'));
   }
 
   /** Where the pointer last was, which is what decides a dismissal on release. */

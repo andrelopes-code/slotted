@@ -1,4 +1,4 @@
-import { keyedProps } from '@slotted/core/selector-key';
+import { keyedProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import {
   anchorsAtStart,
@@ -36,6 +36,7 @@ import {
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+import { Button } from '../button';
 import { Glyph, Icon } from '../icon';
 import { useDrawer } from './drawer';
 import type {
@@ -290,11 +291,11 @@ export function DrawerPanel({
   const [layer, setLayer] = useState<HTMLElement | null>(null);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
   const extentLength = useExtentLength(drawer, layer);
-  /* The separators the consumer wrote: a bottom sheet without one draws its own. */
-  const [resizers, setResizers] = useState(0);
-  const registerResizer = useCallback(() => {
-    setResizers((count) => count + 1);
-    return () => setResizers((count) => count - 1);
+  /* The separators and footers the consumer wrote: a bottom sheet without one draws its own. */
+  const [written, setWritten] = useState<WrittenParts>({ footer: 0, resizer: 0 });
+  const register = useCallback((part: keyof WrittenParts) => {
+    setWritten((count) => ({ ...count, [part]: count[part] + 1 }));
+    return () => setWritten((count) => ({ ...count, [part]: count[part] - 1 }));
   }, []);
 
   const overlay = drawer.mode === 'overlay';
@@ -641,10 +642,11 @@ export function DrawerPanel({
     ...(labelled ? { 'aria-labelledby': drawer.titleId } : {}),
     ...(drawer.modal ? { 'aria-modal': true } : {}),
     children: (
-      <ResizerRegistry.Provider value={registerResizer}>
-        {sheet && resizers === 0 ? <Resizer /> : null}
+      <PartRegistry.Provider value={register}>
+        {sheet && written.resizer === 0 ? <Resizer /> : null}
         {children}
-      </ResizerRegistry.Provider>
+        {sheet && written.footer === 0 ? <SheetFooter /> : null}
+      </PartRegistry.Provider>
     ),
     className,
     'data-part': 'panel',
@@ -712,6 +714,40 @@ export function DrawerPanel({
 
 const ANCHOR_STYLE: CSSProperties = { display: 'contents' };
 
+interface WrittenParts {
+  footer: number;
+  resizer: number;
+}
+
+/** How a written separator or footer tells its panel it is there. */
+const PartRegistry = createContext<((part: keyof WrittenParts) => () => void) | null>(null);
+
+/** Whether a part stands in the header, where a bottom sheet draws no close control. */
+const InHeader = createContext(false);
+
+/** A bottom sheet's way out when the consumer wrote no footer: one full-width "Close". */
+function SheetFooter() {
+  const drawer = useDrawer();
+
+  return (
+    <footer {...keyedProps({ 'data-part': 'footer' as const })}>
+      <DrawerClose
+        render={(props) => (
+          <Button
+            {...props}
+            fullWidth
+            render={(own) => <button {...withSelectorKey(own, 'part', 'close')} />}
+            tone="secondary"
+            variant="outline"
+          />
+        )}
+      >
+        {drawer.t('close')}
+      </DrawerClose>
+    </footer>
+  );
+}
+
 /**
  * The separator the reader moves, from the WAI-ARIA Window Splitter pattern.
  *
@@ -728,12 +764,9 @@ const ANCHOR_STYLE: CSSProperties = { display: 'contents' };
 /** How far a press on the separator may wander and still be a tap. */
 const TAP_SLOP_PX = 3;
 
-/** How a written separator tells its panel it is there. */
-const ResizerRegistry = createContext<(() => () => void) | null>(null);
-
 export function DrawerResizer(props: DrawerResizerProps) {
-  const register = useContext(ResizerRegistry);
-  useIsomorphicLayoutEffect(() => register?.(), [register]);
+  const register = useContext(PartRegistry);
+  useIsomorphicLayoutEffect(() => register?.('resizer'), [register]);
 
   return <Resizer {...props} />;
 }
@@ -1141,7 +1174,7 @@ export function DrawerHeader({
 }: DrawerHeaderProps) {
   const rootProps = keyedProps({
     ...rest,
-    children,
+    children: <InHeader.Provider value>{children}</InHeader.Provider>,
     className,
     'data-part': 'header' as const,
     style,
@@ -1256,6 +1289,9 @@ export function DrawerFooter({
   style,
   ...rest
 }: DrawerFooterProps) {
+  const register = useContext(PartRegistry);
+  useIsomorphicLayoutEffect(() => register?.('footer'), [register]);
+
   const rootProps = keyedProps({
     ...rest,
     children,
@@ -1283,6 +1319,10 @@ export function DrawerClose({
   ...rest
 }: DrawerCloseProps) {
   const drawer = useDrawer();
+  const inHeader = useContext(InHeader);
+
+  /* A bottom sheet is left by its grip, the scrim and the footer's "Close", within reach of the thumb. */
+  if (inHeader && drawer.mode === 'overlay' && drawer.side === 'bottom') return null;
 
   const rootProps = keyedProps({
     'aria-label': drawer.t('close'),

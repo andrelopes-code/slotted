@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { SlButton } from '@slotted/angular/button';
 import { injectMessages } from '@slotted/angular/i18n';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
@@ -131,17 +132,34 @@ const REFUSED_CLOSE_MS = 300;
           [attr.aria-labelledby]="labelledBy()"
           [attr.aria-describedby]="describedBy()"
         >
-          @if (sheet() && writtenResizers() === 0) {
+          @if (sheet() && written().resizer === 0) {
             <div slDrawerResizer data-implicit=""></div>
           }
           <ng-content />
+          @if (sheet() && written().footer === 0) {
+            <footer data-part="footer" data-part-footer="">
+              <button
+                slButton
+                type="button"
+                fullWidth
+                tone="secondary"
+                variant="outline"
+                [attr.data-part]="'close'"
+                [attr.data-part-root]="null"
+                [attr.data-part-close]="''"
+                (click)="request(false, 'dismiss', undefined, $event)"
+              >
+                {{ t('close') }}
+              </button>
+            </footer>
+          }
         </div>
       </div>
     }
   `,
   styleUrl: '../../../styles/src/drawer/drawer.css',
   /* The two files import each other: the parts inject the drawer. */
-  imports: [forwardRef(() => SlDrawerResizer)],
+  imports: [SlButton, forwardRef(() => SlDrawerResizer)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   /* The host is the origin the layer inherits its theme from, and nothing else. */
@@ -305,13 +323,13 @@ export class SlDrawer implements OnInit {
   readonly sheet = computed(
     () => this.resolvedMode() === 'overlay' && this.resolvedSide() === 'bottom',
   );
-  /** The separators the consumer wrote: a bottom sheet without one draws its own. */
-  protected readonly writtenResizers = signal(0);
+  /** The separators and footers the consumer wrote: a bottom sheet without one draws its own. */
+  protected readonly written = signal({ footer: 0, resizer: 0 });
 
-  /** Called by a separator the consumer wrote; the returned function takes it back. */
-  registerResizer(): () => void {
-    this.writtenResizers.update((count) => count + 1);
-    return () => this.writtenResizers.update((count) => count - 1);
+  /** Called by a separator or footer the consumer wrote; the returned function takes it back. */
+  register(part: 'footer' | 'resizer'): () => void {
+    this.written.update((count) => ({ ...count, [part]: count[part] + 1 }));
+    return () => this.written.update((count) => ({ ...count, [part]: count[part] - 1 }));
   }
 
   /** The measure right now: the hand's while a body drag holds it, the state otherwise. */

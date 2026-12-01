@@ -118,14 +118,14 @@ const anatomy: AnatomyRow[] = [
     element: 'footer, or the element render returns',
     required: false,
     purpose:
-      'The actions, in a wrapping row aligned to the end, on a sunken surface with a rule above it.',
+      'The actions, in a wrapping row aligned to the end, on a sunken surface with a rule above it. An overlay bottom sheet with no footer written draws one holding a full-width secondary Close button.',
   },
   {
     part: 'close',
     element: 'button',
     required: false,
     purpose:
-      'The ✕ button. Its target is at least --slotted-target-min in both directions. It closes the drawer with the reason dismiss, and its value is the result of that close.',
+      'The ✕ button. Its target is at least --slotted-target-min in both directions. It closes the drawer with the reason dismiss, and its value is the result of that close. An overlay bottom sheet does not draw it in the header: the grip, the scrim and the footer close it.',
   },
 ];
 

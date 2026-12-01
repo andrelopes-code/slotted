@@ -3,7 +3,16 @@ import { cdp, page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FilterBar } from '../filter-bar';
-import { Drawer, DrawerBody, DrawerHeader, DrawerPanel, DrawerResizer, DrawerTitle } from './index';
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerResizer,
+  DrawerTitle,
+} from './index';
 import type { DrawerProps } from './drawer.types';
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
@@ -97,3 +106,76 @@ describe('the grip of a bottom sheet', () => {
     expect(document.querySelector('[data-ui="drawer"] [data-part="grip"]')).not.toBeNull();
   });
 });
+
+describe('the close control of a bottom sheet', () => {
+  function closable(props: Partial<DrawerProps> & { footer?: boolean } = {}) {
+    const { footer = false, ...drawer } = props;
+    render(
+      <Drawer open side="bottom" size="content" {...drawer}>
+        <DrawerPanel>
+          <DrawerResizer />
+          <DrawerHeader>
+            <DrawerTitle>Choose</DrawerTitle>
+            <DrawerClose />
+          </DrawerHeader>
+          <DrawerBody>
+            <p style={{ blockSize: 200, margin: 0 }}>Body</p>
+          </DrawerBody>
+          {footer ? (
+            <DrawerFooter>
+              <button type="button">Cancel</button>
+              <button type="button">Apply</button>
+            </DrawerFooter>
+          ) : null}
+        </DrawerPanel>
+      </Drawer>,
+    );
+  }
+
+  it('stands in a footer, full width, and closes with dismiss', async () => {
+    const onOpenChange = vi.fn();
+    closable({ onOpenChange });
+    await frames(45);
+
+    expect(document.querySelector('[data-part="header"] [data-part="close"]')).toBeNull();
+    const closes = document.querySelectorAll<HTMLElement>(
+      '[data-part="footer"] [data-part="close"]',
+    );
+    expect(closes).toHaveLength(1);
+    const close = closes[0]!;
+    expect(close.textContent).toBe('Close');
+    const footer = close.closest<HTMLElement>('[data-part="footer"]')!;
+    expect(
+      Math.abs(close.getBoundingClientRect().width - contentWidth(footer)),
+    ).toBeLessThanOrEqual(1);
+
+    close.click();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'dismiss' }),
+    );
+  });
+
+  it('adds none to a footer of the consumer', async () => {
+    closable({ footer: true });
+    await frames(5);
+
+    expect(document.querySelectorAll('[data-part="close"]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-part="footer"]')).toHaveLength(1);
+  });
+
+  it('stays in the header of a side drawer', async () => {
+    closable({ side: 'end' });
+    await frames(5);
+
+    expect(document.querySelector('[data-part="header"] [data-part="close"]')).not.toBeNull();
+    expect(document.querySelector('[data-part="footer"]')).toBeNull();
+  });
+});
+
+function contentWidth(element: HTMLElement) {
+  const style = getComputedStyle(element);
+
+  return element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+}
