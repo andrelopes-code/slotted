@@ -6,7 +6,15 @@ import { Button } from '../button';
 import { Link } from '../link';
 import { StatCard } from './stat-card';
 import { StatCardDelta } from './stat-card-delta';
-import { StatCardAction, StatCardFigure, StatCardHeader, StatCardLabel } from './stat-card-parts';
+import {
+  StatCardAction,
+  StatCardComparison,
+  StatCardFigure,
+  StatCardHeader,
+  StatCardLabel,
+  StatCardMessage,
+  StatCardTrend,
+} from './stat-card-parts';
 import { StatCardValue } from './stat-card-value';
 import type { StatCardProps } from './stat-card.types';
 import { useCountTransition } from './use-count-transition';
@@ -16,6 +24,50 @@ const TONES = {
   '--slotted-tone-danger-text': 'rgb(200, 0, 0)',
   '--slotted-tone-danger-border': 'rgb(0, 0, 200)',
 } as CSSProperties;
+
+/**
+ * A part a status has no use for stays in the DOM under `hidden`, and the
+ * family's own display rule on it beats the user agent's `[hidden]`.
+ */
+describe('a part of a stat card that its status hides', () => {
+  it.each(['empty', 'error'] as const)('is not drawn under %s', (status) => {
+    const { container } = render(
+      <StatCard status={status}>
+        <StatCardFigure>
+          <StatCardValue />
+          <StatCardDelta value={0.12} />
+          <StatCardComparison>Same days last month: 900</StatCardComparison>
+        </StatCardFigure>
+        <StatCardTrend>
+          <div />
+        </StatCardTrend>
+        <StatCardMessage>No value yet</StatCardMessage>
+      </StatCard>,
+    );
+
+    for (const part of ['delta', 'comparison', 'trend']) {
+      const element = container.querySelector<HTMLElement>(`[data-part="${part}"]`)!;
+
+      expect(element.hidden).toBe(true);
+      expect(getComputedStyle(element).display, part).toBe('none');
+    }
+  });
+
+  it('hides the message of a ready value', () => {
+    const { container } = render(
+      <StatCard status="ready">
+        <StatCardFigure>
+          <StatCardValue>1,200</StatCardValue>
+        </StatCardFigure>
+        <StatCardMessage>No value yet</StatCardMessage>
+      </StatCard>,
+    );
+    const message = container.querySelector<HTMLElement>('[data-part="message"]')!;
+
+    expect(message.hidden).toBe(true);
+    expect(getComputedStyle(message).display).toBe('none');
+  });
+});
 
 describe('a stat card with attention', () => {
   it('paints the value and the edge in the attention tone, and keeps the delta its own', () => {

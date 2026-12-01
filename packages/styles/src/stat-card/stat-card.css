@@ -861,4 +861,20 @@
       min-block-size: calc(var(--_value-size) * var(--_value-line));
     }
   }
+
+  /* ── Hidden parts ─────────────────────────────────────────────────────── */
+
+  /**
+   * A part its status has no use for — the delta, the comparison and the
+   * trend of a missing value, the message of a ready one — stays in the DOM
+   * under `hidden`. The family's own display rule on that part is an author
+   * rule and beats the user agent's `[hidden] { display: none }`, so the
+   * family restates it for every part it draws. Last in the file, so it wins
+   * a tie of specificity with any display rule above it.
+   */
+  @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
+    :scope [data-part][hidden] {
+      display: none;
+    }
+  }
 }
