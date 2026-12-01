@@ -197,7 +197,17 @@
    * medium step, semibold, two lines and then an ellipsis. The clamp never
    * removes a word from the DOM, and the article is named by the whole of it.
    */
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-title] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-header]
+    > [data-part-title],
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-header]
+    > [data-part-title-row]
+    > [data-part-title] {
     -webkit-box-orient: vertical;
     color: var(--slotted-dashboard-grid-title-color, var(--slotted-text, CanvasText));
     display: -webkit-box;
@@ -224,7 +234,11 @@
   /* The title and its help control on one row, on the baseline of the title's
      first line. The row takes the title's type, so the inline icon button is
      drawn from the title's capital and adds nothing to the row's height. */
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-title-row] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-header]
+    > [data-part-title-row] {
     align-items: baseline;
     display: flex;
     font-family: var(
@@ -244,17 +258,29 @@
 
   /* An annotation of the title rather than a button beside it. Its ground says
      it is a control under the pointer, and that the note is its own when open. */
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-title-row] > [data-part-help] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-header]
+    > [data-part-title-row]
+    > [data-part-help] {
     flex: none;
   }
 
   [data-ui-dashboard-grid]
     [data-part-widget]
-    [data-part-title-row]
+    > [data-ui-card]
+    > [data-part-header]
+    > [data-part-title-row]
     > [data-part-help][data-inline][data-variant]:hover:not(:disabled):not([data-disabled]):not(
       [data-loading]
     ),
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-title-row] > [data-part-help][data-open] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-header]
+    > [data-part-title-row]
+    > [data-part-help][data-open] {
     background: var(--slotted-tone-secondary-subtle-hover, ButtonFace);
   }
 
@@ -267,7 +293,11 @@
     --_measure: var(--slotted-dashboard-grid-help-measure, 20rem);
   }
 
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-description] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-header]
+    > [data-part-description] {
     color: var(--slotted-dashboard-grid-description-color, var(--slotted-text-muted, GrayText));
     font-size: var(--slotted-font-size-sm, 0.75rem);
     line-height: var(--slotted-line-height-sm, 1.5);
@@ -277,7 +307,11 @@
 
   /* The corner of the header: the consumer's actions, then the way to the
      widget's own page, on the title's row without adding to its height. */
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-actions] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-header]
+    > [data-part-actions] {
     flex-wrap: nowrap;
     gap: var(--slotted-space-1, 0.125rem);
     margin-block: calc(
@@ -301,19 +335,32 @@
    * its own: the family does not know what the body holds, but does know its
    * box — the grid fixed it.
    */
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-skeleton] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-body]
+    > [data-part-skeleton] {
     display: flex;
     flex-direction: column;
     min-block-size: var(--slotted-space-12, 4rem);
   }
 
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-skeleton] > [data-ui-skeleton] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-body]
+    > [data-part-skeleton]
+    > [data-ui-skeleton] {
     block-size: auto;
     flex: 1 1 auto;
     inline-size: 100%;
   }
 
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-message] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-body]
+    > [data-part-message] {
     align-content: center;
     display: grid;
     justify-items: center;
@@ -324,7 +371,11 @@
    * the body, where Grafana draws its panel's. It is aria-hidden: the article
    * carries `aria-busy`, which is the fact, and the line is only its picture.
    */
-  [data-ui-dashboard-grid] [data-part-widget] [data-part-busy-indicator] {
+  [data-ui-dashboard-grid]
+    [data-part-widget]
+    > [data-ui-card]
+    > [data-part-body]
+    > [data-part-busy-indicator] {
     background-color: var(--_accent);
     block-size: var(--slotted-border-width-medium, 2px);
     inset-block-start: 0;
@@ -335,7 +386,11 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-ui-dashboard-grid] [data-part-widget] [data-part-busy-indicator] {
+    [data-ui-dashboard-grid]
+      [data-part-widget]
+      > [data-ui-card]
+      > [data-part-body]
+      > [data-part-busy-indicator] {
       animation: slotted-dashboard-grid-busy var(--slotted-duration-loop-slow) linear infinite;
       background-color: transparent;
       background-image: linear-gradient(to right, transparent, var(--_accent) 50%, transparent);
@@ -346,7 +401,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-ui-dashboard-grid] [data-part-widget] [data-part-busy-indicator] {
+    [data-ui-dashboard-grid]
+      [data-part-widget]
+      > [data-ui-card]
+      > [data-part-body]
+      > [data-part-busy-indicator] {
       animation: none;
     }
   }

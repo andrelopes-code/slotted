@@ -79,7 +79,8 @@ const HEADINGS = [
   {
     family: 'dashboard-grid',
     part: 'title',
-    selector: '[data-ui-dashboard-grid] [data-part-widget] [data-part-title]',
+    selector:
+      '[data-ui-dashboard-grid] [data-part-widget] > [data-ui-card] > [data-part-header] > [data-part-title-row] > [data-part-title]',
     hook: true,
   },
   {

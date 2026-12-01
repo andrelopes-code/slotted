@@ -5,6 +5,13 @@ import { page, userEvent } from 'vitest/browser';
 
 import { DashboardGrid } from './dashboard-grid';
 import { Chart } from '../chart';
+import {
+  StatCard,
+  StatCardComparison,
+  StatCardFigure,
+  StatCardMessage,
+  StatCardValue,
+} from '../stat-card';
 import { atPixelRatio, inkSpan, paint } from '../test/ink';
 import { DashboardWidget } from './dashboard-widget';
 
@@ -329,3 +336,63 @@ function firstLetter(element: Element) {
 
   return range.getBoundingClientRect();
 }
+
+/**
+ * The widget styles its own title, description, actions and body states. A
+ * family nested in the body carries parts of the same names, which keep their
+ * own family's rules.
+ */
+describe('a family nested in a dashboard widget', () => {
+  it('keeps its hidden message out of the drawing', () => {
+    const { container } = render(
+      <DashboardGrid aria-label="Sales" defaultLayout={[{ key: 'a', x: 0, y: 0, w: 4, h: 2 }]}>
+        <DashboardWidget value="a" title="Income">
+          <StatCard status="ready">
+            <StatCardFigure>
+              <StatCardValue>1,200</StatCardValue>
+              <StatCardComparison>Same days last month: 900</StatCardComparison>
+            </StatCardFigure>
+            <StatCardMessage>Same days last month: 900</StatCardMessage>
+          </StatCard>
+        </DashboardWidget>
+      </DashboardGrid>,
+    );
+    const message = container.querySelector<HTMLElement>(
+      '[data-ui="stat-card"] [data-part="message"]',
+    )!;
+
+    expect(message.hidden).toBe(true);
+    expect(getComputedStyle(message).display).toBe('none');
+  });
+
+  it('keeps its own title, description, actions and skeleton out of the rules of the widget', () => {
+    const { container } = render(
+      <DashboardGrid aria-label="Sales" defaultLayout={[{ key: 'a', x: 0, y: 0, w: 4, h: 2 }]}>
+        <DashboardWidget value="a" title="Income">
+          <div>
+            <p data-part="title" data-part-title="">
+              Nested
+            </p>
+            <p data-part="description" data-part-description="">
+              Nested
+            </p>
+            <div data-part="actions" data-part-actions="">
+              Nested
+            </div>
+            <div data-part="skeleton" data-part-skeleton="">
+              Nested
+            </div>
+          </div>
+        </DashboardWidget>
+      </DashboardGrid>,
+    );
+    const nested = (part: string) =>
+      container.querySelector<HTMLElement>(`[data-part="body"] div [data-part="${part}"]`)!;
+
+    // The widget's rules set `-webkit-box`, `anywhere`, a negative margin and `flex`.
+    expect(getComputedStyle(nested('title')).display).not.toBe('-webkit-box');
+    expect(getComputedStyle(nested('description')).overflowWrap).not.toBe('anywhere');
+    expect(getComputedStyle(nested('actions')).marginBlockStart).toBe('0px');
+    expect(getComputedStyle(nested('skeleton')).display).not.toBe('flex');
+  });
+});
