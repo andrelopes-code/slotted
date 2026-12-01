@@ -454,6 +454,10 @@ describe('a bottom sheet on the platform scroll', () => {
   it('travels in --slotted-drawer-slide-duration and --slotted-drawer-slide-exit-duration', async () => {
     document.documentElement.style.setProperty('--slotted-drawer-slide-duration', '100ms');
     document.documentElement.style.setProperty('--slotted-drawer-slide-exit-duration', '100ms');
+    /* The fallbacks twenty times longer: a travel of a second at most read the tokens, however far
+       apart a busy machine spaces the frames that time it. */
+    document.documentElement.style.setProperty('--slotted-duration-medium', '2000ms');
+    document.documentElement.style.setProperty('--slotted-duration-long', '2000ms');
     /** Frames from the panel's first move to its arrival, timed. */
     const travel = async (panel: HTMLElement) => {
       const samples: { at: number; top: number }[] = [];
@@ -502,12 +506,12 @@ describe('a bottom sheet on the platform scroll', () => {
     }
     const opening = await travel(panel);
     expect(opening.moved).toBe(true);
-    expect(opening.duration).toBeLessThanOrEqual(150);
+    expect(opening.duration).toBeLessThanOrEqual(1000);
 
     (document.querySelector('[data-ui="drawer"] [data-part="backdrop"]') as HTMLElement).click();
     const closing = await travel(panel);
     expect(closing.moved).toBe(true);
-    expect(closing.duration).toBeLessThanOrEqual(150);
+    expect(closing.duration).toBeLessThanOrEqual(1000);
   });
 
   it('closes on the same fling with a busy main thread', async () => {
