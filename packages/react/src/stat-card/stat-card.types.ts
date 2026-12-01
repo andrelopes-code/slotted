@@ -154,6 +154,30 @@ export interface StatCardDeltaProps extends ComponentPropsWithRef<'span'> {
   render?: (props: StatCardDeltaRootProps) => ReactNode;
 }
 
+export interface StatDeltaRootProps extends ComponentPropsWithRef<'span'> {
+  'data-ui': 'stat-card';
+  'data-part': 'root';
+  'data-variant': 'delta';
+}
+
+/** The delta of a card, drawn where no card is: a row of a list, a table cell. */
+export interface StatDeltaProps extends ComponentPropsWithRef<'span'> {
+  /** The change. Unset, nothing is drawn. */
+  value: number | undefined;
+  /** `percent` reads the value as a fraction; `decimal` reads it as it is. Default `percent`. */
+  format?: StatCardDeltaFormat;
+  formatOptions?: Intl.NumberFormatOptions;
+  /** Which way is good. Default `up`. */
+  goodWhen?: StatCardGoodWhen;
+  /** An explicit tone, which wins over the one derived from `goodWhen`. */
+  tone?: StatCardTone;
+  /** The locale the change is written in; the language in force when absent. */
+  locale?: string | undefined;
+  /** Words laid over the catalog of the language in force: the direction words `up`, `down`, `flat`. */
+  messages?: PartialMessages<StatCardMessages> | undefined;
+  render?: (props: StatDeltaRootProps) => ReactNode;
+}
+
 export interface StatCardComparisonProps extends ComponentPropsWithRef<'p'> {
   render?: (props: StatCardPartProps<'p'>) => ReactNode;
 }

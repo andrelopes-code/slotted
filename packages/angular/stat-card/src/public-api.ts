@@ -1,5 +1,6 @@
 export { SlStatCard } from './stat-card';
 export { SlStatCardDelta } from './stat-card-delta';
+export { SlStatDelta } from './stat-delta';
 export {
   SlStatCardAction,
   SlStatCardComparison,

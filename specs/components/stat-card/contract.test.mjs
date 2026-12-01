@@ -31,7 +31,7 @@ test('names the identifier a consumer selects the family by', () => {
  * taken_.
  */
 test('is one figure whose regions are parts rather than families', () => {
-  assert.deepEqual(Object.keys(contract.members), ['stat-card']);
+  assert.deepEqual(Object.keys(contract.members), ['stat-card', 'statDelta']);
   assert.equal(member.nativeElement, 'div');
   assert.deepEqual(member.parts, [
     'root',
@@ -134,4 +134,16 @@ test('offers the three frames a card has and the one a cell needs', () => {
 test('scales its figure in three steps and starts in the middle', () => {
   assert.deepEqual(contract.axes.size, ['sm', 'md', 'lg']);
   assert.equal(member.defaults.size, 'md');
+});
+
+/**
+ * The delta of a card, drawn where no card is: a row of a list, a table cell.
+ * Its root holds the card's own delta part, so one set of rules paints both.
+ */
+test('draws the delta on its own as a second member', () => {
+  const delta = contract.members.statDelta;
+
+  assert.equal(delta.nativeElement, 'span');
+  assert.deepEqual(delta.parts, ['root', 'delta', 'indicator']);
+  assert.deepEqual(delta.defaults, { format: 'percent', goodWhen: 'up' });
 });

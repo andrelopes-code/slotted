@@ -21,6 +21,7 @@ import {
   StatCardTrend,
   StatCardUnit,
   StatCardValue,
+  StatDelta,
   toneOf,
   trendOf,
 } from './index';
@@ -168,7 +169,7 @@ describe('StatCard', () => {
     );
 
     const [first, second] = document.querySelectorAll('[data-part="delta"]');
-    expect(first).toHaveTextContent('down -32');
+    expect(first).toHaveTextContent('down −32');
     expect(second).toHaveTextContent('up +5%');
   });
 
@@ -281,7 +282,7 @@ describe('StatCard', () => {
       </SlottedProvider>,
     );
 
-    expect(part('delta')).toHaveTextContent('queda -3,2%');
+    expect(part('delta')).toHaveTextContent('queda −3,2%');
     expect(part('value')).toHaveTextContent('—');
   });
 
@@ -374,5 +375,50 @@ describe('StatCardTrend', () => {
     );
     expect(line()).toHaveAttribute('data-curve', 'linear');
     expect(line().querySelector('[data-part="area"]')).toBeNull();
+  });
+});
+
+/**
+ * A change shown outside a card — a row of a list, a table cell — rebuilt the
+ * delta by hand: the glyph, its turn for a fall, the spoken direction, the
+ * signed share and the tone. `StatDelta` draws the card's delta on its own.
+ */
+describe('StatDelta', () => {
+  it('draws a change with no card around it', () => {
+    render(<StatDelta goodWhen="down" value={-0.073} />);
+    const root = document.querySelector('[data-variant="delta"]')!;
+    const delta = root.querySelector('[data-part="delta"]')!;
+
+    expect(root).toHaveAttribute('data-ui', 'stat-card');
+    expect(delta).toHaveAttribute('data-trend', 'down');
+    expect(delta).toHaveAttribute('data-tone', 'success');
+    expect(delta).toHaveTextContent('down \u22127.3%');
+    expect(delta.querySelector('[data-part="indicator"]')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('marks no change with minus and the neutral tone, and draws nothing without a value', () => {
+    const { rerender } = render(<StatDelta value={0} />);
+    const delta = () => document.querySelector('[data-variant="delta"] [data-part="delta"]');
+
+    expect(delta()).toHaveAttribute('data-trend', 'flat');
+    expect(delta()).toHaveAttribute('data-tone', 'neutral');
+    expect(delta()?.querySelector('[data-glyph]')).toHaveAttribute('data-glyph', 'minus');
+
+    rerender(<StatDelta value={undefined} />);
+    expect(delta()).toBeNull();
+  });
+
+  it('takes an explicit tone, a decimal format and the language in force', () => {
+    render(
+      <SlottedProvider catalogs={{ 'pt-BR': PT_BR }} locale="pt-BR">
+        <StatDelta format="decimal" tone="warning" value={12} />
+      </SlottedProvider>,
+    );
+    const delta = document.querySelector('[data-variant="delta"] [data-part="delta"]')!;
+
+    expect(delta).toHaveAttribute('data-tone', 'warning');
+    // language: pt-BR
+    expect(delta).toHaveTextContent('alta +12');
+    // language: en-US
   });
 });

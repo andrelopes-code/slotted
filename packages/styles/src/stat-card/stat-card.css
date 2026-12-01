@@ -10,7 +10,7 @@
    * in: a container cannot change its own tracks
    * (`docs/build-briefing.md`, _Decisions already taken_).
    */
-  [data-ui-stat-card] {
+  [data-ui-stat-card]:where(:not([data-variant='delta'])) {
     --_edge-width: var(--slotted-stat-card-border-width, var(--slotted-border-width-thin, 1px));
     --_radius: var(--slotted-stat-card-radius, var(--slotted-radius-lg, 8px));
     --_inset-block: var(--slotted-stat-card-padding-block, var(--slotted-space-6, 1rem));
@@ -94,7 +94,7 @@
   }
 
   /* The edge, out of flow, so a frame that changes width moves no text. */
-  [data-ui-stat-card]::before {
+  [data-ui-stat-card]:where(:not([data-variant='delta']))::before {
     border: var(--_edge-width) solid var(--_edge);
     border-radius: inherit;
     content: '';
@@ -682,6 +682,27 @@
   @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
     :scope [data-part-delta][data-tone='danger'] {
       --_tone-text: var(--slotted-tone-danger-text);
+    }
+  }
+
+  /**
+   * `StatDelta`: the delta with no card around it, in a row or a cell. Its
+   * root holds the delta part, which the rules above paint as on a card. It
+   * reads the body's size and a medium weight, the type of the text beside
+   * it, its glyph as tall as that text, and the card's muted ink.
+   */
+  [data-ui-stat-card][data-variant='delta'] {
+    --_ink-muted: var(--slotted-stat-card-color-muted, var(--slotted-text-muted, GrayText));
+    --_delta-size: var(--slotted-font-size-md, 0.875rem);
+    --_indicator-size: 1em;
+
+    display: inline-flex;
+    font-family: var(--slotted-font-family-sans, ui-sans-serif, system-ui, sans-serif);
+  }
+
+  @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
+    :scope[data-variant='delta'] [data-part-delta] {
+      font-weight: var(--slotted-font-weight-medium, 500);
     }
   }
 

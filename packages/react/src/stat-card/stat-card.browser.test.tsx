@@ -16,6 +16,7 @@ import {
   StatCardTrend,
 } from './stat-card-parts';
 import { StatCardValue } from './stat-card-value';
+import { StatDelta } from './stat-delta';
 import type { StatCardProps } from './stat-card.types';
 import { useCountTransition } from './use-count-transition';
 
@@ -341,3 +342,41 @@ describe('the header of a stat card with an action', () => {
     expect(Math.abs(plain!.top - acting!.top)).toBeLessThanOrEqual(1);
   });
 });
+
+/**
+ * The delta on its own draws the card's delta and no card: no frame, no
+ * inset, the body's size at a medium weight, and the glyph turned over for a
+ * fall, as tall as the text.
+ */
+describe('a delta with no card around it', () => {
+  it('draws the change in its tone at the body size, and no frame', () => {
+    render(
+      <p style={{ fontSize: '14px' }}>
+        <StatDelta goodWhen="down" value={-0.073} />
+      </p>,
+    );
+    const root = document.querySelector<HTMLElement>('[data-variant="delta"]')!;
+    const delta = root.querySelector<HTMLElement>('[data-part="delta"]')!;
+    const icon = delta.querySelector<HTMLElement>('[data-part="indicator"] > [data-ui="icon"]')!;
+    const style = getComputedStyle(delta);
+
+    expect(getComputedStyle(root, '::before').content).toBe('none');
+    expect(getComputedStyle(root).paddingInlineStart).toBe('0px');
+    expect(style.fontWeight).toBe('500');
+    expect(style.fontSize).toBe('14px');
+    expect(getComputedStyle(icon).rotate).toBe('x 180deg');
+    expect(icon.getBoundingClientRect().height).toBeCloseTo(14, 0);
+    expect(style.color).toBe(tokenColor('--slotted-tone-success-text'));
+  });
+});
+
+/** A token's color as the browser resolves it, `''` when it is not set. */
+function tokenColor(token: string) {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${token})`;
+  document.body.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+
+  return color;
+}

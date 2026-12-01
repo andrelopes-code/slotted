@@ -67,6 +67,12 @@ A numeric `value` is formatted with the locale of the card and the `formatOption
 
 <Example name="format" wide />
 
+## A change outside a card
+
+`StatDelta` in React and `slStatDelta` in Angular draw the card's delta where no card is: a row of a list, a table cell. It takes `value`, `goodWhen`, `tone`, `format` and `formatOptions` as a delta does, writes the same glyph, spoken direction and signed change, and reads the size of the text around it. A fall takes the minus sign, as wide as the plus in tabular figures.
+
+<Example name="delta" />
+
 ## Count transition
 
 `transition="count"` moves a changed numeric value from the number it showed to the new one, each frame written by the same formatter. The first render, a loading card and a card with no value show the number as it is. The moving figure is hidden from assistive technology and the final number is read once. Press the button to book an order.

@@ -47,6 +47,16 @@
         "trend",
         "message"
       ]
+    },
+    "statDelta": {
+      "nativeElement": "span",
+      "defaults": {
+        "format": "percent",
+        "goodWhen": "up"
+      },
+      "capabilities": ["appearance", "content"],
+      "states": ["default"],
+      "parts": ["root", "delta", "indicator"]
     }
   },
   "messages": ["down", "empty", "flat", "up"],

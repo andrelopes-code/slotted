@@ -8,6 +8,7 @@ import { provideSparklineDefaults, SlSparkline } from '@slotted/angular/sparklin
 
 import { SlStatCard } from './stat-card';
 import { SlStatCardDelta } from './stat-card-delta';
+import { SlStatDelta } from './stat-delta';
 import {
   SlStatCardAction,
   SlStatCardComparison,
@@ -184,7 +185,7 @@ describe('SlStatCard', () => {
 
     const [first, second] = parts('delta');
     expect(first?.textContent?.replace(/\s+/g, ' ').trim()).toBe('up +12.4%');
-    expect(second?.textContent?.replace(/\s+/g, ' ').trim()).toBe('down -32');
+    expect(second?.textContent?.replace(/\s+/g, ' ').trim()).toBe('down −32');
     expect(part('indicator')?.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -372,5 +373,37 @@ describe('SlStatCardTrend', () => {
 
     expect(line.getAttribute('data-curve')).toBe('linear');
     expect(line.querySelector('[data-part="area"]')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [SlStatDelta],
+  template: `<span slStatDelta [value]="value()" goodWhen="down"></span>`,
+})
+class DeltaHost {
+  readonly value = signal<number | undefined>(-0.073);
+}
+
+/**
+ * A change shown outside a card — a row of a list, a table cell — rebuilt the
+ * delta by hand. `slStatDelta` draws the card's delta on its own.
+ */
+describe('SlStatDelta', () => {
+  it('draws a change with no card around it, and nothing without a value', async () => {
+    const fixture = TestBed.createComponent(DeltaHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = (fixture.nativeElement as HTMLElement).querySelector('[data-variant="delta"]')!;
+    const delta = root.querySelector('[data-part="delta"]')!;
+
+    expect(root.getAttribute('data-ui')).toBe('stat-card');
+    expect(delta.getAttribute('data-trend')).toBe('down');
+    expect(delta.getAttribute('data-tone')).toBe('success');
+    expect(delta.textContent?.replace(/\s+/g, ' ').trim()).toBe('down \u22127.3%');
+
+    fixture.componentInstance.value.set(undefined);
+    fixture.detectChanges();
+    expect(root.hasAttribute('hidden')).toBe(true);
+    expect(root.querySelector('[data-part="delta"]')).toBeNull();
   });
 });

@@ -465,4 +465,104 @@ export const ANGULAR_STAT_CARD_DOCS = {
       }),
     ],
   },
+  statDelta: {
+    imports: { source: "import { SlStatDelta } from '@slotted/angular/stat-card';" },
+    anatomy: [
+      {
+        part: 'root',
+        element: 'span',
+        required: true,
+        purpose:
+          'The delta of a card where no card is — a row of a list, a table cell — carrying data-variant="delta". It draws no frame and reads the body size at a medium weight.',
+      },
+      {
+        part: 'delta',
+        element: 'span',
+        required: true,
+        purpose:
+          'The card’s own delta part, carrying data-trend and data-tone, so one set of rules paints the delta on a card and on its own.',
+      },
+      {
+        part: 'indicator',
+        element: 'span',
+        required: true,
+        purpose:
+          'trending-up in a directional icon box, turned over for a fall, and minus for no change; aria-hidden.',
+      },
+    ],
+    scenes: [],
+    api: apiRows([
+      ['value', 'number | undefined', '—', 'slStatDelta', 'The change. Unset, nothing is drawn.'],
+      [
+        'format',
+        "'percent' | 'decimal'",
+        'percent',
+        'slStatDelta',
+        'percent reads the value as a fraction, at most one fraction digit; decimal reads it as it is. The sign is shown except on zero, and a fall takes the minus sign.',
+      ],
+      [
+        'formatOptions',
+        'Intl.NumberFormatOptions',
+        '—',
+        'slStatDelta',
+        'Laid over the format’s own options.',
+      ],
+      [
+        'goodWhen',
+        "'up' | 'down' | 'none'",
+        'up',
+        'slStatDelta',
+        'Which way is good: the tone is derived from the direction and this, never from the sign.',
+      ],
+      [
+        'tone',
+        "'neutral' | 'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger'",
+        '—',
+        'slStatDelta',
+        'An explicit tone, which wins over the derived one.',
+      ],
+      [
+        'locale',
+        'string',
+        '—',
+        'slStatDelta',
+        'The locale the change is written in; the language in force when absent.',
+      ],
+      [
+        'messages',
+        'Partial<StatCardMessages>',
+        '—',
+        'slStatDelta',
+        'Words laid over the language in force: the direction words up, down and flat.',
+      ],
+    ]),
+    composition: apiRows([
+      [
+        'children',
+        'content',
+        '—',
+        'slStatDelta',
+        'Written in place of the formatted change, after the direction word.',
+      ],
+    ]),
+    accessibility: [
+      'The change reads its direction before its number — “down −7.3%” — from a visually hidden word; the indicator is aria-hidden.',
+      'The tone is never the only channel: the indicator turns, the word is read, the sign is written.',
+    ],
+    snippets: [
+      defineSnippet({
+        id: 'stat-delta-angular-anatomy',
+        language: 'angular',
+        label: 'A change in a row, and the DOM it reaches',
+        source: '<span slStatDelta [value]="-0.073" goodWhen="down"></span>',
+      }),
+      defineSnippet({
+        id: 'stat-delta-angular-dom',
+        language: 'angular',
+        label: 'Anatomy, as it reaches the DOM',
+        source:
+          '<span data-ui="stat-card" data-part="root" data-variant="delta">\n  <span data-part="delta" data-trend="down" data-tone="success">\n    <span aria-hidden="true" data-part="indicator">…</span>\n    <span data-ui="visually-hidden">down </span>−7.3%\n  </span>\n</span>',
+      }),
+    ],
+  },
 } as const;

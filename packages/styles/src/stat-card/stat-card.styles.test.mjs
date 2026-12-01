@@ -20,6 +20,8 @@ const contract = JSON.parse(
   ),
 );
 const ui = `[data-ui-${contract.ui.toLowerCase()}]`;
+/* The card's own root: the standalone delta is the family's too, and draws no frame. */
+const card = `${ui}:where(:not([data-variant='delta']))`;
 const css = readFileSync(new URL('./stat-card.css', import.meta.url), 'utf8');
 const fragment = withoutSelectorKeys(
   readFileSync(new URL('./stat-card.harness.html', import.meta.url), 'utf8'),
@@ -87,7 +89,7 @@ test('lives in the component layer', () => {
 });
 
 test('is selected by the identifier the contract declares', () => {
-  assert.ok(rule(ui));
+  assert.ok(rule(card));
 });
 
 test('styles every part the contract declares, and the harness renders each', () => {
@@ -104,7 +106,7 @@ test('styles every part the contract declares, and the harness renders each', ()
  * descendants and not for itself (`docs/build-briefing.md`).
  */
 test('measures itself on the root and lays out one element in', () => {
-  const root = body(ui);
+  const root = body(card);
   assert.ok(root.includes('container-type:inline-size'));
   assert.ok(root.includes('container-name:stat-card'));
   assert.ok(root.includes('display:flex'));
@@ -197,7 +199,7 @@ test('answers every fill, and lets plain give up its frame and its inset', () =>
 
 test('scales the figure by size, reaching the new 4xl step at lg', () => {
   assert.ok(body(`${ui}[data-size='sm']`).includes('--slotted-font-size-2xl'));
-  assert.ok(body(ui).includes('--slotted-font-size-3xl'));
+  assert.ok(body(card).includes('--slotted-font-size-3xl'));
   assert.ok(body(`${ui}[data-size='lg']`).includes('--slotted-font-size-4xl'));
 });
 

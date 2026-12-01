@@ -1,11 +1,11 @@
+import { formatChange } from '@slotted/core/number';
 import { keyedProps } from '@slotted/core/selector-key';
 import '@slotted/styles/stat-card/stat-card.css';
 
 import { useMemo } from 'react';
 
-import { Glyph, Icon } from '../icon';
 import { Skeleton } from '../skeleton';
-import { VisuallyHidden } from '../visually-hidden';
+import { DeltaRun } from './delta-run';
 import { toneOf, trendOf, useStatCard } from './stat-card-context';
 import type { StatCardDeltaProps, StatCardDeltaRootProps } from './stat-card.types';
 
@@ -37,12 +37,10 @@ export function StatCardDelta({
 
   const formatted = useMemo(() => {
     if (typeof change !== 'number') return undefined;
-    return new Intl.NumberFormat(card.locale, {
-      signDisplay: 'exceptZero',
-      ...(format === 'percent' ? { style: 'percent', maximumFractionDigits: 1 } : {}),
+    return formatChange(change, card.locale, format === 'percent', {
       ...card.formatOptions,
       ...formatOptions,
-    }).format(change);
+    });
   }, [change, card.locale, card.formatOptions, format, formatOptions]);
 
   if (card.loading) {
@@ -60,16 +58,9 @@ export function StatCardDelta({
   const props: StatCardDeltaRootProps = keyedProps({
     ...nativeProps,
     children: (
-      <>
-        {/* One glyph for a rise and a fall, turned over by the sheet for a fall. */}
-        <span aria-hidden="true" data-part="indicator" data-part-indicator="">
-          <Icon directional={trend !== 'flat'}>
-            <Glyph name={trend === 'flat' ? 'minus' : 'trending-up'} />
-          </Icon>
-        </span>
-        <VisuallyHidden>{card.t(trend)} </VisuallyHidden>
+      <DeltaRun trend={trend} word={card.t(trend)}>
         {children ?? formatted}
-      </>
+      </DeltaRun>
     ),
     'data-part': 'delta',
     'data-tone': resolvedTone,

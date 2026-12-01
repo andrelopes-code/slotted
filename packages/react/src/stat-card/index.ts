@@ -2,6 +2,7 @@ export { StatCard } from './stat-card';
 export { toneOf, trendOf, useStatCard } from './stat-card-context';
 export { StatCardDefaultsProvider, useStatCardDefaults } from './stat-card-defaults';
 export { StatCardDelta } from './stat-card-delta';
+export { StatDelta } from './stat-delta';
 export {
   StatCardAction,
   StatCardComparison,
@@ -48,4 +49,6 @@ export type {
   StatCardValueEmphasis,
   StatCardValueTransition,
   StatCardValueProps,
+  StatDeltaProps,
+  StatDeltaRootProps,
 } from './stat-card.types';

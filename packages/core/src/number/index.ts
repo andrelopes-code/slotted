@@ -1,3 +1,4 @@
+export { formatChange } from './change';
 export {
   createNumberFormat,
   createScrub,

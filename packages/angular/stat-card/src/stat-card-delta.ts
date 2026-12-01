@@ -9,6 +9,7 @@ import {
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlSkeleton } from '@slotted/angular/skeleton';
 import { SlVisuallyHidden } from '@slotted/angular/visually-hidden';
+import { formatChange } from '@slotted/core/number';
 
 import { SlStatCard, optionalNumber } from './stat-card';
 import {
@@ -77,11 +78,9 @@ export class SlStatCardDelta {
   readonly formatted = computed(() => {
     const change = this.change();
     if (typeof change !== 'number') return '';
-    return new Intl.NumberFormat(this.card.resolvedLocale(), {
-      signDisplay: 'exceptZero',
-      ...(this.format() === 'percent' ? { style: 'percent', maximumFractionDigits: 1 } : {}),
+    return formatChange(change, this.card.resolvedLocale(), this.format() === 'percent', {
       ...this.card.resolvedFormatOptions(),
       ...this.formatOptions(),
-    }).format(change);
+    });
   });
 }
