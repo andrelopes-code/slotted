@@ -211,11 +211,27 @@
   /* ── Size: the control scale, one step of it per member instance ──────── */
 
   [data-ui-button][data-size='sm'] {
-    --_height: var(--slotted-control-height-sm, 30px);
+    /* The fine-pointer height on every pointer: a small control sits in tight
+       slots, and a coarse pointer reaches the target through its hit area. */
+    --_height: var(--slotted-control-fine-height-sm, var(--slotted-control-height-sm, 30px));
     --_padding-inline: var(--slotted-control-padding-inline-sm, 10px);
     --_font-size: var(--slotted-control-font-size-sm, 12px);
     --_icon-size: var(--slotted-control-icon-size-sm, 14px);
     --_gap: var(--slotted-control-gap-sm, 6px);
+  }
+
+  /**
+   * A small control's hit area on a coarse pointer: out of flow and unpainted,
+   * centred on the box and at least the comfortable target in both axes. A
+   * control written inline has its own (`::before` below).
+   */
+  @media (pointer: coarse) {
+    [data-ui-button][data-size='sm']:not([data-inline])::after {
+      content: '';
+      inset-block: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
+      inset-inline: min(0px, (100% - var(--slotted-target-comfortable, 44px)) / 2);
+      position: absolute;
+    }
   }
 
   [data-ui-button][data-size='lg'] {

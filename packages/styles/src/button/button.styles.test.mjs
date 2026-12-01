@@ -89,7 +89,12 @@ test('reads control geometry directly rather than through a family alias', () =>
 test('gives each of the three steps its own geometry and nothing else', () => {
   for (const size of ['sm', 'lg']) {
     const step = rule(`${ui}[data-size='${size}']`);
-    assert.ok(step.includes(`--_height:var(--slotted-control-height-${size}`), size);
+    /* The small step keeps its fine-pointer height on every pointer. */
+    const height =
+      size === 'sm'
+        ? '--_height:var(--slotted-control-fine-height-sm,var(--slotted-control-height-sm'
+        : `--_height:var(--slotted-control-height-${size}`;
+    assert.ok(step.includes(height), size);
     assert.ok(step.includes(`--_font-size:var(--slotted-control-font-size-${size}`), size);
     assert.ok(step.includes(`--_gap:var(--slotted-control-gap-${size}`), size);
     assert.doesNotMatch(step, /background|color:/, `${size} decides a color as well as a size`);
@@ -544,9 +549,7 @@ test('waits behind the label rather than over it', () => {
  * `data-loading`, which the refusal sets at once.
  */
 test('holds the band back for as long as loadingDelay holds the ring', () => {
-  const sweeps = [...dense.matchAll(/([^{}]*::after)\{/g)].map(([, selector]) =>
-    selector.slice(selector.lastIndexOf('}') + 1),
-  );
+  const sweeps = loadingAfters();
   assert.ok(sweeps.length > 0, 'no band is drawn');
   for (const selector of sweeps) {
     assert.ok(
@@ -568,9 +571,7 @@ test('draws the band only where it can move and be seen', () => {
    * Read off the sheet rather than through `selectors()`: the band lives
    * inside two nested at-rules, and that helper splits on braces.
    */
-  const sweeps = [...dense.matchAll(/([^{}]*::after)\{/g)].map(([, selector]) =>
-    selector.slice(selector.lastIndexOf('}') + 1),
-  );
+  const sweeps = loadingAfters();
   assert.ok(sweeps.length > 0, 'no band is drawn');
   for (const selector of sweeps) {
     assert.ok(selector.includes(':not([data-shape])'), `${selector} sweeps an icon-only control`);
@@ -736,3 +737,10 @@ test('exercises every declared axis and attribute state in the harness fragment'
     assert.ok(fragment.includes(attribute), `no scene renders ${attribute}`);
   }
 });
+
+/** The `::after` rules of a loading control: the band. The small step's hit area is the other `::after`. */
+function loadingAfters() {
+  return [...dense.matchAll(/([^{}]*::after)\{/g)]
+    .map(([, selector]) => selector.slice(selector.lastIndexOf('}') + 1))
+    .filter((selector) => selector.includes('[data-loading]'));
+}

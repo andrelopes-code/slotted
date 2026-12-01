@@ -1,6 +1,7 @@
 [
   "--slotted-border-width-thick",
   "--slotted-control-border-width",
+  "--slotted-control-fine-height-sm",
   "--slotted-control-font-family",
   "--slotted-control-font-size-lg",
   "--slotted-control-font-size-md",
@@ -64,6 +65,7 @@
   "--slotted-space-1",
   "--slotted-space-6",
   "--slotted-surface-raised",
+  "--slotted-target-comfortable",
   "--slotted-target-min",
   "--slotted-text",
   "--slotted-text-muted",
