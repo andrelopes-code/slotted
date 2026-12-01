@@ -1,4 +1,4 @@
-import { keyedProps, selectorKeyProps } from '@slotted/core/selector-key';
+import { keyedProps, selectorKeyProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import { attachGripDismiss } from '@slotted/core/extent';
 import { createFocusScope } from '@slotted/core/focus';
@@ -9,8 +9,10 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
 import {
   Children,
+  createContext,
   isValidElement,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -19,6 +21,7 @@ import {
 import type { HTMLAttributes, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import { createPortal } from 'react-dom';
 
+import { Button } from '../button';
 import { Glyph, Icon } from '../icon';
 import { usePopover, usePopoverReposition } from './popover';
 import type {
@@ -558,7 +561,8 @@ function useSheet(layer: HTMLElement | null) {
  *
  * A popover with no title gets no `aria-labelledby`. The family invents no
  * name; write `aria-label` here instead. The sheet shows that label as its
- * heading, beside a close control, when there is no title.
+ * heading when there is no title, and a full-width "Close" in a footer when
+ * the consumer wrote none.
  */
 export function PopoverContent({ children, ref, render, ...nativeProps }: PopoverContentProps) {
   const popover = usePopover();
@@ -582,6 +586,7 @@ export function PopoverContent({ children, ref, render, ...nativeProps }: Popove
         <span aria-hidden="true" data-part="grip" data-part-grip="" />
         {headed ? <SheetHeader label={label} /> : null}
         {children}
+        {popover.hasFooter ? null : <SheetFooter />}
       </>
     ) : (
       children
@@ -610,16 +615,43 @@ function SheetHeader({ label }: { label: string }) {
       <div data-part="title" data-part-title="" id={popover.titleId}>
         {label}
       </div>
-      <PopoverClose />
     </div>
   );
 }
+
+/** A sheet's way out when the consumer wrote no footer: one full-width "Close". */
+function SheetFooter() {
+  const popover = usePopover();
+
+  return (
+    <div data-part="footer" data-part-footer="">
+      <PopoverClose
+        render={({ children, ...props }) => (
+          <Button
+            {...props}
+            fullWidth
+            render={(own) => <button {...withSelectorKey(own, 'part', 'close')} />}
+            tone="secondary"
+            variant="outline"
+          >
+            {children}
+          </Button>
+        )}
+      >
+        {popover.t('close')}
+      </PopoverClose>
+    </div>
+  );
+}
+
+/** Whether a part stands in the header, where a sheet draws no close control. */
+const InHeader = createContext(false);
 
 /** The title, the description and the close control, on the row that stays put. */
 export function PopoverHeader({ children, ref, render, ...nativeProps }: PopoverHeaderProps) {
   const rootProps: HTMLAttributes<HTMLElement> = {
     ...nativeProps,
-    children,
+    children: <InHeader.Provider value>{children}</InHeader.Provider>,
     ...{ 'data-part': 'header', ...selectorKeyProps('part', 'header') },
   };
   if (render !== undefined) return render(rootProps);
@@ -694,6 +726,13 @@ export function PopoverBody({ children, ref, render, ...nativeProps }: PopoverBo
 
 /** The actions row, which keeps its height while the body scrolls under it. */
 export function PopoverFooter({ children, ref, render, ...nativeProps }: PopoverFooterProps) {
+  const { setHasFooter } = usePopover();
+
+  useEffect(() => {
+    setHasFooter(true);
+    return () => setHasFooter(false);
+  }, [setHasFooter]);
+
   const rootProps: HTMLAttributes<HTMLElement> = {
     ...nativeProps,
     children,
@@ -712,6 +751,7 @@ export function PopoverFooter({ children, ref, render, ...nativeProps }: Popover
  */
 export function PopoverClose({ children, ref, render, ...nativeProps }: PopoverCloseProps) {
   const popover = usePopover();
+  const inHeader = useContext(InHeader);
   const node = useRef<HTMLElement | null>(null);
   /* What the rendered button shows, once it exists; until then, what the
      children write. A component that renders its own words is seen only in
@@ -733,6 +773,9 @@ export function PopoverClose({ children, ref, render, ...nativeProps }: PopoverC
     },
     [ref],
   );
+
+  /* A sheet is left by its grip, the scrim and the footer's "Close", within reach of the thumb. */
+  if (inHeader && popover.sheet) return null;
 
   const rootProps = keyedProps({
     ...nativeProps,

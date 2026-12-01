@@ -136,6 +136,8 @@ export interface PopoverContextValue {
   flip: boolean;
   followPointer: PopoverFollowPointer;
   hasDescription: boolean;
+  /** A footer the consumer wrote: a sheet without one draws its own "Close". */
+  hasFooter: boolean;
   hasTitle: boolean;
   hideWhenDetached: boolean;
   initialFocus: PopoverFocusTarget | undefined;
@@ -147,6 +149,7 @@ export interface PopoverContextValue {
   setArrowNode: (node: HTMLElement | null) => void;
   setContentNode: (node: HTMLElement | null) => void;
   setHasDescription: (present: boolean) => void;
+  setHasFooter: (present: boolean) => void;
   setHasTitle: (present: boolean) => void;
   setTriggerNode: (node: HTMLElement | null) => void;
   /** The panel is a bottom sheet: `presentation="auto"`, on a phone. */

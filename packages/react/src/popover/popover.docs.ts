@@ -74,14 +74,15 @@ const anatomy: AnatomyRow[] = [
     part: 'footer',
     element: 'div',
     required: false,
-    purpose: 'The actions row, separated from the body by a rule and kept under it.',
+    purpose:
+      'The actions row, separated from the body by a rule and kept under it. A sheet with no footer written draws one holding a full-width secondary Close button.',
   },
   {
     part: 'close',
     element: 'button',
     required: false,
     purpose:
-      'The close button, for a pointer or a touch screen, where there is no Escape key. It draws a cross glyph unless you pass children. With no text of its own it is named by the close message of the language in force; with text, such as Done, the text is its name.',
+      'The close button, for a pointer or a touch screen, where there is no Escape key. It draws a cross glyph unless you pass children. With no text of its own it is named by the close message of the language in force; with text, such as Done, the text is its name. A sheet does not draw it in the header: the grip, the scrim and the footer close it.',
   },
   {
     part: 'arrow',

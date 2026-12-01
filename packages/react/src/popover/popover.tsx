@@ -104,6 +104,7 @@ export function Popover({
   const [contentNode, setContentNode] = useState<HTMLElement | null>(null);
   const [hasTitle, setHasTitle] = useState(false);
   const [hasDescription, setHasDescription] = useState(false);
+  const [hasFooter, setHasFooter] = useState(false);
   const reposition = useRef<(() => void) | undefined>(undefined);
 
   const resolvedDisabled = disabled === true;
@@ -161,6 +162,7 @@ export function Popover({
     flip: flip ?? defaults.flip,
     followPointer: followPointer ?? defaults.followPointer,
     hasDescription,
+    hasFooter,
     hasTitle,
     hideWhenDetached: hideWhenDetached ?? defaults.hideWhenDetached,
     initialFocus,
@@ -172,6 +174,7 @@ export function Popover({
     setArrowNode,
     setContentNode,
     setHasDescription,
+    setHasFooter,
     setHasTitle,
     setTriggerNode,
     sheet,

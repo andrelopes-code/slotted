@@ -170,6 +170,8 @@ export class SlPopover implements OnInit {
   readonly contentNode = signal<HTMLElement | null>(null);
   readonly hasTitle = signal(false);
   readonly hasDescription = signal(false);
+  /** A footer the consumer wrote: a sheet without one draws its own "Close". */
+  readonly hasFooter = signal(false);
 
   readonly isOpen = computed(() => this.open() && !this.disabled());
 

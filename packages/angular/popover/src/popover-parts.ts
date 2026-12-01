@@ -28,6 +28,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import type { EmbeddedViewRef } from '@angular/core';
+import { SlButton } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlPopover } from './popover';
@@ -537,7 +538,13 @@ export class SlPopoverBody {}
   exportAs: 'slPopoverFooter',
   host: { 'data-part': 'footer', 'data-part-footer': '' },
 })
-export class SlPopoverFooter {}
+export class SlPopoverFooter {
+  constructor() {
+    const popover = inject(SlPopover);
+    popover.hasFooter.set(true);
+    inject(DestroyRef).onDestroy(() => popover.hasFooter.set(false));
+  }
+}
 
 /**
  * The pointer's way out. The keyboard has Escape, and a reader on a touch
@@ -557,8 +564,10 @@ export class SlPopoverFooter {}
   ></ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    'data-part': 'close',
-    'data-part-close': '',
+    /* A sheet is left by its grip, the scrim and the footer's "Close", within reach of the thumb. */
+    '[attr.data-part]': "inSheetHeader() ? null : 'close'",
+    '[attr.data-part-close]': "inSheetHeader() ? null : ''",
+    '[style.display]': "inSheetHeader() ? 'none' : null",
     type: 'button',
     '[attr.aria-label]': 'label()',
     '(click)': 'popover.toggle(false, "dismiss", $event)',
@@ -571,9 +580,12 @@ export class SlPopoverClose {
   /** Whether the content shows text, read after every render because it may change. */
   private readonly hasText = signal(false);
 
+  private readonly header = inject(SlPopoverHeader, { optional: true });
+
   protected readonly label = computed(
     () => this.written ?? (this.hasText() ? null : this.popover.t('close')),
   );
+  protected readonly inSheetHeader = computed(() => this.header !== null && this.popover.sheet());
 
   constructor() {
     afterEveryRender(() => this.hasText.set((this.native.textContent ?? '').trim() !== ''));
@@ -588,8 +600,8 @@ export class SlPopoverClose {
  * A popover with no title gets no `aria-labelledby`; the family invents no
  * name, and a consumer writes `aria-label` here instead — which is why the
  * host attribute they wrote is read before the binding is computed. The sheet
- * shows that label as its heading, beside a close control, when there is no
- * title.
+ * shows that label as its heading when there is no title, and a full-width
+ * "Close" in a footer when the consumer wrote none.
  *
  * It is the one part written as a component, because a component is what can
  * carry `styleUrl`: this is where the family's authored stylesheet enters an
@@ -599,17 +611,33 @@ export class SlPopoverClose {
   selector: '[slPopoverContent]',
   standalone: true,
   exportAs: 'slPopoverContent',
-  imports: [SlPopoverClose],
+  imports: [SlButton],
   template: `@if (popover.sheet()) {
       <span data-part="grip" data-part-grip="" aria-hidden="true"></span>
       @if (heading(); as heading) {
         <div data-part="header" data-part-header="">
           <div data-part="title" data-part-title="" [id]="popover.titleId">{{ heading }}</div>
-          <button slPopoverClose></button>
         </div>
       }
     }
-    <ng-content />`,
+    <ng-content />
+    @if (popover.sheet() && !popover.hasFooter()) {
+      <div data-part="footer" data-part-footer="">
+        <button
+          slButton
+          type="button"
+          fullWidth
+          tone="secondary"
+          variant="outline"
+          [attr.data-part]="'close'"
+          [attr.data-part-root]="null"
+          [attr.data-part-close]="''"
+          (click)="popover.toggle(false, 'dismiss', $event)"
+        >
+          {{ popover.t('close') }}
+        </button>
+      </div>
+    }`,
   styleUrl: '../../../styles/src/popover/popover.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
