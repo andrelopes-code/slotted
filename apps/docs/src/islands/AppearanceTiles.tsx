@@ -7,6 +7,7 @@ interface AppearanceTilesProps<T extends string | number> {
   value: T;
   columns: number;
   options: readonly { value: T; label: string; sample: string; style: CSSProperties }[];
+  sampleClassName?: string;
   onChange: (value: T) => void;
 }
 
@@ -19,6 +20,7 @@ export default function AppearanceTiles<T extends string | number>({
   value,
   columns,
   options,
+  sampleClassName = 'docs-appearance-sample',
   onChange,
 }: AppearanceTilesProps<T>) {
   const chosen = options.find((option) => option.value === value)?.label ?? 'Custom';
@@ -47,7 +49,7 @@ export default function AppearanceTiles<T extends string | number>({
               onChange(option.value);
             }}
           >
-            <span className="docs-appearance-sample" aria-hidden="true">
+            <span className={sampleClassName} aria-hidden="true">
               {option.sample}
             </span>
             <span className="docs-appearance-tile-label" aria-hidden="true">

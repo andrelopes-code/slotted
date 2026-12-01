@@ -27,6 +27,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     weight: 700,
     tracking: -0.01,
     shadows: 'none',
+    focus: 'edge',
     motion: 0.75,
   }),
   /* Book and newspaper typography: an old-style serif, ink accent, open measure. */
@@ -46,6 +47,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     spacing: 1.1,
     shadows: 'none',
     ring: 1.5,
+    focus: 'edge',
   }),
   /* Tonal systems: a purple seed, pill buttons, round containers, larger targets. */
   preset('Tonal', 'Pill buttons, purple', {
@@ -63,6 +65,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     height: 40,
     spacing: 1.15,
     ring: 3,
+    focus: 'soft',
     motion: 1.25,
   }),
   /* Enterprise product suites: square, flat, tall fields, regular-weight labels. */
@@ -79,6 +82,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     tracking: 0.01,
     height: 40,
     shadows: 'none',
+    focus: 'halo',
     motion: 0.75,
   }),
   /* Consumer apps: rounded type, pills, deep shadows, unhurried motion. */
@@ -97,6 +101,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     spacing: 1.15,
     shadows: 'deep',
     ring: 3,
+    focus: 'soft',
     motion: 1.25,
   }),
   /* Neo-brutalism: a 2px line, square corners, an offset shadow in the ink. */
@@ -115,6 +120,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     height: 38,
     shadows: 'hard',
     ring: 3,
+    focus: 'edge',
     motion: 0.5,
   }),
   /* Scandinavian calm: muted sage, a humanist sans, soft corners. */
@@ -130,6 +136,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     weight: 500,
     height: 36,
     spacing: 1.1,
+    focus: 'soft',
     motion: 1.25,
   }),
   /* Developer tools: monospace, dense, square, no motion. */
@@ -148,6 +155,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     spacing: 0.85,
     shadows: 'none',
     ring: 1.5,
+    focus: 'edge',
     motion: 0,
   }),
   /* Data-heavy screens: small type, compact rows, a teal accent. */
@@ -165,6 +173,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     height: 30,
     spacing: 0.92,
     shadows: 'none',
+    focus: 'edge',
     motion: 0.5,
   }),
   /* Saturated product marketing: bold pink, pills, a heavier line. */
@@ -183,6 +192,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     height: 36,
     shadows: 'deep',
     ring: 3,
+    focus: 'glow',
   }),
   /* Luxury retail: a transitional serif, bronze, wide tracking, slow motion. */
   preset('Atelier', 'Serif, bronze, wide', {
@@ -201,6 +211,7 @@ export const PRESETS: readonly AppearancePreset[] = [
     spacing: 1.3,
     shadows: 'none',
     ring: 1.5,
+    focus: 'soft',
     motion: 1.5,
   }),
 ];

@@ -23,6 +23,7 @@ export interface Appearance {
   spacing: number;
   shadows: Shadows;
   ring: number;
+  focus: Focus;
   motion: number;
 }
 
@@ -38,6 +39,7 @@ export type Font =
   | 'mono';
 
 export type Shadows = 'none' | 'default' | 'deep' | 'hard';
+export type Focus = 'halo' | 'edge' | 'soft' | 'glow';
 export type SeedKey = 'accent' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
 /** The default theme as shipped: the base every written declaration is measured against. */
@@ -59,15 +61,20 @@ export const THEME_APPEARANCE: Appearance = {
   spacing: 1,
   shadows: 'default',
   ring: 2,
+  focus: 'halo',
   motion: 1,
 };
 
-/** The site's own appearance: the theme with a teal accent, black grays and 8px corners. */
+/**
+ * The site's own appearance: the theme with a teal accent, black grays, 8px
+ * corners and the focus ring drawn over a field's border.
+ */
 export const DEFAULT_APPEARANCE: Appearance = {
   ...THEME_APPEARANCE,
   accent: '#0d9488',
   neutral: '#000000',
   radius: 8,
+  focus: 'edge',
 };
 
 /** The default theme's own seeds (`@slotted/themes` › default), in effect while a seed is empty. */
@@ -162,6 +169,52 @@ export const SHADOWS: readonly { value: Shadows; label: string }[] = [
   { value: 'hard', label: 'Hard' },
 ];
 
+/**
+ * How a focused field draws its ring: the distance between the frame and the
+ * outline (`--slotted-control-focus-ring-offset`), and the shadow under it
+ * (`--slotted-control-shadow-focus-geometry`), which every field paints in the
+ * ring's color. Buttons and the other controls keep their own ring.
+ */
+export interface FocusStyle {
+  value: Focus;
+  label: string;
+  offset: string;
+  geometry: string;
+}
+
+/* The outline over the field's border, the documented flush ring. */
+const BORDER_EDGE = 'calc(var(--slotted-control-border-width) * -1)';
+
+export const FOCUSES: readonly FocusStyle[] = [
+  /* The theme's own: the ring off the frame, over a lift in the ring's color. */
+  {
+    value: 'halo',
+    label: 'Halo',
+    offset: 'var(--slotted-focus-ring-offset)',
+    geometry: '0 1px 4px -1px',
+  },
+  /* The ring inside the frame, over the border: nothing outside the box changes. */
+  {
+    value: 'edge',
+    label: 'Edge',
+    offset: 'calc(var(--slotted-focus-ring-width) * -1)',
+    geometry: '0 0 0 0',
+  },
+  /* The ring over the border, and a translucent band of its color around it. */
+  {
+    value: 'soft',
+    label: 'Soft',
+    offset: BORDER_EDGE,
+    geometry: [
+      '0 0 0 calc(var(--slotted-focus-ring-width) + 2px)',
+      'color-mix(in oklab, var(--slotted-focus-ring-color) 28%, transparent),',
+      '0 0 0 0',
+    ].join(' '),
+  },
+  /* The ring over the border, and a blurred light of its color around it. */
+  { value: 'glow', label: 'Glow', offset: BORDER_EDGE, geometry: '0 0 12px 0' },
+];
+
 /* Versioned: an appearance stored under the theme's own default would hide the site's. */
 export const APPEARANCE_STORAGE_KEY = 'docs-appearance-v2';
 export const APPEARANCE_CSS_KEY = 'docs-appearance-css-v2';
@@ -239,8 +292,13 @@ export function appearanceCss(appearance: Appearance): string {
   if (declarations.length === 0) return '';
 
   const body = declarations.map(([name, value]) => `${name}: ${value};`).join(' ');
+  const invalid = invalidDeclarations(appearance)
+    .map(([name, value]) => `${name}: ${value};`)
+    .join(' ');
 
-  return `:root, [data-slotted-theme] { ${body} }`;
+  return invalid
+    ? `:root, [data-slotted-theme] { ${body} } [data-invalid] { ${invalid} }`
+    : `:root, [data-slotted-theme] { ${body} }`;
 }
 
 /** The same rule, one declaration per line, for an application's stylesheet. */
@@ -251,12 +309,24 @@ export function appearanceStylesheet(appearance: Appearance): string {
     ? '/* Load after the theme. The theme root carries data-slotted-seeds. */'
     : '/* Load after the theme. */';
 
+  const invalid = invalidDeclarations(appearance);
+  const invalidRule = invalid.length
+    ? [
+        '',
+        '/* Mixes the ring color, so it resolves again where an invalid control retargets it. */',
+        '[data-invalid] {',
+        ...invalid.map(([name, value]) => `  ${name}: ${value};`),
+        '}',
+      ]
+    : [];
+
   return [
     note,
     ':root,',
     '[data-slotted-theme] {',
     ...declarations.map(([name, value]) => `  ${name}: ${value};`),
     '}',
+    ...invalidRule,
     '',
   ].join('\n');
 }
@@ -308,6 +378,7 @@ export function appearanceDeclarations(a: Appearance): [string, string][] {
 
   if (a.shadows !== d.shadows) out.push(...shadowDeclarations(a.shadows));
   if (a.ring !== d.ring) out.push(['--slotted-focus-ring-width', px(a.ring)]);
+  if (a.focus !== d.focus) out.push(...focusDeclarations(a.focus));
   if (a.motion !== d.motion) {
     for (const [step, ms] of Object.entries(DURATIONS_MS)) {
       out.push([
@@ -349,6 +420,8 @@ function sanitize(stored: Partial<Appearance>): Appearance {
   if (!SHADOWS.some((item) => item.value === out.shadows)) {
     out.shadows = DEFAULT_APPEARANCE.shadows;
   }
+
+  if (!FOCUSES.some((item) => item.value === out.focus)) out.focus = DEFAULT_APPEARANCE.focus;
 
   return out;
 }
@@ -401,6 +474,27 @@ function shadowDeclarations(shadows: Shadows): [string, string][] {
     `--slotted-shadow-${step}`,
     value,
   ]);
+}
+
+function focusDeclarations(focus: Focus): [string, string][] {
+  const style = FOCUSES.find((item) => item.value === focus);
+  if (!style) return [];
+
+  return [
+    ['--slotted-control-focus-ring-offset', style.offset],
+    ['--slotted-control-shadow-focus-geometry', style.geometry],
+  ];
+}
+
+/**
+ * A geometry that names the ring color resolves it where it is declared, and an
+ * invalid control retargets that color on itself (`docs/token-foundation.md`),
+ * so the declaration is repeated there.
+ */
+function invalidDeclarations(a: Appearance): [string, string][] {
+  if (!FOCUSES.find((item) => item.value === a.focus)?.geometry.includes('var(')) return [];
+
+  return focusDeclarations(a.focus).filter(([name]) => name.endsWith('geometry'));
 }
 
 function writeAppearance(css: string, seeds: boolean, custom: string): void {

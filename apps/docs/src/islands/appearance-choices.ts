@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import { FONTS, type Appearance, type Font } from '../lib/appearance';
+import { FOCUSES, FONTS, type Appearance, type Focus, type Font } from '../lib/appearance';
 import { BORDERS, DENSITIES, RADII, WEIGHTS } from '../lib/appearance-options';
 
 interface Tile<T> {
@@ -20,6 +20,17 @@ export const FONT_TILES: readonly Tile<Font>[] = FONTS.map((font) => ({
   label: font.label,
   sample: 'Aa',
   style: { '--sample-font': font.stack } as CSSProperties,
+}));
+
+/* Each tile draws a focused field with the style's own offset and shadow. */
+export const FOCUS_TILES: readonly Tile<Focus>[] = FOCUSES.map((focus) => ({
+  value: focus.value,
+  label: focus.label,
+  sample: '',
+  style: {
+    '--sample-focus-offset': focus.offset,
+    '--sample-focus-geometry': focus.geometry,
+  } as CSSProperties,
 }));
 
 export const BORDER_SEGMENTS = BORDERS.map((width) => ({

@@ -7,6 +7,7 @@ import {
   DENSITY_SEGMENTS,
   densityOf,
   densityValues,
+  FOCUS_TILES,
   FONT_TILES,
   RADIUS_SEGMENTS,
   WEIGHT_SEGMENTS,
@@ -133,6 +134,16 @@ export default function AppearanceCustomize({ appearance, onChange }: Appearance
           options={SHADOWS}
           onChange={(shadows) => {
             onChange({ shadows: shadows as Shadows });
+          }}
+        />
+        <AppearanceTiles
+          label="Focus"
+          columns={4}
+          value={appearance.focus}
+          options={FOCUS_TILES}
+          sampleClassName="docs-appearance-focus"
+          onChange={(focus) => {
+            onChange({ focus });
           }}
         />
         <AppearanceRanges specs={RANGES.depth} {...sectionProps} />

@@ -1,4 +1,4 @@
-import { DEFAULT_APPEARANCE, FONTS, SHADOWS, type Appearance } from './appearance';
+import { DEFAULT_APPEARANCE, FOCUSES, FONTS, SHADOWS, type Appearance } from './appearance';
 
 export interface Swatch {
   name: string;
@@ -99,7 +99,7 @@ export const SECTION_KEYS: Readonly<Record<SectionKey, (keyof Appearance)[]>> = 
   shape: ['radius', 'pill', 'border'],
   type: ['font', 'weight', 'textScale', 'tracking'],
   space: ['height', 'spacing'],
-  depth: ['shadows', 'ring', 'motion'],
+  depth: ['shadows', 'focus', 'ring', 'motion'],
 };
 
 export function sectionDefaults(section: SectionKey): Partial<Appearance> {
@@ -132,6 +132,7 @@ export function shuffleAppearance(random: () => number = Math.random): Appearanc
     height: density.height,
     spacing: density.spacing,
     shadows,
+    focus: pick(FOCUSES, random).value,
   };
 }
 

@@ -313,6 +313,32 @@
     line-height: 1;
   }
 
+  /*
+   * A field in its focused state, drawn with the tile's own offset and shadow
+   * and the theme's ring, so the tile shows the ring width and color in effect.
+   */
+  .docs-appearance-focus {
+    position: relative;
+    inline-size: 70%;
+    block-size: 1.125rem;
+    border: var(--slotted-control-border-width) solid var(--slotted-border-strong);
+    border-radius: min(var(--slotted-control-radius), 0.5625rem);
+    background: var(--slotted-control-surface);
+    box-shadow: var(--sample-focus-geometry) var(--slotted-focus-ring-color);
+    outline: var(--slotted-focus-ring-width) solid var(--slotted-focus-ring-color);
+    outline-offset: var(--sample-focus-offset);
+  }
+
+  /* The caret: the field is the one a person types in. */
+  .docs-appearance-focus::after {
+    position: absolute;
+    inset-block: 0.25rem;
+    inset-inline-start: 0.4375rem;
+    inline-size: 1px;
+    background: var(--slotted-text);
+    content: '';
+  }
+
   .docs-appearance-tile-label {
     max-inline-size: 100%;
     overflow: hidden;
