@@ -166,632 +166,7 @@ export interface ContentSheetOptions {
 }
 
 export function attachSheet(layer: HTMLElement, panel: HTMLElement, options: SheetOptions): Sheet {
-  const document = layer.ownerDocument;
-  const view = document.defaultView;
-  const markers = document.createElement('div');
-  markers.setAttribute('data-part', 'stops');
-  markers.setAttribute('data-part-stops', '');
-  /**
-   * Two lengths the stylesheet resolves — the reserve above a content sheet
-   * and the size step — held by probes that stay in the layer, so the layout
-   * that places the panel measures them too and reading them lays nothing out.
-   */
-  const probe = (length: string) => {
-    const element = document.createElement('div');
-    element.style.cssText = `position:absolute;inset-inline-start:0;inset-block-start:0;inline-size:0;block-size:${length};visibility:hidden;pointer-events:none`;
-    markers.append(element);
-    return element;
-  };
-  const reserve = probe(options.reserve);
-  const step = probe(options.step);
-  const stopsBox = document.createElement('div');
-  stopsBox.style.display = 'contents';
-  markers.append(stopsBox);
-  layer.append(markers);
-
-  let stops: number[] = [];
-  let span = 0;
-  /** Whether the stops have been laid out since this sheet last opened. */
-  let laidOut = false;
-
-  /**
-   * How far the panel's top is from the top of what scrolls: the layer's
-   * height, or nothing while the spacer is folded away (see `anchor`).
-   */
-  let shift = 0;
-  /** Where the sheet is, in the coordinates of an unfolded layer. */
-  const position = () => layer.scrollTop + shift;
-  const at = () => (span > 0 ? Math.min(position(), span) / span : 0);
-
-  /**
-   * The panel's content height. In one scroll the rows take their content and
-   * a last row takes what is left, so the parts' heights add up to the
-   * content's; with a `body` that scrolls inside a panel of fixed height, its
-   * scroll height is what it holds.
-   */
-  const natural = () => {
-    const body = options.body?.() ?? null;
-    if (body !== null) return contentLength(panel, body);
-    /* Heights and not positions: a sticky part is drawn away from where it stands. */
-    let total = 0;
-    let parts = 0;
-    for (const child of panel.children) {
-      if (!(child instanceof HTMLElement) || child.offsetHeight === 0) continue;
-      total += child.offsetHeight;
-      parts += 1;
-    }
-    const gap = Number.parseFloat(view?.getComputedStyle(panel).rowGap ?? '') || 0;
-    return panel.clientTop + total + Math.max(0, parts - 1) * gap;
-  };
-
-  /** The rest, as a fraction: the content's height capped short of the layer, or the size step. */
-  let restAt = 1;
-
-  /** Everything the stops need, read and nothing written. */
-  const measure = () => {
-    const height = layer.clientHeight;
-    const own = natural();
-    const scrolls = own > height + SAME_PX;
-    const rest =
-      height <= 0
-        ? 1
-        : options.content()
-          ? Math.min(own, height - reserve.offsetHeight) / height
-          : Math.min(step.offsetHeight, height) / height;
-    const snaps = orderSnapPoints(options.snapPoints());
-    /* Past the top of a panel taller than the layer the content scrolls: it is no stop, the top is. */
-    const candidates =
-      snaps.length === 0 ? [rest] : options.content() && !scrolls ? [...snaps, rest] : snaps;
-    const laid = [...new Set(candidates)].filter((stop) => stop > 0).sort((a, b) => a - b);
-    if (scrolls && (options.expand?.() ?? true) && (laid.at(-1) ?? 0) < 1) laid.push(1);
-    return { height, rest, scrolls, stops: laid };
-  };
-
-  /** The signature of what was last written, so a layout that changed nothing writes nothing. */
-  let written = '';
-  const apply = (measured: ReturnType<typeof measure>) => {
-    span = measured.height;
-    if (shift > 0) shift = span;
-    restAt = measured.rest;
-    stops = measured.stops;
-    const positions = [...(options.dismissible() ? [0] : []), ...stops].map((stop) =>
-      Math.round(stop * span),
-    );
-    const top = Math.round((stops.at(-1) ?? 1) * span);
-    const floor = Math.round((stops[0] ?? 1) * span);
-    const signature = `${String(measured.scrolls)} ${String(top)} ${String(floor)} ${positions.join(',')}`;
-    if (signature === written) return;
-    written = signature;
-    layer.toggleAttribute('data-sheet-scrolls', measured.scrolls);
-    panel.style.setProperty('--slotted-sheet-height', `${String(top)}px`);
-    layer.style.setProperty('--slotted-sheet-floor', `${String(floor)}px`);
-    stopsBox.replaceChildren(
-      ...positions.map((offset) => {
-        const marker = document.createElement('div');
-        marker.setAttribute('data-part', 'stop');
-        marker.setAttribute('data-part-stop', '');
-        marker.style.insetBlockStart = `${String(offset)}px`;
-        return marker;
-      }),
-    );
-  };
-
-  const lay = () => {
-    apply(measure());
-  };
-
-  /** The fraction a resting scroll is at: the stop it sits on, exactly. */
-  const resting = (): number | 'close' => {
-    const top = position();
-    if (options.dismissible() && top <= SAME_PX) return 'close';
-    const stop = stops.find((value) => Math.abs(value * span - top) <= SAME_PX);
-    return stop ?? at();
-  };
-
-  const markTop = () => {
-    const top = stops.at(-1);
-    layer.toggleAttribute(
-      'data-top-stop',
-      top !== undefined && Math.abs(top * span - position()) <= SAME_PX,
-    );
-  };
-
-  /**
-   * Content past the top is read with the snap off (`data-sheet-content`):
-   * with it on, any layout — a render, a row arriving — re-snaps the panel to
-   * its start and throws the reader back to the top of the list. The snap is
-   * back the moment the sheet is below the top again. The sticky resizer and
-   * header have content under them from then on (`data-stuck`), and paint a
-   * surface of their own only then.
-   */
-  let reading = false;
-  const read = (on: boolean) => {
-    if (on === reading) return;
-    reading = on;
-    layer.toggleAttribute('data-sheet-content', on);
-    stick(on);
-  };
-  /* shortcut: a header or resizer mounted while content is read stays unmarked until the next
-     crossing; observe the panel's children when a consumer mounts one there. */
-  const stick = (on: boolean) => {
-    for (const part of panel.querySelectorAll(
-      ':scope > [data-part="resizer"], :scope > [data-part="header"]',
-    ))
-      part.toggleAttribute('data-stuck', on);
-  };
-
-  /**
-   * While content is read and no finger is down, the spacer above the panel is
-   * folded away (`data-sheet-anchored`) and `scrollTop` moves by as much in the
-   * same frame, so nothing on screen moves. The top of the content is then the
-   * top of what scrolls: a fling out of the content ends there, on the
-   * platform's own edge, as a nested list's does. Neither a written
-   * `scrollTop` nor a hidden overflow ends a fling in Chrome; an edge does. A
-   * finger on the sheet unfolds it first, so a pull from the top of the
-   * content goes on moving the sheet down.
-   */
-  const anchor = (on: boolean) => {
-    if (on === shift > 0) return;
-    const top = position();
-    shift = on ? span : 0;
-    layer.toggleAttribute('data-sheet-anchored', on);
-    layer.scrollTop = top - shift;
-  };
-
-  /** Off while a mouse drags, so a written `scrollTop` is not snapped under it. */
-  let dragging = false;
-  /** Fingers on the sheet: a scroll they move is a hand's, one without them a fling's. */
-  let fingers = 0;
-  /** The travel in flight: the panel's offset from where the scroll already is, easing to nothing. */
-  let travel: Animation | null = null;
-  /**
-   * Ends a travel where it is drawn: the scroll takes the offset the panel
-   * still had, so a finger that lands on a moving sheet holds it there.
-   */
-  const halt = () => {
-    if (travel === null) return;
-    const offset =
-      view === null ? 0 : new view.DOMMatrixReadOnly(view.getComputedStyle(panel).transform).m42;
-    travel.onfinish = null;
-    travel.cancel();
-    arrived();
-    layer.scrollTop -= offset;
-  };
-  /** The scrim's dim layer along a travel, which the scroll that already landed would drive. */
-  let dimming: Animation | null = null;
-  /** What a travel wrote for its run, taken back: the snap, and the offset held for its first frame. */
-  const arrived = () => {
-    travel = null;
-    dimming?.cancel();
-    dimming = null;
-    panel.style.removeProperty('transform');
-    layer.removeAttribute('data-sheet-travel');
-    layer.style.removeProperty('--slotted-sheet-dim');
-    layer.style.removeProperty('--slotted-sheet-travel');
-    layer.removeAttribute('data-sheet-moving');
-    /* An opening keeps it off until its own travel: the stops it would snap to are not laid out. */
-    if (!dragging && laidOut) layer.style.removeProperty('scroll-snap-type');
-  };
-  /** Between an opening's first frame, out of sight, and its arrival: that bottom is no close. */
-  let entering = false;
-  /**
-   * Whether the stops moved under the sheet since it last settled: its
-   * content was resized, and the sheet scrolled to keep its place or to snap
-   * to the new stops. Such a scroll settles nothing unless the reader moved
-   * the sheet too (`asked`): a hand, a wheel, a key, a drag or a travel.
-   */
-  let resized = false;
-  let asked = false;
-  /** A close already asked for at the release, which the travel's end does not ask for again. */
-  let told = false;
-  const settle = () => {
-    moving = false;
-    /* Nothing is laid out to settle on yet: the stops come with the opening's frame. */
-    if (dragging || travel !== null || !laidOut) return;
-    if (entering) {
-      if (position() <= SAME_PX) return;
-      entering = false;
-    }
-    markTop();
-    const inContent = position() > span + SAME_PX;
-    read(inContent);
-    if (inContent && fingers === 0) anchor(true);
-    const reader = (asked || !resized) && !told;
-    asked = false;
-    resized = false;
-    told = false;
-    const rested = resting();
-    if (reader) options.onSettle(rested);
-    if (reader && rested === 'close') refusedLater();
-    if (rested === 'close') options.onHidden?.();
-  };
-
-  /** Where the hand held the sheet, for the velocity its release reads. */
-  let samples: ExtentSample[] = [];
-  const touched = (event: TouchEvent) => {
-    const before = fingers;
-    fingers = event.touches.length;
-    if (fingers > 0 && before === 0) samples = [];
-    if (fingers > 0) told = false;
-    if (fingers > 0) halt();
-    if (fingers > 0) anchor(false);
-    else if (reading) anchor(true);
-    /* A cancelled touch is the browser's: it decides nothing. */
-    if (fingers === 0 && before > 0 && event.type === 'touchend') released(event.timeStamp);
-  };
-
-  /** The last finger lifted: an open stop is the snap's, which the finger's scroll already runs. */
-  const released = (time: number) => {
-    const moved = samples.length > 1;
-    const velocity = extentVelocity(samples, time);
-    samples = [];
-    if (!moved || dragging || entering || !laidOut || reading) return;
-
-    land(velocity, true);
-  };
-
-  /**
-   * Where a released hand sends the sheet, by `settleExtent`. A close is a
-   * close travel from where the scroll stands, asked for as it starts, as a
-   * press on the scrim asks for it before its travel. `snap` leaves an open
-   * stop to the platform's snap.
-   */
-  const land = (velocity: number, snap: boolean) => {
-    const landing = settleExtent({
-      dismissible: options.dismissible(),
-      fraction: at(),
-      span,
-      stops,
-      velocity,
-    });
-    if (landing !== 'close' && snap) return;
-
-    glide(landing === 'close' ? 0 : landing * span, true);
-    /* No travel to wait for: the jump has landed. */
-    if (travel === null) {
-      settle();
-      return;
-    }
-
-    if (landing !== 'close') return;
-
-    told = true;
-    options.onSettle('close');
-    refusedLater();
-  };
-  layer.addEventListener('touchstart', touched, { passive: true });
-  layer.addEventListener('touchend', touched, { passive: true });
-  layer.addEventListener('touchcancel', touched, { passive: true });
-
-  const native = view !== null && 'onscrollend' in view;
-  let idle: ReturnType<typeof setTimeout> | undefined;
-  /** Between the first scroll event and the settle: a written position would cut it short. */
-  let moving = false;
-  const scrolled = (event: Event) => {
-    moving = true;
-    if (fingers > 0) asked = true;
-    if (fingers > 0) samples = addExtentSample(samples, { at: event.timeStamp, fraction: at() });
-    const top = position();
-    /* Past the top the content is read with no snap, from the frame the scroll gets there. */
-    if (!reading && top > span + SAME_PX) read(true);
-    else if (reading && top < span - SAME_PX) read(false);
-    options.onScroll?.(at());
-    if (native) return;
-    clearTimeout(idle);
-    idle = setTimeout(settle, SCROLL_IDLE_MS);
-  };
-  layer.addEventListener('scroll', scrolled, { passive: true });
-  /* A wheel, or a key that scrolls the layer rather than a control in it. */
-  const steered = (event: Event) => {
-    const target = event.target as Element | null;
-    if (event.type === 'keydown' && target?.closest?.(CONTROLS) != null) return;
-    asked = true;
-  };
-  layer.addEventListener('wheel', steered, { passive: true });
-  layer.addEventListener('keydown', steered);
-  if (native) layer.addEventListener('scrollend', settle);
-
-  const observer =
-    typeof ResizeObserver === 'undefined'
-      ? null
-      : new ResizeObserver(() => {
-          /* The first report, and any before the opening has laid out, is the opening's. */
-          if (!laidOut) return;
-          /* Content scrolled past the top keeps its place; a sheet on a stop keeps its stop,
-             and a sheet at the height of its content follows the content. */
-          const raw = position();
-          const scrolled = raw > span + SAME_PX;
-          const extent = at();
-          const atRest = options.content() && Math.abs(raw - nearestRest() * span) <= SAME_PX;
-          const before = written;
-          lay();
-          if (written !== before) resized = true;
-          /* A scroll in flight — an opening, a close, a fling — keeps going. */
-          if (entering || moving || written === before) return;
-          const wanted = (scrolled ? raw : (atRest ? nearestRest() : extent) * span) - shift;
-          if (Math.abs(layer.scrollTop - wanted) > 1) layer.scrollTop = wanted;
-        });
-  observer?.observe(layer);
-  observer?.observe(panel);
-  /**
-   * The panel is held at least as tall as its highest stop, so content that
-   * shrinks leaves the panel's own size as it was: its rows are watched too,
-   * and a row mounted later is watched from then on.
-   */
-  const watchRows = () => {
-    for (const child of panel.children) observer?.observe(child);
-  };
-  watchRows();
-  const rows = typeof MutationObserver === 'undefined' ? null : new MutationObserver(watchRows);
-  rows?.observe(panel, { childList: true });
-
-  /** The opening in flight, and how to call it off. */
-  let pending: (() => void) | null = null;
-  /** A document with no layout engine reads and writes at once, as `afterLayout` does there. */
-  const deferred = view !== null && typeof view.ResizeObserver === 'function';
-  const nextFrame = (work: () => void) => {
-    if (!deferred) {
-      work();
-      return () => undefined;
-    }
-    const id = view.requestAnimationFrame(work);
-    return () => view.cancelAnimationFrame(id);
-  };
-
-  const nearestRest = () =>
-    stops.reduce(
-      (best, stop) => (Math.abs(stop - restAt) < Math.abs(best - restAt) ? stop : best),
-      stops[0] ?? restAt,
-    );
-
-  /**
-   * The time and curve of a travel up (`enter`) or down (`exit`): the sheet's
-   * tokens as `sheet.css` resolves them on the layer, or the foundation's where
-   * the stylesheet is not loaded.
-   */
-  const slide = (exit: boolean): KeyframeAnimationOptions | null => {
-    if (view === null) return null;
-    const style = view.getComputedStyle(layer);
-    const read = (name: string) => style.getPropertyValue(name).trim();
-    const duration = milliseconds(
-      read(exit ? '--_sheet-exit-duration' : '--_sheet-slide-duration') ||
-        read(exit ? '--slotted-duration-medium' : '--slotted-duration-long'),
-    );
-    if (duration === null) return null;
-    return {
-      duration,
-      easing:
-        read(exit ? '--_sheet-exit-easing' : '--_sheet-slide-easing') ||
-        read(exit ? '--slotted-easing-exit' : '--slotted-easing-standard') ||
-        'ease',
-    };
-  };
-
-  /**
-   * The scroll is put on `top` at once — a stop, so the snap keeps it — and
-   * the panel is drawn where it was and animated there. A travel with no
-   * motion — reduced motion, no Web Animations, no distance — is the jump.
-   */
-  const glide = (top: number, smooth: boolean) => {
-    asked = true;
-    halt();
-    const from = layer.scrollTop;
-    const reduced =
-      typeof view?.matchMedia === 'function' &&
-      view.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timing =
-      smooth && !reduced && typeof panel.animate === 'function' && Math.abs(top - from) > 1
-        ? slide(top < from)
-        : null;
-    scrollLayer(layer, top);
-    if (timing === null) return;
-    const offset = `translateY(${String(layer.scrollTop - from)}px)`;
-    /* The panel's snap area is its transformed box: snapped, the scroll would follow the offset. */
-    layer.style.scrollSnapType = 'none';
-    /* An animation made after this frame's style applies from the next one; the scroll lands in this one. */
-    panel.style.transform = offset;
-    /* Set again in the task a halted travel took it away in: the hold runs on, uncancelled. */
-    layer.setAttribute('data-sheet-moving', '');
-    try {
-      travel = panel.animate([{ transform: offset }, { transform: 'none' }], timing);
-    } catch {
-      /* An easing the engine cannot parse: the jump. */
-      arrived();
-      return;
-    }
-    travel.onfinish = () => {
-      arrived();
-      settle();
-    };
-    dim(from, layer.scrollTop, timing);
-    /* A transform takes no part in sticky positioning: closed, the scroll would stick the footer to the panel's top. */
-    if (layer.scrollTop <= SAME_PX) {
-      layer.style.setProperty('--slotted-sheet-travel', `${String(from - layer.scrollTop)}px`);
-    }
-  };
-
-  /**
-   * The dim layer from where the panel is drawn to where it goes, on the
-   * travel's curve. Its value is held on the layer for the first frame, as the
-   * panel's offset is; it is whole from the lowest stop up, so a travel across
-   * that stop reaches it at the point of the curve where the panel does.
-   */
-  const dim = (from: number, to: number, timing: KeyframeAnimationOptions) => {
-    const backdrop = layer.querySelector<HTMLElement>(':scope > [data-part="backdrop"]');
-    if (backdrop === null) return;
-    const floor = Math.round((stops[0] ?? 1) * span);
-    const share = (top: number) => (floor > 0 ? Math.min(top / floor, 1) : 1);
-    const keyframes: Keyframe[] = [{ opacity: share(from) }, { opacity: share(to) }];
-    if ((from - floor) * (to - floor) < 0) {
-      keyframes.splice(1, 0, { offset: (floor - from) / (to - from), opacity: 1 });
-    }
-    layer.style.setProperty('--slotted-sheet-dim', String(share(from)));
-    layer.setAttribute('data-sheet-travel', '');
-    try {
-      dimming = backdrop.animate(keyframes, { ...timing, pseudoElement: '::before' });
-    } catch {
-      /* No pseudo-element animations: the layer is held at the start until the panel arrives. */
-    }
-  };
-
-  /** The open state the family last told, under `sync`. */
-  let shown = false;
-  let refusal: ReturnType<typeof setTimeout> | undefined;
-  /* A frame later the state of an accepted close is not there yet, and reading it then brought a closing sheet back up. */
-  const refusedLater = () => {
-    clearTimeout(refusal);
-    refusal = setTimeout(() => {
-      if (shown && at() === 0) scrollToExtent(nearestRest(), true);
-    }, REFUSED_CLOSE_MS);
-  };
-
-  const scrollToExtent = (extent: number, smooth: boolean) => {
-    anchor(false);
-    glide(extent * span, smooth);
-  };
-
-  const sheet: Sheet = {
-    layout(extent) {
-      pending?.();
-      pending = null;
-      halt();
-      anchor(false);
-      read(false);
-      lay();
-      laidOut = true;
-      layer.style.removeProperty('scroll-snap-type');
-      layer.setAttribute('data-sheet-ready', '');
-      layer.scrollTop = extent * span;
-      markTop();
-    },
-
-    rest: nearestRest,
-
-    stops: () => stops,
-
-    busy: () => entering || !laidOut,
-
-    enter(extent) {
-      pending?.();
-      entering = true;
-      laidOut = false;
-      layer.removeAttribute('data-sheet-ready');
-      /* Off before the exit is cut short, and until the travel starts: the scroll lands between stops, and the snap would jump it to one. */
-      layer.style.scrollSnapType = 'none';
-      halt();
-      anchor(false);
-      read(false);
-      let measured: ReturnType<typeof measure> | null = null;
-      let cancelFrame: () => void = () => undefined;
-      let cancelStart: () => void = () => undefined;
-      const cancelRead = afterLayout(
-        document,
-        () => {
-          measured = measure();
-        },
-        () => {
-          cancelFrame = nextFrame(() => {
-            if (measured === null) return;
-            apply(measured);
-            laidOut = true;
-            /* The snap comes on with the stops it snaps to; before, it snapped the panel's end. */
-            layer.setAttribute('data-sheet-ready', '');
-            cancelStart = afterLayout(document, () => {
-              const target = extent ?? nearestRest();
-              scrollToExtent(target, true);
-              if (travel === null) layer.style.removeProperty('scroll-snap-type');
-              /* An opening that arrived at once — reduced motion, no Web Animations — is over. */
-              if (Math.abs(position() - target * span) <= SAME_PX) entering = false;
-            });
-          });
-        },
-      );
-      pending = () => {
-        cancelRead();
-        cancelFrame();
-        cancelStart();
-      };
-    },
-
-    scrollTo: scrollToExtent,
-
-    sync(open, extent) {
-      if (open === shown) return;
-
-      shown = open;
-      if (open) sheet.enter(extent);
-      else if (at() > 0) scrollToExtent(0, true);
-    },
-
-    at,
-
-    drag() {
-      halt();
-      anchor(false);
-      dragging = true;
-      asked = true;
-      const from = layer.scrollTop;
-      layer.style.scrollSnapType = 'none';
-      return {
-        move(distance) {
-          layer.scrollTop = from + distance;
-        },
-        end(velocity) {
-          if (velocity !== undefined) {
-            layer.style.removeProperty('scroll-snap-type');
-            dragging = false;
-            land(velocity, false);
-            return;
-          }
-
-          const top = layer.scrollTop;
-          const positions = [...(options.dismissible() ? [0] : []), ...stops].map(
-            (stop) => stop * span,
-          );
-          const nearest = positions.reduce(
-            (best, value) => (Math.abs(value - top) < Math.abs(best - top) ? value : best),
-            positions[0] ?? top,
-          );
-          layer.style.removeProperty('scroll-snap-type');
-          dragging = false;
-          glide(nearest, true);
-          /* No travel to wait for: the jump has landed, or there was nowhere to go. */
-          if (travel === null) settle();
-        },
-      };
-    },
-
-    destroy() {
-      pending?.();
-      travel?.cancel();
-      arrived();
-      observer?.disconnect();
-      rows?.disconnect();
-      clearTimeout(idle);
-      clearTimeout(refusal);
-      layer.removeEventListener('scroll', scrolled);
-      layer.removeEventListener('wheel', steered);
-      layer.removeEventListener('keydown', steered);
-      layer.removeEventListener('touchstart', touched);
-      layer.removeEventListener('touchend', touched);
-      layer.removeEventListener('touchcancel', touched);
-      layer.removeEventListener('scrollend', settle);
-      markers.remove();
-      panel.style.removeProperty('--slotted-sheet-height');
-      layer.style.removeProperty('--slotted-sheet-floor');
-      layer.removeAttribute('data-top-stop');
-      layer.removeAttribute('data-sheet-scrolls');
-      layer.removeAttribute('data-sheet-content');
-      stick(false);
-      layer.removeAttribute('data-sheet-anchored');
-      layer.removeAttribute('data-sheet-ready');
-      stopPull();
-    },
-  };
-  const stopPull =
-    options.grip === undefined ? () => undefined : pullByGrip(layer, options.grip, sheet);
-
-  return sheet;
+  return new SheetController(layer, panel, options);
 }
 
 /**
@@ -824,6 +199,729 @@ export function attachContentSheet(
     snapPoints: () => [],
     step: '0px',
   });
+}
+
+/** What `measure` reads, and nothing written. */
+interface Measured {
+  readonly height: number;
+  readonly rest: number;
+  readonly scrolls: boolean;
+  readonly stops: number[];
+}
+
+/** One sheet on one layer and panel, from `attachSheet` until `destroy`. */
+class SheetController implements Sheet {
+  private readonly view: (Window & typeof globalThis) | null;
+  private readonly markers: HTMLElement;
+  /**
+   * Two lengths the stylesheet resolves — the reserve above a content sheet
+   * and the size step — held by probes that stay in the layer, so the layout
+   * that places the panel measures them too and reading them lays nothing out.
+   */
+  private readonly reserve: HTMLElement;
+  private readonly step: HTMLElement;
+  private readonly stopsBox: HTMLElement;
+  private readonly native: boolean;
+  /** A document with no layout engine reads and writes at once, as `afterLayout` does there. */
+  private readonly deferred: boolean;
+  private readonly observer: ResizeObserver | null;
+  private readonly rows: MutationObserver | null;
+  private readonly stopPull: () => void;
+
+  private laidStops: number[] = [];
+  private span = 0;
+  /** Whether the stops have been laid out since this sheet last opened. */
+  private laidOut = false;
+  /**
+   * How far the panel's top is from the top of what scrolls: the layer's
+   * height, or nothing while the spacer is folded away (see `anchor`).
+   */
+  private shift = 0;
+  /** The rest, as a fraction: the content's height capped short of the layer, or the size step. */
+  private restAt = 1;
+  /** The signature of what was last written, so a layout that changed nothing writes nothing. */
+  private written = '';
+  private reading = false;
+
+  /** Off while a mouse drags, so a written `scrollTop` is not snapped under it. */
+  private dragging = false;
+  /** Fingers on the sheet: a scroll they move is a hand's, one without them a fling's. */
+  private fingers = 0;
+  /** The travel in flight: the panel's offset from where the scroll already is, easing to nothing. */
+  private travel: Animation | null = null;
+  /** The scrim's dim layer along a travel, which the scroll that already landed would drive. */
+  private dimming: Animation | null = null;
+  /** Between an opening's first frame, out of sight, and its arrival: that bottom is no close. */
+  private entering = false;
+  /**
+   * Whether the stops moved under the sheet since it last settled: its
+   * content was resized, and the sheet scrolled to keep its place or to snap
+   * to the new stops. Such a scroll settles nothing unless the reader moved
+   * the sheet too (`asked`): a hand, a wheel, a key, a drag or a travel.
+   */
+  private resized = false;
+  private asked = false;
+  /** A close already asked for at the release, which the travel's end does not ask for again. */
+  private told = false;
+  /** Where the hand held the sheet, for the velocity its release reads. */
+  private samples: ExtentSample[] = [];
+  private idle: ReturnType<typeof setTimeout> | undefined;
+  /** Between the first scroll event and the settle: a written position would cut it short. */
+  private moving = false;
+  /** The opening in flight, and how to call it off. */
+  private pending: (() => void) | null = null;
+  /** The open state the family last told, under `sync`. */
+  private shown = false;
+  private refusal: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(
+    private readonly layer: HTMLElement,
+    private readonly panel: HTMLElement,
+    private readonly options: SheetOptions,
+  ) {
+    const document = layer.ownerDocument;
+    this.view = document.defaultView;
+    this.markers = document.createElement('div');
+    this.markers.setAttribute('data-part', 'stops');
+    this.markers.setAttribute('data-part-stops', '');
+    this.reserve = this.probe(options.reserve);
+    this.step = this.probe(options.step);
+    this.stopsBox = document.createElement('div');
+    this.stopsBox.style.display = 'contents';
+    this.markers.append(this.stopsBox);
+    layer.append(this.markers);
+
+    this.native = this.view !== null && 'onscrollend' in this.view;
+    this.deferred = this.view !== null && typeof this.view.ResizeObserver === 'function';
+    this.listen();
+
+    this.observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(this.relayout);
+    this.observer?.observe(layer);
+    this.observer?.observe(panel);
+    this.watchRows();
+    this.rows =
+      typeof MutationObserver === 'undefined' ? null : new MutationObserver(this.watchRows);
+    this.rows?.observe(panel, { childList: true });
+
+    this.stopPull =
+      options.grip === undefined ? () => undefined : pullByGrip(layer, options.grip, this);
+  }
+
+  layout(extent: number) {
+    this.pending?.();
+    this.pending = null;
+    this.halt();
+    this.anchor(false);
+    this.read(false);
+    this.lay();
+    this.laidOut = true;
+    this.layer.style.removeProperty('scroll-snap-type');
+    this.layer.setAttribute('data-sheet-ready', '');
+    this.layer.scrollTop = extent * this.span;
+    this.markTop();
+  }
+
+  rest(): number {
+    return this.laidStops.reduce(
+      (best, stop) => (Math.abs(stop - this.restAt) < Math.abs(best - this.restAt) ? stop : best),
+      this.laidStops[0] ?? this.restAt,
+    );
+  }
+
+  stops(): readonly number[] {
+    return this.laidStops;
+  }
+
+  busy(): boolean {
+    return this.entering || !this.laidOut;
+  }
+
+  enter(extent: number | undefined) {
+    this.pending?.();
+    this.entering = true;
+    this.laidOut = false;
+    this.layer.removeAttribute('data-sheet-ready');
+    /* Off before the exit is cut short, and until the travel starts: the scroll lands between stops, and the snap would jump it to one. */
+    this.layer.style.scrollSnapType = 'none';
+    this.halt();
+    this.anchor(false);
+    this.read(false);
+
+    const document = this.layer.ownerDocument;
+    let measured: Measured | null = null;
+    let cancelFrame: () => void = () => undefined;
+    let cancelStart: () => void = () => undefined;
+    const cancelRead = afterLayout(
+      document,
+      () => {
+        measured = this.measure();
+      },
+      () => {
+        cancelFrame = this.nextFrame(() => {
+          if (measured === null) return;
+          this.apply(measured);
+          this.laidOut = true;
+          /* The snap comes on with the stops it snaps to; before, it snapped the panel's end. */
+          this.layer.setAttribute('data-sheet-ready', '');
+          cancelStart = afterLayout(document, () => this.rise(extent));
+        });
+      },
+    );
+    this.pending = () => {
+      cancelRead();
+      cancelFrame();
+      cancelStart();
+    };
+  }
+
+  scrollTo(extent: number, smooth: boolean) {
+    this.anchor(false);
+    this.glide(extent * this.span, smooth);
+  }
+
+  sync(open: boolean, extent?: number) {
+    if (open === this.shown) return;
+
+    this.shown = open;
+    if (open) this.enter(extent);
+    else if (this.at() > 0) this.scrollTo(0, true);
+  }
+
+  at(): number {
+    return this.span > 0 ? Math.min(this.position(), this.span) / this.span : 0;
+  }
+
+  drag(): { move(distance: number): void; end(velocity?: number): void } {
+    this.halt();
+    this.anchor(false);
+    this.dragging = true;
+    this.asked = true;
+    const from = this.layer.scrollTop;
+    this.layer.style.scrollSnapType = 'none';
+
+    return {
+      move: (distance) => {
+        this.layer.scrollTop = from + distance;
+      },
+      end: (velocity) => {
+        this.layer.style.removeProperty('scroll-snap-type');
+        this.dragging = false;
+        if (velocity === undefined) this.toNearest();
+        else this.land(velocity, false);
+      },
+    };
+  }
+
+  destroy() {
+    this.pending?.();
+    this.travel?.cancel();
+    this.arrived();
+    this.observer?.disconnect();
+    this.rows?.disconnect();
+    clearTimeout(this.idle);
+    clearTimeout(this.refusal);
+    this.unlisten();
+    this.markers.remove();
+    this.panel.style.removeProperty('--slotted-sheet-height');
+    this.layer.style.removeProperty('--slotted-sheet-floor');
+    this.layer.removeAttribute('data-top-stop');
+    this.layer.removeAttribute('data-sheet-scrolls');
+    this.layer.removeAttribute('data-sheet-content');
+    this.stick(false);
+    this.layer.removeAttribute('data-sheet-anchored');
+    this.layer.removeAttribute('data-sheet-ready');
+    this.stopPull();
+  }
+
+  /** The hand on the layer, and what moves its scroll. */
+  private listen() {
+    this.layer.addEventListener('touchstart', this.touched, { passive: true });
+    this.layer.addEventListener('touchend', this.touched, { passive: true });
+    this.layer.addEventListener('touchcancel', this.touched, { passive: true });
+    this.layer.addEventListener('scroll', this.scrolled, { passive: true });
+    this.layer.addEventListener('wheel', this.steered, { passive: true });
+    this.layer.addEventListener('keydown', this.steered);
+    if (this.native) this.layer.addEventListener('scrollend', this.settle);
+  }
+
+  private unlisten() {
+    this.layer.removeEventListener('scroll', this.scrolled);
+    this.layer.removeEventListener('wheel', this.steered);
+    this.layer.removeEventListener('keydown', this.steered);
+    this.layer.removeEventListener('touchstart', this.touched);
+    this.layer.removeEventListener('touchend', this.touched);
+    this.layer.removeEventListener('touchcancel', this.touched);
+    this.layer.removeEventListener('scrollend', this.settle);
+  }
+
+  private probe(length: string): HTMLElement {
+    const element = this.layer.ownerDocument.createElement('div');
+    element.style.cssText = `position:absolute;inset-inline-start:0;inset-block-start:0;inline-size:0;block-size:${length};visibility:hidden;pointer-events:none`;
+    this.markers.append(element);
+
+    return element;
+  }
+
+  /** Where the sheet is, in the coordinates of an unfolded layer. */
+  private position(): number {
+    return this.layer.scrollTop + this.shift;
+  }
+
+  /**
+   * The panel's content height. In one scroll the rows take their content and
+   * a last row takes what is left, so the parts' heights add up to the
+   * content's; with a `body` that scrolls inside a panel of fixed height, its
+   * scroll height is what it holds.
+   */
+  private natural(): number {
+    const body = this.options.body?.() ?? null;
+    if (body !== null) return contentLength(this.panel, body);
+
+    /* Heights and not positions: a sticky part is drawn away from where it stands. */
+    let total = 0;
+    let parts = 0;
+    for (const child of this.panel.children) {
+      if (!(child instanceof HTMLElement) || child.offsetHeight === 0) continue;
+      total += child.offsetHeight;
+      parts += 1;
+    }
+
+    const gap = Number.parseFloat(this.view?.getComputedStyle(this.panel).rowGap ?? '') || 0;
+
+    return this.panel.clientTop + total + Math.max(0, parts - 1) * gap;
+  }
+
+  /** Everything the stops need, read and nothing written. */
+  private measure(): Measured {
+    const height = this.layer.clientHeight;
+    const own = this.natural();
+    const scrolls = own > height + SAME_PX;
+    const rest =
+      height <= 0
+        ? 1
+        : this.options.content()
+          ? Math.min(own, height - this.reserve.offsetHeight) / height
+          : Math.min(this.step.offsetHeight, height) / height;
+    const snaps = orderSnapPoints(this.options.snapPoints());
+    /* Past the top of a panel taller than the layer the content scrolls: it is no stop, the top is. */
+    const candidates =
+      snaps.length === 0 ? [rest] : this.options.content() && !scrolls ? [...snaps, rest] : snaps;
+    const laid = [...new Set(candidates)].filter((stop) => stop > 0).sort((a, b) => a - b);
+    if (scrolls && (this.options.expand?.() ?? true) && (laid.at(-1) ?? 0) < 1) laid.push(1);
+
+    return { height, rest, scrolls, stops: laid };
+  }
+
+  private apply(measured: Measured) {
+    this.span = measured.height;
+    if (this.shift > 0) this.shift = this.span;
+    this.restAt = measured.rest;
+    this.laidStops = measured.stops;
+    const positions = this.closeAndStops().map((stop) => Math.round(stop * this.span));
+    const top = Math.round((this.laidStops.at(-1) ?? 1) * this.span);
+    const floor = Math.round((this.laidStops[0] ?? 1) * this.span);
+    const signature = `${String(measured.scrolls)} ${String(top)} ${String(floor)} ${positions.join(',')}`;
+    if (signature === this.written) return;
+
+    this.written = signature;
+    this.layer.toggleAttribute('data-sheet-scrolls', measured.scrolls);
+    this.panel.style.setProperty('--slotted-sheet-height', `${String(top)}px`);
+    this.layer.style.setProperty('--slotted-sheet-floor', `${String(floor)}px`);
+    this.stopsBox.replaceChildren(...positions.map((offset) => this.marker(offset)));
+  }
+
+  private marker(offset: number): HTMLElement {
+    const marker = this.layer.ownerDocument.createElement('div');
+    marker.setAttribute('data-part', 'stop');
+    marker.setAttribute('data-part-stop', '');
+    marker.style.insetBlockStart = `${String(offset)}px`;
+
+    return marker;
+  }
+
+  /** The stops, with the close in front of them while a scroll to the bottom closes. */
+  private closeAndStops(): number[] {
+    return [...(this.options.dismissible() ? [0] : []), ...this.laidStops];
+  }
+
+  private lay() {
+    this.apply(this.measure());
+  }
+
+  /** The fraction a resting scroll is at: the stop it sits on, exactly. */
+  private resting(): number | 'close' {
+    const top = this.position();
+    if (this.options.dismissible() && top <= SAME_PX) return 'close';
+
+    const stop = this.laidStops.find((value) => Math.abs(value * this.span - top) <= SAME_PX);
+
+    return stop ?? this.at();
+  }
+
+  private markTop() {
+    const top = this.laidStops.at(-1);
+    this.layer.toggleAttribute(
+      'data-top-stop',
+      top !== undefined && Math.abs(top * this.span - this.position()) <= SAME_PX,
+    );
+  }
+
+  /**
+   * Content past the top is read with the snap off (`data-sheet-content`):
+   * with it on, any layout — a render, a row arriving — re-snaps the panel to
+   * its start and throws the reader back to the top of the list. The snap is
+   * back the moment the sheet is below the top again. The sticky resizer and
+   * header have content under them from then on (`data-stuck`), and paint a
+   * surface of their own only then.
+   */
+  private read(on: boolean) {
+    if (on === this.reading) return;
+
+    this.reading = on;
+    this.layer.toggleAttribute('data-sheet-content', on);
+    this.stick(on);
+  }
+
+  /* shortcut: a header or resizer mounted while content is read stays unmarked until the next
+     crossing; observe the panel's children when a consumer mounts one there. */
+  private stick(on: boolean) {
+    for (const part of this.panel.querySelectorAll(
+      ':scope > [data-part="resizer"], :scope > [data-part="header"]',
+    ))
+      part.toggleAttribute('data-stuck', on);
+  }
+
+  /**
+   * While content is read and no finger is down, the spacer above the panel is
+   * folded away (`data-sheet-anchored`) and `scrollTop` moves by as much in the
+   * same frame, so nothing on screen moves. The top of the content is then the
+   * top of what scrolls: a fling out of the content ends there, on the
+   * platform's own edge, as a nested list's does. Neither a written
+   * `scrollTop` nor a hidden overflow ends a fling in Chrome; an edge does. A
+   * finger on the sheet unfolds it first, so a pull from the top of the
+   * content goes on moving the sheet down.
+   */
+  private anchor(on: boolean) {
+    if (on === this.shift > 0) return;
+
+    const top = this.position();
+    this.shift = on ? this.span : 0;
+    this.layer.toggleAttribute('data-sheet-anchored', on);
+    this.layer.scrollTop = top - this.shift;
+  }
+
+  /**
+   * Ends a travel where it is drawn: the scroll takes the offset the panel
+   * still had, so a finger that lands on a moving sheet holds it there.
+   */
+  private halt() {
+    if (this.travel === null) return;
+
+    const offset =
+      this.view === null
+        ? 0
+        : new this.view.DOMMatrixReadOnly(this.view.getComputedStyle(this.panel).transform).m42;
+    this.travel.onfinish = null;
+    this.travel.cancel();
+    this.arrived();
+    this.layer.scrollTop -= offset;
+  }
+
+  /** What a travel wrote for its run, taken back: the snap, and the offset held for its first frame. */
+  private arrived() {
+    this.travel = null;
+    this.dimming?.cancel();
+    this.dimming = null;
+    this.panel.style.removeProperty('transform');
+    this.layer.removeAttribute('data-sheet-travel');
+    this.layer.style.removeProperty('--slotted-sheet-dim');
+    this.layer.style.removeProperty('--slotted-sheet-travel');
+    this.layer.removeAttribute('data-sheet-moving');
+    /* An opening keeps it off until its own travel: the stops it would snap to are not laid out. */
+    if (!this.dragging && this.laidOut) this.layer.style.removeProperty('scroll-snap-type');
+  }
+
+  private readonly settle = () => {
+    this.moving = false;
+    /* Nothing is laid out to settle on yet: the stops come with the opening's frame. */
+    if (this.dragging || this.travel !== null || !this.laidOut) return;
+    if (this.entering) {
+      if (this.position() <= SAME_PX) return;
+      this.entering = false;
+    }
+
+    this.markTop();
+    const inContent = this.position() > this.span + SAME_PX;
+    this.read(inContent);
+    if (inContent && this.fingers === 0) this.anchor(true);
+    const reader = (this.asked || !this.resized) && !this.told;
+    this.asked = false;
+    this.resized = false;
+    this.told = false;
+    const rested = this.resting();
+    if (reader) this.options.onSettle(rested);
+    if (reader && rested === 'close') this.refusedLater();
+    if (rested === 'close') this.options.onHidden?.();
+  };
+
+  private readonly touched = (event: TouchEvent) => {
+    const before = this.fingers;
+    this.fingers = event.touches.length;
+    if (this.fingers > 0 && before === 0) this.samples = [];
+    if (this.fingers > 0) this.told = false;
+    if (this.fingers > 0) this.halt();
+    if (this.fingers > 0) this.anchor(false);
+    else if (this.reading) this.anchor(true);
+    /* A cancelled touch is the browser's: it decides nothing. */
+    if (this.fingers === 0 && before > 0 && event.type === 'touchend') {
+      this.released(event.timeStamp);
+    }
+  };
+
+  /** The last finger lifted: an open stop is the snap's, which the finger's scroll already runs. */
+  private released(time: number) {
+    const moved = this.samples.length > 1;
+    const velocity = extentVelocity(this.samples, time);
+    this.samples = [];
+    if (!moved || this.dragging || this.entering || !this.laidOut || this.reading) return;
+
+    this.land(velocity, true);
+  }
+
+  /**
+   * Where a released hand sends the sheet, by `settleExtent`. A close is a
+   * close travel from where the scroll stands, asked for as it starts, as a
+   * press on the scrim asks for it before its travel. `snap` leaves an open
+   * stop to the platform's snap.
+   */
+  private land(velocity: number, snap: boolean) {
+    const landing = settleExtent({
+      dismissible: this.options.dismissible(),
+      fraction: this.at(),
+      span: this.span,
+      stops: this.laidStops,
+      velocity,
+    });
+    if (landing !== 'close' && snap) return;
+
+    this.glide(landing === 'close' ? 0 : landing * this.span, true);
+    /* No travel to wait for: the jump has landed. */
+    if (this.travel === null) {
+      this.settle();
+      return;
+    }
+
+    if (landing !== 'close') return;
+
+    this.told = true;
+    this.options.onSettle('close');
+    this.refusedLater();
+  }
+
+  /** A mouse drag let go with no velocity: the nearest stop. */
+  private toNearest() {
+    const top = this.layer.scrollTop;
+    const positions = this.closeAndStops().map((stop) => stop * this.span);
+    const nearest = positions.reduce(
+      (best, value) => (Math.abs(value - top) < Math.abs(best - top) ? value : best),
+      positions[0] ?? top,
+    );
+    this.glide(nearest, true);
+    /* No travel to wait for: the jump has landed, or there was nowhere to go. */
+    if (this.travel === null) this.settle();
+  }
+
+  private readonly scrolled = (event: Event) => {
+    this.moving = true;
+    if (this.fingers > 0) this.asked = true;
+    if (this.fingers > 0) {
+      this.samples = addExtentSample(this.samples, { at: event.timeStamp, fraction: this.at() });
+    }
+
+    const top = this.position();
+    /* Past the top the content is read with no snap, from the frame the scroll gets there. */
+    if (!this.reading && top > this.span + SAME_PX) this.read(true);
+    else if (this.reading && top < this.span - SAME_PX) this.read(false);
+    this.options.onScroll?.(this.at());
+    if (this.native) return;
+
+    clearTimeout(this.idle);
+    this.idle = setTimeout(this.settle, SCROLL_IDLE_MS);
+  };
+
+  /* A wheel, or a key that scrolls the layer rather than a control in it. */
+  private readonly steered = (event: Event) => {
+    const target = event.target as Element | null;
+    if (event.type === 'keydown' && target?.closest?.(CONTROLS) != null) return;
+
+    this.asked = true;
+  };
+
+  /**
+   * The layer or the panel changed size. The first report, and any before the
+   * opening has laid out, is the opening's. Content scrolled past the top
+   * keeps its place; a sheet on a stop keeps its stop, and a sheet at the
+   * height of its content follows the content. A scroll in flight — an
+   * opening, a close, a fling — keeps going.
+   */
+  private readonly relayout = () => {
+    if (!this.laidOut) return;
+
+    const raw = this.position();
+    const scrolled = raw > this.span + SAME_PX;
+    const extent = this.at();
+    const atRest = this.options.content() && Math.abs(raw - this.rest() * this.span) <= SAME_PX;
+    const before = this.written;
+    this.lay();
+    if (this.written !== before) this.resized = true;
+    if (this.entering || this.moving || this.written === before) return;
+
+    const wanted = (scrolled ? raw : (atRest ? this.rest() : extent) * this.span) - this.shift;
+    if (Math.abs(this.layer.scrollTop - wanted) > 1) this.layer.scrollTop = wanted;
+  };
+
+  /**
+   * The panel is held at least as tall as its highest stop, so content that
+   * shrinks leaves the panel's own size as it was: its rows are watched too,
+   * and a row mounted later is watched from then on.
+   */
+  private readonly watchRows = () => {
+    for (const child of this.panel.children) this.observer?.observe(child);
+  };
+
+  private nextFrame(work: () => void): () => void {
+    if (!this.deferred || this.view === null) {
+      work();
+      return () => undefined;
+    }
+
+    const { view } = this;
+    const id = view.requestAnimationFrame(work);
+
+    return () => view.cancelAnimationFrame(id);
+  }
+
+  /** The opening's travel up, once the stops are laid out. */
+  private rise(extent: number | undefined) {
+    const target = extent ?? this.rest();
+    this.scrollTo(target, true);
+    if (this.travel === null) this.layer.style.removeProperty('scroll-snap-type');
+    /* An opening that arrived at once — reduced motion, no Web Animations — is over. */
+    if (Math.abs(this.position() - target * this.span) <= SAME_PX) this.entering = false;
+  }
+
+  /**
+   * The time and curve of a travel up (`enter`) or down (`exit`): the sheet's
+   * tokens as `sheet.css` resolves them on the layer, or the foundation's where
+   * the stylesheet is not loaded.
+   */
+  private slide(exit: boolean): KeyframeAnimationOptions | null {
+    if (this.view === null) return null;
+
+    const style = this.view.getComputedStyle(this.layer);
+    const read = (name: string) => style.getPropertyValue(name).trim();
+    const duration = milliseconds(
+      read(exit ? '--_sheet-exit-duration' : '--_sheet-slide-duration') ||
+        read(exit ? '--slotted-duration-medium' : '--slotted-duration-long'),
+    );
+    if (duration === null) return null;
+
+    return {
+      duration,
+      easing:
+        read(exit ? '--_sheet-exit-easing' : '--_sheet-slide-easing') ||
+        read(exit ? '--slotted-easing-exit' : '--slotted-easing-standard') ||
+        'ease',
+    };
+  }
+
+  /**
+   * The scroll is put on `top` at once — a stop, so the snap keeps it — and
+   * the panel is drawn where it was and animated there. A travel with no
+   * motion — reduced motion, no Web Animations, no distance — is the jump.
+   */
+  private glide(top: number, smooth: boolean) {
+    this.asked = true;
+    this.halt();
+    const from = this.layer.scrollTop;
+    const reduced =
+      typeof this.view?.matchMedia === 'function' &&
+      this.view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timing =
+      smooth && !reduced && typeof this.panel.animate === 'function' && Math.abs(top - from) > 1
+        ? this.slide(top < from)
+        : null;
+    scrollLayer(this.layer, top);
+    if (timing === null) return;
+
+    this.travelFrom(from, timing);
+  }
+
+  /** The panel drawn where it was, and animated to where the scroll already is. */
+  private travelFrom(from: number, timing: KeyframeAnimationOptions) {
+    const offset = `translateY(${String(this.layer.scrollTop - from)}px)`;
+    /* The panel's snap area is its transformed box: snapped, the scroll would follow the offset. */
+    this.layer.style.scrollSnapType = 'none';
+    /* An animation made after this frame's style applies from the next one; the scroll lands in this one. */
+    this.panel.style.transform = offset;
+    /* Set again in the task a halted travel took it away in: the hold runs on, uncancelled. */
+    this.layer.setAttribute('data-sheet-moving', '');
+    try {
+      this.travel = this.panel.animate([{ transform: offset }, { transform: 'none' }], timing);
+    } catch {
+      /* An easing the engine cannot parse: the jump. */
+      this.arrived();
+      return;
+    }
+
+    this.travel.onfinish = () => {
+      this.arrived();
+      this.settle();
+    };
+    this.dim(from, this.layer.scrollTop, timing);
+    /* A transform takes no part in sticky positioning: closed, the scroll would stick the footer to the panel's top. */
+    if (this.layer.scrollTop <= SAME_PX) {
+      this.layer.style.setProperty(
+        '--slotted-sheet-travel',
+        `${String(from - this.layer.scrollTop)}px`,
+      );
+    }
+  }
+
+  /**
+   * The dim layer from where the panel is drawn to where it goes, on the
+   * travel's curve. Its value is held on the layer for the first frame, as the
+   * panel's offset is; it is whole from the lowest stop up, so a travel across
+   * that stop reaches it at the point of the curve where the panel does.
+   */
+  private dim(from: number, to: number, timing: KeyframeAnimationOptions) {
+    const backdrop = this.layer.querySelector<HTMLElement>(':scope > [data-part="backdrop"]');
+    if (backdrop === null) return;
+
+    const floor = Math.round((this.laidStops[0] ?? 1) * this.span);
+    const share = (top: number) => (floor > 0 ? Math.min(top / floor, 1) : 1);
+    const keyframes: Keyframe[] = [{ opacity: share(from) }, { opacity: share(to) }];
+    if ((from - floor) * (to - floor) < 0) {
+      keyframes.splice(1, 0, { offset: (floor - from) / (to - from), opacity: 1 });
+    }
+
+    this.layer.style.setProperty('--slotted-sheet-dim', String(share(from)));
+    this.layer.setAttribute('data-sheet-travel', '');
+    try {
+      this.dimming = backdrop.animate(keyframes, { ...timing, pseudoElement: '::before' });
+    } catch {
+      /* No pseudo-element animations: the layer is held at the start until the panel arrives. */
+    }
+  }
+
+  /* A frame later the state of an accepted close is not there yet, and reading it then brought a closing sheet back up. */
+  private refusedLater() {
+    clearTimeout(this.refusal);
+    this.refusal = setTimeout(() => {
+      if (this.shown && this.at() === 0) this.scrollTo(this.rest(), true);
+    }, REFUSED_CLOSE_MS);
+  }
 }
 
 /**
