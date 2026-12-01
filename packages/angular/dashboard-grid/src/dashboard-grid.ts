@@ -56,6 +56,7 @@ import {
   cellAt,
   DASHBOARD_SUBROWS,
   dashboardKeyIntent,
+  editStatusSentences,
   handleShortcuts,
   layoutsEqual,
   materializeLayout,
@@ -78,6 +79,7 @@ import {
   type DashboardBox,
   type DashboardColumnsInput,
   type DashboardDirection,
+  type DashboardEditSentence,
   type DashboardLayout,
   type DashboardLayoutChange,
   type DashboardSizeClass,
@@ -85,6 +87,7 @@ import {
   type MeasuredTile,
 } from '@slotted/core/dashboard-grid';
 import { createDragController, type DropTarget } from '@slotted/core/drag';
+import { watchMedia } from '@slotted/core/extent';
 import {
   dashboardGridMessages,
   dragMessages,
@@ -321,7 +324,7 @@ interface Slot {
     @if (isEditing() && resolvedEditBar()) {
       <div data-part="edit-bar" data-part-edit-bar="" role="group" [attr.aria-label]="t('editBar')">
         <p data-part="edit-status" data-part-edit-status="" [id]="statusId">
-          {{ t('editStatus') }}
+          {{ statusText() }}
         </p>
         <div data-part="edit-actions" data-part-edit-actions="">
           @if (hiddenTiles().length > 0) {
@@ -387,7 +390,7 @@ interface Slot {
         data-ui-visually-hidden=""
         [id]="statusId"
       >
-        {{ t('editStatus') }}
+        {{ statusText() }}
       </p>
     }
     <ul
@@ -861,6 +864,24 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
   private readonly drawnClass = computed(() => this.measuredClass() ?? 'expanded');
   protected readonly flows = computed(() => this.drawnClass() !== 'expanded');
 
+  /* The pointers, read once the browser renders: they decide which gestures the status names. */
+  private readonly coarse = signal(false);
+  private readonly fine = signal(false);
+  /** The consumer's `editStatus` whole when written, otherwise one sentence per gesture on offer. */
+  protected readonly statusText = computed(() => {
+    const written = this.t('editStatus');
+    if (written !== '') return written;
+
+    return editStatusSentences({
+      coarse: this.coarse(),
+      fine: this.fine(),
+      sizeClass: this.drawnClass(),
+      tiles: this.tiles(),
+    })
+      .map((sentence) => this.sentenceText(sentence))
+      .join(' ');
+  });
+
   /** What is drawn: the committed layout, or the one a gesture previews. */
   private readonly drawn = computed(() => {
     const gesture = this.gesture();
@@ -971,6 +992,8 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
     const onKeyDown = (event: KeyboardEvent) => this.onHandleKeyDown(event);
     afterNextRender(() => {
       this.host.nativeElement.addEventListener('keydown', onKeyDown, true);
+      this.destroyRef.onDestroy(watchMedia('(pointer: coarse)', (on) => this.coarse.set(on)));
+      this.destroyRef.onDestroy(watchMedia('(any-pointer: fine)', (on) => this.fine.set(on)));
       if (typeof ResizeObserver === 'undefined') return;
       const root = this.host.nativeElement;
       const observer = new ResizeObserver(() => this.width.set(root.clientWidth));
@@ -1112,6 +1135,19 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
     this.editingChangeRequest.emit(request as DashboardEditingRequest);
     if (request.cancelled) return;
     this.editing.set(next);
+  }
+
+  private sentenceText(sentence: DashboardEditSentence): string {
+    switch (sentence.key) {
+      case 'editStatusMove':
+        return this.t('editStatusMove', sentence.values);
+      case 'editStatusKeys':
+        return this.t('editStatusKeys', sentence.values);
+      case 'editStatusResize':
+        return this.t('editStatusResize');
+      case 'editStatusHandle':
+        return this.t('editStatusHandle');
+    }
   }
 
   private movedMessage(key: string, drawnIn: DashboardSizeClass) {

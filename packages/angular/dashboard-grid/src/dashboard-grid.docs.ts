@@ -51,7 +51,7 @@ const anatomy: AnatomyRow[] = [
     element: 'p',
     required: false,
     purpose:
-      'The instructions every handle is described by. Visually hidden, and still referenced, when editBar is false.',
+      'The instructions every handle is described by: one sentence per gesture the grid offers in its size class, on its pointers and for its widgets. Under a finger alone it names the handle and no keys; in the compact class it names no edges. Visually hidden, and still referenced, when editBar is false.',
   },
   {
     part: 'edit-actions',
@@ -461,7 +461,7 @@ export const ANGULAR_DASHBOARD_GRID_DOCS = {
         'Partial<DashboardGridMessages>',
         '—',
         '[slDashboardGrid]',
-        'Words laid over the language in force, key by key: editBar, editStatus, add, reset, cancel, done, handle, detail, retry, emptyTitle, errorTitle, empty, emptyEditing, the eight menu items, hide, size, moved, movedInOrder, resized, hidden, shown, resetDone, cancelled',
+        'Words laid over the language in force, key by key: editBar, editStatusMove, editStatusResize, editStatusHandle, editStatusKeys, editStatus (empty by default; written, it replaces those four sentences whole), add, reset, cancel, done, handle, detail, retry, emptyTitle, errorTitle, empty, emptyEditing, the eight menu items, hide, size, moved, movedInOrder, resized, hidden, shown, resetDone, cancelled',
       ],
       [
         'exportAs slDashboardGrid',

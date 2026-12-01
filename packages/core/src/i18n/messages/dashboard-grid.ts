@@ -9,7 +9,12 @@ export interface DashboardGridMessages {
   readonly detail: Message<{ title: string }>;
   readonly done: Message;
   readonly editBar: Message;
+  /** Written, it replaces the sentences the grid composes from what it offers. */
   readonly editStatus: Message;
+  readonly editStatusHandle: Message;
+  readonly editStatusKeys: Message<{ actions: 'move' | 'resize' | 'both' }>;
+  readonly editStatusMove: Message<{ by: 'card' | 'handle' }>;
+  readonly editStatusResize: Message;
   readonly empty: Message;
   readonly emptyEditing: Message;
   readonly emptyTitle: Message;
@@ -43,8 +48,13 @@ export const en: DashboardGridMessages = {
   detail: 'Open {title}',
   done: 'Done',
   editBar: 'Layout',
-  editStatus:
-    'Drag a widget to move it and pull its edges to resize it. From the keyboard, focus its handle: Alt with an arrow moves it, Shift with an arrow resizes it.',
+  editStatus: '',
+  editStatusHandle: "Tap a widget's handle for its actions.",
+  editStatusKeys:
+    "From the keyboard, focus a widget's handle: {actions, select, move {Alt with an arrow moves it.} resize {Shift with an arrow resizes it.} other {Alt with an arrow moves it, Shift with an arrow resizes it.}}",
+  editStatusMove:
+    '{by, select, handle {Drag a widget by its handle to move it.} other {Drag a widget to move it.}}',
+  editStatusResize: "Pull a widget's edges to resize it.",
   empty: 'No widgets',
   emptyEditing: 'Every widget is hidden. Add one back to start.',
   emptyTitle: 'No data',

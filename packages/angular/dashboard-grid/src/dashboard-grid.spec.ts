@@ -304,6 +304,33 @@ describe('SlDashboardGrid', () => {
     expect(handle('orders').getAttribute('aria-describedby')).toBe(status.id);
   });
 
+  it('names the drag, the edges and the keys under a mouse', async () => {
+    await setup((host) => host.editing.set(true));
+
+    expect(part('edit-status').textContent?.trim()).toBe(
+      "Drag a widget to move it. Pull a widget's edges to resize it. From the keyboard, focus a widget's handle: Alt with an arrow moves it, Shift with an arrow resizes it.",
+    );
+  });
+
+  it('names the handle and no keys under a finger alone', async () => {
+    const matchMedia = vi.fn((query: string) => ({
+      matches: query === '(pointer: coarse)',
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    try {
+      await setup((host) => host.editing.set(true));
+      const status = part('edit-status').textContent ?? '';
+
+      expect(status).toContain("Drag a widget by its handle to move it. Pull a widget's edges");
+      expect(status).toContain("Tap a widget's handle for its actions.");
+      expect(status).not.toMatch(/Alt|Shift/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   /**
    * A custom property written on the widget in hand restyles everything under
    * it, every frame: on a page carrying a theme, one write cost 12 ms where a

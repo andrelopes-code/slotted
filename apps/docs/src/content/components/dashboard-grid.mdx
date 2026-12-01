@@ -23,7 +23,7 @@ From the keyboard, Tab to a handle. Alt with an arrow key moves the widget, Shif
 
 ## Edit bar
 
-`editBar={false}` in React and `[editBar]="false"` in Angular remove the edit bar. The handles keep their instructions as their description, which stays visually hidden. The page then supplies its own controls and calls `commitEditing()` or `cancelEditing()`: through a `ref` in React, and through `#grid="slDashboardGrid"` in Angular. `commitEditing()` leaves with the reason `submit`; `cancelEditing()` asks for the layout the edit started from and then leaves.
+`editBar={false}` in React and `[editBar]="false"` in Angular remove the edit bar. The handles keep their instructions as their description, which stays visually hidden. The instructions name only what the grid offers: under a finger alone, the handle and no keys; in the compact class, no resize edges; for widgets that cannot move or resize, neither. `messages.editStatus`, when written, replaces them whole. The page then supplies its own controls and calls `commitEditing()` or `cancelEditing()`: through a `ref` in React, and through `#grid="slDashboardGrid"` in Angular. `commitEditing()` leaves with the reason `submit`; `cancelEditing()` asks for the layout the edit started from and then leaves.
 
 <Example name="edit-bar" wide />
 

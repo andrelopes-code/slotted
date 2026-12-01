@@ -83,6 +83,7 @@ import type {
   DashboardLayoutReason,
   DashboardWidgetProps,
 } from './dashboard-grid.types';
+import { useEditStatus } from './use-edit-status';
 
 const EMPTY_LAYOUT: DashboardLayout = [];
 const GRID = 'dashboard-grid';
@@ -1207,6 +1208,7 @@ export function DashboardGrid({
   );
 
   const hidden = tiles.filter((tile) => tile.hidden);
+  const statusText = useEditStatus(t, tiles, drawnClass);
   const status = (
     <p
       data-part="edit-status"
@@ -1216,7 +1218,7 @@ export function DashboardGrid({
         ? {}
         : { 'data-ui': 'visually-hidden', ...selectorKeyProps('ui', 'visually-hidden') })}
     >
-      {t('editStatus')}
+      {statusText}
     </p>
   );
 

@@ -40,5 +40,7 @@ export type {
 export { contentSpanOf, observeContentSpan } from './content-rows';
 export { measureTiles, parseDuration, playFlip, playResize } from './flip';
 export type { MeasuredTile, PlayFlipOptions } from './flip';
+export { editStatusSentences } from './edit-status';
+export type { DashboardEditContext, DashboardEditSentence } from './edit-status';
 export { dashboardKeyIntent, handleShortcuts } from './keys';
 export type { DashboardKeyEvent, DashboardKeyIntent } from './keys';

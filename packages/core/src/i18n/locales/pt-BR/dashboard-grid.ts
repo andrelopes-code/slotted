@@ -7,8 +7,13 @@ export const ptBR: DashboardGridMessages = {
   detail: 'Abrir {title}',
   done: 'Concluído',
   editBar: 'Layout',
-  editStatus:
-    'Arraste um widget para movê-lo e puxe as bordas para redimensioná-lo. Pelo teclado, foque a alça: Alt com uma seta move o widget, Shift com uma seta o redimensiona.',
+  editStatus: '',
+  editStatusHandle: 'Toque na alça de um widget para ver as ações dele.',
+  editStatusKeys:
+    'Pelo teclado, foque a alça de um widget: {actions, select, move {Alt com uma seta o move.} resize {Shift com uma seta o redimensiona.} other {Alt com uma seta o move, Shift com uma seta o redimensiona.}}',
+  editStatusMove:
+    '{by, select, handle {Arraste um widget pela alça para movê-lo.} other {Arraste um widget para movê-lo.}}',
+  editStatusResize: 'Puxe as bordas de um widget para redimensioná-lo.',
   empty: 'Nenhum widget',
   emptyEditing: 'Todos os widgets estão ocultos. Adicione um de volta para começar.',
   emptyTitle: 'Sem dados',
