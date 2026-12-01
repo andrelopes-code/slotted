@@ -137,7 +137,9 @@ const loginCss = ['button', 'field', 'text-field'].reduce(
   (total, family) => total + readFileSync(join(distDirectory, 'styles', `${family}.css`)).length,
   0,
 );
-const LOGIN_BUDGET = 150 * 1024;
+/* Field's help is a Popover sheet on a phone, so field.css and text-field.css
+   each carry the shared bottom sheet (8 KB, 1.6 KB gzipped). */
+const LOGIN_BUDGET = 170 * 1024;
 
 if (loginCss > LOGIN_BUDGET) {
   console.error(
