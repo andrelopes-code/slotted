@@ -46,7 +46,14 @@ import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from '.
 import { Divider } from '../divider';
 import { FilterBar } from '../filter-bar';
 import { EventCalendar } from '../event-calendar';
-import { Drawer, DrawerClose, DrawerHeader, DrawerPanel, DrawerTitle } from '../drawer';
+import {
+  Drawer,
+  DrawerActions,
+  DrawerClose,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerTitle,
+} from '../drawer';
 import { Field, FieldHeader, FieldHelp, FieldIndicator, FieldLabel } from '../field';
 import { Glyph, Icon } from '../icon';
 import { Inline } from '../inline';
@@ -691,6 +698,24 @@ const CASES: readonly Case[] = [
       <DrawerPanel>
         <DrawerHeader>
           <DrawerTitle>{WORD}</DrawerTitle>
+          <DrawerClose />
+        </DrawerHeader>
+      </DrawerPanel>
+    </Drawer>,
+  ],
+  [
+    'drawer header actions',
+    '[data-part-actions] svg',
+    <Drawer defaultOpen>
+      <DrawerPanel>
+        <DrawerHeader>
+          <DrawerTitle>{WORD}</DrawerTitle>
+          <DrawerActions>
+            {/* Taller than the title's line: a top-aligned part would show here. */}
+            <IconButton aria-label="Add" size="lg">
+              <Glyph name="plus" />
+            </IconButton>
+          </DrawerActions>
           <DrawerClose />
         </DrawerHeader>
       </DrawerPanel>
