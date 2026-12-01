@@ -65,6 +65,14 @@
       "dependsOn": ["build", "^build"],
       "outputs": ["coverage/**"]
     },
+    "@slotted/docs#verify": {
+      "dependsOn": ["^build", "@slotted/react#build", "@slotted/angular#build"],
+      "outputs": []
+    },
+    "@slotted/docs#verify:site": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
     "@slotted/agent-docs#verify": {
       "dependsOn": [
         "build",

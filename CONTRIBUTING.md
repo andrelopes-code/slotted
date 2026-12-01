@@ -184,10 +184,10 @@ The catalogs live in `packages/core/src/i18n` (`docs/decisions/0003-internationa
 - `pnpm check:affected`: changed task-bearing packages and their dependents.
 - `pnpm check:full`: all task-bearing packages and root checks.
 - `pnpm check:gates`: the root checks of `pnpm check:full` alone.
-
-A package's `verify` checks it and never builds it: Turbo builds the package and every package its checks read first (`turbo.json`). CI runs `pnpm check:full` as parallel jobs (`.github/workflows/ci.yml`).
 - `pnpm test:i18n`: no family writes words outside the catalog; every locale matches `en-US`.
 - `pnpm format`: explicitly rewrite supported files with Prettier.
+
+A package's `verify` checks it and never builds it: Turbo builds the package and every package its checks read first (`turbo.json`). The docs site splits its checks: `verify` runs those that read no built page, and `verify:site` runs `astro check` and the checks of the built site. CI runs `pnpm check:full` as parallel jobs (`.github/workflows/ci.yml`).
 
 `pnpm typecheck`, and every command above that runs it, reads the packages' declarations from `dist`: a clean clone runs `pnpm build` once first.
 

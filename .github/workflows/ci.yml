@@ -21,8 +21,9 @@ jobs:
     if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-24.04
     # `pnpm check:full`, split so its slowest parts run on runners of their own:
-    # the gates, React's two suites, Angular, the docs site and every other package.
-    # Each job builds only what its checks read; the Docs job builds React and Angular.
+    # the gates, React's two suites, Angular, the docs site, the docs checks that
+    # read no built page, and every other package. Each job builds only what its
+    # checks read; both Docs jobs build React and Angular.
     strategy:
       fail-fast: false
       matrix:
@@ -42,7 +43,9 @@ jobs:
               pnpm --filter @slotted/react test:perf
           - name: Angular
             run: pnpm exec turbo run verify --filter=@slotted/angular
-          - name: Docs
+          - name: Docs site
+            run: pnpm exec turbo run verify:site --filter=@slotted/docs
+          - name: Docs parity
             run: pnpm exec turbo run verify --filter=@slotted/docs
           - name: Packages
             run: >-
@@ -64,10 +67,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The React package's `*.browser.test.tsx` run in Chromium.
+      # The React package's `*.browser.test.tsx` run in headless Chromium. The
+      # runner image carries Chrome's system libraries; `--with-deps` spent 3m41s in apt.
       - name: Install Chromium
         if: ${{ matrix.chromium }}
-        run: pnpm --filter @slotted/react exec playwright install --with-deps chromium
+        run: pnpm --filter @slotted/react exec playwright install --only-shell chromium
 
       - name: Validate
         run: ${{ matrix.run }}
