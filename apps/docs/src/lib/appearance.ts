@@ -80,7 +80,13 @@ export const SEEDS: readonly { key: SeedKey; label: string; fallback: string }[]
   { key: 'info', label: 'Info', fallback: 'oklch(0.6 0.15 255)' },
 ];
 
-/** System font stacks after modernfontstacks.com: nothing is downloaded but Geist. */
+/**
+ * Each type is a web face the site loads (`Base.astro`), then its system stack
+ * after modernfontstacks.com. The system stacks alone drew the same installed
+ * face for several types — Calibri for both Humanist and Rounded on Windows,
+ * the default sans for most of them on Linux and Android. A face downloads
+ * only once text is drawn in it. System is the one type that is the machine's.
+ */
 export const FONTS: readonly { value: Font; label: string; stack: string }[] = [
   {
     value: 'geist',
@@ -95,17 +101,20 @@ export const FONTS: readonly { value: Font; label: string; stack: string }[] = [
   {
     value: 'grotesque',
     label: 'Grotesque',
-    stack: "Inter, Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif",
+    stack:
+      "'Inter Variable', Inter, Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif",
   },
   {
     value: 'humanist',
     label: 'Humanist',
-    stack: "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', source-sans-pro, sans-serif",
+    stack:
+      "'Source Sans 3 Variable', Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif",
   },
   {
     value: 'rounded',
     label: 'Rounded',
     stack: [
+      "'Nunito Variable'",
       'ui-rounded',
       "'Hiragino Maru Gothic ProN'",
       'Quicksand',
@@ -113,29 +122,28 @@ export const FONTS: readonly { value: Font; label: string; stack: string }[] = [
       'Manjari',
       "'Arial Rounded MT'",
       "'Arial Rounded MT Bold'",
-      'Calibri',
-      'source-sans-pro',
       'sans-serif',
     ].join(', '),
   },
   {
     value: 'transitional',
-    label: 'Charter',
-    stack: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif",
+    label: 'Transitional',
+    stack: "'Source Serif 4 Variable', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif",
   },
   {
     value: 'oldstyle',
     label: 'Old style',
-    stack: "'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif",
+    stack:
+      "'EB Garamond Variable', 'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', serif",
   },
   {
     value: 'industrial',
     label: 'Industrial',
-    /* No narrow face: where neither DIN is installed, the stack fell to
-       Nimbus Sans Narrow or the condensed system sans. A narrow face of those
-       metrics sets "Publish invoice" at 700 and 13 pixels 78 pixels wide, where
-       Geist, which the site loads and which now ends the stack, sets it 99. */
+    /* A DIN-like grotesk of normal width, not a narrow face: a narrow face sets
+       "Publish invoice" at 700 and 13 pixels 78 pixels wide, Barlow 86 and
+       Geist, which ends the stack, 99. */
     stack: [
+      'Barlow',
       'Bahnschrift',
       "'DIN Alternate'",
       "'D-DIN'",
