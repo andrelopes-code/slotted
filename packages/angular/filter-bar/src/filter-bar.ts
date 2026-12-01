@@ -763,8 +763,12 @@ export class SlFilterBarRule {
   template: `
     <legend>{{ t('matches', { join: joinWord() }) }}</legend>
     <div data-part="join" data-part-join="">
+      <!-- The sentence whole, above the control where the builder is narrow. -->
+      <span aria-hidden="true" data-part="join-label" data-part-join-label="">{{
+        t('matches', { join: joinWord() })
+      }}</span>
       @if (aroundJoin()[0]) {
-        <span>{{ aroundJoin()[0] }}</span>
+        <span data-part="join-word" data-part-join-word="">{{ aroundJoin()[0] }}</span>
       }
       <div
         slSegmentedControl
@@ -777,7 +781,7 @@ export class SlFilterBarRule {
         <label slSegment value="or">{{ t('matchAny') }}</label>
       </div>
       @if (aroundJoin()[1]) {
-        <span>{{ aroundJoin()[1] }}</span>
+        <span data-part="join-word" data-part-join-word="">{{ aroundJoin()[1] }}</span>
       }
       @if (path().length > 0) {
         <button

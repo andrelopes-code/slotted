@@ -756,6 +756,10 @@
     margin-inline-start: auto;
   }
 
+  [data-ui-filter-bar][data-part-builder] [data-part-join] > [data-part-join-label] {
+    display: none;
+  }
+
   /**
    * The rows: a two-column grid, the joining word then the rule or the group,
    * so every field lines up under the first whatever word stands before it.
@@ -899,6 +903,32 @@
   @container slotted-filter-bar-builder (max-width: 30rem) {
     [data-ui-filter-bar][data-part-builder] {
       gap: var(--_gap);
+    }
+
+    /* The sentence is the control's label, on one line above it; the control takes the row below. */
+    [data-ui-filter-bar][data-part-builder] [data-part-join] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    [data-ui-filter-bar][data-part-builder] [data-part-join] > [data-part-join-word] {
+      display: none;
+    }
+
+    [data-ui-filter-bar][data-part-builder] [data-part-join] > [data-part-join-label] {
+      display: block;
+      grid-column: 1;
+      grid-row: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    [data-ui-filter-bar][data-part-builder] [data-part-join] > [data-ui-segmented-control] {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 2;
+      inline-size: 100%;
     }
 
     [data-ui-filter-bar][data-part-builder] [data-part-rules] {

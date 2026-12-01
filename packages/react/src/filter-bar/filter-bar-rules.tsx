@@ -597,9 +597,21 @@ export function GroupEditor({
     <fieldset data-depth={depth} data-part="group" data-part-group="">
       <legend>{t('matches', { join: joinWord })}</legend>
       <div data-part="join" data-part-join="">
-        {before ? <span>{before}</span> : null}
+        {/* The sentence whole, above the control where the builder is narrow. */}
+        <span aria-hidden="true" data-part="join-label" data-part-join-label="">
+          {t('matches', { join: joinWord })}
+        </span>
+        {before ? (
+          <span data-part="join-word" data-part-join-word="">
+            {before}
+          </span>
+        ) : null}
         {joinControl}
-        {after ? <span>{after}</span> : null}
+        {after ? (
+          <span data-part="join-word" data-part-join-word="">
+            {after}
+          </span>
+        ) : null}
         {removeGroup}
       </div>
       <div data-part="rules" data-part-rules="">
