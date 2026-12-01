@@ -180,7 +180,7 @@ export class PickerLayer {
     };
   }
 
-  /** A pull down on the sheet's grip dismisses it, as the grip of every other sheet does. */
+  /** A pull down on the sheet's grip or its body dismisses it, as on every other sheet. */
   private grip(layer: HTMLElement, sheet: boolean): () => void {
     const panel = layer.querySelector<HTMLElement>(':scope > [data-part="content"]');
     const grip = panel?.querySelector<HTMLElement>(':scope > [data-part="grip"]');

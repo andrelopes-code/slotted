@@ -233,7 +233,7 @@ const api = apiRows([
     "'popover' | 'auto'",
     'popover',
     'Popover',
-    'auto presents the panel as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, with a scrim, a grip and focus held in it, headed by PopoverTitle or by the panel’s aria-label. It reads the drawer’s surface, radius, scrim and motion tokens.',
+    'auto presents the panel as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, with a scrim, a grip and focus held in it, headed by PopoverTitle or by the panel’s aria-label. A pull down on the grip, or a touch on the body while what it holds is at its top, moves the sheet and dismisses it past half its height. It reads the drawer’s surface, radius, scrim and motion tokens.',
   ],
   [
     'disabled',

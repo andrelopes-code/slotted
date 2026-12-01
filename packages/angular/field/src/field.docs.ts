@@ -339,7 +339,7 @@ export const ANGULAR_FIELD_DOCS = {
         "'toggletip' | 'auto'",
         'toggletip',
         'button[slFieldHelp]',
-        'auto draws the hint as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, headed by the field’s label beside a close control, dismissed by its grip, its scrim, Escape and the platform’s way back, with focus given back to the help button. Anywhere else it is the toggletip. Unset, it is provideFieldDefaults’ helpPresentation.',
+        'auto draws the hint as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, headed by the field’s label beside a close control, dismissed by a pull down on its grip or its body, its scrim, Escape and the platform’s way back, with focus given back to the help button. Anywhere else it is the toggletip. Unset, it is provideFieldDefaults’ helpPresentation.',
       ],
       [
         'helpPresentation',

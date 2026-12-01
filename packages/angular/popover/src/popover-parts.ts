@@ -355,8 +355,8 @@ export class SlPopoverLayer {
 
   /**
    * The bottom sheet: a modal layer over the page, with focus held in the panel
-   * and given back to the trigger. Its grip is pulled down to dismiss it, as
-   * the grip of every other sheet is.
+   * and given back to the trigger. A pull down on its grip or its body
+   * dismisses it, as on every other sheet.
    */
   private showSheet(): () => void {
     const layer = this.layerNode();

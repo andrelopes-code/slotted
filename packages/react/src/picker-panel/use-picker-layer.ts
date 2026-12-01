@@ -61,7 +61,7 @@ export function usePickerLayer(options: PickerLayerOptions): PickerLayer {
   const mounted = usePickerPresence(isOpen, layerNode);
   const container = usePickerContainer(mounted, rootRef, triggerRef);
 
-  /* A pull down on the sheet's grip dismisses it, as the grip of every other sheet does. */
+  /* A pull down on the sheet's grip or its body dismisses it, as on every other sheet. */
   useEffect(() => {
     const panel = layerNode?.querySelector<HTMLElement>(':scope > [data-part="content"]');
     const grip = panel?.querySelector<HTMLElement>(':scope > [data-part="grip"]');

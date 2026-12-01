@@ -1404,7 +1404,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
       },
     });
 
-    /* A pull down on the sheet's grip dismisses it, as the grip of every other sheet does. */
+    /* A pull down on the sheet's grip or its body dismisses it, as on every other sheet. */
     const grip = this.surfaceNode?.querySelector<HTMLElement>(':scope > [data-part="grip"]');
     if (sheet && this.surfaceNode !== null && grip != null) {
       this.releaseGrip = attachGripDismiss({

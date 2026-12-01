@@ -7,8 +7,8 @@ import { useSelect } from './select';
 
 /**
  * The bottom sheet of a select on a phone: a modal layer over a scrim, with
- * focus on the list it holds and given back to the trigger as it closes. Its
- * grip is pulled down to dismiss it, as the grip of every other sheet is.
+ * focus on the list it holds and given back to the trigger as it closes. A
+ * pull down on its grip or its body dismisses it, as on every other sheet.
  * Answers the words that head it: the label of the control, as a reader
  * hears it.
  */

@@ -42,7 +42,7 @@
       "default": "toggletip",
       "provider": "helpPresentation on the field defaults provider, which an application sets once; a field group inherits it",
       "query": "(max-width: 480px) and (pointer: coarse)",
-      "sheet": "the bottom sheet of popover presentation=auto: modal, headed by the field's label beside a close control, dismissed by its grip, its scrim, Escape and the platform's way back, with focus given back to the help button. The hidden node that describes the button and the control stays as it is",
+      "sheet": "the bottom sheet of popover presentation=auto: modal, headed by the field's label beside a close control, dismissed by a pull down on its grip or its body, its scrim, Escape and the platform's way back, with focus given back to the help button. The hidden node that describes the button and the control stays as it is",
       "reason": "The help of a widget, a column and a chart is a sheet under the same query; a toggletip on a phone covers the control or its neighbour and has no close control"
     }
   },

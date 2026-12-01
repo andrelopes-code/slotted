@@ -492,8 +492,8 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
 
 /**
  * The bottom sheet: a modal layer over the page, with focus held in the panel
- * and given back to the trigger. Its grip is pulled down to dismiss it, as the
- * grip of every other sheet is.
+ * and given back to the trigger. A pull down on its grip or its body dismisses
+ * it, as on every other sheet.
  */
 function useSheet(layer: HTMLElement | null) {
   const popover = usePopover();
