@@ -2,6 +2,7 @@ export { Chart, ChartTooltipContent } from './chart';
 export type { ChartTooltipContentProps } from './chart';
 export { ChartDefaultsProvider, useChartDefaults } from './chart-defaults';
 export type {
+  ChartActionsPlacement,
   ChartActiveReason,
   ChartDefaults,
   ChartDefaultsProviderProps,

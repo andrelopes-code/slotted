@@ -399,6 +399,7 @@ export function Chart<Row extends object = ChartRecord>(props: ChartProps<Row>) 
     description,
     help,
     actions,
+    actionsPlacement,
     messages,
     size,
     variant,
@@ -466,6 +467,7 @@ export function Chart<Row extends object = ChartRecord>(props: ChartProps<Row>) 
     renderer: renderer ?? defaults.renderer ?? 'auto',
     grid: grid ?? defaults.grid,
     legendOverflow: legendOverflow ?? defaults.legendOverflow ?? 'collapse',
+    actionsPlacement: actionsPlacement ?? defaults.actionsPlacement ?? 'inline',
     animate: animate ?? defaults.animate ?? true,
     tooltip: { ...defaults.tooltip, ...tooltipProp },
   };
@@ -1354,6 +1356,7 @@ export function Chart<Row extends object = ChartRecord>(props: ChartProps<Row>) 
     'data-palette': resolved.palette,
     'data-toolbar': resolved.toolbar,
     'data-legend-overflow': resolved.legendOverflow,
+    'data-actions-placement': resolved.actionsPlacement,
     ...(waiting ? { 'data-loading': '' } : {}),
     ...(fullscreenValue ? { 'data-fullscreen': '' } : {}),
     onKeyDown: onRootKeyDown,

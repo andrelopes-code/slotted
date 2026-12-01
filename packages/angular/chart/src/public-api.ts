@@ -2,6 +2,7 @@ export { CHART_ENGINE, SlChart, SlChartIdFactory } from './chart';
 export type { ChartHandle } from './chart';
 export { CHART_DEFAULTS_TOKEN, injectChartDefaults, provideChartDefaults } from './chart-defaults';
 export type {
+  ChartActionsPlacement,
   ChartDefaults,
   ChartLegendOverflow,
   ChartPalette,

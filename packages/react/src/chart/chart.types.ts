@@ -26,6 +26,11 @@ export type ChartPalette = 'categorical' | 'sequential' | 'focus';
 export type ChartToolbar = 'visible' | 'hover' | 'none';
 export type ChartRenderer = 'auto' | 'svg' | 'canvas';
 export type ChartLegendOverflow = 'collapse' | 'wrap';
+/**
+ * Where the header draws `actions`: on the title's line, on a row of their own
+ * under the title, or under it only while the chart is 480 pixels wide or less.
+ */
+export type ChartActionsPlacement = 'inline' | 'below' | 'auto';
 
 /** Why a value moved. The subset each value can emit is the contract's. */
 export type ChartHiddenReason = 'pointer' | 'keyboard' | 'programmatic';
@@ -53,6 +58,7 @@ export interface ChartDefaults {
   renderer?: ChartRenderer | undefined;
   grid?: ChartGrid | undefined;
   legendOverflow?: ChartLegendOverflow | undefined;
+  actionsPlacement?: ChartActionsPlacement | undefined;
   tooltip?: ChartTooltipSettings | undefined;
   animate?: boolean | undefined;
 }
@@ -119,6 +125,8 @@ export interface ChartProps<Row extends object = ChartRecord> extends NativeFigu
   readonly help?: ReactNode | undefined;
   /** Controls of the consumer's own, before the toolbar. */
   readonly actions?: ReactNode | undefined;
+  /** Default `inline`. */
+  readonly actionsPlacement?: ChartActionsPlacement | undefined;
   /**
    * Words laid over the catalog of the language in force, key by key: the
    * toolbar, the legend, the states and the sentences a screen reader hears.

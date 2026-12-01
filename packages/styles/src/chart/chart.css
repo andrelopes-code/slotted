@@ -264,6 +264,27 @@
   }
 
   /**
+   * `actionsPlacement="below"`: the consumer's controls take a row of their
+   * own under the title and the toolbar, across the header's width, so a
+   * `fullWidth` control there spans the card. The title gives up its content
+   * width as its basis, or a long one would push the toolbar off its line.
+   * `auto` does the same in a chart 480 pixels wide or less (below).
+   */
+  [data-ui-chart][data-actions-placement='below'] > [data-part-header] {
+    flex-wrap: wrap;
+  }
+
+  [data-ui-chart][data-actions-placement='below'] > [data-part-header] > :first-child {
+    flex-basis: 0;
+  }
+
+  [data-ui-chart][data-actions-placement='below'] > [data-part-header] > [data-part-actions] {
+    flex-basis: 100%;
+    margin-block: 0;
+    order: 1;
+  }
+
+  /**
    * ── The chart's own controls ───────────────────────────────────────────
    *
    * Icon buttons one control-height square, quiet at rest — a chart's
@@ -1402,6 +1423,20 @@
    * (`docs/token-foundation.md`, rule 4).
    */
   @container slotted-chart (max-width: 480px) {
+    [data-ui-chart][data-actions-placement='auto'] > [data-part-header] {
+      flex-wrap: wrap;
+    }
+
+    [data-ui-chart][data-actions-placement='auto'] > [data-part-header] > :first-child {
+      flex-basis: 0;
+    }
+
+    [data-ui-chart][data-actions-placement='auto'] > [data-part-header] > [data-part-actions] {
+      flex-basis: 100%;
+      margin-block: 0;
+      order: 1;
+    }
+
     [data-ui-chart]
       > [data-part-header]
       > [data-part-toolbar]

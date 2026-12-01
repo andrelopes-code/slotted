@@ -7,6 +7,11 @@ export type ChartPalette = 'categorical' | 'sequential' | 'focus';
 export type ChartToolbar = 'visible' | 'hover' | 'none';
 export type ChartRenderer = 'auto' | 'svg' | 'canvas';
 export type ChartLegendOverflow = 'collapse' | 'wrap';
+/**
+ * Where the header draws the actions: on the title's line, on a row of their
+ * own under the title, or under it only while the chart is 480 pixels wide or less.
+ */
+export type ChartActionsPlacement = 'inline' | 'below' | 'auto';
 
 export interface ChartTooltipSettings {
   readonly sort?: 'none' | 'asc' | 'desc';
@@ -23,6 +28,7 @@ export interface ChartDefaults {
   renderer?: ChartRenderer;
   grid?: ChartGrid;
   legendOverflow?: ChartLegendOverflow;
+  actionsPlacement?: ChartActionsPlacement;
   tooltip?: ChartTooltipSettings;
   animate?: boolean;
 }

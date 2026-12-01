@@ -206,7 +206,8 @@
     "variant": ["plain", "card"],
     "toolbar": ["visible", "hover", "none"],
     "palette": ["categorical", "sequential", "focus"],
-    "legendOverflow": ["collapse", "wrap"]
+    "legendOverflow": ["collapse", "wrap"],
+    "actionsPlacement": ["inline", "below", "auto"]
   },
   "nominalSize": {
     "sm": {
@@ -246,6 +247,7 @@
         "toolbar": "visible",
         "palette": "categorical",
         "legendOverflow": "collapse",
+        "actionsPlacement": "inline",
         "fullscreen": false
       },
       "capabilities": [

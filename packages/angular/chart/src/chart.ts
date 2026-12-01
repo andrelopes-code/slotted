@@ -93,6 +93,7 @@ import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 
 import {
   injectChartDefaults,
+  type ChartActionsPlacement,
   type ChartLegendOverflow,
   type ChartPalette,
   type ChartRenderer,
@@ -222,6 +223,7 @@ function focusVisible(element: Element) {
     '[attr.data-palette]': 'resolvedPalette()',
     '[attr.data-toolbar]': 'resolvedToolbar()',
     '[attr.data-legend-overflow]': 'resolvedLegendOverflow()',
+    '[attr.data-actions-placement]': 'resolvedActionsPlacement()',
     '[attr.data-loading]': 'loading() ? "" : null',
     '[attr.data-fullscreen]': 'fullscreen() ? "" : null',
     '(keydown)': 'onRootKeyDown($event)',
@@ -272,6 +274,8 @@ export class SlChart<Row extends object = ChartRecord> implements ChartHandle {
   readonly legendInteractive = input(true, { transform: booleanAttribute });
   readonly legendValues = input(false, { transform: booleanAttribute });
   readonly legendOverflow = input<ChartLegendOverflow | undefined>(undefined);
+  /** Where the header draws the actions. Default `inline`. */
+  readonly actionsPlacement = input<ChartActionsPlacement | undefined>(undefined);
   readonly trigger = input<ChartTrigger | undefined>(undefined);
   readonly tooltip = input<ChartTooltipSettings | undefined>(undefined);
   readonly zoomable = input(false, { transform: booleanAttribute });
@@ -363,6 +367,9 @@ export class SlChart<Row extends object = ChartRecord> implements ChartHandle {
   );
   protected readonly resolvedToolbar = computed(
     () => this.toolbar() ?? this.defaults.toolbar ?? 'visible',
+  );
+  protected readonly resolvedActionsPlacement = computed(
+    () => this.actionsPlacement() ?? this.defaults.actionsPlacement ?? 'inline',
   );
   protected readonly resolvedLegendOverflow = computed(
     () => this.legendOverflow() ?? this.defaults.legendOverflow ?? 'collapse',

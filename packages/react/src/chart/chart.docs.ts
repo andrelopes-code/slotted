@@ -1123,6 +1123,13 @@ export const REACT_CHART_DOCS = {
         'Each item’s value at the active point, or its last',
       ],
       [
+        'actionsPlacement',
+        "'inline' | 'below' | 'auto'",
+        'inline',
+        'Chart',
+        'Where the header draws actions: on the title’s line; below, on a row of their own under the title and the toolbar across the header’s width, where a fullWidth control spans the card; auto, below in a chart 480 pixels wide or less and inline otherwise',
+      ],
+      [
         'legendOverflow',
         "'collapse' | 'wrap'",
         'collapse',
@@ -1252,7 +1259,7 @@ export const REACT_CHART_DOCS = {
         'ChartDefaults',
         '—',
         'Application',
-        'size, variant, palette, toolbar, renderer, grid, legendOverflow, tooltip and animate, once; a prop still wins',
+        'size, variant, palette, toolbar, renderer, grid, legendOverflow, actionsPlacement, tooltip and animate, once; a prop still wins',
       ],
       [
         'preloadChartEngine',

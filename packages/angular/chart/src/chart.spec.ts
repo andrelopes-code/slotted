@@ -464,11 +464,12 @@ describe('SlChart', () => {
 
   it('takes an application’s defaults', async () => {
     const { root, part } = await mount(undefined, [
-      provideChartDefaults({ palette: 'sequential', variant: 'card' }),
+      provideChartDefaults({ actionsPlacement: 'auto', palette: 'sequential', variant: 'card' }),
     ]);
 
     expect(root.getAttribute('data-palette')).toBe('sequential');
     expect(root.getAttribute('data-variant')).toBe('card');
+    expect(root.getAttribute('data-actions-placement')).toBe('auto');
     expect(part('plot')?.getAttribute('aria-roledescription')).toBe('chart');
   });
 
@@ -486,6 +487,12 @@ describe('SlChart', () => {
     locale.set('en-US');
     await settle();
     expect(part('toolbar')?.getAttribute('aria-label')).toBe('Chart actions');
+  });
+
+  it('draws the actions on the title’s line unless a placement says otherwise', async () => {
+    const { root } = await mount();
+
+    expect(root.getAttribute('data-actions-placement')).toBe('inline');
   });
 
   it('draws the actions box only around controls the consumer projects', async () => {
