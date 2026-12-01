@@ -1,23 +1,27 @@
 import { render } from '@testing-library/react';
 import type { CSSProperties } from 'react';
-import { userEvent } from 'vitest/browser';
-import { describe, expect, it } from 'vitest';
+import { cdp, userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { Avatar } from '../avatar';
 import { Button, IconButton } from '../button';
 import { Checkbox } from '../checkbox';
 import { Glyph } from '../icon';
 import { List } from '../list';
 import { Tag } from '../tag';
+import { installControlHeights } from '../test/control-heights';
 import {
   ListItem,
   ListItemActions,
   ListItemBody,
+  ListItemButton,
   ListItemContent,
   ListItemDescription,
   ListItemEnd,
   ListItemLabel,
   ListItemLink,
   ListItemSelect,
+  ListItemStart,
 } from './index';
 import type { ListItemEndPlacement } from './index';
 
@@ -89,6 +93,70 @@ describe('the hover wash on a touch screen', () => {
     expect(matchMedia('(hover: hover)').matches).toBe(false);
     await userEvent.hover(document.querySelector('a')!);
     expect(getComputedStyle(row).getPropertyValue('--_fill')).toBe(rest);
+  });
+});
+
+/**
+ * A coarse pointer raises the control heights to the comfortable target, and
+ * the block inset was derived from the raised height: a row with a large
+ * avatar beside two lines grew from 58 to 70 pixels. Only the minimum height
+ * rises; the inset stays the density's own.
+ */
+describe('a row taller than the touch target', () => {
+  let removeHeights = () => {};
+  beforeEach(() => {
+    removeHeights = installControlHeights();
+  });
+  afterEach(async () => {
+    removeHeights();
+    await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  });
+
+  it('keeps its height under a fine and a coarse pointer', async () => {
+    const heights: number[] = [];
+    for (const touch of [false, true]) {
+      await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+      const { unmount } = render(
+        <List variant="plain">
+          <ListItem>
+            <ListItemButton>
+              <ListItemStart>
+                <Avatar name="A" size="lg" />
+              </ListItemStart>
+              <ListItemBody>
+                <ListItemLabel>Title</ListItemLabel>
+                <ListItemDescription>Subtitle</ListItemDescription>
+              </ListItemBody>
+            </ListItemButton>
+          </ListItem>
+        </List>,
+      );
+
+      expect(matchMedia('(pointer: coarse)').matches).toBe(touch);
+      heights.push(document.querySelector('[data-part="content"]')!.getBoundingClientRect().height);
+      unmount();
+    }
+
+    expect(heights[1]).toBeCloseTo(heights[0]!, 1);
+  });
+
+  it('still rises to the target with one line', async () => {
+    render(
+      <List variant="plain">
+        <ListItem>
+          <ListItemButton>
+            <ListItemBody>
+              <ListItemLabel>Title</ListItemLabel>
+            </ListItemBody>
+          </ListItemButton>
+        </ListItem>
+      </List>,
+    );
+
+    expect(matchMedia('(pointer: coarse)').matches).toBe(true);
+    expect(
+      document.querySelector('[data-part="content"]')!.getBoundingClientRect().height,
+    ).toBeGreaterThanOrEqual(44);
   });
 });
 

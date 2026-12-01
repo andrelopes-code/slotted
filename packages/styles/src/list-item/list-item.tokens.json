@@ -1,6 +1,9 @@
 [
   "--slotted-border-subtle",
   "--slotted-border-width-thin",
+  "--slotted-control-fine-height-lg",
+  "--slotted-control-fine-height-md",
+  "--slotted-control-fine-height-sm",
   "--slotted-control-font-size-lg",
   "--slotted-control-font-size-md",
   "--slotted-control-font-size-sm",

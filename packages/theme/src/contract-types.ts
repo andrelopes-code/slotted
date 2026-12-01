@@ -9,6 +9,8 @@ export interface TokenDefinition {
   readonly reducedMotion?: boolean;
   /** The value under `prefers-reduced-transparency: reduce`, the same in every theme. */
   readonly reducedTransparency?: string;
+  /** The token whose value the renderer copies into this one, in the same scope; a theme does not set it. */
+  readonly derivedFrom?: string;
 }
 
 export interface TokenContract {

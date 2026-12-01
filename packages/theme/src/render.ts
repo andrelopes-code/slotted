@@ -273,10 +273,16 @@ export function renderTheme(theme: Theme): string {
     )}\n}`,
   );
 
+  /* A derived token copies its source in the same block, before any pointer raises the source. */
+  const derived = contract.tokens.filter((token) => token.derivedFrom !== undefined);
   for (const density of DENSITIES) {
-    blocks.push(
-      block(densitySelectors(name, density), declarations(theme.densities?.[density] ?? {})),
-    );
+    const values: Record<string, string> = { ...theme.densities?.[density] };
+    for (const token of derived) {
+      const source = values[token.derivedFrom!];
+      if (source !== undefined) values[token.name] = source;
+    }
+
+    blocks.push(block(densitySelectors(name, density), declarations(values)));
   }
 
   for (const corner of CORNERS) {

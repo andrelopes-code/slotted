@@ -54,8 +54,11 @@ export interface FlatTheme {
   >;
 }
 
+/** The tokens a theme sets on one axis; a derived token is written by the renderer. */
 function namesOn(contract: TokenContract, axis: string): string[] {
-  return (contract.tokens ?? []).filter((token) => token.axis === axis).map((token) => token.name);
+  return (contract.tokens ?? [])
+    .filter((token) => token.axis === axis && token.derivedFrom === undefined)
+    .map((token) => token.name);
 }
 
 function reducedMotionNames(contract: TokenContract): string[] {
@@ -220,6 +223,13 @@ export function validateContract(contract: TokenContract): string[] {
     }
     if (token.root && token.literal) {
       errors.push(`${token.name} is a scale root, so a literal reason says nothing`);
+    }
+
+    if (token.derivedFrom !== undefined) {
+      const source = (contract.tokens ?? []).find((other) => other.name === token.derivedFrom);
+      if (source === undefined || source.derivedFrom !== undefined || source.axis !== token.axis) {
+        errors.push(`${token.name} derives from ${token.derivedFrom}, not a set token of its axis`);
+      }
     }
 
     if (token.axis === 'scheme') {

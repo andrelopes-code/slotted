@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { Carousel, CarouselSlide, CarouselViewport } from './index';
+import { Carousel, CarouselIndicators, CarouselSlide, CarouselViewport } from './index';
 
 /**
  * A vertical viewport divides its height into one band per slide, and a block
@@ -55,5 +55,36 @@ describe('a vertical carousel', () => {
     );
 
     expect(container.querySelector('img')!.getBoundingClientRect().height).toBe(40);
+  });
+});
+
+/**
+ * The current indicator stretches into its bar on the theme's spring, so a
+ * theme that retunes `--slotted-easing-spring` and `--slotted-duration-spring`
+ * retunes it.
+ */
+describe('the current indicator', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('style');
+  });
+
+  it('stretches on the theme spring', () => {
+    const root = document.documentElement.style;
+    root.setProperty('--slotted-easing-spring', 'linear(0, 1)');
+    root.setProperty('--slotted-duration-spring', '640ms');
+    render(
+      <Carousel aria-label="Photos">
+        <CarouselViewport>
+          <CarouselSlide>One</CarouselSlide>
+          <CarouselSlide>Two</CarouselSlide>
+        </CarouselViewport>
+        <CarouselIndicators />
+      </Carousel>,
+    );
+
+    const indicator = getComputedStyle(document.querySelector('[data-part="indicator"]')!);
+
+    expect(indicator.transitionTimingFunction).toBe('linear(0 0%, 1 100%)');
+    expect(indicator.transitionDuration).toBe('0.64s');
   });
 });

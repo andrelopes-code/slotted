@@ -341,7 +341,10 @@ test('documents what forced colors replace each scheme token with', () => {
 
 test('documents the control geometry of every density', () => {
   const geometry = names(
-    (token) => token.axis === 'density' && token.name.startsWith('--slotted-control-'),
+    (token) =>
+      token.axis === 'density' &&
+      token.derivedFrom === undefined &&
+      token.name.startsWith('--slotted-control-'),
   );
 
   assertExactTable(

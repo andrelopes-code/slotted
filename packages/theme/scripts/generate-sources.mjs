@@ -52,7 +52,11 @@ export function contractSource() {
   const contract = readJson(join(PACKAGE, 'src/contract.json'));
   // `groups` documents the tokens for the published page; no theme reads it at run time.
   delete contract.groups;
-  const names = (predicate) => contract.tokens.filter(predicate).map((token) => token.name);
+  /* A derived token is written by the renderer, so no theme names it. */
+  const names = (predicate) =>
+    contract.tokens
+      .filter((token) => token.derivedFrom === undefined && predicate(token))
+      .map((token) => token.name);
   const component = componentTokens(contract);
   return (
     HEADER +

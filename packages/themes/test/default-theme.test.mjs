@@ -42,6 +42,7 @@ const REDUCED_MOTION_VALUES = {
   '--slotted-duration-short': '1ms',
   '--slotted-duration-medium': '1ms',
   '--slotted-duration-long': '1ms',
+  '--slotted-duration-spring': '1ms',
 };
 const SHADOW_TOKENS = [
   '--slotted-shadow-xs',
@@ -92,6 +93,23 @@ test('is the theme the library ships by default', () => {
 
 test('states the exact reduced-motion collapse it published', () => {
   assert.deepEqual(theme.reducedMotion, REDUCED_MOTION_VALUES);
+});
+
+/**
+ * A movement that lands with weight: past its end by less than 5%, then back
+ * to rest. A `cubic-bezier()` cannot come back, so the curve is a `linear()`.
+ */
+test('publishes a spring that passes its end once and settles on it', () => {
+  const spring = theme.base['--slotted-easing-spring'];
+  const stops = /^linear\((.*)\)$/
+    .exec(spring)?.[1]
+    .split(',')
+    .map((stop) => parseFloat(stop));
+
+  assert.ok(stops !== undefined, spring);
+  assert.equal(stops.at(-1), 1);
+  assert.ok(Math.max(...stops) > 1 && Math.max(...stops) < 1.05, spring);
+  assert.equal(theme.base['--slotted-duration-spring'], '700ms');
 });
 
 test('locks the exact shadow and stacking scales', () => {

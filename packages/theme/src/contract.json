@@ -100,6 +100,7 @@
           "short": "A control changing state: a ground, a border, a mark.",
           "medium": "A part appearing or leaving: a popover, a menu, a tooltip.",
           "long": "A surface entering or leaving over a larger distance: a drawer, a dialog.",
+          "spring": "The time `--slotted-easing-spring` is tuned for.",
           "loop-fast": "One cycle of a fast repeating animation.",
           "loop": "One cycle of a repeating animation.",
           "loop-slow": "One cycle of a slow repeating animation."
@@ -116,7 +117,8 @@
           "standard": "A change within the screen.",
           "enter": "A part arriving.",
           "exit": "A part leaving.",
-          "emphasized": "A change meant to be noticed; it overshoots its end."
+          "emphasized": "A change meant to be noticed; it overshoots its end.",
+          "spring": "A movement that lands with weight: a damped spring, about 2% past its end and settled by 85% of `--slotted-duration-spring`."
         }
       }
     },
@@ -303,6 +305,7 @@
       "dimensions": {
         "part": {
           "height": "The block size of the control.",
+          "fine-height": "The block size of the control under a fine pointer: the density's own step, which a coarse pointer does not raise. The renderer writes it from the height of the same step; a theme does not set it.",
           "padding-inline": "The inline space between the control's edge and its content.",
           "font-size": "The size of the control's text.",
           "icon-size": "The size of an icon inside the control.",
@@ -790,6 +793,14 @@
       "reducedMotion": true
     },
     {
+      "name": "--slotted-duration-spring",
+      "layer": "primitive",
+      "axis": "base",
+      "type": "duration",
+      "root": true,
+      "reducedMotion": true
+    },
+    {
       "name": "--slotted-easing-standard",
       "layer": "primitive",
       "axis": "base",
@@ -812,6 +823,13 @@
     },
     {
       "name": "--slotted-easing-emphasized",
+      "layer": "primitive",
+      "axis": "base",
+      "type": "easing",
+      "root": true
+    },
+    {
+      "name": "--slotted-easing-spring",
       "layer": "primitive",
       "axis": "base",
       "type": "easing",
@@ -2410,6 +2428,27 @@
       "axis": "density",
       "type": "length",
       "root": true
+    },
+    {
+      "name": "--slotted-control-fine-height-sm",
+      "layer": "semantic",
+      "axis": "density",
+      "type": "length",
+      "derivedFrom": "--slotted-control-height-sm"
+    },
+    {
+      "name": "--slotted-control-fine-height-md",
+      "layer": "semantic",
+      "axis": "density",
+      "type": "length",
+      "derivedFrom": "--slotted-control-height-md"
+    },
+    {
+      "name": "--slotted-control-fine-height-lg",
+      "layer": "semantic",
+      "axis": "density",
+      "type": "length",
+      "derivedFrom": "--slotted-control-height-lg"
     },
     {
       "name": "--slotted-control-padding-inline-sm",

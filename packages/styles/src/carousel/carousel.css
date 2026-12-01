@@ -544,7 +544,9 @@
     margin: 0;
     padding: 0;
     position: relative;
-    transition: inline-size var(--slotted-duration-medium) var(--slotted-easing-standard, ease);
+    /* The current dot stretches into its bar on the theme's spring, and lands on it. */
+    transition: inline-size var(--slotted-duration-spring, var(--slotted-duration-medium))
+      var(--slotted-easing-spring, var(--slotted-easing-standard, ease));
   }
 
   [data-ui-carousel] [data-part-indicator][data-current] {

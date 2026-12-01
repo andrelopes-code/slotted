@@ -34,6 +34,12 @@
        the fields together, and `@media (pointer: coarse)` grows all three at
        once without this family writing a rule. */
     --_min-block: var(--slotted-list-item-min-block-size, var(--slotted-control-height-md, 34px));
+    /* The same height before a coarse pointer raises it: the block inset is
+       the density's own, so a row taller than the target does not grow. */
+    --_step-block: var(
+      --slotted-list-item-min-block-size,
+      var(--slotted-control-fine-height-md, var(--slotted-control-height-md, 34px))
+    );
     --_font-size: var(--slotted-list-item-font-size, var(--slotted-control-font-size-md, 13px));
     --_icon-size: var(--slotted-list-item-icon-size, var(--slotted-control-icon-size-md, 16px));
     /* The chooser's square, when the leading column holds one: the selection
@@ -58,7 +64,7 @@
       --slotted-list-item-padding-block,
       max(
         var(--slotted-space-2, 0.25rem),
-        calc((var(--_min-block) - var(--_font-size) * var(--slotted-line-height-md, 1.5)) / 2)
+        calc((var(--_step-block) - var(--_font-size) * var(--slotted-line-height-md, 1.5)) / 2)
       )
     );
     /* What stands above and below a control of `actions`. The row is as tall as
@@ -166,6 +172,10 @@
       --slotted-list-item-min-block-size-sm,
       var(--slotted-control-height-sm, 30px)
     );
+    --_step-block: var(
+      --slotted-list-item-min-block-size-sm,
+      var(--slotted-control-fine-height-sm, var(--slotted-control-height-sm, 30px))
+    );
     --_font-size: var(--slotted-list-item-font-size-sm, var(--slotted-control-font-size-sm, 12px));
     --_icon-size: var(--slotted-list-item-icon-size-sm, var(--slotted-control-icon-size-sm, 14px));
     --_control-size: var(
@@ -181,7 +191,7 @@
       --slotted-list-item-padding-block-sm,
       max(
         var(--slotted-space-2, 0.25rem),
-        calc((var(--_min-block) - var(--_font-size) * var(--slotted-line-height-md, 1.5)) / 2)
+        calc((var(--_step-block) - var(--_font-size) * var(--slotted-line-height-md, 1.5)) / 2)
       )
     );
   }
@@ -190,6 +200,10 @@
     --_min-block: var(
       --slotted-list-item-min-block-size-lg,
       var(--slotted-control-height-lg, 38px)
+    );
+    --_step-block: var(
+      --slotted-list-item-min-block-size-lg,
+      var(--slotted-control-fine-height-lg, var(--slotted-control-height-lg, 38px))
     );
     --_font-size: var(--slotted-list-item-font-size-lg, var(--slotted-control-font-size-lg, 14px));
     --_icon-size: var(--slotted-list-item-icon-size-lg, var(--slotted-control-icon-size-lg, 18px));
@@ -206,7 +220,7 @@
       --slotted-list-item-padding-block-lg,
       max(
         var(--slotted-space-2, 0.25rem),
-        calc((var(--_min-block) - var(--_font-size) * var(--slotted-line-height-md, 1.5)) / 2)
+        calc((var(--_step-block) - var(--_font-size) * var(--slotted-line-height-md, 1.5)) / 2)
       )
     );
   }

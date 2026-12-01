@@ -20,8 +20,8 @@ convention.
 
 | Layer       | Holds                                                          | Tokens |
 | ----------- | -------------------------------------------------------------- | ------ |
-| `primitive` | A value with no meaning attached: a step on a scale.           | 131    |
-| `semantic`  | What a value is for: a surface, a border, a control, a target. | 157    |
+| `primitive` | A value with no meaning attached: a step on a scale.           | 133    |
+| `semantic`  | What a value is for: a surface, a border, a control, a target. | 160    |
 | `component` | One family adjusting a semantic value for itself.              | 28     |
 
 A token is a **scale root** when it states a value rather than composing one: a
@@ -205,21 +205,30 @@ heavy at two.
 
 ## Motion
 
-| Token                          | Default value                     | Reduced-motion value |
-| ------------------------------ | --------------------------------- | -------------------- |
-| `--slotted-duration-loop-fast` | `700ms`                           | unchanged            |
-| `--slotted-duration-loop`      | `1.1s`                            | unchanged            |
-| `--slotted-duration-loop-slow` | `1.6s`                            | unchanged            |
-| `--slotted-duration-instant`   | `1ms`                             | `1ms`                |
-| `--slotted-duration-short`     | `120ms`                           | `1ms`                |
-| `--slotted-duration-medium`    | `200ms`                           | `1ms`                |
-| `--slotted-duration-long`      | `320ms`                           | `1ms`                |
-| `--slotted-easing-standard`    | `cubic-bezier(0.2, 0, 0, 1)`      | unchanged            |
-| `--slotted-easing-enter`       | `cubic-bezier(0.05, 0.7, 0.1, 1)` | unchanged            |
-| `--slotted-easing-exit`        | `cubic-bezier(0.3, 0, 0.8, 0.15)` | unchanged            |
-| `--slotted-easing-emphasized`  | `cubic-bezier(0.3, 0, 0, 1.3)`    | unchanged            |
+| Token                          | Default value                                                                                                                                                                 | Reduced-motion value |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `--slotted-duration-loop-fast` | `700ms`                                                                                                                                                                       | unchanged            |
+| `--slotted-duration-loop`      | `1.1s`                                                                                                                                                                        | unchanged            |
+| `--slotted-duration-loop-slow` | `1.6s`                                                                                                                                                                        | unchanged            |
+| `--slotted-duration-instant`   | `1ms`                                                                                                                                                                         | `1ms`                |
+| `--slotted-duration-short`     | `120ms`                                                                                                                                                                       | `1ms`                |
+| `--slotted-duration-medium`    | `200ms`                                                                                                                                                                       | `1ms`                |
+| `--slotted-duration-long`      | `320ms`                                                                                                                                                                       | `1ms`                |
+| `--slotted-duration-spring`    | `700ms`                                                                                                                                                                       | `1ms`                |
+| `--slotted-easing-standard`    | `cubic-bezier(0.2, 0, 0, 1)`                                                                                                                                                  | unchanged            |
+| `--slotted-easing-enter`       | `cubic-bezier(0.05, 0.7, 0.1, 1)`                                                                                                                                             | unchanged            |
+| `--slotted-easing-exit`        | `cubic-bezier(0.3, 0, 0.8, 0.15)`                                                                                                                                             | unchanged            |
+| `--slotted-easing-emphasized`  | `cubic-bezier(0.3, 0, 0, 1.3)`                                                                                                                                                | unchanged            |
+| `--slotted-easing-spring`      | `linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1)` | unchanged            |
 
-Only the four motion-scale duration tokens collapse under
+`--slotted-easing-spring` samples a damped spring with `linear()`: it passes
+its end by 1.7% and settles by 85.9% of `--slotted-duration-spring`, which is
+the time it is tuned for. A `cubic-bezier()` passes its end at most once and
+cannot settle back. The carousel's current indicator stretches into its bar on
+this pair. The progress indicator keeps its own critically damped spring,
+because a fill that passed its end would report more progress than there is.
+
+Only the five motion-scale duration tokens collapse under
 `prefers-reduced-motion`. The three loop durations do not, because an animation
 that repeats forever needs to stop rather than to hurry: infinite animations
 must stop or disable under reduced motion, and shortening is insufficient.
@@ -997,6 +1006,12 @@ rebuilt, and nothing aliases it now.
 | `--slotted-control-inner-size-sm`     | `22px`      | `18px`  | `16px` |
 | `--slotted-control-inner-size-md`     | `24px`      | `20px`  | `18px` |
 | `--slotted-control-inner-size-lg`     | `28px`      | `24px`  | `22px` |
+
+`--slotted-control-fine-height-*` is the height of the same step before a
+coarse pointer raises it to `--slotted-target-comfortable`. The renderer writes
+it from `--slotted-control-height-*` in each density, and a theme does not set
+it. A family that derives an inset from the control height reads it, so the
+inset stays the density's own on a touch screen while the minimum height rises.
 
 `--slotted-control-label-gap-*` is the distance between a binary control —
 the box of `checkbox`, the circle of `radio-group`, the pill of `switch` — and

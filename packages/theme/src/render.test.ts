@@ -102,6 +102,27 @@ describe('renderTheme', () => {
     expect(css.slice(query, query + 600)).toContain('color-scheme: dark;');
   });
 
+  it('writes each fine control height beside its height, and raises only the height under a coarse pointer', () => {
+    const coarse = css.indexOf('@media (pointer: coarse)');
+    const before = css.slice(0, coarse);
+    const after = css.slice(coarse, css.indexOf('\n}\n', coarse));
+
+    for (const [density, height] of [
+      ['comfortable', '34px'],
+      ['compact', '28px'],
+      ['dense', '26px'],
+    ] as const) {
+      const block = before.slice(before.indexOf(`[data-slotted-density="${density}"] {`));
+      expect(block).toContain(`--slotted-control-height-md: ${height};`);
+      expect(block).toContain(`--slotted-control-fine-height-md: ${height};`);
+    }
+
+    expect(after).toContain(
+      '--slotted-control-height-md: max(34px, var(--slotted-target-comfortable));',
+    );
+    expect(after).not.toContain('fine-height');
+  });
+
   it('emits fonts, hoisted keyframes and scoped rules after the theme layer', () => {
     expect(css).toContain(
       "@font-face {\n  font-family: \"Inter Variable\";\n  src: url('/inter.woff2') format('woff2');\n  font-weight: 100 900;",

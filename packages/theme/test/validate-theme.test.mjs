@@ -42,6 +42,21 @@ test('reports missing tokens with their scope', () => {
   assert.deepEqual(validateTheme(contract, invalid), ['scheme dark is missing --scheme']);
 });
 
+test('asks no theme for a derived token, and refuses one whose source is not a set token of its axis', () => {
+  const derived = (derivedFrom) => ({
+    ...contract,
+    tokens: [
+      ...contract.tokens,
+      token('--density-fine', { layer: 'semantic', axis: 'density', root: false, derivedFrom }),
+    ],
+  });
+
+  assert.deepEqual(validateTheme(derived('--density'), validTheme), []);
+  assert.deepEqual(validateTheme(derived('--base'), validTheme), [
+    '--density-fine derives from --base, not a set token of its axis',
+  ]);
+});
+
 test('reports unknown tokens', () => {
   const invalid = structuredClone(validTheme);
   invalid.base['--unknown'] = 'value';

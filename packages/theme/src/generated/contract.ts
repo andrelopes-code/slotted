@@ -386,6 +386,14 @@ export const contract: TokenContract = {
       "reducedMotion": true
     },
     {
+      "name": "--slotted-duration-spring",
+      "layer": "primitive",
+      "axis": "base",
+      "type": "duration",
+      "root": true,
+      "reducedMotion": true
+    },
+    {
       "name": "--slotted-easing-standard",
       "layer": "primitive",
       "axis": "base",
@@ -408,6 +416,13 @@ export const contract: TokenContract = {
     },
     {
       "name": "--slotted-easing-emphasized",
+      "layer": "primitive",
+      "axis": "base",
+      "type": "easing",
+      "root": true
+    },
+    {
+      "name": "--slotted-easing-spring",
       "layer": "primitive",
       "axis": "base",
       "type": "easing",
@@ -2008,6 +2023,27 @@ export const contract: TokenContract = {
       "root": true
     },
     {
+      "name": "--slotted-control-fine-height-sm",
+      "layer": "semantic",
+      "axis": "density",
+      "type": "length",
+      "derivedFrom": "--slotted-control-height-sm"
+    },
+    {
+      "name": "--slotted-control-fine-height-md",
+      "layer": "semantic",
+      "axis": "density",
+      "type": "length",
+      "derivedFrom": "--slotted-control-height-md"
+    },
+    {
+      "name": "--slotted-control-fine-height-lg",
+      "layer": "semantic",
+      "axis": "density",
+      "type": "length",
+      "derivedFrom": "--slotted-control-height-lg"
+    },
+    {
       "name": "--slotted-control-padding-inline-sm",
       "layer": "semantic",
       "axis": "density",
@@ -2414,10 +2450,12 @@ export type BaseToken =
   | '--slotted-duration-short'
   | '--slotted-duration-medium'
   | '--slotted-duration-long'
+  | '--slotted-duration-spring'
   | '--slotted-easing-standard'
   | '--slotted-easing-enter'
   | '--slotted-easing-exit'
   | '--slotted-easing-emphasized'
+  | '--slotted-easing-spring'
   | '--slotted-z-index-sticky'
   | '--slotted-z-index-overlay'
   | '--slotted-z-index-popover'
@@ -2688,7 +2726,8 @@ export type MotionToken =
   | '--slotted-duration-instant'
   | '--slotted-duration-short'
   | '--slotted-duration-medium'
-  | '--slotted-duration-long';
+  | '--slotted-duration-long'
+  | '--slotted-duration-spring';
 
 export type ColorToken =
   | '--slotted-focus-ring-color'
@@ -2881,6 +2920,7 @@ export type ComponentToken =
   | '--slotted-app-shell-frame-image'
   | '--slotted-app-shell-gutter'
   | '--slotted-app-shell-main-color'
+  | '--slotted-app-shell-main-min'
   | '--slotted-app-shell-main-surface'
   | '--slotted-app-shell-nav-color'
   | '--slotted-app-shell-nav-overlay-size'
@@ -3732,6 +3772,8 @@ export type ComponentToken =
   | '--slotted-floating-panel-backdrop-filter'
   | '--slotted-floating-panel-border-color'
   | '--slotted-floating-panel-inset'
+  | '--slotted-floating-panel-min-inline-size'
+  | '--slotted-floating-panel-padding'
   | '--slotted-floating-panel-radius'
   | '--slotted-floating-panel-rule-color'
   | '--slotted-floating-panel-shadow'
@@ -4199,6 +4241,7 @@ export type ComponentToken =
   | '--slotted-popover-shadow'
   | '--slotted-popover-surface'
   | '--slotted-popover-text'
+  | '--slotted-progress-indicator-box-radius'
   | '--slotted-progress-indicator-buffer-color'
   | '--slotted-progress-indicator-buffer-percent'
   | '--slotted-progress-indicator-gap'
@@ -4703,6 +4746,7 @@ export type ComponentToken =
   | '--slotted-table-surface'
   | '--slotted-table-tree-indent'
   | '--slotted-tabs-actions-gap'
+  | '--slotted-tabs-actions-inset'
   | '--slotted-tabs-active-background'
   | '--slotted-tabs-active-marker-color'
   | '--slotted-tabs-color'
@@ -4722,6 +4766,7 @@ export type ComponentToken =
   | '--slotted-tabs-list-gap'
   | '--slotted-tabs-marker-color'
   | '--slotted-tabs-marker-easing'
+  | '--slotted-tabs-marker-gap'
   | '--slotted-tabs-marker-inset'
   | '--slotted-tabs-marker-offset'
   | '--slotted-tabs-marker-radius'
@@ -5162,6 +5207,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-app-shell-frame-image",
   "--slotted-app-shell-gutter",
   "--slotted-app-shell-main-color",
+  "--slotted-app-shell-main-min",
   "--slotted-app-shell-main-surface",
   "--slotted-app-shell-nav-color",
   "--slotted-app-shell-nav-overlay-size",
@@ -6013,6 +6059,8 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-floating-panel-backdrop-filter",
   "--slotted-floating-panel-border-color",
   "--slotted-floating-panel-inset",
+  "--slotted-floating-panel-min-inline-size",
+  "--slotted-floating-panel-padding",
   "--slotted-floating-panel-radius",
   "--slotted-floating-panel-rule-color",
   "--slotted-floating-panel-shadow",
@@ -6480,6 +6528,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-popover-shadow",
   "--slotted-popover-surface",
   "--slotted-popover-text",
+  "--slotted-progress-indicator-box-radius",
   "--slotted-progress-indicator-buffer-color",
   "--slotted-progress-indicator-buffer-percent",
   "--slotted-progress-indicator-gap",
@@ -6984,6 +7033,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-table-surface",
   "--slotted-table-tree-indent",
   "--slotted-tabs-actions-gap",
+  "--slotted-tabs-actions-inset",
   "--slotted-tabs-active-background",
   "--slotted-tabs-active-marker-color",
   "--slotted-tabs-color",
@@ -7003,6 +7053,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-tabs-list-gap",
   "--slotted-tabs-marker-color",
   "--slotted-tabs-marker-easing",
+  "--slotted-tabs-marker-gap",
   "--slotted-tabs-marker-inset",
   "--slotted-tabs-marker-offset",
   "--slotted-tabs-marker-radius",

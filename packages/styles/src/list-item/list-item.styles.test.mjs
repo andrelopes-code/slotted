@@ -138,10 +138,16 @@ test('is one control height tall per density, with one inline inset per density'
     /--_pad-inline:var\(--slotted-list-item-padding-inline,var\(--slotted-control-padding-inline-md,13px\)\)/,
   );
   /* The block inset is what is left of the control height around one line,
-     so a one-line row is the control height rather than eight pixels more. */
+     so a one-line row is the control height rather than eight pixels more.
+     It is the fine height's: a coarse pointer raises the minimum height and
+     leaves the inset the density's own. */
   assert.match(
     base,
-    /--_pad-block:var\(--slotted-list-item-padding-block,max\(var\(--slotted-space-2,0\.25rem\),calc\(\(var\(--_min-block\) - var\(--_font-size\) \* var\(--slotted-line-height-md,1\.5\)\) \/ 2\)\)\)/,
+    /--_step-block:var\(--slotted-list-item-min-block-size,var\(--slotted-control-fine-height-md,var\(--slotted-control-height-md,34px\)\)\)/,
+  );
+  assert.match(
+    base,
+    /--_pad-block:var\(--slotted-list-item-padding-block,max\(var\(--slotted-space-2,0\.25rem\),calc\(\(var\(--_step-block\) - var\(--_font-size\) \* var\(--slotted-line-height-md,1\.5\)\) \/ 2\)\)\)/,
   );
   for (const size of ['sm', 'lg']) {
     assert.match(
@@ -151,6 +157,12 @@ test('is one control height tall per density, with one inline inset per density'
     assert.match(
       rule(`${ui}[data-size='${size}']`),
       /--_min-block:var\(--slotted-list-item-min-block-size-/,
+    );
+    assert.match(
+      rule(`${ui}[data-size='${size}']`),
+      new RegExp(
+        `--_step-block:var\\(--slotted-list-item-min-block-size-${size},var\\(--slotted-control-fine-height-${size},`,
+      ),
     );
   }
   const content = rule(`${ui}>[data-part-content]`);
