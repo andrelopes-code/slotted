@@ -10,12 +10,9 @@ interface Tile<T> {
   style: CSSProperties;
 }
 
-/* An empty sample draws a corner at the tile's `--corner` radius. */
-export const RADIUS_TILES: readonly Tile<number>[] = RADII.map((radius) => ({
-  value: radius,
-  label: `${String(radius)}px`,
-  sample: '',
-  style: { '--corner': `${String(radius)}px` } as CSSProperties,
+export const RADIUS_SEGMENTS = RADII.map((radius) => ({
+  value: String(radius),
+  label: String(radius),
 }));
 
 export const FONT_TILES: readonly Tile<Font>[] = FONTS.map((font) => ({

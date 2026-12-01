@@ -65,7 +65,7 @@
     --docs-tint: var(--slotted-tone-secondary-subtle-hover);
   }
 
-  /* A reader's neutral seed from the appearance inspector: the site's own palette follows it. */
+  /* A neutral seed, the site's black or a reader's: the site's own palette follows it. */
   :root[data-docs-custom] {
     --docs-canvas: var(--slotted-surface-sunken);
     --docs-surface: var(--slotted-surface);
@@ -87,11 +87,14 @@
    * a theme element inside the dark page that names no scheme of its own (the
    * console's frame), where the theme re-roots its own tinted ramp and the
    * console read bluer than the popovers it opens on the page. The default
-   * theme is untouched.
+   * theme is untouched. A neutral seed the reader chose lifts the ramp: the
+   * theme's recipe derives the grays from it instead.
    */
-  [data-slotted-theme='default'][data-slotted-scheme='dark'],
-  [data-slotted-theme='default'] [data-slotted-scheme='dark'],
-  [data-slotted-scheme='dark'] [data-slotted-theme='default']:not([data-slotted-scheme]) {
+  :is(
+    [data-slotted-theme='default'][data-slotted-scheme='dark'],
+    [data-slotted-theme='default'] [data-slotted-scheme='dark'],
+    [data-slotted-scheme='dark'] [data-slotted-theme='default']:not([data-slotted-scheme])
+  ):not([data-docs-custom='neutral'], [data-docs-custom='neutral'] *) {
     --slotted-surface-sunken: #000000;
     --slotted-surface: #0a0a0a;
     --slotted-surface-raised: #111111;

@@ -40,14 +40,18 @@ export const ACCENTS: readonly Swatch[] = [
   { name: 'Ink', value: '#18181b' },
 ];
 
-/** Neutral seeds: the recipe keeps their chroma under 0.035, so each one only tints the grays. */
+/**
+ * Neutral seeds: black, chroma 0, gives pure grays; the tinted ones sit at
+ * oklch chroma 0.05. The recipe caps a derived gray's chroma
+ * (0.006 on a surface, 0.035 on text), and a seed under those caps tints by less.
+ */
 export const NEUTRALS: readonly Swatch[] = [
+  { name: 'Black', value: '#000000' },
   { name: 'Slate', value: '' },
-  { name: 'Pure', value: '#737373' },
-  { name: 'Zinc', value: '#71717a' },
-  { name: 'Stone', value: '#78716c' },
-  { name: 'Sage', value: '#6f7b72' },
-  { name: 'Mauve', value: '#7c7282' },
+  { name: 'Sand', value: '#856d52' },
+  { name: 'Sage', value: '#5d7a62' },
+  { name: 'Teal', value: '#4d7b7d' },
+  { name: 'Mauve', value: '#7f6884' },
 ];
 
 export const RADII = [0, 2, 4, 6, 8, 12] as const;

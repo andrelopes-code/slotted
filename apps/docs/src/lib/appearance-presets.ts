@@ -13,7 +13,7 @@ export interface AppearancePreset {
  * inspector's controls show.
  */
 export const PRESETS: readonly AppearancePreset[] = [
-  { name: 'Default', note: 'The theme as shipped', appearance: DEFAULT_APPEARANCE },
+  { name: 'Default', note: 'Teal on black, 8px', appearance: DEFAULT_APPEARANCE },
   /* International Typographic Style: one grotesque, flat planes, signal red. */
   preset('Swiss', 'Grotesque, flat, red', {
     accent: '#d52b1e',

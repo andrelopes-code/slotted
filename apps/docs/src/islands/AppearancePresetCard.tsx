@@ -10,7 +10,7 @@ interface AppearancePresetCardProps {
   onChoose: () => void;
 }
 
-/** A preset drawn in itself: its surface, type, button, corners, depth and status tones. */
+/** A preset as one row: a chip in its accent, corners and type, its name and its note. */
 export default function AppearancePresetCard({
   preset,
   checked,
@@ -25,23 +25,13 @@ export default function AppearancePresetCard({
       onSelect={onChoose}
     >
       <span
-        className="docs-appearance-specimen"
+        className="docs-appearance-chip"
         data-slotted-seeds=""
         style={specimenStyle(preset.appearance)}
         aria-hidden="true"
       >
-        <span className="docs-appearance-specimen-card">
-          <span className="docs-appearance-specimen-glyph">Aa</span>
-          <span className="docs-appearance-specimen-button">Save</span>
-          <span className="docs-appearance-specimen-tones">
-            <i data-tone="success" />
-            <i data-tone="warning" />
-            <i data-tone="danger" />
-            <i data-tone="info" />
-          </span>
-        </span>
+        <span className="docs-appearance-chip-glyph">Aa</span>
       </span>
-
       <span className="docs-appearance-preset-name" aria-hidden="true">
         {preset.name}
       </span>
@@ -49,7 +39,7 @@ export default function AppearancePresetCard({
         {preset.note}
       </span>
       <span className="docs-appearance-preset-mark" aria-hidden="true">
-        {checked && <Check size={12} strokeWidth={3} />}
+        {checked && <Check size={14} strokeWidth={2.5} />}
       </span>
     </AppearanceOption>
   );

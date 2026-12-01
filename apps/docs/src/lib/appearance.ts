@@ -1,7 +1,9 @@
+import { THEME_CHANGE_EVENT } from '@slotted/theme';
+
 /**
  * The reader's appearance: the default theme's seeds and scales, rewritten on
  * every theme root of the page. The whole site follows, its own chrome
- * included, and the layers the portal opens inherit it from `<html>`.
+ * included, and every open layer reads the seeds again on the theme's change event.
  */
 export interface Appearance {
   accent: string;
@@ -38,7 +40,8 @@ export type Font =
 export type Shadows = 'none' | 'default' | 'deep' | 'hard';
 export type SeedKey = 'accent' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
-export const DEFAULT_APPEARANCE: Appearance = {
+/** The default theme as shipped: the base every written declaration is measured against. */
+export const THEME_APPEARANCE: Appearance = {
   accent: '',
   neutral: '',
   success: '',
@@ -57,6 +60,14 @@ export const DEFAULT_APPEARANCE: Appearance = {
   shadows: 'default',
   ring: 2,
   motion: 1,
+};
+
+/** The site's own appearance: the theme with a teal accent, black grays and 8px corners. */
+export const DEFAULT_APPEARANCE: Appearance = {
+  ...THEME_APPEARANCE,
+  accent: '#0d9488',
+  neutral: '#000000',
+  radius: 8,
 };
 
 /** The default theme's own seeds (`@slotted/themes` › default), in effect while a seed is empty. */
@@ -143,8 +154,9 @@ export const SHADOWS: readonly { value: Shadows; label: string }[] = [
   { value: 'hard', label: 'Hard' },
 ];
 
-export const APPEARANCE_STORAGE_KEY = 'docs-appearance';
-export const APPEARANCE_CSS_KEY = 'docs-appearance-css';
+/* Versioned: an appearance stored under the theme's own default would hide the site's. */
+export const APPEARANCE_STORAGE_KEY = 'docs-appearance-v2';
+export const APPEARANCE_CSS_KEY = 'docs-appearance-css-v2';
 export const APPEARANCE_STYLE_ID = 'docs-appearance-style';
 
 const SPACE_REM = [0.125, 0.25, 0.375, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
@@ -201,7 +213,7 @@ export function isDefaultAppearance(appearance: Appearance): boolean {
  */
 export function setAppearance(appearance: Appearance): void {
   const css = appearanceCss(appearance);
-  const custom = appearance.neutral !== '' ? 'neutral' : '';
+  const custom = neutralSource(appearance.neutral);
   const seeds = SEEDS.some(({ key }) => appearance[key] !== '');
 
   writeAppearance(css, seeds, custom);
@@ -243,7 +255,7 @@ export function appearanceStylesheet(appearance: Appearance): string {
 
 /** The custom properties one appearance changes, and only those. */
 export function appearanceDeclarations(a: Appearance): [string, string][] {
-  const d = DEFAULT_APPEARANCE;
+  const d = THEME_APPEARANCE;
   const out: [string, string][] = [];
 
   for (const { key } of SEEDS) {
@@ -302,6 +314,17 @@ export function appearanceDeclarations(a: Appearance): [string, string][] {
 
 export function fontStack(font: Font): string {
   return FONTS.find((item) => item.value === font)?.stack ?? FONTS[0]?.stack ?? '';
+}
+
+/**
+ * Whose neutral the page holds: none for the theme's own, `site` for the
+ * site's black, `neutral` for one the reader chose. The site's palette follows
+ * either seed; only a reader's seed replaces the site's dark ramp.
+ */
+export function neutralSource(neutral: string): string {
+  if (neutral === '') return '';
+
+  return neutral === DEFAULT_APPEARANCE.neutral ? 'site' : 'neutral';
 }
 
 /** Keeps the stored fields the model still holds, each with a value of its own kind. */
@@ -385,6 +408,9 @@ function writeAppearance(css: string, seeds: boolean, custom: string): void {
   root.toggleAttribute('data-slotted-seeds', seeds);
   if (custom) root.setAttribute('data-docs-custom', custom);
   else root.removeAttribute('data-docs-custom');
+
+  /* The seeds changed without an attribute: an open layer reads them again. */
+  document.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
 function px(value: number): string {

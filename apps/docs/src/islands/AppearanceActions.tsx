@@ -1,4 +1,6 @@
-import { Check, Copy, Dices, RotateCcw, X } from 'lucide-react';
+import { Check, Copy, Dices, RotateCcw } from 'lucide-react';
+
+import { DrawerActions } from '@slotted/react/drawer';
 
 import { DEFAULT_APPEARANCE, isDefaultAppearance, type Appearance } from '../lib/appearance';
 import { shuffleAppearance } from '../lib/appearance-options';
@@ -8,7 +10,6 @@ import { useCopyStylesheet } from './use-copy-stylesheet';
 interface AppearanceActionsProps {
   appearance: Appearance;
   onReplace: (appearance: Appearance) => void;
-  onClose: () => void;
 }
 
 const COPY_LABELS = {
@@ -17,18 +18,14 @@ const COPY_LABELS = {
   refused: 'The browser refused the clipboard',
 };
 
-/** Shuffle, copy as CSS, reset and close; the copy outcome is also announced. */
-export default function AppearanceActions({
-  appearance,
-  onReplace,
-  onClose,
-}: AppearanceActionsProps) {
+/** Shuffle, copy as CSS and reset; the copy outcome is also announced. */
+export default function AppearanceActions({ appearance, onReplace }: AppearanceActionsProps) {
   const { copy, outcome } = useCopyStylesheet(appearance);
 
   const atDefault = isDefaultAppearance(appearance);
 
   return (
-    <div className="docs-appearance-actions">
+    <DrawerActions>
       <AppearanceAction
         label="Shuffle"
         onClick={() => {
@@ -49,12 +46,9 @@ export default function AppearanceActions({
       >
         <RotateCcw strokeWidth={1.75} />
       </AppearanceAction>
-      <AppearanceAction label="Close" onClick={onClose}>
-        <X strokeWidth={1.75} />
-      </AppearanceAction>
       <span className="docs-appearance-live" role="status">
         {outcome === 'idle' ? '' : COPY_LABELS[outcome]}
       </span>
-    </div>
+    </DrawerActions>
   );
 }

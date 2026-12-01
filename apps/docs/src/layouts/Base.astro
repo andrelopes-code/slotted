@@ -7,6 +7,7 @@ import '../styles/site.css';
 import '../styles/appearance.css';
 
 import SiteHeader from '../components/SiteHeader.astro';
+import { APPEARANCE_STYLE_ID, appearanceCss, DEFAULT_APPEARANCE } from '../lib/appearance';
 import { sitePath } from '../lib/site';
 import type { Framework } from '../runtime/frameworks';
 
@@ -22,10 +23,17 @@ interface Props {
 
 const { title, description, framework, frameworkHrefs, markdownHref } = Astro.props;
 const pageTitle = title === 'Slotted' ? title : `${title} — Slotted`;
+const defaultAppearanceCss = appearanceCss(DEFAULT_APPEARANCE);
 ---
 
 <!doctype html>
-<html lang="en" data-slotted-theme="default" data-slotted-density="comfortable">
+<html
+  lang="en"
+  data-slotted-theme="default"
+  data-slotted-density="comfortable"
+  data-slotted-seeds=""
+  data-docs-custom="site"
+>
   <head>
     <style is:inline>
       /* First thing in the document (ADR 0001): a layer takes its position from
@@ -58,21 +66,20 @@ const pageTitle = title === 'Slotted' ? title : `${title} — Slotted`;
         document.documentElement.setAttribute('data-slotted-scheme', scheme);
       })();
     </script>
+    <style is:inline id={APPEARANCE_STYLE_ID} set:html={defaultAppearanceCss} />
     <script is:inline>
       /* Before first paint: the reader's appearance, written by the appearance
-         inspector as one rule over every theme root. */
+         inspector as one rule over every theme root, in place of the site's own. */
       (function () {
         var stored = null;
         try {
-          stored = JSON.parse(localStorage.getItem('docs-appearance-css') || 'null');
+          stored = JSON.parse(localStorage.getItem('docs-appearance-css-v2') || 'null');
         } catch (error) {}
-        if (!stored || !stored.css) return;
-        var style = document.createElement('style');
-        style.id = 'docs-appearance-style';
-        style.textContent = stored.css;
-        document.head.appendChild(style);
-        if (stored.seeds) document.documentElement.setAttribute('data-slotted-seeds', '');
+        if (!stored) return;
+        document.getElementById('docs-appearance-style').textContent = stored.css;
+        document.documentElement.toggleAttribute('data-slotted-seeds', Boolean(stored.seeds));
         if (stored.custom) document.documentElement.setAttribute('data-docs-custom', stored.custom);
+        else document.documentElement.removeAttribute('data-docs-custom');
       })();
     </script>
   </head>

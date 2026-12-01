@@ -8,7 +8,7 @@ import {
   densityOf,
   densityValues,
   FONT_TILES,
-  RADIUS_TILES,
+  RADIUS_SEGMENTS,
   WEIGHT_SEGMENTS,
 } from './appearance-choices';
 import AppearanceColors from './AppearanceColors';
@@ -34,11 +34,10 @@ export default function AppearanceCustomize({ appearance, onChange }: Appearance
       </AppearanceSection>
 
       <AppearanceSection title="Shape" section="shape" {...sectionProps}>
-        <AppearanceTiles
+        <AppearanceSegments
           label="Radius"
-          columns={6}
-          value={appearance.radius}
-          options={RADIUS_TILES}
+          value={String(appearance.radius)}
+          options={RADIUS_SEGMENTS}
           end={
             <AppearanceNumber
               label="Radius"
@@ -50,7 +49,7 @@ export default function AppearanceCustomize({ appearance, onChange }: Appearance
             />
           }
           onChange={(radius) => {
-            onChange({ radius });
+            onChange({ radius: Number(radius) });
           }}
         />
         <div className="docs-appearance-row">

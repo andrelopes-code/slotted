@@ -22,8 +22,8 @@ export default function AppearanceAction({
     <Tooltip describes="label">
       <TooltipTrigger
         render={(props) => (
-          <IconButton {...props} size="sm" variant="ghost" disabled={disabled} onClick={onClick}>
-            <Icon size="sm">{children}</Icon>
+          <IconButton {...props} variant="ghost" disabled={disabled} onClick={onClick}>
+            <Icon>{children}</Icon>
           </IconButton>
         )}
       />

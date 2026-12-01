@@ -1,64 +1,29 @@
 /*
- * The appearance inspector, docked beside the page, which stays live under it.
- * The inspector follows the appearance it edits, like the rest of the site:
- * rows take a minimum height so a taller control height still fits.
+ * The appearance inspector: a Slotted drawer at the end of the page, which
+ * stays live and undimmed under it. The inspector follows the appearance it
+ * edits, like the rest of the site: rows take a minimum height so a taller
+ * control height still fits.
  */
 
 @layer docs {
+  /* Under the site header: a containing block for the drawer's fixed layer. */
+  .docs-appearance-dock {
+    position: fixed;
+    inset: var(--docs-header-h) 0 0;
+    z-index: 39;
+    contain: layout;
+    pointer-events: none;
+  }
+
   .docs-appearance {
     --appearance-pad: 1.25rem;
     --appearance-tile-radius: calc(var(--slotted-radius-lg) + 2px);
 
-    position: fixed;
-    inset-block: var(--docs-header-h) 0;
-    inset-inline-end: 0;
-    z-index: 39;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    /* Pixels: the rem follows the text size the inspector edits. */
-    inline-size: min(376px, 100vw);
-    border-inline-start: 1px solid var(--docs-line);
-    background: var(--docs-surface);
-    box-shadow: -24px 0 48px -32px rgb(0 0 0 / 28%);
-    color: var(--docs-text);
+    /* The page's own ground: the drawer reads as part of the page it previews. */
+    --slotted-drawer-surface: var(--docs-canvas);
+    --slotted-drawer-header-surface: var(--docs-canvas);
+
     font-size: 0.8125rem;
-    animation: docs-appearance-in 220ms cubic-bezier(0.3, 0.7, 0.2, 1);
-  }
-
-  @keyframes docs-appearance-in {
-    from {
-      transform: translateX(1.5rem);
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .docs-appearance {
-      animation: none;
-    }
-  }
-
-  /* ── Header: the title and four icon commands ─────────────────────────── */
-
-  .docs-appearance-top {
-    display: flex;
-    align-items: center;
-    block-size: 3.25rem;
-    padding-inline: var(--appearance-pad) 0.75rem;
-  }
-
-  .docs-appearance-top h2 {
-    margin: 0 auto 0 0;
-    color: var(--docs-ink);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .docs-appearance-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.125rem;
   }
 
   .docs-appearance-live,
@@ -71,172 +36,97 @@
     white-space: nowrap;
   }
 
-  /* ── Views: the tab list stays put, the panel under it scrolls ─────────── */
+  /* ── Views: the tab list stays at the top of the body while it scrolls ─── */
 
   .docs-appearance-tabs {
-    grid-template-rows: auto minmax(0, 1fr);
-    min-block-size: 0;
-    padding-inline: var(--appearance-pad);
+    --slotted-tabs-track-color: transparent;
+
+    padding: 0 var(--appearance-pad) 3rem;
   }
 
-  .docs-appearance-body {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    margin-inline: calc(var(--appearance-pad) * -1);
-    padding: 1rem var(--appearance-pad) 3rem;
-    scrollbar-width: thin;
+  .docs-appearance-tablist {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--docs-canvas);
   }
 
-  /* ── Presets: one row each, the preset drawn at the start, its words after ── */
+  /* ── Presets: one quiet row each, no frame ─────────────────────────────── */
 
   .docs-appearance-presets {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.125rem;
+    margin-inline: -0.75rem;
   }
 
   .docs-appearance-preset {
-    position: relative;
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr) 1.25rem;
-    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 1.75rem auto minmax(0, 1fr) 1rem;
     align-items: center;
     column-gap: 0.75rem;
-    block-size: 4rem;
-    padding: 0.25rem;
-    /* A rounder theme bends the start corner further in, so the content steps in with it. */
-    padding-inline: clamp(0.25rem, calc(var(--appearance-tile-radius) - 0.5rem), 0.75rem) 0.75rem;
-    border: 1px solid var(--docs-line);
-    border-radius: calc(var(--appearance-tile-radius) + 0.25rem);
-    background: var(--docs-surface);
+    block-size: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--appearance-tile-radius);
+    color: var(--docs-muted);
     cursor: pointer;
-    transition:
-      background-color var(--slotted-duration-short) ease,
-      border-color var(--slotted-duration-short) ease,
-      box-shadow var(--slotted-duration-short) ease,
-      transform var(--slotted-duration-short) ease;
+    transition: background-color var(--slotted-duration-short) ease;
   }
 
   .docs-appearance-preset:hover {
-    border-color: var(--docs-line-strong);
-    box-shadow: var(--docs-shadow);
+    background: color-mix(in oklab, var(--docs-ink) 4%, transparent);
   }
 
-  .docs-appearance-preset:active {
-    transform: scale(0.985);
-  }
-
-  /* Chosen: a wash and an edge in the accent, and a filled mark at the end of the row. */
   .docs-appearance-preset:has(:checked) {
-    border-color: var(--slotted-tone-accent-solid);
-    background: color-mix(in oklab, var(--slotted-tone-accent-solid) 6%, var(--docs-surface));
-    box-shadow: none;
+    background: color-mix(in oklab, var(--docs-ink) 7%, transparent);
   }
 
-  .docs-appearance-preset-mark {
-    grid-column: 3;
-    grid-row: 1 / -1;
+  /* The preset's accent, corners, type and weight in one chip. */
+  .docs-appearance-chip {
     display: grid;
     place-items: center;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    border-radius: 999px;
-    color: var(--slotted-tone-accent-on-solid);
-  }
-
-  .docs-appearance-preset:has(:checked) .docs-appearance-preset-mark {
+    block-size: 1.75rem;
+    border-radius: min(var(--chip-radius), 0.875rem);
     background: var(--slotted-tone-accent-solid);
-  }
-
-  .docs-appearance-specimen {
-    grid-row: 1 / -1;
-    display: grid;
-    padding: 0.375rem;
-    border-radius: var(--appearance-tile-radius);
-    background: var(--slotted-surface-sunken);
-    color: var(--slotted-text);
+    color: var(--slotted-tone-accent-on-solid);
     font-family: var(--specimen-font);
-  }
-
-  .docs-appearance-specimen-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 1fr auto;
-    align-items: center;
-    gap: 0.25rem 0.375rem;
-    padding: 0.25rem 0.375rem;
-    border: var(--specimen-border) solid var(--slotted-border-subtle);
-    border-radius: min(var(--specimen-radius), 0.875rem);
-    background: var(--slotted-surface);
-    box-shadow: var(--specimen-shadow);
-  }
-
-  .docs-appearance-specimen-glyph {
-    font-size: 1rem;
-    font-weight: var(--specimen-weight);
-    letter-spacing: var(--specimen-tracking);
-    line-height: 1;
-  }
-
-  .docs-appearance-specimen-button {
-    display: grid;
-    place-items: center;
-    block-size: 1.25rem;
-    padding-inline: 0.5rem;
-    border-radius: min(var(--specimen-control-radius), 0.625rem);
-    background: var(--slotted-tone-accent-solid);
-    color: var(--slotted-tone-accent-on-solid);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: var(--specimen-weight);
     letter-spacing: var(--specimen-tracking);
   }
 
-  .docs-appearance-specimen-tones {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 0.1875rem;
+  .docs-appearance-preset-name {
+    color: var(--docs-ink);
+    font-weight: 600;
+    white-space: nowrap;
   }
 
-  .docs-appearance-specimen-tones i {
-    flex: 1;
-    block-size: 0.25rem;
-    border-radius: 999px;
-    background: var(--tone);
-  }
-
-  .docs-appearance-specimen-tones [data-tone='success'] {
-    --tone: var(--slotted-tone-success-solid);
-  }
-
-  .docs-appearance-specimen-tones [data-tone='warning'] {
-    --tone: var(--slotted-tone-warning-solid);
-  }
-
-  .docs-appearance-specimen-tones [data-tone='danger'] {
-    --tone: var(--slotted-tone-danger-solid);
-  }
-
-  .docs-appearance-specimen-tones [data-tone='info'] {
-    --tone: var(--slotted-tone-info-solid);
-  }
-
-  .docs-appearance-preset-name,
   .docs-appearance-preset-note {
     overflow: hidden;
-    padding-inline-end: 0.5rem;
+    font-size: 0.75rem;
+    text-align: end;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .docs-appearance-preset-name {
-    align-self: end;
-    color: var(--docs-ink);
-    font-weight: 600;
+  /*
+   * The chip's glyph, the name and the note are centered on their capitals,
+   * not on their line boxes: each face places its capitals at its own height
+   * in the line, and the row centers boxes.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    .docs-appearance-chip-glyph,
+    .docs-appearance-preset-name,
+    .docs-appearance-preset-note {
+      display: block;
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
   }
 
-  .docs-appearance-preset-note {
-    align-self: start;
-    color: var(--docs-muted);
-    font-size: 0.6875rem;
+  .docs-appearance-preset-mark {
+    display: grid;
+    place-items: center;
+    color: var(--slotted-tone-accent-text);
   }
 
   /* ── Customize: sections, rows and fields ─────────────────────────────── */
@@ -369,7 +259,7 @@
     block-size: 1.5rem;
     border-radius: 999px;
     background: var(--swatch);
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--docs-ink) 18%, transparent);
     transition: transform var(--slotted-duration-short) ease;
   }
 
@@ -380,7 +270,7 @@
   .docs-appearance-swatch:has(:checked) .docs-appearance-disc {
     box-shadow:
       0 0 0 2px var(--docs-surface),
-      0 0 0 4px var(--swatch);
+      0 0 0 4px var(--docs-ink);
   }
 
   /* Tiles: a picture of each value, `--tiles` to a row. */
@@ -396,45 +286,31 @@
     grid-template-rows: 1.75rem auto;
     place-items: center;
     gap: 0.125rem;
-    padding-block: 0.5rem 0.375rem;
-    border: 1px solid var(--docs-line);
+    padding-block: 0.625rem 0.5rem;
     border-radius: var(--appearance-tile-radius);
-    background: var(--docs-surface);
+    background: color-mix(in oklab, var(--docs-ink) 4%, transparent);
     color: var(--docs-muted);
     cursor: pointer;
     transition:
-      border-color var(--slotted-duration-short) ease,
-      background var(--slotted-duration-short) ease;
+      background-color var(--slotted-duration-short) ease,
+      color var(--slotted-duration-short) ease;
   }
 
   .docs-appearance-tile:hover {
-    background: var(--docs-tint);
+    background: color-mix(in oklab, var(--docs-ink) 8%, transparent);
+    color: var(--docs-ink);
   }
 
+  /* Chosen: filled in the accent's surface, its sample and name in the accent's ink. */
   .docs-appearance-tile:has(:checked) {
-    border-color: var(--docs-ink);
-    box-shadow: inset 0 0 0 1px var(--docs-ink);
-    color: var(--docs-ink);
+    background: var(--slotted-tone-accent-surface);
+    color: var(--slotted-tone-accent-text);
   }
 
   .docs-appearance-sample {
-    color: var(--docs-ink);
     font-family: var(--sample-font, inherit);
     font-size: 1.25rem;
     line-height: 1;
-  }
-
-  /* An empty sample is a corner drawn at the tile's radius. */
-  .docs-appearance-sample:empty {
-    align-self: end;
-    justify-self: center;
-    inline-size: 1.5rem;
-    block-size: 1.25rem;
-    transform: translate(0.25rem, 0.25rem);
-    border-block-start: 2px solid currentcolor;
-    border-inline-start: 2px solid currentcolor;
-    border-start-start-radius: calc(var(--corner) * 1.25);
-    color: var(--docs-ink);
   }
 
   .docs-appearance-tile-label {
@@ -455,6 +331,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .docs-appearance-preset,
+    .docs-appearance-tile,
     .docs-appearance-disc {
       transition: none;
     }

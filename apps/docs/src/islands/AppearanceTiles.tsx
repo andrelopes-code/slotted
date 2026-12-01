@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 
 import AppearanceOption from './AppearanceOption';
 
@@ -7,8 +7,6 @@ interface AppearanceTilesProps<T extends string | number> {
   value: T;
   columns: number;
   options: readonly { value: T; label: string; sample: string; style: CSSProperties }[];
-  /** The head's end in place of the chosen value's name: a field that writes any value. */
-  end?: ReactNode;
   onChange: (value: T) => void;
 }
 
@@ -21,7 +19,6 @@ export default function AppearanceTiles<T extends string | number>({
   value,
   columns,
   options,
-  end,
   onChange,
 }: AppearanceTilesProps<T>) {
   const chosen = options.find((option) => option.value === value)?.label ?? 'Custom';
@@ -30,7 +27,7 @@ export default function AppearanceTiles<T extends string | number>({
     <div className="docs-appearance-field">
       <div className="docs-appearance-head">
         <span>{label}</span>
-        {end ?? <output>{chosen}</output>}
+        <output>{chosen}</output>
       </div>
       <div
         className="docs-appearance-tiles"
