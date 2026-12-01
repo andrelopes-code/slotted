@@ -13,9 +13,10 @@ import {
   DrawerTrigger,
 } from '@slotted/react/drawer';
 import { Icon } from '@slotted/react/icon';
-import { Segment, SegmentedControl } from '@slotted/react/segmented-control';
 
+import { GITHUB_URL } from '../lib/site';
 import AppearanceControl from './AppearanceControl';
+import FrameworkSwitch from './FrameworkSwitch';
 import SchemeSwitch from './SchemeSwitch';
 
 export interface SearchEntry {
@@ -70,20 +71,11 @@ export default function HeaderTools({ framework, frameworkHrefs, search, nav, pa
       </CommandPalette>
 
       {framework && (
-        <SegmentedControl
-          aria-label="Framework"
-          size="sm"
-          value={framework}
-          onValueChange={(value) => {
-            const href = value === 'react' || value === 'angular' ? frameworkHrefs[value] : null;
-            if (href) window.location.assign(href);
-          }}
-        >
-          <Segment value="react">React</Segment>
-          <Segment value="angular" disabled={frameworkHrefs.angular === null}>
-            Angular
-          </Segment>
-        </SegmentedControl>
+        <FrameworkSwitch
+          framework={framework}
+          frameworkHrefs={frameworkHrefs}
+          className="docs-header-framework"
+        />
       )}
 
       <SchemeSwitch />
@@ -106,6 +98,18 @@ export default function HeaderTools({ framework, frameworkHrefs, search, nav, pa
               <DrawerClose />
             </DrawerHeader>
             <DrawerBody>
+              <div className="docs-nav-site">
+                {framework && (
+                  <FrameworkSwitch
+                    framework={framework}
+                    frameworkHrefs={frameworkHrefs}
+                    className="docs-nav-framework"
+                  />
+                )}
+                <a className="docs-nav-github" href={GITHUB_URL}>
+                  GitHub
+                </a>
+              </div>
               {nav.map((group) => (
                 <section key={group.heading} className="docs-nav-group">
                   <h2 className="docs-nav-heading">{group.heading}</h2>

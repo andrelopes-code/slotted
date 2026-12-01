@@ -29,7 +29,7 @@ export default function AppearanceControl() {
     >
       <DrawerTrigger
         render={(props) => (
-          <button {...props} type="button" className="docs-customize">
+          <button {...props} type="button" className="docs-customize" aria-label="Customize">
             {BUBBLES.map((bubble) => (
               <span key={bubble} className="docs-customize-bubble" aria-hidden="true" />
             ))}

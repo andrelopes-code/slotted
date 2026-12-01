@@ -69,7 +69,23 @@
   }
 
   .docs-customize-label--text {
+    display: none;
     text-box: trim-both cap alphabetic;
+  }
+
+  /* On a phone the pill is the brush alone, a circle. */
+  @media (max-width: 39.99rem) {
+    .docs-customize {
+      justify-content: center;
+      inline-size: 2rem;
+      padding-inline: 0;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .docs-customize-label--text {
+      display: inline;
+    }
   }
 
   .docs-customize-bubble {
