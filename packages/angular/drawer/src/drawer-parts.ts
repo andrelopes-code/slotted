@@ -15,7 +15,7 @@ import {
   stepAmountFromPixels,
   stepExtent,
 } from '@slotted/core/extent';
-import type { ExtentSample, SheetScroll } from '@slotted/core/extent';
+import type { ExtentSample, Sheet } from '@slotted/core/extent';
 import { clamp } from '@slotted/core/measure';
 import {
   ChangeDetectionStrategy,
@@ -375,8 +375,8 @@ export class SlDrawerResizer {
     x: number;
     y: number;
     mouse: boolean;
-    scroll: SheetScroll;
-    drag: ReturnType<SheetScroll['drag']> | null;
+    scroll: Sheet;
+    drag: ReturnType<Sheet['drag']> | null;
   } | null = null;
 
   protected readonly orientation = computed(() =>

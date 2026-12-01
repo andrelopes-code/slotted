@@ -29,6 +29,7 @@ import type { PickerKind, PickerShowing } from './picker-views';
     <div
       data-part="content"
       data-part-content=""
+      [attr.data-sheet-panel]="layer().sheet() ? '' : null"
       role="dialog"
       [attr.aria-label]="label()"
       [attr.aria-modal]="layer().sheet() ? 'true' : null"
@@ -41,7 +42,10 @@ import type { PickerKind, PickerShowing } from './picker-views';
       <ng-content />
     </div>
   `,
-  styleUrl: '../../../styles/src/picker-panel/picker-panel.css',
+  styleUrls: [
+    '../../../styles/src/picker-panel/picker-panel.css',
+    '../../../styles/src/sheet/sheet.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -51,6 +55,7 @@ import type { PickerKind, PickerShowing } from './picker-views';
     'data-part-positioner': '',
     '[attr.data-open]': "layer().isOpen() ? '' : null",
     '[attr.data-presentation]': "layer().sheet() ? 'sheet' : 'popover'",
+    '[attr.data-sheet]': "layer().sheet() ? 'body' : null",
   },
 })
 export class SlPickerLayer {

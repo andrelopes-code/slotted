@@ -210,7 +210,7 @@ export class SlActionSheet {
 
     /**
      * What only this family knows about the panel: its measure, handed to
-     * `drawer`'s sheet token; that it takes focus from script when the pointer
+     * the sheet's token; that it takes focus from script when the pointer
      * leaves an item; and a label the consumer wrote on the host.
      */
     effect(() => {
@@ -218,7 +218,7 @@ export class SlActionSheet {
          layer — and the panel with it — is built. */
       const panel = this.drawer()?.panel ?? null;
       if (panel === null) return;
-      panel.style.setProperty('--slotted-drawer-sheet-inline-size', MEASURE);
+      panel.style.setProperty('--slotted-sheet-inline-size', MEASURE);
       panel.tabIndex = -1;
       if (this.writtenLabel !== null) panel.setAttribute('aria-label', this.writtenLabel);
     });

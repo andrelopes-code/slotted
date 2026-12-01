@@ -358,6 +358,17 @@ export const RUNTIME_PROPERTY_PREFIXES = [
    * measurement knows which controls can go.
    */
   '--slotted-collapse-floor',
+  /**
+   * `sheet` — what `attachSheet` in `@slotted/core/extent` lays out and moves:
+   * the panel's highest stop, the lowest stop the scrim is whole from, the
+   * scrim's dim along a travel, and the length of a close travel that holds
+   * the sticky footer. The family owns theme tokens under the same prefix, so
+   * each is named one by one.
+   */
+  '--slotted-sheet-dim',
+  '--slotted-sheet-floor',
+  '--slotted-sheet-height',
+  '--slotted-sheet-travel',
 ];
 
 /** Whether a custom property is written by script rather than by a theme. */

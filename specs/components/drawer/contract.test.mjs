@@ -570,10 +570,11 @@ test('settles a sheet on the snap points and the other sides by settleExtent', (
   assert.match(contract.sheet.settle, /snap points decide/);
   assert.match(contract.sheet.settle, /settleExtent/);
   assert.match(contract.sheet.settle, /close/);
+  assert.match(contract.sheet.settle, /exit tokens/);
   assert.match(contract.sheet.overdrag, /overscroll/);
   assert.match(
     contract.sheet.motion,
-    /--slotted-drawer-slide-easing \(default --slotted-easing-standard\)/,
+    /--slotted-sheet-slide-easing \(default --slotted-easing-standard\)/,
   );
   assert.match(contract.sheet.motion, /at most a tenth of the distance/);
 });
@@ -585,7 +586,7 @@ test('leaves the page undimmed below a stop the consumer names', () => {
 });
 
 test('caps a sheet on a wide layer and lifts it over the virtual keyboard', () => {
-  assert.match(contract.sheet.width, /--slotted-drawer-sheet-inline-size/);
+  assert.match(contract.sheet.width, /--slotted-sheet-inline-size/);
   assert.match(contract.sheet.keyboard, /--slotted-keyboard-inset/);
   assert.match(contract.sheet.keyboard, /visualViewport/);
   assert.match(contract.sheet.grabberTap, /next stop/);

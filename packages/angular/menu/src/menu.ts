@@ -3,7 +3,8 @@ import { injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
-import { attachGripDismiss, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { menuMessages } from '@slotted/core/i18n';
 import type { MenuMessages, PartialMessages } from '@slotted/core/i18n';
 import { createArrowNavigation, tabbables } from '@slotted/core/focus';
@@ -102,7 +103,11 @@ const reveal = (item: HTMLElement) => {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [SlGlyph, SlIcon],
-  styleUrls: ['../../../styles/src/menu/menu.css', '../../../styles/src/highlight/highlight.css'],
+  styleUrls: [
+    '../../../styles/src/menu/menu.css',
+    '../../../styles/src/highlight/highlight.css',
+    '../../../styles/src/sheet/sheet.css',
+  ],
   host: { style: 'display: none' },
   template: `
     <ng-template #layer>
@@ -116,6 +121,7 @@ const reveal = (item: HTMLElement) => {
         [attr.data-width]="resolvedWidth()"
         [attr.data-open]="isOpen() ? '' : null"
         [attr.data-presentation]="sheet() ? 'sheet' : 'popover'"
+        [attr.data-sheet]="sheet() ? 'body' : null"
         [attr.data-step]="sheet() && parent !== null ? '' : null"
         [attr.inert]="isOpen() ? null : ''"
       >
@@ -134,6 +140,7 @@ const reveal = (item: HTMLElement) => {
           [attr.aria-describedby]="describedBy()"
           [attr.aria-busy]="loading() ? true : null"
           [attr.data-loading]="loading() ? '' : null"
+          [attr.data-sheet-panel]="sheet() ? '' : null"
           (keydown)="onKeyDown($event)"
         >
           @if (sheet()) {
@@ -271,7 +278,9 @@ export class SlMenu {
   private navigation: ArrowNavigationHandle | null = null;
   private presence: PresenceHandle | null = null;
   private typeaheadHandle: TypeaheadHandle | null = null;
-  private releaseGrip: (() => void) | null = null;
+  /** The bottom sheet the layer is on a phone, which outlives the open state by its way out. */
+  private sheetHandle: Sheet | null = null;
+  private sheetSurface: HTMLElement | null = null;
   /** The layer standing is the sheet's, which gives focus back as it goes. */
   private modal = false;
   private readonly phone = signal(false);
@@ -467,7 +476,10 @@ export class SlMenu {
 
     this.portalRoot.container?.append(this.layerNode);
 
-    this.presence = createPresence({ present: this.isOpen() });
+    this.presence = createPresence({
+      present: this.isOpen(),
+      onExitComplete: () => this.exited(),
+    });
     this.presence.setNode(this.layerNode);
   }
 
@@ -532,16 +544,9 @@ export class SlMenu {
       },
     });
 
-    /* A pull down on the sheet's grip or its body dismisses it, as on every other sheet. */
-    const grip = this.surfaceNode.querySelector<HTMLElement>(':scope > [data-part="grip"]');
-    if (sheet && grip !== null) {
-      this.releaseGrip = attachGripDismiss({
-        grip,
-        scrim: this.layerNode.querySelector<HTMLElement>(':scope > [data-part="backdrop"]'),
-        sheet: this.surfaceNode,
-        onDismiss: (event) => this.toggle(false, 'pointer', event),
-      });
-    }
+    /* On a phone the surface moves as every sheet does, and is what scrolls. */
+    if (sheet) this.sheetLayer(this.layerNode, this.surfaceNode).sync(true);
+    else this.dropSheet();
 
     this.navigation = createArrowNavigation(this.surfaceNode, {
       focus: reveal,
@@ -572,9 +577,43 @@ export class SlMenu {
     if (item !== undefined) reveal(item);
   }
 
+  /** A sheet that travels down is taken down once it has gone; anything else goes at once. */
   private hide() {
     this.unbind();
+    this.sheetHandle?.sync(false);
+    if (this.layerNode?.hasAttribute('data-sheet-moving') === true) {
+      this.presence?.sync(false);
+      return;
+    }
+
     if (this.resolvedMount() === 'active') this.teardown();
+  }
+
+  private exited() {
+    if (!this.isOpen() && this.resolvedMount() === 'active') this.teardown();
+  }
+
+  /** The layer is no sheet any longer, or is taken down. */
+  private dropSheet() {
+    this.sheetHandle?.destroy();
+    this.sheetHandle = null;
+    this.sheetSurface = null;
+  }
+
+  /** The sheet on this layer and surface, attached once. */
+  private sheetLayer(layer: HTMLElement, surface: HTMLElement): Sheet {
+    if (this.sheetHandle !== null && this.sheetSurface === surface) return this.sheetHandle;
+
+    this.sheetHandle?.destroy();
+    this.sheetSurface = surface;
+    this.sheetHandle = attachContentSheet(layer, surface, {
+      body: () => surface,
+      isOpen: () => untracked(this.isOpen),
+      onClose: () => this.toggle(false, 'pointer'),
+      onHidden: () => this.presence?.finish(),
+    });
+
+    return this.sheetHandle;
   }
 
   /** The listeners a closed surface has no use for. */
@@ -582,8 +621,6 @@ export class SlMenu {
     this.navigation?.destroy();
     const restore = this.layer !== null && this.modal && this.holdsFocus();
     this.modal = false;
-    this.releaseGrip?.();
-    this.releaseGrip = null;
     /* The layer first: focus given back to an `inert` trigger is refused. */
     this.layer?.destroy();
     /* After every step of the stack has let the page go in this pass. */
@@ -598,6 +635,7 @@ export class SlMenu {
   }
 
   private teardown() {
+    this.dropSheet();
     this.navigation?.destroy();
     this.layer?.destroy();
     this.positioner?.destroy();

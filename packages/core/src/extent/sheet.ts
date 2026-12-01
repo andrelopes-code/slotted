@@ -1,14 +1,21 @@
 /**
- * A bottom sheet the platform's own scroll moves.
+ * The bottom sheet of every family that presents one — a bottom `Drawer`, and
+ * the phone presentation of `Popover`, `Menu`, `Select` and the pickers —
+ * moved by the platform's own scroll.
  *
  * The layer is a scroll container whose `scrollTop` is the visible height of
  * the panel: a spacer the height of the layer comes first, then the panel, so
  * scrolling down the layer lifts the panel into view. The stops are snap
  * points — zero-height markers at each visible height, and the panel's own end
  * for the highest — with `scroll-snap-type: y mandatory`. The finger, the
- * fling and the landing on a stop are then the compositor's, as smooth as any scroll on
- * the page and indifferent to a busy main thread. This module only reads where
- * the scroll came to rest and lays the stops out.
+ * fling and the landing on a stop are then the compositor's, as smooth as any
+ * scroll on the page and indifferent to a busy main thread. This module only
+ * reads where the scroll came to rest and lays the stops out.
+ *
+ * The panel and its content are one scroll (`body` left out): pushing up lifts
+ * the sheet to the top and goes on through the content. Or a part of the panel
+ * scrolls on its own (`body`), inside a panel as tall as its highest stop, and a
+ * touch it cannot scroll further passes on to the sheet.
  *
  * Lengths are pixels and extents are fractions of the layer's height.
  *
@@ -17,17 +24,23 @@
  * curve are the browser's. The scroll jumps to the stop and the panel is
  * drawn where it was, then a Web Animations `transform` on the panel takes
  * that offset to nothing: on the compositor, as the scroll is, and in the
- * drawer's slide tokens. Up reads `--slotted-drawer-slide-duration` and
- * `--slotted-drawer-slide-easing`, down `--slotted-drawer-slide-exit-duration`
- * and `--slotted-drawer-slide-exit-easing`. The scrim's dim layer, which the
- * scroll drives, is animated along with the panel (`data-sheet-travel`), and
- * a close holds the sticky footer where the scroll left it.
+ * sheet's tokens. Up reads `--slotted-sheet-slide-duration` and
+ * `--slotted-sheet-slide-easing`, down `--slotted-sheet-exit-duration` and
+ * `--slotted-sheet-exit-easing`. The scrim's dim layer, which the scroll
+ * drives, is animated along with the panel (`data-sheet-travel`), and a close
+ * holds the sticky footer where the scroll left it. A travel marks the layer
+ * `data-sheet-moving` until the panel arrives: the stylesheet holds the layer
+ * drawn with an animation for that long, whatever hides the family's closed
+ * layer, and its cancellation on arrival is the end of the exit, or of the
+ * entrance, that `presence` waits for; `onHidden` reports a close's arrival in
+ * its own frame.
  *
  * A finger released on the sheet is decided here, by `settleExtent` on the
  * release's position and velocity. A release that closes takes the landing
  * over from where the scroll stands: the close travel in the exit tokens, as
  * a scrim press gets, and not the browser's snap curve. A release onto an
- * open stop stays with the snap.
+ * open stop stays with the snap. A mouse pulls the sheet by its grip
+ * (`grip`), and its release is decided the same way.
  *
  * Opening forces no layout: the stops are read once the browser has laid the
  * layer out (`afterLayout`), written in the next frame, and the scroll up
@@ -45,6 +58,11 @@ import {
 } from './extent';
 import { contentLength } from './gesture';
 
+/** What a content sheet leaves above itself: a strip of scrim for the press outside. */
+export const SHEET_RESERVE = 'var(--slotted-space-12, 4rem)';
+
+/** How long a close by the hand waits before it reads the family's refusal. */
+const REFUSED_CLOSE_MS = 300;
 /** How long a scroll with no event is taken as ended where `scrollend` is missing. */
 const SCROLL_IDLE_MS = 150;
 /** Two positions this close are the same stop. */
@@ -52,21 +70,7 @@ const SAME_PX = 2;
 /** Where a key is the control's own, and scrolls nothing. */
 const CONTROLS = 'button, input, select, textarea, [contenteditable], [role="slider"]';
 
-/** `scrollTo` where the element has it; a document with no layout engine only has `scrollTop`. */
-function scrollLayer(layer: HTMLElement, top: number) {
-  if (typeof layer.scrollTo === 'function') layer.scrollTo({ behavior: 'instant', top });
-  else layer.scrollTop = top;
-}
-
-/** A CSS time in milliseconds, or `null` when it is not one. */
-function milliseconds(time: string): number | null {
-  const match = /^(-?[\d.]+)(ms|s)$/.exec(time.trim());
-  if (match === null) return null;
-  const value = Number(match[1]) * (match[2] === 's' ? 1000 : 1);
-  return Number.isFinite(value) && value >= 0 ? value : null;
-}
-
-export interface SheetScrollOptions {
+export interface SheetOptions {
   /** The consumer's snap points, fractions of the layer. */
   readonly snapPoints: () => readonly number[];
   /** Whether the sheet rests at the height of its content (`size="content"`) or at its size step. */
@@ -79,18 +83,36 @@ export interface SheetScrollOptions {
   readonly step: string;
   /** Whether a scroll to the bottom closes the sheet. */
   readonly dismissible: () => boolean;
-  /** A scroll came to rest: on a stop, or out of sight. */
+  /**
+   * Whether content taller than the layer makes the top of the screen a stop
+   * the sheet can be pulled up to; `true` when left out. Without it the sheet
+   * rests a strip short of the top, and its `body` scrolls there.
+   */
+  readonly expand?: () => boolean;
+  /**
+   * The part that scrolls inside the panel, which is then as tall as its
+   * highest stop; `null` or left out, the panel and its content are one scroll.
+   */
+  readonly body?: () => HTMLElement | null;
+  /** The handle a mouse pulls the sheet by; a touch moves the sheet anywhere. */
+  readonly grip?: () => HTMLElement | null;
+  /**
+   * A scroll came to rest on a stop, or the reader asked for the close: by a
+   * release that closes, called as its travel starts, or by a scroll at rest
+   * out of sight.
+   */
   readonly onSettle: (at: number | 'close') => void;
   /**
-   * The panel came to rest out of sight, by any way out: the end of a close.
-   * Unlike `onSettle`, it is called for a close already asked for at a release.
+   * The panel came to rest out of sight, by any way out: the end of a close,
+   * reported in the frame it arrives, where the stylesheet's hold reports it a
+   * frame later. Called for a close already asked for at a release too.
    */
   readonly onHidden?: () => void;
   /** Every scrolled frame, the visible fraction. Passive; leave it out when nothing reads it. */
   readonly onScroll?: (at: number) => void;
 }
 
-export interface SheetScroll {
+export interface Sheet {
   /**
    * Measures the stops, lays the markers and the panel out, and puts the sheet
    * at `extent` at once. It reads layout where it stands: outside an opening.
@@ -113,21 +135,37 @@ export interface SheetScroll {
   busy(): boolean;
   /** Moves the sheet to `extent` in the slide tokens' time and curve, or at once. */
   scrollTo(extent: number, smooth: boolean): void;
+  /**
+   * The family's open state, told on every change: an opening travels up from
+   * out of sight to `extent`, or to the rest; a close other than by the hand
+   * travels down. A close the hand asked for that the family refused — still
+   * open once a render has had time to land — goes back to the rest.
+   */
+  sync(open: boolean, extent?: number): void;
   /** The visible fraction now; `1` while the content scrolls under a sheet at the top. */
   at(): number;
   /**
    * A drag that is not a touch — a mouse on the grabber — which no scroll
-   * takes. The snap is off while it moves; the end goes to the nearest stop.
+   * takes. The snap is off while it moves. The end goes to the nearest stop,
+   * or, given the release's velocity in fractions per second, where
+   * `settleExtent` sends it; a close is asked for as its travel starts.
    */
-  drag(): { move(distance: number): void; end(): void };
+  drag(): { move(distance: number): void; end(velocity?: number): void };
   destroy(): void;
 }
 
-export function attachSheetScroll(
-  layer: HTMLElement,
-  panel: HTMLElement,
-  options: SheetScrollOptions,
-): SheetScroll {
+export interface ContentSheetOptions {
+  /** The part that scrolls inside the panel; left out, the panel and its content are one scroll. */
+  readonly body?: (() => HTMLElement | null) | undefined;
+  /** Whether the family is open now. */
+  readonly isOpen: () => boolean;
+  /** A hand asked for the close: a release past the threshold, or a pull by the grip. */
+  readonly onClose: () => void;
+  /** The panel arrived out of sight while the family is closed: its exit is over. */
+  readonly onHidden: () => void;
+}
+
+export function attachSheet(layer: HTMLElement, panel: HTMLElement, options: SheetOptions): Sheet {
   const document = layer.ownerDocument;
   const view = document.defaultView;
   const markers = document.createElement('div');
@@ -166,15 +204,14 @@ export function attachSheetScroll(
   const at = () => (span > 0 ? Math.min(position(), span) / span : 0);
 
   /**
-   * The panel's content height. Under `drag="panel"` the rows take their
-   * content and a last row takes what is left, so the parts' heights add up
-   * to the content's; under `drag="resizer"` the body scrolls inside a
-   * panel of fixed height, and its scroll height is what it holds.
+   * The panel's content height. In one scroll the rows take their content and
+   * a last row takes what is left, so the parts' heights add up to the
+   * content's; with a `body` that scrolls inside a panel of fixed height, its
+   * scroll height is what it holds.
    */
   const natural = () => {
-    if (layer.getAttribute('data-drag') === 'resizer') {
-      return contentLength(panel, panel.querySelector<HTMLElement>(':scope > [data-part="body"]'));
-    }
+    const body = options.body?.() ?? null;
+    if (body !== null) return contentLength(panel, body);
     /* Heights and not positions: a sticky part is drawn away from where it stands. */
     let total = 0;
     let parts = 0;
@@ -206,7 +243,7 @@ export function attachSheetScroll(
     const candidates =
       snaps.length === 0 ? [rest] : options.content() && !scrolls ? [...snaps, rest] : snaps;
     const laid = [...new Set(candidates)].filter((stop) => stop > 0).sort((a, b) => a - b);
-    if (scrolls && (laid.at(-1) ?? 0) < 1) laid.push(1);
+    if (scrolls && (options.expand?.() ?? true) && (laid.at(-1) ?? 0) < 1) laid.push(1);
     return { height, rest, scrolls, stops: laid };
   };
 
@@ -226,8 +263,8 @@ export function attachSheetScroll(
     if (signature === written) return;
     written = signature;
     layer.toggleAttribute('data-sheet-scrolls', measured.scrolls);
-    panel.style.setProperty('--slotted-drawer-sheet-height', `${String(top)}px`);
-    layer.style.setProperty('--slotted-drawer-sheet-floor', `${String(floor)}px`);
+    panel.style.setProperty('--slotted-sheet-height', `${String(top)}px`);
+    layer.style.setProperty('--slotted-sheet-floor', `${String(floor)}px`);
     stopsBox.replaceChildren(
       ...positions.map((offset) => {
         const marker = document.createElement('div');
@@ -329,8 +366,9 @@ export function attachSheetScroll(
     dimming = null;
     panel.style.removeProperty('transform');
     layer.removeAttribute('data-sheet-travel');
-    layer.style.removeProperty('--slotted-drawer-sheet-dim');
-    layer.style.removeProperty('--slotted-drawer-sheet-travel');
+    layer.style.removeProperty('--slotted-sheet-dim');
+    layer.style.removeProperty('--slotted-sheet-travel');
+    layer.removeAttribute('data-sheet-moving');
     /* An opening keeps it off until its own travel: the stops it would snap to are not laid out. */
     if (!dragging && laidOut) layer.style.removeProperty('scroll-snap-type');
   };
@@ -364,6 +402,7 @@ export function attachSheetScroll(
     told = false;
     const rested = resting();
     if (reader) options.onSettle(rested);
+    if (reader && rested === 'close') refusedLater();
     if (rested === 'close') options.onHidden?.();
   };
 
@@ -381,29 +420,44 @@ export function attachSheetScroll(
     if (fingers === 0 && before > 0 && event.type === 'touchend') released(event.timeStamp);
   };
 
-  /**
-   * The last finger lifted. A release that closes is a close travel from here,
-   * and the close is asked for now, while the travel runs, as it is for a
-   * press on the scrim.
-   */
+  /** The last finger lifted: an open stop is the snap's, which the finger's scroll already runs. */
   const released = (time: number) => {
     const moved = samples.length > 1;
     const velocity = extentVelocity(samples, time);
     samples = [];
-    if (!moved || dragging || entering || !laidOut || reading || !options.dismissible()) return;
+    if (!moved || dragging || entering || !laidOut || reading) return;
 
-    const landing = settleExtent({ fraction: at(), span, stops, velocity });
-    if (landing !== 'close') return;
+    land(velocity, true);
+  };
 
-    glide(0, true);
+  /**
+   * Where a released hand sends the sheet, by `settleExtent`. A close is a
+   * close travel from where the scroll stands, asked for as it starts, as a
+   * press on the scrim asks for it before its travel. `snap` leaves an open
+   * stop to the platform's snap.
+   */
+  const land = (velocity: number, snap: boolean) => {
+    const landing = settleExtent({
+      dismissible: options.dismissible(),
+      fraction: at(),
+      span,
+      stops,
+      velocity,
+    });
+    if (landing !== 'close' && snap) return;
+
+    glide(landing === 'close' ? 0 : landing * span, true);
     /* No travel to wait for: the jump has landed. */
     if (travel === null) {
       settle();
       return;
     }
 
+    if (landing !== 'close') return;
+
     told = true;
     options.onSettle('close');
+    refusedLater();
   };
   layer.addEventListener('touchstart', touched, { passive: true });
   layer.addEventListener('touchend', touched, { passive: true });
@@ -490,20 +544,24 @@ export function attachSheetScroll(
       stops[0] ?? restAt,
     );
 
-  /** The slide tokens for a travel up (`enter`) or down (`exit`), as the drawer's stylesheet reads them. */
+  /**
+   * The time and curve of a travel up (`enter`) or down (`exit`): the sheet's
+   * tokens as `sheet.css` resolves them on the layer, or the foundation's where
+   * the stylesheet is not loaded.
+   */
   const slide = (exit: boolean): KeyframeAnimationOptions | null => {
     if (view === null) return null;
     const style = view.getComputedStyle(layer);
     const read = (name: string) => style.getPropertyValue(name).trim();
     const duration = milliseconds(
-      read(exit ? '--slotted-drawer-slide-exit-duration' : '--slotted-drawer-slide-duration') ||
+      read(exit ? '--_sheet-exit-duration' : '--_sheet-slide-duration') ||
         read(exit ? '--slotted-duration-medium' : '--slotted-duration-long'),
     );
     if (duration === null) return null;
     return {
       duration,
       easing:
-        read(exit ? '--slotted-drawer-slide-exit-easing' : '--slotted-drawer-slide-easing') ||
+        read(exit ? '--_sheet-exit-easing' : '--_sheet-slide-easing') ||
         read(exit ? '--slotted-easing-exit' : '--slotted-easing-standard') ||
         'ease',
     };
@@ -532,6 +590,8 @@ export function attachSheetScroll(
     layer.style.scrollSnapType = 'none';
     /* An animation made after this frame's style applies from the next one; the scroll lands in this one. */
     panel.style.transform = offset;
+    /* Set again in the task a halted travel took it away in: the hold runs on, uncancelled. */
+    layer.setAttribute('data-sheet-moving', '');
     try {
       travel = panel.animate([{ transform: offset }, { transform: 'none' }], timing);
     } catch {
@@ -546,10 +606,7 @@ export function attachSheetScroll(
     dim(from, layer.scrollTop, timing);
     /* A transform takes no part in sticky positioning: closed, the scroll would stick the footer to the panel's top. */
     if (layer.scrollTop <= SAME_PX) {
-      layer.style.setProperty(
-        '--slotted-drawer-sheet-travel',
-        `${String(from - layer.scrollTop)}px`,
-      );
+      layer.style.setProperty('--slotted-sheet-travel', `${String(from - layer.scrollTop)}px`);
     }
   };
 
@@ -568,7 +625,7 @@ export function attachSheetScroll(
     if ((from - floor) * (to - floor) < 0) {
       keyframes.splice(1, 0, { offset: (floor - from) / (to - from), opacity: 1 });
     }
-    layer.style.setProperty('--slotted-drawer-sheet-dim', String(share(from)));
+    layer.style.setProperty('--slotted-sheet-dim', String(share(from)));
     layer.setAttribute('data-sheet-travel', '');
     try {
       dimming = backdrop.animate(keyframes, { ...timing, pseudoElement: '::before' });
@@ -577,12 +634,23 @@ export function attachSheetScroll(
     }
   };
 
+  /** The open state the family last told, under `sync`. */
+  let shown = false;
+  let refusal: ReturnType<typeof setTimeout> | undefined;
+  /* A frame later the state of an accepted close is not there yet, and reading it then brought a closing sheet back up. */
+  const refusedLater = () => {
+    clearTimeout(refusal);
+    refusal = setTimeout(() => {
+      if (shown && at() === 0) scrollToExtent(nearestRest(), true);
+    }, REFUSED_CLOSE_MS);
+  };
+
   const scrollToExtent = (extent: number, smooth: boolean) => {
     anchor(false);
     glide(extent * span, smooth);
   };
 
-  return {
+  const sheet: Sheet = {
     layout(extent) {
       pending?.();
       pending = null;
@@ -647,6 +715,14 @@ export function attachSheetScroll(
 
     scrollTo: scrollToExtent,
 
+    sync(open, extent) {
+      if (open === shown) return;
+
+      shown = open;
+      if (open) sheet.enter(extent);
+      else if (at() > 0) scrollToExtent(0, true);
+    },
+
     at,
 
     drag() {
@@ -660,7 +736,14 @@ export function attachSheetScroll(
         move(distance) {
           layer.scrollTop = from + distance;
         },
-        end() {
+        end(velocity) {
+          if (velocity !== undefined) {
+            layer.style.removeProperty('scroll-snap-type');
+            dragging = false;
+            land(velocity, false);
+            return;
+          }
+
           const top = layer.scrollTop;
           const positions = [...(options.dismissible() ? [0] : []), ...stops].map(
             (stop) => stop * span,
@@ -685,6 +768,7 @@ export function attachSheetScroll(
       observer?.disconnect();
       rows?.disconnect();
       clearTimeout(idle);
+      clearTimeout(refusal);
       layer.removeEventListener('scroll', scrolled);
       layer.removeEventListener('wheel', steered);
       layer.removeEventListener('keydown', steered);
@@ -693,14 +777,122 @@ export function attachSheetScroll(
       layer.removeEventListener('touchcancel', touched);
       layer.removeEventListener('scrollend', settle);
       markers.remove();
-      panel.style.removeProperty('--slotted-drawer-sheet-height');
-      layer.style.removeProperty('--slotted-drawer-sheet-floor');
+      panel.style.removeProperty('--slotted-sheet-height');
+      layer.style.removeProperty('--slotted-sheet-floor');
       layer.removeAttribute('data-top-stop');
       layer.removeAttribute('data-sheet-scrolls');
       layer.removeAttribute('data-sheet-content');
       stick(false);
       layer.removeAttribute('data-sheet-anchored');
       layer.removeAttribute('data-sheet-ready');
+      stopPull();
     },
   };
+  const stopPull =
+    options.grip === undefined ? () => undefined : pullByGrip(layer, options.grip, sheet);
+
+  return sheet;
+}
+
+/**
+ * The bottom sheet of a family whose phone presentation is one: `Popover`,
+ * `Menu`, `Select` and the pickers, in either binding. The sheet rests at the
+ * height of its content, capped a strip short of the screen, with no other
+ * stop, so its last row is always in sight and a longer content scrolls; a
+ * mouse pulls it by the panel's `[data-part="grip"]`. The family keeps what is
+ * its own — the open state, focus, dismissal and the role — and tells the
+ * sheet its open state with `sync`.
+ */
+export function attachContentSheet(
+  layer: HTMLElement,
+  panel: HTMLElement,
+  options: ContentSheetOptions,
+): Sheet {
+  return attachSheet(layer, panel, {
+    body: () => options.body?.() ?? null,
+    content: () => true,
+    dismissible: () => true,
+    expand: () => false,
+    grip: () => panel.querySelector<HTMLElement>(':scope > [data-part="grip"]'),
+    onHidden: () => {
+      if (!options.isOpen()) options.onHidden();
+    },
+    onSettle: (at) => {
+      if (at === 'close' && options.isOpen()) options.onClose();
+    },
+    reserve: SHEET_RESERVE,
+    snapPoints: () => [],
+    step: '0px',
+  });
+}
+
+/**
+ * A mouse or a pen pulling the sheet by its grip, which no scroll takes. Its
+ * release reads the velocity of the last moves, as a finger's does.
+ */
+function pullByGrip(layer: HTMLElement, grip: () => HTMLElement | null, sheet: Sheet): () => void {
+  let pull: {
+    readonly handle: ReturnType<Sheet['drag']>;
+    readonly id: number;
+    readonly y: number;
+    samples: ExtentSample[];
+  } | null = null;
+
+  const down = (event: PointerEvent) => {
+    const handle = grip();
+    if (pull !== null || event.pointerType === 'touch' || event.button !== 0) return;
+    if (handle === null || !(event.target instanceof Node) || !handle.contains(event.target))
+      return;
+
+    event.preventDefault();
+    handle.setPointerCapture?.(event.pointerId);
+    pull = {
+      handle: sheet.drag(),
+      id: event.pointerId,
+      samples: [{ at: event.timeStamp, fraction: sheet.at() }],
+      y: event.clientY,
+    };
+  };
+
+  const move = (event: PointerEvent) => {
+    if (pull === null || event.pointerId !== pull.id) return;
+
+    pull.handle.move(pull.y - event.clientY);
+    pull.samples = addExtentSample(pull.samples, { at: event.timeStamp, fraction: sheet.at() });
+  };
+
+  /* A cancelled pull is released where it stands, with no velocity. */
+  const up = (event: PointerEvent) => {
+    if (pull === null || event.pointerId !== pull.id) return;
+
+    const { handle, samples } = pull;
+    pull = null;
+    handle.end(event.type === 'pointerup' ? extentVelocity(samples, event.timeStamp) : 0);
+  };
+
+  layer.addEventListener('pointerdown', down);
+  layer.addEventListener('pointermove', move);
+  layer.addEventListener('pointerup', up);
+  layer.addEventListener('pointercancel', up);
+
+  return () => {
+    layer.removeEventListener('pointerdown', down);
+    layer.removeEventListener('pointermove', move);
+    layer.removeEventListener('pointerup', up);
+    layer.removeEventListener('pointercancel', up);
+  };
+}
+
+/** `scrollTo` where the element has it; a document with no layout engine only has `scrollTop`. */
+function scrollLayer(layer: HTMLElement, top: number) {
+  if (typeof layer.scrollTo === 'function') layer.scrollTo({ behavior: 'instant', top });
+  else layer.scrollTop = top;
+}
+
+/** A CSS time in milliseconds, or `null` when it is not one. */
+function milliseconds(time: string): number | null {
+  const match = /^(-?[\d.]+)(ms|s)$/.exec(time.trim());
+  if (match === null) return null;
+  const value = Number(match[1]) * (match[2] === 's' ? 1000 : 1);
+  return Number.isFinite(value) && value >= 0 ? value : null;
 }

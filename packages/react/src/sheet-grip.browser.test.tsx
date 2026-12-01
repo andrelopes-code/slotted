@@ -34,11 +34,7 @@ describe.each(families)('a $name presented as a sheet', ({ Picker }) => {
     const onOpenChange = vi.fn<OnOpenChange>();
     render(<Picker onOpenChange={onOpenChange} />);
     await userEvent.click(document.querySelector<HTMLElement>('[data-part="trigger"]')!);
-    for (let index = 0; index < 10; index += 1) await frame();
-    await Promise.all(document.getAnimations().map((animation) => animation.finished));
-    const sheet = document.querySelector<HTMLElement>(
-      '[data-ui="picker-panel"][data-part="positioner"][data-presentation="sheet"]',
-    )!;
+    const sheet = await rested();
     const content = sheet.querySelector<HTMLElement>(':scope > [data-part="content"]')!;
     const grips = content.querySelectorAll<HTMLElement>('[data-part="grip"]');
     const grip = grips[0]!.getBoundingClientRect();
@@ -59,6 +55,21 @@ describe.each(families)('a $name presented as a sheet', ({ Picker }) => {
     );
   });
 });
+
+/** The sheet, risen to its rest: laid out, and no travel in flight. */
+async function rested() {
+  const sheet = () =>
+    document.querySelector<HTMLElement>(
+      '[data-ui="picker-panel"][data-part="positioner"][data-presentation="sheet"]',
+    );
+  await vi.waitFor(() => {
+    expect(sheet()?.hasAttribute('data-sheet-ready')).toBe(true);
+    expect(sheet()?.hasAttribute('data-sheet-moving')).toBe(false);
+  });
+  await frame();
+
+  return sheet()!;
+}
 
 async function pull(x: number, y: number, by: number) {
   const frameBox = window.frameElement?.getBoundingClientRect();

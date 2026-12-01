@@ -162,7 +162,7 @@
   },
   "geometry": {
     "dock": "the panel is aligned to the bottom edge of the layer and centerd on it, with its two top corners rounded",
-    "measure": "inline-size: min(100%, var(--slotted-action-sheet-inline-size)), 32rem by default, centerd. The measure is the family's and the sheet is drawer's: the binding hands it to drawer's panel as --slotted-drawer-sheet-inline-size, through DrawerPanel's style in React and the panel drawer's instance exposes in Angular, so an action sheet stays narrower than a filter sheet",
+    "measure": "inline-size: min(100%, var(--slotted-action-sheet-inline-size)), 32rem by default, centerd. The measure is the family's and the sheet is drawer's: the binding hands it to drawer's panel as --slotted-sheet-inline-size, through DrawerPanel's style in React and the panel drawer's instance exposes in Angular, so an action sheet stays narrower than a filter sheet",
     "reach": "max-block-size leaves --slotted-space-12 of scrim above the sheet, so there is always somewhere outside to press",
     "item": "min-block-size: var(--slotted-control-height-lg), which the theme raises to --slotted-target-comfortable (44 pixels) under pointer: coarse, per density. A fixed 44 pixels at every width made the sheet a phone's sheet on a desktop, rows of 44 beside menu's 34. Density moves the height, the inset and the gaps",
     "label": "--slotted-font-size-md under a fine pointer, where the sheet sits beside menu's 13-pixel items, and --slotted-font-size-lg under pointer: coarse, where a phone's own sheets set their actions at 16 to 20 points. The mark is 1.125 times the label, so it follows the label rather than the control glyph scale",
@@ -269,8 +269,8 @@
       "replacedBy": "onOpenChange={(next, request) => { if (request.reason === 'pointer' && !next) request.cancel(); }}"
     },
     "ownMeasure": {
-      "reason": "--slotted-action-sheet-radius, -surface and -scrim were the family's own sheet. The sheet is drawer's now, and a second radius, surface and scrim for the same layer would be two answers to one question",
-      "replacedBy": "[data-ui='drawer'] { --slotted-drawer-radius: 12px; --slotted-drawer-surface: var(--slotted-surface-raised); }"
+      "reason": "--slotted-action-sheet-radius, -surface and -scrim were the family's own sheet. The sheet is the one every bottom sheet is now, in the sheet's tokens, and a second radius, surface and scrim for the same layer would be two answers to one question",
+      "replacedBy": "[data-ui='drawer'] { --slotted-sheet-radius: 12px; --slotted-sheet-surface: var(--slotted-surface-raised); }"
     }
   },
   "members": {

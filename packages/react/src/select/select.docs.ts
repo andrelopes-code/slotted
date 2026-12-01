@@ -111,7 +111,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The bar at the top of the sheet, aria-hidden. A pull down on it dismisses the sheet; Escape, the scrim and the platform’s way back are the other ways out.',
+      'The bar at the top of the sheet, aria-hidden. A mouse pulls the sheet by it; a touch moves the sheet anywhere on it, and a release past the threshold, Escape, the scrim and the platform’s way back close it.',
   },
   {
     part: 'header',
@@ -758,7 +758,7 @@ const api = apiRows([
     "'popover' | 'auto'",
     'popover',
     'Select, SelectDefaultsProvider',
-    'auto draws the listbox in a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, headed by the field’s label, every option at least --slotted-target-min tall, dismissed by a pull down on its grip or its body, its scrim, Escape and the platform’s way back, with focus given back to the trigger. A select with search keeps its anchored list, because the on-screen keyboard covers the bottom of the screen.',
+    'auto draws the listbox in a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, headed by the field’s label, every option at least --slotted-target-min tall, moved as every bottom sheet is and closed by a release past the threshold, its scrim, Escape and the platform’s way back, each by one slide down in the --slotted-sheet-* tokens, with focus given back to the trigger. It commits on a choice and draws no Close. A select with search keeps its anchored list, because the on-screen keyboard covers the bottom of the screen.',
   ],
   [
     'fullWidth',

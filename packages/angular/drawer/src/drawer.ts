@@ -4,14 +4,15 @@ import { injectMessages } from '@slotted/angular/i18n';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
 import {
-  attachSheetScroll,
+  attachSheet,
   extentBounds,
   isInlineSide,
   measureSheetStops,
   sameStop,
+  SHEET_RESERVE,
   stopAsExtent,
 } from '@slotted/core/extent';
-import type { SheetScroll } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { createFocusScope } from '@slotted/core/focus';
 import type { FocusScopeHandle } from '@slotted/core/focus';
 import { drawerMessages, type DrawerMessages, type PartialMessages } from '@slotted/core/i18n';
@@ -64,9 +65,6 @@ import { SlDrawerResizer } from './drawer-parts';
 
 const NO_SNAP_POINTS: readonly number[] = [];
 
-/** What the stylesheet leaves above a content sheet, for the press outside. */
-const CONTENT_RESERVE = 'var(--slotted-space-12, 4rem)';
-
 /** How long a close by the hand waits before it reads the consumer's refusal. */
 const REFUSED_CLOSE_MS = 300;
 
@@ -113,6 +111,8 @@ const REFUSED_CLOSE_MS = 300;
         [attr.data-loading]="loading() ? '' : null"
         [attr.data-dragging]="dragging() ? '' : null"
         [attr.data-drag]="sheet() ? resolvedDrag() : null"
+        [attr.data-presentation]="sheet() ? 'sheet' : null"
+        [attr.data-sheet]="sheet() ? (resolvedDrag() === 'resizer' ? 'body' : 'panel') : null"
         [attr.data-undimmed]="undimmed() ? '' : null"
         [attr.data-expanded]="expanded() ? '' : null"
         [attr.inert]="interactive() ? null : ''"
@@ -125,6 +125,7 @@ const REFUSED_CLOSE_MS = 300;
           #panel
           data-part="panel"
           data-part-panel=""
+          [attr.data-sheet-panel]="sheet() ? '' : null"
           [id]="panelId"
           [attr.role]="role()"
           [attr.aria-modal]="resolvedModal() ? 'true' : null"
@@ -157,7 +158,7 @@ const REFUSED_CLOSE_MS = 300;
       </div>
     }
   `,
-  styleUrl: '../../../styles/src/drawer/drawer.css',
+  styleUrls: ['../../../styles/src/drawer/drawer.css', '../../../styles/src/sheet/sheet.css'],
   /* The two files import each other: the parts inject the drawer. */
   imports: [SlButton, forwardRef(() => SlDrawerResizer)],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -242,7 +243,7 @@ export class SlDrawer implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly appRef = inject(ApplicationRef);
   /** The scroll that moves a sheet from the bottom, while its panel is there. */
-  sheetScroll: SheetScroll | null = null;
+  sheetScroll: Sheet | null = null;
   /** Whether the sheet was open when its opening and closing were last answered. */
   private sheetWasOpen = false;
   private readonly baseId = inject(SlDrawerIdFactory).next();
@@ -658,7 +659,7 @@ export class SlDrawer implements OnInit {
     /**
      * A sheet from the bottom is moved by the platform's own scroll: the layer
      * scrolls, and its `scrollTop` is how much of the panel is in sight
-     * (`attachSheetScroll`). The finger, the fling and the landing on a stop are
+     * (`attachSheet`). The finger, the fling and the landing on a stop are
      * the compositor's; the family reads where the scroll came to rest and asks
      * for that extent, or for the close.
      */
@@ -667,7 +668,11 @@ export class SlDrawer implements OnInit {
       const panel = this.panelRef()?.nativeElement;
       if (!this.browser || node === undefined || panel === undefined || !this.sheet()) return;
       const scroll = untracked(() =>
-        attachSheetScroll(node, panel, {
+        attachSheet(node, panel, {
+          body: () =>
+            this.resolvedDrag() === 'resizer'
+              ? panel.querySelector<HTMLElement>(':scope > [data-part="body"]')
+              : null,
           content: () => this.resolvedSize() === 'content',
           dismissible: () => true,
           onScroll: (at) => {
@@ -690,7 +695,7 @@ export class SlDrawer implements OnInit {
           onHidden: () => {
             if (!this.open()) this.presence.finish();
           },
-          reserve: CONTENT_RESERVE,
+          reserve: SHEET_RESERVE,
           snapPoints: () => this.snapPoints(),
           step: 'var(--_step)',
         }),
@@ -761,7 +766,7 @@ export class SlDrawer implements OnInit {
       atRest: this.extent() === undefined && this.live() === null,
       content: this.resolvedSize() === 'content',
       panel,
-      reserve: CONTENT_RESERVE,
+      reserve: SHEET_RESERVE,
       rest: this.rest(),
       snapPoints: this.snapPoints(),
       span,

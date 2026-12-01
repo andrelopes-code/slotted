@@ -299,8 +299,12 @@
    * panel in that frame refuses the focus scope's initial focus.
    */
   [data-ui-drawer][inert] {
-    content-visibility: hidden;
     pointer-events: none;
+  }
+
+  /* A sheet out of sight is scrolled out of it: hidden, its scroll would collapse before its close travels. */
+  [data-ui-drawer][inert]:not([data-sheet]) {
+    content-visibility: hidden;
   }
 
   /* ── The scrim ────────────────────────────────────────────────────────── */
@@ -349,14 +353,15 @@
     z-index: -1;
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-modal][data-open]:not([data-undimmed])
+  /* A sheet's filter follows the panel (`sheet/sheet.css`). */
+  [data-ui-drawer][data-mode='overlay'][data-modal][data-open]:not([data-undimmed], [data-sheet])
     > [data-part-backdrop] {
     -webkit-backdrop-filter: var(--slotted-drawer-scrim-backdrop-filter, none);
     backdrop-filter: var(--slotted-drawer-scrim-backdrop-filter, none);
   }
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    [data-ui-drawer][data-mode='overlay'][data-modal][data-open]:not([data-undimmed])
+    [data-ui-drawer][data-mode='overlay'][data-modal][data-open]:not([data-undimmed], [data-sheet])
       > [data-part-backdrop] {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -464,7 +469,8 @@
       border-start-end-radius var(--_move);
   }
 
-  [data-ui-drawer][data-mode='overlay']:not([data-open]) > [data-part-panel] {
+  /* A sheet leaves by its scroll (`sheet/sheet.css`), not by a translate. */
+  [data-ui-drawer][data-mode='overlay']:not([data-open], [data-sheet]) > [data-part-panel] {
     translate: var(--_shift-x, 0) var(--_shift-y, 0);
   }
 
@@ -500,7 +506,7 @@
     transition: none;
   }
 
-  [data-ui-drawer][data-dragging][data-mode='overlay'] > [data-part-panel] {
+  [data-ui-drawer][data-dragging][data-mode='overlay']:not([data-sheet]) > [data-part-panel] {
     transition: translate var(--_slide);
   }
 
@@ -603,7 +609,7 @@
    * area the status bar takes. The binding writes `data-expanded` while the
    * extent is the whole layer, and under `size="full"`.
    */
-  [data-ui-drawer][data-side='bottom'][data-expanded] > [data-part-panel] {
+  [data-ui-drawer][data-presentation='sheet'][data-sheet][data-expanded] > [data-part-panel] {
     border-start-start-radius: var(--slotted-drawer-radius-expanded, 0px);
     border-start-end-radius: var(--slotted-drawer-radius-expanded, 0px);
   }
@@ -639,14 +645,14 @@
   /* ── The sheet ────────────────────────────────────────────────────────── */
 
   /**
-   * A sheet on a wide layer is a card over the page, not a strip across it:
-   * forty rems, Material 3's 640 dp, centerd, with the scrim on both sides. The
-   * edge then shows on three sides, so the panel draws it on three. An overlay
-   * layer is the viewport, so at the sheet's measure or under it — a phone —
-   * the side edges would sit on the screen's own and are not drawn.
+   * A panel from the top on a wide layer is a card over the page, not a strip
+   * across it: forty rems, Material 3's 640 dp, centerd, with the scrim on both
+   * sides, as a sheet from the bottom is (`sheet/sheet.css`). The edge then
+   * shows on three sides, so the panel draws it on three. An overlay layer is
+   * the viewport, so at the card's measure or under it — a phone — the side
+   * edges would sit on the screen's own and are not drawn.
    */
-  [data-ui-drawer][data-mode='overlay'][data-side='top'] > [data-part-panel],
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'] > [data-part-panel] {
+  [data-ui-drawer][data-mode='overlay'][data-side='top'] > [data-part-panel] {
     justify-self: center;
     inline-size: min(
       100%,
@@ -695,7 +701,7 @@
   }
 
   [data-ui-drawer][data-size='content'][data-side='top'] > [data-part-panel],
-  [data-ui-drawer][data-size='content'][data-side='bottom'] > [data-part-panel] {
+  [data-ui-drawer][data-size='content'][data-side='bottom']:not([data-sheet]) > [data-part-panel] {
     block-size: var(--_extent);
     max-block-size: var(--_content-cap);
   }
@@ -762,7 +768,8 @@
    * step, because a container condition cannot hold a custom property — buy one
    * hairline at the extreme edge of the viewport.
    */
-  [data-ui-drawer][data-mode][data-size='full'] > [data-part-panel] {
+  [data-ui-drawer][data-mode][data-size='full'] > [data-part-panel],
+  [data-ui-drawer][data-presentation='sheet'][data-sheet][data-size='full'] > [data-part-panel] {
     border-width: 0;
     border-radius: 0;
   }
@@ -1533,215 +1540,56 @@
     }
   }
 
-  /* ── The sheet on the platform's scroll ─────────────────────────────── */
+  /* ── The sheet ────────────────────────────────────────────────────────── */
 
   /**
-   * An overlay sheet from the bottom that a hand moves (`data-drag`) is moved by
-   * the platform's own scroll: the layer scrolls, a spacer the height of the
-   * layer comes before the panel, and `scrollTop` is how much of the panel is
-   * in sight. The stops are snap points that `attachSheetScroll` in
-   * `@slotted/core/extent` lays out, so the finger, the fling and the landing
-   * on a stop are the compositor's. The layer takes no press of its own: the
-   * scrim and the panel do, and a touch on the panel scrolls the layer.
+   * An overlay drawer from the bottom is a sheet (`sheet/sheet.css`): the layer
+   * scrolls, the panel's top corners, edge, surface and scrim are the sheet's
+   * tokens, and every travel runs in the sheet's slide tokens. What is the
+   * drawer's own is below: its separator as the grabber, its header and footer
+   * on the screen's edges, and `drag="resizer"`, under which only the grabber
+   * moves the sheet. `drag="panel"` is the sheet's one scroll
+   * (`data-sheet='panel'`), `drag="resizer"` a body that scrolls inside the
+   * panel (`data-sheet='body'`).
    */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag] {
-    display: block;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scroll-snap-type: y mandatory;
-    scroll-padding-block-end: var(--slotted-keyboard-inset, 0px);
-    scrollbar-width: none;
-    scroll-timeline: --slotted-drawer-sheet block;
-    pointer-events: none;
-  }
-
-  /**
-   * Opening and closing are a travel of the binding: the scroll lands on the
-   * resting stop or on nothing at once, and the panel slides there from where
-   * it was drawn, in the slide tokens (`attachSheetScroll`). The close ends
-   * when the panel arrives out of sight, which the binding reports to
-   * `presence`. Until then an animation holds the layer drawn: it outlasts the
-   * travel by a medium step, the time a compositor may take to start it, and
-   * ends the close itself only if that report never comes. An animation and
-   * not the transition other drawers hold with: Chrome ends a discrete
-   * transition of `content-visibility` early, in the frame the panel's
-   * composited travel starts. Leaving, nothing re-snaps: a re-snap would lift
-   * the panel back into view on its way out.
-   */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag] {
-    --_reveal: content-visibility
-      calc(var(--slotted-duration-long) + var(--slotted-duration-medium)) allow-discrete;
-  }
-
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]:not([data-open]) {
-    scroll-snap-type: none;
-  }
-
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag][inert] {
-    --_reveal: none;
-
-    animation: slotted-drawer-sheet-hold
-      calc(
-        var(--slotted-drawer-slide-exit-duration, var(--slotted-duration-medium)) +
-          var(--slotted-duration-medium)
-      )
-      step-end;
-  }
-
-  @keyframes slotted-drawer-sheet-hold {
-    from,
-    to {
-      content-visibility: visible;
-    }
-  }
-
-  /* Nor before the stops are laid out: the opening scrolls up from out of sight, not from the panel's end. */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]:not([data-sheet-ready]) {
-    scroll-snap-type: none;
-  }
-
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]:not([data-open])
-    > [data-part-panel] {
-    translate: 0 0;
-  }
-
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]::-webkit-scrollbar {
-    display: none;
-  }
-
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]::before {
-    content: '';
-    display: block;
-    block-size: 100%;
-  }
-
-  /* Fixed, so a touch on it scrolls nothing and a press on it is a press outside. */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag] > [data-part-backdrop] {
-    position: fixed;
-    inset: 0;
-  }
-
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]:not([data-undimmed])
-    > [data-part-backdrop] {
-    pointer-events: auto;
-  }
-
-  /**
-   * The panel clips its corners without being a scroll container, so what
-   * sticks inside it sticks to the layer's scrollport: the screen. The measure
-   * does not ease; nothing animates it, the scroll moves the panel. The second
-   * shadow is the panel's surface below its edge, which a rubber band past the
-   * highest stop shows instead of a gap.
-   */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag] > [data-part-panel] {
-    pointer-events: auto;
-    scroll-snap-align: end;
-    margin-inline: auto;
-    overflow: clip;
-    max-block-size: none;
-    box-shadow:
-      var(--slotted-shadow-lg),
-      0 50vh 0 0 var(--slotted-drawer-surface, var(--slotted-surface-raised, Canvas));
+  /* A sheet that comes to fill the layer squares its corners as it goes. */
+  [data-ui-drawer][data-presentation='sheet'][data-sheet] > [data-part-panel] {
     transition:
-      translate var(--_slide),
       border-start-start-radius var(--_move),
       border-start-end-radius var(--_move);
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]
-    > [data-part-panel]
-    > form
-    > [data-part-footer],
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]
-    > [data-part-panel]
-    > [data-part-footer] {
-    position: sticky;
-    /* A close lands the scroll at once and slides the panel with a transform,
-       which sticky positioning ignores: the travel's length holds the footer
-       where it rested in the panel (`--slotted-drawer-sheet-travel`). */
-    inset-block-end: calc(
-      var(--slotted-keyboard-inset, 0px) - var(--slotted-drawer-sheet-travel, 0px)
-    );
-    z-index: 1;
-    background: var(--slotted-drawer-surface, var(--slotted-surface-raised, Canvas));
-  }
-
-  /**
-   * `drag="panel"`: one scroll for the sheet and what it holds, Android's
-   * nested scrolling in a single scroller. The panel is as tall as its content;
-   * the body does not scroll on its own. A hand pushing up from a lower stop
-   * lifts the sheet to the top of the screen and, without letting go, goes on
-   * scrolling the content under the header that sticks there; pulling down
-   * from the top of the content brings the sheet down. A panel taller than the
-   * layer is a snap area larger than the snapport, so every position inside it
-   * is a resting one. Content at rest past the top is read with the snap off
-   * (`data-sheet-content`); going back below the top turns it on, and that
-   * re-snap stops a fling out of the content at the top.
-   */
   /* The rows take their content and a last one what is left, so the content's end is read off its parts. */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel'] > [data-part-panel] {
-    block-size: auto;
-    min-block-size: var(--slotted-drawer-sheet-height, 0px);
+  [data-ui-drawer][data-sheet='panel'] > [data-part-panel] {
     grid-template-rows: auto auto auto auto minmax(0, 1fr);
   }
 
   /* `size="full"` is the screen: the footer rests at its bottom, in the row that takes what is left. */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel'][data-size='full']
+  [data-ui-drawer][data-sheet='panel'][data-size='full']
     > [data-part-panel]
     > form
     > [data-part-footer],
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel'][data-size='full']
-    > [data-part-panel]
-    > [data-part-footer] {
+  [data-ui-drawer][data-sheet='panel'][data-size='full'] > [data-part-panel] > [data-part-footer] {
     grid-row: 5;
     align-self: end;
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel'][data-sheet-scrolls]
-    > [data-part-panel] {
-    scroll-snap-align: start;
-  }
-
-  /* Content at rest past the top: the snap is off so a layout does not re-snap it to the top. */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel'][data-sheet-content] {
-    scroll-snap-type: none;
-  }
-
-  /* No finger on content at rest: the spacer folds, and the top of the content is an edge. */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel'][data-sheet-anchored]::before {
-    block-size: 0;
-  }
-
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
-    > [data-part-panel]
-    > form
-    > [data-part-body],
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
-    > [data-part-panel]
-    > [data-part-body] {
-    overflow: visible;
-    overscroll-behavior: auto;
-  }
-
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
-    > [data-part-panel]
-    > [data-part-resizer] {
+  [data-ui-drawer][data-sheet='panel'] > [data-part-panel] > [data-part-resizer] {
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
-    > [data-part-panel]
-    > form
-    > [data-part-header],
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
-    > [data-part-panel]
+  [data-ui-drawer][data-sheet='panel']
+    > [data-part-panel]:has(> [data-part-resizer])
     > [data-part-header] {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
+    inset-block-start: var(--_resizer-thickness);
+  }
+
+  /* The footer keeps its own surface where the content passes under it. */
+  [data-ui-drawer][data-sheet='panel'] > [data-part-panel] > form > [data-part-footer],
+  [data-ui-drawer][data-sheet='panel'] > [data-part-panel] > [data-part-footer] {
+    background: var(--slotted-drawer-footer-surface, var(--_sheet-surface));
   }
 
   /**
@@ -1751,27 +1599,24 @@
    * their own, as the footer has: a frosted theme gives them a blur and a
    * lighter fill there.
    */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
+  [data-ui-drawer][data-sheet='panel']
     > [data-part-panel]
     > form
     > :is([data-part-resizer], [data-part-header])[data-stuck],
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
+  [data-ui-drawer][data-sheet='panel']
     > [data-part-panel]
     > :is([data-part-resizer], [data-part-header])[data-stuck] {
-    background: var(
-      --slotted-drawer-header-surface,
-      var(--slotted-drawer-surface, var(--slotted-surface-raised, Canvas))
-    );
+    background: var(--slotted-drawer-header-surface, var(--_sheet-surface));
     -webkit-backdrop-filter: var(--slotted-drawer-header-backdrop-filter, none);
     backdrop-filter: var(--slotted-drawer-header-backdrop-filter, none);
   }
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
+    [data-ui-drawer][data-sheet='panel']
       > [data-part-panel]
       > form
       > :is([data-part-resizer], [data-part-header])[data-stuck],
-    [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
+    [data-ui-drawer][data-sheet='panel']
       > [data-part-panel]
       > :is([data-part-resizer], [data-part-header])[data-stuck] {
       -webkit-backdrop-filter: none;
@@ -1779,136 +1624,50 @@
     }
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
-    > [data-part-panel]:has(> [data-part-resizer])
-    > [data-part-header] {
-    inset-block-start: var(--_resizer-thickness);
-  }
-
   /**
-   * `drag="resizer"`: only the grabber moves the sheet. The panel is laid out at
-   * the highest stop and the body scrolls inside it, at the highest stop only.
+   * `drag="resizer"`: only the grabber moves the sheet. The body scrolls inside
+   * the panel at the highest stop only, and keeps its overscroll from the
+   * sheet.
    */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='resizer']
-    > [data-part-panel] {
-    block-size: var(--slotted-drawer-sheet-height, auto);
+  [data-ui-drawer][data-sheet='body'] > [data-part-panel] {
     touch-action: none;
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='resizer']
-    > [data-part-panel]
-    > form
-    > [data-part-body],
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='resizer']
-    > [data-part-panel]
-    > [data-part-body] {
+  [data-ui-drawer][data-sheet='body'] > [data-part-panel] > form > [data-part-body],
+  [data-ui-drawer][data-sheet='body'] > [data-part-panel] > [data-part-body] {
     touch-action: pan-y;
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='resizer']:not(
-      [data-top-stop]
-    )
+  [data-ui-drawer][data-presentation='sheet'][data-sheet='body']
     > [data-part-panel]
     > form
     > [data-part-body],
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='resizer']:not(
-      [data-top-stop]
-    )
+  [data-ui-drawer][data-presentation='sheet'][data-sheet='body']
     > [data-part-panel]
     > [data-part-body] {
+    overscroll-behavior-y: contain;
+  }
+
+  [data-ui-drawer][data-sheet='body']:not([data-top-stop])
+    > [data-part-panel]
+    > form
+    > [data-part-body],
+  [data-ui-drawer][data-sheet='body']:not([data-top-stop]) > [data-part-panel] > [data-part-body] {
     overflow: hidden;
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]
-    > [data-part-panel]
-    > [data-part-resizer] {
+  [data-ui-drawer][data-sheet] > [data-part-panel] > [data-part-resizer] {
     touch-action: pan-y;
   }
 
-  /* Every region inside the sheet passes its block-axis overscroll on to the sheet, a family's own `contain` included. */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag='panel']
-    > [data-part-panel]
-    * {
-    overscroll-behavior-y: auto;
-  }
-
   /* A region the consumer keeps from the sheet: its own scroll never passes on to it. */
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag] [data-drawer-drag='none'] {
+  [data-ui-drawer][data-presentation='sheet'][data-sheet] [data-drawer-drag='none'] {
     overscroll-behavior: contain;
   }
 
-  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]
-    > [data-part-stops]
-    [data-part-stop] {
-    position: absolute;
-    inset-inline: 0;
-    block-size: 0;
-    scroll-snap-align: start;
-    pointer-events: none;
-  }
-
-  /**
-   * The scrim dims with the sheet: out of sight it is clear, at the lowest stop
-   * it is whole. The element keeps the fade it opens and closes with; the
-   * scroll drives a layer inside it, and the two multiply. The scroll drives the
-   * filter of the element itself, from none to the token.
-   */
-  @supports (animation-timeline: scroll()) {
-    [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag] > [data-part-backdrop] {
-      background: none;
-    }
-
-    [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag][data-modal]:not(
-        [data-sheet-content],
-        [data-sheet-travel]
-      )
-      > [data-part-backdrop] {
-      animation: slotted-drawer-sheet-filter linear both;
-      animation-timeline: --slotted-drawer-sheet;
-      animation-range: 0px var(--slotted-drawer-sheet-floor, 100%);
-    }
-
-    [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]
-      > [data-part-backdrop]::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      /* A decoration: unthemed, it is not painted rather than painted in a system color. */
-      background: var(--slotted-drawer-scrim, var(--slotted-scrim));
-      animation: slotted-drawer-sheet-dim linear both;
-      animation-timeline: --slotted-drawer-sheet;
-      animation-range: 0px var(--slotted-drawer-sheet-floor, 100%);
-    }
-
-    /* Reading content, the sheet is at the top: the scrim is whole, wherever the scroll is. */
-    [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag][data-sheet-content]
-      > [data-part-backdrop]::before {
-      animation: none;
-    }
-
-    /* Along a travel the scroll has already landed: the binding animates the layer
-       with the panel, from the value held here for the first frame. */
-    [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag][data-sheet-travel]
-      > [data-part-backdrop]::before {
-      animation: none;
-      opacity: var(--slotted-drawer-sheet-dim, 1);
-    }
-  }
-
-  @keyframes slotted-drawer-sheet-filter {
-    from {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  @keyframes slotted-drawer-sheet-dim {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
+  /* A sheet that leaves the page usable under it does not blur it. */
+  [data-ui-drawer][data-mode='overlay'][data-presentation='sheet'][data-sheet]:not([data-modal])
+    > [data-part-backdrop] {
+    animation-name: none;
   }
 }

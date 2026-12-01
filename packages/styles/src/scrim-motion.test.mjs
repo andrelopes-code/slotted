@@ -48,14 +48,19 @@ function scrimMotion(css, ui) {
   return { enter: transition(open), exit: transition(closed) };
 }
 
-/** Every family whose stylesheet paints a scrim of its own. */
+/**
+ * Every family whose stylesheet paints a scrim of its own. A stylesheet shared
+ * by several families (`sheet`) names none of them, and adds to their scrims
+ * rather than painting one.
+ */
 function families() {
   return readdirSync(source, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .filter((name) => {
       try {
-        return stylesheet(name).includes('[data-part-backdrop]');
+        const css = stylesheet(name);
+        return css.includes(`[data-ui-${name}]`) && css.includes('[data-part-backdrop]');
       } catch {
         return false;
       }

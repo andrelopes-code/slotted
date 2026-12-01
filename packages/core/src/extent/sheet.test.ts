@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { attachSheetScroll } from './sheet-scroll';
-import type { SheetScroll, SheetScrollOptions } from './sheet-scroll';
+import { attachContentSheet, attachSheet } from './sheet';
+import type { Sheet, SheetOptions } from './sheet';
 
 /**
  * jsdom lays nothing out and scrolls nothing: the layer is given 800 pixels of
  * height and the panel's content its own, and a scroll that comes to rest is a
  * `scroll` followed by a `scrollend`.
  */
-describe('attachSheetScroll', () => {
+describe('attachSheet', () => {
   let layer: HTMLElement;
   let panel: HTMLElement;
-  let scroll: SheetScroll | null = null;
+  let scroll: Sheet | null = null;
   let panelHeight = 400;
 
   beforeEach(() => {
@@ -33,9 +33,9 @@ describe('attachSheetScroll', () => {
     layer.remove();
   });
 
-  const attach = (options: Partial<SheetScrollOptions> = {}) => {
+  const attach = (options: Partial<SheetOptions> = {}) => {
     const onSettle = vi.fn();
-    scroll = attachSheetScroll(layer, panel, {
+    scroll = attachSheet(layer, panel, {
       content: () => true,
       dismissible: () => true,
       onSettle,
@@ -62,7 +62,7 @@ describe('attachSheetScroll', () => {
     const { scroll } = attach({ content: () => false, snapPoints: () => [0.5, 0.9] });
     scroll.layout(0.5);
     expect(stops()).toEqual(['0px', '400px', '720px']);
-    expect(panel.style.getPropertyValue('--slotted-drawer-sheet-height')).toBe('720px');
+    expect(panel.style.getPropertyValue('--slotted-sheet-height')).toBe('720px');
     expect(layer.scrollTop).toBe(400);
   });
 
@@ -80,6 +80,31 @@ describe('attachSheetScroll', () => {
     expect(layer.hasAttribute('data-sheet-scrolls')).toBe(true);
     expect(stops().at(-1)).toBe('800px');
   });
+
+  it.each([
+    [true, ['0px', '700px', '800px']],
+    [false, ['0px', '700px']],
+  ])(
+    'rests content taller than the layer a strip short of the top, expanding: %s',
+    (expand, laid) => {
+      panelHeight = 2000;
+      /* The reserve's probe measures the length it is given. */
+      const probe = vi
+        .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+        .mockImplementation(function (this: HTMLElement) {
+          return this.style.blockSize.endsWith('px') ? Number.parseFloat(this.style.blockSize) : 0;
+        });
+      const part = panel.firstElementChild as HTMLElement;
+      part.style.blockSize = `${String(panelHeight)}px`;
+      const { scroll } = attach({ expand: () => expand, reserve: '100px' });
+      scroll.layout(0.875);
+
+      expect(stops()).toEqual(laid);
+      expect(scroll.rest()).toBe(0.875);
+
+      probe.mockRestore();
+    },
+  );
 
   it('reads a scroll at rest out of sight as the close, and one on a stop as that stop', () => {
     const { onSettle, scroll } = attach({ content: () => false, snapPoints: () => [0.5, 0.9] });
@@ -148,12 +173,12 @@ describe('attachSheetScroll', () => {
       touchAt('touchend', 0, 400);
     };
 
-    it('asks for the close at the release, travels in the exit tokens, and reports it hidden on arrival', () => {
+    it('asks for the close at the release and travels in the exit tokens, marked moving until it arrives', () => {
       const travel = { cancel: vi.fn(), onfinish: null as (() => void) | null };
       const animate = vi.fn(() => travel);
       Object.defineProperty(panel, 'animate', { configurable: true, value: animate });
-      layer.style.setProperty('--slotted-drawer-slide-exit-duration', '260ms');
-      layer.style.setProperty('--slotted-drawer-slide-exit-easing', 'linear');
+      layer.style.setProperty('--_sheet-exit-duration', '260ms');
+      layer.style.setProperty('--_sheet-exit-easing', 'linear');
       const onHidden = vi.fn();
       const { onSettle, scroll } = attach({ onHidden });
       scroll.layout(0.5);
@@ -161,28 +186,39 @@ describe('attachSheetScroll', () => {
       pull(100);
 
       expect(onSettle).toHaveBeenCalledExactlyOnceWith('close');
+      expect(onHidden).not.toHaveBeenCalled();
       expect(animate).toHaveBeenCalledWith(
         [{ transform: 'translateY(-100px)' }, { transform: 'none' }],
         { duration: 260, easing: 'linear' },
       );
-      expect(onHidden).not.toHaveBeenCalled();
+      expect(layer.hasAttribute('data-sheet-moving')).toBe(true);
 
       travel.onfinish?.();
 
+      expect(layer.hasAttribute('data-sheet-moving')).toBe(false);
       expect(onHidden).toHaveBeenCalledOnce();
       expect(onSettle).toHaveBeenCalledOnce();
     });
 
     it('closes at once with no travel to run', () => {
-      const onHidden = vi.fn();
-      const { onSettle, scroll } = attach({ onHidden });
+      const { onSettle, scroll } = attach();
       scroll.layout(0.5);
 
       pull(100);
 
       expect(layer.scrollTop).toBe(0);
+      expect(layer.hasAttribute('data-sheet-moving')).toBe(false);
       expect(onSettle).toHaveBeenCalledExactlyOnceWith('close');
-      expect(onHidden).toHaveBeenCalledOnce();
+    });
+
+    it('goes back to a stop when the sheet cannot be dismissed', () => {
+      const { onSettle, scroll } = attach({ dismissible: () => false });
+      scroll.layout(0.5);
+
+      pull(100);
+
+      expect(layer.scrollTop).toBe(100);
+      expect(onSettle).not.toHaveBeenCalled();
     });
 
     it('leaves a release nearer to a stop to the snap', () => {
@@ -209,12 +245,122 @@ describe('attachSheetScroll', () => {
     });
   });
 
+  describe('the open state a family tells it', () => {
+    it('opens to the rest once, and closes from where it stands', () => {
+      const { scroll } = attach();
+
+      scroll.sync(true);
+      const opened = layer.scrollTop;
+      layer.scrollTop = 300;
+      scroll.sync(true);
+
+      expect(opened).toBe(400);
+      expect(layer.scrollTop).toBe(300);
+
+      scroll.sync(false);
+
+      expect(layer.scrollTop).toBe(0);
+    });
+
+    it('goes back to the rest when the family refuses a close the hand asked for', () => {
+      vi.useFakeTimers();
+      try {
+        const { onSettle, scroll } = attach();
+        scroll.sync(true);
+
+        settleAt(0);
+        expect(onSettle).toHaveBeenLastCalledWith('close');
+        vi.advanceTimersByTime(300);
+
+        expect(layer.scrollTop).toBe(400);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
+  describe('the sheet of a family whose phone presentation is one', () => {
+    it('asks for the close while open, and reports the exit over while closed', () => {
+      let open = true;
+      const onClose = vi.fn();
+      const onHidden = vi.fn();
+      scroll = attachContentSheet(layer, panel, {
+        isOpen: () => open,
+        onClose,
+        onHidden,
+      });
+      scroll.layout(0.5);
+
+      settleAt(0);
+      expect(onClose).toHaveBeenCalledOnce();
+      expect(onHidden).not.toHaveBeenCalled();
+
+      open = false;
+      settleAt(400);
+      settleAt(0);
+      expect(onClose).toHaveBeenCalledOnce();
+      expect(onHidden).toHaveBeenCalledOnce();
+    });
+  });
+
+  it('measures a body that scrolls inside the panel by what it holds', () => {
+    const body = document.createElement('div');
+    panel.replaceChildren(body);
+    Object.defineProperty(panel, 'offsetHeight', { configurable: true, get: () => 300 });
+    Object.defineProperty(body, 'clientHeight', { configurable: true, get: () => 200 });
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, get: () => 500 });
+    const { scroll } = attach({ body: () => body });
+    scroll.layout(0.5);
+    expect(scroll.rest()).toBe(0.75);
+  });
+
+  describe('a mouse pulling the grip', () => {
+    const pointer = (type: string, target: EventTarget, y: number, at: number, kind = 'mouse') => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.assign(event, { button: 0, clientY: y, pointerId: 1, pointerType: kind });
+      Object.defineProperty(event, 'timeStamp', { value: at });
+      target.dispatchEvent(event);
+      return event;
+    };
+
+    it('moves the sheet with the pointer and closes on a release nearer to closed', () => {
+      const grip = document.createElement('span');
+      panel.prepend(grip);
+      const { onSettle, scroll } = attach({ grip: () => grip });
+      scroll.layout(0.5);
+
+      const down = pointer('pointerdown', grip, 100, 0);
+      pointer('pointermove', grip, 250, 16);
+      expect(layer.scrollTop).toBe(250);
+      pointer('pointermove', grip, 400, 32);
+      pointer('pointerup', grip, 400, 400);
+
+      expect(down.defaultPrevented).toBe(true);
+      expect(layer.scrollTop).toBe(0);
+      expect(onSettle).toHaveBeenCalledExactlyOnceWith('close');
+    });
+
+    it('leaves a touch on the grip and a press outside it to the scroll', () => {
+      const grip = document.createElement('span');
+      panel.prepend(grip);
+      const { scroll } = attach({ grip: () => grip });
+      scroll.layout(0.5);
+
+      pointer('pointerdown', grip, 100, 0, 'touch');
+      pointer('pointermove', grip, 300, 16, 'touch');
+      pointer('pointerdown', panel, 100, 32);
+      pointer('pointermove', panel, 300, 48);
+
+      expect(layer.scrollTop).toBe(400);
+    });
+  });
+
   it('gives the layer and the panel back as they were', () => {
     const { scroll } = attach();
     scroll.layout(0.5);
     scroll.destroy();
     expect(layer.querySelector('[data-part="stops"]')).toBeNull();
-    expect(panel.style.getPropertyValue('--slotted-drawer-sheet-height')).toBe('');
+    expect(panel.style.getPropertyValue('--slotted-sheet-height')).toBe('');
     expect(layer.hasAttribute('data-top-stop')).toBe(false);
   });
 });

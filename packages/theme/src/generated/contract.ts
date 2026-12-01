@@ -3649,11 +3649,7 @@ export type ComponentToken =
   | '--slotted-drawer-rule-color'
   | '--slotted-drawer-scrim'
   | '--slotted-drawer-scrim-backdrop-filter'
-  | '--slotted-drawer-sheet-dim'
-  | '--slotted-drawer-sheet-floor'
-  | '--slotted-drawer-sheet-height'
   | '--slotted-drawer-sheet-inline-size'
-  | '--slotted-drawer-sheet-travel'
   | '--slotted-drawer-slide-duration'
   | '--slotted-drawer-slide-easing'
   | '--slotted-drawer-slide-exit-duration'
@@ -4489,6 +4485,17 @@ export type ComponentToken =
   | '--slotted-select-subtle-border-color'
   | '--slotted-select-subtle-hover-background'
   | '--slotted-select-surface'
+  | '--slotted-sheet-border-color'
+  | '--slotted-sheet-exit-duration'
+  | '--slotted-sheet-exit-easing'
+  | '--slotted-sheet-grip-color'
+  | '--slotted-sheet-inline-size'
+  | '--slotted-sheet-radius'
+  | '--slotted-sheet-scrim'
+  | '--slotted-sheet-scrim-backdrop-filter'
+  | '--slotted-sheet-slide-duration'
+  | '--slotted-sheet-slide-easing'
+  | '--slotted-sheet-surface'
   | '--slotted-side-navigation-active-background'
   | '--slotted-side-navigation-color'
   | '--slotted-side-navigation-current-background'
@@ -5936,11 +5943,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-drawer-rule-color",
   "--slotted-drawer-scrim",
   "--slotted-drawer-scrim-backdrop-filter",
-  "--slotted-drawer-sheet-dim",
-  "--slotted-drawer-sheet-floor",
-  "--slotted-drawer-sheet-height",
   "--slotted-drawer-sheet-inline-size",
-  "--slotted-drawer-sheet-travel",
   "--slotted-drawer-slide-duration",
   "--slotted-drawer-slide-easing",
   "--slotted-drawer-slide-exit-duration",
@@ -6776,6 +6779,17 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-select-subtle-border-color",
   "--slotted-select-subtle-hover-background",
   "--slotted-select-surface",
+  "--slotted-sheet-border-color",
+  "--slotted-sheet-exit-duration",
+  "--slotted-sheet-exit-easing",
+  "--slotted-sheet-grip-color",
+  "--slotted-sheet-inline-size",
+  "--slotted-sheet-radius",
+  "--slotted-sheet-scrim",
+  "--slotted-sheet-scrim-backdrop-filter",
+  "--slotted-sheet-slide-duration",
+  "--slotted-sheet-slide-easing",
+  "--slotted-sheet-surface",
   "--slotted-side-navigation-active-background",
   "--slotted-side-navigation-color",
   "--slotted-side-navigation-current-background",

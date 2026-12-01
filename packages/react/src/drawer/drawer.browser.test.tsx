@@ -348,7 +348,7 @@ describe('a bottom sheet on the platform scroll', () => {
   it('closes on a press outside along the same scroll, over many frames', async () => {
     /* A long exit, so a busy machine's dropped frames still leave a dozen positions; the afterEach
        takes the property back. */
-    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-duration', '1200ms');
+    document.documentElement.style.setProperty('--slotted-sheet-exit-duration', '1200ms');
     const { layer, onOpenChange, panel } = await open({
       children: 'Short',
       snapPoints: [0.4],
@@ -375,7 +375,7 @@ describe('a bottom sheet on the platform scroll', () => {
 
   /* The scroll lands on the stop in the travel's first frame, and the scrim's dim layer is driven by it. */
   it('dims the scrim along a close by a press outside', async () => {
-    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-duration', '400ms');
+    document.documentElement.style.setProperty('--slotted-sheet-exit-duration', '400ms');
     const { layer } = await open({ children: 'Short', snapPoints: [0.4], defaultExtent: 0.4 });
     const backdrop = layer.querySelector('[data-part="backdrop"]') as HTMLElement;
     const dim = () => Number(getComputedStyle(backdrop, '::before').opacity);
@@ -391,7 +391,7 @@ describe('a bottom sheet on the platform scroll', () => {
 
   it('scales the filter of the scrim with the travel of a dragged sheet', async () => {
     document.documentElement.style.setProperty(
-      '--slotted-drawer-scrim-backdrop-filter',
+      '--slotted-sheet-scrim-backdrop-filter',
       'blur(6px)',
     );
     const { header, layer, panel } = await open({ snapPoints: [0.4, 1], defaultExtent: 0.4 });
@@ -420,7 +420,7 @@ describe('a bottom sheet on the platform scroll', () => {
 
   /* A transform takes no part in sticky positioning: with the scroll at 0 the footer stuck to the panel's top. */
   it('keeps the footer in its place in the panel along a close', async () => {
-    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-duration', '400ms');
+    document.documentElement.style.setProperty('--slotted-sheet-exit-duration', '400ms');
     render(
       <Drawer defaultOpen side="bottom" size="full" snapPoints={[0.85]}>
         <DrawerPanel>
@@ -451,9 +451,9 @@ describe('a bottom sheet on the platform scroll', () => {
     expect(Math.abs(offset() - atRest)).toBeLessThanOrEqual(1);
   });
 
-  it('travels in --slotted-drawer-slide-duration and --slotted-drawer-slide-exit-duration', async () => {
-    document.documentElement.style.setProperty('--slotted-drawer-slide-duration', '100ms');
-    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-duration', '100ms');
+  it('travels in --slotted-sheet-slide-duration and --slotted-sheet-exit-duration', async () => {
+    document.documentElement.style.setProperty('--slotted-sheet-slide-duration', '100ms');
+    document.documentElement.style.setProperty('--slotted-sheet-exit-duration', '100ms');
     /* The fallbacks twenty times longer: a travel of a second at most read the tokens, however far
        apart a busy machine spaces the frames that time it. */
     document.documentElement.style.setProperty('--slotted-duration-medium', '2000ms');
@@ -521,8 +521,8 @@ describe('a bottom sheet on the platform scroll', () => {
    */
   it('leaves on a finger release past the threshold in the exit tokens', async () => {
     const easing = 'cubic-bezier(0.3, 0, 0.8, 0.15)';
-    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-duration', '260ms');
-    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-easing', easing);
+    document.documentElement.style.setProperty('--slotted-sheet-exit-duration', '260ms');
+    document.documentElement.style.setProperty('--slotted-sheet-exit-easing', easing);
     let closedAt = 0;
     const { header, layer, onOpenChange, panel } = await open({
       children: 'Short',
@@ -1087,7 +1087,7 @@ describe('a bottom sheet’s entrance', () => {
     await page.viewport(390, 844);
     document.documentElement.style.setProperty('--slotted-duration-medium', '200ms');
     document.documentElement.style.setProperty('--slotted-duration-long', '320ms');
-    document.documentElement.style.setProperty('--slotted-drawer-slide-duration', '240ms');
+    document.documentElement.style.setProperty('--slotted-sheet-slide-duration', '240ms');
   });
   afterEach(async () => {
     document.documentElement.removeAttribute('style');

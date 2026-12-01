@@ -218,7 +218,7 @@ test('takes the touch target from the theme under a coarse pointer, not at every
   assert.match(contract.geometry.label, /--slotted-font-size-md/);
   assert.match(contract.geometry.label, /--slotted-font-size-lg/);
   assert.match(contract.geometry.measure, /--slotted-action-sheet-inline-size/);
-  assert.match(contract.geometry.measure, /--slotted-drawer-sheet-inline-size/);
+  assert.match(contract.geometry.measure, /--slotted-sheet-inline-size/);
   assert.match(contract.geometry.safeArea, /safe-area-inset-bottom/);
   assert.match(contract.geometry.scroll, /list/);
 });

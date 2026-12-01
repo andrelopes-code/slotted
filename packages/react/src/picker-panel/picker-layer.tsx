@@ -1,5 +1,6 @@
 import { tabbables } from '@slotted/core/focus';
 import '@slotted/styles/picker-panel/picker-panel.css';
+import '@slotted/styles/sheet/sheet.css';
 
 import type { KeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -35,6 +36,7 @@ export function PickerLayer({ children, label, layer, onApply }: PickerLayerProp
       data-part="positioner"
       data-part-positioner=""
       data-presentation={layer.sheet ? 'sheet' : 'popover'}
+      data-sheet={layer.sheet ? 'body' : undefined}
       data-ui="picker-panel"
       data-ui-picker-panel=""
       ref={layer.setLayerNode}
@@ -46,6 +48,7 @@ export function PickerLayer({ children, label, layer, onApply }: PickerLayerProp
         aria-modal={layer.sheet ? true : undefined}
         data-part="content"
         data-part-content=""
+        data-sheet-panel={layer.sheet ? '' : undefined}
         id={layer.contentId}
         onKeyDown={handleKeyDown}
         role="dialog"

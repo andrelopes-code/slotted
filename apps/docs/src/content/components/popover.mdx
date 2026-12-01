@@ -91,7 +91,7 @@ The panel keeps 16 pixels from each edge of the screen, whatever its `size`: the
 
 ## A sheet on a phone
 
-`presentation="auto"` presents the panel as a bottom sheet on a phone, under `(max-width: 480px) and (pointer: coarse)`, and as the anchored panel anywhere else. Use it for a note of several paragraphs, which an anchored panel opens over what it explains. The sheet is modal: a press on the scrim, a pull of its grip, Escape and the platform's way back close it, and focus returns to the trigger. Its heading is the title of the panel or, without one, the panel's `aria-label`.
+`presentation="auto"` presents the panel as a bottom sheet on a phone, under `(max-width: 480px) and (pointer: coarse)`, and as the anchored panel anywhere else. Use it for a note of several paragraphs, which an anchored panel opens over what it explains. The sheet is modal and moves as the bottom sheet of Drawer does: a drag from anywhere on it released past the threshold, a press on the scrim, Escape, its Close and the platform's way back close it with the same slide down, and focus returns to the trigger. Its heading is the title of the panel or, without one, the panel's `aria-label`.
 
 ## Defaults for a section
 

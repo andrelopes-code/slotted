@@ -142,13 +142,14 @@ describe('the sheet of a picker', () => {
 
     expect(getComputedStyle(panel).transform).not.toBe('none');
     expect(positioner()!.dataset['presentation']).toBe('sheet');
-    expect(getComputedStyle(scrim).backgroundColor).toBe('rgba(1, 2, 3, 0.5)');
+    /* The sheet's scrim paints in a layer the scroll dims. */
+    expect(getComputedStyle(scrim, '::before').backgroundColor).toBe('rgba(1, 2, 3, 0.5)');
     expect(getComputedStyle(scrim).backdropFilter).toBe('blur(6px)');
     expect(panel.getAttribute('aria-modal')).toBe('true');
     expect(panel.contains(document.activeElement)).toBe(true);
     expect(document.querySelector('button:not([data-part])')!.closest('[inert]')).not.toBeNull();
 
-    await Promise.all(panel.getAnimations().map((animation) => animation.finished));
+    await arrived();
     expect(getComputedStyle(panel).transform).toBe('none');
     expect(Math.round(panel.getBoundingClientRect().bottom)).toBe(window.innerHeight);
 
@@ -163,31 +164,31 @@ describe('the sheet of a picker', () => {
     render(<DatePicker aria-label="Due date" />);
     await userEvent.click(document.querySelector<HTMLElement>('[data-part="trigger"]')!);
     await vi.waitFor(() => expect(positioner()?.hasAttribute('data-open')).toBe(true));
-    await Promise.all(
-      surface()
-        .getAnimations()
-        .map((animation) => animation.finished),
-    );
+    await arrived();
+    const rest = surface().getBoundingClientRect().top;
 
     await userEvent.keyboard('{Escape}');
     await frame();
     await frame();
     const panel = surface();
+    const [slide] = panel.getAnimations();
 
     expect(positioner()!.hasAttribute('data-open')).toBe(false);
-    expect(new DOMMatrixReadOnly(getComputedStyle(panel).transform).m42).toBeGreaterThan(0);
+    expect(slide?.effect?.getComputedTiming()).toMatchObject({ duration: 300, easing: 'linear' });
+    expect(panel.getBoundingClientRect().top).toBeGreaterThan(rest);
+    expect(panel.getBoundingClientRect().top).toBeLessThan(window.innerHeight);
     await vi.waitFor(() => expect(positioner()).toBeNull());
   });
 });
 
 /** The theme's sheet tokens, which the test document does not load. */
 const SHEET_TOKENS = [
-  ['--slotted-drawer-scrim', 'rgb(1 2 3 / 0.5)'],
-  ['--slotted-drawer-scrim-backdrop-filter', 'blur(6px)'],
-  ['--slotted-drawer-slide-duration', '400ms'],
-  ['--slotted-drawer-slide-easing', 'linear'],
-  ['--slotted-drawer-slide-exit-duration', '300ms'],
-  ['--slotted-drawer-slide-exit-easing', 'linear'],
+  ['--slotted-sheet-scrim', 'rgb(1 2 3 / 0.5)'],
+  ['--slotted-sheet-scrim-backdrop-filter', 'blur(6px)'],
+  ['--slotted-sheet-slide-duration', '400ms'],
+  ['--slotted-sheet-slide-easing', 'linear'],
+  ['--slotted-sheet-exit-duration', '300ms'],
+  ['--slotted-sheet-exit-easing', 'linear'],
   ['--slotted-duration-short', '120ms'],
   ['--slotted-duration-long', '320ms'],
   ['--slotted-easing-exit', 'linear'],
@@ -195,6 +196,15 @@ const SHEET_TOKENS = [
 ] as const;
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/** The sheet has risen to its rest: laid out, and no travel in flight. */
+async function arrived() {
+  await vi.waitFor(() => {
+    expect(positioner()!.hasAttribute('data-sheet-ready')).toBe(true);
+    expect(positioner()!.hasAttribute('data-sheet-moving')).toBe(false);
+  });
+  await frame();
+}
 
 function positioner() {
   return document.querySelector<HTMLElement>('[data-part="positioner"]');

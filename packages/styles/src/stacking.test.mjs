@@ -39,6 +39,8 @@ const CONTAINERS = {
 const ESCAPES = {
   'app-shell': 'the shell is the page: its skip link, scrim and overlay panes stand over all of it',
   'navigation-menu': 'its content is a popover-level panel over the page below the bar',
+  sheet:
+    'it is shared by the families that present a sheet; its layer is fixed over the whole page',
   'tags-input': 'its suggestions are a popover-level list over the page below the field',
   'top-navigation': 'its panel is a popover-level surface over the page below the bar',
 };

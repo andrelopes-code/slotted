@@ -110,7 +110,7 @@ export function ActionSheetTrigger({ render, ...nativeProps }: ActionSheetTrigge
  * same token on the family's root, so the panel and the root are one width.
  */
 const MEASURE = {
-  '--slotted-drawer-sheet-inline-size': 'var(--slotted-action-sheet-inline-size, 32rem)',
+  '--slotted-sheet-inline-size': 'var(--slotted-action-sheet-inline-size, 32rem)',
 } as CSSProperties;
 
 /**

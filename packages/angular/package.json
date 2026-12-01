@@ -26,11 +26,12 @@
   "sideEffects": false,
   "scripts": {
     "build": "ng build slotted-angular && node ../../tools/agent-docs/bin/build.mjs --binding angular --out dist/docs",
-    "test": "pnpm test:unit && pnpm build && pnpm test:bundle",
+    "test": "pnpm test:unit && pnpm test:browser && pnpm build && pnpm test:bundle",
     "test:unit": "ng test slotted-angular --watch=false",
+    "test:browser": "ng run slotted-angular:test-browser --watch=false",
     "test:bundle": "node --test src/bundle.styles.test.mjs src/bundle.boundaries.test.mjs src/entry-points.source.test.mjs",
     "typecheck": "ng build slotted-angular --configuration development",
-    "verify": "pnpm test:unit && pnpm test:bundle"
+    "verify": "pnpm test:unit && pnpm test:browser && pnpm test:bundle"
   },
   "peerDependencies": {
     "@angular/common": ">=22.1.0 <23",
@@ -49,7 +50,9 @@
     "@slotted/styles": "workspace:*",
     "@slotted/theme": "workspace:*",
     "@storybook/angular-vite": "10.5.10",
+    "@vitest/browser-playwright": "4.1.11",
     "marked": "18.0.5",
+    "playwright": "1.63.0",
     "storybook": "10.5.10"
   }
 }

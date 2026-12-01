@@ -2,7 +2,7 @@ import { keyedProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import {
   anchorsAtStart,
-  attachSheetScroll,
+  attachSheet,
   addExtentSample,
   extentVelocity,
   EXTENT_LARGE_STEP_PX,
@@ -14,12 +14,13 @@ import {
   sameStop,
   settleExtent,
   SHEET_DRAG_SLOP_PX,
+  SHEET_RESERVE,
   SHEET_FLING_PX_PER_S,
   stopAsExtent,
   stepAmountFromPixels,
   stepExtent,
 } from '@slotted/core/extent';
-import type { ExtentSample, SheetScroll } from '@slotted/core/extent';
+import type { ExtentSample, Sheet } from '@slotted/core/extent';
 import { createFocusScope } from '@slotted/core/focus';
 import { clamp, observeKeyboardInset } from '@slotted/core/measure';
 import { createPortalRoot } from '@slotted/core/portal';
@@ -239,16 +240,13 @@ function useExtentLength(
   return length;
 }
 
-/** What the stylesheet leaves above a content sheet, for the press outside. */
-const CONTENT_RESERVE = 'var(--slotted-space-12, 4rem)';
-
 /** The stops a sheet rests on and the rest among them, measured now. */
 function measureStops(drawer: DrawerContextValue, panel: HTMLElement, span: number) {
   return measureSheetStops({
     atRest: drawer.extent === undefined && drawer.live === null,
     content: drawer.size === 'content',
     panel,
-    reserve: CONTENT_RESERVE,
+    reserve: SHEET_RESERVE,
     rest: drawer.rest,
     snapPoints: drawer.snapPoints,
     span,
@@ -259,7 +257,7 @@ function measureStops(drawer: DrawerContextValue, panel: HTMLElement, span: numb
 const REFUSED_CLOSE_MS = 300;
 
 /** The scroll of each open sheet, for the separator inside it. */
-const sheetScrolls = new WeakMap<HTMLElement, SheetScroll>();
+const sheetScrolls = new WeakMap<HTMLElement, Sheet>();
 
 function asRequest(drawer: DrawerContextValue, fraction: number, rest: number | undefined) {
   return stopAsExtent(fraction, rest, drawer.size === 'content');
@@ -549,15 +547,19 @@ export function DrawerPanel({
   /**
    * A sheet from the bottom is moved by the platform's own scroll: the layer
    * scrolls, and its `scrollTop` is how much of the panel is in sight
-   * (`attachSheetScroll`). The finger, the fling and the landing on a stop are
+   * (`attachSheet`). The finger, the fling and the landing on a stop are
    * the compositor's; the family reads where the scroll came to rest and asks for
    * that extent, or for the close.
    */
   const sheet = overlay && drawer.side === 'bottom';
-  const sheetScroll = useRef<SheetScroll | null>(null);
+  const sheetScroll = useRef<Sheet | null>(null);
   useIsomorphicLayoutEffect(() => {
     if (!sheet || panel === null || layer === null) return;
-    const scroll = attachSheetScroll(layer, panel, {
+    const scroll = attachSheet(layer, panel, {
+      body: () =>
+        current.current.drag === 'resizer'
+          ? panel.querySelector<HTMLElement>(':scope > [data-part="body"]')
+          : null,
       content: () => current.current.size === 'content',
       dismissible: () => true,
       onScroll: (at) => {
@@ -584,7 +586,7 @@ export function DrawerPanel({
       onHidden: () => {
         if (!current.current.open) current.current.finishExit();
       },
-      reserve: CONTENT_RESERVE,
+      reserve: SHEET_RESERVE,
       snapPoints: () => current.current.snapPoints,
       step: 'var(--_step)',
     });
@@ -654,6 +656,7 @@ export function DrawerPanel({
     ),
     className,
     'data-part': 'panel',
+    ...(sheet ? { 'data-sheet-panel': '' } : {}),
     id: drawer.panelId,
     ref: (node: HTMLDivElement | null) => {
       setPanel(node);
@@ -681,7 +684,13 @@ export function DrawerPanel({
       data-ui="drawer"
       data-ui-drawer=""
       {...(drawer.dragging ? { 'data-dragging': '' } : {})}
-      {...(overlay && drawer.side === 'bottom' ? { 'data-drag': drawer.drag } : {})}
+      {...(sheet
+        ? {
+            'data-drag': drawer.drag,
+            'data-presentation': 'sheet',
+            'data-sheet': drawer.drag === 'resizer' ? 'body' : 'panel',
+          }
+        : {})}
       {...(expanded ? { 'data-expanded': '' } : {})}
       {...(overlay && (drawer.live ?? drawer.extent ?? drawer.rest ?? 1) < drawer.scrimFrom
         ? { 'data-undimmed': '' }
@@ -816,8 +825,8 @@ function Resizer({
     x: number;
     y: number;
     mouse: boolean;
-    scroll: SheetScroll;
-    drag: ReturnType<SheetScroll['drag']> | null;
+    scroll: Sheet;
+    drag: ReturnType<Sheet['drag']> | null;
   } | null>(null);
 
   /** The drawer as the last render saw it, for what a frame after the release reads. */

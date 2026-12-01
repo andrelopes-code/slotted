@@ -14,7 +14,7 @@ import {
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 /**
- * The sticky header and resizer of a `drag="panel"` sheet painted the drawer
+ * The sticky header and resizer of a `drag="panel"` sheet painted the sheet
  * surface over the panel's own, so a translucent surface read as a darker
  * band at the top. They paint nothing at rest, and the header surface once
  * the content passes under them.
@@ -22,7 +22,7 @@ const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => r
 describe('the sticky top of a bottom sheet over a translucent surface', () => {
   beforeEach(() => {
     const root = document.documentElement.style;
-    root.setProperty('--slotted-drawer-surface', 'rgb(40 40 40 / 0.68)');
+    root.setProperty('--slotted-sheet-surface', 'rgb(40 40 40 / 0.68)');
     root.setProperty('--slotted-drawer-header-surface', 'rgb(10, 20, 30)');
   });
   afterEach(() => {

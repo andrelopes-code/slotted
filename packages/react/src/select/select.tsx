@@ -1,4 +1,5 @@
 import '@slotted/styles/select/select.css';
+import '@slotted/styles/sheet/sheet.css';
 
 import { createFilter, revealWithin } from '@slotted/core/collection';
 import { SHEET_QUERY } from '@slotted/core/extent';

@@ -32,15 +32,21 @@ describe('a popover sheet pulled by its body', () => {
     const top = content.getBoundingClientRect().top;
     const x = content.getBoundingClientRect().left + content.offsetWidth / 2;
 
+    /* The sheet moves on the platform's scroll: a frame between moves lets the page read where it is. */
     await touch('touchStart', x, top + 160);
-    for (let step = 1; step <= 10; step += 1) await touch('touchMove', x, top + 160 + step * 30);
+    for (let step = 1; step <= 10; step += 1) {
+      await touch('touchMove', x, top + 160 + step * 30);
+      await frame();
+    }
     const held = content.getBoundingClientRect().top;
     await touch('touchEnd', x, top + 460);
 
     expect(held - top).toBeGreaterThan(200);
-    expect(onOpenChange).toHaveBeenCalledWith(
-      false,
-      expect.objectContaining({ reason: 'pointer' }),
+    await vi.waitFor(() =>
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'pointer' }),
+      ),
     );
   });
 
@@ -55,7 +61,10 @@ describe('a popover sheet pulled by its body', () => {
     const y = body.getBoundingClientRect().top + 40;
 
     await touch('touchStart', x, y);
-    for (let step = 1; step <= 10; step += 1) await touch('touchMove', x, y + step * 15);
+    for (let step = 1; step <= 10; step += 1) {
+      await touch('touchMove', x, y + step * 15);
+      await frame();
+    }
     const held = content.getBoundingClientRect().top;
     await touch('touchEnd', x, y + 150);
 
@@ -73,12 +82,17 @@ describe('a popover sheet pulled by its body', () => {
     const y = grip.top + grip.height / 2;
 
     await touch('touchStart', x, y);
-    for (let step = 1; step <= 10; step += 1) await touch('touchMove', x, y + step * 40);
+    for (let step = 1; step <= 10; step += 1) {
+      await touch('touchMove', x, y + step * 40);
+      await frame();
+    }
     await touch('touchEnd', x, y + 400);
 
-    expect(onOpenChange).toHaveBeenCalledWith(
-      false,
-      expect.objectContaining({ reason: 'pointer' }),
+    await vi.waitFor(() =>
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'pointer' }),
+      ),
     );
   });
 });

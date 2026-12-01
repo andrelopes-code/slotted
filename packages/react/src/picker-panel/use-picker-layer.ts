@@ -1,5 +1,5 @@
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
-import { attachGripDismiss, SHEET_QUERY } from '@slotted/core/extent';
+import { SHEET_QUERY } from '@slotted/core/extent';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
@@ -7,6 +7,7 @@ import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
+import { useSheet } from '../sheet/use-sheet';
 import { useMediaQuery } from './use-media-query';
 import { usePickerOpen } from './use-picker-open';
 import type { PickerOpen, PickerOpenOptions } from './use-picker-open';
@@ -58,22 +59,22 @@ export function usePickerLayer(options: PickerLayerOptions): PickerLayer {
   focusRef.current = options.focusPanel;
   const owesFocus = useRef(false);
 
-  const mounted = usePickerPresence(isOpen, layerNode);
+  const { finishExit, mounted } = usePickerPresence(isOpen, layerNode);
   const container = usePickerContainer(mounted, rootRef, triggerRef);
 
-  /* A pull down on the sheet's grip or its body dismisses it, as on every other sheet. */
-  useEffect(() => {
-    const panel = layerNode?.querySelector<HTMLElement>(':scope > [data-part="content"]');
-    const grip = panel?.querySelector<HTMLElement>(':scope > [data-part="grip"]');
-    if (!sheet || !isOpen || panel == null || grip == null) return;
-
-    return attachGripDismiss({
-      grip,
-      scrim: layerNode?.querySelector<HTMLElement>(':scope > [data-part="backdrop"]'),
-      sheet: panel,
-      onDismiss: (event) => setOpen(false, 'pointer', event),
-    });
-  }, [isOpen, layerNode, setOpen, sheet]);
+  /* On a phone the panel moves as every sheet does, and is what scrolls. */
+  const sheetPanel = sheet
+    ? (layerNode?.querySelector<HTMLElement>(':scope > [data-part="content"]') ?? null)
+    : null;
+  useSheet({
+    body: () => sheetPanel,
+    enabled: sheet,
+    layer: layerNode,
+    onClose: () => setOpen(false, 'pointer', null),
+    onHidden: finishExit,
+    open: isOpen,
+    panel: sheetPanel,
+  });
 
   /* Placed before the first paint: the positioner writes `data-positioned` with the side. */
   useLayoutEffect(() => {
@@ -175,8 +176,14 @@ export function usePickerLayer(options: PickerLayerOptions): PickerLayer {
   };
 }
 
-/** Whether the surface is in the tree, its exit animation allowed to finish. */
-function usePickerPresence(isOpen: boolean, layerNode: HTMLElement | null): boolean {
+/**
+ * Whether the surface is in the tree, its exit animation allowed to finish,
+ * and how a sheet that arrived out of sight ends that exit.
+ */
+function usePickerPresence(
+  isOpen: boolean,
+  layerNode: HTMLElement | null,
+): { finishExit: () => void; mounted: boolean } {
   const [status, setStatus] = useState<PresenceStatus>('unmounted');
   const presence = useRef<PresenceHandle | null>(null);
 
@@ -195,7 +202,10 @@ function usePickerPresence(isOpen: boolean, layerNode: HTMLElement | null): bool
   useEffect(() => presence.current?.setNode(layerNode), [layerNode]);
 
   /* Open renders the surface in the commit that opens it. */
-  return isOpen || status !== 'unmounted';
+  return {
+    finishExit: () => presence.current?.finish(),
+    mounted: isOpen || status !== 'unmounted',
+  };
 }
 
 /**

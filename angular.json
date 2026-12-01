@@ -1,7 +1,9 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
-  "cli": { "analytics": false },
+  "cli": {
+    "analytics": false
+  },
   "projects": {
     "slotted-angular": {
       "projectType": "library",
@@ -28,6 +30,19 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "packages/angular/tsconfig.spec.json",
+            "isolate": true,
+            "setupFiles": ["packages/angular/src/test-setup.ts"],
+            "exclude": ["**/*.browser.spec.ts"]
+          }
+        },
+        "test-browser": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "packages/angular/tsconfig.spec.json",
+            "include": ["**/*.browser.spec.ts"],
+            "browsers": ["chromium"],
+            "headless": true,
+            "browserViewport": "412x915",
             "isolate": true,
             "setupFiles": ["packages/angular/src/test-setup.ts"]
           }

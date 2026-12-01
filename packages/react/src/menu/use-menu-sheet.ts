@@ -1,21 +1,24 @@
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
-import { attachGripDismiss } from '@slotted/core/extent';
+import type { PresenceHandle } from '@slotted/core/presence';
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 
+import { useSheet } from '../sheet/use-sheet';
 import { useMenu } from './menu';
 import type { MenuOpenReason } from './menu.types';
 
 /**
  * The bottom sheet of a menu on a phone: a modal layer over a scrim, focus in
- * its items and given back to the trigger as it closes, its grip pulled down
- * to dismiss it. A submenu is a second step of the same sheet: a layer over
- * the first, at least as tall, whose scrim is clear because the first one
- * already dims the page.
+ * its items and given back to the trigger as it closes. It moves as every
+ * sheet does (`useSheet`), and its panel is what scrolls. A submenu is a
+ * second step of the same sheet: a layer over the first, at least as tall,
+ * whose scrim is clear because the first one already dims the page.
  */
 export function useMenuSheet(
   layer: HTMLElement | null,
   surface: HTMLElement | null,
   onShown: () => void,
+  presence: RefObject<PresenceHandle | null>,
 ) {
   const menu = useMenu();
   const latest = useRef({ menu, onShown });
@@ -81,15 +84,13 @@ export function useMenuSheet(
     };
   }, [closeOnEscape, closeOnOutsidePress, layer, parentSurface, shown, triggerNode]);
 
-  useEffect(() => {
-    const grip = shown?.querySelector<HTMLElement>(':scope > [data-part="grip"]');
-    if (shown == null || grip == null) return;
-
-    return attachGripDismiss({
-      grip,
-      scrim: layer?.querySelector<HTMLElement>(':scope > [data-part="backdrop"]'),
-      sheet: shown,
-      onDismiss: (event) => latest.current.menu.toggle(false, 'pointer', event),
-    });
-  }, [layer, shown]);
+  useSheet({
+    body: () => surface,
+    enabled: sheet,
+    layer,
+    onClose: () => latest.current.menu.toggle(false, 'pointer', null),
+    onHidden: () => presence.current?.finish(),
+    open,
+    panel: sheet ? surface : null,
+  });
 }

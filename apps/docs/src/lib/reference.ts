@@ -191,7 +191,16 @@ function tokenDefault(token: string, css: string): TokenDefault {
 
 function tokens(family: string): Pick<FamilyReference, 'familyTokens' | 'themeTokens'> {
   const names = JSON.parse(read(`packages/styles/src/${family}/${family}.tokens.json`)) as string[];
-  const css = read(`packages/styles/src/${family}/${family}.css`);
+  /* A stylesheet the family loads beside its own states the defaults of the tokens it reads. */
+  const shared =
+    (
+      JSON.parse(read('packages/styles/src/shared-stylesheets.json')) as {
+        families: Record<string, string[]>;
+      }
+    ).families[family] ?? [];
+  const css = [family, ...shared]
+    .map((sheet) => read(`packages/styles/src/${sheet}/${sheet}.css`))
+    .join('\n');
   const rows = names.map((name) => ({ name, defaultValue: tokenDefault(name, css) }));
   const own = `--slotted-${family}-`;
   return {

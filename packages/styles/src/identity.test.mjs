@@ -28,12 +28,20 @@ function currentFamilies() {
     }));
 }
 
+/**
+ * A stylesheet several families share, and the public attributes it is keyed
+ * on instead of one family's identifier: each family that presents a sheet
+ * writes them on its layer.
+ */
+const SHARED = { sheet: /\[data-ui\]\[data-presentation='sheet'\]\[data-sheet/ };
+
 test('keys every stylesheet on the public identifier, never on a class', () => {
   for (const { name, stylesheets } of currentFamilies()) {
     for (const { file, css } of stylesheets) {
       const classes = [...css.matchAll(/\.slotted-[a-z0-9-]+/g)].map(([match]) => match);
       assert.deepEqual(classes, [], `${name}/${file} selects ${classes.join(', ')} by class`);
-      assert.match(css, /\[data-ui-[a-z0-9-]+\]/, `${name}/${file} names no family identifier`);
+      const identifier = SHARED[name] ?? /\[data-ui-[a-z0-9-]+\]/;
+      assert.match(css, identifier, `${name}/${file} names no family identifier`);
     }
   }
 });

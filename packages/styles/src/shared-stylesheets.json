@@ -1,0 +1,10 @@
+{
+  "note": "The stylesheets a family loads beside its own. A binding loads each with the family (an import in React, styleUrls in Angular), so the custom properties they read are the family's too: tokens.test.mjs holds each <family>.tokens.json equal to its own stylesheets and these, and a reference page lists them with the family's.",
+  "families": {
+    "drawer": ["sheet"],
+    "menu": ["sheet"],
+    "picker-panel": ["sheet"],
+    "popover": ["sheet"],
+    "select": ["sheet"]
+  }
+}

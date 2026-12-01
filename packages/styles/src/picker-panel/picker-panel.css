@@ -999,158 +999,33 @@
     }
   }
 
-  /* ── The scrim of the sheet ───────────────────────────────────────────
+  /* ── The sheet of a phone ─────────────────────────────────────────────
    *
-   * Drawn only under the sheet, in the drawer's scrim and filter tokens, with
-   * the pair of transitions every scrim takes (`scrim-motion.test.mjs`). A
-   * filter makes the scrim a stacking context, so it stands at the bottom of
-   * the layer's own, under the panel, and it comes and goes with the opacity.
+   * A popover on the desktop and, on a phone, the bottom sheet every family
+   * presents (`sheet/sheet.css`): its layer, panel, grip and travels are there,
+   * in the sheet's tokens. What is the picker's own: its scrim's fade, with the
+   * pair of transitions every scrim takes (`scrim-motion.test.mjs`), a frame as
+   * wide as the screen, and the room its rows leave for the grip. The panel is
+   * what scrolls.
    */
   [data-ui-picker-panel] > [data-part-backdrop] {
-    background: var(--slotted-drawer-scrim, var(--slotted-scrim, Canvas));
-    grid-area: 1 / 1;
+    background: var(--slotted-sheet-scrim, var(--slotted-scrim, Canvas));
     opacity: 0;
     transition: opacity var(--slotted-duration-short) var(--slotted-easing-exit);
-    z-index: -1;
   }
 
   [data-ui-picker-panel][data-open] > [data-part-backdrop] {
-    -webkit-backdrop-filter: var(--slotted-drawer-scrim-backdrop-filter, none);
-    backdrop-filter: var(--slotted-drawer-scrim-backdrop-filter, none);
     opacity: 1;
     transition: opacity var(--slotted-duration-long) var(--slotted-easing-standard);
   }
 
-  [data-ui-picker-panel][data-part-positioner] > [data-part-backdrop] {
-    transition-property:
-      opacity,
-      -webkit-backdrop-filter,
-      backdrop-filter;
+  [data-ui-picker-panel][data-part-positioner][data-presentation='sheet'] > [data-part-content] {
+    overflow-y: auto;
+    padding-block-start: var(--slotted-target-min, 24px);
   }
 
-  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    [data-ui-picker-panel][data-open] > [data-part-backdrop] {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  /* ── Narrow, on a finger ──────────────────────────────────────────────
-   *
-   * A popover on the desktop and a sheet in a narrow viewport. The query is on
-   * the viewport rather than on a container because a layer in a portal has no
-   * container to ask, and the question really is how much screen there is.
-   */
-  @media (max-width: 480px) and (pointer: coarse) {
-    /**
-     * The bottom sheet of the drawer, which is the contract of every sheet: the
-     * layer is the screen, the scrim covers the page and the panel slides in
-     * from the bottom edge, in the drawer's scrim and slide tokens.
-     */
-    [data-ui-picker-panel][data-part-positioner][data-presentation='sheet'] {
-      /* A sheet is not placed against an anchor, it is placed against the screen. */
-      display: grid;
-      inset: 0;
-      position: fixed;
-      translate: 0 0;
-      /* What `presence` waits for: the panel's own way out. */
-      transition: translate
-        var(
-          --slotted-drawer-slide-exit-duration,
-          var(--slotted-drawer-slide-duration, var(--slotted-duration-short))
-        )
-        var(--slotted-easing-exit);
-    }
-
-    [data-ui-picker-panel][data-part-positioner][data-presentation='sheet'][data-open] {
-      animation: none;
-      pointer-events: auto;
-    }
-
-    [data-ui-picker-panel][data-part-positioner][data-presentation='sheet'] > [data-part-content] {
-      align-self: end;
-      border-block-end: 0;
-      border-end-end-radius: 0;
-      border-end-start-radius: 0;
-      border-inline: 0;
-      grid-area: 1 / 1;
-      inline-size: 100%;
-      max-block-size: 90dvh;
-      max-inline-size: none;
-      opacity: 1;
-      transform: translateY(100%);
-      transition: transform
-        var(
-          --slotted-drawer-slide-exit-duration,
-          var(--slotted-drawer-slide-duration, var(--slotted-duration-short))
-        )
-        var(--slotted-drawer-slide-exit-easing, var(--slotted-easing-exit));
-    }
-
-    [data-ui-picker-panel][data-part-positioner][data-presentation='sheet'][data-open]
-      > [data-part-content] {
-      animation: slotted-picker-panel-sheet-enter
-        var(--slotted-drawer-slide-duration, var(--slotted-duration-long))
-        var(--slotted-drawer-slide-easing, var(--slotted-easing-standard));
-      transform: none;
-      transition: none;
-    }
-
-    @keyframes slotted-picker-panel-sheet-enter {
-      from {
-        transform: translateY(100%);
-      }
-    }
-
-    [data-ui-picker-panel][data-presentation='sheet'] [data-ui-picker-panel][data-part-root] {
-      inline-size: 100%;
-    }
-
-    /**
-     * The grip every bottom sheet carries, in the drawer's geometry and line
-     * color: a pill three rem by a quarter, centerd in a row one target tall
-     * that the content keeps clear at its top. A pull down on it dismisses the
-     * sheet; Escape and the press outside stay the accessible ways out.
-     */
-    [data-ui-picker-panel][data-part-positioner][data-presentation='sheet'] > [data-part-content] {
-      padding-block-start: var(--slotted-target-min, 24px);
-      position: relative;
-    }
-
-    [data-ui-picker-panel][data-part-positioner][data-presentation='sheet']
-      > [data-part-content]
-      > [data-part-grip] {
-      background-clip: content-box;
-      background-color: var(
-        --slotted-drawer-resizer-line-color,
-        var(--slotted-border-strong, ButtonBorder)
-      );
-      block-size: var(--slotted-space-2, 0.25rem);
-      /* The bar is the content box: each radius less the padding on its axis is
-         half the bar's block size, so its ends are round. */
-      border-radius: calc(var(--slotted-space-2, 0.25rem) / 2) /
-        calc(var(--slotted-target-min, 24px) / 2);
-      box-sizing: content-box;
-      cursor: grab;
-      inline-size: var(--slotted-space-11, 3rem);
-      inset-block-start: 0;
-      inset-inline: 0;
-      margin-inline: auto;
-      padding-block: calc((var(--slotted-target-min, 24px) - var(--slotted-space-2, 0.25rem)) / 2);
-      position: absolute;
-      touch-action: none;
-    }
-  }
-
-  /* Stillness keeps the scrim's fade and drops the slide: the panel is simply there. */
-  @media (max-width: 480px) and (pointer: coarse) and (prefers-reduced-motion: reduce) {
-    [data-ui-picker-panel][data-part-positioner][data-presentation='sheet'] > [data-part-content],
-    [data-ui-picker-panel][data-part-positioner][data-presentation='sheet'][data-open]
-      > [data-part-content] {
-      animation: none;
-      transform: none;
-      transition: none;
-    }
+  [data-ui-picker-panel][data-presentation='sheet'] [data-ui-picker-panel][data-part-root] {
+    inline-size: 100%;
   }
 
   @media (forced-colors: active) {

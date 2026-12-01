@@ -103,7 +103,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The line at the top of that sheet, hidden from assistive technology. A pull down on it closes the sheet.',
+      'The line at the top of that sheet, hidden from assistive technology. A mouse pulls the sheet by it; a touch moves the sheet anywhere on it.',
   },
   {
     part: 'focus-guard',
@@ -233,7 +233,7 @@ const api = apiRows([
     "'popover' | 'auto'",
     'popover',
     'Popover',
-    'auto presents the panel as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, with a scrim, a grip and focus held in it, headed by PopoverTitle or by the panel’s aria-label. A pull down on the grip, or a touch on the body while what it holds is at its top, moves the sheet and dismisses it past half its height. It reads the drawer’s surface, radius, scrim and motion tokens.',
+    'auto presents the panel as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, with a scrim, a grip and focus held in it, headed by PopoverTitle or by the panel’s aria-label. A touch anywhere on it, or a mouse on the grip, moves the sheet, as every bottom sheet moves, and a release past the threshold closes it by the same slide down as its scrim, Escape and the full-width Close. It reads the --slotted-sheet-* tokens every bottom sheet reads.',
   ],
   [
     'disabled',

@@ -1,0 +1,435 @@
+@layer slotted.components {
+  /**
+   * The bottom sheet every family presents: a bottom `Drawer`, and the phone
+   * presentation of `Popover`, `Menu`, `Select` and the pickers. One stylesheet
+   * and one controller (`attachSheet` in `@slotted/core/extent`), so the five
+   * enter, leave, follow a hand and dim the page the same way, in one set of
+   * tokens.
+   *
+   * The anatomy a family renders:
+   *
+   * - the layer, `[data-presentation='sheet'][data-sheet]`, over the whole
+   *   viewport. `data-sheet` is `panel` when the panel and its content are one
+   *   scroll, and `body` when a part of the panel scrolls on its own;
+   * - its scrim, `> [data-part-backdrop]`;
+   * - its panel, `> [data-sheet-panel]`, with an optional
+   *   `> [data-part-grip]` a mouse pulls the sheet by. A family that pads the
+   *   foot of a panel whose part scrolls sets `--_sheet-foot` on it, and the
+   *   home indicator's inset is added;
+   * - `data-step` on a layer that is a second step over another sheet, whose
+   *   scrim is clear because the first already dims the page.
+   *
+   * The layer is a scroll container whose `scrollTop` is how much of the panel
+   * is in sight: a spacer the height of the layer comes before the panel, and
+   * the stops are snap points the controller lays out. The finger, the fling and
+   * the landing on a stop are the compositor's; every other travel is a Web
+   * Animations `transform` on the panel in the slide tokens below. The layer
+   * takes no press of its own: the scrim and the panel do, and a touch on the
+   * panel scrolls the layer.
+   *
+   * Every rule selects the layer by three attributes its family writes, so it
+   * is more specific than the family's own rules for its other presentation
+   * and for its closed state, which a sheet replaces. The scrim's color, opacity and
+   * fade are the family's own, as every scrim's are; the sheet adds the dim
+   * that follows the panel.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet] {
+    --_sheet-radius: var(--slotted-sheet-radius, var(--slotted-radius-lg, 8px));
+    --_sheet-surface: var(--slotted-sheet-surface, var(--slotted-surface-raised, Canvas));
+    --_sheet-edge: var(--slotted-border-width-thin, 1px);
+    /* The travels, resolved once: `attachSheet` reads these four. */
+    --_sheet-slide-duration: var(--slotted-sheet-slide-duration, var(--slotted-duration-long));
+    --_sheet-slide-easing: var(--slotted-sheet-slide-easing, var(--slotted-easing-standard));
+    --_sheet-exit-duration: var(--slotted-sheet-exit-duration, var(--slotted-duration-medium));
+    --_sheet-exit-easing: var(--slotted-sheet-exit-easing, var(--slotted-easing-exit));
+
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    display: block;
+    box-sizing: border-box;
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    margin: 0;
+    /* What the virtual keyboard covers, which the drawer measures; the stops land above it. */
+    padding: 0 0 var(--slotted-keyboard-inset, 0px);
+    translate: none;
+    transform: none;
+    animation: none;
+    /* What `presence` holds an opening for: the travel up, and a step for it to start. */
+    transition: content-visibility
+      calc(var(--_sheet-slide-duration) + var(--slotted-duration-medium)) allow-discrete;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scroll-padding-block-end: var(--slotted-keyboard-inset, 0px);
+    scrollbar-width: none;
+    scroll-timeline: --slotted-sheet block;
+    pointer-events: none;
+  }
+
+  /**
+   * Leaving, nothing re-snaps: a re-snap would lift the panel back into view on
+   * its way out. Nor before the stops are laid out: the opening scrolls up from
+   * out of sight, not from the panel's end.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet]:not([data-open]),
+  [data-ui][data-presentation='sheet'][data-sheet]:not([data-sheet-ready]) {
+    scroll-snap-type: none;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet]:not([data-open]) {
+    transition: none;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet]::before {
+    content: '';
+    display: block;
+    block-size: 100%;
+  }
+
+  /**
+   * A travel (`data-sheet-moving`) holds the layer drawn until the panel
+   * arrives, whatever hides the family's closed layer: a close, and an opening
+   * that takes a closing sheet back before its family has said it is open. The
+   * controller takes the attribute away on arrival, and the cancelled animation
+   * is the end of the exit, or of the entrance, that `presence` waits for. Its
+   * length outlasts either travel, and ends an exit itself only if the arrival
+   * never comes. An animation and not a transition: Chrome ends a discrete
+   * transition of `content-visibility` early, in the frame the composited
+   * travel starts.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet][data-sheet-moving] {
+    animation: slotted-sheet-hold calc(var(--_sheet-slide-duration) + var(--_sheet-exit-duration))
+      step-end;
+  }
+
+  @keyframes slotted-sheet-hold {
+    from,
+    to {
+      content-visibility: visible;
+      visibility: visible;
+    }
+  }
+
+  /* ── The scrim ────────────────────────────────────────────────────────── */
+
+  /* Fixed, so a touch on it scrolls nothing and a press on it is a press outside. */
+  [data-ui][data-presentation='sheet'][data-sheet] > [data-part-backdrop] {
+    position: fixed;
+    inset: 0;
+    /* A filter makes the scrim a stacking context: it stands at the bottom of the layer's own. */
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet][data-open]:not([data-undimmed])
+    > [data-part-backdrop] {
+    pointer-events: auto;
+  }
+
+  /**
+   * The scrim dims with the sheet: out of sight it is clear, at the lowest stop
+   * it is whole. The scroll drives a layer inside the scrim and the filter of
+   * the scrim itself, from none to the token. Along a travel the scroll has
+   * already landed: the controller animates the layer with the panel, from the
+   * value held here for the first frame (`data-sheet-travel`). Reading content,
+   * the sheet is at the top and the scrim is whole.
+   */
+  @supports (animation-timeline: scroll()) {
+    [data-ui][data-presentation='sheet'][data-sheet] > [data-part-backdrop],
+    [data-ui][data-presentation='sheet'][data-sheet][data-open] > [data-part-backdrop] {
+      background: none;
+      opacity: 1;
+      transition: none;
+    }
+
+    [data-ui][data-presentation='sheet'][data-sheet]:not([data-sheet-content], [data-sheet-travel])
+      > [data-part-backdrop] {
+      animation: slotted-sheet-filter linear both;
+      animation-timeline: --slotted-sheet;
+      animation-range: 0px var(--slotted-sheet-floor, 100%);
+    }
+
+    [data-ui][data-presentation='sheet'][data-sheet] > [data-part-backdrop]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      /* A decoration: unthemed, it is not painted rather than painted in a system color. */
+      background: var(--slotted-sheet-scrim, var(--slotted-scrim));
+      animation: slotted-sheet-dim linear both;
+      animation-timeline: --slotted-sheet;
+      animation-range: 0px var(--slotted-sheet-floor, 100%);
+    }
+
+    [data-ui][data-presentation='sheet'][data-sheet][data-sheet-content]
+      > [data-part-backdrop]::before {
+      animation: none;
+    }
+
+    /* At the top, or along a travel, the filter is whole: the dim layer alone follows the panel. */
+    [data-ui][data-presentation='sheet'][data-sheet][data-open]:is(
+        [data-sheet-content],
+        [data-sheet-travel]
+      )
+      > [data-part-backdrop] {
+      -webkit-backdrop-filter: var(--slotted-sheet-scrim-backdrop-filter, none);
+      backdrop-filter: var(--slotted-sheet-scrim-backdrop-filter, none);
+    }
+
+    [data-ui][data-presentation='sheet'][data-sheet][data-sheet-travel]
+      > [data-part-backdrop]::before {
+      animation: none;
+      opacity: var(--slotted-sheet-dim, 1);
+    }
+  }
+
+  /* A second step: the sheet under it already dims the page. */
+  [data-ui][data-presentation='sheet'][data-sheet][data-step] > [data-part-backdrop],
+  [data-ui][data-presentation='sheet'][data-sheet][data-step]:not(
+      [data-sheet-content],
+      [data-sheet-travel]
+    )
+    > [data-part-backdrop] {
+    animation: none;
+    background: none;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet][data-step] > [data-part-backdrop]::before {
+    display: none;
+  }
+
+  @keyframes slotted-sheet-filter {
+    from {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    to {
+      -webkit-backdrop-filter: var(--slotted-sheet-scrim-backdrop-filter, none);
+      backdrop-filter: var(--slotted-sheet-scrim-backdrop-filter, none);
+    }
+  }
+
+  @keyframes slotted-sheet-dim {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    [data-ui][data-presentation='sheet'][data-sheet] > [data-part-backdrop],
+    [data-ui][data-presentation='sheet'][data-sheet][data-open]:is(
+        [data-sheet-content],
+        [data-sheet-travel]
+      )
+      > [data-part-backdrop] {
+      animation-name: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ── The panel ────────────────────────────────────────────────────────── */
+
+  /**
+   * A card on the bottom edge: its two top corners rounded, an edge on top, and
+   * on a layer wider than its measure an edge on each side too, with the scrim
+   * beside it. At its measure or under it — a phone — the side edges would sit
+   * on the screen's own and are not drawn.
+   *
+   * The panel clips its corners without being a scroll container, so what
+   * sticks inside it sticks to the layer's scrollport: the screen. The second
+   * shadow is the panel's surface below its edge, which a rubber band past the
+   * highest stop shows instead of a gap.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet] > [data-sheet-panel] {
+    /* Read on the panel, where a family that draws its own measure in it writes it. */
+    --_sheet-inline-size: var(--slotted-sheet-inline-size, 40rem);
+
+    position: relative;
+    box-sizing: border-box;
+    inline-size: min(100%, var(--_sheet-inline-size));
+    min-inline-size: 0;
+    max-inline-size: none;
+    max-block-size: none;
+    margin-block: 0;
+    margin-inline: auto;
+    border-style: solid;
+    border-color: var(--slotted-sheet-border-color, var(--slotted-border-subtle, ButtonBorder));
+    border-block-width: var(--_sheet-edge) 0;
+    border-inline-width: clamp(0px, (100vw - var(--_sheet-inline-size)) * 1000, var(--_sheet-edge));
+    border-start-start-radius: var(--_sheet-radius);
+    border-start-end-radius: var(--_sheet-radius);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--_sheet-surface);
+    box-shadow:
+      var(--slotted-shadow-lg),
+      0 50vh 0 0 var(--_sheet-surface);
+    opacity: 1;
+    translate: none;
+    transform: none;
+    animation: none;
+    transition: none;
+    scroll-snap-align: end;
+    pointer-events: auto;
+  }
+
+  /* On its way out the panel takes no press: the reader has left it. */
+  [data-ui][data-presentation='sheet'][data-sheet]:not([data-open]) > [data-sheet-panel] {
+    pointer-events: none;
+  }
+
+  /**
+   * The grip, the mark a hand looks for at the top of a sheet: a pill held in
+   * the middle, as every mobile sheet in the field draws it. A touch on it
+   * scrolls the layer like a touch anywhere on the panel; a mouse pulls by it.
+   * Out of the panel's rows, so a family's one child is still one.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet] > [data-sheet-panel] > [data-part-grip] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 1;
+    box-sizing: content-box;
+    inline-size: var(--slotted-space-11, 3rem);
+    block-size: var(--slotted-space-2, 0.25rem);
+    margin-inline: auto;
+    padding-block: calc((var(--slotted-target-min, 24px) - var(--slotted-space-2, 0.25rem)) / 2);
+    background-clip: content-box;
+    background-color: var(--slotted-sheet-grip-color, var(--slotted-border-strong, ButtonBorder));
+    /* The bar is the content box: each radius less the padding on its axis is
+       half the bar's block size, so its ends are round. */
+    border-radius: calc(var(--slotted-space-2, 0.25rem) / 2) /
+      calc(var(--slotted-target-min, 24px) / 2);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  /* Every region inside the sheet passes its block-axis overscroll on to the sheet, a family's own `contain` included. */
+  [data-ui][data-presentation='sheet'][data-sheet] > [data-sheet-panel],
+  [data-ui][data-presentation='sheet'][data-sheet] > [data-sheet-panel] * {
+    overscroll-behavior-y: auto;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet] > [data-part-stops] [data-part-stop] {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 0;
+    scroll-snap-align: start;
+    pointer-events: none;
+  }
+
+  /* ── One scroll: `data-sheet='panel'` ─────────────────────────────────── */
+
+  /**
+   * The panel is as tall as its content; it does not scroll on its own. A hand
+   * pushing up from a lower stop lifts the sheet to the top of the screen and,
+   * without letting go, goes on scrolling the content under the header that
+   * sticks there; pulling down from the top of the content brings the sheet
+   * down. A panel taller than the layer is a snap area larger than the
+   * snapport, so every position inside it is a resting one. Content at rest
+   * past the top is read with the snap off (`data-sheet-content`); going back
+   * below the top turns it on, and that re-snap stops a fling out of the
+   * content at the top. With no finger on content at rest the spacer folds
+   * (`data-sheet-anchored`), and the top of the content is an edge.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet='panel'] > [data-sheet-panel] {
+    overflow: clip;
+    block-size: auto;
+    min-block-size: var(--slotted-sheet-height, 0px);
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet='panel'][data-sheet-scrolls]
+    > [data-sheet-panel] {
+    scroll-snap-align: start;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet='panel'][data-sheet-content] {
+    scroll-snap-type: none;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet='panel'][data-sheet-anchored]::before {
+    block-size: 0;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet='panel']
+    > [data-sheet-panel]
+    > form
+    > [data-part-body],
+  [data-ui][data-presentation='sheet'][data-sheet='panel'] > [data-sheet-panel] > [data-part-body] {
+    overflow: visible;
+  }
+
+  [data-ui][data-presentation='sheet'][data-sheet='panel']
+    > [data-sheet-panel]
+    > form
+    > [data-part-header],
+  [data-ui][data-presentation='sheet'][data-sheet='panel']
+    > [data-sheet-panel]
+    > [data-part-header] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
+
+  /**
+   * The footer sticks to the foot of the screen while the content scrolls. A
+   * close lands the scroll at once and slides the panel with a transform, which
+   * sticky positioning ignores: the travel's length holds the footer where it
+   * rested in the panel (`--slotted-sheet-travel`).
+   */
+  [data-ui][data-presentation='sheet'][data-sheet='panel']
+    > [data-sheet-panel]
+    > form
+    > [data-part-footer],
+  [data-ui][data-presentation='sheet'][data-sheet='panel']
+    > [data-sheet-panel]
+    > [data-part-footer] {
+    position: sticky;
+    inset-block-end: calc(var(--slotted-keyboard-inset, 0px) - var(--slotted-sheet-travel, 0px));
+    z-index: 1;
+  }
+
+  /* ── A part that scrolls: `data-sheet='body'` ─────────────────────────── */
+
+  /**
+   * The panel is as tall as its highest stop, and the part the family names
+   * scrolls inside it: the family states the panel's overflow, which the panel
+   * itself scrolls by when it is that part. A touch that part cannot scroll further — a pull down at
+   * its top — passes on to the layer and moves the sheet. The home indicator
+   * sits under the panel's last row.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet='body'] > [data-sheet-panel] {
+    block-size: var(--slotted-sheet-height, auto);
+    padding-block-end: calc(var(--_sheet-foot, 0px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ── Forced colors ───────────────────────────────────────────────────── */
+
+  /* The scrim is an opaque ground: the panel needs the edge its shadow no longer draws. */
+  @media (forced-colors: active) {
+    [data-ui][data-presentation='sheet'][data-sheet] > [data-sheet-panel] {
+      --_sheet-edge: var(--slotted-border-width-thick, 2px);
+
+      border-color: CanvasText;
+    }
+
+    [data-ui][data-presentation='sheet'][data-sheet] > [data-sheet-panel] > [data-part-grip] {
+      background-color: CanvasText;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import '@slotted/styles/popover/popover.css';
+import '@slotted/styles/sheet/sheet.css';
 
 import { SHEET_QUERY } from '@slotted/core/extent';
 import { popoverMessages } from '@slotted/core/i18n';

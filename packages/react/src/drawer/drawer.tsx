@@ -1,4 +1,5 @@
 import '@slotted/styles/drawer/drawer.css';
+import '@slotted/styles/sheet/sheet.css';
 
 import { extentBounds } from '@slotted/core/extent';
 import { drawerMessages } from '@slotted/core/i18n';

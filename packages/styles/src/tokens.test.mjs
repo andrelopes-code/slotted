@@ -6,6 +6,9 @@ import test from 'node:test';
 import { isRuntimeProperty, RUNTIME_PROPERTY_PREFIXES } from './runtime-properties.mjs';
 
 const source = new URL('.', import.meta.url).pathname;
+const SHARED_STYLESHEETS = JSON.parse(
+  readFileSync(new URL('shared-stylesheets.json', import.meta.url), 'utf8'),
+).families;
 
 /**
  * Whitespace after `var(` is legal CSS and Prettier introduces it whenever a
@@ -49,9 +52,13 @@ test('gives every family exactly one declared token list', () => {
 
 test('documents exactly the custom properties each family reads', () => {
   for (const { declared, name, stylesheets } of families()) {
-    const css = stylesheets
-      .map((file) => readFileSync(join(source, name, file), 'utf8'))
-      .join('\n');
+    const shared = (SHARED_STYLESHEETS[name] ?? []).map((other) =>
+      readFileSync(join(source, other, `${other}.css`), 'utf8'),
+    );
+    const css = [
+      ...stylesheets.map((file) => readFileSync(join(source, name, file), 'utf8')),
+      ...shared,
+    ].join('\n');
     const expected = referencedTokens(css);
     const actual = JSON.parse(readFileSync(join(source, name, declared), 'utf8'));
     assert.deepEqual(actual, expected, `${name} tokens.json disagrees with its stylesheets`);
@@ -172,6 +179,10 @@ test('names every runtime prefix once, where a family can find the reason', () =
     '--slotted-sparkline-from',
     '--slotted-sparkline-to',
     '--slotted-collapse-floor',
+    '--slotted-sheet-dim',
+    '--slotted-sheet-floor',
+    '--slotted-sheet-height',
+    '--slotted-sheet-travel',
   ]);
   assert.equal(isRuntimeProperty('--slotted-positioner-arrow-x'), true);
   assert.equal(isRuntimeProperty('--slotted-space-4'), false);

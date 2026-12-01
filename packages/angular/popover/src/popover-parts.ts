@@ -1,7 +1,8 @@
 import { writeSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
-import { attachGripDismiss } from '@slotted/core/extent';
+import { attachContentSheet } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { createFocusScope } from '@slotted/core/focus';
 import { createPortalRoot } from '@slotted/core/portal';
 import type { PortalRootHandle } from '@slotted/core/portal';
@@ -178,6 +179,8 @@ export class SlPopoverLayer {
 
   private readonly status = signal<PresenceStatus>('unmounted');
   private readonly positioned = signal(false);
+  /** The bottom sheet the layer is on a phone, which outlives the open state by its way out. */
+  private sheetHandle: Sheet | null = null;
   private wasOpen = false;
   private readonly presence = createPresence({
     present: false,
@@ -197,6 +200,11 @@ export class SlPopoverLayer {
     effect(() => this.place());
     effect(() => this.stack());
     effect((onCleanup) => onCleanup(this.showSheet()));
+    effect((onCleanup) => onCleanup(this.attachSheet()));
+    effect(() => {
+      const open = this.popover.isOpen();
+      untracked(() => this.sheetHandle?.sync(open));
+    });
     effect(() => this.paint());
     effect(() => this.showArrow());
     effect(() => this.moveFocus());
@@ -225,6 +233,7 @@ export class SlPopoverLayer {
     writeSelectorKey(layer, 'ui', 'popover');
     writeSelectorKey(layer, 'part', 'root');
     layer.dataset['presentation'] = presentation;
+    if (sheet) layer.dataset['sheet'] = 'body';
 
     const view = this.viewContainer.createEmbeddedView(this.template);
     view.detectChanges();
@@ -354,9 +363,33 @@ export class SlPopoverLayer {
   }
 
   /**
+   * The sheet the layer is on a phone (`attachContentSheet`): it moves as
+   * every sheet does, travels up as the popover opens and down as it closes,
+   * and its body is what scrolls. It stands for as long as the layer does.
+   */
+  private attachSheet(): () => void {
+    const layer = this.layerNode();
+    const content = this.popover.contentNode();
+    if (!this.popover.sheet() || layer === null || content === null) return () => undefined;
+
+    const handle = attachContentSheet(layer, content, {
+      body: () => content.querySelector<HTMLElement>(':scope > [data-part="body"]'),
+      isOpen: () => untracked(this.popover.isOpen),
+      onClose: () => this.popover.toggle(false, 'pointer'),
+      onHidden: () => this.presence.finish(),
+    });
+    this.sheetHandle = handle;
+    handle.sync(untracked(this.popover.isOpen));
+
+    return () => {
+      handle.destroy();
+      this.sheetHandle = null;
+    };
+  }
+
+  /**
    * The bottom sheet: a modal layer over the page, with focus held in the panel
-   * and given back to the trigger. A pull down on its grip or its body
-   * dismisses it, as on every other sheet.
+   * and given back to the trigger.
    */
   private showSheet(): () => void {
     const layer = this.layerNode();
@@ -387,19 +420,7 @@ export class SlPopoverLayer {
     });
     scope.enter();
 
-    const grip = content.querySelector<HTMLElement>(':scope > [data-part="grip"]');
-    const release =
-      grip === null
-        ? () => undefined
-        : attachGripDismiss({
-            grip,
-            scrim: layer.querySelector<HTMLElement>(':scope > [data-part="backdrop"]'),
-            sheet: content,
-            onDismiss: (event) => this.popover.toggle(false, 'pointer', event),
-          });
-
     return () => {
-      release();
       layer.removeAttribute('data-open');
       /* The layer first: focus given back to an `inert` trigger is refused. */
       dismissable.destroy();
@@ -638,7 +659,7 @@ export class SlPopoverClose {
         </button>
       </div>
     }`,
-  styleUrl: '../../../styles/src/popover/popover.css',
+  styleUrls: ['../../../styles/src/popover/popover.css', '../../../styles/src/sheet/sheet.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -649,6 +670,7 @@ export class SlPopoverClose {
     '[attr.id]': 'popover.contentId',
     '[attr.aria-labelledby]': 'labelledBy()',
     '[attr.aria-modal]': "popover.sheet() ? 'true' : null",
+    '[attr.data-sheet-panel]': "popover.sheet() ? '' : null",
     '[attr.aria-describedby]': 'describedBy()',
   },
 })

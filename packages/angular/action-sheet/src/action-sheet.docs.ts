@@ -421,7 +421,7 @@ const snippets = [
     tabindex="-1"
     aria-modal="true"
     aria-labelledby="s-t"
-    style="--slotted-drawer-sheet-inline-size: var(--slotted-action-sheet-inline-size, 32rem)"
+    style="--slotted-sheet-inline-size: var(--slotted-action-sheet-inline-size, 32rem)"
   >
     <div data-ui="action-sheet" data-part="root">
       <header data-part="header">
@@ -452,9 +452,9 @@ const snippets = [
   --slotted-action-sheet-highlight: var(--slotted-tone-accent-subtle-hover);
 }
 
-/* The sheet's corner, surface and scrim are drawer's. */
+/* The corner, surface and scrim are the bottom sheet's, which drawer draws. */
 [data-ui='drawer'] {
-  --slotted-drawer-radius: 12px;
+  --slotted-sheet-radius: 12px;
 }`,
   }),
 ];

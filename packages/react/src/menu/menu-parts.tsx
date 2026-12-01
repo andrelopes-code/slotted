@@ -483,7 +483,7 @@ export function MenuContent({ children, loading, ref, render, ...nativeProps }: 
     if (entry !== 'trigger') focusEntry(surfaceNode, entry);
   }, []);
 
-  useMenuSheet(layerNode, surfaceNode, enterSheet);
+  useMenuSheet(layerNode, surfaceNode, enterSheet, presence);
 
   useLayoutEffect(() => {
     if (layerNode === null || anchor === null || menu.sheet) return;
@@ -718,6 +718,7 @@ export function MenuContent({ children, loading, ref, render, ...nativeProps }: 
     ...(menu.open ? {} : { inert: true }),
     'data-part': 'root',
     'data-presentation': menu.sheet ? 'sheet' : 'popover',
+    ...(menu.sheet ? { 'data-sheet': 'body' } : {}),
     'data-size': menu.size,
     'data-ui': 'menu',
     'data-width': menu.width,
@@ -733,6 +734,7 @@ export function MenuContent({ children, loading, ref, render, ...nativeProps }: 
         aria-describedby={describedBy}
         aria-labelledby={nativeProps['aria-label'] === undefined ? menu.triggerId : undefined}
         data-loading={loading === true ? '' : undefined}
+        data-sheet-panel={menu.sheet ? '' : undefined}
 
         id={menu.contentId}
         onKeyDown={compose(nativeProps.onKeyDown, onKeyDown)}

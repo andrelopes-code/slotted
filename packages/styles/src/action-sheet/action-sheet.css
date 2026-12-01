@@ -74,7 +74,7 @@
     grid-row: 2;
     /**
      * The family's measure. The binding hands the same value to `drawer`'s
-     * panel as `--slotted-drawer-sheet-inline-size`, so the panel and the root
+     * panel as `--slotted-sheet-inline-size`, so the panel and the root
      * are one width; the root is centerd in the panel for the case where a
      * theme gives the panel more.
      */

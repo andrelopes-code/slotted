@@ -6,11 +6,9 @@ export {
   sameStop,
   stopAsExtent,
 } from './gesture';
-export { attachGripDismiss } from './grip-dismiss';
-export type { GripDismissOptions } from './grip-dismiss';
 export { SHEET_QUERY, watchMedia } from './sheet-query';
-export { attachSheetScroll } from './sheet-scroll';
-export type { SheetScroll, SheetScrollOptions } from './sheet-scroll';
+export { attachContentSheet, attachSheet, SHEET_RESERVE } from './sheet';
+export type { ContentSheetOptions, Sheet, SheetOptions } from './sheet';
 export type { ResizeCursor } from './gesture';
 export {
   addExtentSample,

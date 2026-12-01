@@ -10,7 +10,8 @@ import {
 } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
-import { attachGripDismiss, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { createPositioner } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceStatus } from '@slotted/core/presence';
@@ -57,6 +58,7 @@ export class PickerLayer {
 
   private readonly node = signal<HTMLElement | null>(null);
   private owesFocus = false;
+  private sheetHandle: Sheet | null = null;
 
   constructor(private readonly options: PickerLayerOptions) {
     /* Only the sheet waits for its way out; the anchored surface goes at once. */
@@ -75,8 +77,32 @@ export class PickerLayer {
       const sheet = this.sheet();
       if (layer === null || !this.isOpen()) return;
 
-      const releases = untracked(() => [this.stack(layer, sheet), this.grip(layer, sheet)]);
-      onCleanup(() => releases.forEach((release) => release()));
+      const release = untracked(() => this.stack(layer, sheet));
+      onCleanup(release);
+    });
+
+    /* On a phone the panel moves as every sheet does, and is what scrolls. */
+    effect((onCleanup) => {
+      const layer = this.node();
+      const panel = layer?.querySelector<HTMLElement>(':scope > [data-part="content"]') ?? null;
+      if (layer == null || panel === null || !this.sheet()) return;
+
+      const handle = attachContentSheet(layer, panel, {
+        body: () => panel,
+        isOpen: () => untracked(this.isOpen),
+        onClose: () => this.setOpen(false, 'pointer', null),
+        onHidden: () => presence.finish(),
+      });
+      this.sheetHandle = handle;
+      handle.sync(untracked(this.isOpen));
+      onCleanup(() => {
+        handle.destroy();
+        this.sheetHandle = null;
+      });
+    });
+    effect(() => {
+      const open = this.isOpen();
+      untracked(() => this.sheetHandle?.sync(open));
     });
   }
 
@@ -178,20 +204,6 @@ export class PickerLayer {
       /* A sheet covered the field: its close puts the reader back beside it. */
       if (sheet && held) trigger?.focus({ preventScroll: true });
     };
-  }
-
-  /** A pull down on the sheet's grip or its body dismisses it, as on every other sheet. */
-  private grip(layer: HTMLElement, sheet: boolean): () => void {
-    const panel = layer.querySelector<HTMLElement>(':scope > [data-part="content"]');
-    const grip = panel?.querySelector<HTMLElement>(':scope > [data-part="grip"]');
-    if (!sheet || panel == null || grip == null) return () => undefined;
-
-    return attachGripDismiss({
-      grip,
-      scrim: layer.querySelector<HTMLElement>(':scope > [data-part="backdrop"]'),
-      sheet: panel,
-      onDismiss: (event) => this.setOpen(false, 'pointer', event),
-    });
   }
 }
 

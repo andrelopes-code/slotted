@@ -213,6 +213,8 @@
     "./segmented-control/tokens.json": "./src/segmented-control/segmented-control.tokens.json",
     "./select/select.css": "./src/select/select.css",
     "./select/tokens.json": "./src/select/select.tokens.json",
+    "./sheet/sheet.css": "./src/sheet/sheet.css",
+    "./sheet/tokens.json": "./src/sheet/sheet.tokens.json",
     "./side-navigation/side-navigation.css": "./src/side-navigation/side-navigation.css",
     "./side-navigation/tokens.json": "./src/side-navigation/side-navigation.tokens.json",
     "./skeleton/skeleton.css": "./src/skeleton/skeleton.css",

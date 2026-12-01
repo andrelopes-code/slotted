@@ -175,7 +175,8 @@ describe('a help note on a phone', () => {
     const dialog = layer()!.querySelector<HTMLElement>('[role="dialog"]')!;
     const body = dialog.querySelector<HTMLElement>('[data-part="body"]')!;
 
-    expect(dialog.getBoundingClientRect().height).toBeLessThanOrEqual(844 * 0.9 + 1);
+    /* Every sheet leaves a strip of scrim four rems tall for the press outside. */
+    expect(dialog.getBoundingClientRect().height).toBeLessThanOrEqual(844 - 64 + 1);
     expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
     expect(dialog.querySelectorAll('[data-part="title"]')).toHaveLength(1);
 
@@ -196,9 +197,9 @@ describe('a help note on a phone', () => {
     }
   });
 
-  it("filters the page under its scrim with the drawer scrim's token", async () => {
+  it("filters the page under its scrim with the sheet scrim's token", async () => {
     document.documentElement.style.setProperty(
-      '--slotted-drawer-scrim-backdrop-filter',
+      '--slotted-sheet-scrim-backdrop-filter',
       'blur(6px)',
     );
     render(TITLED);

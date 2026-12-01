@@ -55,7 +55,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The bar at the top of the sheet, aria-hidden. A pull down on it dismisses the step it belongs to.',
+      'The bar at the top of the sheet, aria-hidden. A mouse pulls the sheet by it; a touch moves the sheet anywhere on it.',
   },
   {
     part: 'step',
@@ -642,7 +642,7 @@ const api = apiRows([
     "'popover' | 'auto'",
     'popover',
     'Menu, MenuDefaultsProvider',
-    'auto draws the menu as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, as ActionSheet draws its actions, every item at least --slotted-target-min tall, dismissed by a pull down on its grip or its body, its scrim, Escape and the platform’s way back, with focus given back to the trigger. A submenu opens as a second step of the same sheet. A menu on a bar stays anchored.',
+    'auto draws the menu as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, as ActionSheet draws its actions, every item at least --slotted-target-min tall, moved as every bottom sheet is and closed by a release past the threshold, its scrim, Escape and the platform’s way back, each by one slide down in the --slotted-sheet-* tokens, with focus given back to the trigger. It commits on a choice and draws no Close. A submenu opens as a second step of the same sheet. A menu on a bar stays anchored.',
   ],
   [
     'messages',

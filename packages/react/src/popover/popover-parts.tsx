@@ -1,6 +1,5 @@
 import { keyedProps, selectorKeyProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
-import { attachGripDismiss } from '@slotted/core/extent';
 import { createFocusScope } from '@slotted/core/focus';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPositioner, notePointer, pointerFollow } from '@slotted/core/positioner';
@@ -18,11 +17,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { HTMLAttributes, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, MouseEvent, PointerEvent, ReactNode, Ref, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Button } from '../button';
 import { Glyph, Icon } from '../icon';
+import { useSheet } from '../sheet/use-sheet';
 import { usePopover, usePopoverReposition } from './popover';
 import type {
   PopoverAnchorProps,
@@ -415,7 +415,7 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
     sheet,
   ]);
 
-  useSheet(node);
+  usePopoverSheet(node, presence);
 
   /** Focus returns on close; the open moves it in `place`, above. */
   useEffect(() => {
@@ -475,6 +475,7 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
     'data-align': align,
     'data-part': 'root',
     'data-presentation': sheet ? ('sheet' as const) : ('popover' as const),
+    ...(sheet ? { 'data-sheet': 'body' as const } : {}),
     'data-size': popover.size,
     'data-ui': 'popover',
     'data-width': popover.width,
@@ -492,10 +493,10 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
 
 /**
  * The bottom sheet: a modal layer over the page, with focus held in the panel
- * and given back to the trigger. A pull down on its grip or its body dismisses
- * it, as on every other sheet.
+ * and given back to the trigger. It moves as every sheet does (`useSheet`):
+ * a hand moves it anywhere on it, and a release past the threshold closes it.
  */
-function useSheet(layer: HTMLElement | null) {
+function usePopoverSheet(layer: HTMLElement | null, presence: RefObject<PresenceHandle | null>) {
   const popover = usePopover();
   const latest = useRef(popover);
   latest.current = popover;
@@ -541,17 +542,15 @@ function useSheet(layer: HTMLElement | null) {
     };
   }, [closeOnEscape, closeOnOutsidePress, layer, shown]);
 
-  useEffect(() => {
-    const grip = shown?.querySelector<HTMLElement>(':scope > [data-part="grip"]');
-    if (shown === null || grip == null) return;
-
-    return attachGripDismiss({
-      grip,
-      scrim: layer?.querySelector<HTMLElement>(':scope > [data-part="backdrop"]'),
-      sheet: shown,
-      onDismiss: (event) => latest.current.toggle(false, 'pointer', event),
-    });
-  }, [layer, shown]);
+  useSheet({
+    body: () => contentNode?.querySelector<HTMLElement>(':scope > [data-part="body"]') ?? null,
+    enabled: sheet,
+    layer,
+    onClose: () => latest.current.toggle(false, 'pointer', null),
+    onHidden: () => presence.current?.finish(),
+    open,
+    panel: sheet ? contentNode : null,
+  });
 }
 
 /**
@@ -595,6 +594,7 @@ export function PopoverContent({ children, ref, render, ...nativeProps }: Popove
     ...(popover.sheet ? { 'aria-modal': true as const } : {}),
     ...(popover.hasDescription ? { 'aria-describedby': popover.descriptionId } : {}),
     'data-part': 'content',
+    ...(popover.sheet ? { 'data-sheet-panel': '' } : {}),
     id: popover.contentId,
     /* The consumer's explicit role wins: a hover card that nothing can enter
        is `presentation`, not a dialog nobody is told about. */

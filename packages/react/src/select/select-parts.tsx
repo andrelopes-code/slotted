@@ -873,7 +873,7 @@ export function SelectContent({
     });
   }, []);
 
-  const heading = useSelectSheet(layerNode, surfaceNode, listNode);
+  const heading = useSelectSheet(layerNode, surfaceNode, listNode, presence);
 
   useLayoutEffect(() => {
     if (layerNode === null || select.triggerNode === null || select.sheet) return;
@@ -1094,6 +1094,7 @@ export function SelectContent({
     ...(select.open ? {} : { inert: true }),
     'data-part': 'positioner',
     'data-presentation': select.sheet ? 'sheet' : 'popover',
+    ...(select.sheet ? { 'data-sheet': 'body' } : {}),
     'data-size': select.size,
     'data-ui': 'select',
     'data-width': select.width,
@@ -1231,6 +1232,7 @@ export function SelectContent({
           aria-labelledby={`${select.contentId}-heading`}
           aria-modal="true"
           data-loading={select.loading ? '' : undefined}
+          data-sheet-panel=""
           id={select.contentId}
           ref={setSurfaceNode}
           role="dialog"

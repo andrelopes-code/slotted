@@ -345,6 +345,7 @@ export const CARD_RADIUS_TOKENS = [
 export const OVERLAY_RADIUS_TOKENS = [
   '--slotted-dialog-radius',
   '--slotted-drawer-radius',
+  '--slotted-sheet-radius',
   '--slotted-popover-radius',
   '--slotted-menu-radius',
   '--slotted-select-content-radius',

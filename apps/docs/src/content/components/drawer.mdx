@@ -21,7 +21,7 @@ description: A panel that comes in from an edge of the screen, over the page or 
 
 ## Bottom sheet
 
-On `top` and `bottom` the drawer is as tall as its content, up to 4rem short of the screen, and on a wide screen it is at most 40rem wide and centerd. `DrawerResizer` (`slDrawerResizer`) draws the grip above the header. On a touch screen the reader can drag the sheet from anywhere on its body; a drag released near the bottom edge, or a fast flick downwards, closes it.
+On `top` and `bottom` the drawer is as tall as its content, up to 4rem short of the screen, and on a wide screen it is at most 40rem wide and centerd. `DrawerResizer` (`slDrawerResizer`) draws the grip above the header. On a touch screen the reader can drag the sheet from anywhere on its body; a drag released near the bottom edge, or a fast flick downwards, closes it. Every way out — that release, a press on the scrim, Escape, the Close and `open` set to false — is the same slide down. This is the bottom sheet every component presents: Popover, Menu, Select and the pickers on a phone move the same way and read the same tokens, `--slotted-sheet-slide-duration` and `--slotted-sheet-slide-easing` for the rise, `--slotted-sheet-exit-duration` and `--slotted-sheet-exit-easing` for every way out, and `--slotted-sheet-radius`, `--slotted-sheet-surface`, `--slotted-sheet-scrim` for the panel, so a theme sets them once at its root.
 
 <Example name="sheet" />
 

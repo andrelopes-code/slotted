@@ -30,9 +30,9 @@
     "default": "popover",
     "query": "(max-width: 480px) and (pointer: coarse)",
     "attribute": "data-presentation on the positioner: popover, or sheet while presentation is auto, there is no search field and the query matches",
-    "sheet": "a bottom sheet over the page: modal, the scroll locked, the page inert under a scrim. The content is a dialog headed by the field's label, and the listbox one element in holds DOM focus and names the highlighted option with aria-activedescendant. The grip pulled down, a press on the scrim, Escape and the platform's way back dismiss it, and focus goes back to the trigger. Every option is at least --slotted-target-min tall",
+    "sheet": "a bottom sheet over the page: modal, the scroll locked, the page inert under a scrim. The content is a dialog headed by the field's label, and the listbox one element in holds DOM focus and names the highlighted option with aria-activedescendant. It moves as every bottom sheet does (sheet/sheet.css and attachContentSheet from @slotted/core/extent): its height is its content's, capped four rems short of the screen with the listbox scrolling inside it; a touch anywhere on it moves it and a mouse pulls it by the grip; it rises in the sheet's slide tokens, and a release past the threshold, a press on the scrim, Escape and the platform's way back all close it by one slide down in the exit tokens, from where the panel stands. Focus goes back to the trigger. It commits on a choice and draws no Close: the documented default of a sheet whose every option is a way out. Every option is at least --slotted-target-min tall",
     "search": "a select with a search field keeps its anchored list under auto: the on-screen keyboard covers the bottom of the screen",
-    "tokens": "the drawer's surface, radius, scrim, grip and slide",
+    "tokens": "the sheet's tokens every bottom sheet reads: --slotted-sheet-slide-duration and -easing, --slotted-sheet-exit-duration and -easing, --slotted-sheet-radius, --slotted-sheet-surface, --slotted-sheet-border-color, --slotted-sheet-scrim, --slotted-sheet-scrim-backdrop-filter, --slotted-sheet-grip-color and --slotted-sheet-inline-size",
     "reason": "A listbox anchored to a narrow control on a phone is narrower than a thumb's reach of the screen, beside the date field of the same form that rises as a sheet"
   },
   "nativeElement": {

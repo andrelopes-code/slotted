@@ -1,14 +1,17 @@
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
-import { attachGripDismiss } from '@slotted/core/extent';
+import type { PresenceHandle } from '@slotted/core/presence';
 import { spokenText } from '@slotted/core/text';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
+
+import { useSheet } from '../sheet/use-sheet';
 
 import { useSelect } from './select';
 
 /**
  * The bottom sheet of a select on a phone: a modal layer over a scrim, with
- * focus on the list it holds and given back to the trigger as it closes. A
- * pull down on its grip or its body dismisses it, as on every other sheet.
+ * focus on the list it holds and given back to the trigger as it closes. It
+ * moves as every sheet does (`useSheet`), and its list is what scrolls.
  * Answers the words that head it: the label of the control, as a reader
  * hears it.
  */
@@ -16,6 +19,7 @@ export function useSelectSheet(
   layer: HTMLElement | null,
   surface: HTMLElement | null,
   list: HTMLElement | null,
+  presence: RefObject<PresenceHandle | null>,
 ): string {
   const select = useSelect();
   const latest = useRef(select);
@@ -69,17 +73,15 @@ export function useSelectSheet(
     list.focus({ preventScroll: true });
   }, [list, shown]);
 
-  useEffect(() => {
-    const grip = shown?.querySelector<HTMLElement>(':scope > [data-part="grip"]');
-    if (shown == null || grip == null) return;
-
-    return attachGripDismiss({
-      grip,
-      scrim: layer?.querySelector<HTMLElement>(':scope > [data-part="backdrop"]'),
-      sheet: shown,
-      onDismiss: (event) => latest.current.setOpen(false, 'pointer', event),
-    });
-  }, [layer, shown]);
+  useSheet({
+    body: () => list,
+    enabled: sheet,
+    layer,
+    onClose: () => latest.current.setOpen(false, 'pointer', null),
+    onHidden: () => presence.current?.finish(),
+    open,
+    panel: sheet ? surface : null,
+  });
 
   return heading;
 }

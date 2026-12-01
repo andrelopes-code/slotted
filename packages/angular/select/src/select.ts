@@ -14,7 +14,8 @@ import { createPositioner } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle } from '@slotted/core/presence';
-import { attachGripDismiss, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
 import { spokenText } from '@slotted/core/text';
@@ -122,7 +123,11 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
   imports: [NgTemplateOutlet, SlGlyph, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  styleUrls: ['../../../styles/src/select/select.css', '../../../styles/src/tag/tag.css'],
+  styleUrls: [
+    '../../../styles/src/select/select.css',
+    '../../../styles/src/tag/tag.css',
+    '../../../styles/src/sheet/sheet.css',
+  ],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlSelect), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => SlSelect), multi: true },
@@ -403,6 +408,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
         [attr.data-width]="resolvedWidth()"
         [attr.data-open]="isOpen() ? '' : null"
         [attr.data-presentation]="sheet() ? 'sheet' : 'popover'"
+        [attr.data-sheet]="sheet() ? 'body' : null"
         [attr.inert]="isOpen() ? null : ''"
       >
         @if (sheet()) {
@@ -412,6 +418,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
             data-part-content=""
             role="dialog"
             aria-modal="true"
+            data-sheet-panel=""
             [id]="contentId"
             [attr.aria-labelledby]="contentId + '-heading'"
             [attr.data-loading]="loading() ? '' : null"
@@ -623,7 +630,9 @@ export class SlSelect implements ControlValueAccessor, Validator {
   private layer: DismissableLayerHandle | null = null;
   private presence: PresenceHandle | null = null;
   private typeaheadHandle: TypeaheadHandle | null = null;
-  private releaseGrip: (() => void) | null = null;
+  /** The bottom sheet the layer is on a phone, which outlives the open state by its way out. */
+  private sheetHandle: Sheet | null = null;
+  private sheetSurface: HTMLElement | null = null;
   /** The layer standing is the sheet's, which gives focus back to the trigger as it goes. */
   private modal = false;
   private readonly phone = signal(false);
@@ -1322,7 +1331,10 @@ export class SlSelect implements ControlValueAccessor, Validator {
     if (this.layerNode === null) return;
 
     this.portalRoot?.container?.append(this.layerNode);
-    this.presence = createPresence({ present: this.isOpen() });
+    this.presence = createPresence({
+      present: this.isOpen(),
+      onExitComplete: () => this.exited(),
+    });
     this.presence.setNode(this.layerNode);
     this.recount();
   }
@@ -1404,15 +1416,11 @@ export class SlSelect implements ControlValueAccessor, Validator {
       },
     });
 
-    /* A pull down on the sheet's grip or its body dismisses it, as on every other sheet. */
-    const grip = this.surfaceNode?.querySelector<HTMLElement>(':scope > [data-part="grip"]');
-    if (sheet && this.surfaceNode !== null && grip != null) {
-      this.releaseGrip = attachGripDismiss({
-        grip,
-        scrim: this.layerNode.querySelector<HTMLElement>(':scope > [data-part="backdrop"]'),
-        sheet: this.surfaceNode,
-        onDismiss: (event) => this.setOpen(false, 'pointer', event),
-      });
+    /* On a phone the surface moves as every sheet does, and its list is what scrolls. */
+    if (sheet && this.surfaceNode !== null) {
+      this.sheetLayer(this.layerNode, this.surfaceNode).sync(true);
+    } else {
+      this.dropSheet();
     }
 
     if (this.resolvedTypeahead()) {
@@ -1467,16 +1475,48 @@ export class SlSelect implements ControlValueAccessor, Validator {
     this.move(this.entry, new Event('keydown'));
   }
 
+  /** A sheet that travels down is taken down once it has gone; anything else goes at once. */
   private hide() {
     this.unbind();
+    this.sheetHandle?.sync(false);
+    if (this.layerNode?.hasAttribute('data-sheet-moving') === true) {
+      this.presence?.sync(false);
+      return;
+    }
+
     if (this.resolvedMount() === 'active') this.teardown();
+  }
+
+  private exited() {
+    if (!this.isOpen() && this.resolvedMount() === 'active') this.teardown();
+  }
+
+  /** The layer is no sheet any longer, or is taken down. */
+  private dropSheet() {
+    this.sheetHandle?.destroy();
+    this.sheetHandle = null;
+    this.sheetSurface = null;
+  }
+
+  /** The sheet on this layer and surface, attached once. */
+  private sheetLayer(layer: HTMLElement, surface: HTMLElement): Sheet {
+    if (this.sheetHandle !== null && this.sheetSurface === surface) return this.sheetHandle;
+
+    this.sheetHandle?.destroy();
+    this.sheetSurface = surface;
+    this.sheetHandle = attachContentSheet(layer, surface, {
+      body: () => surface.querySelector<HTMLElement>(':scope > [data-part="list"]'),
+      isOpen: () => untracked(this.isOpen),
+      onClose: () => this.setOpen(false, 'pointer'),
+      onHidden: () => this.presence?.finish(),
+    });
+
+    return this.sheetHandle;
   }
 
   private unbind() {
     const modal = this.layer !== null && this.modal;
     this.modal = false;
-    this.releaseGrip?.();
-    this.releaseGrip = null;
     /* The layer first: focus given back to an `inert` trigger is refused. */
     this.layer?.destroy();
     if (modal) this.focus();
@@ -1488,6 +1528,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
   }
 
   private teardown() {
+    this.dropSheet();
     this.unbind();
     this.presence?.destroy();
     this.portalRoot?.release();

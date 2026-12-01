@@ -1,4 +1,5 @@
 import '@slotted/styles/menu/menu.css';
+import '@slotted/styles/sheet/sheet.css';
 import '@slotted/styles/highlight/highlight.css';
 
 import { SHEET_QUERY } from '@slotted/core/extent';
