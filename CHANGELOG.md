@@ -2,6 +2,26 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.46 — 2026-12-01
+
+- test(drawer): tell the slide tokens from their fallbacks by a margin no busy machine's frames close
+- chore(theme): regenerate the public hooks for the notice parts, data-form and data-narrow-order
+- test(drawer, switch, upload): wait for the event each assertion reads, not for the clock
+- fix(dashboard-grid): a grid in the order of its children keeps that order from its first frame, and stores an unnamed widget only while hidden
+- docs(guidelines): a record's figures and an overview's are one panel on a phone
+- feat(stat-card): StatCardGroup draws a page's figures as one panel in the compact size class
+- feat(page-header): a notice for what waits on the record, and the narrow form documented
+- fix(page-header): a narrow header keeps its visual, title and actions on one row
+- feat(stat-card): StatDelta draws a card's delta where no card is
+- feat(chart): actionsPlacement gives the header's actions a row of their own
+- test(theme): the proof snapshot carries the coarse sides of md and lg controls
+- feat(dashboard-grid): narrowOrder flows the narrow classes in the order of the children
+- fix(theme): md and lg controls widen their sides with the height a coarse pointer raises
+- fix(dashboard-grid): the edit status names only the gestures the grid offers
+- docs: serve the site at the root of slotted.andrelops.com.br
+- fix(popover, menu, select, picker-panel): a touch on a sheet's body pulls it down, as on the drawer's sheet
+- fix(chart): the header's controls keep their fine-pointer height on a coarse pointer
+
 ## 0.1.0-beta.45 — 2026-12-01
 
 - fix(stat-card): a part its status hides is not drawn
