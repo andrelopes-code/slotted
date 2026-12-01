@@ -125,6 +125,90 @@ describe('attachSheetScroll', () => {
     expect(layer.scrollTop).toBe(1200);
   });
 
+  describe('a finger released on the sheet', () => {
+    /** A touch event at `at` milliseconds, with `fingers` still down. */
+    const touchAt = (type: string, fingers: number, at: number) => {
+      const event = new Event(type);
+      Object.defineProperty(event, 'touches', {
+        value: Array.from({ length: fingers }, () => ({})),
+      });
+      Object.defineProperty(event, 'timeStamp', { value: at });
+      layer.dispatchEvent(event);
+    };
+    const scrollAt = (top: number, at: number) => {
+      layer.scrollTop = top;
+      const event = new Event('scroll');
+      Object.defineProperty(event, 'timeStamp', { value: at });
+      layer.dispatchEvent(event);
+    };
+    /** A hand that pulls the sheet from 400 to `to` and holds still before lifting. */
+    const pull = (to: number) => {
+      touchAt('touchstart', 1, 0);
+      for (let step = 1; step <= 10; step += 1) scrollAt(400 + ((to - 400) * step) / 10, step * 16);
+      touchAt('touchend', 0, 400);
+    };
+
+    it('asks for the close at the release, travels in the exit tokens, and reports it hidden on arrival', () => {
+      const travel = { cancel: vi.fn(), onfinish: null as (() => void) | null };
+      const animate = vi.fn(() => travel);
+      Object.defineProperty(panel, 'animate', { configurable: true, value: animate });
+      layer.style.setProperty('--slotted-drawer-slide-exit-duration', '260ms');
+      layer.style.setProperty('--slotted-drawer-slide-exit-easing', 'linear');
+      const onHidden = vi.fn();
+      const { onSettle, scroll } = attach({ onHidden });
+      scroll.layout(0.5);
+
+      pull(100);
+
+      expect(onSettle).toHaveBeenCalledExactlyOnceWith('close');
+      expect(animate).toHaveBeenCalledWith(
+        [{ transform: 'translateY(-100px)' }, { transform: 'none' }],
+        { duration: 260, easing: 'linear' },
+      );
+      expect(onHidden).not.toHaveBeenCalled();
+
+      travel.onfinish?.();
+
+      expect(onHidden).toHaveBeenCalledOnce();
+      expect(onSettle).toHaveBeenCalledOnce();
+    });
+
+    it('closes at once with no travel to run', () => {
+      const onHidden = vi.fn();
+      const { onSettle, scroll } = attach({ onHidden });
+      scroll.layout(0.5);
+
+      pull(100);
+
+      expect(layer.scrollTop).toBe(0);
+      expect(onSettle).toHaveBeenCalledExactlyOnceWith('close');
+      expect(onHidden).toHaveBeenCalledOnce();
+    });
+
+    it('leaves a release nearer to a stop to the snap', () => {
+      const { onSettle, scroll } = attach();
+      scroll.layout(0.5);
+
+      pull(300);
+
+      expect(layer.scrollTop).toBe(300);
+      expect(onSettle).not.toHaveBeenCalled();
+    });
+
+    it('decides nothing for a touch the browser cancelled', () => {
+      const { onSettle, scroll } = attach();
+      scroll.layout(0.5);
+
+      touchAt('touchstart', 1, 0);
+      scrollAt(100, 16);
+      scrollAt(60, 32);
+      touchAt('touchcancel', 0, 400);
+
+      expect(layer.scrollTop).toBe(60);
+      expect(onSettle).not.toHaveBeenCalled();
+    });
+  });
+
   it('gives the layer and the panel back as they were', () => {
     const { scroll } = attach();
     scroll.layout(0.5);

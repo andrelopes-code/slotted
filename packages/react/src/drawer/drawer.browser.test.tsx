@@ -514,6 +514,44 @@ describe('a bottom sheet on the platform scroll', () => {
     expect(closing.duration).toBeLessThanOrEqual(1000);
   });
 
+  /**
+   * #260: the landing of a finger released past the threshold was the
+   * browser's snap curve. Times are the document timeline's, which the travel
+   * runs on; a headless browser lets it lag the wall clock between frames.
+   */
+  it('leaves on a finger release past the threshold in the exit tokens', async () => {
+    const easing = 'cubic-bezier(0.3, 0, 0.8, 0.15)';
+    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-duration', '260ms');
+    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-easing', easing);
+    let closedAt = 0;
+    const { header, layer, onOpenChange, panel } = await open({
+      children: 'Short',
+      onOpenChangeComplete: (next) => {
+        if (!next) closedAt = Number(document.timeline.currentTime);
+      },
+    });
+    const travel = shown(layer, panel);
+
+    await touch('touchStart', header.x, header.y);
+    for (let step = 1; step <= 20; step += 1) {
+      await touch('touchMove', header.x, header.y + (travel * 0.6 * step) / 20);
+      await frame();
+    }
+    /* The hand holds still before lifting: no fling, the position alone decides. */
+    for (let index = 0; index < 6; index += 1) await frame();
+    await touch('touchEnd', header.x, header.y + travel * 0.6);
+    const [slide] = panel.getAnimations();
+    const lifted = performance.now();
+    while (closedAt === 0 && performance.now() - lifted < 2000) await frame();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'pointer' }),
+    );
+    expect(slide?.effect?.getComputedTiming()).toMatchObject({ duration: 260, easing });
+    expect(Math.abs(closedAt - Number(slide?.startTime) - 260)).toBeLessThanOrEqual(1000 / 60);
+  });
+
   it('closes on the same fling with a busy main thread', async () => {
     await cdp().send('Emulation.setCPUThrottlingRate', { rate: 6 });
     try {

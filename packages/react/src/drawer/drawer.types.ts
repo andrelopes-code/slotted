@@ -188,6 +188,8 @@ export interface DrawerContextValue {
    * disappears instead of leaving.
    */
   registerLayer: (node: HTMLElement | null) => void;
+  /** Ends the exit now: a bottom sheet's close travel arrived out of sight. */
+  finishExit: () => void;
   outsidePress: DrawerDismissPolicy;
   panelId: string;
   /** Asks to move the measure, carrying the reason and the event. */

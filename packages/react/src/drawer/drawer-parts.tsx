@@ -549,8 +549,8 @@ export function DrawerPanel({
   /**
    * A sheet from the bottom is moved by the platform's own scroll: the layer
    * scrolls, and its `scrollTop` is how much of the panel is in sight
-   * (`attachSheetScroll`). The finger, the fling and the landing are the
-   * compositor's; the family reads where the scroll came to rest and asks for
+   * (`attachSheetScroll`). The finger, the fling and the landing on a stop are
+   * the compositor's; the family reads where the scroll came to rest and asks for
    * that extent, or for the close.
    */
   const sheet = overlay && drawer.side === 'bottom';
@@ -580,6 +580,9 @@ export function DrawerPanel({
           return;
         }
         drawerNow.requestExtent(asRequest(drawerNow, at, scroll.rest()), 'pointer', null);
+      },
+      onHidden: () => {
+        if (!current.current.open) current.current.finishExit();
       },
       reserve: CONTENT_RESERVE,
       snapPoints: () => current.current.snapPoints,

@@ -6,7 +6,7 @@
  * scrolling down the layer lifts the panel into view. The stops are snap
  * points — zero-height markers at each visible height, and the panel's own end
  * for the highest — with `scroll-snap-type: y mandatory`. The finger, the
- * fling and the landing are then the compositor's, as smooth as any scroll on
+ * fling and the landing on a stop are then the compositor's, as smooth as any scroll on
  * the page and indifferent to a busy main thread. This module only reads where
  * the scroll came to rest and lays the stops out.
  *
@@ -23,6 +23,12 @@
  * scroll drives, is animated along with the panel (`data-sheet-travel`), and
  * a close holds the sticky footer where the scroll left it.
  *
+ * A finger released on the sheet is decided here, by `settleExtent` on the
+ * release's position and velocity. A release that closes takes the landing
+ * over from where the scroll stands: the close travel in the exit tokens, as
+ * a scrim press gets, and not the browser's snap curve. A release onto an
+ * open stop stays with the snap.
+ *
  * Opening forces no layout: the stops are read once the browser has laid the
  * layer out (`afterLayout`), written in the next frame, and the scroll up
  * begins after the layout that follows. A forced layout in the commit that
@@ -30,7 +36,13 @@
  */
 
 import { afterLayout } from '../measure';
-import { orderSnapPoints } from './extent';
+import {
+  addExtentSample,
+  extentVelocity,
+  orderSnapPoints,
+  settleExtent,
+  type ExtentSample,
+} from './extent';
 import { contentLength } from './gesture';
 
 /** How long a scroll with no event is taken as ended where `scrollend` is missing. */
@@ -69,6 +81,11 @@ export interface SheetScrollOptions {
   readonly dismissible: () => boolean;
   /** A scroll came to rest: on a stop, or out of sight. */
   readonly onSettle: (at: number | 'close') => void;
+  /**
+   * The panel came to rest out of sight, by any way out: the end of a close.
+   * Unlike `onSettle`, it is called for a close already asked for at a release.
+   */
+  readonly onHidden?: () => void;
   /** Every scrolled frame, the visible fraction. Passive; leave it out when nothing reads it. */
   readonly onScroll?: (at: number) => void;
 }
@@ -327,6 +344,8 @@ export function attachSheetScroll(
    */
   let resized = false;
   let asked = false;
+  /** A close already asked for at the release, which the travel's end does not ask for again. */
+  let told = false;
   const settle = () => {
     moving = false;
     /* Nothing is laid out to settle on yet: the stops come with the opening's frame. */
@@ -339,17 +358,52 @@ export function attachSheetScroll(
     const inContent = position() > span + SAME_PX;
     read(inContent);
     if (inContent && fingers === 0) anchor(true);
-    const reader = asked || !resized;
+    const reader = (asked || !resized) && !told;
     asked = false;
     resized = false;
-    if (reader) options.onSettle(resting());
+    told = false;
+    const rested = resting();
+    if (reader) options.onSettle(rested);
+    if (rested === 'close') options.onHidden?.();
   };
 
+  /** Where the hand held the sheet, for the velocity its release reads. */
+  let samples: ExtentSample[] = [];
   const touched = (event: TouchEvent) => {
+    const before = fingers;
     fingers = event.touches.length;
+    if (fingers > 0 && before === 0) samples = [];
+    if (fingers > 0) told = false;
     if (fingers > 0) halt();
     if (fingers > 0) anchor(false);
     else if (reading) anchor(true);
+    /* A cancelled touch is the browser's: it decides nothing. */
+    if (fingers === 0 && before > 0 && event.type === 'touchend') released(event.timeStamp);
+  };
+
+  /**
+   * The last finger lifted. A release that closes is a close travel from here,
+   * and the close is asked for now, while the travel runs, as it is for a
+   * press on the scrim.
+   */
+  const released = (time: number) => {
+    const moved = samples.length > 1;
+    const velocity = extentVelocity(samples, time);
+    samples = [];
+    if (!moved || dragging || entering || !laidOut || reading || !options.dismissible()) return;
+
+    const landing = settleExtent({ fraction: at(), span, stops, velocity });
+    if (landing !== 'close') return;
+
+    glide(0, true);
+    /* No travel to wait for: the jump has landed. */
+    if (travel === null) {
+      settle();
+      return;
+    }
+
+    told = true;
+    options.onSettle('close');
   };
   layer.addEventListener('touchstart', touched, { passive: true });
   layer.addEventListener('touchend', touched, { passive: true });
@@ -359,9 +413,10 @@ export function attachSheetScroll(
   let idle: ReturnType<typeof setTimeout> | undefined;
   /** Between the first scroll event and the settle: a written position would cut it short. */
   let moving = false;
-  const scrolled = () => {
+  const scrolled = (event: Event) => {
     moving = true;
     if (fingers > 0) asked = true;
+    if (fingers > 0) samples = addExtentSample(samples, { at: event.timeStamp, fraction: at() });
     const top = position();
     /* Past the top the content is read with no snap, from the frame the scroll gets there. */
     if (!reading && top > span + SAME_PX) read(true);

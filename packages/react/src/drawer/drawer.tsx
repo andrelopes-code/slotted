@@ -241,6 +241,8 @@ export function Drawer({
     presence.current?.setNode(node);
   }, []);
 
+  const finishExit = useCallback(() => presence.current?.finish(), []);
+
   const requestOpen = useCallback(
     (next: boolean, reason: DrawerOpenReason, result: string | undefined, source: unknown) => {
       if (next === currentOpen) return;
@@ -359,6 +361,7 @@ export function Drawer({
       outsidePress: resolvedOutsidePress,
       panelId: `${baseId}panel`,
       registerLayer,
+      finishExit,
       requestExtent,
       setDragging,
       side: resolvedSide,
@@ -393,6 +396,7 @@ export function Drawer({
       loading,
       mounted,
       registerLayer,
+      finishExit,
       requestExtent,
       requestOpen,
       resolvedBack,

@@ -1541,8 +1541,8 @@
    * layer comes before the panel, and `scrollTop` is how much of the panel is
    * in sight. The stops are snap points that `attachSheetScroll` in
    * `@slotted/core/extent` lays out, so the finger, the fling and the landing
-   * are the compositor's. The layer takes no press of its own: the scrim and
-   * the panel do, and a touch on the panel scrolls the layer.
+   * on a stop are the compositor's. The layer takes no press of its own: the
+   * scrim and the panel do, and a touch on the panel scrolls the layer.
    */
   [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag] {
     display: block;
@@ -1559,9 +1559,15 @@
   /**
    * Opening and closing are a travel of the binding: the scroll lands on the
    * resting stop or on nothing at once, and the panel slides there from where
-   * it was drawn, in the slide tokens (`attachSheetScroll`). The layer is kept
-   * for as long as the exit takes. Leaving, nothing re-snaps: a re-snap would
-   * lift the panel back into view on its way out.
+   * it was drawn, in the slide tokens (`attachSheetScroll`). The close ends
+   * when the panel arrives out of sight, which the binding reports to
+   * `presence`. Until then an animation holds the layer drawn: it outlasts the
+   * travel by a medium step, the time a compositor may take to start it, and
+   * ends the close itself only if that report never comes. An animation and
+   * not the transition other drawers hold with: Chrome ends a discrete
+   * transition of `content-visibility` early, in the frame the panel's
+   * composited travel starts. Leaving, nothing re-snaps: a re-snap would lift
+   * the panel back into view on its way out.
    */
   [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag] {
     --_reveal: content-visibility
@@ -1570,6 +1576,24 @@
 
   [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag]:not([data-open]) {
     scroll-snap-type: none;
+  }
+
+  [data-ui-drawer][data-mode='overlay'][data-side='bottom'][data-drag][inert] {
+    --_reveal: none;
+
+    animation: slotted-drawer-sheet-hold
+      calc(
+        var(--slotted-drawer-slide-exit-duration, var(--slotted-duration-medium)) +
+          var(--slotted-duration-medium)
+      )
+      step-end;
+  }
+
+  @keyframes slotted-drawer-sheet-hold {
+    from,
+    to {
+      content-visibility: visible;
+    }
   }
 
   /* Nor before the stops are laid out: the opening scrolls up from out of sight, not from the panel's end. */
