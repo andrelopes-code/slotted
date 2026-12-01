@@ -975,6 +975,7 @@ const accessibility = [
   'The input is the tab stop of the control. The tags, their remove buttons and the trigger carry tabindex="-1", as the combobox and grid patterns ask; the clear button, while it is drawn, is in the tab order.',
   'The tags are a layout grid with one row, which leaves ArrowDown and ArrowUp to the list. Focus lands on a tag rather than on its remove button, and Delete and Backspace do what the button does. The grid carries the number of chosen values as its name.',
   'The list sets aria-multiselectable, and selection does not follow the highlight: moving through the options chooses nothing until Enter or a press. This departs from the note in the combobox pattern, as every implementation surveyed does.',
+  'After a tap on a touch screen the list holds focus instead of the input, with aria-activedescendant naming the highlighted option: the arrow keys, Home, End, PageUp and PageDown move the highlight, Enter and Space toggle it, Escape closes the list and returns focus to the input, and a typed character moves focus to the input. aria-expanded and aria-controls stay on the input.',
   'Changes are announced as well as drawn: a value added with the count now held, a value removed with its label and the count left, a value moved with its new position, and the limit when it is reached. The status row announces how many options match the query.',
 ];
 

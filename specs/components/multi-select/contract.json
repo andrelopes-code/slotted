@@ -167,6 +167,8 @@
     "rows": 3,
     "collapse": "createCollapse from @slotted/core/overflow",
     "band": "chosen",
+    "bandLines": 1,
+    "bandReason": "The chosen band is one line from the open on, with nothing chosen too, and its chips scroll inline. A band that appeared at the first choice and wrapped at the fourth moved every option under the finger between two presses, and on a phone with the on-screen keyboard up the list has few rows to lose.",
     "narrowWidth": "120px",
     "reason": "docs/component-features.md §6 asks that overflow summarize the selection without hiding access to the whole set. wrap keeps every chip in the DOM: the row wraps to three rows and scrolls past them, so nothing leaves the accessibility tree. collapse is for a control that must stay one line high — in a table row, in a filter bar — and there the +N chip opens the popup, whose chosen band holds every value. Under 120px of control there is no room for a chip at all and the counter answers instead; the width is watched by createWidthGate rather than by a container query, because container-type: inline-size would stop the frame's own width depending on its contents, which is exactly how a control that is not fullWidth is measured.",
     "scrollbar": "none. The row scrolls and draws no bar: a form control has one frame, and a bar inside that frame takes width from the chips, moves them when it appears, and paints a second edge inside the control's own. The wheel, the trackpad and every arrow key still reach the rows above and below, because a chip is focusable and the browser scrolls focus into view. What says there is more is the counter beside the row, the row's own aria-label carrying the count, and the band at the top of the popup."
@@ -195,7 +197,7 @@
     "aria-multiselectable": "true on the content, always",
     "aria-expanded": "true while the popup is open, false while it is closed, always written on the input",
     "aria-controls": "the input names the content while the popup is open",
-    "aria-activedescendant": "the input names the highlighted option, and nothing while there is none",
+    "aria-activedescendant": "the input and the listbox name the highlighted option, and nothing while there is none; the listbox's is read while a touch has given it focus",
     "aria-selected": "true on every chosen option, false on every other selectable one, which is what the listbox pattern requires",
     "aria-haspopup": "never written; the popup is a listbox and that is role=combobox's implicit value",
     "aria-autocomplete": "list. The popup presents values that correspond to what was typed and nothing is completed inline",
@@ -334,22 +336,24 @@
   ],
   "focus": {
     "module": "createRemovalFocus from @slotted/core/focus",
-    "onOpen": "nothing moves; the input keeps focus and the highlight is aria-activedescendant",
+    "onOpen": "nothing moves; the input keeps focus and the highlight is aria-activedescendant. The exception is a touch on an input that does not hold focus: the listbox takes focus (tabindex -1), so the on-screen keyboard does not rise",
+    "listbox": "while it holds focus, the arrows, Home, End, PageUp and PageDown move the highlight, Enter and Space toggle it, Escape closes and returns focus to the input, Tab returns focus to the input before it moves on, and a printable character moves focus to the input and is typed there. A choice by press keeps focus on the listbox",
     "roving": true,
     "tabStops": 1,
     "contained": false,
-    "restore": "focus never leaves the control on its own, so there is nothing to restore",
+    "restore": "Escape and Tab from a listbox that holds focus return it to the input; otherwise focus never leaves the control on its own",
     "removal": "the chip that took the removed one's index, then the previous chip, then the input. The three steps are createRemovalFocus's, and the third is the one the field gets wrong: Angular Material leaves focus on a button that no longer exists and the page loses it to the document body",
     "duplicate": "a refused duplicate moves focus to the existing chip that already holds the value",
     "clear": "the input",
     "disabledItems": "A disabled option is announced with aria-disabled, carries data-disabled, keeps its place in the collection and is skipped by every movement key. A disabled chip keeps its place and its label, draws no remove control, is skipped by Backspace, and is still reachable by arrow, because the reader has to be able to read it",
     "guards": false,
-    "guardsReason": "Focus never enters the portalled layer, so there is nothing inside it for Tab to reach."
+    "guardsReason": "Focus enters the portalled layer only as the listbox itself, after a touch, and Tab from there returns to the input before it moves on. No control inside the layer takes focus."
   },
   "opening": {
     "input": "typing into the input opens the popup, and so does a press on the input; a Tab into the input does not, because a reader tabbing through a form is passing the control on the way to the next field",
     "focus": "every focus on the input opens the popup, a Tab into it and a press on it alike. For a control that is the reason the page exists, such as a search field alone in a header",
     "manual": "only the trigger, ArrowDown, ArrowUp and Alt+ArrowDown open the popup; typing filters without opening it",
+    "touch": "a touch on an input that does not hold focus opens the popup without focusing the input: the browser's focus is prevented at pointerdown and the listbox takes focus once the popup is drawn. The on-screen keyboard rises only when the input is touched again, as native pickers do. A touch on the trigger does the same. A mouse, a pen and the keyboard keep focus on the input",
     "press": "a pointer press on the input opens a closed popup with reason pointer, under input and focus, and never closes an open one, because a press there also places the caret. Under manual it only places the caret. A consumer handler that calls preventDefault on the click keeps the popup closed",
     "reason": "React Aria names the same three values in menuTrigger and defaults to input; Base UI (openOnInputClick) and Ark (openOnClick) open on a press on the input. combobox, multi-select and entity-picker answer both gestures alike, so one form holding the three opens on the same gestures"
   },
@@ -570,6 +574,7 @@
     "create",
     "empty",
     "loading",
+    "more",
     "remove",
     "reorder",
     "trigger"

@@ -93,6 +93,8 @@ export function MultiSelectItem({
     multiSelect.toggle(value, 'select', event.nativeEvent);
     multiSelect.setInputValue('', 'select', event.nativeEvent);
     if (multiSelect.closeOnSelect) multiSelect.setOpen(false, 'select', event.nativeEvent);
+    /* A listbox that holds focus keeps it: the field would raise the keyboard. */
+    if (multiSelect.contentNode?.contains(event.currentTarget.ownerDocument.activeElement)) return;
     multiSelect.inputNode?.focus({ preventScroll: true });
   };
 

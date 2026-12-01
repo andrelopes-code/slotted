@@ -86,6 +86,8 @@ export interface MultiSelectContextValue {
   editable: boolean;
   entry: MutableRefObject<MultiSelectEntry>;
   flip: boolean;
+  /** The next open hands focus to the listbox, because a touch opened it. */
+  focusList: MutableRefObject<boolean>;
   form: string | undefined;
   /** The set has reached `max` and takes nothing more. */
   full: boolean;
@@ -259,6 +261,7 @@ export function MultiSelect({
   if (currentOpen) seen.current = true;
 
   const entry = useRef<MultiSelectEntry>('none');
+  const focusList = useRef(false);
 
   const registry = useRef(new Map<MultiSelectOptionValue, string>());
   const [registered, setRegistered] = useState(0);
@@ -371,6 +374,7 @@ export function MultiSelect({
     if (!next) {
       setOwnHighlighted(null);
       entry.current = 'none';
+      focusList.current = false;
     }
   }, []);
 
@@ -651,6 +655,7 @@ export function MultiSelect({
     editable: axes.editable ?? defaults.editable,
     entry,
     flip: axes.flip ?? defaults.flip,
+    focusList,
     form,
     full: max !== null && currentValue.length >= max,
     fullWidth: axes.fullWidth ?? defaults.fullWidth,

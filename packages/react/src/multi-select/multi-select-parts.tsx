@@ -7,7 +7,14 @@ import type { PositionerHandle } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ChangeEvent, ClipboardEvent, KeyboardEvent, MouseEvent, Ref } from 'react';
+import type {
+  ChangeEvent,
+  ClipboardEvent,
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent,
+  Ref,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 import { useField } from '../field';
@@ -260,13 +267,33 @@ export function MultiSelectControl({ ref, render, ...nativeProps }: MultiSelectC
     multiSelect.setOpen(true, 'keyboard');
   };
 
+  /**
+   * A touch on a field that does not hold focus opens the list without
+   * focusing the field: focus would raise the on-screen keyboard over half the
+   * screen before anything was typed. The listbox takes focus instead, as a
+   * native picker does, and the keyboard rises only when the field is touched
+   * again. A mouse, a pen and the keyboard keep focus on the field.
+   */
+  const touched = useRef(false);
+  const onPointerDown = (event: PointerEvent<HTMLInputElement>) => {
+    touched.current =
+      event.pointerType === 'touch' &&
+      event.currentTarget.ownerDocument.activeElement !== event.currentTarget &&
+      !multiSelect.open &&
+      multiSelect.openOn !== 'manual';
+    if (touched.current) event.preventDefault();
+  };
+
   /* A press on the input opens a closed popup and never closes an open one,
      because the same press places the caret. Under `focus` the press has
      already opened it through focus, so this finds it open. */
   const onClick = (event: MouseEvent<HTMLInputElement>) => {
+    const byTouch = touched.current;
+    touched.current = false;
     if (multiSelect.openOn === 'manual' || multiSelect.open) return;
     if (multiSelect.disabled || multiSelect.readOnly) return;
     multiSelect.entry.current = 'none';
+    multiSelect.focusList.current = byTouch;
     multiSelect.setOpen(true, 'pointer', event.nativeEvent);
   };
 
@@ -305,11 +332,16 @@ export function MultiSelectControl({ ref, render, ...nativeProps }: MultiSelectC
     node?.focus({ preventScroll: true });
   };
 
+  const triggerPointer = useRef('');
   const toggleOpen = (event: MouseEvent<HTMLButtonElement>) => {
     if (multiSelect.disabled || multiSelect.readOnly) return;
+    const byTouch =
+      triggerPointer.current === 'touch' && node?.ownerDocument.activeElement !== node;
+    triggerPointer.current = '';
     multiSelect.entry.current = 'none';
+    multiSelect.focusList.current = byTouch && !multiSelect.open;
     multiSelect.setOpen(!multiSelect.open, 'pointer', event.nativeEvent);
-    node?.focus({ preventScroll: true });
+    if (!byTouch) node?.focus({ preventScroll: true });
   };
 
   const setInput = useCallback(
@@ -405,6 +437,7 @@ export function MultiSelectControl({ ref, render, ...nativeProps }: MultiSelectC
               onClick={compose(nativeProps.onClick, onClick)}
               onFocus={compose(nativeProps.onFocus, onFocus)}
               onKeyDown={compose(nativeProps.onKeyDown, onKeyDown)}
+              onPointerDown={compose(nativeProps.onPointerDown, onPointerDown)}
               onPaste={compose(nativeProps.onPaste, onPaste)}
               /* The placeholder names what an empty control takes; beside a
                  chosen value it is a second phrase on the line, and in a frame
@@ -455,6 +488,9 @@ export function MultiSelectControl({ ref, render, ...nativeProps }: MultiSelectC
           data-part-trigger=""
           disabled={multiSelect.disabled}
           onClick={toggleOpen}
+          onPointerDown={(event) => {
+            triggerPointer.current = event.pointerType;
+          }}
           tabIndex={-1}
           type="button"
         >
@@ -699,6 +735,11 @@ export function MultiSelectContent({
       outsidePress: multiSelect.closeOnOutsidePress,
       scrollLock: false,
       onDismiss: (request) => {
+        /* Escape from a listbox that holds focus returns focus to the field. */
+        const active = layerNode.ownerDocument.activeElement;
+        if (request.reason === 'escape' && layerNode.contains(active)) {
+          latest.current.inputNode?.focus({ preventScroll: true });
+        }
         latest.current.setOpen(
           false,
           request.reason === 'escape' ? 'escape' : 'outsidePress',
@@ -745,6 +786,64 @@ export function MultiSelectContent({
     const held = options(surfaceNode).some((option) => valueOf(option) === state.highlighted);
     if (!held) state.setHighlighted(null, 'keyboard');
   }, [multiSelect.open, count, surfaceNode]);
+
+  /**
+   * The open a touch asked for: the listbox takes focus, so the keyboard does
+   * not rise and a hardware key still reaches the list.
+   */
+  useEffect(() => {
+    const state = latest.current;
+    if (!state.open || surfaceNode === null || !state.focusList.current) return;
+    state.focusList.current = false;
+    surfaceNode.focus({ preventScroll: true });
+  }, [multiSelect.open, surfaceNode]);
+
+  /**
+   * The keys of a listbox that holds focus: the arrows move the highlight,
+   * `Enter` and `Space` take it, `Tab` hands focus back to the field before it
+   * moves on, and a character is typed into the field. `Escape` is the layer's
+   * (below).
+   */
+  const onListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const state = latest.current;
+    if (event.currentTarget !== event.target) return;
+    const source = event.nativeEvent;
+    const intents: Partial<Record<string, Parameters<typeof moveHighlight>[2]>> = {
+      ArrowDown: 'next',
+      ArrowUp: 'previous',
+      End: 'last',
+      Home: 'first',
+      PageDown: 'pageDown',
+      PageUp: 'pageUp',
+    };
+    const intent = intents[event.key];
+
+    if (intent !== undefined) {
+      event.preventDefault();
+      const next = moveHighlight(event.currentTarget, state.highlighted, intent, state.loop);
+      if (next !== null) state.setHighlighted(next, 'keyboard', source);
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      const value = state.highlighted;
+      if (value === null || isCreateRow(event.currentTarget, value)) return;
+      state.toggle(value, 'select', source);
+      if (state.closeOnSelect) state.setOpen(false, 'select', source);
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      state.inputNode?.focus({ preventScroll: true });
+      state.setOpen(false, 'dismiss', source);
+      return;
+    }
+
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      state.inputNode?.focus({ preventScroll: true });
+    }
+  };
 
   /**
    * A browser scrolls a focused element into view; nothing here is focused.
@@ -812,22 +911,34 @@ export function MultiSelectContent({
       <div
         {...withSelectorKey(nativeProps, 'part', 'content')}
         aria-busy={multiSelect.loading ? true : undefined}
+        aria-activedescendant={
+          multiSelect.open && multiSelect.highlighted !== null
+            ? multiSelect.optionId(multiSelect.highlighted)
+            : undefined
+        }
         aria-multiselectable="true"
         data-loading={multiSelect.loading ? '' : undefined}
 
         id={multiSelect.contentId}
+        onKeyDown={compose(nativeProps.onKeyDown, onListKeyDown)}
         ref={setSurfaceNode}
         role="listbox"
+        tabIndex={-1}
       >
         {/*
           Every chosen value, whatever the row in the control did with them. It
           is what makes `overflow="collapse"` legal against §6: the `+N` chip
-          summarizes and this band is where the whole set stays reachable. Its
-          chips carry no remove control — focus never enters this layer, so one
-          would be reachable by pointer and by nothing else.
+          summarizes and this band is where the whole set stays reachable. It
+          stands from the open on, one line high, so a choice never moves the
+          options. Its chips carry no remove control — focus reaches the
+          listbox and never a control in it, so one would be reachable by
+          pointer and by nothing else.
         */}
-        {chosen && multiSelect.value.length > 0 ? (
+        {chosen ? (
           <div data-part="chosen" data-part-chosen="">
+            {multiSelect.value.length === 0 ? (
+              <span>{multiSelect.t('chosen', { count: 0 })}</span>
+            ) : null}
             {multiSelect.value.map((value) => (
               <span
                 data-part="root"
@@ -859,7 +970,9 @@ export function MultiSelectContent({
             onClick={(event) => {
               multiSelect.admit([multiSelect.query], 'submit', event.nativeEvent);
               multiSelect.setInputValue('', 'submit', event.nativeEvent);
-              multiSelect.inputNode?.focus({ preventScroll: true });
+              if (!multiSelect.contentNode?.contains(document.activeElement)) {
+                multiSelect.inputNode?.focus({ preventScroll: true });
+              }
             }}
             onPointerDown={(event) => {
               if (event.defaultPrevented) return;

@@ -8,6 +8,7 @@ export const ptBR: MultiSelectMessages = {
   create: 'Adicionar “{query}”',
   empty: 'Nenhuma correspondência',
   loading: 'Carregando…',
+  more: '+{count}',
   remove: 'Remover {label}',
   reorder: '{label}, posição {position} de {count}',
   trigger: 'Mostrar opções',

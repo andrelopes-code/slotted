@@ -247,7 +247,9 @@ const same = (a: readonly string[], b: readonly string[]) =>
             (click)="onCountClick($event)"
           >
             <span data-part="body" data-part-body="">
-              <span data-part="label" data-part-label="">+{{ hiddenCount() }}</span>
+              <span data-part="label" data-part-label="">{{
+                t('more', { count: hiddenCount() })
+              }}</span>
             </span>
           </span>
         }
@@ -274,6 +276,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
             [attr.aria-invalid]="resolvedInvalid() ? true : null"
             (input)="onInput($event)"
             (focus)="onFocus()"
+            (pointerdown)="onPointerDown($event)"
             (click)="onClick($event)"
             (keydown)="onKeyDown($event)"
             (paste)="onPaste($event)"
@@ -316,6 +319,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
         data-part-trigger=""
         [disabled]="resolvedDisabled()"
         [attr.aria-label]="t('trigger')"
+        (pointerdown)="triggerPointer = $event.pointerType"
         (click)="onToggle($event)"
       >
         <span data-part="arrow" data-part-arrow=""
@@ -369,35 +373,41 @@ const same = (a: readonly string[], b: readonly string[]) =>
           data-part="content"
           data-part-content=""
           role="listbox"
+          tabindex="-1"
           aria-multiselectable="true"
           [id]="contentId"
           [attr.aria-label]="ariaLabel() ?? null"
+          [attr.aria-activedescendant]="activeDescendant()"
           [attr.aria-busy]="loading() ? true : null"
           [attr.data-loading]="loading() ? '' : null"
+          (keydown)="onListKeyDown($event)"
         >
-          @if (value().length > 0) {
-            <!--
-              Every chosen value, whatever the row in the control did with them.
-              Its chips carry no remove control: focus never enters this layer,
-              so one would be reachable by pointer and by nothing else.
-            -->
-            <div data-part="chosen" data-part-chosen="">
-              @for (held of value(); track held) {
-                <span
-                  data-ui="tag"
-                  data-ui-tag=""
-                  data-part="root"
-                  data-part-root=""
-                  data-size="sm"
-                  data-variant="soft"
-                >
-                  <span data-part="body" data-part-body="">
-                    <span data-part="label" data-part-label="">{{ labelFor(held) ?? held }}</span>
-                  </span>
+          <!--
+            Every chosen value, whatever the row in the control did with them.
+            It stands from the open on, one line high, so a choice never moves
+            the options. Its chips carry no remove control: focus reaches the
+            listbox and never a control in it, so one would be reachable by
+            pointer and by nothing else.
+          -->
+          <div data-part="chosen" data-part-chosen="">
+            @if (value().length === 0) {
+              <span>{{ t('chosen', { count: 0 }) }}</span>
+            }
+            @for (held of value(); track held) {
+              <span
+                data-ui="tag"
+                data-ui-tag=""
+                data-part="root"
+                data-part-root=""
+                data-size="sm"
+                data-variant="soft"
+              >
+                <span data-part="body" data-part-body="">
+                  <span data-part="label" data-part-label="">{{ labelFor(held) ?? held }}</span>
                 </span>
-              }
-            </div>
-          }
+              </span>
+            }
+          </div>
           <ng-content />
           @if (!loading() && offering(); as query) {
             <div
@@ -572,6 +582,10 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   readonly editingValue = signal<MultiSelectOptionValue | null>(null);
   readonly editingText = signal('');
   private entry: Entry = 'none';
+  /* The next open hands focus to the listbox, because a touch opened it. */
+  private focusList = false;
+  private touched = false;
+  protected triggerPointer = '';
 
   private view: EmbeddedViewRef<unknown> | null = null;
   private layerNode: HTMLElement | null = null;
@@ -848,6 +862,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     if (!next) {
       this.highlightedValue.set(null);
       this.entry = 'none';
+      this.focusList = false;
     }
   }
 
@@ -1093,14 +1108,85 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     this.setOpen(true, 'keyboard');
   }
 
+  /**
+   * A touch on a field that does not hold focus opens the list without
+   * focusing the field: focus would raise the on-screen keyboard over half the
+   * screen before anything was typed. The listbox takes focus instead, as a
+   * native picker does, and the keyboard rises only when the field is touched
+   * again. A mouse, a pen and the keyboard keep focus on the field.
+   */
+  protected onPointerDown(event: PointerEvent) {
+    const field = this.controlRef().nativeElement;
+    this.touched =
+      event.pointerType === 'touch' &&
+      field.ownerDocument.activeElement !== field &&
+      !this.isOpen() &&
+      this.resolvedOpenOn() !== 'manual';
+    if (this.touched) event.preventDefault();
+  }
+
   /* A press on the input opens a closed popup and never closes an open one,
      because the same press places the caret. Under `focus` the press has
      already opened it through focus, so this finds it open. */
   protected onClick(event: MouseEvent) {
+    const byTouch = this.touched;
+    this.touched = false;
     if (event.defaultPrevented || this.resolvedOpenOn() === 'manual' || this.isOpen()) return;
     if (this.resolvedDisabled() || this.resolvedReadOnly()) return;
     this.entry = 'none';
+    this.focusList = byTouch;
     this.setOpen(true, 'pointer', event);
+  }
+
+  /** Focuses the field after a choice, unless the listbox holds focus: the field would raise the keyboard. */
+  focusAfterChoice() {
+    if (this.surfaceNode?.contains(this.host.nativeElement.ownerDocument.activeElement) === true) {
+      return;
+    }
+    this.focus();
+  }
+
+  /**
+   * The keys of a listbox that holds focus: the arrows move the highlight,
+   * `Enter` and `Space` take it, `Tab` hands focus back to the field before it
+   * moves on, and a character is typed into the field. `Escape` is the layer's.
+   */
+  protected onListKeyDown(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.currentTarget !== event.target) return;
+    const intents: Partial<Record<string, MoveIntent>> = {
+      ArrowDown: 'next',
+      ArrowUp: 'previous',
+      End: 'last',
+      Home: 'first',
+      PageDown: 'pageDown',
+      PageUp: 'pageUp',
+    };
+    const intent = intents[event.key];
+
+    if (intent !== undefined) {
+      event.preventDefault();
+      this.moveHighlight(intent, event);
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      const held = this.highlightedValue();
+      if (held === null || held === this.offering()) return;
+      this.toggle(held, 'select', event);
+      if (this.resolvedCloseOnSelect()) this.setOpen(false, 'select', event);
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      this.focus();
+      this.setOpen(false, 'dismiss', event);
+      return;
+    }
+
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      this.focus();
+    }
   }
 
   protected onEditInput(event: Event) {
@@ -1166,9 +1252,13 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
 
   protected onToggle(event: MouseEvent) {
     if (this.resolvedDisabled() || this.resolvedReadOnly()) return;
+    const field = this.controlRef().nativeElement;
+    const byTouch = this.triggerPointer === 'touch' && field.ownerDocument.activeElement !== field;
+    this.triggerPointer = '';
     this.entry = 'none';
+    this.focusList = byTouch && !this.isOpen();
     this.setOpen(!this.isOpen(), 'pointer', event);
-    this.focus();
+    if (!byTouch) this.focus();
   }
 
   protected onKeyDown(event: KeyboardEvent) {
@@ -1327,7 +1417,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   protected onCreateClick(query: string, event: MouseEvent) {
     this.admit(this.splitText(query), 'submit', event);
     this.setInputValue('', 'submit', event);
-    this.focus();
+    this.focusAfterChoice();
   }
 
   private openWith(entry: Entry, event: Event) {
@@ -1469,6 +1559,11 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
       outsidePress: this.closeOnOutsidePress() ?? this.defaults.closeOnOutsidePress,
       scrollLock: false,
       onDismiss: (request) => {
+        /* Escape from a listbox that holds focus returns focus to the field. */
+        const active = this.host.nativeElement.ownerDocument.activeElement;
+        if (request.reason === 'escape' && this.layerNode?.contains(active) === true) {
+          this.focus();
+        }
         this.setOpen(
           false,
           request.reason === 'escape' ? 'escape' : 'outsidePress',
@@ -1499,6 +1594,12 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
 
   private enter() {
     this.recount();
+    /* The open a touch asked for: the listbox takes focus, so the keyboard
+       does not rise and a hardware key still reaches the list. */
+    if (this.focusList) {
+      this.focusList = false;
+      this.surfaceNode?.focus({ preventScroll: true });
+    }
     if (this.entry === 'none') return;
     this.moveHighlight(this.entry);
     this.entry = 'none';

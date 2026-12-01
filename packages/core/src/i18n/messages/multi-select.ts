@@ -10,6 +10,7 @@ export interface MultiSelectMessages {
   readonly create: Message<{ query: string }>;
   readonly empty: Message;
   readonly loading: Message;
+  readonly more: Message<{ count: number }>;
   readonly remove: Message<{ label: string }>;
   readonly reorder: Message<{ label: string; position: number; count: number }>;
   readonly trigger: Message;
@@ -23,6 +24,7 @@ export const en: MultiSelectMessages = {
   create: 'Add “{query}”',
   empty: 'No matches',
   loading: 'Loading…',
+  more: '+{count}',
   remove: 'Remove {label}',
   reorder: '{label}, position {position} of {count}',
   trigger: 'Show options',

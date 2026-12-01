@@ -336,7 +336,9 @@ export function ChipRow({ children }: ChipRowProps) {
           tabIndex={-1}
         >
           <span data-part="body" data-part-body="">
-            <span data-part="label" data-part-label="">{`+${Math.max(hidden, 1)}`}</span>
+            <span data-part="label" data-part-label="">
+              {multiSelect.t('more', { count: Math.max(hidden, 1) })}
+            </span>
           </span>
         </span>
       ) : null}

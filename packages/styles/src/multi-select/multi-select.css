@@ -1160,9 +1160,10 @@
   }
 
   /**
-   * The surface never takes a ring. Focus stays on the control for the whole
-   * interaction — the highlight is `aria-activedescendant`, not focus — so a
-   * ring here would draw a box around something nobody is operating.
+   * The surface never takes a ring. Focus stays on the control, or on the
+   * listbox after a touch, and either way the highlight is what the keys act
+   * on — `aria-activedescendant`, drawn on the option — so a ring around the
+   * whole list would mark nothing a reader operates.
    */
   [data-ui-multi-select] > [data-part-content]:focus-visible {
     outline: none;
@@ -1172,11 +1173,16 @@
    * Every chosen value, whatever the row in the control did with them. It is
    * what makes `overflow='collapse'` legal against the feature guide: the `+N`
    * chip in the control summarizes, and this band is where the whole set stays
-   * reachable. It is drawn only while something is chosen.
+   * reachable.
+   *
+   * One line, drawn from the moment the list opens, with nothing chosen too:
+   * a band that appeared at the first choice and wrapped at the fourth moved
+   * every option under the finger between two presses, and on a phone with
+   * the keyboard up the list has a few rows to lose. The chips scroll inline.
    *
    * Its chips carry no remove control, and the reason is keyboard reach rather
-   * than tidiness: focus never enters this layer, so a control in here would be
-   * reachable by pointer and by nothing else. Taking a value back is the
+   * than tidiness: focus reaches the listbox and never a control inside it, so
+   * a control in here would be reachable by pointer and by nothing else. Taking a value back is the
    * option's own row, which the list has open beside it, and the chips in the
    * control, which are focusable. `select` recorded the same decision.
    */
@@ -1184,8 +1190,9 @@
     background: var(--_surface);
     border-block-end: var(--_border-width) solid var(--_border-color);
     box-sizing: border-box;
+    align-items: center;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--slotted-space-2, 0.25rem);
     grid-column: 1 / -1;
     /* Its own padding stands where the surface's would, so nothing shows above
@@ -1193,19 +1200,32 @@
     inset-block-start: calc(-1 * var(--_inset-block));
     margin-block: calc(-1 * var(--_inset-block)) var(--_inset-block);
     margin-inline: calc(-1 * var(--_inset-inline));
-    /* Two whole rows of chips, the gap between them, and the air above the
-       first. What says there is more is the scrollbar and the rule under it. */
-    max-block-size: calc(
-      2 * var(--slotted-target-min, 24px) + var(--slotted-space-2, 0.25rem) + var(--_inset-block)
-    );
+    min-block-size: calc(var(--slotted-target-min, 24px) + 2 * var(--_inset-block));
     min-inline-size: 0;
-    overflow-y: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior: contain;
+    scrollbar-width: none;
     padding-block: var(--_inset-block);
     padding-inline: var(--_inset-inline);
     position: sticky;
     /* Above a group label stuck to the same edge. */
     z-index: 2;
+  }
+
+  [data-ui-multi-select] [data-part-chosen] > * {
+    flex: none;
+  }
+
+  [data-ui-multi-select] [data-part-chosen]::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* What the band says while nothing is chosen. */
+  [data-ui-multi-select] [data-part-chosen] > :not([data-ui-tag]) {
+    color: var(--slotted-multi-select-counter-color, var(--slotted-text-muted, GrayText));
+    font-size: var(--slotted-font-size-sm, 0.8125rem);
+    line-height: var(--slotted-line-height-sm, 1.45);
   }
 
   /* ── Groups ───────────────────────────────────────────────────────────── */

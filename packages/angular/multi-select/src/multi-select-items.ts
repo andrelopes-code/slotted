@@ -169,7 +169,7 @@ export class SlMultiSelectItem {
     this.multiSelect.toggle(this.value(), 'select', event);
     this.multiSelect.setInputValue('', 'select', event);
     if (this.multiSelect.resolvedCloseOnSelect()) this.multiSelect.setOpen(false, 'select', event);
-    this.multiSelect.focus();
+    this.multiSelect.focusAfterChoice();
   }
 }
 
