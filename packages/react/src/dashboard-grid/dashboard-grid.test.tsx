@@ -747,6 +747,22 @@ describe('DashboardWidget', () => {
     expect(screen.getByRole('article', { name: 'A' }).getAttribute('aria-busy')).toBe('true');
   });
 
+  it('draws no help, description or actions for false, null or an empty string', () => {
+    const { container } = render(
+      <DashboardGrid aria-label="Sales">
+        <DashboardWidget value="a" title="A" help={false} description={false} actions={false} />
+        <DashboardWidget value="b" title="B" help={null} description={null} actions={null} />
+        <DashboardWidget value="c" title="C" help="" description="" actions="" />
+      </DashboardGrid>,
+    );
+
+    for (const name of ['help', 'title-row', 'description', 'actions']) {
+      expect(container.querySelector(`[data-part="${name}"]`)).toBeNull();
+    }
+
+    expect(screen.getByRole('article', { name: 'A' }).hasAttribute('aria-describedby')).toBe(false);
+  });
+
   it('links to the widget’s own page', () => {
     mount();
     const link = screen.getByRole('link', { name: 'Open Revenue' });

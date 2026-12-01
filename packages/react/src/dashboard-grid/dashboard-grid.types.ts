@@ -125,7 +125,8 @@ export interface DashboardWidgetProps extends Omit<
   description?: ReactNode;
   /**
    * A note behind an information control beside the title: what the figure is, read once. The
-   * control is named by `messages.help`.
+   * control is named by `messages.help`. `false`, `null` and `""` draw no control, as with
+   * `description`, `actions` and `footer`.
    */
   help?: ReactNode;
   children?: ReactNode;

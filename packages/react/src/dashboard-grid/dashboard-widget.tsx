@@ -10,6 +10,7 @@ import {
   type AnchorHTMLAttributes,
   type ComponentPropsWithRef,
   type CSSProperties,
+  type ReactNode,
   type Ref,
 } from 'react';
 
@@ -301,6 +302,8 @@ const WidgetView = memo(function WidgetView({
   const Heading = `h${headingLevel}` as const;
   const named = { title };
   const flows = sizeClass !== 'expanded';
+  const hasHelp = presentNode(help);
+  const hasDescription = presentNode(description);
 
   const heading = (
     <Heading data-part="title" data-part-title="" id={titleId}>
@@ -511,28 +514,28 @@ const WidgetView = memo(function WidgetView({
               {...props}
               ref={setCard}
               aria-labelledby={titleId}
-              aria-describedby={description === undefined ? undefined : descriptionId}
+              aria-describedby={hasDescription ? descriptionId : undefined}
               aria-busy={painted || busy || undefined}
             />
           )}
         >
           <CardHeader>
-            {help === undefined ? (
-              heading
-            ) : (
+            {hasHelp ? (
               <div data-part="title-row" data-part-title-row="">
                 {heading}
                 <DashboardWidgetHelp label={t('help', named)} title={title}>
                   {help}
                 </DashboardWidgetHelp>
               </div>
+            ) : (
+              heading
             )}
-            {description === undefined ? null : (
+            {hasDescription ? (
               <p data-part="description" data-part-description="" id={descriptionId}>
                 {description}
               </p>
-            )}
-            {actions !== undefined || detail !== null ? (
+            ) : null}
+            {presentNode(actions) || detail !== null ? (
               <CardActions>
                 {actions}
                 {detail}
@@ -545,7 +548,7 @@ const WidgetView = memo(function WidgetView({
             ) : null}
             {content}
           </CardBody>
-          {footer === undefined ? null : <CardFooter>{footer}</CardFooter>}
+          {presentNode(footer) ? <CardFooter>{footer}</CardFooter> : null}
         </Card>
         {handle}
         {editing && sizable
@@ -577,3 +580,8 @@ const WidgetView = memo(function WidgetView({
 
   return render === undefined ? <li {...rootProps} /> : render(rootProps);
 });
+
+/** `false`, `null` and `""` render nothing in React, so they mean no part. */
+function presentNode(node: ReactNode): boolean {
+  return node !== undefined && node !== null && node !== false && node !== '';
+}
