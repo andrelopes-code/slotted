@@ -30,6 +30,7 @@ import {
   DestroyRef,
   effect,
   ElementRef,
+  forwardRef,
   HostAttributeToken,
   inject,
   input,
@@ -58,6 +59,7 @@ import type {
   DrawerSide,
   DrawerSize,
 } from './drawer-defaults';
+import { SlDrawerResizer } from './drawer-parts';
 
 const NO_SNAP_POINTS: readonly number[] = [];
 
@@ -129,12 +131,17 @@ const REFUSED_CLOSE_MS = 300;
           [attr.aria-labelledby]="labelledBy()"
           [attr.aria-describedby]="describedBy()"
         >
+          @if (sheet() && writtenResizers() === 0) {
+            <div slDrawerResizer data-implicit=""></div>
+          }
           <ng-content />
         </div>
       </div>
     }
   `,
   styleUrl: '../../../styles/src/drawer/drawer.css',
+  /* The two files import each other: the parts inject the drawer. */
+  imports: [forwardRef(() => SlDrawerResizer)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   /* The host is the origin the layer inherits its theme from, and nothing else. */
@@ -298,6 +305,15 @@ export class SlDrawer implements OnInit {
   readonly sheet = computed(
     () => this.resolvedMode() === 'overlay' && this.resolvedSide() === 'bottom',
   );
+  /** The separators the consumer wrote: a bottom sheet without one draws its own. */
+  protected readonly writtenResizers = signal(0);
+
+  /** Called by a separator the consumer wrote; the returned function takes it back. */
+  registerResizer(): () => void {
+    this.writtenResizers.update((count) => count + 1);
+    return () => this.writtenResizers.update((count) => count - 1);
+  }
+
   /** The measure right now: the hand's while a body drag holds it, the state otherwise. */
   readonly currentExtent = computed(() => this.live() ?? this.extent());
   /**

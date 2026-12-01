@@ -21,6 +21,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   Directive,
   ElementRef,
   HostAttributeToken,
@@ -315,6 +316,12 @@ export class SlDrawerResizer {
 
   protected readonly drawer = inject(SlDrawer);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+
+  constructor() {
+    /* The separator the drawer draws for itself is not one the consumer wrote. */
+    if (inject(new HostAttributeToken('data-implicit'), { optional: true }) !== null) return;
+    inject(DestroyRef).onDestroy(this.drawer.registerResizer());
+  }
 
   /** Where the pointer last was, which is what decides a dismissal on release. */
   private dragged: number | null = null;

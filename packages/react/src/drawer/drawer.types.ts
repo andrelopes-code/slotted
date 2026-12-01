@@ -340,7 +340,8 @@ export interface DrawerCloseProps
 /**
  * Rendering this part *is* the resize capability. There is no `resizable` prop,
  * so a prop with no separator, and a separator a prop had switched off, are
- * both states this family cannot be in.
+ * both states this family cannot be in. An overlay bottom sheet with none
+ * written draws its own, so every sheet has its grip.
  */
 export interface DrawerResizerProps
   extends ComponentPropsWithRef<'div'>, WithRender<PartProps<HTMLDivElement>> {

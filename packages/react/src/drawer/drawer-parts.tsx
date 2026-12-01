@@ -24,7 +24,9 @@ import { createFocusScope } from '@slotted/core/focus';
 import { clamp, observeKeyboardInset } from '@slotted/core/measure';
 import { createPortalRoot } from '@slotted/core/portal';
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -288,6 +290,12 @@ export function DrawerPanel({
   const [layer, setLayer] = useState<HTMLElement | null>(null);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
   const extentLength = useExtentLength(drawer, layer);
+  /* The separators the consumer wrote: a bottom sheet without one draws its own. */
+  const [resizers, setResizers] = useState(0);
+  const registerResizer = useCallback(() => {
+    setResizers((count) => count + 1);
+    return () => setResizers((count) => count - 1);
+  }, []);
 
   const overlay = drawer.mode === 'overlay';
   const client = useClientRender();
@@ -632,7 +640,12 @@ export function DrawerPanel({
     ...(drawer.descriptionId === '' ? {} : { 'aria-describedby': drawer.descriptionId }),
     ...(labelled ? { 'aria-labelledby': drawer.titleId } : {}),
     ...(drawer.modal ? { 'aria-modal': true } : {}),
-    children,
+    children: (
+      <ResizerRegistry.Provider value={registerResizer}>
+        {sheet && resizers === 0 ? <Resizer /> : null}
+        {children}
+      </ResizerRegistry.Provider>
+    ),
     className,
     'data-part': 'panel',
     id: drawer.panelId,
@@ -715,7 +728,18 @@ const ANCHOR_STYLE: CSSProperties = { display: 'contents' };
 /** How far a press on the separator may wander and still be a tap. */
 const TAP_SLOP_PX = 3;
 
-export function DrawerResizer({
+/** How a written separator tells its panel it is there. */
+const ResizerRegistry = createContext<(() => () => void) | null>(null);
+
+export function DrawerResizer(props: DrawerResizerProps) {
+  const register = useContext(ResizerRegistry);
+  useIsomorphicLayoutEffect(() => register?.(), [register]);
+
+  return <Resizer {...props} />;
+}
+
+/** The separator itself, which a bottom sheet with none written draws on its own. */
+function Resizer({
   className,
   largeStep = EXTENT_LARGE_STEP_PX,
   onDoubleClick,

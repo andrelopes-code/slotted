@@ -208,7 +208,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'resize',
     title: 'An edge the reader can move — with a keyboard',
-    note: 'Rendering the separator is the capability; there is no resizable prop. Arrow keys move it sixteen pixels at a time and sixty-four with Shift, Home and End reach the limits, Enter collapses and restores, and a double click puts the panel back on the measure its size step gives it — which is the Window Splitter pattern, and which no surveyed drawer answers.',
+    note: 'Rendering the separator is the capability; there is no resizable prop. An overlay bottom sheet always has one: with none written, the panel draws its own grip. Arrow keys move it sixteen pixels at a time and sixty-four with Shift, Home and End reach the limits, Enter collapses and restores, and a double click puts the panel back on the measure its size step gives it — which is the Window Splitter pattern, and which no surveyed drawer answers.',
     snippet: defineSnippet({
       id: 'drawer-react-resize',
       language: 'tsx',
