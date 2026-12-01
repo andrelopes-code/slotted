@@ -746,6 +746,11 @@
     :scope [data-part-trend] {
       display: flex;
     }
+
+    :scope [data-part-trend][hidden],
+    :scope [data-part-delta][hidden] {
+      display: none;
+    }
   }
 
   /**

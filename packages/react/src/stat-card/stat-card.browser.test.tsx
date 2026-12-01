@@ -6,7 +6,13 @@ import { Button } from '../button';
 import { Link } from '../link';
 import { StatCard } from './stat-card';
 import { StatCardDelta } from './stat-card-delta';
-import { StatCardAction, StatCardFigure, StatCardHeader, StatCardLabel } from './stat-card-parts';
+import {
+  StatCardAction,
+  StatCardFigure,
+  StatCardHeader,
+  StatCardLabel,
+  StatCardTrend,
+} from './stat-card-parts';
 import { StatCardValue } from './stat-card-value';
 import type { StatCardProps } from './stat-card.types';
 import { useCountTransition } from './use-count-transition';
@@ -45,6 +51,26 @@ describe('a stat card with attention', () => {
     const root = container.querySelector<HTMLElement>('[data-ui="stat-card"]')!;
 
     expect(root.getAttribute('data-attention')).toBeNull();
+  });
+});
+
+describe('stat-card trend and delta visibility', () => {
+  it.each(['empty', 'error', 'ready'] as const)('honors hidden for %s status', (status) => {
+    const { container } = render(
+      <StatCard delta={0.08} status={status}>
+        <StatCardFigure>
+          <StatCardValue value={0.91} />
+          <StatCardDelta />
+        </StatCardFigure>
+        <StatCardTrend>7-day trend</StatCardTrend>
+      </StatCard>,
+    );
+
+    for (const part of ['trend', 'delta']) {
+      const element = container.querySelector<HTMLElement>(`[data-part="${part}"]`)!;
+      expect(element.hidden).toBe(status !== 'ready');
+      expect(getComputedStyle(element).display === 'none').toBe(status !== 'ready');
+    }
   });
 });
 
