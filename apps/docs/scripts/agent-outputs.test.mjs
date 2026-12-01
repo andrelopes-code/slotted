@@ -11,7 +11,8 @@ import config from '../astro.config.mjs';
  * the Markdown and the JSON the package build wrote, served beside its page;
  * `llms.txt` lists them; a component page names both.
  */
-const { base } = config;
+/* The address prefix of every link, as `sitePath` writes it: empty at a domain's root. */
+const base = (config.base ?? '').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url).pathname;
 const packageDocs = {
   react: new URL('../../../packages/react/dist/docs/', import.meta.url).pathname,

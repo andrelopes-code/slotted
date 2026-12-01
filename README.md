@@ -15,11 +15,11 @@ The packages are a `0.x` public beta on npm. The public API changes between beta
 
 ## Documentation
 
-| Site                                                                              | Content                                                               |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [Documentation](https://andrelopes-code.github.io/slotted/)                       | Foundations and one page per documented family, in React and Angular. |
-| [React Storybook](https://andrelopes-code.github.io/slotted/storybook/react/)     | The stories of every React family.                                    |
-| [Angular Storybook](https://andrelopes-code.github.io/slotted/storybook/angular/) | The stories of every Angular family.                                  |
+| Site                                                                     | Content                                                               |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| [Documentation](https://slotted.andrelops.com.br/)                       | Foundations and one page per documented family, in React and Angular. |
+| [React Storybook](https://slotted.andrelops.com.br/storybook/react/)     | The stories of every React family.                                    |
+| [Angular Storybook](https://slotted.andrelops.com.br/storybook/angular/) | The stories of every Angular family.                                  |
 
 Each release publishes the three sites from the released commit.
 
