@@ -1,7 +1,7 @@
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePackage } from '@ng-icons/lucide';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { ChangeRequest } from '@slotted/core/state';
 import { SlActionBar, SlActionBarAction, SlActionBarActions } from '@slotted/angular/action-bar';
 import {
@@ -729,7 +729,7 @@ interface DetailPanelStoryArgs {
   loading: boolean;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DETAIL_PANEL_DOCS.detailPanel.scenes, {
     playground: Playground,
     anatomy: Anatomy,

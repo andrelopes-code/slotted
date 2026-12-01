@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -32,7 +32,7 @@ interface CurrencyFieldStoryArgs {
   wheel: boolean;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_CURRENCY_FIELD_DOCS.currencyField.scenes, {
     playground: Playground,
     entry: Entry,

@@ -1,7 +1,7 @@
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideShield } from '@ng-icons/lucide';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
@@ -27,7 +27,7 @@ interface InlineMessageStoryArgs {
   tone: InlineMessageTone;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_INLINE_MESSAGE_DOCS.inlineMessage.scenes, {
     playground: Playground,
     tones: Tones,

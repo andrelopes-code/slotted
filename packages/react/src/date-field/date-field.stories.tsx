@@ -2,7 +2,7 @@ import { plainDate } from '@slotted/core/date';
 import type { PlainDate, SegmentState } from '@slotted/core/date';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CalendarDays } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -19,7 +19,7 @@ import type { DateFieldHandle } from './date-field.types';
 
 const NINTH = plainDate(2026, 9, 9);
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DATE_FIELD_DOCS.dateField.scenes, {
     playground: Playground,
     locale: Locale,

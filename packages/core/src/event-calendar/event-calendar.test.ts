@@ -493,12 +493,12 @@ describe('formatOccurrence', () => {
     const midnight = { hour: 0, minute: 0, second: 0 };
     const occurrence = {
       key: 'receiving',
-      event: { id: 'receiving', title: 'Receiving', start: '2026-10-06', end: '2026-10-09' },
+      event: { id: 'receiving', title: 'Receiving', start: d('2026-10-06'), end: d('2026-10-08') },
       allDay: true,
       start: { date: d('2026-10-06'), time: midnight },
       end: { date: d('2026-10-09'), time: midnight },
       recurring: false,
-    } as EventOccurrence;
+    } satisfies EventOccurrence;
 
     expect(formatOccurrence(occurrence, { locale: 'en-US' })).toBe(
       'Tuesday, October 6 – Thursday, October 8',

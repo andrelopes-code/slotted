@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -28,7 +28,7 @@ import { StatCardValue } from './stat-card-value';
 import type { StatCardProps } from './stat-card.types';
 import { REACT_STAT_CARD_DOCS, REACT_STAT_CARD_TOKENS } from './stat-card.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_STAT_CARD_DOCS['stat-card'].scenes, {
     playground: Playground,
     anatomy: Anatomy,

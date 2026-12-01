@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Folder, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -46,7 +46,7 @@ const Set = ({ children, label }: { children: ReactNode; label: string }) => (
   </List>
 );
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_LIST_ITEM_DOCS.listItem.scenes, {
     playground: Playground,
     'content-elements': ContentElements,

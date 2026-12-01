@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useId, useState } from 'react';
 
@@ -19,7 +19,7 @@ const TONES: readonly { tone: InlineMessageTone; message: string }[] = [
   { tone: 'danger', message: 'This email is already registered.' },
 ];
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_INLINE_MESSAGE_DOCS.inlineMessage.scenes, {
     playground: Playground,
     tones: Tones,

@@ -2,7 +2,7 @@ import type { GridColumn, GridColumnState, GridOutOfSpace } from '@slotted/core/
 import { normalizeColumnState } from '@slotted/core/grid';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState, type ReactNode } from 'react';
 
@@ -191,7 +191,7 @@ function One({ label, note, children }: { label: string; note: string; children:
 
 /* ── The page ──────────────────────────────────────────────────────────── */
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_COLUMN_MANAGER_DOCS.columnManager.scenes, {
     playground: Playground,
     popover: InPopover,

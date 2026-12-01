@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -30,7 +30,7 @@ import {
 import { DRAFTS, MARTA, Mine, ReplyActions, Stack, Theirs } from './message-demo';
 import { REACT_MESSAGE_DOCS, REACT_MESSAGE_TOKENS } from './message.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_MESSAGE_DOCS.message.scenes, {
     playground: Playground,
     align: Align,

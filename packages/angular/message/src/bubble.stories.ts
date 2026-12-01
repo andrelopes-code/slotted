@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -66,7 +66,7 @@ class QuickRepliesDemo {
   readonly picked = signal<string | null>(null);
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_MESSAGE_DOCS.bubble.scenes, {
     playground: Playground,
     variants: Variants,

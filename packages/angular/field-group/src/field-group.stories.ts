@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlField, SlFieldControl, SlFieldDescription, SlFieldLabel } from '@slotted/angular/field';
 import type { FieldNecessity, FieldSize } from '@slotted/angular/field';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -21,7 +21,7 @@ interface FieldGroupStoryArgs {
   size: FieldSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_FIELD_GROUP_DOCS.fieldGroup.scenes, {
     playground: Playground,
     orientation: Orientation,

@@ -79,7 +79,7 @@ const steps = [
   { size: 'bleed', note: 'no maximum, and the gutters remain' },
 ];
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Bounds as never,
 });

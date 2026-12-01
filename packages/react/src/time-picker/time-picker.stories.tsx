@@ -1,7 +1,7 @@
 import { plainTime } from '@slotted/core/date';
 import type { PlainTime } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -28,7 +28,7 @@ const PRESETS = [
 
 const isLunch = (time: PlainTime) => time.hour === 12;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TIME_PICKER_DOCS.timePicker.scenes, {
     playground: Playground,
     panel: Panel,

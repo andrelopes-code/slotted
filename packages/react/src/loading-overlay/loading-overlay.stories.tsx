@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
 
@@ -13,7 +13,7 @@ import { LoadingOverlay } from './loading-overlay';
 import { LoadingOverlayDefaultsProvider } from './loading-overlay-defaults';
 import { REACT_LOADING_OVERLAY_DOCS, REACT_LOADING_OVERLAY_TOKENS } from './loading-overlay.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_LOADING_OVERLAY_DOCS.loadingOverlay.scenes, {
     playground: Playground,
     region: Region,

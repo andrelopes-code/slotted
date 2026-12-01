@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { signal } from '@angular/core';
 import { SlField, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { SlFieldGroup, SlFieldGroupLegend } from '@slotted/angular/field-group';
@@ -19,7 +19,7 @@ interface SwitchStoryArgs {
   size: SwitchSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SWITCH_DOCS.switch.scenes, {
     playground: Playground,
     sizes: Sizes,

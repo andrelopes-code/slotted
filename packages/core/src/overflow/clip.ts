@@ -34,7 +34,7 @@ export function isClipped(element: Element, tolerance: number = CLIP_TOLERANCE):
 }
 
 /** Marks a `title` this module wrote, so it is never mistaken for the consumer's. */
-const OWN_TITLE = 'data-clipped-title';
+const OWN_TITLE_ATTRIBUTE = 'data-clipped-title';
 
 /**
  * Hands the whole text of a cut box to the platform's own hint, read at the
@@ -44,14 +44,14 @@ const OWN_TITLE = 'data-clipped-title';
  * is theirs and stays.
  */
 export function titleClipped(element: HTMLElement): void {
-  const own = element.hasAttribute(OWN_TITLE);
+  const own = element.hasAttribute(OWN_TITLE_ATTRIBUTE);
   if (element.hasAttribute('title') && !own) return;
 
   if (isClipped(element)) {
     element.title = (element.textContent ?? '').trim();
-    element.setAttribute(OWN_TITLE, '');
+    element.setAttribute(OWN_TITLE_ATTRIBUTE, '');
   } else if (own) {
     element.removeAttribute('title');
-    element.removeAttribute(OWN_TITLE);
+    element.removeAttribute(OWN_TITLE_ATTRIBUTE);
   }
 }

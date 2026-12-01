@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -14,7 +14,7 @@ import { ProseAnchor, ProseExclude, ProseLead } from './prose-parts';
 import { ProseScroll } from './prose-scroll';
 import { REACT_PROSE_DOCS, REACT_PROSE_TOKENS } from './prose.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_PROSE_DOCS.prose.scenes, {
     playground: Playground,
     elements: Elements,

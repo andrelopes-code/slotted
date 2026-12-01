@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { plainTime } from '@slotted/core/date';
 import type { PlainTime } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
@@ -39,7 +39,7 @@ const props = () => ({
   run: signal<TimeRange | null>(BOOKING),
 });
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TIME_RANGE_PICKER_DOCS.timeRangePicker.scenes, {
     playground: Playground,
     panel: Panel,

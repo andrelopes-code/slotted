@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -51,7 +51,7 @@ import {
 import { REACT_PAGE_HEADER_DOCS, REACT_PAGE_HEADER_TOKENS } from './page-header.docs';
 import type { PageHeaderHandle, PageHeaderProps } from './page-header.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_PAGE_HEADER_DOCS.pageHeader.scenes, {
     playground: Playground,
     anatomy: Anatomy,

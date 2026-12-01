@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment } from 'react';
 
@@ -21,7 +21,7 @@ const total = (counts: readonly number[]) => counts.reduce((sum, count) => sum +
 const mean = (counts: readonly number[]) =>
   counts.reduce((sum, count, index) => sum + count * (index + 1), 0) / total(counts);
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_RATING_DOCS.ratingDisplay.scenes, {
     playground: Playground,
     fractions: Fractions,

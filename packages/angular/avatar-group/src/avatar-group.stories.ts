@@ -59,7 +59,7 @@ const scene = (label: string, note: string, body: string) => `
 
 const IMPORTS = [SlAvatar, SlAvatarGroup, SlAvatarGroupItem];
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Overflow as never,
 });

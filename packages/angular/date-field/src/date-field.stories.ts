@@ -3,7 +3,7 @@ import { plainDate } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -21,7 +21,7 @@ interface DateFieldStoryArgs {
 
 const NINTH: PlainDate = plainDate(2026, 9, 9);
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DATE_FIELD_DOCS.dateField.scenes, {
     playground: Playground,
     locale: Locale,

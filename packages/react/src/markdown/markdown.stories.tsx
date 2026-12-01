@@ -1,7 +1,7 @@
 import { completeMarkdown, fromMarkedTokens, prepareMarkdown } from '@slotted/core/markdown';
 import type { MarkdownNode } from '@slotted/core/markdown';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { marked } from 'marked';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -192,7 +192,7 @@ function toggleTask(source: string, index: number, checked: boolean): string {
   });
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_MARKDOWN_DOCS.markdown.scenes, {
     playground: Playground,
     document: Document,

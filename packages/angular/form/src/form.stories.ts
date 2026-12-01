@@ -4,7 +4,7 @@ import { SlField, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { SlStack } from '@slotted/angular/stack';
 import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -21,7 +21,7 @@ interface FormStoryArgs {
   validate: FormValidate;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_FORM_DOCS.form.scenes, {
     playground: Playground,
     validation: Validation,

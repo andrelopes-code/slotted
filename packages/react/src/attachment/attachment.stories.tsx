@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Download, Share2 } from 'lucide-react';
 import { useState } from 'react';
@@ -105,7 +105,7 @@ function FileRow({ file, src, ...props }: Omit<AttachmentProps, 'children'> & { 
   );
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_ATTACHMENT_DOCS.attachment.scenes, {
     playground: Playground,
     anatomy: Anatomy,

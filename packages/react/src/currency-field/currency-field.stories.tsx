@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -9,7 +9,7 @@ import { CurrencyFieldDefaultsProvider } from './currency-field-defaults';
 import { Grid, Measure, Scene } from './currency-field-demo';
 import { REACT_CURRENCY_FIELD_DOCS, REACT_CURRENCY_FIELD_TOKENS } from './currency-field.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_CURRENCY_FIELD_DOCS.currencyField.scenes, {
     playground: Playground,
     entry: Entry,

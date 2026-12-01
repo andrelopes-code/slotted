@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -274,7 +274,7 @@ export const Composition: Story = {
   ),
 };
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_CASCADER_DOCS.cascader.scenes, {
     'any-level': AnyLevel,
     columns: Columns,

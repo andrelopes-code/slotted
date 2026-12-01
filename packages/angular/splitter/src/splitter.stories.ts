@@ -1,7 +1,7 @@
 import { SlButton } from '@slotted/angular/button';
 import { SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -9,7 +9,7 @@ import { SlSplitter } from './splitter';
 import { provideSplitterDefaults } from './splitter-defaults';
 import { ANGULAR_SPLITTER_DOCS, ANGULAR_SPLITTER_TOKENS } from './splitter.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SPLITTER_DOCS.splitter.scenes, {
     playground: Playground,
     orientation: Orientation,

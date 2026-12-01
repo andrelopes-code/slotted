@@ -28,7 +28,7 @@ import type { ImportExportJob } from '@slotted/core/import-export-center';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { UploadContext } from '@slotted/core/upload';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -548,7 +548,7 @@ interface StoryArgs {
   timeFormat?: ImportExportCenterTimeFormat;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_IMPORT_EXPORT_CENTER_DOCS.importExportCenter.scenes, {
     playground: Playground,
     anatomy: Anatomy,

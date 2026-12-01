@@ -10,7 +10,7 @@ import {
 } from '@slotted/angular/menu';
 import { SlHeading, SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -123,7 +123,7 @@ class RowsDemo {
   }
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_CONTEXT_MENU_DOCS.contextMenu.scenes, {
     disabled: Disabled,
     keyboard: Keyboard,

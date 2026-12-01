@@ -50,7 +50,7 @@ interface ButtonGroupStoryArgs {
   orientation: ButtonGroupOrientation;
 }
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Shape as never,
 });

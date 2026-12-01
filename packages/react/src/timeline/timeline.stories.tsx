@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CreditCard, FileText, Send } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -27,7 +27,7 @@ import { TimelineGroup, TimelineItem, TimelineTime } from './timeline-parts';
 import { REACT_TIMELINE_DOCS, REACT_TIMELINE_TOKENS } from './timeline.docs';
 import type { TimelineItemProps, TimelineProps } from './timeline.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TIMELINE_DOCS.timeline.scenes, {
     playground: Playground,
     feed: Feed,

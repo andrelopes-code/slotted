@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAlignCenter,
@@ -41,7 +41,7 @@ interface SegmentedControlStoryArgs {
   size: SegmentedControlSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SEGMENTED_CONTROL_DOCS.segmentedControl.scenes, {
     playground: Playground,
     sizes: Sizes,

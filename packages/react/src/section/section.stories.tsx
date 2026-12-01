@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Badge } from '../badge';
@@ -45,7 +45,7 @@ import {
 import { REACT_SECTION_DOCS, REACT_SECTION_TOKENS } from './section.docs';
 import type { SectionProps } from './section.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_SECTION_DOCS.section.scenes, {
     playground: Playground,
     anatomy: Anatomy,

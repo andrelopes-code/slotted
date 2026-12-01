@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
@@ -97,7 +97,7 @@ const FILES = [
   ['Brand book.pdf', '18 MB', 'Feb 27'],
 ] as const;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_CONTEXT_MENU_DOCS.contextMenu.scenes, {
     disabled: Disabled,
     keyboard: Keyboard,

@@ -15,7 +15,7 @@ import type { PlainDate } from '@slotted/core/date';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import type { ChangeRequest } from '@slotted/core/state';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
@@ -449,7 +449,7 @@ const grid = (...scenes: string[]) =>
 const room = (name: 'phone' | 'laptop', body: string) =>
   `<div class="slotted-demo-room" data-room="${name}"><div class="slotted-demo-viewport"${name === 'phone' ? ' data-fill' : ' data-scroll'} data-size="screen">${body}</div></div>`;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_EVENT_CALENDAR_DOCS.eventCalendar.scenes, {
     playground: Playground,
     views: Views,

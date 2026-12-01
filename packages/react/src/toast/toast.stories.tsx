@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '../button';
@@ -20,7 +20,7 @@ const TONES: readonly { tone: ToastTone; title: string }[] = [
   { tone: 'danger', title: 'Could not send' },
 ];
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TOAST_DOCS.toast.scenes, {
     playground: Playground,
     tones: Tones,

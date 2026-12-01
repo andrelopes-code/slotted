@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -26,7 +26,7 @@ import {
 import { REACT_DRAWER_DOCS, REACT_DRAWER_TOKENS } from './drawer.docs';
 import type { DrawerHandle, DrawerProps } from './drawer.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DRAWER_DOCS.drawer.scenes, {
     playground: Playground,
     mode: Mode,

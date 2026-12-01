@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bold, Italic, Pin, Underline, WrapText } from 'lucide-react';
 import { useState } from 'react';
@@ -14,7 +14,7 @@ import { ToggleDefaultsProvider } from './toggle-defaults';
 import { REACT_TOGGLE_DOCS, REACT_TOGGLE_TOKENS } from './toggle.docs';
 import type { ToggleChangeRequest } from './toggle.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TOGGLE_DOCS.toggle.scenes, {
     playground: Playground,
     pressed: Pressed,

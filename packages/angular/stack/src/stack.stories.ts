@@ -36,7 +36,7 @@ const demo = {
   fill: 'inline-size: 100%',
 };
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Separation as never,
 });

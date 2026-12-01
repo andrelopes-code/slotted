@@ -8,7 +8,7 @@ import { TagGroup } from './tag-group';
 import { TagLink } from './tag-link';
 import { REACT_TAG_DOCS, REACT_TAG_TOKENS } from './tag.docs';
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
 });
 

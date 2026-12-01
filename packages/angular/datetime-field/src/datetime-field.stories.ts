@@ -3,7 +3,7 @@ import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotte
 import { plainDate, plainDateTime, plainTime } from '@slotted/core/date';
 import type { PlainDate, PlainDateTime, PlainTime } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -45,7 +45,7 @@ const CLINIC = {
   minTime: plainTime(9, 0),
 };
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DATETIME_FIELD_DOCS.dateTimeField.scenes, {
     playground: Playground,
     locale: Locale,

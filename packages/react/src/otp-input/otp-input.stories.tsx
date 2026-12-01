@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -17,7 +17,7 @@ import { OtpInputDefaultsProvider } from './otp-input-defaults';
 import { Grid, Measure, pad, Room, Scene } from './otp-input-demo';
 import { REACT_OTP_INPUT_DOCS, REACT_OTP_INPUT_TOKENS } from './otp-input.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_OTP_INPUT_DOCS.otpInput.scenes, {
     playground: Playground,
     sizes: Sizes,

@@ -14,7 +14,7 @@ const SaveIcon = () => <Save aria-hidden="true" focusable="false" strokeWidth={1
 const ChevronIcon = () => <ChevronDown aria-hidden="true" focusable="false" strokeWidth={1.75} />;
 const TrashIcon = () => <Trash2 aria-hidden="true" focusable="false" strokeWidth={1.75} />;
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Variants as never,
 });

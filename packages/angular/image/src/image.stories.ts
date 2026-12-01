@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlButton } from '@slotted/angular/button';
 import { SlCard, SlCardBody, SlCardHeader, SlCardMedia } from '@slotted/angular/card';
 import { SlGrid } from '@slotted/angular/grid';
@@ -23,7 +23,7 @@ interface ImageStoryArgs {
   ratio: 'square' | 'landscape' | 'portrait' | 'video' | 'wide';
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_IMAGE_DOCS.image.scenes, {
     playground: Playground,
     sizing: Sizing,

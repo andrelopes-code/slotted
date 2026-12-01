@@ -1,7 +1,7 @@
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronsUpDown, lucideClipboardCheck, lucideSearch } from '@ng-icons/lucide';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import {
   SlAppShell,
   SlAppShellBanner,
@@ -88,7 +88,7 @@ interface TopNavigationStoryArgs {
   size: TopNavigationSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TOP_NAVIGATION_DOCS.topNavigation.scenes, {
     playground: Playground,
     anatomy: Anatomy,

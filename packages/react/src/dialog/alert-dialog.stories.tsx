@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
@@ -23,7 +23,7 @@ import {
 import { REACT_DIALOG_DOCS, REACT_DIALOG_TOKENS } from './dialog.docs';
 import type { AlertDialogProps } from './dialog.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DIALOG_DOCS.alertDialog.scenes, {
     playground: Playground,
     tones: Tones,

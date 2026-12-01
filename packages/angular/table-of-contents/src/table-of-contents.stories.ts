@@ -1,6 +1,6 @@
 import { nestOutline } from '@slotted/core/outline';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { Component, signal } from '@angular/core';
 import { SlButton } from '@slotted/angular/button';
 import { SlPage, SlPageBody } from '@slotted/angular/page';
@@ -56,7 +56,7 @@ interface TableOfContentsStoryArgs {
   size: TableOfContentsSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TABLE_OF_CONTENTS_DOCS.tableOfContents.scenes, {
     playground: Playground,
     anatomy: Anatomy,

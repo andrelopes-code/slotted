@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -15,7 +15,7 @@ const FEW = [3, 0, 1, 0, 4];
 /** Many and split between the ends. */
 const POLARISED = [40, 12, 10, 14, 60];
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_RATING_DOCS.ratingSummary.scenes, {
     playground: Playground,
     filter: Filter,

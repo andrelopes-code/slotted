@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -21,7 +21,7 @@ const DAY_LABELS: Record<string, string> = {
   fri: 'Sexta',
 };
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_CHECKBOX_GROUP_DOCS.checkboxGroup.scenes, {
     playground: Playground,
     orientation: Orientation,

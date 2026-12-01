@@ -1,7 +1,7 @@
 import { dayOfWeek, plainDate, toISODate, wallClockIn } from '@slotted/core/date';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 
@@ -364,7 +364,7 @@ const NEW_YORK_EVENTS = NEW_YORK_ROWS.map((row) => ({
   end: wallClockIn(row.endsAt, 'America/New_York'),
 }));
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_EVENT_CALENDAR_DOCS.eventCalendar.scenes, {
     playground: Playground,
     views: Views,

@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { dayOfWeek, plainDate, plainDateTime, plainTime } from '@slotted/core/date';
 import type { PlainDate, PlainDateTime, PlainTime } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
@@ -38,7 +38,7 @@ const props = () => ({
   visits: [plainTime(9), plainTime(9, 20), plainTime(13, 45)],
 });
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DATETIME_PICKER_DOCS.dateTimePicker.scenes, {
     playground: Playground,
     panel: Panel,

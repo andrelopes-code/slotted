@@ -3,7 +3,7 @@ import { emptyQuery, type GridQuery } from '@slotted/core/grid';
 import type { FilterGroup } from '@slotted/core/filter';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Ellipsis } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -110,7 +110,7 @@ function PlaygroundList(props: Partial<DataListProps<Account>>) {
   );
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DATA_LIST_DOCS.dataList.scenes, {
     playground: Playground,
     anatomy: Anatomy,

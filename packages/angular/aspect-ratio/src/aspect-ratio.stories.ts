@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlGrid } from '@slotted/angular/grid';
 import { SlImage } from '@slotted/angular/image';
 import { SlStack } from '@slotted/angular/stack';
@@ -15,7 +15,7 @@ interface AspectRatioStoryArgs {
   ratio: AspectRatioName;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_ASPECT_RATIO_DOCS['aspect-ratio'].scenes, {
     playground: Playground,
     ratios: Ratios,

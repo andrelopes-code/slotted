@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Archive,
@@ -38,7 +38,7 @@ import {
 import { REACT_ACTION_SHEET_DOCS, REACT_ACTION_SHEET_TOKENS } from './action-sheet.docs';
 import type { ActionSheetProps, ActionSheetTone } from './action-sheet.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_ACTION_SHEET_DOCS['action-sheet'].scenes, {
     playground: Playground,
     destructive: Destructive,

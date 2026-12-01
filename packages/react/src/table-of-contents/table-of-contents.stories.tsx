@@ -1,6 +1,6 @@
 import { nestOutline } from '@slotted/core/outline';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 
@@ -45,7 +45,7 @@ import {
 } from './table-of-contents.docs';
 import type { TableOfContentsHandle, TableOfContentsHistory } from './table-of-contents.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TABLE_OF_CONTENTS_DOCS.tableOfContents.scenes, {
     playground: Playground,
     anatomy: Anatomy,

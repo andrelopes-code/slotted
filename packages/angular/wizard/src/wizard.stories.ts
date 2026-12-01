@@ -28,7 +28,7 @@ import type { PartialMessages, WizardMessages } from '@slotted/core/i18n';
 import { createSnapshot, storagePersistence } from '@slotted/core/wizard';
 import type { WizardPersistence, WizardValue } from '@slotted/core/wizard';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -589,7 +589,7 @@ const one = (label: string, note: string, body: string, props: Record<string, un
 
 /* ── The page ──────────────────────────────────────────────────────────── */
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_WIZARD_DOCS.wizard.scenes, {
     playground: Playground,
     progress: Progress,

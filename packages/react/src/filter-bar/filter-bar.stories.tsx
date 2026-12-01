@@ -8,7 +8,7 @@ import {
 import type { FilterGroup } from '@slotted/core/filter';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
@@ -214,7 +214,7 @@ const NESTED: FilterGroup = {
   ],
 };
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_FILTER_BAR_DOCS.filterBar.scenes, {
     playground: Playground,
     listing: Listing,

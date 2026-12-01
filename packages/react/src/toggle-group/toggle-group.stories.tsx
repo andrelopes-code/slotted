@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   AlignCenter,
@@ -27,7 +27,7 @@ import { ToggleGroupDefaultsProvider } from './toggle-group-defaults';
 import { ToggleGroupItem } from './toggle-group-parts';
 import { REACT_TOGGLE_GROUP_DOCS, REACT_TOGGLE_GROUP_TOKENS } from './toggle-group.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TOGGLE_GROUP_DOCS.toggleGroup.scenes, {
     playground: Playground,
     selection: Selection,

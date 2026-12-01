@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -17,7 +17,7 @@ import { CommandPaletteDefaultsProvider } from './command-palette-defaults';
 import { REACT_COMMAND_PALETTE_DOCS, REACT_COMMAND_PALETTE_TOKENS } from './command-palette.docs';
 import type { CommandPaletteItem, CommandPaletteProps } from './command-palette.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_COMMAND_PALETTE_DOCS.commandPalette.scenes, {
     playground: Playground,
     anatomy: Anatomy,

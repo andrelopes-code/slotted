@@ -1,6 +1,6 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
 
@@ -16,7 +16,7 @@ import type { UploadHandle } from './upload.types';
 
 const stage = 'slotted-demo-stage';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_UPLOAD_DOCS.upload.scenes, {
     playground: Playground,
     variants: Variants,

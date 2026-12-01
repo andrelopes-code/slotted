@@ -52,7 +52,7 @@ const RULE: CSSProperties = {
 const COVER = (from: string, to: string) =>
   `linear-gradient(135deg, ${from}, ${to})` satisfies CSSProperties['background'];
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Anatomy as never,
 });

@@ -4,7 +4,7 @@ import { SlSkeleton } from '@slotted/angular/skeleton';
 import { SlStatusIndicator } from '@slotted/angular/status-indicator';
 import { SlTag } from '@slotted/angular/tag';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
@@ -28,7 +28,7 @@ interface DescriptionListStoryArgs {
   variant: 'plain' | 'ruled' | 'framed';
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DESCRIPTION_LIST_DOCS.descriptionList.scenes, {
     playground: Playground,
     layout: Layout,

@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Pagination, usePagination } from './pagination';
@@ -15,7 +15,7 @@ import {
 } from './pagination-parts';
 import { REACT_PAGINATION_DOCS, REACT_PAGINATION_TOKENS } from './pagination.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_PAGINATION_DOCS.pagination.scenes, {
     playground: Playground,
     numbered: Numbered,

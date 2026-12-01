@@ -1,6 +1,6 @@
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -235,7 +235,7 @@ export const Composition: Story = {
   }),
 };
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_CASCADER_DOCS.cascader.scenes, {
     'any-level': AnyLevel,
     columns: Columns,

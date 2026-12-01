@@ -30,7 +30,7 @@ interface IconButtonLinkStoryArgs {
   variant: ButtonVariant;
 }
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: States as never,
 });

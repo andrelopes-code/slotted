@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
@@ -29,7 +29,7 @@ import {
 } from './popover-parts';
 import { ANGULAR_POPOVER_DOCS, ANGULAR_POPOVER_TOKENS } from './popover.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_POPOVER_DOCS.popover.scenes, {
     playground: Playground,
     sizes: Sizes,

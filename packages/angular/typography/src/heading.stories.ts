@@ -16,7 +16,7 @@ interface HeadingStoryArgs {
 
 const LEVELS = [1, 2, 3, 4, 5, 6] as const;
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Levels as never,
 });

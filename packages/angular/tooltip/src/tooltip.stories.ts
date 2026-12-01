@@ -1,5 +1,5 @@
 import { isolated, bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
@@ -15,7 +15,7 @@ import {
 } from './tooltip-parts';
 import { ANGULAR_TOOLTIP_DOCS, ANGULAR_TOOLTIP_TOKENS } from './tooltip.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TOOLTIP_DOCS.tooltip.scenes, {
     playground: Playground,
     variant: Variant,

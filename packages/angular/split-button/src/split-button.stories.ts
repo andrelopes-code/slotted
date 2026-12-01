@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSave } from '@ng-icons/lucide';
 import { Component, signal } from '@angular/core';
@@ -30,7 +30,7 @@ interface SplitButtonStoryArgs {
   variant: ButtonVariant;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SPLIT_BUTTON_DOCS.splitButton.scenes, {
     playground: Playground,
     variants: Variants,

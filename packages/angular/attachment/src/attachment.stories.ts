@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlText } from '@slotted/angular/typography';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -197,7 +197,7 @@ class TrayDemo {
   }
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_ATTACHMENT_DOCS.attachment.scenes, {
     playground: Playground,
     anatomy: Anatomy,

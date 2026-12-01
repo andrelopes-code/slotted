@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -118,7 +118,7 @@ const Mention = ({ person, ...props }: { person: Person } & Partial<HoverCardPro
   </HoverCard>
 );
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_HOVER_CARD_DOCS.hoverCard.scenes, {
     composition: Composition,
     delay: Delay,

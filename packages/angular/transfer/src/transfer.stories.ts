@@ -5,7 +5,7 @@ import { SlListboxLabel, SlListboxMeta } from '@slotted/angular/listbox';
 import { SlStack } from '@slotted/angular/stack';
 import { SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
@@ -280,7 +280,7 @@ const one = (label: string, note: string, body: string) => ({
 
 /* ── The page ──────────────────────────────────────────────────────────── */
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TRANSFER_DOCS.transfer.scenes, {
     playground: Playground,
     selection: Selection,

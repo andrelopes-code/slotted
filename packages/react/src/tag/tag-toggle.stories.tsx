@@ -10,7 +10,7 @@ import { TagGroup } from './tag-group';
 import { TagToggle } from './tag-toggle';
 import { REACT_TAG_DOCS, REACT_TAG_TOKENS } from './tag.docs';
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
 });
 

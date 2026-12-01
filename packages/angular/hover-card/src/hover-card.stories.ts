@@ -14,7 +14,7 @@ import {
 } from '@slotted/angular/popover';
 import { SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -187,7 +187,7 @@ class SharedDemo {
   }
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_HOVER_CARD_DOCS.hoverCard.scenes, {
     composition: Composition,
     delay: Delay,

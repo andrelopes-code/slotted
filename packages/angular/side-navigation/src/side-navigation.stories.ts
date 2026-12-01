@@ -13,7 +13,7 @@ import {
   lucideWarehouse,
 } from '@ng-icons/lucide';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import {
   SlAppShell,
   SlAppShellBanner,
@@ -71,7 +71,7 @@ interface SideNavigationStoryArgs {
   truncate: SideNavigationTruncate;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SIDE_NAVIGATION_DOCS.sideNavigation.scenes, {
     playground: Playground,
     anatomy: Anatomy,

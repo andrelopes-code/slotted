@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { ReactiveFormsModule } from '@angular/forms';
 import { SlCheckbox } from '@slotted/angular/checkbox';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
@@ -21,7 +21,7 @@ interface CheckboxGroupStoryArgs {
   size: CheckboxGroupSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_CHECKBOX_GROUP_DOCS.checkboxGroup.scenes, {
     playground: Playground,
     orientation: Orientation,

@@ -9,7 +9,7 @@ import {
 } from '@slotted/angular/attachment';
 import { SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
@@ -223,7 +223,7 @@ const scene = (label: string, note: string, body: string) => `
     <div class="slotted-demo-stage" data-layout="block">${body}</div>
   </section>`;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_MEDIA_VIEWER_DOCS.mediaViewer.scenes, {
     images: Images,
     zoom: Zoom,

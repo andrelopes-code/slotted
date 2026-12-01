@@ -33,7 +33,7 @@ import { emptyQuery, type GridColumn, type GridQuery } from '@slotted/core/grid'
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { COMPACT_BELOW, createWidthGate } from '@slotted/core/measure';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
@@ -529,7 +529,7 @@ const grid = (body: string) => `<div class="slotted-demo-grid" data-columns="1">
 const phone = (body: string) => `<div class="slotted-demo-room" data-room="phone">${body}</div>`;
 const tablet = (body: string) => `<div class="slotted-demo-room" data-room="tablet">${body}</div>`;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DATA_LIST_DOCS.dataList.scenes, {
     playground: Playground,
     anatomy: Anatomy,

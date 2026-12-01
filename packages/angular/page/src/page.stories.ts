@@ -1,7 +1,7 @@
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClipboardList } from '@ng-icons/lucide';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlAvatar, SlAvatarFallback } from '@slotted/angular/avatar';
 import { SlButton } from '@slotted/angular/button';
 import {
@@ -539,7 +539,7 @@ interface PageStoryArgs {
   width: PageWidth;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_PAGE_DOCS.page.scenes, {
     playground: Playground,
     width: Width,

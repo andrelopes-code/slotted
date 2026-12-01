@@ -13,7 +13,7 @@ import { SlTag } from '@slotted/angular/tag';
 import { completeMarkdown, fromMarkedTokens, prepareMarkdown } from '@slotted/core/markdown';
 import type { MarkdownNode } from '@slotted/core/markdown';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { marked } from 'marked';
@@ -359,7 +359,7 @@ class TranslatedAlertsDemo {
 
 /* ── The page ─────────────────────────────────────────────────────────── */
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_MARKDOWN_DOCS.markdown.scenes, {
     playground: Playground,
     document: Document,

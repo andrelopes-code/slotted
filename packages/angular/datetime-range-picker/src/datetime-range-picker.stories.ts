@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { plainDate, plainDateTime, plainTime } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
@@ -44,7 +44,7 @@ const props = () => ({
   run: signal<DateTimeRange | null>(RENTAL),
 });
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DATETIME_RANGE_PICKER_DOCS.dateTimeRangePicker.scenes, {
     playground: Playground,
     panel: Panel,

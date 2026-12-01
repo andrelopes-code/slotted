@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { plainDate } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
@@ -40,7 +40,7 @@ const props = () => ({
   stay: { start: day(7), end: day(11) },
 });
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DATE_RANGE_PICKER_DOCS.dateRangePicker.scenes, {
     playground: Playground,
     length: Length,

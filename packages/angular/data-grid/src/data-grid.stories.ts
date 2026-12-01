@@ -38,7 +38,7 @@ import { SlText } from '@slotted/angular/typography';
 import { SlToastRegion, SlToastService } from '@slotted/angular/toast';
 import type { ToastMessage, ToastContent } from '@slotted/angular/toast';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -295,7 +295,7 @@ interface DataGridStoryArgs {
   editMode: 'cell' | 'row';
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DATA_GRID_DOCS['data-grid'].scenes, {
     accessibility: Accessibility,
     activation: Activation,

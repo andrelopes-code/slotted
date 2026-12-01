@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlButton } from '@slotted/angular/button';
 import { SlInlineMessage } from '@slotted/angular/inline-message';
 import { SlText } from '@slotted/angular/typography';
@@ -380,7 +380,7 @@ export class SlProgressCompositionDemo extends Ticker {
   }
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_PROGRESS_INDICATOR_DOCS.progressIndicator.scenes, {
     playground: Playground,
     recipes: Recipes,

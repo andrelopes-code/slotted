@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Breadcrumb } from './breadcrumb';
@@ -15,7 +15,7 @@ import {
 } from './breadcrumb-parts';
 import { REACT_BREADCRUMB_DOCS, REACT_BREADCRUMB_TOKENS } from './breadcrumb.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_BREADCRUMB_DOCS.breadcrumb.scenes, {
     playground: Playground,
     collapse: Collapse,

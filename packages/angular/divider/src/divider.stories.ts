@@ -39,7 +39,7 @@ const MENU_ITEM = {
 
 const MENU_LABELLED = { 'padding-block': 'var(--slotted-space-2)' };
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Orientations as never,
 });

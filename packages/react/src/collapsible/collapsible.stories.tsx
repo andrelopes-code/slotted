@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -19,7 +19,7 @@ import {
 import { REACT_COLLAPSIBLE_DOCS, REACT_COLLAPSIBLE_TOKENS } from './collapsible.docs';
 import type { CollapsibleProps } from './collapsible.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_COLLAPSIBLE_DOCS.collapsible.scenes, {
     playground: Playground,
     variant: Variant,

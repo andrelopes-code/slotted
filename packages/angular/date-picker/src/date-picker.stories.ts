@@ -3,7 +3,7 @@ import { plainDate, plainYearMonth } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import type { CalendarValue } from '@slotted/angular/calendar';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
@@ -34,7 +34,7 @@ const props = () => ({
   thirtieth: plainDate(2026, 11, 30),
 });
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DATE_PICKER_DOCS.datePicker.scenes, {
     playground: Playground,
     presets: Presets,

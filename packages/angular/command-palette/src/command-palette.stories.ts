@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlAvatar } from '@slotted/angular/avatar';
 import { SlHighlight } from '@slotted/angular/highlight';
 import { SlButton } from '@slotted/angular/button';
@@ -29,7 +29,7 @@ interface CommandPaletteStoryArgs {
   pictured: boolean;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_COMMAND_PALETTE_DOCS.commandPalette.scenes, {
     playground: Playground,
     anatomy: Anatomy,

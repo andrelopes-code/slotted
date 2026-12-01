@@ -36,7 +36,7 @@ const demo = {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
 const SECTIONS = ['Workspace settings', 'Members and roles', 'Billing history', 'Audit log'];
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Columns as never,
 });

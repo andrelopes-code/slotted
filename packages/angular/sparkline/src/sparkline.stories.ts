@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlGrid } from '@slotted/angular/grid';
 import { provideSlotted } from '@slotted/angular/i18n';
 import {
@@ -29,7 +29,7 @@ interface SparklineStoryArgs {
   type: SparklineType;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SPARKLINE_DOCS.sparkline.scenes, {
     playground: Playground,
     types: Types,

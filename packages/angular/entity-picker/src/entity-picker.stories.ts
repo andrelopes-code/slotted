@@ -8,7 +8,7 @@ import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
 import { SlText } from '@slotted/angular/typography';
 import { localEntitySource, rememberRecent } from '@slotted/core/entity-picker';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -408,7 +408,7 @@ const field = (label: string, body: string) =>
 
 /* ── The page ──────────────────────────────────────────────────────────── */
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_ENTITY_PICKER_DOCS['entity-picker'].scenes, {
     playground: Playground,
     single: Single,

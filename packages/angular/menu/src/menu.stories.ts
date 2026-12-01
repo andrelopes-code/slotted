@@ -11,7 +11,7 @@ import {
 import { SlAvatar } from '@slotted/angular/avatar';
 import { SlButton } from '@slotted/angular/button';
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -47,7 +47,7 @@ interface MenuStoryArgs {
  * viewport box, so a surface opened in one scene cannot draw over the scene
  * above it.
  */
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_MENU_DOCS.menu.scenes, {
     'checkbox-items': CheckboxItems,
     commands: Commands,

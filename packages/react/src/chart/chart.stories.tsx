@@ -2,7 +2,7 @@ import type { ChartModel, ChartTooltipContext } from '@slotted/core/chart';
 import { categoryIndex } from '@slotted/core/chart';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -14,7 +14,7 @@ import { SlottedProvider } from '../i18n';
 import type { ChartPoint, ChartRecord, ChartSeries } from './index';
 import { REACT_CHART_DOCS, REACT_CHART_TOKENS } from './chart.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_CHART_DOCS.chart.scenes, {
     playground: Playground,
     line: Line,

@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Save } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -22,7 +22,7 @@ import {
 import { REACT_SPLIT_BUTTON_DOCS, REACT_SPLIT_BUTTON_TOKENS } from './split-button.docs';
 import type { SplitButtonProps } from './split-button.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_SPLIT_BUTTON_DOCS.splitButton.scenes, {
     playground: Playground,
     variants: Variants,

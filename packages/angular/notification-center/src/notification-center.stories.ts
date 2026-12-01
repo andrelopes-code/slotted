@@ -19,7 +19,7 @@ import {
 import { SlStack } from '@slotted/angular/stack';
 import { SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -642,7 +642,7 @@ interface NotificationCenterStoryArgs {
   controls: NotificationCenterControls;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_NOTIFICATION_CENTER_DOCS.notificationCenter.scenes, {
     playground: Playground,
     anatomy: Anatomy,

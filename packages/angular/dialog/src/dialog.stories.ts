@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlButton } from '@slotted/angular/button';
 import { SlCard } from '@slotted/angular/card';
 import { SlSkeleton } from '@slotted/angular/skeleton';
@@ -43,7 +43,7 @@ interface DialogStoryArgs {
   size: DialogSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DIALOG_DOCS.dialog.scenes, {
     playground: Playground,
     sizes: Sizes,

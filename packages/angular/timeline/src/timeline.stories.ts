@@ -17,7 +17,7 @@ import {
   SlResultStateTitle,
 } from '@slotted/angular/result-state';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -63,7 +63,7 @@ interface TimelineStoryArgs {
   variant: TimelineVariant;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TIMELINE_DOCS.timeline.scenes, {
     playground: Playground,
     feed: Feed,

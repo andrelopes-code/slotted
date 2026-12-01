@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { plainTime } from '@slotted/core/date';
 import type { PlainTime, TimeGranularity } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -40,7 +40,7 @@ const props = () => ({
   twentyToNine: plainTime(8, 40),
 });
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_CLOCK_DOCS.clock.scenes, {
     playground: Playground,
     steps: Steps,

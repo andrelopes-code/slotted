@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -67,7 +67,7 @@ const Basic = ({ children, ...props }: Partial<SelectProps>) => (
   </Select>
 );
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_SELECT_DOCS.select.scenes, {
     clearable: Clearable,
     composition: Composition,

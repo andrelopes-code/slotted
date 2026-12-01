@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -17,7 +17,7 @@ import { Grid, Scene } from './color-picker-demo';
 import { REACT_COLOR_PICKER_DOCS, REACT_COLOR_PICKER_TOKENS } from './color-picker.docs';
 import type { ColorFormat } from './color-picker.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_COLOR_PICKER_DOCS.colorPicker.scenes, {
     playground: Playground,
     field: FieldStory,

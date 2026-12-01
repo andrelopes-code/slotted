@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
@@ -13,7 +13,7 @@ import type { KbdSize, KbdVariant } from './kbd.types';
 const VARIANTS: readonly KbdVariant[] = ['raised', 'outline', 'soft', 'plain'];
 const SIZES: readonly KbdSize[] = ['xs', 'sm', 'md', 'lg'];
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_KBD_DOCS.kbd.scenes, {
     playground: Playground,
     variants: Variants,

@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -12,7 +12,7 @@ import { TabsDefaultsProvider } from './tabs-defaults';
 import { Tab, TabActions, TabList, TabPanel } from './tabs-parts';
 import { REACT_TABS_DOCS, REACT_TABS_TOKENS } from './tabs.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TABS_DOCS.tabs.scenes, {
     playground: Playground,
     activation: Activation,

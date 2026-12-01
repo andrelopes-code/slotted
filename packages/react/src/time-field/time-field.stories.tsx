@@ -2,7 +2,7 @@ import { plainTime } from '@slotted/core/date';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import type { PlainTime } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Clock } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -23,7 +23,7 @@ const QUARTER_PAST_NINE = plainTime(9, 15);
 const AFTERNOON = plainTime(14, 40);
 const LATE = plainTime(23, 0);
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TIME_FIELD_DOCS.timeField.scenes, {
     playground: Playground,
     locale: Locale,

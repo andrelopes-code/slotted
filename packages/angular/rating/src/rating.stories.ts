@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
@@ -25,7 +25,7 @@ interface RatingStoryArgs {
 /** The word for each star of a five-point scale, the first for no rating at all. */
 const WORDS = ['Tap a star', 'Terrible', 'Poor', 'Fair', 'Good', 'Excellent'];
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_RATING_DOCS.rating.scenes, {
     playground: Playground,
     half: Half,

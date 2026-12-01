@@ -5,7 +5,7 @@ import { SlProgressBar } from '@slotted/angular/progress-indicator';
 import { SlTextField } from '@slotted/angular/text-field';
 import { SlHeading, SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -78,7 +78,7 @@ interface LoadingOverlayStoryArgs {
   veil: LoadingOverlayVeil;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_LOADING_OVERLAY_DOCS.loadingOverlay.scenes, {
     playground: Playground,
     region: Region,

@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronsUpDown, ClipboardCheck, Search } from 'lucide-react';
 import { Fragment, useState } from 'react';
@@ -82,7 +82,7 @@ import {
 import { REACT_TOP_NAVIGATION_DOCS, REACT_TOP_NAVIGATION_TOKENS } from './top-navigation.docs';
 import type { TopNavigationPriority, TopNavigationProps } from './top-navigation.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TOP_NAVIGATION_DOCS.topNavigation.scenes, {
     playground: Playground,
     anatomy: Anatomy,

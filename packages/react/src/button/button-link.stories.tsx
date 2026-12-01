@@ -10,7 +10,7 @@ import { REACT_BUTTON_DOCS, REACT_BUTTON_TOKENS } from './button.docs';
 const ExternalIcon = () => <ExternalLink aria-hidden="true" focusable="false" strokeWidth={1.75} />;
 const ArrowIcon = () => <ArrowRight aria-hidden="true" focusable="false" strokeWidth={1.75} />;
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: States as never,
 });

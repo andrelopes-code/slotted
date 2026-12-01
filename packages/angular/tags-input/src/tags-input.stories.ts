@@ -1,6 +1,6 @@
 import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -35,7 +35,7 @@ interface TagsInputStoryArgs {
  * and answers its own width, and `data-columns` is a claim that it reads
  * correctly in a third of the page.
  */
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TAGS_INPUT_DOCS['tags-input'].scenes, {
     blur: Blur,
     composition: Composition,

@@ -32,7 +32,7 @@ import {
   lucideWarehouse,
 } from '@ng-icons/lucide';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlAvatar, SlAvatarFallback } from '@slotted/angular/avatar';
 import { SlBadge } from '@slotted/angular/badge';
 import {
@@ -1007,7 +1007,7 @@ const story = (template: string, extra: Record<string, unknown> = {}): StoryObj<
   }),
 });
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_APP_SHELL_DOCS.appShell.scenes, {
     playground: Playground,
     anatomy: AnatomyScene,

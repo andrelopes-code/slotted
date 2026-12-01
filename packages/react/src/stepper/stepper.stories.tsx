@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Stepper, useStepper } from './stepper';
@@ -7,7 +7,7 @@ import { StepperDefaultsProvider } from './stepper-defaults';
 import { StepperList, StepperPanel, StepperStep } from './stepper-parts';
 import { REACT_STEPPER_DOCS, REACT_STEPPER_TOKENS } from './stepper.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_STEPPER_DOCS.stepper.scenes, {
     playground: Playground,
     orientation: Orientation,

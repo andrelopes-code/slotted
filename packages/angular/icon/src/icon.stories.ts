@@ -43,7 +43,7 @@ const TONES: readonly IconTone[] = [
  */
 const PAINTED_TONES = TONES.filter((tone) => tone !== 'inherit');
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Sizes as never,
 });

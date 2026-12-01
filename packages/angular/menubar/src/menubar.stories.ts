@@ -6,7 +6,7 @@ import {
   SlMenuTrigger,
 } from '@slotted/angular/menu';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -47,7 +47,7 @@ const HELP = `
   </sl-menu>
 `;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_MENUBAR_DOCS.menubar.scenes, {
     bar: Bar,
     'checkbox-and-radio': Options,

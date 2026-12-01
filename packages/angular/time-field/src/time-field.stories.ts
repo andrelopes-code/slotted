@@ -3,7 +3,7 @@ import { plainTime } from '@slotted/core/date';
 import type { PlainTime } from '@slotted/core/date';
 import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -27,7 +27,7 @@ const AFTERNOON: PlainTime = plainTime(14, 40);
 const LATE: PlainTime = plainTime(23, 0);
 const MIDNIGHT_HALF: PlainTime = plainTime(0, 30);
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TIME_FIELD_DOCS.timeField.scenes, {
     playground: Playground,
     locale: Locale,

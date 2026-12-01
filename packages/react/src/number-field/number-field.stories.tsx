@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Package, Percent } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -14,7 +14,7 @@ import { Grid, Measure, Scene } from './number-field-demo';
 import { REACT_NUMBER_FIELD_DOCS, REACT_NUMBER_FIELD_TOKENS } from './number-field.docs';
 import type { NumberFieldHandle } from './number-field.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_NUMBER_FIELD_DOCS.numberField.scenes, {
     playground: Playground,
     sizes: Sizes,

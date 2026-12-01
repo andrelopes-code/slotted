@@ -20,7 +20,7 @@ const TONES: readonly TypographyTone[] = [
 const NOTE =
   'Three lines are kept and the rest is clipped. The whole string stays in the document, so a screen reader still reads it, a page search still finds it, and a selection still copies it. Only the picture is shorter.';
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Scale as never,
 });

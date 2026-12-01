@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -13,7 +13,7 @@ import { RadioGroupDefaultsProvider } from './radio-group-defaults';
 import { Radio } from './radio-group-parts';
 import { REACT_RADIO_GROUP_DOCS, REACT_RADIO_GROUP_TOKENS } from './radio-group.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_RADIO_GROUP_DOCS.radioGroup.scenes, {
     playground: Playground,
     orientation: Orientation,

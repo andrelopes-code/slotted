@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -277,7 +277,7 @@ class KeyboardDemo {
   }
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_PROMPT_COMPOSER_DOCS.promptComposer.scenes, {
     playground: Playground,
     chat: Chat,

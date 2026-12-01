@@ -1,6 +1,6 @@
 import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -54,7 +54,7 @@ interface MultiSelectStoryArgs {
  * truncates its chips and answers its own width — at a third of the page the
  * chips came out as `chec… ×`.
  */
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_MULTI_SELECT_DOCS['multi-select'].scenes, {
     chips: Chips,
     composition: Composition,

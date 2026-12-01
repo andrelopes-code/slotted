@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AtSign, BadgeCheck, ChevronDown, Ellipsis, Info, Lock, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -17,7 +17,7 @@ import { TextFieldDefaultsProvider } from './text-field-defaults';
 import { Grid, Measure, Scene } from './text-field-demo';
 import { REACT_TEXT_FIELD_DOCS, REACT_TEXT_FIELD_TOKENS } from './text-field.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TEXT_FIELD_DOCS.textField.scenes, {
     playground: Playground,
     sizes: Sizes,

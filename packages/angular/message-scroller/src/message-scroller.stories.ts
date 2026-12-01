@@ -9,7 +9,7 @@ import {
 } from '@slotted/angular/message';
 import type { MessageScrollerPosition } from '@slotted/core/message-scroller';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -271,7 +271,7 @@ const scene = (label: string, note: string, body: string) => `
 
 const page = (body: string) => `<div class="slotted-demo-grid" data-columns="1">${body}</div>`;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_MESSAGE_SCROLLER_DOCS.messageScroller.scenes, {
     playground: Playground,
     opening: Opening,

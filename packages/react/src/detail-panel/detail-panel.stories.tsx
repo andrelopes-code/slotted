@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -50,7 +50,7 @@ import type {
   DetailPanelProps,
 } from './detail-panel.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DETAIL_PANEL_DOCS.detailPanel.scenes, {
     playground: Playground,
     anatomy: Anatomy,

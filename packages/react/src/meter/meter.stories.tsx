@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
@@ -20,7 +20,7 @@ import { Meter } from './meter';
 import { REACT_METER_DOCS, REACT_METER_TOKENS } from './meter.docs';
 import type { MeterTone } from './meter.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_METER_DOCS.meter.scenes, {
     playground: Playground,
     tones: Tones,

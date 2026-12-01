@@ -17,7 +17,7 @@ import {
   type GridRange,
 } from '@slotted/core/grid';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -249,7 +249,7 @@ const Shipments = (props: Partial<DataGridProps<Shipment>>) => (
 
 /* ── Stories ───────────────────────────────────────────────────────────── */
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DATA_GRID_DOCS['data-grid'].scenes, {
     accessibility: Accessibility,
     activation: Activation,

@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { SlButton } from '@slotted/angular/button';
 import { SlCard, SlCardBody, SlCardHeader, SlCardMedia } from '@slotted/angular/card';
@@ -317,7 +317,7 @@ class ProductDemo {
   }
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_CAROUSEL_DOCS.carousel.scenes, {
     playground: Playground,
     orientation: Orientation,

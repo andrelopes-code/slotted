@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   CalendarDays,
@@ -45,7 +45,7 @@ import {
 import { REACT_NAVIGATION_MENU_DOCS, REACT_NAVIGATION_MENU_TOKENS } from './navigation-menu.docs';
 import type { NavigationMenuHandle, NavigationMenuProps } from './navigation-menu.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_NAVIGATION_MENU_DOCS.navigationMenu.scenes, {
     playground: Playground,
     anatomy: Anatomy,

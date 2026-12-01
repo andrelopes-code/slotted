@@ -2,7 +2,7 @@ import { plainDate, plainDateTime, plainTime } from '@slotted/core/date';
 import type { PlainDate, PlainTime } from '@slotted/core/date';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CalendarClock } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -25,7 +25,7 @@ const REFERENCE = plainDateTime(plainDate(2026, 9, 10), plainTime(14, 40));
 const LAST_NIGHT_OF_THE_MONTH = plainDateTime(plainDate(2026, 9, 30), plainTime(23, 0));
 const END_OF_JANUARY = plainDateTime(plainDate(2026, 1, 31), plainTime(15, 20));
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DATETIME_FIELD_DOCS.dateTimeField.scenes, {
     playground: Playground,
     locale: Locale,

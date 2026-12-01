@@ -15,7 +15,7 @@ import {
   type SavedViewsState,
 } from '@slotted/core/grid';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
@@ -392,7 +392,7 @@ function scene(label: string, note: string, body: string) {
   </section></div>`;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SAVED_VIEWS_DOCS.savedViews.scenes, {
     playground: Playground,
     'modified-and-revert': ModifiedAndRevert,

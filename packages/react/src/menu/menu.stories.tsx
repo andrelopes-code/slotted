@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArrowUpRight, Copy, File, Inbox, LogOut, Trash2, User } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -74,7 +74,7 @@ const CopyMark = () => <Copy aria-hidden="true" focusable="false" size={16} />;
 
 const ExternalMark = () => <ArrowUpRight aria-hidden="true" focusable="false" size={16} />;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_MENU_DOCS.menu.scenes, {
     'checkbox-items': CheckboxItems,
     commands: Commands,

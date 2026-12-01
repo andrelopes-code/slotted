@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Inbox } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -40,7 +40,7 @@ import { AppShellMain, AppShellProgress } from './app-shell-parts';
 import { REACT_APP_SHELL_DOCS, REACT_APP_SHELL_TOKENS } from './app-shell.docs';
 import type { AppShellHandle, AppShellOpenReason, AppShellProps } from './app-shell.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_APP_SHELL_DOCS.appShell.scenes, {
     playground: Playground,
     anatomy: AnatomyScene,

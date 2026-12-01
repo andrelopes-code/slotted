@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Field, FieldControl, FieldDescription, FieldLabel } from '../field';
@@ -13,7 +13,7 @@ import {
 } from './field-group-parts';
 import { REACT_FIELD_GROUP_DOCS, REACT_FIELD_GROUP_TOKENS } from './field-group.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_FIELD_GROUP_DOCS.fieldGroup.scenes, {
     playground: Playground,
     orientation: Orientation,

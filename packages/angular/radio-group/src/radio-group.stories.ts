@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { ReactiveFormsModule } from '@angular/forms';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
 import { SlGrid } from '@slotted/angular/grid';
@@ -26,7 +26,7 @@ interface RadioGroupStoryArgs {
   size: RadioGroupSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_RADIO_GROUP_DOCS.radioGroup.scenes, {
     playground: Playground,
     orientation: Orientation,

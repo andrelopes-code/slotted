@@ -69,7 +69,7 @@ const column: CSSProperties = {
 };
 const row: CSSProperties = { ...column, gap: 'var(--slotted-space-3)' };
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Separation as never,
 });

@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlBadge } from '@slotted/angular/badge';
 import { SlCard, SlCardBody } from '@slotted/angular/card';
 import { SlGrid } from '@slotted/angular/grid';
@@ -44,7 +44,7 @@ interface StatCardStoryArgs {
   status: StatCardValueStatus;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_STAT_CARD_DOCS['stat-card'].scenes, {
     playground: Playground,
     anatomy: Anatomy,

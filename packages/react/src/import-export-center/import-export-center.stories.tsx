@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { ImportExportJob } from '@slotted/core/import-export-center';
 import type { UploadContext } from '@slotted/core/upload';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -39,7 +39,7 @@ import type {
 } from './import-export-center.types';
 import { useJobToasts } from './use-job-toasts';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_IMPORT_EXPORT_CENTER_DOCS.importExportCenter.scenes, {
     playground: Playground,
     anatomy: Anatomy,

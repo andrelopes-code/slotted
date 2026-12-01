@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -12,7 +12,7 @@ import {
 } from './floating-panel';
 import { ANGULAR_FLOATING_PANEL_DOCS, ANGULAR_FLOATING_PANEL_TOKENS } from './floating-panel.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_FLOATING_PANEL_DOCS.floatingPanel.scenes, {
     playground: Playground,
     keyboard: Keyboard,

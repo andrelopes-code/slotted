@@ -6,7 +6,7 @@ import { SlChart, SlChartActions } from '@slotted/angular/chart';
 import { SlSelect, SlSelectItem } from '@slotted/angular/select';
 import { SlHeading, SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
@@ -24,7 +24,7 @@ interface FullscreenStoryArgs {
   navigationUI: 'auto' | 'show' | 'hide';
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_FULLSCREEN_DOCS.fullscreen.scenes, {
     playground: Playground,
     layout: Layout,

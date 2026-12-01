@@ -1,7 +1,7 @@
 import { dayOfWeek, plainDate, plainDateTime, plainTime } from '@slotted/core/date';
 import type { PlainDate, PlainDateTime, PlainTime } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -31,7 +31,7 @@ const PRESETS = [
 const isSaturday = (date: PlainDate) => dayOfWeek(date) === 6;
 const isNoon = ({ hour }: PlainTime) => hour === 12;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DATETIME_PICKER_DOCS.dateTimePicker.scenes, {
     playground: Playground,
     panel: Panel,

@@ -9,7 +9,7 @@ import type {
   TimeFilter,
 } from '@slotted/core/filter';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
 
@@ -65,7 +65,7 @@ import type {
 } from './table.types';
 import { REACT_TABLE_DOCS, REACT_TABLE_TOKENS } from './table.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TABLE_DOCS.table.scenes, {
     playground: Playground,
     variant: Variant,

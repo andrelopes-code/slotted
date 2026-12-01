@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
@@ -12,7 +12,7 @@ import { Highlight } from './highlight';
 import { HighlightDefaultsProvider } from './highlight-defaults';
 import { REACT_HIGHLIGHT_DOCS, REACT_HIGHLIGHT_TOKENS } from './highlight.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_HIGHLIGHT_DOCS.highlight.scenes, {
     playground: Playground,
     query: Query,

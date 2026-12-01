@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button, ButtonLink, ToggleButton } from '../button';
@@ -15,7 +15,7 @@ import { ToolbarOverflow } from './toolbar-overflow';
 import { ToolbarGroup, ToolbarItem, ToolbarSeparator, ToolbarSpacer } from './toolbar-parts';
 import { REACT_TOOLBAR_DOCS, REACT_TOOLBAR_TOKENS } from './toolbar.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TOOLBAR_DOCS.toolbar.scenes, {
     playground: Playground,
     orientation: Orientation,

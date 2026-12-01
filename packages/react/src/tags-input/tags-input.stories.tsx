@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -56,7 +56,7 @@ const Basic = (props: Partial<TagsInputProps>) => (
   <TagsInput aria-label="To" placeholder="Add a recipient" type="email" {...props} />
 );
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_TAGS_INPUT_DOCS['tags-input'].scenes, {
     blur: Blur,
     composition: Composition,

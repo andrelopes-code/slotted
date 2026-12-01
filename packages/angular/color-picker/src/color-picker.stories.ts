@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { SlField, SlFieldDescription, SlFieldLabel } from '@slotted/angular/field';
@@ -87,7 +87,7 @@ const scene = (
 const grid = (columns: 1 | 2 | 3, scenes: string) =>
   `<div class="slotted-demo-grid" data-columns="${String(columns)}">${scenes}</div>`;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_COLOR_PICKER_DOCS.colorPicker.scenes, {
     playground: Playground,
     field: FieldStory,

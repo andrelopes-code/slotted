@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   AlignCenter,
@@ -27,7 +27,7 @@ import {
   REACT_SEGMENTED_CONTROL_TOKENS,
 } from './segmented-control.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_SEGMENTED_CONTROL_DOCS.segmentedControl.scenes, {
     playground: Playground,
     sizes: Sizes,

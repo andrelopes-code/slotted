@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 
@@ -41,7 +41,7 @@ const STATUSES: readonly { status: StatusIndicatorStatus; words: string }[] = [
 
 const SIZES: readonly StatusIndicatorSize[] = ['sm', 'md', 'lg'];
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_STATUS_INDICATOR_DOCS.statusIndicator.scenes, {
     playground: Playground,
     statuses: Statuses,

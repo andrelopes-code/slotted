@@ -9,7 +9,7 @@ import {
   lucideWarehouse,
 } from '@ng-icons/lucide';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlAvatar, SlAvatarFallback } from '@slotted/angular/avatar';
 import { SlButton, SlButtonLink } from '@slotted/angular/button';
 import {
@@ -56,7 +56,7 @@ interface NavigationMenuStoryArgs {
   size: NavigationMenuSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_NAVIGATION_MENU_DOCS.navigationMenu.scenes, {
     playground: Playground,
     anatomy: Anatomy,

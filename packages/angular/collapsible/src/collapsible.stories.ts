@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlButton } from '@slotted/angular/button';
 import { SlSkeleton } from '@slotted/angular/skeleton';
 import { SlToolbar } from '@slotted/angular/toolbar';
@@ -38,7 +38,7 @@ interface CollapsibleStoryArgs {
   variant: CollapsibleVariant;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_COLLAPSIBLE_DOCS.collapsible.scenes, {
     playground: Playground,
     variant: Variant,

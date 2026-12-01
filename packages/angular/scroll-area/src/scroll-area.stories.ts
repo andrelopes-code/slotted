@@ -6,14 +6,14 @@ import { SlStack } from '@slotted/angular/stack';
 import { SlText } from '@slotted/angular/typography';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
 import { SlScrollArea, SlScrollAreaContent } from './scroll-area';
 import { ANGULAR_SCROLL_AREA_DOCS, ANGULAR_SCROLL_AREA_TOKENS } from './scroll-area.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SCROLL_AREA_DOCS.scrollArea.scenes, {
     playground: Playground,
     axis: Axis,

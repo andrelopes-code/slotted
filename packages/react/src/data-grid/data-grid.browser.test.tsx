@@ -289,7 +289,13 @@ describe('DataGrid group row scrolled sideways', () => {
             { id: 'group', label: 'Group', accessor: () => 'Northwind' },
             { id: 'payee', label: 'Payee', width: 300 },
             { id: 'note', label: 'Note', accessor: () => 'Settled', width: 300 },
-            { id: 'amount', label: 'Amount', kind: 'number', width: 120, aggregate },
+            {
+              id: 'amount',
+              label: 'Amount',
+              kind: 'number',
+              width: 120,
+              ...(aggregate === undefined ? {} : { aggregate }),
+            },
           ]}
           defaultColumnState={{ hidden: ['group'] }}
           defaultQuery={{ ...emptyQuery(), group: ['group'] }}

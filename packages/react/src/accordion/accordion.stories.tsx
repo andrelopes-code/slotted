@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 
@@ -17,7 +17,7 @@ import { AccordionDefaultsProvider } from './accordion-defaults';
 import { REACT_ACCORDION_DOCS, REACT_ACCORDION_TOKENS } from './accordion.docs';
 import type { AccordionHandle, AccordionProps } from './accordion.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_ACCORDION_DOCS.accordion.scenes, {
     playground: Playground,
     multiple: Multiple,

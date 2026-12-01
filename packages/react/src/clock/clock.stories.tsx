@@ -2,7 +2,7 @@ import { plainTime } from '@slotted/core/date';
 import type { PlainTime } from '@slotted/core/date';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -25,7 +25,7 @@ const APPOINTMENTS = [
 const isTaken = (time: PlainTime) => time.hour === 10 || time.hour === 15;
 const isLunch = (time: PlainTime) => time.hour === 12;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_CLOCK_DOCS.clock.scenes, {
     playground: Playground,
     steps: Steps,

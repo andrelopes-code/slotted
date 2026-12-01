@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   SlField,
@@ -37,7 +37,7 @@ interface TextFieldStoryArgs {
   variant: TextFieldVariant;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TEXT_FIELD_DOCS.textField.scenes, {
     playground: Playground,
     sizes: Sizes,

@@ -1,6 +1,6 @@
 import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { bindScenes, createReferencePage, isolated, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -39,7 +39,7 @@ interface ComboboxStoryArgs {
  * viewport box, so a popup opened in one scene cannot draw over the scene above
  * it.
  */
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_COMBOBOX_DOCS.combobox.scenes, {
     async: Async,
     autocomplete: Autocomplete,

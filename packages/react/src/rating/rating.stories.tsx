@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -16,7 +16,7 @@ function word(value: number | null, empty = 'No rating') {
   return value === null ? empty : (WORDS[Math.ceil(value) - 1] ?? empty);
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_RATING_DOCS.rating.scenes, {
     playground: Playground,
     half: Half,

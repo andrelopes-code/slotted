@@ -2,7 +2,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { SlButton } from '@slotted/angular/button';
 import { SlField, SlFieldDescription, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -17,7 +17,7 @@ interface SliderStoryArgs {
   valueLabel: SliderValueLabel;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_SLIDER_DOCS.slider.scenes, {
     playground: Playground,
     sizes: Sizes,

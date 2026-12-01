@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlButton } from '@slotted/angular/button';
 import {
   SlCollapsible,
@@ -37,7 +37,7 @@ interface AccordionStoryArgs {
   variant: AccordionVariant;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_ACCORDION_DOCS.accordion.scenes, {
     playground: Playground,
     multiple: Multiple,

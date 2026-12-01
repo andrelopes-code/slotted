@@ -1,7 +1,7 @@
 import { plainDate, plainDateTime, plainTime } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -33,7 +33,7 @@ const PRESETS = [
 const isTaken = ({ day }: PlainDate) => day === 19;
 const inDays = (seconds: number) => `${String(Math.ceil(seconds / 86_400))} billable days`;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DATETIME_RANGE_PICKER_DOCS.dateTimeRangePicker.scenes, {
     playground: Playground,
     panel: Panel,

@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -14,7 +14,7 @@ import { ImageDefaultsProvider } from './image-defaults';
 import { REACT_IMAGE_DOCS, REACT_IMAGE_TOKENS } from './image.docs';
 import type { ImageStatus } from './image.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_IMAGE_DOCS.image.scenes, {
     playground: Playground,
     sizing: Sizing,

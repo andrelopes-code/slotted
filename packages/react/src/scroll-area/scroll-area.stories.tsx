@@ -1,6 +1,6 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -25,7 +25,7 @@ import {
 import { REACT_SCROLL_AREA_DOCS, REACT_SCROLL_AREA_TOKENS } from './scroll-area.docs';
 import type { ScrollAreaHandle, ScrollAreaProps, ScrollPosition } from './scroll-area.types';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_SCROLL_AREA_DOCS.scrollArea.scenes, {
     playground: Playground,
     axis: Axis,

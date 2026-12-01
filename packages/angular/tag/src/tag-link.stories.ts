@@ -22,7 +22,7 @@ interface TagLinkStoryArgs {
 
 const IMPORTS = [SlTag, SlTagBody, SlTagGroup, SlTagRemove, SlVisuallyHidden];
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
 });
 

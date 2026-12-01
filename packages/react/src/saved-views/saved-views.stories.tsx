@@ -1,7 +1,7 @@
 import { serializeSavedViews, type SavedViewsState } from '@slotted/core/grid';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
 
@@ -25,7 +25,7 @@ import { REACT_SAVED_VIEWS_DOCS, REACT_SAVED_VIEWS_TOKENS } from './saved-views.
 import type { SavedViewsHandle } from './saved-views.types';
 import { usePersistedSavedViews } from './use-persisted-saved-views';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_SAVED_VIEWS_DOCS.savedViews.scenes, {
     playground: Playground,
     'modified-and-revert': ModifiedAndRevert,

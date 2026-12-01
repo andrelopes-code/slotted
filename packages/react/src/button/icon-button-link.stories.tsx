@@ -11,7 +11,7 @@ import { IconButtonLink } from './icon-button-link';
 const PreviousIcon = () => <ChevronLeft aria-hidden="true" focusable="false" strokeWidth={1.75} />;
 const NextIcon = () => <ChevronRight aria-hidden="true" focusable="false" strokeWidth={1.75} />;
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: States as never,
 });

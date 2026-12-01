@@ -1,7 +1,7 @@
 import { SlContainer } from '@slotted/angular/container';
 import { SlLink } from '@slotted/angular/link';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -126,7 +126,7 @@ ${wideTable}
 /** The stage every scene stands on: this family answers its own inline size. */
 const stage = (body: string) => `<div class="slotted-demo-stage" data-layout="block">${body}</div>`;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_PROSE_DOCS.prose.scenes, {
     playground: Playground,
     elements: Elements,

@@ -1,12 +1,12 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Link } from './link';
 import { LinkDefaultsProvider } from './link-defaults';
 import { REACT_LINK_DOCS, REACT_LINK_TOKENS } from './link.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_LINK_DOCS.link.scenes, {
     playground: Playground,
     underline: Underline,

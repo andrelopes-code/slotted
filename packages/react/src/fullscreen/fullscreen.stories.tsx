@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { createTranslator, fullscreenMessages } from '@slotted/core/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Presentation, X } from 'lucide-react';
@@ -37,7 +37,7 @@ const brlThousands = (value: number, locale: string | undefined) =>
     maximumFractionDigits: 0,
   }).format(value * 1000);
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_FULLSCREEN_DOCS.fullscreen.scenes, {
     playground: Playground,
     layout: Layout,

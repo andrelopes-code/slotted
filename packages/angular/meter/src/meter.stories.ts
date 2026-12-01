@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlGrid } from '@slotted/angular/grid';
 import { provideSlotted } from '@slotted/angular/i18n';
 import {
@@ -26,7 +26,7 @@ interface MeterStoryArgs {
   value: number;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_METER_DOCS.meter.scenes, {
     playground: Playground,
     tones: Tones,

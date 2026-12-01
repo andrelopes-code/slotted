@@ -39,7 +39,7 @@ import { SlSwitch } from '@slotted/angular/switch';
 import { SlTag, SlTagBody } from '@slotted/angular/tag';
 import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -64,7 +64,7 @@ interface TableStoryArgs {
   variant: 'plain' | 'ruled' | 'framed';
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_TABLE_DOCS.table.scenes, {
     playground: Playground,
     variant: Variant,

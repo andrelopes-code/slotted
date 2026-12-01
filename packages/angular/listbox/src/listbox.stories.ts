@@ -1,7 +1,7 @@
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
 import { SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -99,7 +99,7 @@ const scene = (label: string, note: string, body: string) => `
 
 const grid = (scenes: string) => `<div class="slotted-demo-grid">${scenes}</div>`;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_LISTBOX_DOCS.listbox.scenes, {
     playground: Playground,
     selection: Selection,

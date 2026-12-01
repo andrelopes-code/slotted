@@ -16,7 +16,7 @@ import { SlButton } from '@slotted/angular/button';
 import { SlMenu, SlMenuItem, SlMenuItemDescription, SlMenuTrigger } from '@slotted/angular/menu';
 import { SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -25,7 +25,7 @@ import { provideActionSheetDefaults } from './action-sheet-defaults';
 import { SL_ACTION_SHEET } from './action-sheet-parts';
 import { ANGULAR_ACTION_SHEET_DOCS, ANGULAR_ACTION_SHEET_TOKENS } from './action-sheet.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_ACTION_SHEET_DOCS['action-sheet'].scenes, {
     playground: Playground,
     destructive: Destructive,

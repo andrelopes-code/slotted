@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 
@@ -15,7 +15,7 @@ import {
   REACT_PROGRESS_INDICATOR_TOKENS,
 } from './progress-indicator.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_PROGRESS_INDICATOR_DOCS.progressIndicator.scenes, {
     playground: Playground,
     recipes: Recipes,

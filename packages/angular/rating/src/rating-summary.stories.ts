@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlText } from '@slotted/angular/typography';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
@@ -23,7 +23,7 @@ const STUDIO_MINI = [3, 0, 1, 0, 4];
 /** A cable nobody agrees about, with enough readings to trust the split. */
 const USB_CABLE = [40, 12, 10, 14, 60];
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_RATING_DOCS.ratingSummary.scenes, {
     playground: Playground,
     filter: Filter,

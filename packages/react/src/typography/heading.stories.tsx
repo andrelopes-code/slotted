@@ -10,7 +10,7 @@ import type { HeadingLevelValue } from './typography.types';
 
 const LEVELS: readonly HeadingLevelValue[] = [1, 2, 3, 4, 5, 6];
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Levels as never,
 });

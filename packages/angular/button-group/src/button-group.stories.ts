@@ -42,7 +42,7 @@ const demo = {
   row: 'display: grid; gap: var(--slotted-space-3); grid-template-columns: minmax(0, 1fr); justify-items: start',
 };
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Shape as never,
 });

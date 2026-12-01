@@ -1,7 +1,7 @@
 import { plainDate } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { provideSlotted } from '@slotted/angular/i18n';
@@ -28,7 +28,7 @@ const isWeekend = (date: PlainDate) => {
   return day === 0 || day === 6;
 };
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_CALENDAR_DOCS.calendar.scenes, {
     playground: Playground,
     selection: Selection,

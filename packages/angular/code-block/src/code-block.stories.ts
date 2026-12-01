@@ -2,7 +2,7 @@ import { SlButton } from '@slotted/angular/button';
 import { SlTab, SlTabList, SlTabPanel, SlTabs } from '@slotted/angular/tabs';
 import type { CodeLine } from '@slotted/core/code';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -123,7 +123,7 @@ interface CodeBlockStoryArgs {
   title: string;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_CODE_BLOCK_DOCS.codeBlock.scenes, {
     playground: Playground,
     highlight: Highlight,

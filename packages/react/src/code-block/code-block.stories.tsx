@@ -1,6 +1,6 @@
 import type { CodeLine } from '@slotted/core/code';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -116,7 +116,7 @@ function tokenize(code: string): CodeLine[] {
 }
 const highlight = async (code: string) => tokenize(code);
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_CODE_BLOCK_DOCS.codeBlock.scenes, {
     playground: Playground,
     highlight: Highlight,

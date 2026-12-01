@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '../button';
@@ -20,7 +20,7 @@ import {
 } from './action-bar-parts';
 import { REACT_ACTION_BAR_DOCS, REACT_ACTION_BAR_TOKENS } from './action-bar.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_ACTION_BAR_DOCS.actionBar.scenes, {
     playground: Playground,
     priority: Priority,

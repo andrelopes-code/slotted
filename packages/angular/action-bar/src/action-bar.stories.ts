@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlButton } from '@slotted/angular/button';
 import { SlInlineMessage } from '@slotted/angular/inline-message';
 import { SlMenuItem } from '@slotted/angular/menu';
@@ -27,7 +27,7 @@ interface ActionBarStoryArgs {
   variant: ActionBarVariant;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_ACTION_BAR_DOCS.actionBar.scenes, {
     playground: Playground,
     priority: Priority,

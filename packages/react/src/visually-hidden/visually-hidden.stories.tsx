@@ -6,7 +6,7 @@ import { Check, X } from 'lucide-react';
 import { VisuallyHidden } from './visually-hidden';
 import { REACT_VISUALLY_HIDDEN_DOCS, REACT_VISUALLY_HIDDEN_TOKENS } from './visually-hidden.docs';
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
 });
 

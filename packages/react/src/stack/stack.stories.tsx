@@ -46,7 +46,7 @@ function Frame({ children }: { children: ReactNode }) {
 
 const STEPS: readonly StackGap[] = [0, 2, 6, 9];
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Separation as never,
 });

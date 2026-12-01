@@ -1,7 +1,7 @@
 import { plainDate, plainYearMonth } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -24,7 +24,7 @@ const PRESETS = [
 const isWeekend = (date: PlainDate) =>
   new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay() % 6 === 0;
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DATE_PICKER_DOCS.datePicker.scenes, {
     playground: Playground,
     presets: Presets,

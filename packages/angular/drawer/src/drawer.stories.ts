@@ -3,7 +3,7 @@ import { SlSkeleton } from '@slotted/angular/skeleton';
 import { SlTextField } from '@slotted/angular/text-field';
 import { SlText } from '@slotted/angular/typography';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
@@ -32,7 +32,7 @@ interface DrawerStoryArgs {
   size: DrawerSize;
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(ANGULAR_DRAWER_DOCS.drawer.scenes, {
     playground: Playground,
     mode: Mode,

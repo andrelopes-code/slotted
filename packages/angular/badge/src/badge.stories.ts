@@ -76,7 +76,7 @@ const IMPORTS = [
   SlVisuallyHidden,
 ];
 
-const referenceStories: ReferencePageConfig['stories'] = () => ({
+const referenceStories = (): ReturnType<NonNullable<ReferencePageConfig['stories']>> => ({
   essential: Playground as never,
   matrix: Appearance as never,
 });

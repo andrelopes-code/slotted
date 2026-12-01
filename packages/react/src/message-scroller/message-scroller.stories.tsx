@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -254,7 +254,7 @@ function Chat({
   );
 }
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_MESSAGE_SCROLLER_DOCS.messageScroller.scenes, {
     playground: Playground,
     opening: Opening,
