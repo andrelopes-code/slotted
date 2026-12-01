@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -142,5 +143,26 @@ describe('renderGuidelinesIndex', () => {
       '| AF-01 | MUST | A region whose first answer has not arrived shows its pending state. | `async-feedback.md` |',
     );
     expect(out).not.toContain('AF-02');
+  });
+});
+
+/**
+ * RP-02 put a record's figures in two columns on a phone where OV-02 put an
+ * overview's in one list of rows: two forms of the same figures at the same
+ * width. Below 600 pixels both draw one panel of rows.
+ */
+describe('the figures of a record and of an overview on a phone', () => {
+  it('stand in no two-column form in any instruction', () => {
+    for (const file of ['record-pages.md', 'overviews.md']) {
+      const text = readFileSync(new URL(`../content/guidelines/${file}`, import.meta.url), 'utf8');
+      const instructions = text
+        .split('\n')
+        .filter((line) => /^(Rule|Do|Check|Verified in):/.test(line));
+
+      expect(
+        instructions.filter((line) => /two columns|two by two/i.test(line)),
+        file,
+      ).toEqual([]);
+    }
   });
 });

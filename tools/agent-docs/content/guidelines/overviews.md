@@ -32,7 +32,7 @@ Level: SHOULD
 Applies to: an overview in the compact size class
 Rule: Below 600 pixels the figures are one `list` of rows that are destinations — label, comparison, number — followed by the records to act on, the work in flight, the charts, and the history last.
 Why: Five cards two by two fill a phone's first screen before a single record is named, and each card's door wraps under its label below the label's floor.
-Do: Draw the same figures as `list-item` rows whose content is the link and whose `end` holds the number, and place the regions by one grid whose areas change at the expanded size class.
+Do: Draw the same figures as rows: a `stat-card` group draws them as one panel in the compact size class — the figure that asks for attention leads, every other figure is a row of label, number and comparison — and `list-item` rows whose content is the link and whose `end` holds the number do the same where each figure is a destination. Place the regions by one grid whose areas change at the expanded size class. RP-02 draws a record's figures in the same panel.
 Don't: Keep the desk's card grid on a phone, or put the charts above the records a reader acts on.
 Seen in: Nexora · Inventory overview at 390 pixels, five cards filling the first screen · corrected
 Check: At 390 pixels with a coarse pointer, the first screen holds the four figures as rows at least a touch target tall and the heading of the records to act on.

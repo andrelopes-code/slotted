@@ -63,13 +63,13 @@ Check: With the record loaded, the title row reads the visual, the name, two sma
 
 Level: SHOULD
 Applies to: the numeric facts a record page shows — exposure, balances, counts
-Rule: The record's figures are `stat-card`s in a `grid` at the top of the page body, before the section's content, and they stay while the section changes; the header's collapsible area does not hold them.
+Rule: The record's figures are `stat-card`s in a `stat-card` group at the top of the page body, before the section's content, and they stay while the section changes; the header's collapsible area does not hold them.
 Why: The header's content part is a column with a measure for prose; four figures in it stacked to one narrow column. In the body, above the switch, the figures read on every section and the header keeps only the title and the tabs.
-Do: Four cards at the small size in a grid that drops to two columns on a phone; each card carries the figure, its unit and one comparison line ("of R$135,000", "3 of 4 open invoices"). A threshold the domain states is said in the card's comparison line once it is crossed ("above 90% of $500,000", "under 22%: Sales approval"), in words that keep the line to one: the family's `tone` is the tone it hands to its trend and paints nothing on a card without one.
+Do: Four cards at the small size in the group, which draws a grid of four columns on a desk. In the compact size class the group draws the figures as one panel (OV-02): the first figure in `attention` (danger before warning), else the first figure, leads at the figure size; every other figure is a row with its label and value on one line and its comparison under them, across the row's width. Each card carries the figure, its unit and one comparison line ("of R$135,000", "3 of 4 open invoices"). A threshold the domain states is said in the card's comparison line once it is crossed ("above 90% of $500,000", "under 22%: Sales approval"), in words that keep the line to one: the family's `tone` is the tone it hands to its trend and paints nothing on a card without one.
 Don't: Draw the figures in the header area, or under one section only.
 Seen in: Nexora · Customer 360, four cards stacked in the header's content at 160 pixels · corrected; thirty cards across the modules bound a `tone` that painted nothing (ledger row "stat-card, tone is the trend's") · corrected
-Verified in: Switch sections: the four cards stay; at 390 pixels they stand two by two. Open an account above 90 percent of its limit: the credit card's comparison says so
-Check: Switch sections: the figures stay; at 390 pixels they stand two by two. A figure past a threshold the domain states says so in its comparison line.
+Verified in: Switch sections: the four cards stay; at 390 pixels they stand as one panel. Open an account above 90 percent of its limit: the credit card's comparison says so
+Check: Switch sections: the figures stay; at 390 pixels the figures stand as one panel, no comparison wraps and every row has one height. A figure past a threshold the domain states says so in its comparison line.
 
 ### RP-03 · Related records are the header's tabs, each a table
 
