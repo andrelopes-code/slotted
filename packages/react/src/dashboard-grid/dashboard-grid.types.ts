@@ -64,6 +64,8 @@ export type DashboardGridRootProps = ComponentPropsWithRef<'div'> & {
   'data-editing'?: '' | undefined;
 };
 
+export type DashboardNarrowOrder = 'layout' | 'children';
+
 export interface DashboardGridProps extends Omit<
   ComponentPropsWithRef<'div'>,
   'children' | 'defaultValue' | 'onChange' | 'ref'
@@ -88,6 +90,13 @@ export interface DashboardGridProps extends Omit<
    * beside a navigation rail is narrower than its page, so a lower threshold keeps its layout.
    */
   expandedFrom?: number | undefined;
+  /**
+   * The order of the medium and compact classes. `layout`, the default, flows the expanded
+   * layout's rows and columns. `children` flows the visible widgets in the order they are written
+   * and leaves the stored cells to the expanded class: there a widget can be hidden and not moved
+   * or resized, and a hide or a show changes its own entry alone.
+   */
+  narrowOrder?: DashboardNarrowOrder | undefined;
   /** The level of every widget's title. Default `auto`: one rank under the heading around the grid. */
   headingLevel?: DashboardHeadingLevel | undefined;
   /** Words laid over the catalog of the language in force, key by key. */

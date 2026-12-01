@@ -58,6 +58,7 @@ import {
   dashboardKeyIntent,
   editStatusSentences,
   handleShortcuts,
+  inChildOrder,
   layoutsEqual,
   materializeLayout,
   measureTiles,
@@ -72,6 +73,7 @@ import {
   resolveColumns,
   resolveTiles,
   setTileHidden,
+  setTileHiddenInPlace,
   sizeClassOf,
   spanFromTravel,
   swapTiles,
@@ -107,6 +109,7 @@ import {
   type DashboardHeadingLevel,
   type DashboardLayoutReason,
   type DashboardLayoutRequest,
+  type DashboardNarrowOrder,
 } from './dashboard-grid-defaults';
 import { SlDashboardPart, SlDashboardWidget } from './dashboard-widget';
 
@@ -798,6 +801,13 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
    * beside a navigation rail is narrower than its page, so a lower threshold keeps its layout.
    */
   readonly expandedFrom = input<number | undefined>(undefined);
+  /**
+   * The order of the medium and compact classes. `layout`, the default, flows the expanded
+   * layout's rows and columns. `children` flows the visible widgets in the order they are written
+   * and leaves the stored cells to the expanded class: there a widget can be hidden and not moved
+   * or resized, and a hide or a show changes its own entry alone.
+   */
+  readonly narrowOrder = input<DashboardNarrowOrder>('layout');
   readonly headingLevel = input<DashboardHeadingLevel | undefined>(undefined);
   /** Words laid over the catalog of the language in force, key by key. */
   readonly messages = input<PartialMessages<DashboardGridMessages> | undefined>(undefined);
@@ -845,8 +855,15 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
   private readonly byKey = computed(
     () => new Map(this.widgets().map((widget) => [widget.value(), widget])),
   );
-  private readonly tiles = computed(() =>
+  private readonly placed = computed(() =>
     resolveTiles(this.currentLayout(), this.specs(), this.grid()),
+  );
+  /* Below the expanded class a grid in the order of its children leaves the stored cells alone. */
+  private readonly inPlace = computed(
+    () => this.narrowOrder() === 'children' && this.drawnClass() !== 'expanded',
+  );
+  private readonly tiles = computed(() =>
+    this.inPlace() ? inChildOrder(this.placed(), this.specs()) : this.placed(),
   );
   private readonly visible = computed(() => this.tiles().filter((tile) => !tile.hidden));
   protected readonly hiddenTiles = computed(() => this.tiles().filter((tile) => tile.hidden));
@@ -1113,8 +1130,11 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
     source: unknown,
     message: (layout: DashboardLayout) => string,
   ): boolean {
-    const full = this.full(next);
-    const previous = this.full(this.currentLayout());
+    /* A hide or a show in place carries the entries as stored: materialized, the widgets under
+       the one hidden rose in the expanded layout. */
+    const asStored = this.inPlace() && (change.kind === 'hide' || change.kind === 'show');
+    const full = asStored ? next : this.full(next);
+    const previous = asStored ? this.currentLayout() : this.full(this.currentLayout());
     if (layoutsEqual(full, previous)) return false;
     if (this.flipFrom === null) this.measureAll();
     const request = makeRequest(full, previous, reason, source, { change });
@@ -1235,7 +1255,8 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
     const tile = visible[at];
     if (tile === undefined || !tile.removable) return;
     this.focusAfter = (visible[at + 1] ?? visible[at - 1])?.key ?? ADD;
-    const next = setTileHidden(this.currentLayout(), this.specs(), this.grid(), key, true);
+    const hideIn = this.inPlace() ? setTileHiddenInPlace : setTileHidden;
+    const next = hideIn(this.currentLayout(), this.specs(), this.grid(), key, true);
     const done = this.change(next, reason, { kind: 'hide', key }, source, () =>
       this.t('hidden', { title: this.titleOf(key) }),
     );
@@ -1244,7 +1265,8 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
 
   protected show(key: string, reason: DashboardLayoutReason, source?: unknown) {
     this.focusAfter = key;
-    const next = setTileHidden(this.currentLayout(), this.specs(), this.grid(), key, false);
+    const showIn = this.inPlace() ? setTileHiddenInPlace : setTileHidden;
+    const next = showIn(this.currentLayout(), this.specs(), this.grid(), key, false);
     this.change(next, reason, { kind: 'show', key }, source, () =>
       this.t('shown', { title: this.titleOf(key) }),
     );

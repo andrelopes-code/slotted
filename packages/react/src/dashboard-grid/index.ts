@@ -22,6 +22,7 @@ export type {
   DashboardLayoutItem,
   DashboardLayoutReason,
   DashboardLayoutRequest,
+  DashboardNarrowOrder,
   DashboardWidgetProps,
   DashboardWidgetRootProps,
   DashboardWidgetStatus,

@@ -13,6 +13,9 @@ export type {
   DashboardLayoutItem,
 } from '@slotted/core/dashboard-grid';
 
+/** What the medium and compact classes flow: the expanded layout's order, or the children's. */
+export type DashboardNarrowOrder = 'layout' | 'children';
+
 /** `auto` follows the heading outline, as `slSection` does, and is never above 2. */
 export type DashboardHeadingLevel = 'auto' | 2 | 3 | 4 | 5 | 6;
 

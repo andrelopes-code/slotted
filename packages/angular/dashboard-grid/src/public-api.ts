@@ -26,6 +26,7 @@ export type {
   DashboardLayoutItem,
   DashboardLayoutReason,
   DashboardLayoutRequest,
+  DashboardNarrowOrder,
   DashboardWidgetStatus,
 } from './dashboard-grid-defaults';
 export { persistedDashboardLayout } from './persisted-dashboard-layout';

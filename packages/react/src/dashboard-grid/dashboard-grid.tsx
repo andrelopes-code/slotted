@@ -7,6 +7,7 @@ import {
   DASHBOARD_SUBROWS,
   dashboardKeyIntent,
   gridStyle,
+  inChildOrder,
   layoutsEqual,
   materializeLayout,
   measureTiles,
@@ -20,6 +21,7 @@ import {
   resolveColumns,
   resolveTiles,
   setTileHidden,
+  setTileHiddenInPlace,
   observeContentSpan,
   sizeClassOf,
   spanFromTravel,
@@ -288,6 +290,7 @@ export function DashboardGrid({
   headingLevel: headingLevelProp,
   layout: layoutProp,
   messages,
+  narrowOrder = 'layout',
   onEditingChange,
   onLayoutChange,
   ref,
@@ -384,8 +387,7 @@ export function DashboardGrid({
     onEditingChange as ((value: boolean, request: DashboardEditingRequest) => void) | undefined,
   );
 
-  const tiles = useMemo(() => resolveTiles(layout, widgets, grid), [layout, widgets, grid]);
-  const visible = useMemo(() => tiles.filter((tile) => !tile.hidden), [tiles]);
+  const placed = useMemo(() => resolveTiles(layout, widgets, grid), [layout, widgets, grid]);
 
   const [gesture, setGestureState] = useState<Gesture | null>(null);
   const gestureRef = useRef<Gesture | null>(null);
@@ -456,6 +458,13 @@ export function DashboardGrid({
      Once measured it is written on the root, and the stylesheet follows it. */
   const [measuredClass, setMeasuredClass] = useState<DashboardSizeClass | null>(null);
   const drawnClass = measuredClass ?? 'expanded';
+  /* Below the expanded class a grid in the order of its children leaves the stored cells alone. */
+  const inPlace = narrowOrder === 'children' && drawnClass !== 'expanded';
+  const tiles = useMemo(
+    () => (inPlace ? inChildOrder(placed, widgets) : placed),
+    [inPlace, placed, widgets],
+  );
+  const visible = useMemo(() => tiles.filter((tile) => !tile.hidden), [tiles]);
   useEffect(() => {
     if (!root || typeof ResizeObserver === 'undefined') return;
     const measure = () =>
@@ -500,8 +509,19 @@ export function DashboardGrid({
     [root],
   );
 
-  const live = useRef({ layout, widgets, grid, tiles, visible, t, dragT, titles, editing });
-  live.current = { layout, widgets, grid, tiles, visible, t, dragT, titles, editing };
+  const live = useRef({
+    layout,
+    widgets,
+    grid,
+    tiles,
+    visible,
+    inPlace,
+    t,
+    dragT,
+    titles,
+    editing,
+  });
+  live.current = { layout, widgets, grid, tiles, visible, inPlace, t, dragT, titles, editing };
 
   const titleOf = useCallback((key: string) => live.current.titles.get(key) ?? key, []);
 
@@ -514,8 +534,12 @@ export function DashboardGrid({
       message: (layout: DashboardLayout) => string,
     ) => {
       const now = live.current;
-      const full = materializeLayout(next, now.widgets, now.grid);
-      if (layoutsEqual(full, materializeLayout(now.layout, now.widgets, now.grid))) return false;
+      /* A hide or a show in place carries the entries as stored: materialized, the widgets under
+         the one hidden rose in the expanded layout. */
+      const asStored = now.inPlace && (what.kind === 'hide' || what.kind === 'show');
+      const full = asStored ? next : materializeLayout(next, now.widgets, now.grid);
+      const before = asStored ? now.layout : materializeLayout(now.layout, now.widgets, now.grid);
+      if (layoutsEqual(full, before)) return false;
       if (flipFrom.current === null) measureAll();
       const accepted = requestLayout(full, reason, source, { change: what });
       if (!accepted) {
@@ -604,7 +628,13 @@ export function DashboardGrid({
       if (tile === undefined || !tile.removable) return;
       const neighbour = now.visible[at + 1] ?? now.visible[at - 1];
       focusAfter.current = neighbour?.key ?? `${GRID}:add`;
-      const next = setTileHidden(now.layout, now.widgets, now.grid, key, true);
+      const next = (now.inPlace ? setTileHiddenInPlace : setTileHidden)(
+        now.layout,
+        now.widgets,
+        now.grid,
+        key,
+        true,
+      );
       const done = change(next, reason, { kind: 'hide', key }, source, () =>
         now.t('hidden', { title: titleOf(key) }),
       );
@@ -617,7 +647,13 @@ export function DashboardGrid({
     (key: string, reason: DashboardLayoutReason, source?: Event) => {
       const now = live.current;
       focusAfter.current = key;
-      const next = setTileHidden(now.layout, now.widgets, now.grid, key, false);
+      const next = (now.inPlace ? setTileHiddenInPlace : setTileHidden)(
+        now.layout,
+        now.widgets,
+        now.grid,
+        key,
+        false,
+      );
       change(next, reason, { kind: 'show', key }, source, () =>
         now.t('shown', { title: titleOf(key) }),
       );

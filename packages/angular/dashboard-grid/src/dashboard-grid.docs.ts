@@ -457,6 +457,13 @@ export const ANGULAR_DASHBOARD_GRID_DOCS = {
         'The grid’s own width, in pixels, from which the expanded class applies; a grid beside a navigation rail keeps its layout with a lower value',
       ],
       [
+        'narrowOrder',
+        "'layout' | 'children'",
+        "'layout'",
+        '[slDashboardGrid]',
+        'What the medium and compact classes flow: layout, the expanded layout’s rows and columns; children, the visible widgets in the order they are written, where a widget can be hidden and not moved or resized, and a hide or a show changes its own entry alone',
+      ],
+      [
         'messages',
         'Partial<DashboardGridMessages>',
         '—',

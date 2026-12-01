@@ -806,3 +806,93 @@ describe('SlDashboardWidget help', () => {
     expect(host.querySelector('[data-key="revenue"] [data-part="title-row"]')).toBeNull();
   });
 });
+
+/* The reproduction of the finding: `c` and `a` stored for a wide screen, `b` and `d` not. */
+const NARROW_LAYOUT: DashboardLayout = [
+  { key: 'c', x: 0, y: 0, w: 6, h: 4 },
+  { key: 'a', x: 8, y: 9, w: 4, h: 8 },
+];
+
+@Component({
+  imports: [SlDashboardGrid, SlDashboardWidget],
+  template: `<div
+    slDashboardGrid
+    aria-label="Figures"
+    [defaultLayout]="layout"
+    [defaultEditing]="true"
+    [narrowOrder]="narrowOrder()"
+    (layoutChangeRequest)="requests.push($event)"
+  >
+    @for (key of keys; track key) {
+      <sl-dashboard-widget [value]="key" [title]="key" defaultColumns="4" defaultRows="2" />
+    }
+  </div>`,
+})
+class NarrowHost {
+  readonly layout = NARROW_LAYOUT;
+  readonly keys = ['a', 'b', 'c', 'd'];
+  readonly narrowOrder = signal<'layout' | 'children'>('children');
+  readonly requests: DashboardLayoutRequest[] = [];
+}
+
+/**
+ * Below the expanded class the grid flowed the widgets in the order of the
+ * expanded layout, and a widget it did not name took whichever gap that
+ * layout left. `narrowOrder="children"` flows them in the order the page wrote.
+ */
+describe('SlDashboardGrid drawn in the order of its children below the expanded class', () => {
+  async function narrow(order: 'layout' | 'children') {
+    /* jsdom lays nothing out: the grid is 390 pixels wide, measured once. */
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(390);
+    const fixture = TestBed.createComponent(NarrowHost);
+    fixture.componentInstance.narrowOrder.set(order);
+    await settle(fixture);
+    await settle(fixture);
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    return fixture;
+  }
+
+  const keys = () =>
+    [...document.querySelectorAll('[data-part="widget"]')].map((li) => li.getAttribute('data-key'));
+
+  it('flows the widgets in the order of the children', async () => {
+    await narrow('children');
+
+    expect(root().getAttribute('data-size-class')).toBe('compact');
+    expect(keys()).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('keeps the order of the expanded layout by default', async () => {
+    await narrow('layout');
+
+    expect(keys()).not.toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('lets a widget be hidden, and not moved or resized', async () => {
+    await narrow('children');
+
+    expect(widget('a').hasAttribute('data-movable')).toBe(false);
+    expect(widget('a').hasAttribute('data-resizable')).toBe(false);
+    expect(handle('a')).not.toBeNull();
+    expect(part('edit-status').textContent).not.toMatch(/mov|resiz/i);
+  });
+
+  it('hides a widget by its own entry, and leaves the expanded cells as stored', async () => {
+    const fixture = await narrow('children');
+
+    press(handle('a'), { key: 'Delete' });
+    await settle(fixture);
+
+    const [request] = fixture.componentInstance.requests;
+    expect(request?.change).toEqual({ kind: 'hide', key: 'a' });
+    expect(request?.value).toEqual([NARROW_LAYOUT[0], { ...NARROW_LAYOUT[1], hidden: true }]);
+  });
+});

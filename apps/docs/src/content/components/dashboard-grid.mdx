@@ -61,6 +61,8 @@ A widget can lead to its own page or view. `detailHref` draws a link with the ex
 
 The grid reads its own inline size, not the viewport's. From 1024 pixels, the expanded class places each widget at its cell. From 600 pixels, the medium class flows the same order and each widget takes a half or the whole of the row. Below 600 pixels, the compact class is one column and each widget is as tall as its content. `columns` takes a number for the expanded class or `{ expanded, medium, compact }`, and `expandedFrom` moves the expanded threshold, in pixels of the grid's inline size. Resize the window to see the three classes of this grid, which uses an 800-pixel threshold.
 
+`narrowOrder="children"` flows the medium and compact classes in the order the widgets are written instead, for a page that writes its widgets for a narrow reader or draws other widgets on a phone. The stored cells then belong to the expanded class alone: below it a widget can be hidden but not moved or resized, and a hide or a show changes that widget's own entry and no other.
+
 <Example name="responsive" wide />
 
 ## Persisting the layout
