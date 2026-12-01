@@ -35,7 +35,8 @@
     "test:i18n": "node --test scripts/verify-i18n.test.mjs && node scripts/verify-i18n.mjs",
     "check": "node scripts/run-gates.mjs format:changed lint:changed typecheck test:contracts test:package-layers test:release test:docs test:i18n test:language",
     "check:affected": "pnpm check && turbo run verify --affected",
-    "check:full": "node scripts/run-gates.mjs format:check lint typecheck test:contracts test:package-layers test:release test:docs test:i18n test:language && turbo run verify && pnpm --filter @slotted/react test:perf",
+    "check:full": "pnpm check:gates && turbo run verify && pnpm --filter @slotted/react test:perf",
+    "check:gates": "node scripts/run-gates.mjs format:check lint typecheck test:contracts test:package-layers test:release test:docs test:i18n test:language",
     "eval:agent-docs": "node tools/agent-docs/bin/eval.mjs"
   },
   "devDependencies": {

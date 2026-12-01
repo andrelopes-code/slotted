@@ -5,6 +5,27 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "@slotted/theme#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/themes/src/default/values.json",
+        "$TURBO_ROOT$/packages/styles/src/*/*.tokens.json",
+        "$TURBO_ROOT$/packages/styles/src/*/*.css",
+        "$TURBO_ROOT$/specs/components/*/contract.json"
+      ]
+    },
+    "@slotted/themes#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/token-foundation.md",
+        "$TURBO_ROOT$/scripts/generate-icon-glyphs.mjs",
+        "$TURBO_ROOT$/scripts/glyph-ink.mjs"
+      ]
+    },
     "@slotted/angular#build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
@@ -41,21 +62,27 @@
       "persistent": true
     },
     "verify": {
-      "dependsOn": ["^verify"],
-      "outputs": ["dist/**", "coverage/**"]
+      "dependsOn": ["build", "^build"],
+      "outputs": ["coverage/**"]
     },
     "@slotted/agent-docs#verify": {
       "dependsOn": [
-        "^verify",
-        "@slotted/core#verify",
-        "@slotted/theme#verify",
-        "@slotted/themes#verify"
+        "build",
+        "^build",
+        "@slotted/core#build",
+        "@slotted/theme#build",
+        "@slotted/themes#build",
+        "@slotted/react#build"
       ],
-      "outputs": ["dist/**", "coverage/**"]
+      "outputs": ["coverage/**"]
+    },
+    "@slotted/react#verify": {
+      "dependsOn": ["build", "^build", "@slotted/themes#build"],
+      "outputs": ["coverage/**"]
     },
     "@slotted/theme#verify": {
-      "dependsOn": ["^verify"],
-      "outputs": ["dist/**", "coverage/**"],
+      "dependsOn": ["build", "^build"],
+      "outputs": ["coverage/**"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/packages/themes/src/default/values.json",
@@ -65,18 +92,14 @@
       ]
     },
     "@slotted/themes#verify": {
-      "dependsOn": ["^verify"],
-      "outputs": ["dist/**", "coverage/**"],
+      "dependsOn": ["build", "^build"],
+      "outputs": ["coverage/**"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/docs/token-foundation.md",
         "$TURBO_ROOT$/scripts/generate-icon-glyphs.mjs",
         "$TURBO_ROOT$/scripts/glyph-ink.mjs"
       ]
-    },
-    "@slotted/docs#verify": {
-      "dependsOn": ["^verify", "@slotted/react#verify", "@slotted/angular#verify"],
-      "outputs": ["dist/**"]
     }
   }
 }

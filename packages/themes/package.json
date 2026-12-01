@@ -32,7 +32,7 @@
     "build": "node ../../scripts/generate-icon-glyphs.mjs --theme src/default && slotted-build-theme src/default/theme.mjs --out dist",
     "test": "node --test test/*.test.mjs",
     "typecheck": "node --check src/default/theme.mjs && node --check test/theme.test.mjs && node --check test/default-theme.test.mjs && node --check test/reproduction.test.mjs && node --check test/resolve.test.mjs && node --check test/foundation-doc.test.mjs",
-    "verify": "pnpm build && pnpm test && pnpm typecheck"
+    "verify": "pnpm test && pnpm typecheck"
   },
   "peerDependencies": {
     "@slotted/theme": "workspace:*"

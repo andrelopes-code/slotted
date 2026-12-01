@@ -26,9 +26,11 @@
   "sideEffects": false,
   "scripts": {
     "build": "ng build slotted-angular && node ../../tools/agent-docs/bin/build.mjs --binding angular --out dist/docs",
-    "test": "ng test slotted-angular --watch=false && pnpm build && node --test src/bundle.styles.test.mjs src/bundle.boundaries.test.mjs src/entry-points.source.test.mjs",
+    "test": "pnpm test:unit && pnpm build && pnpm test:bundle",
+    "test:unit": "ng test slotted-angular --watch=false",
+    "test:bundle": "node --test src/bundle.styles.test.mjs src/bundle.boundaries.test.mjs src/entry-points.source.test.mjs",
     "typecheck": "ng build slotted-angular --configuration development",
-    "verify": "pnpm test && pnpm build"
+    "verify": "pnpm test:unit && pnpm test:bundle"
   },
   "peerDependencies": {
     "@angular/common": ">=22.1.0 <23",

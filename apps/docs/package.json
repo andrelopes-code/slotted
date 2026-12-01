@@ -14,7 +14,7 @@
     "test:sections": "node --test scripts/page-sections.test.mjs",
     "test:routes": "node scripts/family-routes.mjs --check",
     "typecheck": "astro check",
-    "verify": "pnpm test:routes && pnpm typecheck && pnpm build && pnpm test:fonts && pnpm test:outputs && pnpm test:parity && pnpm test:sections"
+    "verify": "pnpm test:routes && pnpm typecheck && node --test scripts/appearance-fonts.test.mjs scripts/agent-outputs.test.mjs scripts/example-parity.test.mjs scripts/page-sections.test.mjs"
   },
   "dependencies": {
     "@angular/common": "22.1.7",

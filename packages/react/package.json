@@ -571,7 +571,7 @@
     "test:browser": "vitest run --project browser",
     "test:perf": "vitest run --config vitest.perf.config.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit --pretty false",
-    "verify": "pnpm test && pnpm test:browser && pnpm typecheck && pnpm build"
+    "verify": "pnpm test && pnpm test:browser && pnpm typecheck"
   },
   "peerDependencies": {
     "@slotted/core": "workspace:*",

@@ -15,11 +15,39 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate
+    name: ${{ matrix.name }}
     # The release commit changes only the versions and CHANGELOG.md of a commit
     # CI already passed; `pnpm release` refuses to cut one from anything else.
     if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-24.04
+    # `pnpm check:full`, split so its slowest parts run on runners of their own:
+    # the gates, React's two suites, Angular, the docs site and every other package.
+    # Each job builds only what its checks read; the Docs job builds React and Angular.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Gates
+            run: pnpm exec turbo run build --filter='!@slotted/docs' && pnpm check:gates
+          - name: React unit
+            run: >-
+              pnpm exec turbo run build --filter='@slotted/react^...' &&
+              pnpm --filter @slotted/react test &&
+              pnpm --filter @slotted/react typecheck
+          - name: React browser
+            chromium: true
+            run: >-
+              pnpm exec turbo run build --filter='@slotted/react^...' --filter=@slotted/themes &&
+              pnpm --filter @slotted/react test:browser &&
+              pnpm --filter @slotted/react test:perf
+          - name: Angular
+            run: pnpm exec turbo run verify --filter=@slotted/angular
+          - name: Docs
+            run: pnpm exec turbo run verify --filter=@slotted/docs
+          - name: Packages
+            run: >-
+              pnpm exec turbo run verify
+              --filter='!@slotted/react' --filter='!@slotted/angular' --filter='!@slotted/docs'
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -38,12 +66,8 @@ jobs:
 
       # The React package's `*.browser.test.tsx` run in Chromium.
       - name: Install Chromium
+        if: ${{ matrix.chromium }}
         run: pnpm --filter @slotted/react exec playwright install --with-deps chromium
 
-      # `pnpm typecheck` reads each package's declarations through `exports`,
-      # which a clean checkout has not built yet.
-      - name: Build packages
-        run: pnpm build
-
-      - name: Validate repository
-        run: pnpm check:full
+      - name: Validate
+        run: ${{ matrix.run }}

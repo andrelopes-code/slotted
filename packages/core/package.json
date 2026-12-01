@@ -325,7 +325,7 @@
     "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/add-declaration-extensions.mjs dist/types",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit --pretty false",
-    "verify": "pnpm test && pnpm typecheck && pnpm build"
+    "verify": "pnpm test && pnpm typecheck"
   },
   "devDependencies": {
     "@slotted/theme": "workspace:*",
