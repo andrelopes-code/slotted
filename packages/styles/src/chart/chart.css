@@ -171,14 +171,14 @@
   [data-ui-chart] > [data-part-header] {
     /* The controls sit on the title's first line and hang past their box by
        the difference, so the row does not grow the header. The actions and
-       the toolbar share it, which is what puts them on one center. */
-    --_control-bleed: calc(
-      (
-          var(--slotted-font-size-lg, 1rem) * var(--slotted-line-height-lg, 1.5) -
-            var(--slotted-control-height-sm, 1.75rem)
-        ) /
-        2
+       the toolbar share it, which is what puts them on one center. A small
+       control keeps its fine-pointer height on every pointer. */
+    --_control-box: var(
+      --slotted-control-fine-height-sm,
+      var(--slotted-control-height-sm, 1.75rem)
     );
+    --_title-line: calc(var(--slotted-font-size-lg, 1rem) * var(--slotted-line-height-lg, 1.5));
+    --_control-bleed: calc((var(--_title-line) - var(--_control-box)) / 2);
 
     align-items: start;
     display: flex;
@@ -231,6 +231,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  [data-ui-chart][data-variant='card'] > [data-part-header] {
+    --_title-line: calc(var(--slotted-font-size-md, 0.875rem) * var(--slotted-line-height-md, 1.5));
   }
 
   [data-ui-chart][data-variant='card'] > [data-part-header] [data-part-title] {
@@ -310,7 +314,7 @@
       [data-part-menu-trigger],
       [data-part-help]
     ) {
-    --_box: var(--slotted-control-height-sm, 1.75rem);
+    --_box: var(--slotted-control-fine-height-sm, var(--slotted-control-height-sm, 1.75rem));
 
     align-items: center;
     background: transparent;
@@ -1463,14 +1467,20 @@
       inset-inline-start: 0;
     }
 
-    [data-ui-chart]
-      :is(
-        [data-part-zoom-reset],
-        [data-part-view-toggle],
-        [data-part-fullscreen-toggle],
-        [data-part-menu-trigger]
-      ) {
-      --_box: var(--slotted-target-comfortable, 2.75rem);
+    /* The toolbar keeps the fine-pointer box, so it stays on the title's line,
+       and an unpainted extension reaches the comfortable target, as a small
+       button's does. It starts at the button's own edge: what comes before
+       it, the previous button or an action, keeps every point of itself. */
+    [data-ui-chart] > [data-part-header] > [data-part-toolbar] > button {
+      position: relative;
+    }
+
+    [data-ui-chart] > [data-part-header] > [data-part-toolbar] > button::after {
+      content: '';
+      inset-block: min(0px, (100% - var(--slotted-target-comfortable, 2.75rem)) / 2);
+      inset-inline-end: min(0px, (100% - var(--slotted-target-comfortable, 2.75rem)) / 2);
+      inset-inline-start: 0;
+      position: absolute;
     }
   }
 

@@ -200,4 +200,95 @@ describe('a small control on a coarse pointer', () => {
       expect(inner.bottom).toBeLessThanOrEqual(outer.bottom);
     }
   });
+
+  it("lays a chart card's header out as on a fine pointer; its buttons take a press 6 px past their box", async () => {
+    const layouts: ReturnType<typeof readChartHeader>[] = [];
+
+    for (const touch of [false, true]) {
+      await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+      const { container, unmount } = render(
+        <Chart
+          actions={
+            <SegmentedControl aria-label="Range" defaultValue="90" size="sm">
+              <Segment value="30">30 d</Segment>
+              <Segment value="90">90 d</Segment>
+              <Segment value="365">12 m</Segment>
+            </SegmentedControl>
+          }
+          data={[{ x: 'a', y: 1 }]}
+          series={[{ field: 'y', kind: 'line' }]}
+          size="sm"
+          title="Balance"
+          variant="card"
+          x={{ field: 'x' }}
+        />,
+      );
+
+      expect(matchMedia('(pointer: coarse)').matches).toBe(touch);
+      layouts.push(readChartHeader(container));
+      unmount();
+    }
+
+    const [fine, coarse] = layouts;
+
+    expect(coarse).toEqual(fine);
+    expect(Math.abs(coarse!.centers.control - coarse!.centers.title)).toBeLessThanOrEqual(1);
+    expect(Math.abs(coarse!.centers.trigger - coarse!.centers.title)).toBeLessThanOrEqual(1);
+    for (const offset of [coarse!.control.top, coarse!.trigger.top]) {
+      expect(offset).toBeGreaterThan(0);
+    }
+
+    for (const [touch, reach] of [
+      [false, 0],
+      [true, 6],
+    ] as const) {
+      await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+      const { container, unmount } = render(
+        <Chart
+          data={[{ x: 'a', y: 1 }]}
+          series={[{ field: 'y', kind: 'line' }]}
+          size="sm"
+          title="Balance"
+          variant="card"
+          x={{ field: 'x' }}
+        />,
+      );
+      const trigger = container.querySelector('[data-part="menu-trigger"]')!;
+      const box = trigger.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+
+      if (touch) {
+        expect(document.elementFromPoint(x, box.top - reach)).toBe(trigger);
+        expect(document.elementFromPoint(x, box.bottom + reach)).toBe(trigger);
+      } else {
+        expect(document.elementFromPoint(x, box.top - 2)).not.toBe(trigger);
+      }
+
+      unmount();
+    }
+  });
 });
+
+/** The header's controls, each box as offsets from the card's top and end edges. */
+function readChartHeader(container: HTMLElement) {
+  const card = container.querySelector('[data-ui="chart"]')!.getBoundingClientRect();
+  const read = (selector: string) => {
+    const box = container.querySelector(selector)!.getBoundingClientRect();
+
+    return {
+      height: box.height,
+      right: card.right - box.right,
+      top: box.top - card.top,
+    };
+  };
+  const control = read('[data-part="actions"] [data-ui="segmented-control"]');
+  const trigger = read('[data-part="menu-trigger"]');
+  const title = read('[data-part="header"] [data-part="title"]');
+  const middle = (box: typeof title) => box.top + box.height / 2;
+
+  return {
+    centers: { control: middle(control), title: middle(title), trigger: middle(trigger) },
+    control,
+    trigger,
+  };
+}

@@ -28,7 +28,7 @@ describe('the header of a card chart', () => {
   });
 
   it('centers a small segmented control in actions on the toolbar buttons', async () => {
-    /* A phone's frame draws the toolbar's 44px touch targets and folds it into a menu. */
+    /* A phone's frame folds the toolbar into a menu. */
     await page.viewport(1024, 915);
     render(
       <Chart
@@ -40,13 +40,8 @@ describe('the header of a card chart', () => {
         }
         data={data}
         series={[{ kind: 'line', field: 'revenue', label: 'Revenue' }]}
-        /* The fine pointer's sizes: the test frame emulates touch, which grows the toolbar to the comfortable target. */
-        style={
-          {
-            '--slotted-control-height-sm': '1.75rem',
-            '--slotted-target-comfortable': '1.75rem',
-          } as CSSProperties
-        }
+        /* No theme is loaded: the families' fallbacks for the small height differ. */
+        style={{ '--slotted-control-height-sm': '1.75rem' } as CSSProperties}
         title="Revenue"
         variant="card"
         x={{ field: 'month' }}

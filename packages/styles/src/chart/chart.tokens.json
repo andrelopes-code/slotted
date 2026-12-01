@@ -42,6 +42,7 @@
   "--slotted-chart-table-surface",
   "--slotted-chart-tooltip-surface",
   "--slotted-control-border-color",
+  "--slotted-control-fine-height-sm",
   "--slotted-control-font-size-sm",
   "--slotted-control-gap-md",
   "--slotted-control-gap-sm",
