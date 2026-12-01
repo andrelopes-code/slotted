@@ -88,6 +88,28 @@ describe('the pinned block of the navigation column', () => {
     expect(getComputedStyle(part('nav-pinned')).overflowY).toBe('hidden');
   });
 
+  /**
+   * The step under the commands was the body's padding, and the body scrolls:
+   * once the list moved, its rows ran up to the last command with no space.
+   */
+  it('keeps the larger step under its commands while the list scrolls', async () => {
+    render(<Shell open />);
+    const body = part('nav-body');
+    const last = buttons().at(-1)!.getBoundingClientRect();
+
+    body.scrollTop = body.scrollHeight;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    const edge = body.getBoundingClientRect().top;
+    const rows = [...body.querySelectorAll<HTMLElement>('[data-row]')].map((row) =>
+      row.getBoundingClientRect(),
+    );
+    const first = rows.find((row) => row.bottom > edge)!;
+
+    expect(body.scrollTop).toBeGreaterThan(SPACE['6']);
+    expect(Math.max(first.top, edge) - last.bottom).toBeGreaterThanOrEqual(SPACE['6']);
+  });
+
   it('stacks its commands at the row width, and starts the list a larger step below', () => {
     render(<Shell open />);
     const pinned = part('nav-pinned');
@@ -101,7 +123,10 @@ describe('the pinned block of the navigation column', () => {
     for (let index = 1; index < boxes.length; index += 1) {
       expect(boxes[index]!.top - boxes[index - 1]!.bottom).toBeCloseTo(SPACE['3'], 1);
     }
-    expect(row.top - boxes.at(-1)!.bottom).toBeCloseTo(SPACE['6'], 1);
+    /* The larger step is the pinned block's; the body adds the reach of a focus ring. */
+    const ring = parseFloat(getComputedStyle(part('nav-body')).paddingBlockStart);
+    expect(getComputedStyle(pinned).paddingBlockEnd).toBe(`${String(SPACE['6'])}px`);
+    expect(row.top - boxes.at(-1)!.bottom).toBeCloseTo(SPACE['6'] + ring, 1);
     expect(getComputedStyle(pinned).scrollbarGutter).toBe(
       getComputedStyle(part('nav-body')).scrollbarGutter,
     );

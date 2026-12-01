@@ -588,7 +588,9 @@
    * The commands above the list: create, search, open a panel. They stay put
    * while the list scrolls under them with a hard edge, each one the row's
    * width in the open column, at the space step a stack of controls takes,
-   * and the list starts one larger step below them. The gutter the body
+   * and the list starts one larger step below them. That step is the pinned
+   * block's own: as the body's padding it scrolled away with the list, and a
+   * scrolled row ran flush against the last command. The gutter the body
    * reserves is reserved here, as the head and the foot reserve it, so the
    * commands keep the edge of the rows.
    */
@@ -600,12 +602,13 @@
     gap: var(--slotted-space-3, 0.375rem);
     min-inline-size: 0;
     overflow: hidden;
-    padding-block: var(--slotted-space-4, 0.5rem) 0;
+    padding-block: var(--slotted-space-4, 0.5rem) var(--slotted-space-6, 1rem);
     scrollbar-gutter: stable;
     scrollbar-width: thin;
   }
+  /* The body keeps at its top only the reach of a row's focus ring, which it would clip. */
   [data-ui-app-shell] > [data-part-nav] > [data-part-nav-pinned] + [data-part-nav-body] {
-    padding-block-start: var(--slotted-space-6, 1rem);
+    padding-block-start: var(--_row-ring-inset);
   }
 
   [data-ui-app-shell] > [data-part-main] {
