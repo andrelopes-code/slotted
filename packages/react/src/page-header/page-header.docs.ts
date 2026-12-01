@@ -120,6 +120,26 @@ const anatomy: AnatomyRow[] = [
       'The previous and next record, after the actions at the far end of the row, set apart by a rule. Below 600 pixels it is one more column at the row’s end.',
   },
   {
+    part: 'notice',
+    element: 'button',
+    required: false,
+    purpose:
+      'What waits on the record — a difference to resolve, an overdue item, a closed record to reopen — under the title row and across the title area, only while it waits: the comfortable target tall, in the tone’s surface and text. Below 600 pixels it stays where the marks are not drawn.',
+  },
+  {
+    part: 'notice-label',
+    element: 'span',
+    required: true,
+    purpose: 'The label at the start, one line, cut with an ellipsis before the value.',
+  },
+  {
+    part: 'notice-value',
+    element: 'span',
+    required: false,
+    purpose:
+      'The figure at the end, in tabular figures and the semibold weight, never cut; a chevron that follows the reading direction comes after it.',
+  },
+  {
     part: 'header-area',
     element: 'div, role="region"',
     required: false,
@@ -507,6 +527,20 @@ export const REACT_PAGE_HEADER_DOCS = {
     events,
     api: apiRows([
       [
+        'value',
+        'ReactNode',
+        '—',
+        'PageHeaderNotice',
+        'The figure at the notice’s end, in tabular figures: the amount, the count, the date.',
+      ],
+      [
+        'tone',
+        "'neutral' | 'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger'",
+        'warning',
+        'PageHeaderNotice',
+        'The weight of what waits on the record: the tone’s surface, text and hover.',
+      ],
+      [
         'expanded',
         'boolean',
         'true',
@@ -642,6 +676,18 @@ export const REACT_PAGE_HEADER_DOCS = {
         'The measure the header aligns its rows to. Outside a page the rows take the content width.',
       ],
     ]),
+    guidance: [
+      {
+        title: 'Narrow containers',
+        items: [
+          'When: below 600 pixels of the header’s own inline size, by the container query page-header and not the viewport, so a header beside a navigation rail on a desk takes the narrow form too.',
+          'What the family does: the visual, the title and the actions share one row, the title taking what the other two leave; the heading and the subheading keep one line each, cut with an ellipsis and whole in the title attribute; the marks are not drawn; the notice stays under the row; the breadcrumbs go and the way back stays; a Toolbar with overflow="menu" takes what a plain title leaves, and a row of its own under a rich one.',
+          'What to provide: a subheading of one short line; icon-only actions, with every labelled action moved into the overflow menu; what waits on the record as a PageHeaderNotice, not as a mark.',
+          'Anti-patterns: a labelled primary action left on the row, which takes the title’s width and cuts the heading; a normal state shown as a mark or a notice (reconciled, up to date), because only the exception asks for the reader’s action; the same fact in the visual, the heading and the subheading, which share one row and one line each.',
+          'Examples: the narrow example draws a realistic header — a visual, a heading, a subheading, a notice and an overflow IconButton — and an extreme one — a long heading, a long subheading, three marks and a notice — which keeps one line each, draws no marks and no action on a line of its own.',
+        ],
+      },
+    ],
     accessibility: [
       'The practice is the WAI-ARIA APG’s Landmark Regions (w3.org/WAI/ARIA/apg/practices/landmark-regions/), the toggle answers the Disclosure pattern and the pin the Button pattern’s toggle form. The root is a header element inside the page’s main, which is a plain header and not a banner: the banner is the application shell’s, and a second one would be a second site header.',
       'The whole keyboard is the platform’s. The toggle and the pin are buttons, so Enter and Space move them without the family binding a key; Tab walks the title area in document order and then the header area while it is visible. The title area is deliberately not a button, because it holds links and buttons of its own and a button may not contain a control — which is where sap.f’s click-to-toggle title departs from the ARIA rules.',

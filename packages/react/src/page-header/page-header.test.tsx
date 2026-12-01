@@ -32,6 +32,7 @@ import {
   PageHeaderToggle,
   PageHeaderVisual,
 } from './page-header-parts';
+import { PageHeaderNotice } from './page-header-notice';
 import type { PageHeaderHandle, PageHeaderProps } from './page-header.types';
 
 /**
@@ -104,6 +105,7 @@ function Full({
             <button type="button">Seguinte</button>
           </PageHeaderNavigation>
         </PageHeaderTitleRow>
+        <PageHeaderNotice value="1,234.56">Difference to resolve</PageHeaderNotice>
       </PageHeaderTitleArea>
       <PageHeaderArea>
         <PageHeaderFigure>photo</PageHeaderFigure>

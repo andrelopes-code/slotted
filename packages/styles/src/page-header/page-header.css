@@ -1234,6 +1234,114 @@
     display: none;
   }
 
+  /* ── Notice ──────────────────────────────────────────────────────────── */
+
+  /**
+   * What waits on the record, under the title row and across the title area,
+   * in the area's own gap: a target the comfortable height, its label at the
+   * start and cut before its value, which stands at the end in tabular
+   * figures, then a chevron. The ground and the ink are the tone's; nothing
+   * takes its place when nothing waits.
+   */
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice] {
+    align-items: center;
+    background-color: var(--_notice-ground);
+    border: 0;
+    border-radius: var(--slotted-radius-lg, 8px);
+    box-sizing: border-box;
+    color: var(--_notice-ink);
+    column-gap: var(--slotted-space-3, 0.375rem);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-size: var(--slotted-font-size-md, 0.875rem);
+    min-block-size: var(--slotted-target-comfortable, 44px);
+    min-inline-size: 0;
+    padding-block: 0;
+    padding-inline: var(--slotted-space-5, 0.75rem) var(--slotted-space-4, 0.5rem);
+    text-align: start;
+    text-decoration: none;
+    transition: background-color var(--slotted-duration-short) var(--slotted-easing-standard);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice][data-tone='neutral'] {
+    --_notice-ground: var(--slotted-tone-neutral-surface);
+    --_notice-ground-hover: var(--slotted-tone-neutral-subtle-hover);
+    --_notice-ink: var(--slotted-tone-neutral-text);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice][data-tone='accent'] {
+    --_notice-ground: var(--slotted-tone-accent-surface);
+    --_notice-ground-hover: var(--slotted-tone-accent-subtle-hover);
+    --_notice-ink: var(--slotted-tone-accent-text);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice][data-tone='secondary'] {
+    --_notice-ground: var(--slotted-tone-secondary-surface);
+    --_notice-ground-hover: var(--slotted-tone-secondary-subtle-hover);
+    --_notice-ink: var(--slotted-tone-secondary-text);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice][data-tone='info'] {
+    --_notice-ground: var(--slotted-tone-info-surface);
+    --_notice-ground-hover: var(--slotted-tone-info-subtle-hover);
+    --_notice-ink: var(--slotted-tone-info-text);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice][data-tone='success'] {
+    --_notice-ground: var(--slotted-tone-success-surface);
+    --_notice-ground-hover: var(--slotted-tone-success-subtle-hover);
+    --_notice-ink: var(--slotted-tone-success-text);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice][data-tone='warning'] {
+    --_notice-ground: var(--slotted-tone-warning-surface);
+    --_notice-ground-hover: var(--slotted-tone-warning-subtle-hover);
+    --_notice-ink: var(--slotted-tone-warning-text);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice][data-tone='danger'] {
+    --_notice-ground: var(--slotted-tone-danger-surface);
+    --_notice-ground-hover: var(--slotted-tone-danger-subtle-hover);
+    --_notice-ink: var(--slotted-tone-danger-text);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice]:hover:not(:disabled) {
+    background-color: var(--_notice-ground-hover);
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice]:focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-focus-ring-offset, 2px);
+  }
+
+  [data-ui-page-header]
+    > *
+    > [data-part-title-area]
+    > [data-part-notice]
+    > [data-part-notice-label] {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-ui-page-header]
+    > *
+    > [data-part-title-area]
+    > [data-part-notice]
+    > [data-part-notice-value] {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--slotted-font-weight-semibold, 600);
+    white-space: nowrap;
+  }
+
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-notice] > [data-ui-icon] {
+    flex: none;
+  }
+
   /* ── Narrow ──────────────────────────────────────────────────────────── */
 
   /**

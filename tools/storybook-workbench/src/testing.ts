@@ -45,4 +45,9 @@ export async function snippetFormatErrors(snippets: readonly WorkbenchSnippet[])
 }
 
 export { referencePageErrors } from './reference-audit';
-export type { ReferenceContractMember, ReferenceDocs, ReferenceSceneMeta } from './reference-audit';
+export type {
+  ReferenceContractMember,
+  ReferenceDocs,
+  ReferenceGuidance,
+  ReferenceSceneMeta,
+} from './reference-audit';

@@ -15,8 +15,19 @@ export interface ReferenceSceneMeta {
   snippet: WorkbenchSnippet;
 }
 
+/**
+ * A section of the family's own on its published page, after its rules: how
+ * it lays out in a narrow container, what the consumer provides there, what
+ * not to write. Each item is one sentence a reader acts on.
+ */
+export interface ReferenceGuidance {
+  title: string;
+  items: readonly string[];
+}
+
 export interface ReferenceDocs {
   accessibility: readonly string[];
+  guidance?: readonly ReferenceGuidance[];
   anatomy?: readonly AnatomyRow[];
   api: readonly ApiRow[];
   composition?: readonly ApiRow[];

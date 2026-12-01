@@ -37,3 +37,5 @@ export {
   SlPageHeaderToggle,
   SlPageHeaderVisual,
 } from './page-header-parts';
+export { SlPageHeaderNotice } from './page-header-notice';
+export type { PageHeaderNoticeTone } from './page-header-notice';

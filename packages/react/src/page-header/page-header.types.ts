@@ -215,6 +215,27 @@ export interface PageHeaderBackProps extends ComponentPropsWithRef<'a'> {
   render?: ((props: DefinedProps<PageHeaderPartProps>) => ReactNode) | undefined;
 }
 
+/** The tone of a notice: the weight of what waits on the record. */
+export type PageHeaderNoticeTone =
+  'neutral' | 'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger';
+
+/** What `render` receives for the notice. */
+export interface PageHeaderNoticeRootProps extends HTMLAttributes<HTMLElement> {
+  'data-part': 'notice';
+  'data-tone': PageHeaderNoticeTone;
+}
+
+export interface PageHeaderNoticeProps extends Omit<ComponentPropsWithRef<'button'>, 'value'> {
+  /** The label: what waits on the record. */
+  children: ReactNode;
+  /** A figure at the end, in tabular figures: the amount, the count, the date. */
+  value?: ReactNode;
+  /** Default `warning`. */
+  tone?: PageHeaderNoticeTone | undefined;
+  /** Renders the notice into another element — a router's link. */
+  render?: ((props: PageHeaderNoticeRootProps) => ReactNode) | undefined;
+}
+
 export interface PageHeaderHeadingProps extends ComponentPropsWithRef<'h1'> {
   /** Renders the heading into another element — an editable field, a link. The rank stays the family's. */
   render?: ((props: PageHeaderHeadingRootProps) => ReactNode) | undefined;

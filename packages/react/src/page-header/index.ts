@@ -23,6 +23,7 @@ export {
   PageHeaderToggle,
   PageHeaderVisual,
 } from './page-header-parts';
+export { PageHeaderNotice } from './page-header-notice';
 export type {
   PageHeaderAreaProps,
   PageHeaderAreaRootProps,
@@ -38,6 +39,9 @@ export type {
   PageHeaderHeadingProps,
   PageHeaderHeadingRootProps,
   PageHeaderLevel,
+  PageHeaderNoticeProps,
+  PageHeaderNoticeRootProps,
+  PageHeaderNoticeTone,
   PageHeaderPartComponentProps,
   PageHeaderProgressProps,
   PageHeaderPartProps,

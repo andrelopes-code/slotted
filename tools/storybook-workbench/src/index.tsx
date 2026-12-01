@@ -9,7 +9,7 @@ export type { Token, TokenKind } from './highlight';
 export { WorkbenchMatrix } from './matrix';
 export { createReferencePage } from './reference-page';
 export type { ReferenceImport, ReferencePageConfig, ReferenceScene } from './reference-page';
-export type { ReferenceDocs, ReferenceSceneMeta } from './reference-audit';
+export type { ReferenceDocs, ReferenceGuidance, ReferenceSceneMeta } from './reference-audit';
 export {
   apiMetadataErrors,
   bindScenes,

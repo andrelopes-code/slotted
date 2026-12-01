@@ -265,6 +265,12 @@ export function renderFamily(input: FamilyInput): RenderedFamily {
   const examples = all.filter((block) => block !== first);
 
   const rules = unique(members(input).flatMap(([, docs]) => docs.accessibility ?? []));
+  /* A section of the family's own, after its rules: one per title, from the first member that writes it. */
+  const guidance = members(input)
+    .flatMap(([, docs]) => docs.guidance ?? [])
+    .filter(
+      (section, index, all) => all.findIndex((each) => each.title === section.title) === index,
+    );
   const body: Section[] = [
     { title: 'Import', lines: importSection(input) },
     {
@@ -331,6 +337,10 @@ export function renderFamily(input: FamilyInput): RenderedFamily {
       lines:
         rules.length === 0 ? [] : ['## Rules', '', ...rules.map((rule) => `- ${cell(rule)}`), ''],
     },
+    ...guidance.map((section) => ({
+      title: section.title,
+      lines: [`## ${section.title}`, '', ...section.items.map((item) => `- ${cell(item)}`), ''],
+    })),
     {
       title: 'Tokens',
       lines: input.tokens.length === 0 ? [] : ['## Tokens', '', codeList(input.tokens), ''],

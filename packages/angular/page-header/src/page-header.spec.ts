@@ -33,6 +33,7 @@ import {
   SlPageHeaderVisual,
   SlPageHeaderProgress,
 } from './page-header-parts';
+import { SlPageHeaderNotice } from './page-header-notice';
 
 class FakeIntersectionObserver {
   static last: FakeIntersectionObserver | undefined;
@@ -654,5 +655,47 @@ describe('a refresh on the edge of the chrome', () => {
       // language: en-US
     );
     expect(root.querySelector('[aria-busy]')).toBeNull();
+  });
+});
+
+describe('SlPageHeaderNotice', () => {
+  @Component({
+    imports: [
+      SlPageHeader,
+      SlPageHeaderTitleArea,
+      SlPageHeaderTitleRow,
+      SlPageHeaderTitle,
+      SlPageHeaderHeading,
+      SlPageHeaderNotice,
+    ],
+    template: `<header slPageHeader>
+      <div slPageHeaderTitleArea>
+        <div slPageHeaderTitleRow>
+          <div slPageHeaderTitle><h1 slPageHeaderHeading>Reconciliation</h1></div>
+        </div>
+        <button slPageHeaderNotice type="button" value="1,234.56" (click)="opened = opened + 1">
+          Difference to resolve
+        </button>
+      </div>
+    </header>`,
+  })
+  class NoticeHost {
+    opened = 0;
+  }
+
+  it('is the consumer’s button, named by its label and its value, in the warning tone', () => {
+    const fixture = TestBed.createComponent(NoticeHost);
+    fixture.detectChanges();
+    const notice = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '[data-part="notice"]',
+    )!;
+
+    expect(notice.tagName).toBe('BUTTON');
+    expect(notice.getAttribute('data-tone')).toBe('warning');
+    expect(notice.textContent?.replace(/\s+/g, ' ').trim()).toBe('Difference to resolve 1,234.56');
+    expect(notice.querySelector('[data-part="notice-value"]')?.textContent).toBe('1,234.56');
+
+    notice.click();
+    expect(fixture.componentInstance.opened).toBe(1);
   });
 });

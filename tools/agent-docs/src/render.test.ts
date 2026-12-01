@@ -36,6 +36,44 @@ describe('renderFamily', () => {
     ]);
   });
 
+  it('writes a section of the family’s own after its rules, every line traced to the docs', () => {
+    const guided = {
+      ...fieldInput,
+      docs: Object.fromEntries(
+        Object.entries(fieldInput.docs).map(([key, docs]) => [
+          key,
+          {
+            ...docs,
+            guidance: [
+              {
+                title: 'Narrow containers',
+                items: ['Below 600 pixels the label stands over the control.'],
+              },
+            ],
+          },
+        ]),
+      ),
+    };
+    const content = main(guided);
+
+    expect(content.match(/^## .+$/gm)).toEqual([
+      '## Import',
+      '## Minimal example',
+      '## Anatomy',
+      '## Props',
+      '## Events',
+      '## Axes and defaults',
+      '## Rules',
+      '## Narrow containers',
+      '## Tokens',
+      '## Examples',
+    ]);
+    expect(content).toContain(
+      '## Narrow containers\n\n- Below 600 pixels the label stands over the control.\n',
+    );
+    expect(untraceableLines(content, collectStrings(guided))).toEqual([]);
+  });
+
   it('labels a block by its compile verdict, never by its text', () => {
     const content = main();
     // The playground compiled although its text holds an ellipsis.
