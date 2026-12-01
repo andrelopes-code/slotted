@@ -58,6 +58,8 @@
    * and radius scales.
    */
   [data-ui-command-palette] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     --_surface: var(--slotted-command-palette-surface, var(--slotted-surface-raised, #ffffff));
     --_text: var(--slotted-command-palette-text, var(--slotted-text, #0f172a));
     --_muted: var(--slotted-command-palette-text-muted, var(--slotted-text-muted, #5b6b7f));

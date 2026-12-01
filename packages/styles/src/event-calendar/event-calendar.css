@@ -8,6 +8,8 @@
    * than a different drawing.
    */
   [data-ui-event-calendar][data-part-root] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     container: slotted-event-calendar / inline-size;
 
     /** Grid rules, drawn once per cell edge. */

@@ -18,6 +18,8 @@
    * the pointer, so the picture is the platform's state.
    */
   [data-ui-rating][data-part-root] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     /**
      * The symbol does not follow density. The selection scale settled the same
      * question for a checkbox: the thing the value is read from keeps its size,

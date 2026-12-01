@@ -60,9 +60,6 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto;
-    /* The framed edge and the peek's control stack inside the family, under a
-       sticky header of the container rather than over it. */
-    isolation: isolate;
     /**
      * `container-type: inline-size` below applies `contain: inline-size`, which
      * makes the box's intrinsic width zero — that is the whole point of the
@@ -603,8 +600,8 @@
     grid-row: 3;
     justify-self: center;
     margin-block: calc(-1 * var(--_overlap)) var(--_padding-block);
+    /* After the panel in the tree, so it paints over the fade without a layer of its own. */
     position: relative;
-    z-index: 1;
   }
 
   /**
@@ -787,19 +784,25 @@
   }
 
   /**
-   * The frame's edge is drawn as a card's is: by `::before` over the box and
-   * out of flow, in its own color, so a theme that gives cards a hairline and
-   * a shadow with an inset top line gives the frame the same two rows of
-   * pixels. A real border put that inset line one border width lower.
+   * The frame's edge is drawn as a card's is: over the box and out of flow, in
+   * its own color, so a theme that gives cards a hairline and a shadow with an
+   * inset top line gives the frame the same two rows of pixels. A real border
+   * put that inset line one border width lower.
+   *
+   * It is `::after` with no `z-index`: the last box in the tree, it paints
+   * over the trigger's fill and the content without a layer of its own. At
+   * `z-index: 1` it joined the stacking context above the family and was
+   * painted over a bottom sheet's sticky header; a stacking context on the
+   * root would instead hold a fixed descendant, a chart in full screen, under
+   * the page around it.
    */
-  [data-ui-collapsible][data-variant='framed']::before {
+  [data-ui-collapsible][data-variant='framed']::after {
     border: var(--_rule-size) solid var(--_frame-edge);
     border-radius: inherit;
     content: '';
     inset: 0;
     pointer-events: none;
     position: absolute;
-    z-index: 1;
   }
 
   /* The frame clips the trigger, so its hover fill meets the frame's own corner. */

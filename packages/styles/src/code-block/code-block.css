@@ -14,6 +14,8 @@
    * `dense` is still read one character at a time.
    */
   [data-ui-code-block] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     --_ground: var(--slotted-code-block-surface, var(--slotted-surface-sunken, Canvas));
     --_edge: var(--slotted-code-block-border-color, var(--slotted-border-subtle, GrayText));
     --_ink: var(--slotted-code-block-color, var(--slotted-text, CanvasText));

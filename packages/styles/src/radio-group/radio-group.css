@@ -17,6 +17,8 @@
    * stylesheet depends on the other's selectors.
    */
   [data-ui-radio-group][data-part-root] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     /**
      * The circle is the selection scale's, the same square `checkbox` draws
      * in: 16px at `md`, stated once by the theme and not moved by density.

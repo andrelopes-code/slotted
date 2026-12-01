@@ -22,6 +22,8 @@
    * never told it so.
    */
   [data-ui-switch][data-part-root] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     /**
      * The thumb is the control glyph, which is the scale the theme restates
      * per density — so a switch in a dense table shrinks whole rather than in

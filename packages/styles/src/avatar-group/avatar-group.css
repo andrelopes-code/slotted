@@ -13,6 +13,8 @@
    * way to name one thing is a second thing to get wrong.
    */
   [data-ui-avatar-group][data-part-root] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     /**
      * How much of a member the next one covers, as a fraction of its own box.
      * A proportion rather than a step of the space scale, because what has to

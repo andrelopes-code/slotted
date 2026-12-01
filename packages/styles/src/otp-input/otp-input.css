@@ -14,6 +14,8 @@
    * used outside a field looks the same as one inside it.
    */
   [data-ui-otp-input][data-part-root] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     /**
      * A box is a square on the control's height at this density, so a code
      * beside a text field in the same form sits on the same row height. Its

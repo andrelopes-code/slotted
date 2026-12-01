@@ -110,6 +110,8 @@
    * tile, so its first letter lines up with the name's.
    */
   [data-ui-attachment][data-part-root] {
+    /* The family's layers stack inside it, under a sticky header of the container it scrolls in. */
+    isolation: isolate;
     /**
      * What the attachment is painted with at rest. A state of the file —
      * invalid — moves these two; a pointer on the trigger moves `--_fill`,
