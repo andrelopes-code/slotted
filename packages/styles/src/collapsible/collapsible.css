@@ -60,6 +60,9 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto;
+    /* The framed edge and the peek's control stack inside the family, under a
+       sticky header of the container rather than over it. */
+    isolation: isolate;
     /**
      * `container-type: inline-size` below applies `contain: inline-size`, which
      * makes the box's intrinsic width zero — that is the whole point of the
