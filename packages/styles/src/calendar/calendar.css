@@ -940,6 +940,27 @@
     }
   }
 
+  /**
+   * In a bottom sheet the calendar takes the sheet's width: the columns share
+   * it, each day centred in its column at its own size, and the page triggers
+   * stand at the sheet's edges.
+   */
+  [data-ui-popover][data-presentation='sheet'] [data-ui-calendar][data-part-root],
+  [data-ui-drawer][data-side='bottom'] [data-ui-calendar][data-part-root],
+  [data-ui-popover][data-presentation='sheet'] [data-ui-calendar] [data-part-grid],
+  [data-ui-drawer][data-side='bottom'] [data-ui-calendar] [data-part-grid],
+  [data-ui-popover][data-presentation='sheet'] [data-ui-calendar] [data-part-months],
+  [data-ui-drawer][data-side='bottom'] [data-ui-calendar] [data-part-months],
+  [data-ui-popover][data-presentation='sheet'] [data-ui-calendar] [data-part-years],
+  [data-ui-drawer][data-side='bottom'] [data-ui-calendar] [data-part-years] {
+    inline-size: 100%;
+  }
+
+  [data-ui-popover][data-presentation='sheet'] [data-ui-calendar] [data-part-day],
+  [data-ui-drawer][data-side='bottom'] [data-ui-calendar] [data-part-day] {
+    margin-inline: auto;
+  }
+
   @media (forced-colors: active) {
     /**
      * A mixed tint has nothing to mix in a palette the system replaced, so the
