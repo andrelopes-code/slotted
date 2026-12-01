@@ -1,5 +1,11 @@
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cdp } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { Button } from '../button';
+import { Tag } from '../tag';
+import { installControlHeights } from '../test/control-heights';
+import { Heading } from '../typography';
 
 import { Card, CardActions, CardBody, CardHeader } from './index';
 
@@ -103,5 +109,58 @@ describe('a card body that bleeds', () => {
     const row = container.querySelector('[data-testid="row"]')!.getBoundingClientRect();
 
     expect(row.left).toBeGreaterThan(card.left);
+  });
+});
+
+/**
+ * A coarse pointer raises a small button to the comfortable target, and the
+ * corner, aligned by its top or its baseline, stood 15 pixels under the
+ * title's centre and grew the header by 14. The corner stands on the title's
+ * first line at every pointer, and a control taller than that line overhangs
+ * it equally above and below.
+ */
+describe('a corner taller than the title line', () => {
+  let removeHeights = () => {};
+  beforeEach(() => {
+    removeHeights = installControlHeights();
+  });
+  afterEach(async () => {
+    removeHeights();
+    await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  });
+
+  it('stands centred on the title and keeps the header at the height of its text', async () => {
+    const headers: number[] = [];
+    for (const touch of [false, true]) {
+      await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+      const { container, unmount } = render(
+        <Card>
+          <CardHeader>
+            <Heading level={2} size="md">
+              Title
+            </Heading>
+            <CardActions>
+              <Tag size="sm">2 of 3</Tag>
+              <Button size="sm" variant="ghost">
+                Dismiss
+              </Button>
+            </CardActions>
+          </CardHeader>
+          <CardBody>Body</CardBody>
+        </Card>,
+      );
+
+      const heading = container.querySelector('h2')!.getBoundingClientRect();
+      const button = container.querySelector('button')!.getBoundingClientRect();
+      const header = container.querySelector('[data-part="header"]')!.getBoundingClientRect();
+      const centre = (box: DOMRect) => box.top + box.height / 2;
+
+      expect(matchMedia('(pointer: coarse)').matches).toBe(touch);
+      expect(Math.abs(centre(button) - centre(heading))).toBeLessThanOrEqual(1);
+      headers.push(header.height);
+      unmount();
+    }
+
+    expect(headers[1]).toBeCloseTo(headers[0]!, 1);
   });
 });

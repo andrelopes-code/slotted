@@ -383,6 +383,21 @@
   }
 
   /**
+   * Beside text the corner takes no block size of its own: the header keeps
+   * the height of its text at every pointer, and a control taller than the
+   * title's line — a small button raised to the comfortable target on a touch
+   * screen — overhangs it equally above and below, into the header's padding.
+   * Its items still give the corner its baseline. Aligned by its full box, the
+   * corner grew a header 49 pixels tall to 63 on a coarse pointer.
+   */
+  [data-ui-card]
+    > [data-part-header]:has(> :not([data-part-actions], [data-part-selection]))
+    > [data-part-actions] {
+    align-content: center;
+    block-size: 0;
+  }
+
+  /**
    * The place a choice card keeps for its control. It is the slot and not the
    * glyph: `checkbox radio-group` owns where a check and a dot are drawn, and a
    * card drawing its own would be the second answer to that question.
