@@ -52,9 +52,19 @@ before(async () => {
 
 after(() => server?.close());
 
+/* One parse per page: the tests of a page run in a row and only read its
+   document, so the last page parsed is the one kept. */
+let last = { path: '', document: null };
+
 function page(framework, family) {
-  const html = readFileSync(`${dist}${framework}/components/${family}/index.html`, 'utf8');
-  return new JSDOM(html).window.document;
+  const path = `${dist}${framework}/components/${family}/index.html`;
+  if (last.path !== path) {
+    last.window?.close();
+    const { window } = new JSDOM(readFileSync(path, 'utf8'));
+    last = { path, window, document: window.document };
+  }
+
+  return last.document;
 }
 
 /** The elements after `h2#id` up to the next `h2`. */
