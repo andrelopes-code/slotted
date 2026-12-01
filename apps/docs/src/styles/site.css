@@ -870,7 +870,9 @@
   }
 
   /* The element the example renders into: the width an example is read at. */
+  /* `isolation` keeps an example's z-index (sticky regions at 100) below the docs header (40). */
   .docs-example-preview {
+    isolation: isolate;
     inline-size: min(100%, 24rem);
     min-inline-size: 0;
   }
