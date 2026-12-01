@@ -469,6 +469,18 @@
   }
 
   /**
+   * What the consumer puts in the body stacks inside the body, under the
+   * header, the grip and the footer that stay put while it scrolls: a sticky
+   * section header, at the sticky layer, was painted over a bottom sheet's
+   * header, at 1. The panel's `translate` already holds a fixed descendant, so
+   * the body's own context holds nothing new.
+   */
+  [data-ui-drawer][data-mode='overlay'] > [data-part-panel] > form > [data-part-body],
+  [data-ui-drawer][data-mode='overlay'] > [data-part-panel] > [data-part-body] {
+    isolation: isolate;
+  }
+
+  /**
    * While the pointer is down the measure is not eased at all — and *not
    * eased* rather than eased for nought milliseconds, which is still a
    * transition the engine starts and still an animation `getAnimations()`

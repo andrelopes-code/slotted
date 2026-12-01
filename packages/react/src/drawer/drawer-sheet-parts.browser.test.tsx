@@ -3,6 +3,7 @@ import { cdp, page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FilterBar } from '../filter-bar';
+import { Section, SectionBody, SectionHeader, SectionHeading, SectionTitle } from '../section';
 import {
   Drawer,
   DrawerBody,
@@ -171,6 +172,54 @@ describe('the close control of a bottom sheet', () => {
 
     expect(document.querySelector('[data-part="header"] [data-part="close"]')).not.toBeNull();
     expect(document.querySelector('[data-part="footer"]')).toBeNull();
+  });
+});
+
+/**
+ * The sheet's header, grip and footer stay over what scrolls under them. A
+ * sticky section header, at the sticky layer, was painted over the sheet's
+ * header, at 1, once both stuck at the top of the panel's scroll.
+ */
+describe('the content of a bottom sheet', () => {
+  it('scrolls under the sheet’s header, a sticky section header among it', async () => {
+    render(
+      <Drawer open side="bottom" size="full">
+        <DrawerPanel>
+          <DrawerHeader>
+            <DrawerTitle>Sheet</DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody>
+            <Section sticky>
+              <SectionHeader>
+                <SectionTitle>
+                  <SectionHeading>Orders</SectionHeading>
+                </SectionTitle>
+              </SectionHeader>
+              <SectionBody>
+                <div style={{ blockSize: 3000 }} />
+              </SectionBody>
+            </Section>
+          </DrawerBody>
+        </DrawerPanel>
+      </Drawer>,
+    );
+    await frames(45);
+    const header = document.querySelector<HTMLElement>('[data-ui="drawer"] [data-part="header"]')!;
+    const scroller = document.querySelector<HTMLElement>('[data-ui="drawer"]')!;
+    scroller.scrollTop = scroller.scrollHeight;
+    await frames(10);
+
+    /* A point on the sheet's header that the stuck section header covers too. */
+    const box = header.getBoundingClientRect();
+    const section = document.querySelector('[data-ui="section"] [data-part="header"]')!;
+    const stuck = section.getBoundingClientRect();
+    expect(stuck.bottom).toBeGreaterThan(box.top + 2);
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 2);
+
+    /* The sheet's own chrome there: its header, or the grip that stands over the header's top. */
+    const resizer = document.querySelector('[data-ui="drawer"] [data-part="resizer"]')!;
+    expect(section.contains(hit)).toBe(false);
+    expect(header.contains(hit) || resizer.contains(hit)).toBe(true);
   });
 });
 
