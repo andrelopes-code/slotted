@@ -527,8 +527,9 @@ test('folds a menu toolbar before the title row wraps, at every width', () => {
   assert.match(title, /flex:0 1 auto/);
   const narrow =
     /@container page-header \(width < 600px\)\{([\s\S]*?)\}\}/.exec(normalized)?.[1] ?? '';
-  // On a phone the cluster is still the row's: beside a plain title its remainder, under a rich
-  // one the whole of a row of its own. A content-sized cluster is the defect above.
+  // On a phone the cluster is still the row's: beside a plain title the remainder the title
+  // leaves, under a rich one the whole of a row of its own. A content-sized cluster is the
+  // defect above.
   const phone = [
     ...narrow.matchAll(
       /\[data-part-actions\]:has\(>\[data-ui-toolbar\]\[data-overflow='menu'\]\)\{([^}]*)\}/g,
@@ -536,50 +537,58 @@ test('folds a menu toolbar before the title row wraps, at every width', () => {
   ].map(([, body]) => body);
   assert.deepEqual(
     phone,
-    ['flex:1 1 100%;'],
+    ['grid-column:1 / -1;grid-row:2;'],
     'no phone rule sizes the folding cluster by its content',
   );
   assert.match(
     narrow,
     /:has\(>\[data-part-visual\],>\[data-part-title\]>:is\(\[data-part-subheading\],\[data-part-marks\]:not\(:empty\)\)\)>\[data-part-actions\]/,
   );
+  assert.match(narrow, /grid-template-columns:minmax\(0,auto\) minmax\(min-content,1fr\)/);
 });
 
-/** Compact, the subheading gives the title column one line, as it does snapped. */
-test('holds the subheading to one line on a phone', () => {
+/** Compact, the heading and the subheading give the title column one line each, as snapped. */
+test('holds the heading and the subheading to one line each on a phone', () => {
   const narrow =
     /@container page-header \(width < 600px\)\{([\s\S]*?)\}\}/.exec(normalized)?.[1] ?? '';
-  const subheading =
-    narrow.split(`[data-part-title]>[data-part-subheading]{`)[1]?.split('}')[0] ?? '';
-  assert.match(subheading, /white-space:nowrap/);
-  assert.match(subheading, /text-overflow:ellipsis/);
+  const lines =
+    narrow
+      .split(`[data-part-title]>:is([data-part-heading],[data-part-subheading]){`)[1]
+      ?.split('}')[0] ?? '';
+  assert.match(lines, /white-space:nowrap/);
+  assert.match(lines, /text-overflow:ellipsis/);
 });
 
 /**
- * A toolbar that folds into its menu measures the width it is given, so on a
- * phone the actions stay on the title row and shrink; loose actions keep
- * taking a wrapped row of their own.
+ * On a phone the visual, the title and the actions share one row: the title
+ * row is a grid whose title column takes what the visual and the actions
+ * leave, and loose actions never wrap onto a line of their own.
  */
-test('keeps a folding toolbar on the title row on a phone', () => {
+test('keeps the visual, the title and the actions on one row on a phone', () => {
   const narrow =
     /@container page-header \(width < 600px\)\{([\s\S]*?)\}\}/.exec(normalized)?.[1] ?? '';
-  // Loose actions take a wrapped row of their own; a folding toolbar keeps the title row by the
-  // rules that hold at every width (the test above).
-  assert.match(narrow, /\[data-part-title-row\]>\[data-part-actions\]\{flex:1 1 auto/);
+  assert.match(
+    narrow,
+    /\[data-part-title-row\]\{column-gap:[^}]*display:grid;[^}]*grid-auto-flow:column;grid-template-columns:minmax\(0,1fr\)/,
+  );
+  assert.match(
+    narrow,
+    /\[data-part-title-row\]:has\(>\[data-part-visual\]\)\{grid-template-columns:auto minmax\(0,1fr\)/,
+  );
+  assert.match(narrow, /\[data-part-title-row\]>\[data-part-actions\]\{flex-wrap:nowrap/);
 });
 
 /**
  * Beside the heading the marks share a wrapping line whose break depends on
- * the record: a code and "Below reorder point" did not fit at 390 pixels where
- * the placeholders had, and every box under the header moved 25 pixels when the
- * answer landed. Compact, the marks take a line of their own under the heading,
- * waiting and loaded alike.
+ * the record, and on their own line they cost the header a line at every
+ * width. Compact, the marks are not drawn: what waits on the record is a
+ * notice under the row.
  */
-test('gives the marks a line of their own on a phone, whatever they say', () => {
+test('draws no marks on a phone', () => {
   const narrow =
     /@container page-header \(width < 600px\)\{([\s\S]*?)\}\}/.exec(normalized)?.[1] ?? '';
   const marks = narrow.split(`[data-part-title]>[data-part-marks]{`)[1]?.split('}')[0] ?? '';
-  assert.match(marks, /flex-basis:100%/);
+  assert.match(marks, /display:none/);
 });
 
 /**
@@ -598,14 +607,6 @@ test('measures a title beside a folding toolbar by its widest line, not its part
   assert.match(grid, /grid-template-columns:minmax\(0,auto\) auto/);
   assert.match(rule(`${title}>[data-part-heading]`), /grid-column:1/);
   assert.match(rule(`${title}>[data-part-subheading]`), /grid-column:1 \/ -1/);
-  const narrow =
-    /@container page-header \(width < 600px\)\{([\s\S]*?)\}\}/.exec(normalized)?.[1] ?? '';
-  assert.match(
-    narrow,
-    new RegExp(
-      `${title.replace(/[[\]()*+?.\\^$|]/g, '\\$&')}>\\[data-part-marks\\]\\{grid-column:1 \\/ -1`,
-    ),
-  );
 });
 
 /**

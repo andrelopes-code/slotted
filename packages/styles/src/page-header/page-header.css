@@ -1237,11 +1237,14 @@
   /* ── Narrow ──────────────────────────────────────────────────────────── */
 
   /**
-   * Below 600 pixels: the breadcrumbs go and the way back stays; the title
-   * steps down; the actions and the navigation take the row under the title,
-   * navigation first so the pair of arrows keeps to the edge. The rule that
-   * moves the navigation into the actions row is sap.f's at 1280, read
-   * against the component's own width rather than the viewport.
+   * Below 600 pixels of the family's own width: the breadcrumbs go and the
+   * way back stays; the title steps down; the visual, the title and the
+   * actions share one row, the title taking what the other two leave. The
+   * heading and the subheading keep one line each, cut with an ellipsis and
+   * whole in `title`, and the marks are not drawn, so the header is as tall
+   * at every phone width. A labelled action that does not fit belongs in the
+   * overflow menu; a toolbar that folds into its menu takes a row of its own
+   * under a rich title, where it shows what fits.
    */
   @container page-header (width < 600px) {
     [data-ui-page-header] {
@@ -1274,57 +1277,51 @@
     [data-ui-page-header] > * > [data-part-controls] > * > [data-part-pin] {
       display: none;
     }
-    [data-ui-page-header] > * > [data-part-title-area] > [data-part-title-row] > [data-part-title] {
-      flex: 1 1 0;
-      min-inline-size: 60%;
-    }
-    /**
-     * The cluster grows so that, wrapped onto its own row, it takes the row.
-     * Its content stands at the end whichever row it lands on: beside a short
-     * title that leaves it room, the grown box put one button at its own
-     * start, mid-row, off the edge every other width aligns it to.
-     */
-    [data-ui-page-header]
-      > *
-      > [data-part-title-area]
-      > [data-part-title-row]
-      > [data-part-actions] {
-      flex: 1 1 auto;
-      justify-content: flex-end;
-    }
-    /* The marks take a line of their own under the heading: beside it their break depends on
-       what they say, which the waiting header cannot know, and the header grew when it landed. */
-    [data-ui-page-header]
-      > *
-      > [data-part-title-area]
-      > [data-part-title-row]
-      > [data-part-title]
-      > [data-part-marks] {
-      flex-basis: 100%;
-      min-block-size: auto;
+    /* One row: the visual and the actions at their own width, the title in what they leave. The
+       navigation, after the actions, is one more column at its own width. */
+    [data-ui-page-header] > * > [data-part-title-area] > [data-part-title-row] {
+      column-gap: var(--slotted-space-4, 0.5rem);
+      display: grid;
+      grid-auto-columns: auto;
+      grid-auto-flow: column;
+      grid-template-columns: minmax(0, 1fr);
     }
     [data-ui-page-header]
       > *
       > [data-part-title-area]
-      > [data-part-title-row]:has(> [data-part-actions] > [data-ui-toolbar][data-overflow='menu'])
-      > [data-part-title]
-      > [data-part-marks] {
-      grid-column: 1 / -1;
+      > [data-part-title-row]:has(> [data-part-visual]) {
+      grid-template-columns: auto minmax(0, 1fr);
     }
-    /* A rich title — a visual, marks or a subheading — leaves a whole row free under it, and a toolbar
-       that folds takes that row: beside the title it had the 40 per cent the title left, and
-       folded every action on a 390 pixel phone. Beside a plain title it stays on the title row. */
+    /* Beside a plain title a toolbar that folds takes what the title leaves, as at every width:
+       in a column of its own width it was its trigger alone, and folded every action. */
     [data-ui-page-header]
       > *
       > [data-part-title-area]
       > [data-part-title-row]:has(
         > [data-part-actions] > [data-ui-toolbar][data-overflow='menu']
-      ):has(
-        > [data-part-visual],
-        > [data-part-title] > :is([data-part-subheading], [data-part-marks]:not(:empty))
+      ):not(
+        :has(
+          > [data-part-visual],
+          > [data-part-title] > :is([data-part-subheading], [data-part-marks]:not(:empty))
+        )
       ) {
-      flex-wrap: wrap;
+      grid-template-columns: minmax(0, auto) minmax(min-content, 1fr);
     }
+    [data-ui-page-header] > * > [data-part-title-area] > [data-part-title-row] > [data-part-title] {
+      min-inline-size: 0;
+    }
+    /* The actions never wrap onto a line of their own, and stand at the row's end. */
+    [data-ui-page-header]
+      > *
+      > [data-part-title-area]
+      > [data-part-title-row]
+      > [data-part-actions] {
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+    }
+    /* A rich title — a visual, marks or a subheading — leaves a whole row free under it, and a
+       toolbar that folds takes that row: beside the title it had the 40 per cent the title left,
+       and folded every action on a 390 pixel phone. Beside a plain title it stays on the row. */
     [data-ui-page-header]
       > *
       > [data-part-title-area]
@@ -1333,16 +1330,28 @@
         > [data-part-title] > :is([data-part-subheading], [data-part-marks]:not(:empty))
       )
       > [data-part-actions]:has(> [data-ui-toolbar][data-overflow='menu']) {
-      flex: 1 1 100%;
+      grid-column: 1 / -1;
+      grid-row: 2;
     }
-    /* One line, as snapped: the phone has no second one to give it. */
+    /* The marks are not drawn: what waits on the record is a notice, below the row. */
     [data-ui-page-header]
       > *
       > [data-part-title-area]
       > [data-part-title-row]
       > [data-part-title]
-      > [data-part-subheading] {
+      > [data-part-marks] {
+      display: none;
+    }
+    /* One line each, as snapped: the phone has no second one to give them. */
+    [data-ui-page-header]
+      > *
+      > [data-part-title-area]
+      > [data-part-title-row]
+      > [data-part-title]
+      > :is([data-part-heading], [data-part-subheading]) {
       display: block;
+      flex-basis: 100%;
+      overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }

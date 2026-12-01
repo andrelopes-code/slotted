@@ -101,7 +101,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the element carrying slPageHeaderMarks',
     required: false,
     purpose:
-      'The status beside the heading — an slTag, an slBadge, an slStatusIndicator — centered on the heading’s line. It wraps when there are many. Below 600 pixels it takes a line of its own under the heading, so the header is as tall waiting as loaded whatever the marks say.',
+      'The status beside the heading — an slTag, an slBadge, an slStatusIndicator — centered on the heading’s line. It wraps when there are many. Below 600 pixels it is not drawn, so the header is as tall at every width whatever the marks say; what waits on the record is a notice.',
   },
   {
     part: 'subheading',
@@ -122,7 +122,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the element carrying slPageHeaderNavigation',
     required: false,
     purpose:
-      'The previous and next record, after the actions at the far end of the row, set apart by a rule. Below 600 pixels the row wraps under the title.',
+      'The previous and next record, after the actions at the far end of the row, set apart by a rule. Below 600 pixels it is one more column at the row’s end.',
   },
   {
     part: 'header-area',
@@ -307,7 +307,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'navigation',
     title: 'Previous and next record',
-    note: 'The two arrows at the far end of the title row move between orders without leaving the screen; the heading, the mark and the subheading follow. Below 600 pixels the pair wraps under the title with the actions.',
+    note: 'The two arrows at the far end of the title row move between orders without leaving the screen; the heading, the mark and the subheading follow. Below 600 pixels the pair stays at the row’s end, after the actions.',
     snippet: defineSnippet({
       id: 'page-header-angular-navigation',
       language: 'angular',
@@ -400,7 +400,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'narrow',
     title: 'Below 600 pixels',
-    note: 'The family answers its own inline size: the header is not sticky and scrolls away with the page, nothing collapses it on scroll and the toggle still folds the area in place; the breadcrumbs go and the way back stays, the title steps down, the subheading takes one line, and the figure takes a row above the content. Actions written as slToolbar overflow="menu", each item with its counterpart, stay on the title row beside a plain title, and take a full row of their own under a rich one (a visual, marks or a subheading); either way they fold what does not fit into the menu, where every action is still reachable; loose actions and the navigation take the row under the title.',
+    note: 'The family answers its own inline size: the header is not sticky and scrolls away with the page, nothing collapses it on scroll and the toggle still folds the area in place; the breadcrumbs go and the way back stays, the title steps down, the visual, the title and the actions share one row, the heading and the subheading take one line each, the marks are not drawn, and the figure takes a row above the content. Loose actions and the navigation stay on the row at their own width and never wrap; an action that does not fit belongs in an overflow menu. Actions written as slToolbar overflow="menu", each item with its counterpart, take what a plain title leaves on the row, and a full row of their own under a rich one (a visual, marks or a subheading); either way they fold what does not fit into the menu, where every action is still reachable.',
     snippet: defineSnippet({
       id: 'page-header-angular-narrow',
       language: 'angular',
