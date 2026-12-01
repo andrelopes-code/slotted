@@ -2,6 +2,52 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.44 — 2026-12-01
+
+- test(card): read a frame's edge on its ::after, where collapsible, accordion and toolbar draw it
+- fix(docs): each type in the appearance inspector draws its own web face on every machine
+- fix(drawer): what scrolls in an overlay drawer stays under its header, grip and footer
+- fix(styles): a family's layers stay inside it, and a container holds no fixed descendant
+- fix(docs): the header fits a phone, and no page scrolls sideways
+- test(drawer): the header's actions center on the title in every face
+- fix(button, toggle, toggle-group, segmented-control): a small control's reach never takes a press inside its neighbour
+- feat(docs): the appearance inspector is a Slotted drawer, and the site defaults to teal on black with 8px corners
+- fix(drawer): header actions take the close button's box and center on the title's line
+- fix(button, toggle, segmented-control): a small control keeps its height on a coarse pointer
+- feat(popover): a sheet closes from a footer, not from its header
+- test(collapsible): write the hit-edge marker with setAttribute, for the index-signature rule
+- feat(drawer): a bottom sheet closes from a footer, not from its header
+- fix(drawer): an overlay bottom sheet draws its grip without a DrawerResizer
+- fix(filter-bar): the builder's match sentence stands above a full-width control in the sheet
+- fix(calendar): in a bottom sheet the grid takes the sheet's width, centred
+- fix(collapsible): the framed edge stays under a sticky header of its container
+- fix: annotate story reference helpers, and clear the typecheck and i18n gates
+- fix(skeleton): a text placeholder over bare words paints the cap-tall bar
+- fix(dashboard-grid): false, null and an empty string draw no help, description, actions or footer
+- fix(styles): keep the cascade when a minifier wraps selector lists in :is()
+- fix(app-shell): the space under nav-pinned stays while nav-body scrolls
+- fix(card): header actions overhang the title line instead of growing the header
+- fix(command-palette): keep a step of air around the close of a full-screen header
+- feat(theme): fine control heights and a spring easing, read by list-item and carousel
+- docs(feedback): record the button, toolbar, alignment, toast, palette, shell, tabs, stepper, sheet, menu and panel defects fixed after beta 43
+- feat(docs): appearance inspector in the header, and examples on the toolbar and navigation defaults
+- fix: trim text to its capitals beside marks, toolbar defaults, and layer, palette and sheet defects
+- fix: page header steady inside tabs and on one title-row axis, divider labels on their capitals
+- fix: overlay, menu, card and tab alignment, amber warning ramp, pointer-following layers, and room-based app-shell pane
+- docs(feedback): record the message and progress-indicator defects fixed after beta 43
+- fix: center bubble words on their capitals, cut edge bars to rounded boxes, and square the loader in square themes
+- fix(spinner): move the ring on the compositor alone, so it holds still under load
+- fix(checkbox): set the hidden-label halo inside its rule, not inside the comment below it
+- docs(feedback): record the badge, grid, list, drawer, calendar, filter, kbd, skeleton and message defects fixed after beta 43
+- fix: keep row labels and grips clear of the content, draw read as a shape, and hydrate ranges the same
+- docs(feedback): record the scroller, overlay, table, saved-views, progress, skeleton, toast, notification, status, tag and import-export defects fixed after beta 43
+- fix: keep a scroller from growing, center more text on its capitals, and finish the waits and the status marks
+- docs(feedback): record the alignment, radius, focus and cursor defects fixed after beta 43
+- fix: center headers on their capitals, cap growing frames, and keep the page still when a time panel opens
+- docs(feedback): record the field, grid, picker and chip defects fixed in beta 43
+- fix: center control text on its capitals, steady the choice grids, and rebuild the color picker row
+- feat(docs): a centered home and a new header, on a palette of the site's own
+
 ## 0.1.0-beta.43 — 2026-11-29
 
 - docs(examples): the Angular growing example is one component, and a customer is named in plain letters
