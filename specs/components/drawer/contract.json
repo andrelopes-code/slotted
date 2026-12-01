@@ -104,6 +104,7 @@
   "reasons": {
     "trigger": ["pointer", "keyboard"],
     "close": "dismiss",
+    "backPart": "back",
     "escape": "escape",
     "outsidePress": "outsidePress",
     "back": "back",
@@ -124,7 +125,9 @@
     "panel": "the surface, in the same cell, aligned to the side. Two boxes and not three: dialog needs a viewport between the layer and the panel because its root is a query container, which makes a scrim inside a scrolling root part of what scrolls. A drawer's root declares no container and never scrolls, because the panel is bounded to the layer by construction",
     "resizer": "the separator the reader moves, and it draws something at rest. Two hairlines in the strong border step with a grip between them on an inline side; a four-by-thirty-six pill above the header on a block side, which is where a hand looks for a sheet. The picture is splitter's, and the reason it changed is that the old one drew nothing at rest and then a two-pixel line in the accent under the hand: a resizable edge nobody can see is a capability nobody finds, and the accent is the one color that means the keyboard is here. It is spent on the focus ring alone now. The pointer reach stays --slotted-target-min, drawn by a transparent pseudo-element centerd on the gutter. It is a row of the panel's grid on a block side and an overlay on the inner edge on an inline side, and the asymmetry has one cause: every rule in the panel runs across the inline axis, so a resizer row crossing none of them is a track while a resizer column would cut all of them.",
     "line": "a hairline each side of the grip on an inline side, fading to transparent away from it and running the whole gutter under the hand, under focus and under a drag. Not painted on a block side, where the grip is the whole picture.",
-    "grip": "the mark a hand aims at. A two-by-three dot matrix on an inline side and a rounded pill on a block one, aria-hidden in both: the separator around it is already named and already valued."
+    "grip": "the mark a hand aims at. A two-by-three dot matrix on an inline side and a rounded pill on a block one, aria-hidden in both: the separator around it is already named and already valued.",
+    "back": "the way back before the title, for a drawer opened over another one. It takes a leading column on the title's line, the close button's box and target at the line's other end, its mark on the title's inline start and centred on the title's capitals, so the header keeps the height it has without it. A press closes the drawer with the reason back, the reason the platform's way back carries, unless the consumer's own click handler calls preventDefault(). It is drawn on every side, a bottom sheet included, because it names a place to return to and not a way out. Its name is the back message and its mark a chevron-left that mirrors in a right-to-left document",
+    "footer": "the actions row. An overlay sheet from the bottom always ends in a footer: with none written it draws one holding a full-width secondary Close button (data-part=close), named by the close message that also names the header's cross, and it draws a resizer when none is written. A written footer replaces the automatic one, and is the opt-out"
   },
   "scroll": {
     "body": "the body scrolls; the header, the footer and the resizer stay",
@@ -231,7 +234,7 @@
       "drag"
     ]
   },
-  "messages": ["close"],
+  "messages": ["back", "close"],
   "declined": {
     "dialogElement": {
       "reason": "The same decision dialog took, for the same reason: an element promoted to the top layer paints above every element in the document regardless of z-index, and every other overlay in this library is portalled and stacked with --slotted-z-index-overlay plus --slotted-layer-depth. A select opened inside a drawer would paint behind the drawer it belongs to",
@@ -317,6 +320,7 @@
         "line",
         "grip",
         "header",
+        "back",
         "title",
         "actions",
         "description",

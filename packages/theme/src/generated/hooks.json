@@ -623,6 +623,7 @@
     ],
     "drawer": [
       "actions",
+      "back",
       "backdrop",
       "body",
       "close",

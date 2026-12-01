@@ -284,7 +284,7 @@ const api: ApiRow[] = apiRows([
     'boolean',
     'off for one date',
     'DatePicker',
-    'Whether the panel keeps a draft until Apply.',
+    'Whether the panel keeps a draft until Apply. Without it, the bottom sheet a finger opens closes on the press that writes the value and draws no Close.',
   ],
   [
     'weekNumbers',

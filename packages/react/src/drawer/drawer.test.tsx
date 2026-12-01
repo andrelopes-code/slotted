@@ -7,8 +7,10 @@ import contract from '../../../../specs/components/drawer/contract.json';
 import { SlottedProvider } from '../i18n';
 import { Drawer } from './drawer';
 import { DrawerDefaultsProvider } from './drawer-defaults';
+import { REACT_DRAWER_DOCS } from './drawer.docs';
 import {
   DrawerActions,
+  DrawerBack,
   DrawerBody,
   DrawerClose,
   DrawerDescription,
@@ -27,6 +29,7 @@ function Basic({ children, ...props }: Partial<DrawerProps>) {
       <DrawerTrigger>Open details</DrawerTrigger>
       <DrawerPanel>
         <DrawerHeader>
+          <DrawerBack />
           <DrawerTitle>Invoice 4471</DrawerTitle>
           <DrawerActions />
           <DrawerDescription>Issued on 12 August.</DrawerDescription>
@@ -227,6 +230,38 @@ describe('Drawer', () => {
       false,
       expect.objectContaining({ reason: 'dismiss', result: 'dismissed' }),
     );
+  });
+
+  it('closes from the way back, carrying back, unless the handler refuses', () => {
+    const onOpenChange = vi.fn();
+    const drawer = (refuse: boolean) => (
+      <Drawer defaultOpen onOpenChange={onOpenChange} side="bottom">
+        <DrawerPanel>
+          <DrawerHeader>
+            <DrawerBack
+              onClick={(event) => {
+                if (refuse) event.preventDefault();
+              }}
+            />
+            <DrawerTitle>Payee</DrawerTitle>
+            <DrawerClose />
+          </DrawerHeader>
+        </DrawerPanel>
+      </Drawer>
+    );
+    const { rerender } = render(drawer(true));
+
+    /* A bottom sheet drops the close button from its header and keeps the way back. */
+    const back = screen.getByRole('button', { name: 'Back' });
+    expect(back).toHaveAttribute('data-part', 'back');
+    expect(screen.queryByRole('button', { name: 'Close' })?.closest('header')).toBeFalsy();
+
+    press(back);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    rerender(drawer(false));
+    press(screen.getByRole('button', { name: 'Back' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'back' }));
   });
 
   it('closes on Escape, carrying escape', () => {
@@ -1221,5 +1256,46 @@ describe('a bottom sheet', () => {
   it('leaves the page undimmed below scrimFrom', () => {
     const { layer } = sheet({ defaultExtent: 0.3, scrimFrom: 0.5, size: 'md' });
     expect(layer).toHaveAttribute('data-undimmed');
+  });
+});
+
+/** #255: what drawer.md says about the footer of a bottom sheet, against what the sheet draws. */
+describe('the footer drawer.md documents', () => {
+  it('is drawn with a full-width Close when none is written, and a written footer replaces it', () => {
+    const sheet = (footer: boolean) => (
+      <Drawer open side="bottom" size="full">
+        <DrawerPanel>
+          <DrawerHeader>
+            <DrawerTitle>Payee</DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody>Rows</DrawerBody>
+          {footer && (
+            <DrawerFooter>
+              <button type="button">Done</button>
+            </DrawerFooter>
+          )}
+        </DrawerPanel>
+      </Drawer>
+    );
+    const { rerender } = render(sheet(false));
+    const panel = () => document.querySelector('[data-ui="drawer"] [data-part="panel"]')!;
+    const behavior = REACT_DRAWER_DOCS.drawer.guidance.find(
+      (section) => section.title === 'Behavior',
+    );
+
+    const close = panel().querySelector('[data-part="footer"] > [data-part="close"]');
+    expect(close).toHaveAccessibleName('Close');
+    expect(close).toHaveAttribute('data-full-width');
+    expect(panel().querySelectorAll('[data-part="resizer"]')).toHaveLength(1);
+    expect(behavior?.items.join(' ')).toMatch(/always ends in a footer/);
+    expect(behavior?.items.join(' ')).toMatch(/A DrawerFooter replaces the automatic one/);
+    expect(REACT_DRAWER_DOCS.drawer.anatomy).toContainEqual(
+      expect.objectContaining({ parent: 'footer', part: 'close' }),
+    );
+
+    rerender(sheet(true));
+
+    expect(panel().querySelectorAll('[data-part="footer"]')).toHaveLength(1);
+    expect(panel().querySelector('[data-part="footer"] [data-part="close"]')).toBeNull();
   });
 });

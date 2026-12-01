@@ -6,6 +6,7 @@ import { FilterBar } from '../filter-bar';
 import { Section, SectionBody, SectionHeader, SectionHeading, SectionTitle } from '../section';
 import {
   Drawer,
+  DrawerBack,
   DrawerBody,
   DrawerClose,
   DrawerFooter,
@@ -220,6 +221,48 @@ describe('the content of a bottom sheet', () => {
     const resizer = document.querySelector('[data-ui="drawer"] [data-part="resizer"]')!;
     expect(section.contains(hit)).toBe(false);
     expect(header.contains(hit) || resizer.contains(hit)).toBe(true);
+  });
+});
+
+describe('the way back of a sheet opened over another', () => {
+  function Sheet({ back, onOpenChange }: { back: boolean } & Pick<DrawerProps, 'onOpenChange'>) {
+    return (
+      <Drawer defaultOpen onOpenChange={onOpenChange} side="bottom" size="content">
+        <DrawerPanel>
+          <DrawerHeader>
+            {back && <DrawerBack />}
+            <DrawerTitle>Payee</DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody>Rows</DrawerBody>
+        </DrawerPanel>
+      </Drawer>
+    );
+  }
+
+  it('stands on the title’s line, centred on its capitals, and closes with back', async () => {
+    const onOpenChange = vi.fn();
+    const { unmount } = render(<Sheet back={false} />);
+    await frames(30);
+    const plain = document
+      .querySelector('[data-ui="drawer"] [data-part="header"]')!
+      .getBoundingClientRect().height;
+    unmount();
+
+    render(<Sheet back onOpenChange={onOpenChange} />);
+    await frames(30);
+    const header = document.querySelector('[data-ui="drawer"] [data-part="header"]')!;
+    const back = header.querySelector('[data-part="back"]')!.getBoundingClientRect();
+    const title = header.querySelector('[data-part="title"]')!.getBoundingClientRect();
+
+    /* The title is trimmed to its capitals and padded back to one line: its box's middle is theirs. */
+    expect(header.getBoundingClientRect().height).toBeCloseTo(plain, 1);
+    expect(back.right).toBeLessThanOrEqual(title.left);
+    expect(
+      Math.abs((back.top + back.bottom) / 2 - (title.top + title.bottom) / 2),
+    ).toBeLessThanOrEqual(0.5);
+
+    document.querySelector<HTMLElement>('[data-ui="drawer"] [data-part="back"]')!.click();
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'back' }));
   });
 });
 

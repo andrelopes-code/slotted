@@ -49,6 +49,7 @@ import { EventCalendar } from '../event-calendar';
 import {
   Drawer,
   DrawerActions,
+  DrawerBack,
   DrawerClose,
   DrawerHeader,
   DrawerPanel,
@@ -697,6 +698,19 @@ const CASES: readonly Case[] = [
     <Drawer defaultOpen>
       <DrawerPanel>
         <DrawerHeader>
+          <DrawerTitle>{WORD}</DrawerTitle>
+          <DrawerClose />
+        </DrawerHeader>
+      </DrawerPanel>
+    </Drawer>,
+  ],
+  [
+    'drawer header back',
+    '[data-part-back] svg',
+    <Drawer defaultOpen>
+      <DrawerPanel>
+        <DrawerHeader>
+          <DrawerBack />
           <DrawerTitle>{WORD}</DrawerTitle>
           <DrawerClose />
         </DrawerHeader>

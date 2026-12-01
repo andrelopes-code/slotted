@@ -2,6 +2,7 @@ export { Drawer, useDrawer } from './drawer';
 export { DrawerDefaultsProvider, useDrawerDefaults } from './drawer-defaults';
 export {
   DrawerActions,
+  DrawerBack,
   DrawerBody,
   DrawerClose,
   DrawerDescription,
@@ -14,6 +15,7 @@ export {
 } from './drawer-parts';
 export type {
   DrawerActionsProps,
+  DrawerBackProps,
   DrawerBodyProps,
   DrawerChangeRequest,
   DrawerCloseProps,

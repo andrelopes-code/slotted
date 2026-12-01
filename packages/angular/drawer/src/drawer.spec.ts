@@ -11,8 +11,10 @@ import contract from '../../../../specs/components/drawer/contract.json';
 import { SlDrawer } from './drawer';
 import { provideDrawerDefaults } from './drawer-defaults';
 import type { DrawerChangeRequest, DrawerExtentRequest } from './drawer-defaults';
+import { ANGULAR_DRAWER_DOCS } from './drawer.docs';
 import {
   SlDrawerActions,
+  SlDrawerBack,
   SlDrawerBody,
   SlDrawerClose,
   SlDrawerDescription,
@@ -25,12 +27,49 @@ import {
 
 @Component({
   standalone: true,
+  imports: [SlDrawer, SlDrawerBody, SlDrawerFooter, SlDrawerHeader, SlDrawerTitle],
+  template: `<sl-drawer [open]="true" side="bottom" size="full">
+    <header slDrawerHeader><h2 slDrawerTitle>Payee</h2></header>
+    <div slDrawerBody>Rows</div>
+    @if (footer()) {
+      <footer slDrawerFooter><button type="button">Done</button></footer>
+    }
+  </sl-drawer>`,
+})
+class AutomaticFooterHost {
+  readonly footer = signal(false);
+}
+
+@Component({
+  standalone: true,
+  imports: [SlDrawer, SlDrawerHeader, SlDrawerTitle, SlDrawerBack, SlDrawerClose],
+  template: `<sl-drawer side="bottom" [(open)]="open" (openChangeRequest)="requests.push($event)">
+    <header slDrawerHeader>
+      <button slDrawerBack (click)="press($event)"></button>
+      <h2 slDrawerTitle>Payee</h2>
+      <button slDrawerClose></button>
+    </header>
+  </sl-drawer>`,
+})
+class BackHost {
+  readonly open = signal(true);
+  readonly refuse = signal(false);
+  readonly requests: DrawerChangeRequest[] = [];
+
+  press(event: MouseEvent) {
+    if (this.refuse()) event.preventDefault();
+  }
+}
+
+@Component({
+  standalone: true,
   imports: [
     SlDrawer,
     SlDrawerTrigger,
     SlDrawerHeader,
     SlDrawerTitle,
     SlDrawerActions,
+    SlDrawerBack,
     SlDrawerDescription,
     SlDrawerBody,
     SlDrawerFooter,
@@ -57,6 +96,7 @@ import {
       (closed)="results.push($event)"
     >
       <header slDrawerHeader>
+        <button slDrawerBack></button>
         <h2 slDrawerTitle>Invoice 4471</h2>
         <div slDrawerActions></div>
         @if (described()) {
@@ -262,6 +302,32 @@ describe('SlDrawer', () => {
     expect(host.open()).toBe(false);
     expect(host.requests.at(-1)?.reason).toBe('dismiss');
     expect(host.requests.at(-1)?.result).toBe('dismissed');
+  });
+
+  it('closes from the way back, carrying back, unless the handler refuses', () => {
+    const backFixture = TestBed.createComponent(BackHost);
+    const back = backFixture.componentInstance;
+    back.refuse.set(true);
+    backFixture.detectChanges();
+
+    /* A bottom sheet hides the close button of its header and keeps the way back. */
+    const button = document.querySelector<HTMLElement>('[data-part="back"]')!;
+    expect(button.getAttribute('aria-label')).toBe('Back');
+    expect(document.querySelector('header [data-part="close"]')).toBeNull();
+
+    const click = () => {
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+      backFixture.detectChanges();
+    };
+    click();
+    expect(back.open()).toBe(true);
+
+    back.refuse.set(false);
+    backFixture.detectChanges();
+    click();
+    expect(back.open()).toBe(false);
+    expect(back.requests.at(-1)?.reason).toBe('back');
+    backFixture.destroy();
   });
 
   /** What `afterClosed()` is in Angular Material, as an output. */
@@ -1021,5 +1087,37 @@ describe('SlDrawerActions', () => {
     expect(history.getAttribute('data-size')).toBe('sm');
     expect(history.getAttribute('data-variant')).toBe('outline');
     expect(added.getAttribute('data-size')).toBe('lg');
+  });
+});
+
+/** #255: what drawer.md says about the footer of a bottom sheet, against what the sheet draws. */
+describe('the footer drawer.md documents', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('is drawn with a full-width Close when none is written, and a written footer replaces it', () => {
+    const fixture = TestBed.createComponent(AutomaticFooterHost);
+    fixture.detectChanges();
+    TestBed.tick();
+    const panel = () => document.querySelector('[data-ui="drawer"] [data-part="panel"]')!;
+    const behavior = ANGULAR_DRAWER_DOCS.drawer.guidance.find(
+      (section) => section.title === 'Behavior',
+    );
+
+    const close = panel().querySelector('[data-part="footer"] > [data-part="close"]');
+    expect(close?.getAttribute('aria-label') ?? close?.textContent?.trim()).toBe('Close');
+    expect(close?.hasAttribute('data-full-width')).toBe(true);
+    expect(panel().querySelectorAll('[data-part="resizer"]')).toHaveLength(1);
+    expect(behavior?.items.join(' ')).toMatch(/always ends in a footer/);
+    expect(behavior?.items.join(' ')).toMatch(/A slDrawerFooter replaces the automatic one/);
+    expect(ANGULAR_DRAWER_DOCS.drawer.anatomy).toContainEqual(
+      expect.objectContaining({ parent: 'footer', part: 'close' }),
+    );
+
+    fixture.componentInstance.footer.set(true);
+    fixture.detectChanges();
+    TestBed.tick();
+
+    expect(panel().querySelectorAll('[data-part="footer"]')).toHaveLength(1);
+    expect(panel().querySelector('[data-part="footer"] [data-part="close"]')).toBeNull();
   });
 });

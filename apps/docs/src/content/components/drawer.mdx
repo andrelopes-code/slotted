@@ -69,7 +69,7 @@ Put the `form` in the body and point the footer's submit button at it with the `
 
 ## Refusing a close with unsaved changes
 
-Every way of closing, from the ✕, Escape, a press outside or the browser's back gesture, goes through one request: `onOpenChange` in React and `(openChangeRequest)` in Angular. Call `request.cancel()` to keep the drawer open. Here an edited instruction keeps the drawer open and asks in the footer whether to discard the change. Edit the text, then press Escape.
+Every way of closing, from the ✕, the way back, Escape, a press outside or the browser's back gesture, goes through one request: `onOpenChange` in React and `(openChangeRequest)` in Angular. Call `request.cancel()` to keep the drawer open. Here an edited instruction keeps the drawer open and asks in the footer whether to discard the change. Edit the text, then press Escape.
 
 <Example name="unsaved-changes" />
 
@@ -84,6 +84,12 @@ Every way of closing, from the ✕, Escape, a press outside or the browser's bac
 A drawer opened from inside another stacks above it. Escape and a press outside close only the top one, and focus returns to the button in the drawer below.
 
 <Example name="nested" />
+
+## A sheet over a sheet
+
+`DrawerBack` (`slDrawerBack`) puts a way back at the start of the title's line, for a bottom sheet opened from another one, such as the list of choices for one row. A press closes its own sheet with the reason `back` and leaves the sheet below open; an `onClick` (`(click)`) that calls `preventDefault()` keeps it open. A bottom sheet with no `DrawerFooter` (`slDrawerFooter`) ends in a footer of its own, with a full-width Close button named by the `close` message that also names the ✕. The shipment sheet here shows that footer; the carrier sheet writes its own, which replaces it.
+
+<Example name="sheet-over-sheet" />
 
 ## Defaults for a section
 

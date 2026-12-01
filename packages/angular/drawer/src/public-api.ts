@@ -22,6 +22,7 @@ export type {
 } from './drawer-defaults';
 export {
   SlDrawerActions,
+  SlDrawerBack,
   SlDrawerBody,
   SlDrawerClose,
   SlDrawerDescription,

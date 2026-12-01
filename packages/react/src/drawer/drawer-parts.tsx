@@ -43,6 +43,7 @@ import { Glyph, Icon } from '../icon';
 import { useDrawer } from './drawer';
 import type {
   DrawerActionsProps,
+  DrawerBackProps,
   DrawerBodyProps,
   DrawerCloseProps,
   DrawerContextValue,
@@ -1323,6 +1324,47 @@ export function DrawerFooter({
   });
   if (render !== undefined) return render(rootProps);
   return <footer {...rootProps} ref={ref} />;
+}
+
+/**
+ * The way back before the title, on its line, for a drawer opened over another
+ * one: the list of choices for one row of a sheet. It closes this drawer with
+ * the reason `back`, the word the history gesture already carries, unless the
+ * consumer's `onClick` calls `preventDefault()`. A bottom sheet draws it too:
+ * unlike the close button, it names a place to return to, not a way out.
+ */
+export function DrawerBack({
+  children,
+  className,
+  onClick,
+  ref,
+  render,
+  style,
+  ...rest
+}: DrawerBackProps) {
+  const drawer = useDrawer();
+
+  const rootProps = keyedProps({
+    'aria-label': drawer.t('back'),
+    ...rest,
+    /* The chevron is drawn unless the consumer wrote content of their own. */
+    children: children ?? (
+      <Icon directional>
+        <Glyph name="chevron-left" />
+      </Icon>
+    ),
+    className,
+    'data-part': 'back' as const,
+    onClick: (event: MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      if (event.defaultPrevented) return;
+      drawer.close('back', undefined, event);
+    },
+    style,
+    type: 'button' as const,
+  });
+  if (render !== undefined) return render(rootProps);
+  return <button {...rootProps} ref={ref} />;
 }
 
 /**

@@ -25,7 +25,7 @@ export const ANGULAR_DRAWER_TOKENS = drawerTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { SlDrawer, SlDrawerActions, SlDrawerBody, SlDrawerClose, SlDrawerDescription, SlDrawerFooter, SlDrawerHeader, SlDrawerResizer, SlDrawerTitle, SlDrawerTrigger, provideDrawerDefaults } from '@slotted/angular/drawer';",
+    "import { SlDrawer, SlDrawerActions, SlDrawerBack, SlDrawerBody, SlDrawerClose, SlDrawerDescription, SlDrawerFooter, SlDrawerHeader, SlDrawerResizer, SlDrawerTitle, SlDrawerTrigger, provideDrawerDefaults } from '@slotted/angular/drawer';",
   selector: '<sl-drawer>, exportAs slDrawer',
 };
 
@@ -46,6 +46,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'backdrop',
+    parent: 'root',
     element: 'div',
     required: false,
     purpose:
@@ -53,6 +54,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'panel',
+    parent: 'root',
     element: 'div, holding the projected content',
     required: true,
     purpose:
@@ -60,6 +62,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'resizer',
+    parent: 'panel',
     element: 'your own element, with slDrawerResizer on it',
     required: false,
     purpose:
@@ -67,6 +70,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'line',
+    parent: 'resizer',
     element: 'span',
     required: true,
     purpose:
@@ -74,6 +78,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'grip',
+    parent: 'resizer',
     element: 'span[aria-hidden]',
     required: true,
     purpose:
@@ -81,13 +86,23 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'header',
+    parent: 'panel',
     element: 'your own element, with slDrawerHeader on it',
     required: false,
     purpose:
-      'Lays out the title and the description in one column, the actions in a second when they are rendered, and the close button in the last, so a title that wraps grows the row instead of moving the buttons.',
+      'Lays out the way back in a leading column when it is rendered, the title and the description in the next, the actions after them when they are rendered, and the close button in the last, so a title that wraps grows the row instead of moving the buttons.',
+  },
+  {
+    part: 'back',
+    parent: 'header',
+    element: 'your own button, with slDrawerBack on it',
+    required: false,
+    purpose:
+      'The way back before the title, for a drawer opened over another one, such as the list of choices for one row of a sheet. It stands at the start of the title’s line, centered on the title’s capitals, with the close button’s box and target, and the header keeps the height it has without it. A press closes the drawer with the reason back, unless your own (click) handler calls preventDefault(). It is named by the back message, and it draws a chevron that mirrors in a right-to-left document unless you write content inside it.',
   },
   {
     part: 'actions',
+    parent: 'header',
     element: 'your own element, with slDrawerActions on it',
     required: false,
     purpose:
@@ -95,6 +110,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'title',
+    parent: 'header',
     element: 'your own heading, with slDrawerTitle on it',
     required: false,
     purpose:
@@ -102,6 +118,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'description',
+    parent: 'header',
     element: 'your own element, with slDrawerDescription on it',
     required: false,
     purpose:
@@ -109,6 +126,7 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'body',
+    parent: 'panel',
     element: 'your own element, with slDrawerBody on it',
     required: false,
     purpose:
@@ -116,17 +134,27 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'footer',
+    parent: 'panel',
     element: 'your own element, with slDrawerFooter on it',
     required: false,
     purpose:
-      'The actions, in a wrapping row aligned to the end, on a sunken surface with a rule above it. An overlay bottom sheet with no footer written draws one holding a full-width secondary Close button.',
+      'The actions, in a wrapping row aligned to the end, on a sunken surface with a rule above it.',
   },
   {
     part: 'close',
+    parent: 'header',
     element: 'your own button, with slDrawerClose on it',
     required: false,
     purpose:
       'The ✕ button. Its target is at least --slotted-target-min in both directions. It closes the drawer with the reason dismiss, and its value is the result of that close. An overlay bottom sheet does not draw it in the header: the grip, the scrim and the footer close it.',
+  },
+  {
+    part: 'close',
+    parent: 'footer',
+    element: 'button',
+    required: false,
+    purpose:
+      'The full-width secondary Close button of the footer an overlay bottom sheet draws when none is written. It closes the drawer with the reason dismiss.',
   },
 ];
 
@@ -447,7 +475,7 @@ const events: EventRow[] = [
   {
     name: 'openChangeRequest',
     payload: 'DrawerChangeRequest',
-    when: 'Before the drawer opens or closes, for every way it can: the trigger, the ✕, Escape, a press outside, the back gesture and a call from code. The request carries value, previous, reason (pointer, keyboard, dismiss, escape, outsidePress, back or programmatic), result, the source event and cancel(), which keeps the drawer as it is.',
+    when: 'Before the drawer opens or closes, for every way it can: the trigger, the ✕, the way back, Escape, a press outside, the back gesture and a call from code. The request carries value, previous, reason (pointer, keyboard, dismiss, escape, outsidePress, back or programmatic), result, the source event and cancel(), which keeps the drawer as it is.',
   },
   {
     name: 'openChangeComplete',
@@ -518,6 +546,17 @@ const accessibility = [
   'A closed panel is inert in both modes, so its controls are in neither the tab order nor the accessibility tree.',
   'Focus moves into an overlay panel when it opens, to the first focusable element unless initialFocus names another, and returns on close to the element that had it before; if that element has left the document, focus goes to its nearest ancestor still in it. An inline drawer moves no focus when it opens, and on close restores focus only when focus is inside the panel or on the page body.',
   'The ✕ button and the separator are each at least --slotted-target-min across, so both meet the WCAG 2.2 minimum target size of 24 by 24 pixels.',
+];
+
+const guidance = [
+  {
+    title: 'Behavior',
+    items: [
+      'An overlay bottom drawer always ends in a footer. Without a slDrawerFooter, it draws one with a full-width Close button, and it draws a slDrawerResizer when none is given. A slDrawerFooter replaces the automatic one: a sheet with its own way back in the header writes the footer it needs.',
+      'The close message names both the ✕ and the Close button of the automatic footer, so a catalog that renames one renames the other.',
+      'Popover under presentation="auto" draws the same footer when it is a sheet. Menu, Select and a DatePicker without confirm commit on a choice, and their sheets draw no Close.',
+    ],
+  },
 ];
 
 const snippets = [
@@ -745,6 +784,7 @@ export const ANGULAR_DRAWER_DOCS = {
     api,
     composition,
     events,
+    guidance,
     imports,
     scenes,
     snippets,

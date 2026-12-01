@@ -210,7 +210,17 @@ test('names one reason for every source that can move it', () => {
   const sources = Object.entries(contract.reasons);
   assert.deepEqual(
     sources.map(([source]) => source),
-    ['trigger', 'close', 'escape', 'outsidePress', 'back', 'handle', 'resizerDrag', 'resizerKeys'],
+    [
+      'trigger',
+      'close',
+      'backPart',
+      'escape',
+      'outsidePress',
+      'back',
+      'handle',
+      'resizerDrag',
+      'resizerKeys',
+    ],
   );
 
   const declared = new Set([
@@ -264,6 +274,7 @@ test('declares the anatomy the family renders', () => {
     'line',
     'grip',
     'header',
+    'back',
     'title',
     'actions',
     'description',
@@ -271,6 +282,22 @@ test('declares the anatomy the family renders', () => {
     'footer',
     'close',
   ]);
+});
+
+/** #254: the way back of a sheet opened over another, on the title's line. */
+test('declares the way back before the title, closing with back', () => {
+  assert.equal(contract.reasons.backPart, 'back');
+  assert.ok(contract.messages.includes('back'));
+  assert.match(contract.anatomy.back, /leading column on the title's line/);
+  assert.match(contract.anatomy.back, /keeps the height/);
+  assert.match(contract.anatomy.back, /preventDefault\(\)/);
+});
+
+/** #255: the footer a bottom sheet draws when none is written, and its opt-out. */
+test('declares the footer a bottom sheet draws on its own', () => {
+  assert.match(contract.anatomy.footer, /full-width secondary Close button/);
+  assert.match(contract.anatomy.footer, /close message that also names the header's cross/);
+  assert.match(contract.anatomy.footer, /A written footer replaces the automatic one/);
 });
 
 /**

@@ -272,6 +272,54 @@ export class SlDrawerClose {
 }
 
 /**
+ * The way back before the title, on its line, for a drawer opened over another
+ * one: the list of choices for one row of a sheet. It closes this drawer with
+ * the reason `back`, the word the history gesture already carries, unless the
+ * consumer's own `(click)` calls `preventDefault()`. A bottom sheet draws it
+ * too: unlike the close button, it names a place to return to, not a way out.
+ */
+@Component({
+  selector: '[slDrawerBack]',
+  standalone: true,
+  exportAs: 'slDrawerBack',
+  imports: [SlGlyph, SlIcon],
+  /* The chevron is drawn unless the consumer wrote content of their own. */
+  template: `<ng-content
+    ><span slIcon directional><svg slGlyph name="chevron-left"></svg></span
+  ></ng-content>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-part': 'back',
+    'data-part-back': '',
+    type: 'button',
+    '[attr.aria-label]': 'label()',
+  },
+})
+export class SlDrawerBack implements OnInit {
+  private readonly drawer = inject(SlDrawer);
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+  /** A consumer's own `aria-label`, which wins over the catalog. */
+  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+
+  protected readonly label = computed(() => this.ownLabel ?? this.drawer.t('back'));
+
+  /**
+   * Listened from here rather than from `host`: a component's host listener
+   * runs before the `(click)` its consumer writes on the element, and the
+   * consumer's `preventDefault()` has to be seen first.
+   */
+  ngOnInit() {
+    const press = (event: MouseEvent) => {
+      if (event.defaultPrevented) return;
+      this.drawer.request(false, 'back', undefined, event);
+    };
+    this.native.addEventListener('click', press);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', press));
+  }
+}
+
+/**
  * The separator the reader moves, from the WAI-ARIA Window Splitter pattern.
  *
  * **Rendering it is the capability.** There is no `resizable` input, so an

@@ -333,6 +333,10 @@ export interface DrawerBodyProps
 export interface DrawerFooterProps
   extends ComponentPropsWithRef<'footer'>, WithRender<PartProps<HTMLElement>> {}
 
+/** The way back before the title, for a drawer opened over another one. */
+export interface DrawerBackProps
+  extends ComponentPropsWithRef<'button'>, WithRender<ButtonPartProps> {}
+
 export interface DrawerCloseProps
   extends ComponentPropsWithRef<'button'>, WithRender<ButtonPartProps> {
   /** The result the close carries out, which is the platform's `returnValue`. */
