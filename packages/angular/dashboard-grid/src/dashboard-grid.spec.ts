@@ -868,6 +868,8 @@ describe('SlDashboardGrid drawn in the order of its children below the expanded 
 
     expect(root().getAttribute('data-size-class')).toBe('compact');
     expect(keys()).toEqual(['a', 'b', 'c', 'd']);
+    expect(root().getAttribute('data-narrow-order')).toBe('children');
+    expect(widget('d').style.getPropertyValue('--_dg-child')).toBe('3');
   });
 
   it('keeps the order of the expanded layout by default', async () => {

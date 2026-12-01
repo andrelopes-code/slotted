@@ -251,6 +251,7 @@ function sameSlot(a: DashboardSlot, b: DashboardSlot): boolean {
   const can = Object.keys(a.can) as (keyof DashboardSlot['can'])[];
   return (
     a.order === b.order &&
+    a.child === b.child &&
     a.dragging === b.dragging &&
     a.resizing === b.resizing &&
     a.edge === b.edge &&
@@ -1179,6 +1180,7 @@ export function DashboardGrid({
   const slots = useMemo(() => {
     const map = new Map<string, DashboardSlot>();
     const order = new Map(drawnVisible.map((tile, index) => [tile.key, index]));
+    const childIndex = new Map(widgets.map((widget, index) => [widget.key, index]));
     for (const tile of visible) {
       const shown = drawn.find((each) => each.key === tile.key) ?? tile;
       const inHand = gesture !== null && gesture.key === tile.key;
@@ -1188,6 +1190,7 @@ export function DashboardGrid({
         /* Only a flow reads an order; cells placed explicitly would be drawn
            again for an order nothing reads. */
         order: gesture === null || drawnClass === 'expanded' ? undefined : order.get(tile.key),
+        child: narrowOrder === 'children' ? childIndex.get(tile.key) : undefined,
         dragging: inHand && gesture.kind === 'move',
         resizing: resizingThis,
         edge: resizingThis ? gesture.edge : null,
@@ -1203,7 +1206,7 @@ export function DashboardGrid({
       map.set(tile.key, before !== undefined && sameSlot(before, next) ? before : next);
     }
     return map;
-  }, [drawn, drawnVisible, visible, gesture, t, abilities, drawnClass]);
+  }, [drawn, drawnVisible, visible, gesture, t, abilities, drawnClass, narrowOrder, widgets]);
   useLayoutEffect(() => {
     drawnSlots.current = slots;
   }, [slots]);
@@ -1324,6 +1327,7 @@ export function DashboardGrid({
     'data-part': 'root',
     ...(editing ? { 'data-editing': '' } : {}),
     ...(measuredClass === null ? {} : { 'data-size-class': measuredClass }),
+    ...(narrowOrder === 'children' ? { 'data-narrow-order': 'children' } : {}),
     ref: setRoot,
     children: (
       <>

@@ -38,6 +38,13 @@ export interface DashboardLayoutItem {
   /** Rows covered. */
   readonly h: number;
   readonly hidden?: boolean;
+  /**
+   * Stored only to carry `hidden`: the layout did not name the widget, so the
+   * expanded class places it where it places a widget it does not name. A grid
+   * drawn in the order of its children writes it on a hide and drops the entry
+   * on the show.
+   */
+  readonly auto?: boolean;
 }
 
 export type DashboardLayout = readonly DashboardLayoutItem[];
@@ -307,7 +314,9 @@ function settle(
   for (const spec of widgets) {
     if (seen.has(spec.key)) continue;
     seen.add(spec.key);
-    const item = items.get(spec.key);
+    const stored = items.get(spec.key);
+    /* A shown entry stored only to carry `hidden` names no cell. */
+    const item = stored?.auto === true && stored.hidden !== true ? undefined : stored;
     const box = boxOf(spec.key, limits.get(spec.key)!, item, grid);
     if (item?.hidden === true) hidden.push(box);
     else if (item === undefined) missing.push(box);
@@ -433,8 +442,14 @@ function fromTiles(
   widgets: readonly DashboardWidgetSpec[],
 ): DashboardLayout {
   const known = new Set(widgets.map((widget) => widget.key));
-  const orphans = [...firstByKey(layout).values()].filter((item) => !known.has(item.key));
-  return [...tiles.map(itemOf), ...orphans];
+  const stored = firstByKey(layout);
+  const orphans = [...stored.values()].filter((item) => !known.has(item.key));
+  /* An entry stored only to carry `hidden` stays so while the widget is hidden. */
+  const carried = (tile: DashboardTile) => {
+    const item = itemOf(tile);
+    return tile.hidden && stored.get(tile.key)?.auto === true ? { ...item, auto: true } : item;
+  };
+  return [...tiles.map(carried), ...orphans];
 }
 
 /**
@@ -733,7 +748,8 @@ export function layoutsEqual(a: DashboardLayout, b: DashboardLayout): boolean {
       item.y === other.y &&
       item.w === other.w &&
       item.h === other.h &&
-      (item.hidden === true) === (other.hidden === true)
+      (item.hidden === true) === (other.hidden === true) &&
+      (item.auto === true) === (other.auto === true)
     );
   });
 }
@@ -743,13 +759,18 @@ export function layoutsEqual(a: DashboardLayout, b: DashboardLayout): boolean {
 /** The version `serializeDashboardLayout` writes under `v`. */
 export const DASHBOARD_LAYOUT_VERSION = 2;
 
-/** One line a store keeps: `{"v":2,"items":[[key, x, y, w, h, hidden?]]}`. */
+/**
+ * One line a store keeps: `{"v":2,"items":[[key, x, y, w, h, hidden?]]}`, where
+ * `hidden` is 1, or 2 for an entry stored only to carry it (`auto`).
+ */
 export function serializeDashboardLayout(layout: DashboardLayout): string {
   return JSON.stringify({
     v: DASHBOARD_LAYOUT_VERSION,
     items: layout.map((item) => {
       const row = [item.key, item.x, item.y, item.w, item.h];
-      return item.hidden === true ? [...row, 1] : row;
+      if (item.hidden !== true) return row;
+
+      return [...row, item.auto === true ? 2 : 1];
     }),
   });
 }
@@ -779,7 +800,8 @@ export function parseDashboardLayout(text: string): DashboardLayout | null {
     const [key, x, y, w, h, hidden] = entry as unknown[];
     if (typeof key !== 'string' || key === '') continue;
     if (!isPlace(x) || !isPlace(y) || !isSize(w) || !isSize(h)) continue;
-    layout.push(hidden === 1 ? { key, x, y, w, h, hidden: true } : { key, x, y, w, h });
+    if (hidden === 2) layout.push({ key, x, y, w, h, hidden: true, auto: true });
+    else layout.push(hidden === 1 ? { key, x, y, w, h, hidden: true } : { key, x, y, w, h });
   }
   return layout;
 }

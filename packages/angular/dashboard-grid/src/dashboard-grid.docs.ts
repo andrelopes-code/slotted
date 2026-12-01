@@ -461,7 +461,7 @@ export const ANGULAR_DASHBOARD_GRID_DOCS = {
         "'layout' | 'children'",
         "'layout'",
         '[slDashboardGrid]',
-        'What the medium and compact classes flow: layout, the expanded layout’s rows and columns; children, the visible widgets in the order they are written, where a widget can be hidden and not moved or resized, and a hide or a show changes its own entry alone',
+        'What the medium and compact classes flow: layout, the expanded layout’s rows and columns; children, the visible widgets in the order they are written, where a widget can be hidden and not moved or resized, and a hide or a show changes its own entry alone; a widget the layout does not hold is stored only while hidden, its entry marked auto: true',
       ],
       [
         'messages',

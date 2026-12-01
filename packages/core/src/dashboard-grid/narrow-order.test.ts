@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveColumns, resolveTiles, type DashboardLayout } from './dashboard-grid';
+import {
+  materializeLayout,
+  parseDashboardLayout,
+  resolveColumns,
+  resolveTiles,
+  serializeDashboardLayout,
+  type DashboardLayout,
+} from './dashboard-grid';
 import { inChildOrder, setTileHiddenInPlace } from './narrow-order';
 
 const grid = resolveColumns(undefined);
@@ -47,7 +54,7 @@ describe('setTileHiddenInPlace', () => {
     const hidden = setTileHiddenInPlace(layout, widgets, grid, 'b', true);
 
     expect(hidden.slice(0, 2)).toEqual(layout);
-    expect(hidden[2]).toMatchObject({ key: 'b', hidden: true });
+    expect(hidden[2]).toMatchObject({ key: 'b', hidden: true, auto: true });
 
     expect(setTileHiddenInPlace(hidden, widgets, grid, 'b', false)).toEqual(layout);
   });
@@ -65,5 +72,28 @@ describe('setTileHiddenInPlace', () => {
 
     expect(setTileHiddenInPlace(layout, fixed, grid, 'c', true)).toBe(layout);
     expect(setTileHiddenInPlace(layout, widgets, grid, 'z', true)).toBe(layout);
+  });
+
+  it('drops an entry stored only while hidden even after the expanded layout changed', () => {
+    const hidden = setTileHiddenInPlace(layout, widgets, grid, 'b', true);
+    const moved = hidden.map((item) => (item.key === 'c' ? { ...item, y: 20 } : item));
+
+    expect(setTileHiddenInPlace(moved, widgets, grid, 'b', false)).toEqual(
+      moved.filter((item) => item.key !== 'b'),
+    );
+  });
+
+  it('keeps the marker through the text a store keeps', () => {
+    const hidden = setTileHiddenInPlace(layout, widgets, grid, 'b', true);
+
+    expect(parseDashboardLayout(serializeDashboardLayout(hidden))).toEqual(hidden);
+  });
+
+  it('keeps the marker when the expanded class rewrites the layout around it', () => {
+    const hidden = setTileHiddenInPlace(layout, widgets, grid, 'b', true);
+    const materialized = materializeLayout(hidden, widgets, grid);
+
+    expect(materialized.find((item) => item.key === 'b')).toMatchObject({ auto: true });
+    expect(materialized.find((item) => item.key === 'd')).not.toHaveProperty('auto');
   });
 });

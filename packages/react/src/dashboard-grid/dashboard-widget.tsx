@@ -492,6 +492,7 @@ const WidgetView = memo(function WidgetView({
     style: {
       ...(tileStyle(tile) as CSSProperties),
       ...(slot.order === undefined ? {} : { order: slot.order }),
+      ...(slot.child === undefined ? {} : { '--_dg-child': String(slot.child) }),
       ...style,
     },
     'data-part': 'widget',

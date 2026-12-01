@@ -36,9 +36,8 @@ export function inChildOrder(
 
 /**
  * Hides or shows one widget and leaves every other entry as stored. A widget
- * the layout does not hold is stored while hidden, at the cell the expanded
- * class draws it in; shown again, its entry is dropped when that cell is still
- * the one the expanded class would give it.
+ * the layout does not hold is stored only while hidden: its entry carries
+ * `auto`, and the show drops it.
  */
 export function setTileHiddenInPlace(
   layout: DashboardLayout,
@@ -55,13 +54,11 @@ export function setTileHiddenInPlace(
 
   if (stored?.hidden !== true) return layout;
 
-  const { hidden: _hidden, ...shown } = stored;
-  const without = layout.filter((item) => item !== stored);
-  const drawn = materializeLayout(without, widgets, grid).find((item) => item.key === key);
+  if (stored.auto === true) return layout.filter((item) => item !== stored);
 
-  return drawn !== undefined && sameCell(drawn, shown)
-    ? without
-    : layout.map((item) => (item === stored ? shown : item));
+  const { hidden: _hidden, ...shown } = stored;
+
+  return layout.map((item) => (item === stored ? shown : item));
 }
 
 function hide(
@@ -80,9 +77,8 @@ function hide(
   const drawn = materializeLayout(layout, widgets, grid).find((item) => item.key === key);
   if (drawn === undefined) return layout;
 
-  return [...layout, { key, x: drawn.x, y: drawn.y, w: drawn.w, h: drawn.h, hidden: true }];
-}
-
-function sameCell(a: DashboardLayoutItem, b: DashboardLayoutItem): boolean {
-  return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+  return [
+    ...layout,
+    { key, x: drawn.x, y: drawn.y, w: drawn.w, h: drawn.h, hidden: true, auto: true },
+  ];
 }

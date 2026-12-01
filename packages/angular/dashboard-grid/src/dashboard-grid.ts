@@ -317,6 +317,7 @@ interface Slot {
     'data-part-root': '',
     '[attr.data-editing]': 'isEditing() ? "" : null',
     '[attr.data-size-class]': 'measuredClass()',
+    '[attr.data-narrow-order]': "narrowOrder() === 'children' ? 'children' : null",
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
     '[style.--_dg-columns-expanded]': 'grid().expanded',
@@ -912,6 +913,7 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
     const gesture = this.gesture();
     const drawn = this.drawn();
     const order = new Map(this.drawnVisible().map((tile, index) => [tile.key, index]));
+    const childIndex = new Map(this.specs().map((spec, index) => [spec.key, index]));
     const widgets = this.byKey();
     const editing = this.isEditing();
     const drawnClass = this.drawnClass();
@@ -936,6 +938,9 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
         differs(resizeTileBy(layout, specs, grid, tile.key, { columns, rows }, drawnClass));
       const style = tileStyle(shown);
       if (gesture !== null) style['order'] = String(order.get(tile.key) ?? 0);
+      /* Until the grid measures its class, the stylesheet orders the narrow classes by it. */
+      if (this.narrowOrder() === 'children')
+        style['--_dg-child'] = String(childIndex.get(tile.key));
       slots.push({
         widget,
         tile: shown,

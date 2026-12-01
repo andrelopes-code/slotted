@@ -90,6 +90,13 @@
       --_cols: var(--_dg-columns-medium, 6);
     }
 
+    /* A grid in the order of its children flows them so before it has measured its class; once
+       measured, the binding draws them in that order. */
+    [data-ui-dashboard-grid][data-narrow-order='children']:not([data-size-class])
+      [data-part-widget] {
+      order: var(--_dg-child, 0);
+    }
+
     [data-ui-dashboard-grid]:not([data-size-class])
       :is([data-part-widget], [data-part-placeholder]) {
       grid-column: auto / span var(--_dg-span-medium, 3);

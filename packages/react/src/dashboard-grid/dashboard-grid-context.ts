@@ -21,6 +21,12 @@ export interface DashboardSlot {
   readonly tile: DashboardTile;
   /** The CSS `order` while a gesture previews a flow. */
   readonly order: number | undefined;
+  /**
+   * The widget's place among the children, for a grid in their order: the
+   * stylesheet orders the narrow classes by it until the grid has measured its
+   * own class.
+   */
+  readonly child: number | undefined;
   readonly dragging: boolean;
   readonly resizing: boolean;
   /** The edge a pointer is pulling, while it pulls. */

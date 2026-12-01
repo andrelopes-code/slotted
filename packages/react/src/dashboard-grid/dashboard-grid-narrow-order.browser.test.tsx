@@ -113,3 +113,34 @@ function menuItem(label: string) {
 
   return item!;
 }
+
+/**
+ * Before the grid measures its class — a server render, the first frame — the
+ * stylesheet draws the narrow classes by its container query, while the
+ * widgets stand in the layout's order. A grid in the order of its children
+ * orders them so from that first frame.
+ */
+describe('a dashboard grid in the order of its children, before it measures its class', () => {
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    await page.viewport(412, 915);
+  });
+
+  it('draws the widgets in the order of the children', async () => {
+    /* No observer: the grid never measures, and stays on its container queries. */
+    vi.stubGlobal('ResizeObserver', undefined);
+    await open({ narrowOrder: 'children' });
+    const tops = [...document.querySelectorAll<HTMLElement>('[data-part="widget"]')]
+      .map((widget) => ({
+        title: widget.querySelector('[data-part="title"]')?.textContent?.trim(),
+        top: widget.getBoundingClientRect().top,
+      }))
+      .sort((a, b) => a.top - b.top)
+      .map((widget) => widget.title);
+
+    expect(document.querySelector('[data-ui="dashboard-grid"]')).not.toHaveAttribute(
+      'data-size-class',
+    );
+    expect(tops).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
