@@ -14,6 +14,9 @@ import { derivationCss, SCHEMES, SEED_NAMES, type Scheme } from './recipe';
 import { processRules } from './rules';
 
 /** `high-contrast` paints black on white, so the light user-agent style matches it. */
+/** A grown control's side as a share of its height: the comfortable density draws 13 px on 34 and 16 on 38. */
+const COARSE_SIDE_RATIO = 0.4;
+
 const UA_SCHEME: Readonly<Record<Scheme, 'light' | 'dark'>> = {
   light: 'light',
   dark: 'dark',
@@ -298,19 +301,33 @@ export function renderTheme(theme: Theme): string {
         token.axis === 'density' && /^--slotted-control-height-(sm|md|lg)$/.test(token.name),
     )
     .map((token) => token.name);
+  /* A grown md or lg control widens its sides with its height; a small one keeps its fine height, and its sides. */
+  const sides = contract.tokens
+    .filter(
+      (token) =>
+        token.axis === 'density' && /^--slotted-control-padding-inline-(md|lg)$/.test(token.name),
+    )
+    .map((token) => token.name);
   blocks.push(
     `@media (pointer: coarse) {\n${indent(
-      DENSITIES.map((density) =>
-        block(
+      DENSITIES.map((density) => {
+        const values = theme.densities?.[density] as Record<string, string> | undefined;
+        const raised = (size: string) =>
+          `max(${values?.[`--slotted-control-height-${size}`]}, var(--slotted-target-comfortable))`;
+
+        return block(
           densitySelectors(name, density),
-          targets
-            .map(
+          [
+            ...targets.map(
+              (token) => `${token}: ${raised(token.slice(token.lastIndexOf('-') + 1))};`,
+            ),
+            ...sides.map(
               (token) =>
-                `${token}: max(${theme.densities?.[density]?.[token as never]}, var(--slotted-target-comfortable));`,
-            )
-            .join('\n'),
-        ),
-      ).join('\n\n'),
+                `${token}: max(${values?.[token]}, calc(${raised(token.slice(token.lastIndexOf('-') + 1))} * ${COARSE_SIDE_RATIO}));`,
+            ),
+          ].join('\n'),
+        );
+      }).join('\n\n'),
     )}\n}`,
   );
 

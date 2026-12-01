@@ -543,7 +543,12 @@ can be added that makes a control unhittable.
 `@media (pointer: coarse)`. The theme emits that block itself, per density, as
 `max(<density height>, var(--slotted-target-comfortable))`: a dense table keeps
 its type and spacing on touch while its controls stay operable, and a theme
-whose control is already larger is left alone.
+whose control is already larger is left alone. The same block widens the sides
+of md and lg controls with that height,
+`max(<density padding>, calc(<raised height> * 0.4))`, so a grown control keeps
+the proportion the comfortable density draws. A small control keeps its
+fine-pointer height and its sides, and reaches the target through its hit
+area.
 
 A target smaller than the minimum in one axis — an icon-only control, a remove
 button inside a tag — is corrected by the family, either by expanding the hit

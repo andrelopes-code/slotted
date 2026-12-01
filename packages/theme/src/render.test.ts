@@ -123,6 +123,18 @@ describe('renderTheme', () => {
     expect(after).not.toContain('fine-height');
   });
 
+  /* A 44-pixel button kept the 10 pixels of side a 28-pixel one has, its sides at 0.23 of its height. */
+  it('gives md and lg controls sides in proportion to the height a coarse pointer raises', () => {
+    const coarse = css.slice(css.indexOf('@media (pointer: coarse)'));
+    const block = coarse.slice(coarse.indexOf('[data-slotted-density="compact"] {'));
+
+    expect(block).toContain(
+      '--slotted-control-padding-inline-md: max(10px, calc(max(28px, var(--slotted-target-comfortable)) * 0.4));',
+    );
+    expect(block).toMatch(/--slotted-control-padding-inline-lg: max\(/);
+    expect(block.slice(0, block.indexOf('}'))).not.toContain('padding-inline-sm');
+  });
+
   it('emits fonts, hoisted keyframes and scoped rules after the theme layer', () => {
     expect(css).toContain(
       "@font-face {\n  font-family: \"Inter Variable\";\n  src: url('/inter.woff2') format('woff2');\n  font-weight: 100 900;",
