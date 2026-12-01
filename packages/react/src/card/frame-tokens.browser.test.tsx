@@ -64,7 +64,8 @@ describe('the frames a theme restyles with the cards', () => {
 
     for (const frame of frames) {
       const box = getComputedStyle(frame);
-      const edge = getComputedStyle(frame, '::before');
+      /* A card's edge is its `::before`; a frame's is its last box, `::after`, with no layer of its own. */
+      const edge = getComputedStyle(frame, frame === card ? '::before' : '::after');
 
       expect(box.borderTopWidth, frame.dataset['ui']).toBe('0px');
       expect(box.boxShadow, frame.dataset['ui']).toBe(SHADOW);
