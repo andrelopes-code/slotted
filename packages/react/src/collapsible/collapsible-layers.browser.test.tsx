@@ -25,7 +25,7 @@ describe('the framed edge', () => {
   it('stays under the sticky header of a bottom sheet', async () => {
     await page.viewport(393, 852);
     const style = document.head.appendChild(document.createElement('style'));
-    style.dataset.hitEdge = '';
+    style.setAttribute('data-hit-edge', '');
     style.textContent = HIT_EDGE;
     render(
       <Drawer open side="bottom" size="content">
