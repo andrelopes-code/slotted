@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SlButton } from '@slotted/angular/button';
+import { provideButtonDefaults, SlButton, SlIconButton } from '@slotted/angular/button';
 import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 
@@ -992,5 +992,34 @@ describe('SlDrawer inline extent', () => {
     expect(root.style.getPropertyValue('--slotted-drawer-extent')).toBe('400px');
     measure.mockRestore();
     fixture.destroy();
+  });
+});
+
+/**
+ * The commands beside the title are one set with the close button: an icon
+ * button left at its default stood 34 pixels square beside a 24-pixel close.
+ * The actions give the buttons in them the small size, which the stylesheet
+ * draws at the close's box, and keep every other default the application set.
+ */
+@Component({
+  standalone: true,
+  imports: [SlDrawerActions, SlIconButton],
+  template: `<div slDrawerActions>
+    <button slIconButton aria-label="History">H</button>
+    <button slIconButton size="lg" aria-label="New">N</button>
+  </div>`,
+})
+class ActionsHost {}
+
+describe('SlDrawerActions', () => {
+  it('gives its buttons the sm size, under a size a button states itself', () => {
+    TestBed.configureTestingModule({ providers: [provideButtonDefaults({ variant: 'outline' })] });
+    const fixture = TestBed.createComponent(ActionsHost);
+    fixture.detectChanges();
+    const [history, added] = fixture.nativeElement.querySelectorAll('[slIconButton]');
+
+    expect(history.getAttribute('data-size')).toBe('sm');
+    expect(history.getAttribute('data-variant')).toBe('outline');
+    expect(added.getAttribute('data-size')).toBe('lg');
   });
 });

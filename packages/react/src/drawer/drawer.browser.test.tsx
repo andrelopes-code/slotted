@@ -559,14 +559,86 @@ describe('a drawer header with actions', () => {
     );
     for (let index = 0; index < 10; index += 1) await frame();
     const header = document.querySelector('[data-ui="drawer"] [data-part="header"]') as HTMLElement;
-    const tops = [
+    const boxes = [
       header.querySelector('[data-part="title"]'),
       ...header.querySelectorAll('[data-part="actions"] > button'),
       header.querySelector('[data-part="close"]'),
-    ].map((element) => Math.round((element as HTMLElement).getBoundingClientRect().top));
+    ].map((element) => (element as HTMLElement).getBoundingClientRect());
+    const centers = boxes.map((box) => box.top + box.height / 2);
 
-    expect(tops).toHaveLength(4);
-    expect(new Set(tops).size).toBe(1);
+    expect(boxes).toHaveLength(4);
+    for (const center of centers) expect(center).toBeCloseTo(centers[0] ?? 0, 0);
+  });
+
+  /*
+   * The commands beside the title are one set: an icon button the consumer
+   * leaves at its default stood 34 pixels square, a small one 30, beside a
+   * 24-pixel close, and both rode the top of the title's line rather than its
+   * center.
+   */
+  it('draws an icon button in the actions at the close button’s box, on its center', async () => {
+    render(
+      <Drawer defaultOpen side="end">
+        <DrawerPanel>
+          <DrawerHeader>
+            <DrawerTitle>Appearance</DrawerTitle>
+            <DrawerActions>
+              <IconButton aria-label="Shuffle">S</IconButton>
+              <IconButton aria-label="Copy" variant="ghost">
+                C
+              </IconButton>
+            </DrawerActions>
+            <DrawerClose />
+          </DrawerHeader>
+          <DrawerBody>Body</DrawerBody>
+        </DrawerPanel>
+      </Drawer>,
+    );
+    for (let index = 0; index < 10; index += 1) await frame();
+    const header = document.querySelector('[data-ui="drawer"] [data-part="header"]') as HTMLElement;
+    const close = (
+      header.querySelector('[data-part="close"]') as HTMLElement
+    ).getBoundingClientRect();
+    const actions = [...header.querySelectorAll('[data-part="actions"] > button')].map((button) =>
+      button.getBoundingClientRect(),
+    );
+
+    expect(actions).toHaveLength(2);
+    for (const box of actions) {
+      expect(box.height).toBeCloseTo(close.height, 0);
+      expect(box.width).toBeCloseTo(close.width, 0);
+      expect(box.top + box.height / 2).toBeCloseTo(close.top + close.height / 2, 0);
+    }
+  });
+
+  it('keeps the size a button in the actions states, centered on the title’s line', async () => {
+    render(
+      <Drawer defaultOpen side="end">
+        <DrawerPanel>
+          <DrawerHeader>
+            <DrawerTitle>Appearance</DrawerTitle>
+            <DrawerActions>
+              <IconButton aria-label="Shuffle" size="lg">
+                S
+              </IconButton>
+            </DrawerActions>
+            <DrawerClose />
+          </DrawerHeader>
+          <DrawerBody>Body</DrawerBody>
+        </DrawerPanel>
+      </Drawer>,
+    );
+    for (let index = 0; index < 10; index += 1) await frame();
+    const header = document.querySelector('[data-ui="drawer"] [data-part="header"]') as HTMLElement;
+    const close = (
+      header.querySelector('[data-part="close"]') as HTMLElement
+    ).getBoundingClientRect();
+    const button = (
+      header.querySelector('[data-part="actions"] > button') as HTMLElement
+    ).getBoundingClientRect();
+
+    expect(button.height).toBeGreaterThan(close.height);
+    expect(button.top + button.height / 2).toBeCloseTo(close.top + close.height / 2, 0);
   });
 
   /* An empty `auto` track keeps its gutter: the close column left one gap at the end. */

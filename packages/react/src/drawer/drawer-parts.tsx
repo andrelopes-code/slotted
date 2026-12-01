@@ -37,6 +37,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode 
 import { createPortal } from 'react-dom';
 
 import { Button } from '../button';
+import { ButtonDefaultsProvider } from '../button/button-defaults';
 import { Glyph, Icon } from '../icon';
 import { useDrawer } from './drawer';
 import type {
@@ -1208,7 +1209,12 @@ export function DrawerTitle({
   return <h2 {...rootProps} ref={ref} />;
 }
 
-/** The actions beside the title, on its row: one or two icon buttons, such as "history" and "new". */
+/**
+ * The actions beside the title, on its row: one or two icon buttons, such as
+ * "history" and "new". The buttons in it take the small size through
+ * `button`'s own defaults, which the stylesheet draws at the close button's
+ * box; a button that states a size keeps it.
+ */
 export function DrawerActions({
   children,
   className,
@@ -1224,8 +1230,12 @@ export function DrawerActions({
     'data-part': 'actions' as const,
     style,
   });
-  if (render !== undefined) return render(rootProps);
-  return <div {...rootProps} ref={ref} />;
+
+  return (
+    <ButtonDefaultsProvider size="sm">
+      {render === undefined ? <div {...rootProps} ref={ref} /> : render(rootProps)}
+    </ButtonDefaultsProvider>
+  );
 }
 
 /** The sentence that says what the drawer is about. */

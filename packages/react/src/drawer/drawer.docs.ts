@@ -90,7 +90,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div, or the element render returns',
     required: false,
     purpose:
-      'One or two actions beside the title, such as icon buttons for history and a new conversation, on the title’s row between the title and the close button. The buttons keep the size you give them.',
+      'One or two actions beside the title, such as icon buttons for history and a new conversation, centered on the title’s first line between the title and the close button. Its buttons take the small size, drawn at the close button’s box; a button that states a size keeps it.',
   },
   {
     part: 'title',

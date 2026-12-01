@@ -31,6 +31,8 @@ import {
   OnInit,
   ViewEncapsulation,
 } from '@angular/core';
+import { BUTTON_DEFAULTS_TOKEN } from '@slotted/angular/button';
+import type { ButtonDefaults } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlDrawer } from './drawer';
@@ -148,12 +150,26 @@ export class SlDrawerTitle implements OnInit, OnDestroy {
   }
 }
 
-/** The actions beside the title, on its row: one or two icon buttons, such as "history" and "new". */
+/**
+ * The actions beside the title, on its row: one or two icon buttons, such as
+ * "history" and "new". The buttons in it take the small size through
+ * `button`'s own defaults, which the stylesheet draws at the close button's
+ * box; a button that states a size keeps it.
+ */
 @Directive({
   selector: '[slDrawerActions]',
   standalone: true,
   exportAs: 'slDrawerActions',
   host: { 'data-part': 'actions', 'data-part-actions': '' },
+  providers: [
+    {
+      provide: BUTTON_DEFAULTS_TOKEN,
+      useFactory: (): ButtonDefaults => ({
+        ...inject(BUTTON_DEFAULTS_TOKEN, { skipSelf: true }),
+        size: 'sm',
+      }),
+    },
+  ],
 })
 export class SlDrawerActions {}
 

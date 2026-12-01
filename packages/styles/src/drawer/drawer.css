@@ -1265,12 +1265,28 @@
 
   [data-ui-drawer] > [data-part-panel] > form > [data-part-header] > [data-part-actions],
   [data-ui-drawer] > [data-part-panel] > [data-part-header] > [data-part-actions] {
+    /*
+     * The commands beside the title are one set with the close button: a
+     * small control here takes the close's box and glyph, and the bindings
+     * give the buttons in this part the small size. A button that states a
+     * size keeps it.
+     */
+    --slotted-control-fine-height-sm: var(--_close-size);
+    --slotted-control-height-sm: var(--_close-size);
+    --slotted-control-icon-size-sm: var(--_icon-size);
+
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1;
     align-self: start;
     display: flex;
     align-items: center;
     gap: var(--slotted-space-2, 0.25rem);
+    /*
+     * One line of the title tall, so the buttons center on the title's first
+     * line whatever their height, as the close button does. A taller button
+     * overhangs the line evenly on both sides, into the header's padding.
+     */
+    block-size: calc(var(--_title-font-size) * var(--slotted-line-height-lg, 1.5));
   }
 
   [data-ui-drawer] > [data-part-panel] > form > [data-part-header] > [data-part-description],
