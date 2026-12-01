@@ -299,7 +299,7 @@ export const REACT_SKELETON_DOCS = {
         'ReactNode',
         '—',
         'Skeleton',
-        'Covered rather than replaced: the box takes the content’s own geometry, hides it, and reveals it untouched when loading ends.',
+        'Covered rather than replaced: the box takes the content’s own geometry, hides it, and reveals it untouched when loading ends. With shape="text" over bare words it keeps their width and paints the bar a bare text placeholder paints, one cap tall in the middle of the line.',
       ],
       [
         'render',

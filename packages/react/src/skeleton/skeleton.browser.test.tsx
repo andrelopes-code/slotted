@@ -125,6 +125,77 @@ describe('two covered texts on consecutive lines', () => {
   });
 });
 
+/**
+ * A text placeholder that covers a bare word painted the whole line box, so a
+ * title over a subtitle drew two bars that touched. It keeps the word's width
+ * and paints the bar a bare text placeholder paints: one cap, mid-line.
+ */
+describe('a text placeholder that covers a bare word', () => {
+  it('paints the cap-tall bar of a bare one, centred in the line', () => {
+    render(
+      <div style={{ fontSize: 12, lineHeight: 1.3 }}>
+        <Skeleton data-probe="covering" loading shape="text">
+          Description
+        </Skeleton>{' '}
+        <Skeleton data-probe="bare" inlineSize="4rem" loading shape="text" />
+      </div>,
+    );
+
+    const covering = document.querySelector<HTMLElement>('[data-probe="covering"]')!;
+    const bare = document
+      .querySelector<HTMLElement>('[data-probe="bare"]')!
+      .getBoundingClientRect();
+    const band = coverBand(covering);
+
+    expect(getComputedStyle(covering).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(band.bottom - band.top).toBeCloseTo(bare.height, 0);
+    /* Centred in the line box, where a bare bar stands on the baseline: under a pixel apart. */
+    expect(Math.abs(band.top - bare.top)).toBeLessThan(1);
+    expect(covering.getBoundingClientRect().width).toBeGreaterThan(bare.width / 2);
+  });
+
+  it('leaves the leading between two stacked lines', () => {
+    render(
+      <div style={{ fontSize: 12, lineHeight: 1.3 }}>
+        <div>
+          <Skeleton data-probe="first" loading shape="text">
+            Description
+          </Skeleton>
+        </div>
+        <div style={{ fontSize: 11 }}>
+          <Skeleton data-probe="second" loading shape="text">
+            Category
+          </Skeleton>
+        </div>
+      </div>,
+    );
+
+    const first = coverBand(document.querySelector<HTMLElement>('[data-probe="first"]')!);
+    const second = coverBand(document.querySelector<HTMLElement>('[data-probe="second"]')!);
+
+    expect(second.top - first.bottom).toBeGreaterThanOrEqual(4);
+  });
+});
+
+/**
+ * The band a covering text placeholder paints: its `::before`, placed in the
+ * cover's padding box, or the whole cover.
+ */
+function coverBand(cover: HTMLElement): { top: number; bottom: number } {
+  const box = cover.getBoundingClientRect();
+  const band = getComputedStyle(cover, '::before');
+  if (band.content === 'none' || band.content === 'normal') {
+    return { top: box.top, bottom: box.bottom };
+  }
+
+  const rim = cover.clientTop;
+
+  return {
+    top: box.top + rim + parseFloat(band.top),
+    bottom: box.bottom - rim - parseFloat(band.bottom),
+  };
+}
+
 /** The box that paints a covered text's placeholder: the cover, or the text's own bar. */
 function paintedBar(text: Element): { top: number; bottom: number } {
   const cover = text.parentElement!;

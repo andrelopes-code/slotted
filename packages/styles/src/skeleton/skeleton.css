@@ -290,6 +290,41 @@
     content: '';
   }
 
+  /**
+   * A text placeholder that covers bare words keeps their width and paints the
+   * bar a bare text placeholder paints: one cap tall in the middle of each line
+   * box, from the first line's capitals to the last line's. Painted on the whole
+   * box, a title over a subtitle drew two bars that touched.
+   */
+  [data-ui-skeleton][data-part-root][data-shape='text'][data-loading]:not(:empty):not(:has(> *)) {
+    background-color: transparent;
+    border-color: transparent;
+    position: relative;
+  }
+
+  [data-ui-skeleton][data-part-root][data-shape='text'][data-loading]:not(:empty):not(
+      :has(> *)
+    )::before {
+    background-color: var(--_fill);
+    border: var(--slotted-skeleton-border-width, var(--slotted-border-width-thin, 1px)) solid
+      var(--_edge);
+    border-radius: var(--slotted-radius-full, 9999px);
+    box-sizing: border-box;
+    content: '';
+    inset-block: calc((1lh - 1cap) / 2);
+    inset-inline: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  /* The motion layer lies on the bar, not on the leading around it. */
+  [data-ui-skeleton][data-part-root][data-shape='text'][data-loading]:not(:empty):not(
+      :has(> *)
+    )::after {
+    border-radius: var(--slotted-radius-full, 9999px);
+    inset-block: calc((1lh - 1cap) / 2);
+  }
+
   /* ── The paragraph ──────────────────────────────────────────────────────
    *
    * Rows of exactly one line box, so `n` rows occupy exactly the `n` lines of

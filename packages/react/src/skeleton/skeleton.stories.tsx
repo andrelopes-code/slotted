@@ -1,5 +1,5 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
-import type { ReferencePageConfig } from '@slotted/storybook-workbench';
+import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 
@@ -12,7 +12,7 @@ import { SkeletonRegion } from './skeleton-region';
 import { SkeletonText } from './skeleton-text';
 import { REACT_SKELETON_DOCS, REACT_SKELETON_TOKENS } from './skeleton.docs';
 
-const referenceScenes: ReferencePageConfig['scenes'] = () =>
+const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_SKELETON_DOCS.skeleton.scenes, {
     playground: Playground,
     shapes: Shapes,

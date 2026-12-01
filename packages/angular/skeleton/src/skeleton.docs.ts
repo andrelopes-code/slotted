@@ -36,7 +36,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: true,
     purpose:
-      'One placeholder box, on whatever element you put slSkeleton on — the selector is a bare attribute, so a word’s placeholder lives in a span and a card’s lives in the card. Empty it draws the geometry shape and size describe; with projected content it takes that content’s geometry and covers it.',
+      'One placeholder box, on whatever element you put slSkeleton on — the selector is a bare attribute, so a word’s placeholder lives in a span and a card’s lives in the card. Empty it draws the geometry shape and size describe; with projected content it takes that content’s geometry and covers it. With shape="text" over bare words it keeps their width and paints the bar a bare text placeholder paints, one cap tall in the middle of the line.',
   },
   {
     part: 'text',
