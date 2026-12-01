@@ -340,9 +340,10 @@ describe('Upload', () => {
       ]);
 
       await waitFor(() => expect(parts('item')[1]).toHaveAttribute('data-status', 'error'));
-      const said = announce.mock.calls.map(([message]) => message);
-      expect(said).toContain('2 files added');
-      expect(said).toContain('b.png: Failed');
+      /* The failure is said by an effect after the render that shows it, later on a busy page. */
+      const said = () => announce.mock.calls.map(([message]) => message);
+      await waitFor(() => expect(said()).toContain('b.png: Failed'));
+      expect(said()).toContain('2 files added');
       announce.mockRestore();
     });
   });

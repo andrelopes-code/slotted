@@ -81,6 +81,18 @@ const wait = (milliseconds: number) =>
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+/**
+ * The ink's transitions run out. A fixed wait read the ink mid-transition on a
+ * busy machine; the loading loop never ends, so only transitions are awaited.
+ */
+async function settled(container: HTMLElement) {
+  await frame();
+  const transitions = thumbOf(container)
+    .getAnimations({ subtree: true })
+    .filter((animation) => animation instanceof CSSTransition);
+  await Promise.all(transitions.map((animation) => animation.finished));
+}
+
 const thumbOf = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('[data-ui="switch"] [data-part="thumb"]')!;
 
@@ -173,7 +185,7 @@ describe('a loading switch', () => {
     rerender(
       themed(<Switch aria-label="Feed" checked={false} loading onCheckedChange={() => {}} />),
     );
-    await wait(150);
+    await settled(container);
 
     expect(shapeOf(container).backgroundColor).toBe('rgb(80, 80, 80)');
   });

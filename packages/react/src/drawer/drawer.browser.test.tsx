@@ -346,6 +346,9 @@ describe('a bottom sheet on the platform scroll', () => {
   });
 
   it('closes on a press outside along the same scroll, over many frames', async () => {
+    /* A long exit, so a busy machine's dropped frames still leave a dozen positions; the afterEach
+       takes the property back. */
+    document.documentElement.style.setProperty('--slotted-drawer-slide-exit-duration', '1200ms');
     const { layer, onOpenChange, panel } = await open({
       children: 'Short',
       snapPoints: [0.4],
@@ -353,7 +356,7 @@ describe('a bottom sheet on the platform scroll', () => {
     });
     const backdrop = layer.querySelector('[data-part="backdrop"]') as HTMLElement;
     backdrop.click();
-    const tops = await trace(layer, panel);
+    const tops = await trace(layer, panel, 240);
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: 'outsidePress' }),
