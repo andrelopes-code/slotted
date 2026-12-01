@@ -515,7 +515,10 @@
   }
 
   /* Without a tile, or on a card, the text's column starts at the inset. */
-  [data-ui-attachment][data-part-root]:not(:has(> [data-part-preview])) > [data-part-progress],
+  [data-ui-attachment][data-part-root]:not(:has(> [data-part-preview])) > [data-part-progress] {
+    inset-inline-start: var(--_inset);
+  }
+
   [data-ui-attachment][data-orientation='vertical'] > [data-part-progress] {
     inset-inline-start: var(--_inset);
   }

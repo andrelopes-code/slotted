@@ -394,3 +394,62 @@ async function reader() {
       ),
   };
 }
+
+/**
+ * A build that minifies with lightningcss wraps each selector list holding
+ * `:has()` or `:dir()` in `:is()`, which takes its most specific member's
+ * specificity. A root row with no expander then reserved the target size, 24
+ * pixels, for a 36-pixel mark, and its text overlapped the mark. The wrapping
+ * is done here on the page's own rules, as the minifier does it in a build.
+ */
+describe('a root row with a mark larger than the target, after a minifier wraps the lists', () => {
+  it('reserves the mark as it does before', () => {
+    const root = document.documentElement.style;
+    root.setProperty('--slotted-table-mark-size', 'calc(var(--slotted-target-min, 24px) * 1.5)');
+    const { container } = mount({ expanderRoom: 'always' });
+    const cell = () => container.querySelector<HTMLElement>('[data-value="cash"] > :first-child')!;
+    const shipped = getComputedStyle(cell()).paddingInlineStart;
+
+    const restore = wrapListsLikeAMinifier();
+    const minified = getComputedStyle(cell()).paddingInlineStart;
+    restore();
+    root.removeProperty('--slotted-table-mark-size');
+
+    expect(parseFloat(shipped)).toBeGreaterThan(36);
+    expect(minified).toBe(shipped);
+  });
+});
+
+/** Wraps every multi-selector list holding `:has()` or `:dir()` in `:is()`; returns the undo. */
+function wrapListsLikeAMinifier(): () => void {
+  const changed: [CSSStyleRule, string][] = [];
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) {
+        const text = rule.selectorText;
+        if (/:has\(|:dir\(/.test(text) && topLevelComma(text)) {
+          changed.push([rule, text]);
+          rule.selectorText = `:is(${text})`;
+        }
+      } else if ('cssRules' in rule) {
+        visit((rule as CSSGroupingRule).cssRules);
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) visit(sheet.cssRules);
+
+  return () => {
+    for (const [rule, text] of changed) rule.selectorText = text;
+  };
+}
+
+function topLevelComma(selector: string): boolean {
+  let depth = 0;
+  for (const char of selector) {
+    if (char === '(') depth += 1;
+    if (char === ')') depth -= 1;
+    if (char === ',' && depth === 0) return true;
+  }
+
+  return false;
+}

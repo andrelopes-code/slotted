@@ -952,7 +952,21 @@
     cursor: default;
   }
 
-  [data-ui-checkbox][data-part-root][data-variant='tile'][data-disabled],
+  [data-ui-checkbox][data-part-root][data-variant='tile'][data-disabled] {
+    --_tile-surface: var(
+      --slotted-checkbox-tile-disabled-background,
+      var(--slotted-disabled-background)
+    );
+    --_tile-edge: var(
+      --slotted-checkbox-tile-disabled-border-color,
+      var(--slotted-disabled-border)
+    );
+
+    /* A tile that cannot be used does not sit above the page. */
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
   [data-ui-checkbox][data-part-root][data-variant='tile']:has([data-part-control]:disabled) {
     --_tile-surface: var(
       --slotted-checkbox-tile-disabled-background,
@@ -1067,7 +1081,10 @@
 
     /* A tile's invalid edge is the danger pair, which the theme maps to the
        page's white; it takes the system's text color instead. */
-    [data-ui-checkbox][data-part-root][data-variant='tile'][data-invalid],
+    [data-ui-checkbox][data-part-root][data-variant='tile'][data-invalid] {
+      --_tile-edge: CanvasText;
+    }
+
     [data-ui-checkbox][data-part-root][data-variant='tile'][data-invalid]:has(
         [data-part-control]:is(:checked, :indeterminate)
       ) {

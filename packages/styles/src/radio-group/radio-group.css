@@ -704,7 +704,21 @@
     cursor: default;
   }
 
-  [data-ui-radio-group][data-part-root][data-variant='tile'][data-disabled] [data-part-item],
+  [data-ui-radio-group][data-part-root][data-variant='tile'][data-disabled] [data-part-item] {
+    --_tile-surface: var(
+      --slotted-radio-group-tile-disabled-background,
+      var(--slotted-disabled-background)
+    );
+    --_tile-edge: var(
+      --slotted-radio-group-tile-disabled-border-color,
+      var(--slotted-disabled-border)
+    );
+
+    /* A tile that cannot be used does not sit above the page. */
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
   [data-ui-radio-group][data-part-root][data-variant='tile']
     [data-part-item]:has([data-part-control]:disabled) {
     --_tile-surface: var(
@@ -774,7 +788,10 @@
       color: Highlight;
     }
 
-    [data-ui-radio-group][data-part-root][data-variant='tile'][data-invalid] [data-part-item],
+    [data-ui-radio-group][data-part-root][data-variant='tile'][data-invalid] [data-part-item] {
+      --_tile-edge: CanvasText;
+    }
+
     [data-ui-radio-group][data-part-root][data-variant='tile'][data-invalid]
       [data-part-item]:has([data-part-control]:checked) {
       --_tile-edge: CanvasText;

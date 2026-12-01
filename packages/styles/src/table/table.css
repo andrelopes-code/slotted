@@ -401,7 +401,10 @@
 
   [data-ui-table]
     [data-part-row]
-    > :is([data-part-cell], [data-part-row-header], [data-part-group-header]):first-child,
+    > :is([data-part-cell], [data-part-row-header], [data-part-group-header]):first-child {
+    padding-inline-start: var(--_edge-inset);
+  }
+
   [data-ui-table]
     [data-part-row]
     > [data-part-column-header]:first-child:not(:has(> [data-part-sort])),
@@ -411,7 +414,10 @@
 
   [data-ui-table]
     [data-part-row]
-    > :is([data-part-cell], [data-part-row-header], [data-part-group-header]):last-child,
+    > :is([data-part-cell], [data-part-row-header], [data-part-group-header]):last-child {
+    padding-inline-end: var(--_edge-inset);
+  }
+
   [data-ui-table]
     [data-part-row]
     > [data-part-column-header]:last-child:not(:has(> [data-part-sort])),
@@ -1264,7 +1270,10 @@
 
   [data-ui-table]
     [data-part-row][data-level]
-    > :nth-child(1 of :not([data-part-selection])):not(:has(> [data-part-expander])),
+    > :nth-child(1 of :not([data-part-selection])):not(:has(> [data-part-expander])) {
+    padding-inline-start: calc(var(--_own) + var(--slotted-target-min, 24px) + var(--_gap));
+  }
+
   [data-ui-table]
     [data-part-row][data-level]
     > :nth-child(1 of :not([data-part-selection])):has(> [data-part-expander]:first-child):not(

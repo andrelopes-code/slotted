@@ -688,7 +688,13 @@
    * script, after a key, and a browser does not always match `:focus-visible`
    * on an element script moved focus to.
    */
-  [data-ui-multi-select][data-part-root]:has([data-part-input]:focus-visible),
+  [data-ui-multi-select][data-part-root]:has([data-part-input]:focus-visible) {
+    box-shadow: var(--slotted-control-shadow-focus-geometry, 0 1px 4px -1px)
+      var(--slotted-focus-ring-color, Highlight);
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-control-focus-ring-offset, var(--slotted-focus-ring-offset, 2px));
+  }
+
   [data-ui-multi-select][data-part-root]:has(
       [data-part-chips] > :not([data-part-field]):focus-visible
     ) {
@@ -705,7 +711,13 @@
    * shadow that appears only under focus is a cell that changes size when it
    * is used.
    */
-  [data-ui-multi-select][data-part-root][data-variant='plain']:has([data-part-input]:focus-visible),
+  [data-ui-multi-select][data-part-root][data-variant='plain']:has(
+      [data-part-input]:focus-visible
+    ) {
+    box-shadow: none;
+    outline-offset: calc(var(--slotted-focus-ring-offset, 2px) * -1);
+  }
+
   [data-ui-multi-select][data-part-root][data-variant='plain']:has(
       [data-part-chips] > :not([data-part-field]):focus-visible
     ) {
@@ -756,7 +768,13 @@
     box-shadow: var(--_invalid-edge);
   }
 
-  [data-ui-multi-select][data-part-root][data-invalid]:has([data-part-input]:focus-visible),
+  [data-ui-multi-select][data-part-root][data-invalid]:has([data-part-input]:focus-visible) {
+    box-shadow:
+      var(--_invalid-edge),
+      var(--slotted-control-shadow-focus-geometry, 0 1px 4px -1px)
+        var(--slotted-focus-ring-color, Highlight);
+  }
+
   [data-ui-multi-select][data-part-root][data-invalid]:has(
       [data-part-chips] > :not([data-part-field]):focus-visible
     ) {
@@ -768,7 +786,17 @@
 
   [data-ui-multi-select][data-part-root][data-variant='plain'][data-invalid]:has(
       [data-part-input]:focus-visible
-    ),
+    ) {
+    /* The ring lies inside the box here, over the border and an edge as wide as
+       it; the edge reaches past the ring. */
+    box-shadow: inset 0 0 0
+      calc(
+        var(--slotted-focus-ring-offset, 2px) - var(--slotted-control-border-width, 1px) +
+          var(--_invalid-edge-width)
+      )
+      var(--_invalid-edge-color);
+  }
+
   [data-ui-multi-select][data-part-root][data-variant='plain'][data-invalid]:has(
       [data-part-chips] > :not([data-part-field]):focus-visible
     ) {
@@ -816,7 +844,13 @@
 
     [data-ui-multi-select][data-part-root][data-invalid]:has(
         [data-part-chips] > :not([data-part-field]):focus-visible
-      ),
+      ) {
+      outline: var(--_invalid-edge-width) solid CanvasText;
+      outline-offset: calc(
+        -1 * (var(--slotted-control-border-width, 1px) + var(--_invalid-edge-width))
+      );
+    }
+
     [data-ui-multi-select][data-part-root][data-variant='plain'][data-invalid]:has(
         [data-part-chips] > :not([data-part-field]):focus-visible
       ) {
@@ -849,7 +883,17 @@
    * because a disabled `fieldset` disables every control inside it and the
    * control has no way to say so.
    */
-  [data-ui-multi-select][data-part-root][data-disabled],
+  [data-ui-multi-select][data-part-root][data-disabled] {
+    background-color: var(
+      --slotted-multi-select-disabled-background,
+      var(--slotted-disabled-background)
+    );
+    border-color: var(--slotted-multi-select-disabled-border-color, var(--slotted-disabled-border));
+    box-shadow: none;
+    color: var(--slotted-multi-select-disabled-color, var(--slotted-disabled-foreground));
+    cursor: not-allowed;
+  }
+
   [data-ui-multi-select][data-part-root]:has([data-part-input]:disabled) {
     background-color: var(
       --slotted-multi-select-disabled-background,

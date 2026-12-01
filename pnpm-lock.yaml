@@ -446,9 +446,15 @@ importers:
 
   packages/styles:
     devDependencies:
+      '@bramus/specificity':
+        specifier: 2.4.2
+        version: 2.4.2
       jsdom:
         specifier: 30.0.1
         version: 30.0.1
+      lightningcss:
+        specifier: 1.33.0
+        version: 1.33.0
 
   packages/theme:
     dependencies:
