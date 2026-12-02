@@ -23,11 +23,28 @@ export type ListMarker = 'none' | 'bullet' | 'number';
  */
 export type ListFill = 'row' | 'inset';
 
+/**
+ * Whether each row lays out its own columns (`row`), or the list is one grid
+ * whose rows share them (`shared`): the leading control, the leading visual,
+ * the text, the end and the actions each stand in one column across the rows,
+ * so a bar in the end stands at one place and every amount ends on one line.
+ */
+export type ListColumns = 'row' | 'shared';
+
+/**
+ * Whether a row without `ListItemActions` keeps the actions column (`reserve`)
+ * or runs its end to the row's edge (`auto`). The reserved part is empty,
+ * hidden from assistive technology, and as wide as a default control.
+ */
+export type ListActionsColumn = 'auto' | 'reserve';
+
 /** The heading a group's name is set as. `none` renders a `div`. */
 export type ListSectionLevel = 'none' | '1' | '2' | '3' | '4' | '5' | '6';
 
 /** What an application sets once for every list under it. */
 export interface ListDefaults {
+  actionsColumn: ListActionsColumn;
+  columns: ListColumns;
   fill: ListFill;
   inset: boolean;
   marker: ListMarker;
@@ -45,6 +62,8 @@ export interface ListDefaultsProviderProps extends Partial<ListDefaults> {
  * travels this way.
  */
 export interface ListContextValue {
+  actionsColumn: ListActionsColumn;
+  columns: ListColumns;
   fill: ListFill;
   inset: boolean;
   marker: ListMarker;
@@ -58,6 +77,7 @@ export interface ListContextValue {
    here made the wiring unassignable to the props it was built from. */
 export interface ListRootProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode | undefined;
+  'data-columns': ListColumns;
   'data-fill': ListFill;
   'data-inset'?: '' | undefined;
   'data-loading'?: '' | undefined;
@@ -69,6 +89,16 @@ export interface ListRootProps extends HTMLAttributes<HTMLElement> {
 }
 
 export interface ListProps extends ComponentPropsWithRef<'ul'> {
+  /**
+   * Whether a row without actions keeps the actions column, so the ends of
+   * every row stand on one line. Defaults to the provider, then to `auto`.
+   */
+  actionsColumn?: ListActionsColumn | undefined;
+  /**
+   * Whether each row lays out its own columns or the rows share them through
+   * `subgrid`. Defaults to the provider, then to `row`.
+   */
+  columns?: ListColumns | undefined;
   /**
    * How a row's grounds are drawn: edge to edge (`row`) or as a rounded tile
    * that reaches past the content (`inset`). Defaults to the provider, then to `row`.

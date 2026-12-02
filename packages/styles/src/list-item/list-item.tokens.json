@@ -34,6 +34,7 @@
   "--slotted-line-height-md",
   "--slotted-line-height-sm",
   "--slotted-list-fill-inset",
+  "--slotted-list-item-actions-inline-size",
   "--slotted-list-item-background",
   "--slotted-list-item-background-active",
   "--slotted-list-item-background-current",

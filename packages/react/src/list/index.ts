@@ -2,6 +2,8 @@ export { List, useList } from './list';
 export { ListDefaultsProvider, useListDefaults } from './list-defaults';
 export { ListEmpty, ListSection } from './list-parts';
 export type {
+  ListActionsColumn,
+  ListColumns,
   ListContextValue,
   ListDefaults,
   ListDefaultsProviderProps,

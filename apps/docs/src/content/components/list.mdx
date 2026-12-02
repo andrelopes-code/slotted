@@ -37,6 +37,18 @@ description: A vertical run of related rows, with named groups, an empty message
 
 <Example name="sticky" wide />
 
+## Shared columns
+
+`columns="shared"` makes the list one grid whose rows share their columns through `subgrid`. The leading visual, the text, the end and the actions each stand in one column across the rows, so a badge before an amount starts at one place and every amount ends on one line, whatever its width. The end stays on the title's line at every width. `row`, the default, lets each row lay out its own columns.
+
+<Example name="shared-columns" />
+
+## Keeping the actions column
+
+`actionsColumn="reserve"` ends a row that has no actions in an empty part as wide as a default control, hidden from assistive technology, so its amount ends where the amounts of rows with a menu do. Set `--slotted-list-item-actions-inline-size` on an element around the list and a heading beside it, and read the same property in the heading, to give every actions part and the heading's end one width.
+
+<Example name="actions-column" />
+
 ## Inside a padded box
 
 A card body or a dialog already pads its content, so rows that carry their own inline padding stand two insets in from the box edge. `inset` removes the rows' inline padding: the names line up with the card heading, and the rules and the hover fill still run edge to edge.

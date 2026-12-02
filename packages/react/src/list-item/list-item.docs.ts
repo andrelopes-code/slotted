@@ -24,7 +24,7 @@ export const REACT_LIST_ITEM_TOKENS = listItemTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { ListItem, ListItemActions, ListItemBody, ListItemButton, ListItemContent, ListItemDefaultsProvider, ListItemDescription, ListItemEnd, ListItemLabel, ListItemLink, ListItemSelect, ListItemStart } from '@slotted/react';",
+    "import { ListItem, ListItemActions, ListItemBody, ListItemButton, ListItemContent, ListItemDefaultsProvider, ListItemDescription, ListItemEnd, ListItemLabel, ListItemLink, ListItemMeta, ListItemSelect, ListItemStart } from '@slotted/react';",
 };
 
 const anatomy: AnatomyRow[] = [
@@ -99,12 +99,20 @@ const anatomy: AnatomyRow[] = [
       'Trailing metadata that is part of what the row says — a timestamp, a count, a Badge. Below 22rem it leaves the inline axis and sits under the title.',
   },
   {
+    part: 'meta',
+    parent: 'content',
+    element: 'div',
+    required: false,
+    purpose:
+      'The second line of the row, under the label and the end together, so a status sentence beside an amount keeps one line on a narrow screen. It is a direct child of the box, beside body and end.',
+  },
+  {
     part: 'actions',
     parent: 'root',
     element: 'div',
     required: false,
     purpose:
-      'Independent targets, and a sibling of the box rather than its child: interactive content may not nest inside an a or a button. A step of space stands above and below the control, so a row of one line is taller than its text where a control needs it.',
+      'Independent targets, and a sibling of the box rather than its child: interactive content may not nest inside an a or a button. A step of space stands above and below the control, so a row of one line is taller than its text where a control needs it. Under actionsColumn="reserve" on the list, a row without actions ends in an empty, aria-hidden actions part with data-reserved, as wide as a default control and the end inset; --slotted-list-item-actions-inline-size, when set, is the width of every actions part.',
   },
 ];
 
@@ -319,7 +327,7 @@ export const REACT_LIST_ITEM_DOCS = {
         "'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'danger'",
         'secondary',
         'ListItem',
-        'The ink of the row, the wash under the pointer and the ground of a selected row. It never fills a resting row.',
+        'The ink of the row, the wash under the pointer and the ground of a selected row. In a row with an end or a meta line, the tone paints those two and the label keeps the text color. It never fills a resting row.',
       ],
       [
         'size',

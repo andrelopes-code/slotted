@@ -913,6 +913,7 @@
       "end",
       "label",
       "marker",
+      "meta",
       "root",
       "select",
       "start"
@@ -2134,6 +2135,7 @@
     "data-relative",
     "data-required",
     "data-reserve",
+    "data-reserved",
     "data-resize",
     "data-resizing",
     "data-resolved",

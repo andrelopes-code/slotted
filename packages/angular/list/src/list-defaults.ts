@@ -23,7 +23,22 @@ export type ListMarker = 'none' | 'bullet' | 'number';
  */
 export type ListFill = 'row' | 'inset';
 
+/**
+ * Whether each row lays out its own columns (`row`), or the list is one grid
+ * whose rows share them (`shared`): the leading control, the leading visual,
+ * the text, the end and the actions each stand in one column across the rows.
+ */
+export type ListColumns = 'row' | 'shared';
+
+/**
+ * Whether a row without `slListItemActions` keeps the actions column
+ * (`reserve`) or runs its end to the row's edge (`auto`).
+ */
+export type ListActionsColumn = 'auto' | 'reserve';
+
 export interface ListDefaults {
+  actionsColumn: ListActionsColumn;
+  columns: ListColumns;
   fill: ListFill;
   inset: boolean;
   marker: ListMarker;
@@ -32,6 +47,8 @@ export interface ListDefaults {
 }
 
 const FALLBACK: ListDefaults = {
+  actionsColumn: 'auto',
+  columns: 'row',
   fill: 'row',
   inset: false,
   marker: 'none',
@@ -54,6 +71,8 @@ export function provideListDefaults(defaults: Partial<ListDefaults>) {
   return {
     provide: LIST_DEFAULTS,
     useFactory: (): ListDefaults => ({
+      actionsColumn: defaults.actionsColumn ?? FALLBACK.actionsColumn,
+      columns: defaults.columns ?? FALLBACK.columns,
       fill: defaults.fill ?? FALLBACK.fill,
       inset: defaults.inset ?? FALLBACK.inset,
       marker: defaults.marker ?? FALLBACK.marker,

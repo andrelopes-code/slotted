@@ -3,6 +3,8 @@ import { createContext, useContext } from 'react';
 import type { ListDefaults, ListDefaultsProviderProps } from './list.types';
 
 const FALLBACK: ListDefaults = {
+  actionsColumn: 'auto',
+  columns: 'row',
   fill: 'row',
   inset: false,
   marker: 'none',
@@ -29,6 +31,8 @@ export function ListDefaultsProvider({ children, ...defaults }: ListDefaultsProv
   return (
     <ListDefaultsContext.Provider
       value={{
+        actionsColumn: defaults.actionsColumn ?? inherited.actionsColumn,
+        columns: defaults.columns ?? inherited.columns,
         fill: defaults.fill ?? inherited.fill,
         inset: defaults.inset ?? inherited.inset,
         marker: defaults.marker ?? inherited.marker,

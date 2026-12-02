@@ -89,7 +89,9 @@
     "variant": ["plain", "ruled", "framed", "separated"],
     "size": ["sm", "md", "lg"],
     "marker": ["none", "bullet", "number"],
-    "fill": ["row", "inset"]
+    "fill": ["row", "inset"],
+    "columns": ["row", "shared"],
+    "actionsColumn": ["auto", "reserve"]
   },
   "resolution": {
     "variant": ["prop", "defaults", "plain"],
@@ -98,7 +100,9 @@
     "inset": ["prop", "defaults", false],
     "fill": ["prop", "defaults", "row"],
     "ordered": ["prop", false],
-    "loading": ["prop", false]
+    "loading": ["prop", false],
+    "columns": ["prop", "defaults", "row"],
+    "actionsColumn": ["prop", "defaults", "auto"]
   },
   "marker": {
     "drawnBy": "list-item",
@@ -107,9 +111,19 @@
     "number": "a CSS counter the set resets and the row increments",
     "reason": "A character is never an icon — `docs/token-foundation.md` rule 3 — so the bullet is the library's own dot geometry rather than a `•` in a `content` string. The counter is the one name the two families share; no selector in either stylesheet reaches the other's `data-ui`, which is the rule `accordion` and `collapsible` set."
   },
+  "columns": {
+    "attribute": "data-columns on the root",
+    "shared": "the root is a grid of five columns — select, start, body, end, actions — and every row, group and group list is a subgrid of it; each row's content box is a subgrid of the start, body and end columns. The end stays on the title's line at every width, and inside it the first part stands at the column's start and the last at its end. A row is not a size container under shared, because the layout containment of a container makes it an independent formatting context, and a subgrid there is a grid of its own",
+    "reason": "A list whose rows carry a bar and an amount needs the bars in one column and the amounts on one line whatever the width of each amount; only a shared track answers that, and a list without that need keeps rows that lay out their own columns."
+  },
+  "actionsColumn": {
+    "on": "the list, never the row",
+    "reserve": "every row without ListItemActions draws an empty, aria-hidden actions part of a default control's width (list-item › actionsPlacement.reserved)",
+    "reason": "The column is an alignment of the set: a reserved column on one row means nothing without the rows it lines up with, and the list already hands variant, size, marker, inset and fill to its rows. A prop on the row would have to be repeated on exactly the rows without actions, which is the knowledge the consumer had to carry before."
+  },
   "provides": {
-    "listDefaults": ["variant", "size", "marker", "inset", "fill"],
-    "toItems": ["variant", "size", "marker", "inset", "fill"]
+    "listDefaults": ["variant", "size", "marker", "inset", "fill", "columns", "actionsColumn"],
+    "toItems": ["variant", "size", "marker", "inset", "fill", "actionsColumn"]
   },
   "stateAttributes": {
     "loading": "data-loading"
@@ -126,7 +140,9 @@
         "fill": "row",
         "loading": false,
         "level": "3",
-        "sticky": false
+        "sticky": false,
+        "columns": "row",
+        "actionsColumn": "auto"
       },
       "capabilities": ["appearance", "size", "loading", "wiring"],
       "states": ["default", "loading"],

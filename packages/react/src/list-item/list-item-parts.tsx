@@ -54,6 +54,14 @@ export const ListItemLabel = textRegion('label', 'ListItemLabel');
 export const ListItemDescription = textRegion('description', 'ListItemDescription');
 
 /**
+ * The row's second line, under the title and the end together: a status
+ * sentence that would wrap in the title's column keeps one line across the
+ * row. It is a direct child of the box, beside `ListItemBody` and
+ * `ListItemEnd`, because the grid places only its own children.
+ */
+export const ListItemMeta = textRegion('meta', 'ListItemMeta');
+
+/**
  * Trailing metadata that is part of what the row says — a timestamp, a count, a
  * `Badge`. It is inside the box, so it is part of the row's own name for a
  * reader and part of its target for a pointer. Anything that acts is

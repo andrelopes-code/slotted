@@ -59,7 +59,10 @@ export type {
         ><span slIcon><svg slGlyph name="dot"></svg></span
       ></span>
     }
-    <ng-content></ng-content>`,
+    <ng-content></ng-content>
+    @if (list?.resolvedActionsColumn() === 'reserve') {
+      <div aria-hidden="true" data-part="actions" data-part-actions="" data-reserved=""></div>
+    }`,
   styleUrl: '../../../styles/src/list-item/list-item.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -251,6 +251,20 @@ export const ANGULAR_LIST_DOCS = {
         "Removes the rows' inline padding, for a list inside a box that already pads its content. Rules and hover fills still run edge to edge.",
       ],
       [
+        'columns',
+        "'row' | 'shared'",
+        'row',
+        'slList',
+        "Whether each row lays out its own columns, or the list is one grid whose rows share them through subgrid: the leading control, the leading visual, the text, the end and the actions each stand in one column, so a bar before an amount stands at one place and every amount ends on one line. Under shared the end stays on the title's line at every width.",
+      ],
+      [
+        'actionsColumn',
+        "'auto' | 'reserve'",
+        'auto',
+        'slList',
+        "Whether a row without actions keeps the actions column. reserve ends such a row in an empty part, hidden from assistive technology, as wide as a default control and the end inset, so the ends of every row stand on one line. Set --slotted-list-item-actions-inline-size on an element around the list and a heading beside it to give every actions part, and the heading's end, one width.",
+      ],
+      [
         'fill',
         "'row' | 'inset'",
         'row',

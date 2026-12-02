@@ -31,7 +31,7 @@ A selection control on a row whose box is a link or a button cannot go inside th
 
 ## Tones
 
-`tone` takes `secondary`, `accent`, `info`, `success`, `warning` or `danger`. It sets the ink of the row, the wash under the pointer and the ground of a selected row, and it never fills a resting row. `secondary` is the default. Hover a row to see its wash.
+`tone` takes `secondary`, `accent`, `info`, `success`, `warning` or `danger`. It sets the ink of the row, the wash under the pointer and the ground of a selected row, and it never fills a resting row. In a row with an end or a second line, the tone paints those two and the label keeps the text color. `secondary` is the default. Hover a row to see its wash.
 
 <Example name="tone" />
 
@@ -52,6 +52,12 @@ A selection control on a row whose box is a link or a button cannot go inside th
 The row measures its own width, not the viewport. Below `22rem` the end moves under the title. `endPlacement="beside"` keeps it on the line of the title, for a figure that belongs next to its name. `auto` is the default. The grid below makes each cell narrower than `22rem`: the left row is `auto` and the right row is `beside`.
 
 <Example name="end-placement" />
+
+## A second line across the row
+
+`ListItemMeta` in React, or `slListItemMeta` in Angular, is a line under the label and the end together, so a status sentence beside an amount keeps one line on a phone instead of wrapping in the title's column. Place it inside the content element, after the end. A `warning` or `danger` row paints the amount and this line in its tone.
+
+<Example name="meta" />
 
 ## Long titles
 

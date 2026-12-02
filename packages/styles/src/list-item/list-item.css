@@ -605,6 +605,29 @@
   }
 
   /**
+   * The row's second line, under the title and the end together. A status
+   * sentence beside an amount got the title's column alone and wrapped or
+   * clipped on a phone although the row had room for it under the amount.
+   * The box grows a second track only while the row holds one.
+   */
+  [data-ui-list-item] > [data-part-content]:has(> [data-part-meta]) {
+    grid-template-areas:
+      'start body end'
+      'start meta meta';
+  }
+
+  [data-ui-list-item] > [data-part-content] > [data-part-meta] {
+    color: var(--_muted);
+    font-size: var(--slotted-list-item-description-font-size, var(--slotted-font-size-xs, 0.75rem));
+    grid-area: meta;
+    line-height: var(--slotted-line-height-sm, 1.45);
+    margin-block: var(--slotted-list-item-body-gap, var(--slotted-space-1, 0.125rem)) 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
+  }
+
+  /**
    * `truncate` clips the title and the lines under it to one line each. Both,
    * rather than the title alone: a clipped title over a description wrapping to
    * four lines is a row that gave up on one measure and not the other.
@@ -616,7 +639,8 @@
   [data-ui-list-item][data-truncate]
     > [data-part-content]
     > [data-part-body]
-    > :is([data-part-label], [data-part-description]) {
+    > :is([data-part-label], [data-part-description]),
+  [data-ui-list-item][data-truncate] > [data-part-content] > [data-part-meta] {
     overflow: hidden;
     overflow-wrap: normal;
     text-overflow: ellipsis;
@@ -663,6 +687,24 @@
   }
 
   /**
+   * A row that carries a value — an end, a second line — says its status with
+   * the value: the tone paints the end and the second line, and the label
+   * keeps the text color, because the name of an overdue month is not overdue;
+   * its amount is. A row with a label alone keeps the tone on the label. Zero
+   * weight on the conditions, so a selected or current row still decides.
+   */
+  [data-ui-list-item]:where(:not([data-tone='secondary']))
+    > [data-part-content]:where(:has(> :is([data-part-end], [data-part-meta]))) {
+    color: var(--slotted-list-item-color, var(--slotted-text, CanvasText));
+  }
+
+  [data-ui-list-item]:where(:not([data-tone='secondary']))
+    > [data-part-content]
+    > :is([data-part-end], [data-part-meta]) {
+    color: var(--_text);
+  }
+
+  /**
    * ── Independent targets ────────────────────────────────────────────────
    *
    * A sibling of `content` and never its child: a `button` cannot contain a
@@ -684,6 +726,10 @@
     display: flex;
     flex: none;
     gap: var(--_gap);
+    justify-content: flex-end;
+    /* One published width for every actions part, the reserved one included,
+       for a heading outside the list to end where the ends of the rows do. */
+    min-inline-size: var(--slotted-list-item-actions-inline-size, 0px);
     padding-block: var(--_actions-start, var(--_actions-inset)) var(--_actions-inset);
     padding-inline-end: var(--_pad-inline);
     position: relative;
@@ -691,6 +737,31 @@
 
   [data-ui-list-item][data-inset] > [data-part-actions] {
     padding-inline-end: 0;
+  }
+
+  /**
+   * The actions column a row without actions keeps under `actionsColumn=
+   * "reserve"`: empty, hidden from assistive technology, as wide as a default
+   * control and the row's end inset — the part a row with an icon button
+   * draws. A row that holds its own actions does not draw it.
+   */
+  [data-ui-list-item] > [data-part-actions][data-reserved] {
+    inline-size: var(
+      --slotted-list-item-actions-inline-size,
+      calc(var(--slotted-control-height-md, 34px) + var(--_pad-inline))
+    );
+  }
+
+  [data-ui-list-item][data-inset] > [data-part-actions][data-reserved] {
+    inline-size: var(
+      --slotted-list-item-actions-inline-size,
+      var(--slotted-control-height-md, 34px)
+    );
+  }
+
+  [data-ui-list-item]:has(> [data-part-actions]:not([data-reserved]))
+    > [data-part-actions][data-reserved] {
+    display: none;
   }
 
   /**
@@ -993,6 +1064,14 @@
       grid-template-columns: auto minmax(0, 1fr);
     }
 
+    [data-ui-list-item]:not([data-end-placement='beside'])
+      > [data-part-content]:has(> [data-part-meta]) {
+      grid-template-areas:
+        'start body'
+        'start end'
+        'start meta';
+    }
+
     [data-ui-list-item]:not([data-end-placement='beside']) > [data-part-content] > [data-part-end] {
       justify-content: start;
       margin-block-start: var(--slotted-list-item-body-gap, var(--slotted-space-1, 0.125rem));
@@ -1046,6 +1125,68 @@
     [data-ui-list-item][data-inset] > [data-part-actions]:not(:has(> :not([data-shape]))) {
       padding-inline-end: 0;
     }
+  }
+
+  /**
+   * ── Shared columns ─────────────────────────────────────────────────────
+   *
+   * Under `columns="shared"` on the list, the row and its box are subgrids of
+   * the set (its own stylesheet): the leading control and the marker take the
+   * first column, the box the start, text and end columns, and the actions
+   * their own. The end stays on the title's line at every width, because a
+   * column of figures is the reason to share the columns; inside it the first
+   * part stands at the column's start and the last at its end, so a bar
+   * before an amount stands at one place in every row.
+   */
+  /* Not a size container: the layout containment it brings makes the row an
+     independent formatting context, and a subgrid there is a grid of its own. */
+  [data-ui-list][data-columns='shared'] [data-ui-list-item][data-part-root] {
+    container-type: normal;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  [data-ui-list][data-columns='shared']
+    [data-ui-list-item]
+    > :is([data-part-marker], [data-part-select]),
+  [data-ui-list][data-columns='shared'] [data-ui-list-item][data-marker='number']::before {
+    grid-column: select;
+  }
+
+  [data-ui-list][data-columns='shared'] [data-ui-list-item] > [data-part-content] {
+    grid-column: start / actions;
+    grid-template-areas: 'start body end';
+    grid-template-columns: subgrid;
+  }
+
+  [data-ui-list][data-columns='shared']
+    [data-ui-list-item]
+    > [data-part-content]:has(> [data-part-meta]) {
+    grid-template-areas:
+      'start body end'
+      'start meta meta';
+  }
+
+  [data-ui-list][data-columns='shared']
+    [data-ui-list-item]
+    > [data-part-content]
+    > [data-part-end] {
+    justify-content: space-between;
+    margin-block-start: 0;
+    margin-inline-start: var(--_gap);
+  }
+
+  [data-ui-list][data-columns='shared']
+    [data-ui-list-item]
+    > [data-part-content]
+    > [data-part-end]
+    > :only-child {
+    margin-inline-start: auto;
+  }
+
+  [data-ui-list][data-columns='shared'] [data-ui-list-item] > [data-part-actions] {
+    grid-column: actions;
   }
 
   /**

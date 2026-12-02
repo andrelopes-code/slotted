@@ -34,8 +34,16 @@
     "part": "actions",
     "sibling": "content",
     "inset": "--slotted-space-3 above and below the controls, whatever the number of lines of the body",
-    "reason": "Interactive content may not nest inside `a` or `button`. A row that navigates and also carries a delete control has to place the two side by side, and every surveyed implementation lets a consumer nest them instead. It is the decision `tag` took for `remove`, stated once for every member."
+    "reason": "Interactive content may not nest inside `a` or `button`. A row that navigates and also carries a delete control has to place the two side by side, and every surveyed implementation lets a consumer nest them instead. It is the decision `tag` took for `remove`, stated once for every member.",
+    "reserved": "Under actionsColumn=\"reserve\" on the list, a row without its own actions ends in an empty actions part with data-reserved and aria-hidden=\"true\", as wide as a default control and the row's end inset (--slotted-control-height-md plus the inset), so the ends of every row stand on one line. A row that holds its own actions does not draw it. Below 22rem the reserved part keeps the row's line, with no requirement on what a consumer puts in it.",
+    "inlineSize": "--slotted-list-item-actions-inline-size, when set, is the minimum width of every actions part and the width of the reserved one, so a heading outside the list that reads the same value ends on the same line."
   },
+  "metaPart": {
+    "part": "meta",
+    "placement": "a direct child of content; the grid becomes 'start body end' / 'start meta meta', so the line runs under the label and the end together. Below 22rem with the end under the title it takes a third row",
+    "reason": "A ListItemDescription lives in the body's column, so a status sentence beside an amount got the label's width alone: 200.75 px of a 264 px content box at 320 px. A span prop on ListItemDescription was refused: the grid places only its own children, so the description would have to leave the body's flex column, and one part would then have two layouts. A part of its own takes its area the way start, body and end do."
+  },
+  "toneOnValues": "A row that holds an end or a meta line paints those two in the tone's text color and keeps its label in the text color; a row with a label alone paints the label. The tone marks a status, and the status belongs to the value: the month of an overdue amount is not overdue. The rule carries zero specificity on its conditions, so a selected or current row still decides the label's color.",
   "selectPlacement": {
     "part": "select",
     "sibling": "content",
@@ -185,6 +193,7 @@
         "label",
         "description",
         "end",
+        "meta",
         "actions"
       ]
     }

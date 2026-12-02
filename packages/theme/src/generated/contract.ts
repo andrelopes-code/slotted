@@ -3868,6 +3868,7 @@ export type ComponentToken =
   | '--slotted-list-gap'
   | '--slotted-list-gap-lg'
   | '--slotted-list-gap-sm'
+  | '--slotted-list-item-actions-inline-size'
   | '--slotted-list-item-background'
   | '--slotted-list-item-background-active'
   | '--slotted-list-item-background-current'
@@ -6162,6 +6163,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-list-gap",
   "--slotted-list-gap-lg",
   "--slotted-list-gap-sm",
+  "--slotted-list-item-actions-inline-size",
   "--slotted-list-item-background",
   "--slotted-list-item-background-active",
   "--slotted-list-item-background-current",

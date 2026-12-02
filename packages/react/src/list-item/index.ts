@@ -7,6 +7,7 @@ export {
   ListItemDescription,
   ListItemEnd,
   ListItemLabel,
+  ListItemMeta,
   ListItemSelect,
   ListItemStart,
 } from './list-item-parts';

@@ -40,6 +40,7 @@ test('is one row whose regions are parts rather than families', () => {
     'label',
     'description',
     'end',
+    'meta',
     'actions',
   ]);
 });

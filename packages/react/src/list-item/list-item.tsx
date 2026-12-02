@@ -70,19 +70,23 @@ export function ListItem({
     /* The bullet is the dot glyph in a part of its own before the row's
        content; the number is a counter the stylesheet writes, because it is
        text rather than an icon. */
-    children:
-      resolvedMarker === 'bullet' ? (
-        <>
+    /* The reserved actions part closes every row of a list that keeps the
+       column; the stylesheet hides it in a row that holds its own actions. */
+    children: (
+      <>
+        {resolvedMarker === 'bullet' ? (
           <span aria-hidden="true" data-part="marker" data-part-marker="">
             <Icon>
               <Glyph name="dot" />
             </Icon>
           </span>
-          {children}
-        </>
-      ) : (
-        children
-      ),
+        ) : null}
+        {children}
+        {list?.actionsColumn === 'reserve' ? (
+          <div aria-hidden="true" data-part="actions" data-part-actions="" data-reserved="" />
+        ) : null}
+      </>
+    ),
     ...(current === false ? {} : { 'aria-current': current, 'data-current': '' }),
     ...(position === undefined ? {} : { 'aria-posinset': position }),
     ...(setSize === undefined ? {} : { 'aria-setsize': setSize }),

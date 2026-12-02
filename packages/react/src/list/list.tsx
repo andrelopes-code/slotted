@@ -35,6 +35,8 @@ export function useList(): ListContextValue | undefined {
  * `listitem`, so a selection model here would announce nothing.
  */
 export function List({
+  actionsColumn,
+  columns,
   fill,
   inset,
   loading = false,
@@ -47,6 +49,8 @@ export function List({
 }: ListProps) {
   const defaults = useListDefaults();
 
+  const resolvedActionsColumn = actionsColumn ?? defaults.actionsColumn;
+  const resolvedColumns = columns ?? defaults.columns;
   const resolvedFill = fill ?? defaults.fill;
   const resolvedInset = (inset ?? defaults.inset) === true;
   const resolvedMarker = marker ?? defaults.marker;
@@ -58,6 +62,7 @@ export function List({
     ...nativeProps,
     ...(loading ? { 'aria-busy': true, 'data-loading': '' } : {}),
     ...(resolvedInset ? { 'data-inset': '' } : {}),
+    'data-columns': resolvedColumns,
     'data-fill': resolvedFill,
     'data-marker': resolvedMarker,
     'data-part': 'root',
@@ -67,6 +72,8 @@ export function List({
   });
 
   const context: ListContextValue = {
+    actionsColumn: resolvedActionsColumn,
+    columns: resolvedColumns,
     fill: resolvedFill,
     inset: resolvedInset,
     marker: resolvedMarker,

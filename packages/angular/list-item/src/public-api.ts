@@ -19,6 +19,7 @@ export {
   SlListItemDescription,
   SlListItemEnd,
   SlListItemLabel,
+  SlListItemMeta,
   SlListItemSelect,
   SlListItemStart,
 } from './list-item-parts';

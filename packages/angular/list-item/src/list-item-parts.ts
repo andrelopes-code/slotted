@@ -78,6 +78,24 @@ export class SlListItemDescription {
  * reader and part of its target for a pointer. Anything that acts is
  * `slListItemActions`.
  */
+/**
+ * The row's second line, under the title and the end together: a status
+ * sentence that would wrap in the title's column keeps one line across the
+ * row. It is a direct child of the box, beside `slListItemBody` and
+ * `slListItemEnd`, because the grid places only its own children.
+ */
+@Directive({
+  selector: '[slListItemMeta]',
+  standalone: true,
+  exportAs: 'slListItemMeta',
+  host: { 'data-part': 'meta', 'data-part-meta': '' },
+})
+export class SlListItemMeta {
+  constructor() {
+    checkInsideBox('slListItemMeta');
+  }
+}
+
 @Directive({
   selector: '[slListItemEnd]',
   standalone: true,

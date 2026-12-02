@@ -295,4 +295,34 @@
   [data-ui-list][data-part-root][data-loading] {
     cursor: progress;
   }
+
+  /**
+   * ── Shared columns ─────────────────────────────────────────────────────
+   *
+   * `columns="shared"` makes the set one grid, and every row, group and group
+   * list a `subgrid` of it: the leading control, the leading visual, the text,
+   * the end and the actions each stand in one column across the rows. A bar
+   * in the end then stands at one place, and every amount ends on one line
+   * whatever the width of the amount beside it. What is not a row spans the
+   * whole width.
+   */
+  [data-ui-list][data-part-root][data-columns='shared'] {
+    display: grid;
+    grid-template-columns:
+      [select] auto
+      [start] auto
+      [body] minmax(0, 1fr)
+      [end] auto
+      [actions] auto;
+  }
+
+  [data-ui-list][data-columns='shared'] > *,
+  [data-ui-list][data-columns='shared'] :is([data-part-section], [data-part-section-list]) > * {
+    grid-column: 1 / -1;
+  }
+
+  [data-ui-list][data-columns='shared'] :is([data-part-section], [data-part-section-list]) {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
 }

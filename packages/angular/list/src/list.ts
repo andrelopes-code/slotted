@@ -10,7 +10,14 @@ import {
 } from '@angular/core';
 
 import { injectListDefaults } from './list-defaults';
-import type { ListFill, ListMarker, ListSize, ListVariant } from './list-defaults';
+import type {
+  ListActionsColumn,
+  ListColumns,
+  ListFill,
+  ListMarker,
+  ListSize,
+  ListVariant,
+} from './list-defaults';
 
 export type { ListFill, ListMarker, ListSize, ListVariant } from './list-defaults';
 
@@ -52,6 +59,7 @@ export type { ListFill, ListMarker, ListSize, ListVariant } from './list-default
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-marker]': 'resolvedMarker()',
+    '[attr.data-columns]': 'resolvedColumns()',
     '[attr.data-fill]': 'resolvedFill()',
     '[attr.data-inset]': "resolvedInset() ? '' : null",
     '[attr.data-loading]': "loading() ? '' : null",
@@ -70,6 +78,16 @@ export class SlList {
    * that reaches past the content (`inset`). Falls back to the injected default.
    */
   readonly fill = input<ListFill>();
+  /**
+   * Whether each row lays out its own columns or the rows share them through
+   * `subgrid`. Falls back to the injected default.
+   */
+  readonly columns = input<ListColumns>();
+  /**
+   * Whether a row without actions keeps the actions column, so the ends of
+   * every row stand on one line. Falls back to the injected default.
+   */
+  readonly actionsColumn = input<ListActionsColumn>();
   /**
    * Takes the rows' inline padding away, for a list inside a box that already
    * pads its own content. The rule and the fill still run edge to edge.
@@ -96,6 +114,10 @@ export class SlList {
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
   readonly resolvedMarker = computed(() => this.marker() ?? this.defaults.marker);
   readonly resolvedFill = computed(() => this.fill() ?? this.defaults.fill);
+  readonly resolvedColumns = computed(() => this.columns() ?? this.defaults.columns);
+  readonly resolvedActionsColumn = computed(
+    () => this.actionsColumn() ?? this.defaults.actionsColumn,
+  );
 
   /**
    * Read by every row under this set, and by the row's own input first. The
