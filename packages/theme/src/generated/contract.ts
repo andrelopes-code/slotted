@@ -3762,6 +3762,9 @@ export type ComponentToken =
   | '--slotted-filter-bar-pill-border'
   | '--slotted-filter-bar-pill-radius'
   | '--slotted-filter-bar-search-max'
+  | '--slotted-filter-bar-sheet-group-height'
+  | '--slotted-filter-bar-sheet-option-height'
+  | '--slotted-filter-bar-sheet-row-height'
   | '--slotted-filter-bar-surface'
   | '--slotted-filter-bar-value-max'
   | '--slotted-filter-bar-value-max-narrow'
@@ -6057,6 +6060,9 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-filter-bar-pill-border",
   "--slotted-filter-bar-pill-radius",
   "--slotted-filter-bar-search-max",
+  "--slotted-filter-bar-sheet-group-height",
+  "--slotted-filter-bar-sheet-option-height",
+  "--slotted-filter-bar-sheet-row-height",
   "--slotted-filter-bar-surface",
   "--slotted-filter-bar-value-max",
   "--slotted-filter-bar-value-max-narrow",

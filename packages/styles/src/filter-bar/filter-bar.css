@@ -1196,6 +1196,231 @@
     outline-offset: var(--slotted-focus-ring-offset, 2px);
   }
 
+  /* ── The sheet ──────────────────────────────────────────────────────────
+   *
+   * `presentation="sheet"`: the bar's summary opens a bottom drawer of one
+   * row per field, a row opens a second drawer over it — the list of a set
+   * field, or the two ends of a range — and nothing on a phone asks for the
+   * keyboard before the reader touches a text field. Each drawer body draws
+   * no inset of its own (`inset="none"`), so a row's ground and its rule run
+   * from edge to edge while its words keep the drawer's inline padding, read
+   * from the panel the body stands in.
+   *
+   * Every row and option has one height per state and one line per text:
+   * the label is never cut, the value gives way with an ellipsis, and every
+   * value ends on the column the chevron and the check stand in.
+   */
+  [data-ui-filter-bar]:is([data-part-sheet], [data-part-sheet-list], [data-part-sheet-editor]) {
+    --_inset-start: var(--_row-padding-inline-start, var(--slotted-space-7, 1.25rem));
+    --_inset-end: var(--_row-padding-inline-end, var(--slotted-space-7, 1.25rem));
+    --_mark: var(--slotted-control-icon-size-md, 16px);
+
+    display: flex;
+    flex-direction: column;
+    font-size: var(--slotted-font-size-lg, 1rem);
+  }
+
+  [data-ui-filter-bar][data-part-sheet-editor] {
+    padding-block: var(--slotted-space-6, 1rem);
+    padding-inline: var(--_inset-start) var(--_inset-end);
+  }
+
+  /** What makes the row the sheet's: the box it is pressed in, and the line under it. */
+  [data-ui-filter-bar] :is([data-part-sheet-row], [data-part-sheet-option]) {
+    align-items: center;
+    background: none;
+    border: 0;
+    box-sizing: border-box;
+    color: var(--_ink);
+    column-gap: var(--slotted-space-5, 0.75rem);
+    display: grid;
+    flex: none;
+    font: inherit;
+    inline-size: 100%;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--_inset-start) var(--_inset-end);
+    text-align: start;
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-row] {
+    block-size: var(--slotted-filter-bar-sheet-row-height, 56px);
+    border-block-end: var(--slotted-border-width-thin, 1px) solid
+      var(--slotted-border-subtle, GrayText);
+    grid-template-columns: max-content minmax(0, 1fr) var(--_mark);
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-row]:last-child {
+    border-block-end: 0;
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-option] {
+    block-size: var(--slotted-filter-bar-sheet-option-height, 48px);
+    column-gap: var(--slotted-space-4, 0.5rem);
+    grid-template-columns: minmax(0, 1fr) auto var(--_mark);
+  }
+
+  [data-ui-filter-bar] :is(button[data-part-sheet-row], [data-part-sheet-option]) {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) {
+    [data-ui-filter-bar] :is(button[data-part-sheet-row], [data-part-sheet-option]):enabled:hover {
+      background-color: var(--_hover);
+    }
+  }
+
+  [data-ui-filter-bar] :is(button[data-part-sheet-row], [data-part-sheet-option]):enabled:active {
+    background-color: var(--_active);
+  }
+
+  [data-ui-filter-bar] :is(button[data-part-sheet-row], [data-part-sheet-option]):focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: calc(var(--slotted-focus-ring-width, 2px) * -1);
+  }
+
+  [data-ui-filter-bar]
+    :is(
+      [data-part-sheet-label],
+      [data-part-sheet-value],
+      [data-part-sheet-option-label],
+      [data-part-sheet-option-context]
+    ) {
+    white-space: nowrap;
+  }
+
+  [data-ui-filter-bar]
+    :is([data-part-sheet-value], [data-part-sheet-option-label], [data-part-sheet-option-context]) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-value] {
+    color: var(--_muted);
+    text-align: end;
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-value][data-set] {
+    color: var(--_ink);
+    font-weight: var(--slotted-font-weight-medium, 500);
+  }
+
+  /* A read-only row reads its condition and opens nothing: the value is the sentence, at rest. */
+  [data-ui-filter-bar] [data-part-sheet-row][data-readonly] [data-part-sheet-value][data-set] {
+    color: var(--_muted);
+    font-weight: var(--slotted-font-weight-regular, 400);
+  }
+
+  [data-ui-filter-bar] :is([data-part-sheet-mark], [data-part-sheet-option-check]) {
+    block-size: var(--_mark);
+    display: grid;
+    inline-size: var(--_mark);
+    place-items: center;
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-mark] {
+    color: var(--_muted);
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-option-check] {
+    color: var(--slotted-tone-accent-text, LinkText);
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-option][aria-checked='true'] {
+    font-weight: var(--slotted-font-weight-medium, 500);
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-option-context] {
+    color: var(--_muted);
+    font-size: var(--slotted-font-size-sm, 0.8125rem);
+    font-weight: var(--slotted-font-weight-regular, 400);
+  }
+
+  /* A caption row half a touch row tall, its words on the bottom, over the options it heads. */
+  [data-ui-filter-bar] [data-part-sheet-group] {
+    align-items: end;
+    block-size: var(--slotted-filter-bar-sheet-group-height, 32px);
+    box-sizing: border-box;
+    color: var(--_muted);
+    display: flex;
+    flex: none;
+    font-size: var(--slotted-font-size-xs, 0.75rem);
+    font-weight: var(--slotted-font-weight-medium, 500);
+    margin: 0;
+    padding-block-end: var(--slotted-space-2, 0.25rem);
+    padding-inline: var(--_inset-start) var(--_inset-end);
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-search] {
+    padding-block: var(--slotted-space-6, 1rem) var(--slotted-space-4, 0.5rem);
+    padding-inline: var(--_inset-start) var(--_inset-end);
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-search] > [data-ui-text-field] {
+    inline-size: 100%;
+  }
+
+  /* What happened, then the one way out, in place of the list. */
+  [data-ui-filter-bar] [data-part-sheet-notice] {
+    align-items: center;
+    color: var(--_muted);
+    display: flex;
+    flex-direction: column;
+    font-size: var(--slotted-font-size-md, 0.875rem);
+    gap: var(--slotted-space-5, 0.75rem);
+    margin: 0;
+    padding-block: var(--slotted-space-9, 2rem);
+    padding-inline: var(--_inset-start) var(--_inset-end);
+    text-align: center;
+  }
+
+  /* A placeholder is an option's box with the shape of its name. */
+  [data-ui-filter-bar] [data-part-sheet-placeholder] {
+    align-items: center;
+    block-size: var(--slotted-filter-bar-sheet-option-height, 48px);
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    padding-inline: var(--_inset-start) var(--_inset-end);
+  }
+
+  /* The two ends of a range at equal width, each with its label above. */
+  [data-ui-filter-bar] [data-part-sheet-range] {
+    display: grid;
+    gap: var(--slotted-space-5, 0.75rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /*
+   * A row centers its line box, and each face puts its capitals at another
+   * height in it: Nunito stood 1.16 pixels and Source Sans 3 0.86 pixels off
+   * the chevron. Each text is trimmed to its capitals and given its
+   * half-leading back as padding, so the capitals sit on the mark's centre
+   * and the row keeps its height.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-filter-bar]
+      :is(
+        [data-part-sheet-label],
+        [data-part-sheet-value],
+        [data-part-sheet-option-label],
+        [data-part-sheet-option-context]
+      ):not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /* With no chip to open the builder from, the summary is the way in at every width. */
+  [data-ui-filter-bar][data-chips='none'] [data-part-summary] {
+    display: inline-flex;
+    visibility: visible;
+  }
+
   /* ── Narrow ─────────────────────────────────────────────────────────────
    *
    * Under the breakpoint — a phone — the bar keeps every condition in sight

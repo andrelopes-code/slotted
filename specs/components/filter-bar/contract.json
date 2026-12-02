@@ -307,7 +307,10 @@
     "narrow breakpoint": "36rem, inside @container, where a custom property is invalid",
     "--slotted-filter-bar-value-max": "12rem: the value segment truncates there and carries the whole list in its title and name; no scale holds a measure, and container owns the page's",
     "builder cards": "30rem, the builder's own width, inside @container, where a custom property is invalid",
-    "--slotted-filter-bar-value-max-narrow": "9rem: the value segment's measure on a phone, where one chip and the start of the next should share 375 pixels"
+    "--slotted-filter-bar-value-max-narrow": "9rem: the value segment's measure on a phone, where one chip and the start of the next should share 375 pixels",
+    "--slotted-filter-bar-sheet-row-height": "56px: a row of the sheet, the 44px touch target and 12px, with its words centred on the chevron",
+    "--slotted-filter-bar-sheet-option-height": "48px: an option of the sheet's list, above the 44px touch target and the same with five values chosen",
+    "--slotted-filter-bar-sheet-group-height": "32px: a group heading of the sheet's list, half a touch row, its words on the bottom"
   },
   "members": {
     "filterBar": {
