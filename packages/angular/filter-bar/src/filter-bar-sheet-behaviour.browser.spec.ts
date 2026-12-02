@@ -343,8 +343,21 @@ function mount(configure?: (harness: Harness) => void): Harness {
 async function openList(index: number): Promise<void> {
   await userEvent.click(summary());
   await expect.poll(() => rows().length).toBeGreaterThan(index);
+  await rested();
   await userEvent.click(rows()[index]!);
   await expect.poll(() => list()).not.toBeNull();
+  await rested();
+}
+
+/** Every sheet on the page has risen to its rest: a press lands on a box that stands still. */
+async function rested(): Promise<void> {
+  await vi.waitFor(() => {
+    const sheets = [...document.querySelectorAll('[data-presentation="sheet"][data-sheet]')];
+
+    expect(sheets.length).toBeGreaterThan(0);
+    expect(sheets.every((sheet) => sheet.hasAttribute('data-sheet-ready'))).toBe(true);
+    expect(sheets.some((sheet) => sheet.hasAttribute('data-sheet-moving'))).toBe(false);
+  });
 }
 
 function summary(): HTMLElement {
