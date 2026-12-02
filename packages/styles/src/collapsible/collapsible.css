@@ -449,6 +449,27 @@
     );
   }
 
+  /**
+   * `plain` paints no chrome, so the inset has no edge to keep the content off:
+   * a card in the panel stood two paddings narrower than a card above the
+   * disclosure in the same column. Its content takes the column's edges; the
+   * trigger keeps its padding, which is the room its hover fill draws around
+   * the label. With the toggle at the start the content keeps the indent that
+   * puts it under the label.
+   */
+  [data-ui-collapsible][data-variant='plain'] > [data-part-panel] > [data-part-content] {
+    padding-inline: 0;
+  }
+
+  [data-ui-collapsible][data-variant='plain'][data-toggle-placement='start']
+    > [data-part-panel]
+    > [data-part-content] {
+    padding-inline-start: calc(
+      var(--slotted-collapsible-padding-inline, var(--_padding-inline)) + var(--_icon-size) +
+        var(--_gap)
+    );
+  }
+
   /* ── The actions beside the header ────────────────────────────────────── */
 
   /**

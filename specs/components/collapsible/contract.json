@@ -85,6 +85,13 @@
     "level": ["none", "1", "2", "3", "4", "5", "6"],
     "mount": ["active", "lazy", "eager", "until-found"]
   },
+  "panelInset": {
+    "plain": "none: the panel content takes the column's edges, and with togglePlacement start keeps the indent that puts it under the label",
+    "ruled": "the control's inline padding",
+    "framed": "the control's inline padding",
+    "trigger": "the control's inline padding in every variant",
+    "reason": "plain paints no border and no surface, so an inset has no edge to keep the content off: a card in the panel stood two paddings narrower than a card above the disclosure in the same column, 377 px against 397 px with a 10 px padding. The trigger keeps its padding, which is the room its hover and pressed fill draws around the label. framed keeps the inset off its visible edge, and ruled keeps a list's text under its labels."
+  },
   "resolution": {
     "size": ["prop", "accordion", "defaults", "md"],
     "variant": ["prop", "accordion", "defaults", "plain"],

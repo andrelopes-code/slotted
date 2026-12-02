@@ -15,7 +15,7 @@ The panel opens without being measured: its height transitions between `0fr` and
 
 ## Variants
 
-`variant` sets the chrome. `plain` draws none, `ruled` draws a hairline above the header so a stack of collapsibles reads as one list, and `framed` draws a card. The three share one geometry, so changing the variant moves nothing.
+`variant` sets the chrome. `plain` draws none, `ruled` draws a hairline above the header so a stack of collapsibles reads as one list, and `framed` draws a card. The header is the same in all three. The panel content of `plain` takes the column's edges, so a card inside it is as wide as a card above it; `ruled` and `framed` inset it by the control padding, and with `togglePlacement="start"` every variant indents it under the label.
 
 <Example name="variant" />
 
