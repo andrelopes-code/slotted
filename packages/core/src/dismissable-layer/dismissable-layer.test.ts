@@ -710,6 +710,25 @@ describe('createDismissableLayer', () => {
       expect(element('side').hasAttribute('inert')).toBe(true);
     });
 
+    /**
+     * A modal placed outside the portal root (a `container` of its own) makes
+     * the root inert; a layer opened over the modal lives in that root, and is
+     * on top of the stack, so it is reachable.
+     */
+    it('leaves a layer opened over it reachable, inside a container it made inert', () => {
+      mount('<main id="page"></main><div id="portal"></div><div id="dialog"></div>');
+      const dialog = createDismissableLayer(element('dialog'), { ...recorder(), modal: true });
+      element('portal').innerHTML = '<div id="popover"></div>';
+
+      const popover = createDismissableLayer(element('popover'), recorder());
+
+      expect(element('popover').closest('[inert]')).toBeNull();
+      expect(element('page').hasAttribute('inert')).toBe(true);
+      popover.destroy();
+      dialog.destroy();
+      expect(element('portal').hasAttribute('inert')).toBe(false);
+    });
+
     it('locks the scroll, and unlocks it', () => {
       const handle = createDismissableLayer(element('layer'), {
         ...recorder(),
@@ -890,14 +909,15 @@ describe('createScrollLock', () => {
     });
 
     /**
-     * The tour's layer re-created while the dialog stands: it is already on top
-     * of the stack, and still under the `inert` the dialog wrote on it.
+     * The tour's layer re-created while the dialog stands: it opens on top of
+     * the stack, out from under the `inert` the dialog wrote on it, and `raise()`
+     * keeps it there.
      */
     it('clears an inert written over a layer already on top of the stack', () => {
       const dialog = createDismissableLayer(element('dialog'), { ...recorder(), modal: true });
       const tour = createDismissableLayer(element('tour'), { ...recorder(), modal: true });
       expect(tour.topmost).toBe(true);
-      expect(element('tour').hasAttribute('inert')).toBe(true);
+      expect(element('tour').hasAttribute('inert')).toBe(false);
       tour.raise();
       expect(tour.topmost).toBe(true);
       expect(element('tour').hasAttribute('inert')).toBe(false);

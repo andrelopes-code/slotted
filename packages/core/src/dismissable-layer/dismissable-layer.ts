@@ -575,6 +575,11 @@ export function createDismissableLayer(
   state.layers.push(layer);
   reindex(state);
 
+  /* A new layer is on top: an `inert` a modal under it wrote on its container does not hold it. */
+  for (let current: Element | null = node; current; current = current.parentElement) {
+    current.removeAttribute('inert');
+  }
+
   if (options.modal === true) layer.releaseInert = applyInert(node);
   let destroyed = false;
   const Watcher = (globalThis as { CloseWatcher?: CloseWatcherConstructor }).CloseWatcher;
