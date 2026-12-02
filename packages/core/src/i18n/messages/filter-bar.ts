@@ -4,6 +4,10 @@ import type { Message } from '../types';
 /** Every word `filter-bar` writes on its own. */
 export interface FilterBarMessages {
   readonly add: Message;
+  /** The sheet's word for a field with no condition: a list reads all of it, any other field any value. */
+  readonly anyValue: Message<{ field: string; key: string; kind: string }>;
+  /** The first option of a sheet's list, chosen while the field holds no value. */
+  readonly allOption: Message<{ field: string; key: string }>;
   readonly addGroup: Message;
   readonly addRule: Message;
   readonly appliedCount: Message<{ count: number; filters: string }>;
@@ -15,6 +19,7 @@ export interface FilterBarMessages {
   readonly cleared: Message;
   readonly clearedTo: Message<{ filters: string }>;
   readonly clearRule: Message;
+  readonly clearSearch: Message;
   readonly condition: Message<{ operator: string; value: string }>;
   readonly count: Message<{ count: number; total: number }>;
   readonly countOnly: Message<{ count: number }>;
@@ -22,18 +27,22 @@ export interface FilterBarMessages {
   readonly field: Message;
   readonly filters: Message;
   readonly from: Message;
+  /** The heading of a group of options, by the `group` key the options name; a key with no entry is its own heading. */
+  readonly groupLabels: { readonly [group: string]: Message };
   readonly incomplete: Message<{ rule: string }>;
   readonly joins: {
     readonly and: Message;
     readonly or: Message;
   };
   readonly less: Message;
+  readonly loadFailed: Message<{ field: string }>;
   readonly match: Message;
   readonly matchAll: Message;
   readonly matchAny: Message;
   readonly matches: Message<{ join: string }>;
   readonly more: Message<{ count: number }>;
   readonly moreValues: Message<{ values: string; count: number }>;
+  readonly noMatch: Message<{ field: string; query: string }>;
   readonly noValue: Message;
   readonly operator: Message;
   readonly operators: {
@@ -66,9 +75,25 @@ export interface FilterBarMessages {
   readonly removeRule: Message;
   readonly required: Message<{ field: string }>;
   readonly reset: Message;
+  readonly retry: Message;
   readonly rule: Message<{ field: string; condition: string }>;
   readonly savePreset: Message;
   readonly search: Message;
+  readonly sheetAtLeast: Message<{ value: string }>;
+  readonly sheetAtMost: Message<{ value: string }>;
+  readonly sheetBack: Message;
+  readonly sheetClear: Message;
+  readonly sheetIncomplete: Message<{ from: string; to: string }>;
+  readonly sheetLocked: Message;
+  readonly sheetMixed: Message;
+  readonly sheetMore: Message;
+  readonly sheetRange: Message<{ from: string; to: string }>;
+  readonly sheetRemove: Message;
+  readonly sheetReversed: Message<{ from: string; to: string }>;
+  readonly sheetSearch: Message<{ field: string }>;
+  readonly sheetShow: Message;
+  readonly sheetShowCount: Message<{ count: number }>;
+  readonly sheetTitle: Message;
   readonly summary: Message<{ count: number }>;
   readonly to: Message;
   readonly unknownField: Message<{ field: string }>;
@@ -78,6 +103,8 @@ export interface FilterBarMessages {
 
 export const en: FilterBarMessages = {
   add: 'Add filter',
+  allOption: 'All',
+  anyValue: '{kind, select, set {All} other {Any}}',
   addGroup: 'Add group',
   addRule: 'Add rule',
   appliedCount: '{count, plural, one {# filter applied} other {# filters applied}}: {filters}',
@@ -89,6 +116,7 @@ export const en: FilterBarMessages = {
   cleared: 'Filters cleared',
   clearedTo: 'Filters cleared. {filters}',
   clearRule: 'Clear',
+  clearSearch: 'Clear search',
   condition: '{operator} {value}',
   count: '{count} of {total}',
   countOnly: '{count}',
@@ -96,18 +124,21 @@ export const en: FilterBarMessages = {
   field: 'Field',
   filters: 'Filters',
   from: 'From',
+  groupLabels: {},
   incomplete: '{rule}, incomplete',
   joins: {
     and: 'and',
     or: 'or',
   },
   less: 'Show less',
+  loadFailed: '{field} could not be loaded',
   match: 'Match',
   matchAll: 'All',
   matchAny: 'Any',
   matches: 'Match {join} of the following',
   more: '+{count} more',
   moreValues: '{values} +{count}',
+  noMatch: 'Nothing matches “{query}”',
   noValue: 'Select value',
   operator: 'Operator',
   operators: {
@@ -140,10 +171,26 @@ export const en: FilterBarMessages = {
   removeRule: 'Remove rule',
   required: '{field} needs a value',
   reset: 'Reset',
+  retry: 'Try again',
   rule: '{field}: {condition}',
   savePreset: 'Save as view…',
   search: 'Search',
-  summary: 'Filters ({count})',
+  sheetAtLeast: 'At least {value}',
+  sheetAtMost: 'At most {value}',
+  sheetBack: 'Back to filters',
+  sheetClear: 'Clear',
+  sheetIncomplete: 'Enter both {from} and {to}',
+  sheetLocked: 'These filters can only be cleared here',
+  sheetMixed: 'Several conditions',
+  sheetMore: 'More options',
+  sheetRange: '{from} – {to}',
+  sheetRemove: 'Remove',
+  sheetReversed: '{to} must not be below {from}',
+  sheetSearch: 'Search {field}',
+  sheetShow: 'Show results',
+  sheetShowCount: '{count, plural, one {Show # result} other {Show # results}}',
+  sheetTitle: 'Filters',
+  summary: '{count, plural, =0 {Filters} other {Filters (#)}}',
   to: 'To',
   unknownField: 'Unknown field {field}',
   value: 'Value',
