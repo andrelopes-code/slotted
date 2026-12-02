@@ -417,7 +417,7 @@
   },
   "builderCards": {
     "when": "the builder's own width under 30rem — the builder is the container, so every group in it takes the same form; a nested group narrower than 30rem inside a wider builder only stacks its row",
-    "rule": "a card: rule-summary — the field, the operator and the value as one sentence, a button with aria-expanded — and the rule's remove control beside it. Pressing the sentence expands the card, data-expanded, and the field, the operator and the operand stack under it at the card's full width; pressing it again collapses it. One card is expanded at a time, and a rule just added opens expanded",
+    "rule": "a card: rule-summary — the field, the operator and the value as one sentence, a button with aria-expanded that spans the card's header, so its hover and pressed fill covers the whole row with the card's inner radius on the card's own corners, its end padding one remove column wide so the chevron keeps its place — and the rule's remove control above its end, later in the order, which paints over the sentence's fill and takes the press. Pressing the sentence expands the card, data-expanded, and the field, the operator and the operand stack under it at the card's full width; pressing it again collapses it. One card is expanded at a time, and a rule just added opens expanded",
     "nesting": "a nested group is a rail — a line on its inline-start edge and one step of inset — instead of a box with a gutter, so a level costs about ten pixels rather than eighty; the joining word stands on a line of its own between two cards, and the first row's 'Where' is not drawn",
     "actions": "Add rule and Add group share a line in two equal columns; Clear all and Save as view take the line under them"
   }

@@ -993,7 +993,14 @@
       }
     }
 
-    /* The sentence: the field at the weight of a name, the operator quiet, the value back at weight. It wraps rather than truncates — on a phone the sentence is what is read. */
+    /*
+     * The sentence: the field at the weight of a name, the operator quiet, the
+     * value back at weight. It wraps rather than truncates — on a phone the
+     * sentence is what is read. It spans both columns, so its hover and pressed
+     * fill is the card's whole header; the end padding of one remove column
+     * keeps the chevron where it stood, and the remove control, later in the
+     * order, paints and takes a press above it.
+     */
     [data-ui-filter-bar][data-part-builder] [data-part-rule-summary] {
       /* The chevron stands in the middle of the card's header, whether the sentence takes one line or two. */
       align-items: center;
@@ -1006,12 +1013,13 @@
       display: flex;
       font: inherit;
       gap: var(--_gap-sm);
-      grid-area: summary;
+      grid-column: 1 / -1;
+      grid-row: 1;
       margin: 0;
       min-block-size: var(--_height);
       min-inline-size: 0;
       padding-block: max(var(--_gap-sm), calc((var(--_height) - 1lh) / 2));
-      padding-inline: var(--_seg-pad) 0;
+      padding-inline: var(--_seg-pad) var(--_height);
       text-align: start;
       transition: background-color var(--_duration) var(--_easing);
       visibility: visible;
@@ -1050,6 +1058,12 @@
       [data-part-rule-summary][aria-expanded='true']
       > [data-ui-icon] {
       rotate: 180deg;
+    }
+
+    /* Over an open card the header's lower corners meet the controls, not the card's edge. */
+    [data-ui-filter-bar][data-part-builder] [data-part-rule-summary][aria-expanded='true'] {
+      border-end-end-radius: 0;
+      border-end-start-radius: 0;
     }
 
     [data-ui-filter-bar][data-part-builder] [data-part-rule-summary]:enabled:hover {
