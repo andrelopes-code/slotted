@@ -60,20 +60,20 @@ importers:
         specifier: ^36.0.0
         version: 36.1.0(@ng-icons/core@36.1.0(@angular-devkit/schematics@22.2.2(chokidar@5.0.0))(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@schematics/angular@22.2.2(chokidar@5.0.0))(rxjs@7.8.2))
       '@slotted/angular':
-        specifier: file:../../.registry/slotted-angular-0.1.0-beta.39.tgz
-        version: file:../.registry/slotted-angular-0.1.0-beta.39.tgz(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/forms@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2))(@slotted/core@file:../.registry/slotted-core-0.1.0-beta.39.tgz(echarts@6.1.0))(@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.39.tgz)
+        specifier: file:../../.registry/slotted-angular-0.1.0-beta.46.tgz
+        version: file:../.registry/slotted-angular-0.1.0-beta.46.tgz(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/forms@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2))(@slotted/core@file:../.registry/slotted-core-0.1.0-beta.46.tgz(echarts@6.1.0))(@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.46.tgz)
       '@slotted/core':
-        specifier: file:../../.registry/slotted-core-0.1.0-beta.39.tgz
-        version: file:../.registry/slotted-core-0.1.0-beta.39.tgz(echarts@6.1.0)
+        specifier: file:../../.registry/slotted-core-0.1.0-beta.46.tgz
+        version: file:../.registry/slotted-core-0.1.0-beta.46.tgz(echarts@6.1.0)
       '@slotted/demo-nexora-backend':
         specifier: workspace:*
         version: link:../backend
       '@slotted/theme':
-        specifier: file:../../.registry/slotted-theme-0.1.0-beta.39.tgz
-        version: file:../.registry/slotted-theme-0.1.0-beta.39.tgz
+        specifier: file:../../.registry/slotted-theme-0.1.0-beta.46.tgz
+        version: file:../.registry/slotted-theme-0.1.0-beta.46.tgz
       '@slotted/themes':
-        specifier: file:../../.registry/slotted-themes-0.1.0-beta.39.tgz
-        version: file:../.registry/slotted-themes-0.1.0-beta.39.tgz(@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.39.tgz)
+        specifier: file:../../.registry/slotted-themes-0.1.0-beta.46.tgz
+        version: file:../.registry/slotted-themes-0.1.0-beta.46.tgz(@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.46.tgz)
       echarts:
         specifier: 6.1.0
         version: 6.1.0
@@ -1366,35 +1366,35 @@ packages:
     resolution: {integrity: sha512-JxpXKpxdmQcRsJbriWJOhB7HeVTzz9CEsPNw6fQ0LOuPFnvtyUIXLxyFbKv/LfoFUz8wFADCtNU5sjowME5Mvg==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0, npm: ^6.11.0 || ^7.5.6 || >=8.0.0, yarn: '>= 1.13.0'}
 
-  '@slotted/angular@file:../.registry/slotted-angular-0.1.0-beta.39.tgz':
-    resolution: {integrity: sha512-LEdAptki3re2tEuzZnRvuneMNOomNWPieDySaoKQGRoaoz5x3dH1rN7dp48b/WAHCo3Bs1R0Z0nItAjVATrz6A==, tarball: file:../.registry/slotted-angular-0.1.0-beta.39.tgz}
-    version: 0.1.0-beta.39
+  '@slotted/angular@file:../.registry/slotted-angular-0.1.0-beta.46.tgz':
+    resolution: {integrity: sha512-aRIR+7ZXvaFVt61XfPG0TcxQuVH1wG3wLA5x07rpEnH1QoyOVPW+6S0oNnfCJ9nTImkMRzi4EXZEwkUQJKjf5Q==, tarball: file:../.registry/slotted-angular-0.1.0-beta.46.tgz}
+    version: 0.1.0-beta.46
     peerDependencies:
       '@angular/common': '>=22.1.0 <23'
       '@angular/core': '>=22.1.0 <23'
       '@angular/forms': '>=22.1.0 <23'
-      '@slotted/core': 0.1.0-beta.39
-      '@slotted/theme': 0.1.0-beta.39
+      '@slotted/core': 0.1.0-beta.46
+      '@slotted/theme': 0.1.0-beta.46
 
-  '@slotted/core@file:../.registry/slotted-core-0.1.0-beta.39.tgz':
-    resolution: {integrity: sha512-QRy0EPVk7iC9WrXH66ZdFiTYzaMQ+dzkiH6Htm/ZXtwwTv5EpdQrzzRxFFV+QRJ5xiPxTnYlSdJhNb+a4Vc1Cw==, tarball: file:../.registry/slotted-core-0.1.0-beta.39.tgz}
-    version: 0.1.0-beta.39
+  '@slotted/core@file:../.registry/slotted-core-0.1.0-beta.46.tgz':
+    resolution: {integrity: sha512-xjw2QKIYTxo7+q2cK9PIeOuapxaQIuZhX+R2NuaDigpuwnc6hg5x+GxbYffzb9RlE8qYg+DEZaOSh3y/1Tszog==, tarball: file:../.registry/slotted-core-0.1.0-beta.46.tgz}
+    version: 0.1.0-beta.46
     peerDependencies:
       echarts: ^6.1.0
     peerDependenciesMeta:
       echarts:
         optional: true
 
-  '@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.39.tgz':
-    resolution: {integrity: sha512-N6Uq9Xex+qedJbVJiMyK7jmIbXep4WL5/ewXcCCE4HV9KNKoB26vFcjUUokg7irQ42Bs4x4PGSpwRt0S0YOuGw==, tarball: file:../.registry/slotted-theme-0.1.0-beta.39.tgz}
-    version: 0.1.0-beta.39
+  '@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.46.tgz':
+    resolution: {integrity: sha512-MNjiZmiGuInZDJwWplmWPCI8FWFSMSS+w4Vz4gnRzVa4m36eKcpKk/wZE8VVv4xspqqJZV1PDtv7XbraiNGH2g==, tarball: file:../.registry/slotted-theme-0.1.0-beta.46.tgz}
+    version: 0.1.0-beta.46
     hasBin: true
 
-  '@slotted/themes@file:../.registry/slotted-themes-0.1.0-beta.39.tgz':
-    resolution: {integrity: sha512-VtwAoPJobpj0Otxx1kvyWsh6mGpc0AaIgH008bv0A/uRZuRcxtV63toj0CK5sSfLCZ4i+tY6Kt2nuojvLIRYZA==, tarball: file:../.registry/slotted-themes-0.1.0-beta.39.tgz}
-    version: 0.1.0-beta.39
+  '@slotted/themes@file:../.registry/slotted-themes-0.1.0-beta.46.tgz':
+    resolution: {integrity: sha512-gg9/MSEV6HlhybC93pSKBBjbIpJ8uO/ZNhTd6iq6/TQzPBHC9obeUpQK4tdNmWrL6+QB2NAtT3K7WrB9FNYn0g==, tarball: file:../.registry/slotted-themes-0.1.0-beta.46.tgz}
+    version: 0.1.0-beta.46
     peerDependencies:
-      '@slotted/theme': 0.1.0-beta.39
+      '@slotted/theme': 0.1.0-beta.46
     peerDependenciesMeta:
       '@slotted/theme':
         optional: true
@@ -3380,28 +3380,28 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@slotted/angular@file:../.registry/slotted-angular-0.1.0-beta.39.tgz(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/forms@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2))(@slotted/core@file:../.registry/slotted-core-0.1.0-beta.39.tgz(echarts@6.1.0))(@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.39.tgz)':
+  '@slotted/angular@file:../.registry/slotted-angular-0.1.0-beta.46.tgz(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/forms@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2))(@slotted/core@file:../.registry/slotted-core-0.1.0-beta.46.tgz(echarts@6.1.0))(@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.46.tgz)':
     dependencies:
       '@angular/common': 22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)
       '@angular/forms': 22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2)
-      '@slotted/core': file:../.registry/slotted-core-0.1.0-beta.39.tgz(echarts@6.1.0)
-      '@slotted/theme': file:../.registry/slotted-theme-0.1.0-beta.39.tgz
+      '@slotted/core': file:../.registry/slotted-core-0.1.0-beta.46.tgz(echarts@6.1.0)
+      '@slotted/theme': file:../.registry/slotted-theme-0.1.0-beta.46.tgz
       tslib: 2.8.1
 
-  '@slotted/core@file:../.registry/slotted-core-0.1.0-beta.39.tgz(echarts@6.1.0)':
+  '@slotted/core@file:../.registry/slotted-core-0.1.0-beta.46.tgz(echarts@6.1.0)':
     dependencies:
       '@floating-ui/dom': 1.8.0
     optionalDependencies:
       echarts: 6.1.0
 
-  '@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.39.tgz':
+  '@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.46.tgz':
     dependencies:
       lightningcss: 1.33.0
 
-  '@slotted/themes@file:../.registry/slotted-themes-0.1.0-beta.39.tgz(@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.39.tgz)':
+  '@slotted/themes@file:../.registry/slotted-themes-0.1.0-beta.46.tgz(@slotted/theme@file:../.registry/slotted-theme-0.1.0-beta.46.tgz)':
     optionalDependencies:
-      '@slotted/theme': file:../.registry/slotted-theme-0.1.0-beta.39.tgz
+      '@slotted/theme': file:../.registry/slotted-theme-0.1.0-beta.46.tgz
 
   '@standard-schema/spec@1.1.0': {}
 
