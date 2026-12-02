@@ -8,6 +8,7 @@ import FrameworkCode from './FrameworkCode.astro';
 import Installation from './reference/Installation.astro';
 import Sections from './reference/Sections.astro';
 import Docs from '../layouts/Docs.astro';
+import PageActions from '../islands/PageActions';
 import { familyCatalog } from '../lib/catalog';
 import { familyReference } from '../lib/reference';
 import { sitePath } from '../lib/site';
@@ -63,6 +64,8 @@ const toc = [
   { id: 'theming', label: 'Theming' },
 ];
 
+const markdownHref = sitePath(`/${framework}/components/${entry.id}.md`);
+
 const frameworkHrefs = {
   react: sitePath(`/react/components/${entry.id}/`),
   angular: sitePath(`/angular/components/${entry.id}/`),
@@ -75,13 +78,16 @@ const frameworkHrefs = {
   framework={framework}
   frameworkHrefs={frameworkHrefs}
   toc={toc}
-  markdownHref={sitePath(`/${framework}/components/${entry.id}.md`)}
+  markdownHref={markdownHref}
 >
-  <nav class="docs-crumbs" aria-label="Breadcrumb">
-    <a href={sitePath(`/${framework}/components/${entry.id}/`)}>Components</a>
-    <span aria-hidden="true">/</span>
-    <span>{familyCatalog(entry.id).group}</span>
-  </nav>
+  <div class="docs-page-head">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href={sitePath(`/${framework}/components/${entry.id}/`)}>Components</a>
+      <span aria-hidden="true">/</span>
+      <span>{familyCatalog(entry.id).group}</span>
+    </nav>
+    <PageActions client:load markdownHref={markdownHref} />
+  </div>
   <h1 id="overview">{entry.data.title}</h1>
   <p class="docs-lead">{entry.data.description}</p>
   <div class="docs-prose">
