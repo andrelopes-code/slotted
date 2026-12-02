@@ -80,7 +80,8 @@ const PLACEHOLDERS = ['60%', '40%', '60%', '40%', '60%', '40%', '60%'];
         (click)="choose(value)"
       >
         <span data-part="sheet-option-label" data-part-sheet-option-label="">{{ label }}</span
-        >{{ ' ' }}<span data-part="sheet-option-context" data-part-sheet-option-context="">
+        >{{ ' '
+        }}<span data-part="sheet-option-context" data-part-sheet-option-context="">
           @if (isTemplate(context)) {
             <ng-container [ngTemplateOutlet]="context" />
           } @else {

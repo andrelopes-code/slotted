@@ -1,24 +1,22 @@
-import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
-import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import nunito from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
-import sourceSans from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
 import { render } from '@testing-library/react';
 import type { FilterGroup } from '@slotted/core/filter';
 import { useState } from 'react';
-import { cdp, page, userEvent } from 'vitest/browser';
+import { cdp, commands, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { FilterBar } from './index';
 import type { FilterBarField, FilterBarOption } from './index';
 
-/** The six faces of the acceptance line; `system-ui` is the platform's. */
+/**
+ * The six faces of the acceptance line; `system-ui` is the platform's. The
+ * files are read from this package's own dependencies, relative to its root.
+ */
 const FACES = [
-  ['Geist', geist],
-  ['Inter', inter],
-  ['Source Sans 3', sourceSans],
-  ['Nunito', nunito],
-  ['Geist Mono', geistMono],
+  ['Geist', 'geist/files/geist-latin-wght-normal.woff2'],
+  ['Inter', 'inter/files/inter-latin-wght-normal.woff2'],
+  ['Source Sans 3', 'source-sans-3/files/source-sans-3-latin-wght-normal.woff2'],
+  ['Nunito', 'nunito/files/nunito-latin-wght-normal.woff2'],
+  ['Geist Mono', 'geist-mono/files/geist-mono-latin-wght-normal.woff2'],
 ] as const;
 const FONTS = [...FACES.map(([name]) => name), 'system-ui'];
 
@@ -77,8 +75,11 @@ function Harness({ initial = null }: HarnessProps) {
 }
 
 beforeAll(async () => {
-  for (const [name, url] of FACES) {
-    const face = new FontFace(name, `url(${url})`, { weight: '100 900' });
+  for (const [name, file] of FACES) {
+    const data = await commands.readFile(`node_modules/@fontsource-variable/${file}`, {
+      encoding: 'base64',
+    });
+    const face = new FontFace(name, `url(data:font/woff2;base64,${data})`, { weight: '100 900' });
     document.fonts.add(await face.load());
   }
 });
