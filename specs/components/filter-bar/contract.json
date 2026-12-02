@@ -230,6 +230,10 @@
     "sticky": ["false", "true"],
     "size": ["sm", "md", "lg"]
   },
+  "sizeReach": {
+    "rule": "the bar's size reaches every control the bar draws: the search, the chips, the builder (match control, Add rule, Add group, Remove group, Clear, Save preset), the rule popover (Clear, Done) and the drawer's footer (Cancel, Apply). No surface steps down",
+    "reason": "A literal sm drew the builder's sheet on a 393 px touch screen at the fine 30 px height beside the 44 px controls of the bar that opened it, and its primary action was the smallest button on screen. A step down in the desktop popover was measured and refused: the popover's operand already stands at the bar's size, so a step down drew two heights in one two-row surface, 34 px fields over 30 px buttons at md and 38 over 30 at lg."
+  },
   "resolution": {
     "apply": ["prop", "defaults", "live"],
     "queryDelay": ["prop", "defaults", "320"],

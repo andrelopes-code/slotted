@@ -772,7 +772,7 @@ export class SlFilterBarRule {
       }
       <div
         slSegmentedControl
-        size="sm"
+        [size]="size()"
         [attr.aria-label]="t('match')"
         [value]="group().join"
         (valueChange)="setJoin($event.value ?? 'and')"
@@ -790,7 +790,7 @@ export class SlFilterBarRule {
           type="button"
           tone="secondary"
           variant="ghost"
-          [size]="buttonSize()"
+          [size]="size()"
           [attr.aria-label]="t('removeGroup')"
           [attr.title]="t('removeGroup')"
           (click)="rootChange.emit(removeNodeAt(root(), path()))"
@@ -845,7 +845,7 @@ export class SlFilterBarRule {
         type="button"
         tone="secondary"
         [variant]="path().length === 0 ? 'outline' : 'ghost'"
-        [size]="buttonSize()"
+        [size]="size()"
         [disabled]="!firstField()"
         (click)="addRule()"
       >
@@ -860,7 +860,7 @@ export class SlFilterBarRule {
         type="button"
         tone="secondary"
         [variant]="path().length === 0 ? 'outline' : 'ghost'"
-        [size]="buttonSize()"
+        [size]="size()"
         [disabled]="!firstField()"
         (click)="addGroup()"
       >
@@ -905,7 +905,6 @@ export class SlFilterBarGroup {
   protected readonly aroundJoin = computed(() => aroundSlot((join) => this.t('matches', { join })));
   protected readonly removeNodeAt = removeNodeAt;
   protected readonly firstField = computed(() => this.fields()[0]);
-  protected readonly buttonSize = computed(() => (this.size() === 'lg' ? 'md' : 'sm'));
 
   protected isGroup(node: FilterNode) {
     return isFilterGroup(node);
@@ -976,7 +975,7 @@ export class SlFilterBarGroup {
       <button
         slButton
         type="button"
-        size="sm"
+        [size]="size()"
         tone="secondary"
         variant="ghost"
         [disabled]="field().required === true"
@@ -984,7 +983,7 @@ export class SlFilterBarGroup {
       >
         {{ t('clearRule') }}
       </button>
-      <button slButton type="button" size="sm" (click)="done()">{{ t('done') }}</button>
+      <button slButton type="button" [size]="size()" (click)="done()">{{ t('done') }}</button>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1637,7 +1636,7 @@ interface PendingRule {
                 slButton
                 slFilterBarPart="clear"
                 type="button"
-                size="sm"
+                [size]="sizeValue()"
                 tone="secondary"
                 variant="ghost"
                 (click)="drawerDraft.set(baseline())"
@@ -1650,7 +1649,7 @@ interface PendingRule {
                 slButton
                 slFilterBarPart="save-preset"
                 type="button"
-                size="sm"
+                [size]="sizeValue()"
                 tone="secondary"
                 variant="ghost"
                 (click)="savePreset.emit(normalized(drawerDraft()))"
@@ -1665,14 +1664,14 @@ interface PendingRule {
         <button
           slButton
           type="button"
-          size="sm"
+          [size]="sizeValue()"
           tone="secondary"
           variant="ghost"
           (click)="requestOpen(false, 'dismiss', $event)"
         >
           {{ t('cancel') }}
         </button>
-        <button slButton type="button" size="sm" (click)="commitDrawer()">
+        <button slButton type="button" [size]="sizeValue()" (click)="commitDrawer()">
           {{ t('apply') }}
         </button>
       </footer>

@@ -553,7 +553,13 @@ export const REACT_FILTER_BAR_DOCS = {
         'FilterBar',
         'A parent for the builder drawer only, instead of the shared portal root',
       ],
-      ['size', "'sm' | 'md' | 'lg'", 'md', 'FilterBar', 'The step of the controls'],
+      [
+        'size',
+        "'sm' | 'md' | 'lg'",
+        'md',
+        'FilterBar',
+        'The step of every control the bar draws: the search, the chips, the builder, the rule popover and their footers.',
+      ],
       [
         'queryDelay',
         'number',

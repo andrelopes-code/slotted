@@ -548,7 +548,7 @@ export function GroupEditor({
     <SegmentedControl
       aria-label={t('match')}
       onValueChange={(join) => onRootChange(withGroupJoin(root, path, join as FilterJoin))}
-      size="sm"
+      size={size}
       value={group.join}
     >
       <Segment value="and">{t('matchAll')}</Segment>
@@ -563,7 +563,7 @@ export function GroupEditor({
         aria-label={t('removeGroup')}
         onClick={() => onRootChange(removeNodeAt(root, path))}
         render={(props) => <button {...withSelectorKey(props, 'part', 'remove-group')} />}
-        size={size === 'lg' ? 'md' : 'sm'}
+        size={size}
         title={t('removeGroup')}
         tone="secondary"
         variant="ghost"
@@ -660,7 +660,7 @@ export function GroupEditor({
           disabled={!firstField}
           onClick={addRule}
           render={(props) => <button {...withSelectorKey(props, 'part', 'add-rule')} />}
-          size={size === 'lg' ? 'md' : 'sm'}
+          size={size}
           start={
             <Icon>
               <Glyph name="plus" />
@@ -675,7 +675,7 @@ export function GroupEditor({
           disabled={!firstField}
           onClick={addGroup}
           render={(props) => <button {...withSelectorKey(props, 'part', 'add-group')} />}
-          size={size === 'lg' ? 'md' : 'sm'}
+          size={size}
           start={
             <Icon>
               <Glyph name="plus" />

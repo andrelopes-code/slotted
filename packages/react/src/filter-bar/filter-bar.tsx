@@ -1380,7 +1380,7 @@ export function FilterBar({
                       <Button
                         onClick={() => drawerDraft.set(baseline())}
                         render={(props) => <button {...withSelectorKey(props, 'part', 'clear')} />}
-                        size="sm"
+                        size={size}
                         tone="secondary"
                         variant="ghost"
                       >
@@ -1393,7 +1393,7 @@ export function FilterBar({
                         render={(props) => (
                           <button {...withSelectorKey(props, 'part', 'save-preset')} />
                         )}
-                        size="sm"
+                        size={size}
                         tone="secondary"
                         variant="ghost"
                       >
@@ -1413,13 +1413,13 @@ export function FilterBar({
           <DrawerFooter>
             <Button
               onClick={(event) => requestOpen(false, 'dismiss', event)}
-              size="sm"
+              size={size}
               tone="secondary"
               variant="ghost"
             >
               {t('cancel')}
             </Button>
-            <Button onClick={() => commitDrawer()} size="sm">
+            <Button onClick={() => commitDrawer()} size={size}>
               {t('apply')}
             </Button>
           </DrawerFooter>
@@ -1583,13 +1583,13 @@ function RuleEditorPopoverBody({
             onChange(null);
             close();
           }}
-          size="sm"
+          size={environment.size}
           tone="secondary"
           variant="ghost"
         >
           {environment.t('clearRule')}
         </Button>
-        <Button onClick={done} size="sm">
+        <Button onClick={done} size={environment.size}>
           {environment.t('done')}
         </Button>
       </div>
