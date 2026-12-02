@@ -42,6 +42,7 @@ jobs:
               pnpm --filter @slotted/react test:browser &&
               pnpm --filter @slotted/react test:perf
           - name: Angular
+            chromium: true
             run: pnpm exec turbo run verify --filter=@slotted/angular
           - name: Docs site
             run: pnpm exec turbo run verify:site --filter=@slotted/docs
@@ -67,8 +68,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The React package's `*.browser.test.tsx` run in headless Chromium. The
-      # runner image carries Chrome's system libraries; `--with-deps` spent 3m41s in apt.
+      # React's `*.browser.test.tsx` and Angular's `*.browser.spec.ts` run in headless
+      # Chromium. The runner image carries Chrome's system libraries; `--with-deps`
+      # spent 3m41s in apt.
       - name: Install Chromium
         if: ${{ matrix.chromium }}
         run: pnpm --filter @slotted/react exec playwright install --only-shell chromium
