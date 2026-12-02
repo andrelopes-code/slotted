@@ -1279,24 +1279,26 @@ describe.each(CASES)('the text of a %s beside its mark', (...entry) => {
         .map((animation) => animation.finished),
     );
 
-    const offset = await atPixelRatio(2, async () => {
-      const painted = await paint();
-      const word = reading.text ? container.querySelector(reading.text)! : null;
-      const area = word ? textBox(word, reading.range) : wordBox(container);
-      const text = inkSpan(
-        painted,
-        reading.within ? inside(area, container, reading.within) : area,
-      );
-      const box = container.querySelector(mark)!.getBoundingClientRect();
-      const center =
-        reading.mark === 'ink' ? inkSpan(painted, box).center : (box.top + box.bottom) / 2;
+    const offset = await atPixelRatio(2, () =>
+      measured(async () => {
+        const painted = await paint();
+        const word = reading.text ? container.querySelector(reading.text)! : null;
+        const area = word ? textBox(word, reading.range) : wordBox(container);
+        const text = inkSpan(
+          painted,
+          reading.within ? inside(area, container, reading.within) : area,
+        );
+        const box = container.querySelector(mark)!.getBoundingClientRect();
+        const center =
+          reading.mark === 'ink' ? inkSpan(painted, box).center : (box.top + box.bottom) / 2;
 
-      /* The middle of the lowercase sits below the middle of the capitals by
+        /* The middle of the lowercase sits below the middle of the capitals by
          half of what the capitals are taller. */
-      const lowered = reading.band === 'cap-ex' ? bandOffset(word ?? container) : 0;
+        const lowered = reading.band === 'cap-ex' ? bandOffset(word ?? container) : 0;
 
-      return Number((center - text.center - lowered).toFixed(2));
-    });
+        return Number((center - text.center - lowered).toFixed(2));
+      }),
+    );
 
     /* The browser draws each line of text on a whole pixel, so a word is up to
        half a pixel off where its layout puts it: once against a box, twice
@@ -1307,6 +1309,23 @@ describe.each(CASES)('the text of a %s beside its mark', (...entry) => {
     expect(Math.abs(offset), `offset ${String(offset)}`).toBeLessThanOrEqual(limit);
   });
 });
+
+/**
+ * A measure read again, on a later frame, while it is not a number. A capture
+ * taken before the frame that paints the word holds no ink in the word's box,
+ * and the ink then reads `NaN`: it happened once on CI, with every browser
+ * file running at the same time, and never alone. A word that is never painted
+ * still fails, on the last reading.
+ */
+async function measured(read: () => Promise<number>): Promise<number> {
+  let value = await read();
+  for (let attempt = 1; attempt < 4 && Number.isNaN(value); attempt += 1) {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    value = await read();
+  }
+
+  return value;
+}
 
 /**
  * Where the word's ink is read: the part that holds it, which stands on the
