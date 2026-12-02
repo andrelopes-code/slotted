@@ -144,6 +144,9 @@
     font-size: var(--_font-size);
     line-height: var(--slotted-line-height-md, 1.5);
     max-inline-size: 100%;
+    /* A grid or flex item gives way to its track: it grew to its columns instead, its own scroll
+       never had room to scroll, and its contained overscroll kept a finger from moving the page. */
+    min-inline-size: 0;
   }
 
   [data-ui-table][data-variant='framed'] {
@@ -1745,6 +1748,11 @@
     max-inline-size: 100%;
   }
 
+  /* In a bottom sheet the panel takes the sheet's inset, so it lines up with every other sheet. */
+  [data-presentation='sheet'] [data-ui-table][data-part-filter-panel] {
+    padding-inline: var(--slotted-space-7, 1.25rem);
+  }
+
   /**
    * One condition: the operator above the operands it takes. They are stacked
    * rather than set on a row, because an operator name is the widest thing in
@@ -1923,14 +1931,39 @@
     text-align: center;
   }
 
-  /* Clear at the leading edge and Apply at the trailing one: the destructive
-     answer is farthest from the one a reader presses without reading. */
-  [data-ui-table][data-part-filter-panel] [data-part-filter-actions] {
-    border-block-start: var(--_rule-width) solid var(--_rule);
+  /**
+   * Clear at the leading edge and Apply at the trailing one: the destructive
+   * answer is farthest from the one a reader presses without reading. The two
+   * stand in the popover's own footer, which draws the rule and the inset; in
+   * a popover its inline inset is the panel's, so the actions line up with the
+   * conditions above them.
+   */
+  [data-part-content]:has(> [data-ui-table][data-part-filter-panel]) > [data-part-footer] {
+    padding-inline: var(--slotted-space-5, 12px);
+  }
+
+  [data-part-footer] > [data-part-filter-actions] {
     display: flex;
-    gap: var(--_gap);
+    flex: 1;
+    gap: var(--slotted-table-gap, var(--slotted-control-gap-md, 8px));
     justify-content: space-between;
-    padding-block-start: var(--_gap);
+  }
+
+  /* In a bottom sheet the footer keeps the sheet's inset and the two split the width at the size
+     a finger takes. */
+  [data-presentation='sheet']
+    [data-part-content]:has(> [data-ui-table][data-part-filter-panel])
+    > [data-part-footer] {
+    padding-inline: var(--slotted-space-7, 1.25rem);
+  }
+
+  [data-presentation='sheet'] [data-part-footer] > [data-part-filter-actions] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-presentation='sheet'] [data-part-footer] > [data-part-filter-actions] > button {
+    min-block-size: var(--slotted-target-comfortable, 44px);
   }
 
   /* The chevron is the `Glyph` the binding draws inside the button. */

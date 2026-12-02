@@ -197,7 +197,8 @@ const anatomy: AnatomyRow[] = [
     part: 'filter-actions',
     element: 'div',
     required: false,
-    purpose: 'The footer: Clear at the leading edge and Apply at the trailing one.',
+    purpose:
+      "Clear at the leading edge and Apply at the trailing one, inside the popover's own footer.",
   },
   {
     part: 'selection',

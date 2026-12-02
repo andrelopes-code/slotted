@@ -78,7 +78,8 @@ describe('Dialog', () => {
     const parts = [...document.querySelectorAll('[data-part]')].map((node) =>
       node.getAttribute('data-part'),
     );
-    for (const part of contract.members.dialog.parts) {
+    /* The grip is drawn on a phone alone: dialog-sheet and the sheet conformance hold it. */
+    for (const part of contract.members.dialog.parts.filter((name) => name !== 'grip')) {
       expect(parts, `${part} is declared and never rendered`).toContain(part);
     }
     expect(layer()?.dataset['ui']).toBe('dialog');
@@ -775,7 +776,8 @@ describe('AlertDialog', () => {
     const parts = [...document.querySelectorAll('[data-part]')].map((node) =>
       node.getAttribute('data-part'),
     );
-    for (const part of contract.members.alertDialog.parts) {
+    /* The grip is drawn on a phone alone: dialog-sheet and the sheet conformance hold it. */
+    for (const part of contract.members.alertDialog.parts.filter((name) => name !== 'grip')) {
       expect(parts, `${part} is declared and never rendered`).toContain(part);
     }
   });
@@ -966,7 +968,9 @@ describe('the virtual keyboard', () => {
     const viewport = keyboard(260);
     const { unmount } = render(
       <Dialog defaultOpen fullScreen="narrow">
-        <DialogContent aria-label="Search" />
+        <DialogContent aria-label="Search">
+          <input aria-label="Query" />
+        </DialogContent>
       </Dialog>,
     );
     expect(inset()).toBe('260px');

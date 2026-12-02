@@ -206,6 +206,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* An editable segment keeps its text selectable: WebKit refuses to edit an element whose text
+     cannot be selected, and iOS then opens no keyboard. The press that focuses a segment still
+     prevents a drag from selecting across it. */
+  [data-ui-datetime-field] [data-part-segment][contenteditable='true'] {
+    user-select: text;
+  }
+
   /* The one field with four digits rather than two. Stated here rather than in
      the markup, so a year is the same width in both bindings and the harness. */
   [data-ui-datetime-field] [data-part-segment][data-field='year'] {

@@ -39,7 +39,7 @@ const sharedAnatomy: AnatomyRow[] = [
     element: 'div, in a portal',
     required: true,
     purpose:
-      'The layer, fixed over the viewport. It carries data-ui="dialog", one attribute per axis, data-open and data-loading, and a z-index of --slotted-z-index-overlay plus the depth of the layer stack, so a dialog opened over another sits above it. It is also the container that fullScreen="narrow" measures, so full screen follows the width of the layer rather than the width of the window.',
+      'The layer, fixed over the viewport. It carries data-ui="dialog", one attribute per axis, data-open and data-loading, and a z-index of --slotted-z-index-overlay plus the depth of the layer stack, so a dialog opened over another sits above it. It is also the container that fullScreen="narrow" measures, so full screen follows the width of the layer rather than the width of the window. As the bottom sheet of presentation="auto" it is the sheet’s layer, and no container.',
   },
   {
     part: 'trigger',
@@ -60,7 +60,14 @@ const sharedAnatomy: AnatomyRow[] = [
     element: 'div',
     required: true,
     purpose:
-      'The box that positions the panel and, with scroll="viewport", the box that scrolls. A panel taller than the layer aligns to the top edge, so its title stays on screen.',
+      'The box that positions the panel and, with scroll="viewport", the box that scrolls. A panel taller than the layer aligns to the top edge, so its title stays on screen. On a phone, under presentation="auto", it is the bottom sheet’s panel: it carries data-sheet-panel and the grip, and the content inside it keeps its rows.',
+  },
+  {
+    part: 'grip',
+    element: 'span',
+    required: false,
+    purpose:
+      'The line at the top of the bottom sheet presentation="auto" draws on a phone, hidden from assistive technology. A mouse pulls the sheet by it; a touch moves the sheet anywhere on it.',
   },
   {
     part: 'content',
@@ -679,10 +686,10 @@ const composition = apiRows([
   ],
   [
     'DialogDefaultsProvider',
-    '{ size, placement, scroll, surface, mount, fullScreen, modal, escape, outsidePress, back }',
+    '{ size, placement, presentation, scroll, surface, mount, fullScreen, modal, escape, outsidePress, back }',
     '—',
     'a subtree',
-    'Sets these ten values once for every dialog under it. A value set on one dialog takes precedence.',
+    'Sets these eleven values once for every dialog under it. A value set on one dialog takes precedence.',
   ],
 ]);
 
@@ -791,6 +798,13 @@ const sharedApi: ApiTuple[] = [
     'center',
     'Dialog, AlertDialog, DialogDefaultsProvider',
     'Where the panel sits in the layer. Use top for content that grows while the reader types, so the panel does not move with each new line.',
+  ],
+  [
+    'presentation',
+    "'dialog' | 'auto'",
+    'auto',
+    'Dialog, AlertDialog, DialogDefaultsProvider',
+    'auto draws a modal dialog as a bottom sheet under (max-width: 480px) and (pointer: coarse): the panel rises from the bottom edge as tall as its content, content that is taller than the screen scrolls with the sheet in one scroll under a header and over a footer that stay in place, and a touch anywhere on it, or a mouse on the grip, moves it; a release past the threshold closes it with the reason pointer, as the scrim, Escape and the way back close it. The header, the body and the footer keep their rows. The ✕ written in the header and the full-screen toggle are not drawn, since the footer, the grip, the scrim and the way back already close it; a dialog with no footer gets a full-width Close. The sheet reads the --slotted-sheet-* tokens every bottom sheet reads. dialog keeps the centred panel at every size. A non-modal dialog, and one with fullScreen="always", stays a dialog.',
   ],
   [
     'scroll',

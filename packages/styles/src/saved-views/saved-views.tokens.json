@@ -1,6 +1,4 @@
 [
-  "--slotted-border-subtle",
-  "--slotted-border-width-thin",
   "--slotted-control-border-color",
   "--slotted-control-border-width",
   "--slotted-control-font-size-md",
@@ -29,7 +27,9 @@
   "--slotted-space-2",
   "--slotted-space-3",
   "--slotted-space-4",
+  "--slotted-space-7",
   "--slotted-surface-sunken",
+  "--slotted-target-comfortable",
   "--slotted-text",
   "--slotted-text-muted",
   "--slotted-tone-accent-solid",

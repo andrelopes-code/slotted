@@ -104,6 +104,14 @@ describe('the length', () => {
     expect(spanText()).toBe('2 hr 30 min');
   });
 
+  /* The phone hides the span with its steppers: the length is written in End's label row. */
+  it('writes the length in the label row of End, and nowhere in Start', () => {
+    draw({ defaultOpen: true, defaultValue: RUN });
+
+    expect(half('End').querySelector('[data-part="half-span"]')?.textContent).toBe('2 hr 45 min');
+    expect(half('Start').querySelector('[data-part="half-span"]')).toBeNull();
+  });
+
   it('stops at its limits, which the footer says', () => {
     draw({ defaultOpen: true, defaultValue: RUN, maxLength: 2.75 * HOUR, minLength: HOUR });
 

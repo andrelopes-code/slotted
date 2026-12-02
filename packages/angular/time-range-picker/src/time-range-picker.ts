@@ -250,6 +250,7 @@ function optionalNumber(value: unknown): number | undefined {
               [empty]="endWords().empty"
               [invalid]="refusal() !== null"
               [label]="t('end')"
+              [span]="span().empty ? undefined : span().text"
               [meta]="endWords().meta"
               (entered)="enter('end', 'pointer')"
             >

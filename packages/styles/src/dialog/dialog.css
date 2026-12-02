@@ -1259,6 +1259,181 @@
     padding-block-end: var(--slotted-keyboard-inset, 0px);
   }
 
+  /* ── The phone presentation: a bottom sheet ──────────────────────────── */
+
+  /**
+   * `presentation="auto"`, modal, on a phone (`sheet/sheet.css`): the layer,
+   * the scrim's dim, the panel's surface, corners, edge and grip, and every
+   * travel are the sheet's. The viewport is the sheet's panel, and the content
+   * inside it keeps its rows and gives up its own box. The layer is no
+   * container: `contain: layout` makes it the containing block of the fixed
+   * scrim, which would scroll away with the panel.
+   */
+  [data-ui-dialog][data-presentation='sheet'] {
+    /* The sheet's inset at every size, the drawer's and the popover's: the sheets line up. */
+    --_padding-inline: var(--slotted-space-7, 1.25rem);
+
+    container-type: normal;
+  }
+
+  /**
+   * The grip's row is the panel's padding, which the sheet does not measure: it
+   * counts the grip in its place. The content keeps its own height, so a panel
+   * without a body measures what it holds and not the stretch.
+   */
+  [data-ui-dialog][data-presentation='sheet'] > [data-part-viewport] {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    padding: var(--slotted-target-min, 24px) 0 0;
+    /* The corners clip what the rows draw, and the viewport scrolls nothing: the layer does. */
+    overflow: clip;
+  }
+
+  /**
+   * One scroll, the drawer's (`data-sheet='panel'`): the content is as tall as
+   * what it holds and scrolls with the layer, under a header and over a footer
+   * that stick. A body that scrolled on its own kept a touch that began on it:
+   * a pull that reached its top went no further, and the sheet came down only
+   * to a second touch. Nothing between the layer and those two rows clips or
+   * scrolls, or they would stick to it instead.
+   */
+  [data-ui-dialog][data-presentation='sheet'] > [data-part-viewport] > [data-part-content] {
+    align-self: start;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    overflow: visible;
+    box-sizing: border-box;
+    padding-block: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    transition: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > form
+    > [data-part-header],
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > [data-part-header] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    /* The header's own box takes the grip's row above it, so the title keeps that distance from
+       the top of the screen once the header sticks there; the grip is drawn over it. */
+    margin-block-start: calc(0px - var(--slotted-target-min, 24px));
+    padding-block-start: var(--slotted-target-min, 24px);
+    background: var(--_sheet-surface);
+  }
+
+  /* As specific as the sheet's own grip rule, and one more: that rule sets the layer it is on. */
+  [data-ui-dialog][data-presentation='sheet'][data-sheet]
+    > [data-part-viewport][data-sheet-panel]
+    > [data-part-grip] {
+    z-index: 2;
+  }
+
+  /* The rule under the header is the body's edge, which scrolls away under it: the header draws
+     it too, on the same line, so it is still there once the header sticks. */
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > form
+    > [data-part-header]:has(+ [data-part-body]),
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > [data-part-header]:has(+ [data-part-body]) {
+    box-shadow: 0 var(--_rule-size) 0 0
+      var(--slotted-dialog-rule-color, var(--slotted-border-subtle, ButtonBorder));
+  }
+
+  /* The body takes its content's height: the layer scrolls it. */
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > form
+    > [data-part-body],
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > [data-part-body] {
+    overflow: visible;
+    overscroll-behavior-y: auto;
+  }
+
+  /**
+   * Every sheet's footer stands on the panel's own surface, and sticks to the
+   * foot of the screen while the content scrolls. A close slides the panel with
+   * a transform, which sticky positioning ignores: the travel's length holds
+   * the footer where it rested (`--slotted-sheet-travel`). The home indicator
+   * sits under its last row.
+   */
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > form
+    > [data-part-footer],
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > [data-part-footer] {
+    position: sticky;
+    inset-block-end: calc(0px - var(--slotted-sheet-travel, 0px));
+    z-index: 1;
+    padding-block-end: calc(var(--_footer-padding-block) + env(safe-area-inset-bottom, 0px));
+    background: var(--_sheet-surface);
+  }
+
+  /**
+   * A sheet is left by its grip, the scrim, the way back and the footer, within
+   * reach of the thumb: the ✕ written in the header is not drawn. A dialog with
+   * no footer of its own gets the full-width "Close" every bottom sheet draws.
+   */
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > form
+    > [data-part-header]
+    > [data-part-close],
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > [data-part-header]
+    > [data-part-close],
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]:has(
+      > [data-part-footer]:not([data-automatic]),
+      > form > [data-part-footer]
+    )
+    > [data-part-footer][data-automatic] {
+    display: none;
+  }
+
+  /* A sheet is as tall as its content: there is no layer to take. */
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > form
+    > [data-part-header]
+    > [data-part-fullscreen],
+  [data-ui-dialog][data-presentation='sheet']
+    > [data-part-viewport]
+    > [data-part-content]
+    > [data-part-header]
+    > [data-part-fullscreen] {
+    display: none;
+  }
+
   /* ── Forced colors ───────────────────────────────────────────────────── */
 
   /**

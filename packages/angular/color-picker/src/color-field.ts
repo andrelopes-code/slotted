@@ -71,7 +71,7 @@ function sameColor(a: string, b: string): boolean {
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlColorField), multi: true },
   ],
   template: `
-    <ng-container slPopover side="bottom" align="start" [(open)]="open">
+    <ng-container slPopover side="bottom" align="start" presentation="auto" [(open)]="open">
       <div slTextField slPopoverAnchor mono [size]="size()" [variant]="variant()">
         <span slTextFieldStart>
           <button

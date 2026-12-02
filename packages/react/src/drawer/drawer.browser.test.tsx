@@ -34,6 +34,18 @@ async function touch(type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y
   });
 }
 
+async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', x: number, y: number) {
+  const frameBox = window.frameElement?.getBoundingClientRect();
+  await cdp().send('Input.dispatchMouseEvent', {
+    button: 'left',
+    buttons: type === 'mouseReleased' ? 0 : 1,
+    clickCount: 1,
+    type,
+    x: (frameBox?.left ?? 0) + x,
+    y: (frameBox?.top ?? 0) + y,
+  });
+}
+
 /**
  * Dragging a bottom sheet by its body rendered the drawer on every move, and
  * each render measured the layer to turn the hand's position into a length: a
@@ -297,6 +309,85 @@ describe('a bottom sheet on the platform scroll', () => {
       false,
       expect.objectContaining({ reason: 'pointer' }),
     );
+  });
+
+  /* The platform snapped to the open stop at the lift, on the compositor, and added the rest of
+     that snap to the close: the panel rose on its way out, and left again. */
+  it('closes on a fling down that ends nearer the open stop, and never comes back up', async () => {
+    const { header, layer, onOpenChange, panel } = await open({
+      snapPoints: [0.4],
+      defaultExtent: 0.4,
+    });
+    const travel = shown(layer, panel);
+
+    await drag(header, Math.round(travel * 0.45), 6);
+    const tops = await trace(layer, panel);
+
+    for (let index = 1; index < tops.length; index += 1) {
+      expect(tops[index]!).toBeGreaterThanOrEqual(tops[index - 1]! - 0.5);
+    }
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'pointer' }),
+    );
+  });
+
+  it('leaves by a travel when a mouse lets the grabber go toward the close', async () => {
+    const { layer, onOpenChange, panel } = await open({
+      children: 'Short',
+      snapPoints: [0.4],
+      defaultExtent: 0.4,
+    });
+    const grip = (
+      layer.querySelector('[data-part="resizer"]') as HTMLElement
+    ).getBoundingClientRect();
+    const x = grip.left + grip.width / 2;
+    const y = grip.top + grip.height / 2;
+    const by = Math.round(shown(layer, panel) * 0.9);
+
+    await mouse('mousePressed', x, y);
+    for (let step = 1; step <= 4; step += 1) {
+      await mouse('mouseMoved', x, y + (by * step) / 4);
+      await frame();
+    }
+    await mouse('mouseReleased', x, y + by);
+    const tops = await trace(layer, panel);
+
+    expect(new Set(tops).size).toBeGreaterThan(3);
+    for (let index = 1; index < tops.length; index += 1) {
+      expect(tops[index]!).toBeGreaterThanOrEqual(tops[index - 1]! - 0.5);
+    }
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'pointer' }),
+    );
+  });
+
+  /* The floor is the scroll's own edge: under the hand too, not only once it lets go. */
+  it('takes a sheet that cannot be dismissed no lower than its lowest stop, under the hand or after', async () => {
+    const { header, layer, onOpenChange, panel } = await open({
+      dismissible: false,
+      snapPoints: [0.25, 0.6],
+      defaultExtent: 0.25,
+    });
+    const lowest = shown(layer, panel);
+    let least = lowest;
+    let sampling = true;
+    const sample = () => {
+      if (!sampling) return;
+      least = Math.min(least, shown(layer, panel));
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+
+    await drag(header, Math.round(lowest * 0.9), 6);
+    await trace(layer, panel, 60);
+    sampling = false;
+
+    expect(least).toBeGreaterThanOrEqual(lowest - 2);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(Math.abs(shown(layer, panel) - lowest)).toBeLessThanOrEqual(2);
+    expect(layer.querySelector('[data-part="close"]')).toBeNull();
   });
 
   it('lands a slow drag on the nearest stop and asks for it', async () => {
@@ -658,20 +749,25 @@ describe('a drawer header with actions', () => {
 
   it('keeps the size a button in the actions states, centered on the title’s line', async () => {
     render(
-      <Drawer defaultOpen side="end">
-        <DrawerPanel>
-          <DrawerHeader>
-            <DrawerTitle>Appearance</DrawerTitle>
-            <DrawerActions>
-              <IconButton aria-label="Shuffle" size="lg">
-                S
-              </IconButton>
-            </DrawerActions>
-            <DrawerClose />
-          </DrawerHeader>
-          <DrawerBody>Body</DrawerBody>
-        </DrawerPanel>
-      </Drawer>,
+      <>
+        <IconButton aria-label="Reference" data-reference="" size="lg">
+          S
+        </IconButton>
+        <Drawer defaultOpen side="end">
+          <DrawerPanel>
+            <DrawerHeader>
+              <DrawerTitle>Appearance</DrawerTitle>
+              <DrawerActions>
+                <IconButton aria-label="Shuffle" size="lg">
+                  S
+                </IconButton>
+              </DrawerActions>
+              <DrawerClose />
+            </DrawerHeader>
+            <DrawerBody>Body</DrawerBody>
+          </DrawerPanel>
+        </Drawer>
+      </>,
     );
     for (let index = 0; index < 10; index += 1) await frame();
     const header = document.querySelector('[data-ui="drawer"] [data-part="header"]') as HTMLElement;
@@ -682,7 +778,10 @@ describe('a drawer header with actions', () => {
       header.querySelector('[data-part="actions"] > button') as HTMLElement
     ).getBoundingClientRect();
 
-    expect(button.height).toBeGreaterThan(close.height);
+    /* The size it states, measured on the same button outside the drawer. */
+    const reference = document.querySelector('[data-reference]')!.getBoundingClientRect();
+
+    expect(button.height).toBeCloseTo(reference.height, 0);
     expect(button.top + button.height / 2).toBeCloseTo(close.top + close.height / 2, 0);
   });
 

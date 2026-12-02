@@ -206,6 +206,18 @@ describe('SlActionSheet', () => {
     expect(document.activeElement).toBe(trigger());
   });
 
+  it("ends in its cancel's footer alone, and in drawer's Close only without one", async () => {
+    const fixture = await mount();
+    await openSheet(fixture);
+    expect(document.querySelectorAll("[data-part='footer']")).toHaveLength(1);
+    expect(q("[data-part='close']")).toBeNull();
+
+    fixture.componentInstance.withCancel.set(false);
+    await settle(fixture);
+    expect(document.querySelectorAll("[data-part='footer']")).toHaveLength(1);
+    expect(q("[data-part='close']")).not.toBeNull();
+  });
+
   it('closes with escape, and refuses it under escape="none"', async () => {
     const fixture = await mount();
     await openSheet(fixture);

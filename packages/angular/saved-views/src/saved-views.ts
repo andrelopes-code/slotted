@@ -27,6 +27,7 @@ import type { MenuSelectEvent } from '@slotted/angular/menu';
 import {
   SlPopover,
   SlPopoverContent,
+  SlPopoverFooter,
   SlPopoverLayer,
   SlPopoverTrigger,
 } from '@slotted/angular/popover';
@@ -130,6 +131,7 @@ export class SlSavedViewsPart {
     SlMenuTrigger,
     SlPopover,
     SlPopoverContent,
+    SlPopoverFooter,
     SlPopoverLayer,
     SlPopoverTrigger,
     SlSavedViewsPart,
@@ -150,6 +152,7 @@ export class SlSavedViewsPart {
     <ng-container
       slPopover
       initialFocus="[aria-current='true']"
+      presentation="auto"
       [open]="isOpen()"
       (openChangeRequest)="onLayerRequest($event)"
     >
@@ -288,21 +291,22 @@ export class SlSavedViewsPart {
                 [ngTemplateOutletContext]="{ kind: 'create', name: '' }"
               />
             }
-            <div data-part="footer" data-part-footer="">
-              <button
-                slButton
-                data-save-as
-                size="sm"
-                tone="secondary"
-                variant="ghost"
-                (click)="startCreate()"
-              >
-                {{ t('saveAs') }}
-              </button>
-              <button slButton size="sm" [disabled]="!canSave()" (click)="save($event)">
-                {{ t('save') }}
-              </button>
-            </div>
+          </div>
+          <!-- The popover's own footer, out of the panel: a sheet ends in these actions. -->
+          <div slPopoverFooter>
+            <button
+              slButton
+              data-save-as
+              size="sm"
+              tone="secondary"
+              variant="ghost"
+              (click)="startCreate()"
+            >
+              {{ t('saveAs') }}
+            </button>
+            <button slButton size="sm" [disabled]="!canSave()" (click)="save($event)">
+              {{ t('save') }}
+            </button>
           </div>
         </div>
       </ng-template>
@@ -697,7 +701,9 @@ export class SlSavedViews {
           cancel: '[data-cancel]',
           'save-as': '[data-save-as]',
         }[target.part];
-        scope?.querySelector<HTMLElement>(selector)?.focus();
+        /* Save as new view… is on the popover's footer, beside the panel rather than in it. */
+        const root = target.part === 'save-as' ? panel.parentElement : scope;
+        root?.querySelector<HTMLElement>(selector)?.focus();
       },
       { injector: this.injector },
     );

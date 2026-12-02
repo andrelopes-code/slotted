@@ -748,6 +748,8 @@ export function ColorField({
   return (
     <Popover
       align="start"
+      /* A bottom sheet on a phone: the plane is too small to aim at under a finger in a popover. */
+      presentation="auto"
       side="bottom"
       {...(open === undefined ? {} : { open })}
       {...(defaultOpen === undefined ? {} : { defaultOpen })}

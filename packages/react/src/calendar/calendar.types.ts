@@ -100,9 +100,12 @@ export interface CalendarRootProps extends HTMLAttributes<HTMLElement> {
 /** The imperative actions a consumer cannot express declaratively. */
 export interface CalendarHandle {
   /** Puts focus on the cell holding the roving tab stop. */
-  focus(): void;
-  /** Moves the reader to a date, paging the grid to reach it. */
-  focusDate(date: PlainDate): void;
+  focus(options?: FocusOptions): void;
+  /**
+   * Moves the reader to a date, paging the grid to reach it. `options` reach the
+   * cell's focus, which lands once the page that holds the date is drawn.
+   */
+  focusDate(date: PlainDate, options?: FocusOptions): void;
 }
 
 /** What falls on a day. */

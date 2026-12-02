@@ -8,6 +8,7 @@ import { SlottedProvider } from '../i18n';
 import { Popover } from './popover';
 import { PopoverDefaultsProvider } from './popover-defaults';
 import {
+  PopoverActions,
   PopoverAnchor,
   PopoverArrow,
   PopoverBody,
@@ -31,6 +32,9 @@ function Basic({ label = 'Filters', ...props }: Partial<PopoverProps> & { label?
           <PopoverHeader>
             <PopoverTitle>Filter invoices</PopoverTitle>
             <PopoverDescription>Applies to the current view only.</PopoverDescription>
+            <PopoverActions>
+              <button type="button">Reset</button>
+            </PopoverActions>
             <PopoverClose />
           </PopoverHeader>
           <PopoverBody>

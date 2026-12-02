@@ -252,12 +252,12 @@
   }
 
   /**
-   * The highlight follows focus, which a mouse moves as it crosses an item, so
-   * exactly one row is lit whichever device is driving — `menu`'s model. A
-   * pointer that has not moved focus yet, before the script has run, still
-   * gets the hover.
+   * The highlight follows the keyboard's focus, and a mouse lights the row it
+   * is over. Plain focus is not enough: the sheet moves focus to its first
+   * action as it opens, and a sheet opened by a tap came up with that action
+   * lit as if chosen.
    */
-  [data-ui-action-sheet] [data-part-item]:focus {
+  [data-ui-action-sheet] [data-part-item]:focus-visible {
     background-color: var(--_highlight);
     outline: none;
   }
@@ -290,7 +290,7 @@
     cursor: not-allowed;
   }
 
-  [data-ui-action-sheet] [data-part-item][data-disabled]:focus {
+  [data-ui-action-sheet] [data-part-item][data-disabled]:focus-visible {
     background-color: var(--slotted-disabled-background, ButtonFace);
   }
 
@@ -400,12 +400,13 @@
   /* ── The way out ──────────────────────────────────────────────────────── */
 
   /**
-   * A band of its own, on the sunken ground, so the cancel is never read as one
-   * more action. It carries the bottom safe-area inset, which is where a
-   * phone's home indicator sits.
+   * A band of its own behind a rule, so the cancel is never read as one more
+   * action, on the sheet's surface as every sheet footer of drawer is. It
+   * carries the bottom safe-area inset, which is where a phone's home
+   * indicator sits.
    */
   [data-ui-action-sheet] > [data-part-footer] {
-    background: var(--slotted-action-sheet-footer-surface, var(--slotted-surface-sunken, Canvas));
+    background: var(--slotted-action-sheet-footer-surface, var(--_sheet-surface, Canvas));
     border-block-start: var(--_rule-size) solid var(--_rule);
     display: grid;
     grid-row: 3;
@@ -415,12 +416,14 @@
   }
 
   /**
-   * A button with a face, on the band: the one control of the sheet that is
-   * not an item, and the one that always works — it is never disabled.
+   * An outlined button on the band, as `button`'s outline variant draws it:
+   * the one control of the sheet that is not an item, and the one that always
+   * works — it is never disabled. A filled face read as a darker block no
+   * other sheet footer draws.
    */
   [data-ui-action-sheet] [data-part-cancel] {
     appearance: none;
-    background: var(--slotted-control-surface, ButtonFace);
+    background: transparent;
     border: var(--slotted-control-border-width, 1px) solid
       var(--slotted-control-border-color, ButtonBorder);
     border-radius: var(--slotted-control-radius, 6px);
@@ -471,13 +474,13 @@
    * so the focused row would lose its highlight.
    */
   @media (forced-colors: active) {
-    [data-ui-action-sheet] [data-part-item]:focus {
+    [data-ui-action-sheet] [data-part-item]:focus-visible {
       background-color: Highlight;
       color: HighlightText;
       forced-color-adjust: none;
     }
 
-    [data-ui-action-sheet] [data-part-item][data-disabled]:focus {
+    [data-ui-action-sheet] [data-part-item][data-disabled]:focus-visible {
       background-color: Highlight;
       color: GrayText;
     }

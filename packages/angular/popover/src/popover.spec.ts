@@ -31,6 +31,7 @@ import contract from '../../../../specs/components/popover/contract.json';
 import { SlPopover } from './popover';
 import { POPOVER_DEFAULTS, providePopoverDefaults } from './popover-defaults';
 import {
+  SlPopoverActions,
   SlPopoverArrow,
   SlPopoverBody,
   SlPopoverClose,
@@ -57,6 +58,7 @@ import {
     SlPopoverFooter,
     SlPopoverClose,
     SlPopoverArrow,
+    SlPopoverActions,
   ],
   template: `
     <ng-container
@@ -74,6 +76,7 @@ import {
           <div slPopoverHeader>
             <div slPopoverTitle>Filter invoices</div>
             <p slPopoverDescription>Applies to the current view only.</p>
+            <div slPopoverActions><button type="button">Reset</button></div>
             <button slPopoverClose></button>
           </div>
           <div slPopoverBody><input aria-label="Search" /></div>

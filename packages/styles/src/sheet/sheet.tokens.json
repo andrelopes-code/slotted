@@ -22,7 +22,9 @@
   "--slotted-sheet-slide-easing",
   "--slotted-sheet-surface",
   "--slotted-space-11",
+  "--slotted-space-12",
   "--slotted-space-2",
+  "--slotted-space-4",
   "--slotted-surface-raised",
   "--slotted-target-min"
 ]

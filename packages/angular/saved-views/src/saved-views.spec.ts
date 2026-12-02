@@ -72,6 +72,8 @@ class Host {
 const root = () => document.querySelector<HTMLElement>("sl-saved-views[data-ui='saved-views']")!;
 const trigger = () => root().querySelector<HTMLButtonElement>("[data-part='trigger']")!;
 const panel = () => document.querySelector<HTMLElement>("[data-part='panel']")!;
+/** The popover's content: the panel, and the footer beside it that holds Save and Save as new view…. */
+const content = () => panel().parentElement!;
 const item = (name: string) =>
   [...panel().querySelectorAll<HTMLElement>("[data-part='item']")].find((node) =>
     node.querySelector('[data-label]')?.textContent?.trim().startsWith(name),
@@ -199,14 +201,14 @@ describe('SlSavedViews', () => {
 
   it('disables Save on the built-in view and on an unmodified view', async () => {
     await openPanel();
-    expect(button(panel(), 'Save').disabled).toBe(true);
+    expect(button(content(), 'Save').disabled).toBe(true);
     fixture.destroy();
     await mount();
     host.initial.set({ ...STATE, activeId: null });
     host.current.set(withSearch('x'));
     await settle();
     await openPanel();
-    expect(button(panel(), 'Save').disabled).toBe(true);
+    expect(button(content(), 'Save').disabled).toBe(true);
   });
 
   it('saves the current view over the view in use', async () => {
@@ -214,7 +216,7 @@ describe('SlSavedViews', () => {
     host.current.set(current);
     await settle();
     await openPanel();
-    click(button(panel(), 'Save'));
+    click(button(content(), 'Save'));
     await settle();
     expect(host.requests[0]!.action).toBe('save');
     expect(host.requests[0]!.value.views[0]!.view).toBe(serializeGridView(current));
@@ -226,7 +228,7 @@ describe('SlSavedViews', () => {
     host.current.set(current);
     await settle();
     await openPanel();
-    click(button(panel(), 'Save as new view…'));
+    click(button(content(), 'Save as new view…'));
     await settle();
     await submit();
     expect(panel().textContent).toContain('Enter a name for the view');
@@ -318,14 +320,14 @@ describe('SlSavedViews', () => {
     host.current.set(withSearch('x'));
     await settle();
     await openPanel();
-    click(button(panel(), 'Save as new view…'));
+    click(button(content(), 'Save as new view…'));
     await settle();
     const input = panel().querySelector<HTMLInputElement>('input')!;
     input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
     await settle();
     expect(panel().querySelector('input')).toBeNull();
     expect(root().hasAttribute('data-open')).toBe(true);
-    button(panel(), 'Save as new view…').dispatchEvent(
+    button(content(), 'Save as new view…').dispatchEvent(
       new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
     );
     await settle();

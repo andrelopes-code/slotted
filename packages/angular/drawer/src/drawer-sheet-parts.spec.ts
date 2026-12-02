@@ -82,9 +82,9 @@ describe('the grip of a bottom sheet', () => {
     size="content"
     (openChangeRequest)="requests.push($event)"
   >
-    <header slDrawerHeader>
-      <h2 slDrawerTitle>Choose</h2>
+    <header slDrawerHeader [align]="align()">
       <button slDrawerClose></button>
+      <h2 slDrawerTitle>Choose</h2>
     </header>
     <div slDrawerBody>Body</div>
     @if (footer()) {
@@ -96,6 +96,7 @@ describe('the grip of a bottom sheet', () => {
 })
 class ClosableHost {
   readonly side = signal<'bottom' | 'end'>('bottom');
+  readonly align = signal<'start' | 'center'>('start');
   readonly footer = signal(false);
   readonly requests: DrawerChangeRequest[] = [];
 }
@@ -133,6 +134,18 @@ describe('the close control of a bottom sheet', () => {
 
     expect(document.querySelectorAll('[data-part="close"]')).toHaveLength(0);
     expect(document.querySelectorAll('[data-part="footer"]')).toHaveLength(1);
+  });
+
+  it('is drawn before the title of a centred header, in a bottom sheet too', () => {
+    const fixture = TestBed.createComponent(ClosableHost);
+    fixture.componentInstance.align.set('center');
+    fixture.detectChanges();
+    TestBed.tick();
+    const header = document.querySelector<HTMLElement>('[data-part="header"]')!;
+    const close = header.querySelector<HTMLElement>('[data-part="close"]')!;
+
+    expect(header.getAttribute('data-align')).toBe('center');
+    expect(getComputedStyle(close).display).not.toBe('none');
   });
 
   it('stays in the header of a side drawer', () => {

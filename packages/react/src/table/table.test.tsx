@@ -521,6 +521,28 @@ describe('the column filter', () => {
     ).toBeInTheDocument();
   });
 
+  /* On a phone the box and its words alone were 94 by 20 pixels of a 393 by 44 row. */
+  it('toggles a value from a press anywhere on its row, the count included', async () => {
+    render(<Filtered />);
+    fireEvent.click(screen.getByRole('button', { name: 'Filter status' }));
+    const box = await screen.findByRole('checkbox', { name: 'Overdue' });
+    const row = box.closest<HTMLElement>('[data-part="filter-option"]')!;
+
+    fireEvent.click(row);
+
+    expect(box).toBeChecked();
+
+    fireEvent.click(row.querySelector('[data-count]') ?? row);
+
+    expect(box).not.toBeChecked();
+
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'All' }).closest('[data-part="filter-option"]')!,
+    );
+
+    expect(box).toBeChecked();
+  });
+
   it('draws a search once there are enough values, and narrows on the collator', async () => {
     const many = Array.from({ length: 9 }, (_, index) => ({ value: `Café ${index}` }));
     render(

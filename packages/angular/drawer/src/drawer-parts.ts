@@ -138,9 +138,21 @@ export class SlDrawerTrigger implements AfterViewInit, OnDestroy, OnInit {
   selector: '[slDrawerHeader]',
   standalone: true,
   exportAs: 'slDrawerHeader',
-  host: { 'data-part': 'header', 'data-part-header': '' },
+  host: {
+    'data-part': 'header',
+    'data-part-header': '',
+    '[attr.data-align]': "align() === 'center' ? 'center' : null",
+  },
 })
-export class SlDrawerHeader {}
+export class SlDrawerHeader {
+  /**
+   * `start` sets the title at the start, the way back before it and the actions and the close
+   * button after it. `center` sets the title in the middle, one button before it — the way back
+   * or the close button — and the actions after it, the bar a phone app draws over its content.
+   * A centred header draws the close button written in it, in a bottom sheet too.
+   */
+  readonly align = input<'start' | 'center'>('start');
+}
 
 /**
  * The visible name, which `aria-labelledby` points at — on the panel and, as
@@ -279,7 +291,9 @@ export class SlDrawerClose implements AfterViewInit {
   private readonly header = inject(SlDrawerHeader, { optional: true });
 
   protected readonly label = computed(() => this.ownLabel ?? this.drawer.t('close'));
-  protected readonly inSheetHeader = computed(() => this.header !== null && this.drawer.sheet());
+  protected readonly inSheetHeader = computed(
+    () => this.header !== null && this.header.align() === 'start' && this.drawer.sheet(),
+  );
 
   /**
    * After the view, so a `(click)` the consumer writes on the element runs
@@ -656,10 +670,11 @@ export class SlDrawerResizer {
 
     const { rest, stops } = this.stopsNow();
     /* Where the release lands: a stop, the floor, or out. */
+    const dismissible = this.drawer.resolvedDismissible();
     const landed: number | 'close' =
       stops.length > 0
-        ? settleExtent({ fraction: last, span, stops, velocity })
-        : last < bounds.min || velocity * span <= -SHEET_FLING_PX_PER_S
+        ? settleExtent({ dismissible, fraction: last, span, stops, velocity })
+        : dismissible && (last < bounds.min || velocity * span <= -SHEET_FLING_PX_PER_S)
           ? 'close'
           : clamp(last, bounds.min, bounds.max);
 

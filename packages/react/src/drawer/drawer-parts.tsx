@@ -562,7 +562,8 @@ export function DrawerPanel({
           ? panel.querySelector<HTMLElement>(':scope > [data-part="body"]')
           : null,
       content: () => current.current.size === 'content',
-      dismissible: () => true,
+      dimFrom: () => current.current.scrimFrom,
+      dismissible: () => current.current.dismissible,
       onScroll: (at) => {
         const drawerNow = current.current;
         if (drawerNow.scrimFrom > 0)
@@ -619,6 +620,13 @@ export function DrawerPanel({
     }
   }, [interactive, isOpen, layer, panel]);
 
+  /* A sheet whose options change while open lays its stops and its floor out again. */
+  const dismissible = drawer.dismissible;
+  const snapKey = drawer.snapPoints.join(',');
+  useEffect(() => {
+    sheetScroll.current?.update();
+  }, [dismissible, snapKey]);
+
   /* A measure asked for by the keyboard, the grabber or the consumer is scrolled to. */
   useEffect(() => {
     const scroll = sheetScroll.current;
@@ -652,7 +660,7 @@ export function DrawerPanel({
       <PartRegistry.Provider value={register}>
         {sheet && written.resizer === 0 ? <Resizer /> : null}
         {children}
-        {sheet && written.footer === 0 ? <SheetFooter /> : null}
+        {sheet && written.footer === 0 && drawer.dismissible ? <SheetFooter /> : null}
       </PartRegistry.Provider>
     ),
     className,
@@ -736,23 +744,26 @@ interface WrittenParts {
 /** How a written separator or footer tells its panel it is there. */
 const PartRegistry = createContext<((part: keyof WrittenParts) => () => void) | null>(null);
 
-/** Whether a part stands in the header, where a bottom sheet draws no close control. */
-const InHeader = createContext(false);
+/**
+ * The alignment of the header a part stands in, or null outside one. A bottom sheet draws no close
+ * control in a header set at the start; a centred header draws the one the consumer wrote.
+ */
+const InHeader = createContext<'start' | 'center' | null>(null);
 
 /** A bottom sheet's way out when the consumer wrote no footer: one full-width "Close". */
 function SheetFooter() {
   const drawer = useDrawer();
 
   return (
-    <footer {...keyedProps({ 'data-part': 'footer' as const })}>
+    <footer {...keyedProps({ 'data-automatic': '', 'data-part': 'footer' as const })}>
       <DrawerClose
         render={(props) => (
           <Button
             {...props}
             fullWidth
             render={(own) => <button {...withSelectorKey(own, 'part', 'close')} />}
-            tone="secondary"
-            variant="outline"
+            tone="accent"
+            variant="solid"
           />
         )}
       >
@@ -1004,8 +1015,9 @@ function Resizer({
     /* Where the release lands: a stop, the floor, or out. */
     const landed: number | 'close' =
       stops.length > 0
-        ? settleExtent({ fraction: last, span, stops, velocity })
-        : last < drawer.minExtent || velocity * span <= -SHEET_FLING_PX_PER_S
+        ? settleExtent({ dismissible: drawer.dismissible, fraction: last, span, stops, velocity })
+        : drawer.dismissible &&
+            (last < drawer.minExtent || velocity * span <= -SHEET_FLING_PX_PER_S)
           ? 'close'
           : clamp(last, drawer.minExtent, drawer.maxExtent);
 
@@ -1179,6 +1191,7 @@ function Resizer({
 }
 
 export function DrawerHeader({
+  align = 'start',
   children,
   className,
   ref,
@@ -1188,9 +1201,10 @@ export function DrawerHeader({
 }: DrawerHeaderProps) {
   const rootProps = keyedProps({
     ...rest,
-    children: <InHeader.Provider value>{children}</InHeader.Provider>,
+    children: <InHeader.Provider value={align}>{children}</InHeader.Provider>,
     className,
     'data-part': 'header' as const,
+    ...(align === 'center' ? { 'data-align': 'center' } : {}),
     style,
   });
   if (render !== undefined) return render(rootProps);
@@ -1386,7 +1400,7 @@ export function DrawerClose({
   const inHeader = useContext(InHeader);
 
   /* A bottom sheet is left by its grip, the scrim and the footer's "Close", within reach of the thumb. */
-  if (inHeader && drawer.mode === 'overlay' && drawer.side === 'bottom') return null;
+  if (inHeader === 'start' && drawer.mode === 'overlay' && drawer.side === 'bottom') return null;
 
   const rootProps = keyedProps({
     'aria-label': drawer.t('close'),

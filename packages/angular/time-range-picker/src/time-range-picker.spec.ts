@@ -72,6 +72,8 @@ describe('what it is made of', () => {
     const fixture = draw('defaultOpen [defaultValue]="run" [presets]="shifts"');
 
     expect(texts(fixture, '[data-part="half-meta"]')).toEqual(['morning', 'morning']);
+    /* The length again, in End's label row: the phone hides the span with its steppers. */
+    expect(texts(fixture, '[data-part="half"] [data-part="half-span"]')).toEqual(['2 hr 45 min']);
     expect(texts(fixture, '[data-part="preset-result"]')).toEqual(['09:00 – 18:00']);
     expect(texts(fixture, '[data-part="chip"]')).toHaveLength(8);
   });

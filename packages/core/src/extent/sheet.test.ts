@@ -69,8 +69,23 @@ describe('attachSheet', () => {
   it('rests a content sheet at its content, and adds no close when it cannot be dismissed', () => {
     const { scroll } = attach({ dismissible: () => false });
     scroll.layout(0.5);
-    expect(stops()).toEqual(['400px']);
+    /* The floor is folded into the spacer: the lowest stop is the scroll's own edge. */
+    expect(layer.style.getPropertyValue('--slotted-sheet-base')).toBe('400px');
+    expect(stops()).toEqual(['0px']);
+    expect(layer.scrollTop).toBe(0);
     expect(scroll.rest()).toBe(0.5);
+    expect(scroll.at()).toBe(0.5);
+  });
+
+  it('takes the floor away for a close the family asks for, so the sheet can leave', () => {
+    const { scroll } = attach({ dismissible: () => false });
+    scroll.layout(0.5);
+
+    scroll.scrollTo(0, false);
+
+    expect(layer.style.getPropertyValue('--slotted-sheet-base')).toBe('');
+    expect(layer.scrollTop).toBe(0);
+    expect(scroll.at()).toBe(0);
   });
 
   it('makes the top of the screen a stop for content taller than the layer', () => {
@@ -143,9 +158,9 @@ describe('attachSheet', () => {
     const { scroll } = attach();
     scroll.layout(1);
     settleAt(1200);
-    const touch = new Event('touchstart');
+    const touch = new Event('touchstart', { bubbles: true });
     Object.defineProperty(touch, 'touches', { value: [{}] });
-    layer.dispatchEvent(touch);
+    panel.dispatchEvent(touch);
     expect(layer.hasAttribute('data-sheet-anchored')).toBe(false);
     expect(layer.scrollTop).toBe(1200);
   });
@@ -153,12 +168,13 @@ describe('attachSheet', () => {
   describe('a finger released on the sheet', () => {
     /** A touch event at `at` milliseconds, with `fingers` still down. */
     const touchAt = (type: string, fingers: number, at: number) => {
-      const event = new Event(type);
+      /* From the panel: a press on the scrim takes no hold of the sheet. */
+      const event = new Event(type, { bubbles: true });
       Object.defineProperty(event, 'touches', {
         value: Array.from({ length: fingers }, () => ({})),
       });
       Object.defineProperty(event, 'timeStamp', { value: at });
-      layer.dispatchEvent(event);
+      panel.dispatchEvent(event);
     };
     const scrollAt = (top: number, at: number) => {
       layer.scrollTop = top;
@@ -167,10 +183,11 @@ describe('attachSheet', () => {
       layer.dispatchEvent(event);
     };
     /** A hand that pulls the sheet from 400 to `to` and holds still before lifting. */
-    const pull = (to: number) => {
+    const pull = (to: number, every = 16) => {
       touchAt('touchstart', 1, 0);
-      for (let step = 1; step <= 10; step += 1) scrollAt(400 + ((to - 400) * step) / 10, step * 16);
-      touchAt('touchend', 0, 400);
+      for (let step = 1; step <= 10; step += 1)
+        scrollAt(400 + ((to - 400) * step) / 10, step * every);
+      touchAt('touchend', 0, 10 * every + 240);
     };
 
     it('asks for the close at the release and travels in the exit tokens, marked moving until it arrives', () => {
@@ -187,9 +204,10 @@ describe('attachSheet', () => {
 
       expect(onSettle).toHaveBeenCalledExactlyOnceWith('close');
       expect(onHidden).not.toHaveBeenCalled();
+      /* From where the panel is drawn, on top of the scroll: nothing read from a lagging `scrollTop`. */
       expect(animate).toHaveBeenCalledWith(
-        [{ transform: 'translateY(-100px)' }, { transform: 'none' }],
-        { duration: 260, easing: 'linear' },
+        [{ transform: 'none' }, { transform: 'translateY(100px)' }],
+        { duration: 260, easing: 'linear', fill: 'forwards' },
       );
       expect(layer.hasAttribute('data-sheet-moving')).toBe(true);
 
@@ -198,6 +216,42 @@ describe('attachSheet', () => {
       expect(layer.hasAttribute('data-sheet-moving')).toBe(false);
       expect(onHidden).toHaveBeenCalledOnce();
       expect(onSettle).toHaveBeenCalledOnce();
+    });
+
+    it('tells the family of the close two frames on, once the travel is drawn', () => {
+      /* A window with a layout engine: the sheet defers to its frames. */
+      const frames: FrameRequestCallback[] = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe() {}
+          disconnect() {}
+        },
+      );
+      vi.stubGlobal('requestAnimationFrame', (work: FrameRequestCallback) => frames.push(work));
+      const frame = () => frames.splice(0).forEach((work) => work(0));
+      try {
+        const travel = { cancel: vi.fn(), onfinish: null as (() => void) | null };
+        Object.defineProperty(panel, 'animate', { configurable: true, value: () => travel });
+        layer.style.setProperty('--_sheet-exit-duration', '260ms');
+        const { onSettle, scroll } = attach();
+        scroll.layout(0.5);
+
+        pull(100);
+
+        expect(layer.hasAttribute('data-sheet-moving')).toBe(true);
+        expect(onSettle).not.toHaveBeenCalled();
+
+        frame();
+
+        expect(onSettle).not.toHaveBeenCalled();
+
+        frame();
+
+        expect(onSettle).toHaveBeenCalledExactlyOnceWith('close');
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
 
     it('closes at once with no travel to run', () => {
@@ -221,11 +275,11 @@ describe('attachSheet', () => {
       expect(onSettle).not.toHaveBeenCalled();
     });
 
-    it('leaves a release nearer to a stop to the snap', () => {
+    it('leaves a slow release nearer to a stop to the snap', () => {
       const { onSettle, scroll } = attach();
       scroll.layout(0.5);
 
-      pull(300);
+      pull(300, 100);
 
       expect(layer.scrollTop).toBe(300);
       expect(onSettle).not.toHaveBeenCalled();
@@ -260,6 +314,41 @@ describe('attachSheet', () => {
       scroll.sync(false);
 
       expect(layer.scrollTop).toBe(0);
+    });
+
+    it('writes the scroll of a travel it stops with the snap off, so a close leaves from where the opening was drawn', () => {
+      /* The panel still 150 pixels short of where the opening takes it. */
+      vi.stubGlobal(
+        'DOMMatrixReadOnly',
+        class {
+          m42 = 150;
+        },
+      );
+      try {
+        const travel = { cancel: vi.fn(), onfinish: null as (() => void) | null };
+        Object.defineProperty(panel, 'animate', { configurable: true, value: () => travel });
+        layer.style.setProperty('--_sheet-slide-duration', '320ms');
+        layer.style.setProperty('--_sheet-exit-duration', '200ms');
+        const { scroll } = attach();
+        scroll.sync(true);
+        /* Each scroll written from here on, with the snap as it stood for that write. */
+        const writes: string[] = [];
+        let top = layer.scrollTop;
+        Object.defineProperty(layer, 'scrollTop', {
+          configurable: true,
+          get: () => top,
+          set: (value: number) => {
+            top = value;
+            writes.push(`${String(value)} ${layer.style.scrollSnapType}`);
+          },
+        });
+
+        scroll.sync(false);
+
+        expect(writes[0]).toBe('250 none');
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
 
     it('goes back to the rest when the family refuses a close the hand asked for', () => {

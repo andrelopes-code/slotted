@@ -295,7 +295,7 @@ test('declares the way back before the title, closing with back', () => {
 
 /** #255: the footer a bottom sheet draws when none is written, and its opt-out. */
 test('declares the footer a bottom sheet draws on its own', () => {
-  assert.match(contract.anatomy.footer, /full-width secondary Close button/);
+  assert.match(contract.anatomy.footer, /full-width solid accent Close button/);
   assert.match(contract.anatomy.footer, /close message that also names the header's cross/);
   assert.match(contract.anatomy.footer, /A written footer replaces the automatic one/);
 });

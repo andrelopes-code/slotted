@@ -14,6 +14,7 @@ import {
   parseISOYearMonth,
   plainDate,
   segmentsOf,
+  segmentInputKeys,
   stepSegment,
   toISODate,
   toISOYearMonth,
@@ -318,7 +319,7 @@ export function DateField({
    * `preventDefault` alone does not help — a shortcut handler reads the key,
    * not the default. The event has to stop.
    */
-  const consume = (event: KeyboardEvent<HTMLDivElement>) => {
+  const consume = (event: Pick<Event, 'preventDefault' | 'stopPropagation'>) => {
     event.preventDefault();
     event.stopPropagation();
   };
@@ -329,6 +330,29 @@ export function DateField({
     onKeyDown?.(event as never);
     if (event.defaultPrevented) return;
 
+    press(name, event.key, event.altKey, event);
+  };
+
+  /**
+   * What a phone's keyboard types. The segment is editable so that the keyboard
+   * opens, and its text stays the field's: the platform's own edit is refused,
+   * and each key it carries is pressed in the segment that has focus by then,
+   * since a digit that fills one segment moves focus to the next.
+   */
+  const onSegmentBeforeInput = (name: DateFieldName) => (event: InputEvent) => {
+    event.preventDefault();
+    if (!editable) return;
+
+    for (const key of segmentInputKeys(event)) press(focusedField() ?? name, key, false, event);
+  };
+
+  /** A key acted on in a segment, from a hardware keyboard or a phone's. */
+  const press = (
+    name: DateFieldName,
+    key: string,
+    alt: boolean,
+    event: Pick<Event, 'preventDefault' | 'stopPropagation'>,
+  ) => {
     /* An inline direction is a physical pair of keys and a logical order, so
        the arrow that walks forward is the one pointing along the writing
        direction rather than the one pointing right. */
@@ -336,12 +360,12 @@ export function DateField({
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
 
-    if (event.key === forward) {
+    if (key === forward) {
       consume(event);
       moveBy(name, 1);
       return;
     }
-    if (event.key === backward) {
+    if (key === backward) {
       consume(event);
       moveBy(name, -1);
       return;
@@ -355,9 +379,9 @@ export function DateField({
      * eat the only shortcut the surface has — which is what the first run of
      * the picker's spec showed.
      */
-    if (event.altKey) return;
+    if (alt) return;
 
-    switch (event.key) {
+    switch (key) {
       case 'ArrowUp':
         consume(event);
         commit(stepSegment(read(), name, 1, reference), 'keyboard', event);
@@ -391,13 +415,17 @@ export function DateField({
         break;
     }
 
-    if (/^\d$/.test(event.key)) {
+    if (/^\d$/.test(key)) {
       consume(event);
-      const typed = typeDigit(read(), name, Number(event.key), format, reference);
+      const typed = typeDigit(read(), name, Number(key), format, reference);
       commit(typed.segments, 'keyboard', event);
       if (typed.advance) moveBy(name, 1);
     }
   };
+
+  const focusedField = () =>
+    rootRef.current?.querySelector('[data-part="segment"]:focus')?.getAttribute('data-field') as
+      DateFieldName | null | undefined;
 
   /**
    * A whole date, pasted. The locale's shape is read first and ISO 8601 after
@@ -513,6 +541,7 @@ export function DateField({
               key={name}
               onBlur={onSegmentBlur}
               onFocus={() => setActiveField(name)}
+              onBeforeInput={onSegmentBeforeInput(name)}
               onKeyDown={onSegmentKeyDown(name)}
               label={t(name)}
               readOnly={resolvedReadOnly === true}
@@ -637,6 +666,7 @@ function Segment({
   disabled,
   field,
   format,
+  onBeforeInput,
   onBlur,
   onFocus,
   onKeyDown,
@@ -649,6 +679,7 @@ function Segment({
   disabled: boolean;
   field: DateFieldName;
   format: ReturnType<typeof createDateFormat>;
+  onBeforeInput: (event: InputEvent) => void;
   onBlur: () => void;
   onFocus: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
@@ -685,6 +716,19 @@ function Segment({
       data-part="segment"
       data-part-segment=""
       {...(raw === null ? { 'data-placeholder': '' } : {})}
+      /* Editable, so a phone opens its number keyboard on a press: a `div` that
+         is not opens none, and a date could not be typed there at all. */
+      {...(disabled || readOnly
+        ? {}
+        : {
+            autoCapitalize: 'off',
+            autoCorrect: 'off',
+            contentEditable: true,
+            enterKeyHint: 'next' as const,
+            inputMode: 'numeric' as const,
+            spellCheck: false,
+            suppressContentEditableWarning: true,
+          })}
       onBlur={onBlur}
       onFocus={onFocus}
       onKeyDown={onKeyDown}
@@ -693,6 +737,11 @@ function Segment({
       onMouseDown={(event) => {
         event.preventDefault();
         event.currentTarget.focus();
+      }}
+      ref={(node) => {
+        node?.addEventListener('beforeinput', onBeforeInput);
+
+        return () => node?.removeEventListener('beforeinput', onBeforeInput);
       }}
       role="spinbutton"
       tabIndex={disabled ? -1 : tabIndex}

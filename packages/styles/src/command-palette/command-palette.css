@@ -640,9 +640,15 @@
     }
 
     [data-ui-command-palette] [data-part-group-label][data-stuck] ~ * {
-      animation: slotted-command-palette-under-label linear forwards;
-      animation-range: exit;
+      /* Longhands: a minifier folds `animation` and `animation-timeline` into one shorthand,
+         which Chrome rejects whole. */
+      animation: none;
+      animation-name: slotted-command-palette-under-label;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
       animation-timeline: view();
+      animation-range: exit;
     }
   }
 

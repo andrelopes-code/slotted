@@ -28,7 +28,7 @@ const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => r
 describe('a full-screen dialog over the virtual keyboard', () => {
   it('ends its scroll box above the keys and scrolls to the last row', async () => {
     render(
-      <Dialog defaultOpen fullScreen="narrow">
+      <Dialog defaultOpen fullScreen="narrow" presentation="dialog">
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Rows</DialogTitle>
@@ -110,6 +110,20 @@ describe('a dialog that is a form', () => {
     );
   }
 
+  /**
+   * On the test's phone-sized window the dialog is a sheet whose footer sticks to the foot of
+   * the screen: its place in the panel is read once the sheet has arrived, not along the travel.
+   */
+  const arrived = async () => {
+    for (let waited = 0; waited < 120; waited += 1) {
+      await frame();
+      const layer = document.querySelector('[data-ui="dialog"]');
+      if (layer?.getAttribute('data-presentation') !== 'sheet') return;
+      if (layer.hasAttribute('data-sheet-ready') && !layer.hasAttribute('data-sheet-moving'))
+        return;
+    }
+  };
+
   const geometry = () => {
     const panel = document.querySelector('[data-part="content"]') as HTMLElement;
     const box = panel.getBoundingClientRect();
@@ -123,8 +137,7 @@ describe('a dialog that is a form', () => {
 
   async function reference() {
     const shown = render(<Record form="none" />);
-    await frame();
-    await frame();
+    await arrived();
     const measured = geometry();
     shown.unmount();
     const header = measured[0]!;
@@ -136,8 +149,7 @@ describe('a dialog that is a form', () => {
     const expected = await reference();
     let submitted = 0;
     render(<Record form="panel" onSubmit={() => (submitted += 1)} />);
-    await frame();
-    await frame();
+    await arrived();
     const panel = document.querySelector('[data-part="content"]') as HTMLElement;
     expect(panel.tagName).toBe('FORM');
     expect(panel).toHaveAttribute('role', 'dialog');
@@ -154,8 +166,7 @@ describe('a dialog that is a form', () => {
     const expected = await reference();
     let submitted = 0;
     render(<Record form="wrapper" onSubmit={() => (submitted += 1)} />);
-    await frame();
-    await frame();
+    await arrived();
     expect(geometry()).toEqual(expected);
     const header = document.querySelector('[data-part="header"]') as HTMLElement;
     expect(Number.parseFloat(getComputedStyle(header).paddingInlineStart)).toBeGreaterThan(0);
@@ -229,7 +240,7 @@ describe('a dialog whose owner re-renders while it is open', () => {
 describe('a full-screen dialog without a body', () => {
   it('rests its footer on the bottom of the screen', async () => {
     render(
-      <Dialog defaultOpen fullScreen="narrow">
+      <Dialog defaultOpen fullScreen="narrow" presentation="dialog">
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Leave the draft?</DialogTitle>

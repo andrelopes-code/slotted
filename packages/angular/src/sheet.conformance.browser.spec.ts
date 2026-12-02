@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SlDatePicker } from '@slotted/angular/date-picker';
+import { SlDialog, SlDialogBody, SlDialogHeader, SlDialogTitle } from '@slotted/angular/dialog';
 import { SlDrawer, SlDrawerBody, SlDrawerHeader, SlDrawerTitle } from '@slotted/angular/drawer';
 import { SlMenu, SlMenuItem } from '@slotted/angular/menu';
 import {
@@ -58,8 +59,8 @@ const rows = (tall: boolean) =>
 
 /**
  * #258: the twin of `sheet.conformance.browser.test.tsx` in `@slotted/react`.
- * Five families present a bottom sheet on a phone, and each case below must
- * give the same answer for all five, in either binding.
+ * Six families present a bottom sheet on a phone, and each case below must
+ * give the same answer for all six, in either binding.
  */
 const FAMILIES: readonly Family[] = [
   {
@@ -84,6 +85,15 @@ const FAMILIES: readonly Family[] = [
           </div>
         </ng-template>
       </ng-container>`,
+  },
+  {
+    name: 'sl-dialog presentation="auto"',
+    foot: 'close',
+    grows: true,
+    template: (tall) => `<sl-dialog [(open)]="open">
+        <header slDialogHeader><h2 slDialogTitle>Sheet</h2></header>
+        <div slDialogBody><div ${tall ? TALL : SHORT}>Content</div></div>
+      </sl-dialog>`,
   },
   {
     name: 'sl-menu',
@@ -118,6 +128,10 @@ const FAMILIES: readonly Family[] = [
   standalone: true,
   imports: [
     SlDatePicker,
+    SlDialog,
+    SlDialogBody,
+    SlDialogHeader,
+    SlDialogTitle,
     SlDrawer,
     SlDrawerBody,
     SlDrawerHeader,

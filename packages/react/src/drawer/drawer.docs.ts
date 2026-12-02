@@ -49,7 +49,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'The scrim behind the panel, painted from --slotted-drawer-scrim under mode="overlay" whether the drawer is modal or not, and not painted while the measure is below scrimFrom. It takes a press like the page would, so a press on it is a press outside the drawer. Set --slotted-drawer-scrim: transparent to paint none.',
+      'The scrim behind the panel, painted from --slotted-drawer-scrim under mode="overlay" whether the drawer is modal or not, and, on a bottom sheet with scrimFrom, none up to the highest stop under scrimFrom and whole at it, growing with the sheet’s position between them. It takes a press like the page would, so a press on it is a press outside the drawer. Set --slotted-drawer-scrim: transparent to paint none.',
   },
   {
     part: 'panel',
@@ -153,7 +153,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button',
     required: false,
     purpose:
-      'The full-width secondary Close button of the footer an overlay bottom sheet draws when none is written. It closes the drawer with the reason dismiss.',
+      'The full-width accent Close button of the footer an overlay bottom sheet draws when none is written. It closes the drawer with the reason dismiss.',
   },
 ];
 
@@ -749,6 +749,20 @@ const api = apiRows([
     'Whether the page behind is inert, its scroll is locked and focus is contained in the panel, and whether the panel carries aria-modal. The scrim is painted either way. Always false under mode="inline".',
   ],
   [
+    'dismissible',
+    'boolean',
+    'true',
+    'Drawer',
+    'false makes a panel the reader cannot put away, the ride picker of a map app: no drag, Escape, press outside or way back closes it, a bottom sheet rests no lower than its lowest stop, and it draws no automatic Close. Only open set to false closes it. Always false under mode="inline".',
+  ],
+  [
+    'align',
+    "'start' | 'center'",
+    'start',
+    'DrawerHeader',
+    'center sets the title in the middle, one button before it (DrawerBack or DrawerClose) and DrawerActions after it, the bar a phone app draws over its content. A centred header draws the DrawerClose written in it in a bottom sheet too, where a header set at the start draws none.',
+  ],
+  [
     'escape',
     "'close' | 'none'",
     'close',
@@ -774,14 +788,14 @@ const api = apiRows([
     "'panel' | 'resizer'",
     'panel',
     'Drawer, DrawerDefaultsProvider',
-    'What a touch moves a bottom sheet by: panel, anywhere on the panel, the sheet and its content scrolling as one; or resizer, the separator only, the body scrolling on its own at the highest stop. A mouse drags the separator, and the sheet settles on the nearest stop.',
+    'What a touch moves a bottom sheet by: panel, anywhere on the panel, the sheet and its content scrolling as one; or resizer, the separator only, the body scrolling on its own at the highest stop. A mouse drags the separator, and its release lands where its position and speed send it, as a finger’s does.',
   ],
   [
     'scrimFrom',
     'number',
     '0',
     'Drawer',
-    'While the measure is below this fraction, the scrim is not painted, a press reaches the page, and the root carries data-undimmed. Use it with modal={false} and outsidePress="none".',
+    'While the measure is below this fraction a press reaches the page and the root carries data-undimmed. On a bottom sheet the dim is none up to the highest stop under this fraction and whole at it, growing with the sheet’s position between them. Use it with modal={false} and outsidePress="none".',
   ],
   [
     'loading',

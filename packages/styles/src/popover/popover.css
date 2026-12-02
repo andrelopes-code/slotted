@@ -406,6 +406,86 @@
     outline-offset: var(--slotted-focus-ring-offset, 2px);
   }
 
+  /* Actions take a column between the words and the close button, on the title's row. */
+  [data-ui-popover] > [data-part-content] > [data-part-header]:has(> [data-part-actions]) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  [data-ui-popover]
+    > [data-part-content]
+    > [data-part-header]:has(> [data-part-actions]):not(:has(> [data-part-close])) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* Level with the close button: the same pull up to the title's cap height, and the close
+     button's box, which a touch screen raises to a finger's target. */
+  [data-ui-popover] > [data-part-content] > [data-part-header] > [data-part-actions] {
+    --slotted-control-fine-height-sm: var(--slotted-control-height-sm, 30px);
+
+    align-items: center;
+    display: flex;
+    gap: var(--slotted-space-2, 0.25rem);
+    grid-column: 2;
+    grid-row: 1;
+    margin-block-start: calc(-1 * var(--slotted-space-2, 0.25rem));
+  }
+
+  [data-ui-popover]
+    > [data-part-content]
+    > [data-part-header]:has(> [data-part-actions])
+    > [data-part-close] {
+    grid-column: 3;
+  }
+
+  /**
+   * A centred header (`align="center"`): the close button before the title, the title and its
+   * description in the middle, the actions after it, the bar a phone app draws over its content.
+   * The two side tracks share what the middle leaves, so the title stands on the panel's centre
+   * whatever each side holds. The `:not` outweighs the column rules written for the parts a
+   * header holds.
+   */
+  [data-ui-popover]
+    > [data-part-content]
+    > [data-part-header][data-align='center']:not([data-align='start']) {
+    grid-template-columns:
+      minmax(var(--slotted-control-height-sm, 30px), 1fr)
+      minmax(0, auto)
+      minmax(var(--slotted-control-height-sm, 30px), 1fr);
+  }
+
+  [data-ui-popover]
+    > [data-part-content]
+    > [data-part-header][data-align='center']:not([data-align='start'])
+    > :is([data-part-title], [data-part-description]) {
+    grid-column: 2;
+    text-align: center;
+  }
+
+  [data-ui-popover]
+    > [data-part-content]
+    > [data-part-header][data-align='center']:not([data-align='start'])
+    > [data-part-close] {
+    grid-column: 1;
+    justify-self: start;
+    margin-inline: calc(-1 * var(--slotted-space-3, 0.375rem)) 0;
+  }
+
+  [data-ui-popover]
+    > [data-part-content]
+    > [data-part-header][data-align='center']:not([data-align='start'])
+    > [data-part-actions] {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  /* A close button written in a centred header is the sheet's way out: the automatic footer
+     would be a second one. */
+  [data-ui-popover]
+    > [data-part-content]:has(> [data-part-header][data-align='center'] > [data-part-close])
+    > [data-part-footer][data-automatic] {
+    display: none;
+  }
+
   /**
    * The only part that scrolls, so it clips what its content draws past its
    * own box. The space above it is its own padding, not the header's: as the
@@ -575,7 +655,23 @@
   }
 
   [data-ui-popover][data-presentation='sheet'] > [data-part-content] {
+    /* The sheet's inset at every size, the drawer's and the action sheet's: the sheets line up. */
+    --_inset-inline: var(--slotted-space-7, 1.25rem);
+
     padding-block-start: var(--slotted-target-min, 24px);
+  }
+
+  /**
+   * A part of the consumer's own in the panel — not the header, the body or
+   * the footer — keeps its own height. The panel is as tall as the sheet's
+   * highest stop, which is read from the parts: stretched into that height, a
+   * panel once read too tall measured the stretch as content and never came
+   * back down. The body still fills its row and scrolls.
+   */
+  [data-ui-popover][data-sheet='body']
+    > [data-part-content]
+    > :not([data-part-header], [data-part-body], [data-part-footer], [data-part-grip]) {
+    align-self: start;
   }
 
   /* The grip is out of the rows, so a consumer's one child is still one. */

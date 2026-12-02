@@ -153,6 +153,7 @@ export {
   EMPTY_SEGMENTS,
   isComplete,
   isTimeComplete,
+  segmentInputKeys,
   segmentsOf,
   segmentsOfTime,
   stepSegment,

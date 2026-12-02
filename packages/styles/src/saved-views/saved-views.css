@@ -214,6 +214,63 @@
     padding: var(--slotted-space-2, 0.25rem);
   }
 
+  /**
+   * A bottom sheet is the screen's width: the list takes it, rather than a
+   * popover's measure at its start. Its marks stand at the sheet's inset on
+   * both sides — the rows' own inset makes up the rest at the start, and the
+   * actions keep as much at the end — while a row's ground stays even.
+   */
+  [data-presentation='sheet'] [data-ui-saved-views][data-part-panel] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: calc(var(--slotted-space-7, 1.25rem) - var(--slotted-space-4, 0.5rem));
+  }
+
+  [data-presentation='sheet'] [data-ui-saved-views][data-part-panel] [data-part-actions] {
+    margin-inline-end: var(--slotted-space-4, 0.5rem);
+  }
+
+  [data-presentation='sheet']
+    [data-ui-saved-views][data-part-panel]
+    :is([data-part-form], [data-part-confirm]) {
+    padding-inline: var(--slotted-space-4, 0.5rem);
+  }
+
+  /**
+   * Save as new view… and Save are the popover's own footer, beside the panel:
+   * its rule, inset and padding are every footer's. In a bottom sheet the two
+   * split the width at the size a finger takes, and the forms drop the sunken
+   * ground, which inside a sheet read as a second panel, their two buttons
+   * splitting the width the same way.
+   */
+  [data-presentation='sheet']
+    [data-part-content]:has(> [data-ui-saved-views][data-part-panel])
+    > [data-part-footer],
+  [data-presentation='sheet']
+    [data-ui-saved-views][data-part-panel]
+    :is([data-part-form], [data-part-confirm])
+    > [data-buttons] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--slotted-space-4, 0.5rem);
+  }
+
+  [data-presentation='sheet']
+    [data-part-content]:has(> [data-ui-saved-views][data-part-panel])
+    > [data-part-footer]
+    button,
+  [data-presentation='sheet']
+    [data-ui-saved-views][data-part-panel]
+    :is([data-part-form], [data-part-confirm])
+    button {
+    min-block-size: var(--slotted-target-comfortable, 44px);
+  }
+
+  [data-presentation='sheet']
+    [data-ui-saved-views][data-part-panel]
+    :is([data-part-form], [data-part-confirm]) {
+    background: none;
+  }
+
   [data-ui-saved-views][data-part-panel] > [data-part-list] {
     display: grid;
     gap: var(--slotted-space-1, 0.125rem);
@@ -388,17 +445,6 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--slotted-space-3, 0.375rem);
-  }
-
-  /** Save as new view… then Save, at the inline end, under a rule. */
-  [data-ui-saved-views][data-part-panel] > [data-part-footer] {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--slotted-space-3, 0.375rem);
-    padding-block-start: var(--slotted-space-4, 0.5rem);
-    border-block-start: var(--slotted-border-width-thin, 1px) solid
-      var(--slotted-border-subtle, transparent);
   }
 
   @media (forced-colors: active) {

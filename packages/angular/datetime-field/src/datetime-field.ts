@@ -18,6 +18,7 @@ import {
   parseDuration,
   resolveRelativeDateTime,
   segmentsOfDateTime,
+  segmentInputKeys,
   stepSegment,
   toISODateTime,
   typeDayPeriod,
@@ -206,6 +207,12 @@ export interface DateTimeFieldChangeRequest extends ChangeRequest<PlainDateTime 
                   data-part="segment"
                   data-part-segment=""
                   role="spinbutton"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  [attr.contenteditable]="editable() ? 'true' : null"
+                  [attr.enterkeyhint]="editable() ? 'next' : null"
+                  [attr.inputmode]="editable() ? inputModeOf(part.type) : null"
                   [attr.data-field]="part.type"
                   [attr.data-half]="halfOf(part.type)"
                   [attr.data-placeholder]="valueOf(part.type) === null ? '' : null"
@@ -266,6 +273,7 @@ export interface DateTimeFieldChangeRequest extends ChangeRequest<PlainDateTime 
     'data-part-root': '',
     '(mousedown)': 'onRootMouseDown($event)',
     '(keydown)': 'onKeyDown($event)',
+    '(beforeinput)': 'onBeforeInput($event)',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-calendar]': 'resolvedCalendar()',
@@ -567,7 +575,7 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
     this.resolvedDisabled() === true ? 'true' : null,
   );
 
-  private readonly editable = computed(
+  protected readonly editable = computed(
     () => this.resolvedDisabled() !== true && this.resolvedReadOnly() !== true,
   );
 
@@ -730,7 +738,7 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
    * editable" guard an application writes, and `preventDefault` alone does not
    * help: a shortcut handler reads the key, not the default.
    */
-  private consume(event: KeyboardEvent) {
+  private consume(event: Event) {
     event.preventDefault();
     event.stopPropagation();
   }
@@ -748,6 +756,39 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
     const name = segment?.dataset['field'] as SegmentFieldName | undefined;
     if (name === undefined) return;
 
+    this.press(name, event.key, event.altKey, event);
+  }
+
+  /**
+   * What a phone's keyboard types. A phone's keyboard reports `Unidentified`
+   * on `keydown`, so its text arrives here. The segment is editable so that
+   * the keyboard opens, and its text stays the field's: the platform's own
+   * edit is refused, and each key it carries is pressed in the segment that
+   * has focus by then, since a digit that fills one segment moves focus to
+   * the next.
+   */
+  protected onBeforeInput(event: InputEvent) {
+    const segment = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+      '[data-part="segment"]',
+    );
+    const name = segment?.dataset['field'] as SegmentFieldName | undefined;
+    if (name === undefined) return;
+
+    event.preventDefault();
+    if (!this.editable()) return;
+
+    for (const key of segmentInputKeys(event)) {
+      this.press(this.focusedField() ?? name, key, false, event);
+    }
+  }
+
+  /** The keyboard a phone opens on a segment: letters for the day period, numbers elsewhere. */
+  protected inputModeOf(name: SegmentFieldName): string {
+    return name === 'dayPeriod' ? 'text' : 'numeric';
+  }
+
+  /** A key acted on in a segment, from a hardware keyboard or a phone's. */
+  private press(name: SegmentFieldName, key: string, alt: boolean, event: Event) {
     /* An inline direction is a physical pair of keys and a logical order, so
        the arrow that walks forward is the one pointing along the writing
        direction rather than the one pointing right. It walks the whole row,
@@ -756,12 +797,12 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
 
-    if (event.key === forward) {
+    if (key === forward) {
       this.consume(event);
       this.moveBy(name, 1);
       return;
     }
-    if (event.key === backward) {
+    if (key === backward) {
       this.consume(event);
       this.moveBy(name, -1);
       return;
@@ -774,18 +815,18 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
      * its panel with `Alt`+`ArrowDown`, and a segment that stepped on it would
      * eat the only shortcut the surface has.
      */
-    if (event.altKey) return;
+    if (alt) return;
 
-    if ((this.relative() ?? this.defaults.relative) && isRelativeKey(event.key)) {
+    if ((this.relative() ?? this.defaults.relative) && isRelativeKey(key)) {
       this.consume(event);
-      this.expression.set(event.key);
+      this.expression.set(key);
       return;
     }
 
     const held = this.segments();
     const reference = this.reference();
 
-    switch (event.key) {
+    switch (key) {
       case 'ArrowUp':
         this.consume(event);
         this.commit(stepSegment(held, name, 1, reference), 'keyboard', event);
@@ -821,8 +862,8 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
 
     /* The day period holds two words rather than digits, and the platform's own
        control takes it by the first letter of either. */
-    if (name === 'dayPeriod' && /^\p{L}$/u.test(event.key)) {
-      const typed = typeDayPeriod(held, event.key, this.format().time);
+    if (name === 'dayPeriod' && /^\p{L}$/u.test(key)) {
+      const typed = typeDayPeriod(held, key, this.format().time);
       if (typed === null) return;
       this.consume(event);
       this.commit(typed.segments, 'keyboard', event);
@@ -830,12 +871,18 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
       return;
     }
 
-    if (/^\d$/.test(event.key)) {
+    if (/^\d$/.test(key)) {
       this.consume(event);
-      const typed = typeDigit(held, name, Number(event.key), this.format().time, reference);
+      const typed = typeDigit(held, name, Number(key), this.format().time, reference);
       this.commit(typed.segments, 'keyboard', event);
       if (typed.advance) this.moveBy(name, 1);
     }
+  }
+
+  private focusedField(): SegmentFieldName | undefined {
+    return this.element.querySelector<HTMLElement>('[data-part="segment"]:focus')?.dataset[
+      'field'
+    ] as SegmentFieldName | undefined;
   }
 
   protected onExpressionInput(event: Event) {

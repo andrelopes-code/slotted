@@ -107,7 +107,7 @@
   "focus": {
     "initial": "the first enabled item; the cancel when that item has tone=danger, which is the least destructive action the dialog pattern's first note recommends; with no cancel, the first enabled item that is not danger; with none, the panel itself",
     "override": "initialFocus names another element, or false to move nothing for a sheet that stands open beside the reader's work; finalFocus names where focus returns, or false",
-    "pointer": "a mouse or a pen over an item moves focus to it, so exactly one item is highlighted whichever device is driving — menu's model. A touch does not move focus before its click",
+    "pointer": "a mouse or a pen over an item moves focus to it and lights the row it is over; otherwise the highlight follows keyboard focus (focus-visible), so the action the sheet focuses as it opens is not lit when a tap opened the sheet. A touch does not move focus before its click",
     "contain": "while modal, from @slotted/core/focus. A non-modal sheet contains nothing",
     "restore": "the element that held focus when the sheet opened, or its nearest connected ancestor. Not after outsidePress on a non-modal sheet, because the reader pressed somewhere on the live page and taking focus back would fight them. On a modal sheet the press lands on the scrim, which belongs to the sheet, and focus returns as after the cancel"
   },
@@ -157,7 +157,7 @@
     "label": "the item's words; it wraps and never truncates",
     "description": "the item's second line, muted",
     "separator": "an hr between runs of items, role=separator",
-    "footer": "the band that holds the cancel, on --slotted-surface-sunken, carrying the bottom safe-area inset",
+    "footer": "the band that holds the cancel, on the sheet's surface under a rule, carrying the bottom safe-area inset; the cancel is an outlined button, as button's outline variant draws it",
     "cancel": "a native button that asks to close with the reason dismiss. Never disabled, because a sheet that cannot be left is a trap"
   },
   "geometry": {

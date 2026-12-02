@@ -1,5 +1,7 @@
 import '@slotted/styles/dialog/dialog.css';
+import '@slotted/styles/sheet/sheet.css';
 
+import { SHEET_QUERY } from '@slotted/core/extent';
 import { dialogMessages } from '@slotted/core/i18n';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
@@ -17,6 +19,7 @@ import {
 } from 'react';
 
 import { useMessages } from '../i18n';
+import { useMediaQuery } from '../picker-panel/use-media-query';
 import { useDialogDefaults } from './dialog-defaults';
 import type {
   AlertDialogProps,
@@ -81,6 +84,7 @@ function DialogFamily({
   open,
   outsidePress,
   placement,
+  presentation,
   ref,
   scroll,
   size,
@@ -115,6 +119,14 @@ function DialogFamily({
   const resolvedPlacement = placement ?? defaults.placement;
   const resolvedScroll = scroll ?? defaults.scroll;
   const resolvedSurface = surface ?? defaults.surface;
+  const resolvedPresentation = presentation ?? defaults.presentation;
+  /* A sheet is modal, and as tall as its content: a layer the page stays reachable
+     under, or a panel asked to fill the layer, is a dialog at every size. */
+  const sheet = useMediaQuery(
+    resolvedModal && resolvedPresentation === 'auto' && resolvedFullScreen !== 'always'
+      ? SHEET_QUERY
+      : null,
+  );
 
   /**
    * The status rather than a boolean. `entering` is one frame long and it is
@@ -292,6 +304,8 @@ function DialogFamily({
         nodes.current.trigger = node;
       },
       scroll: resolvedScroll,
+      settle: () => presence.current?.finish(),
+      sheet,
       size: resolvedSize,
       surface: resolvedSurface,
       t,
@@ -328,6 +342,7 @@ function DialogFamily({
       resolvedSize,
       setFullscreen,
       resolvedSurface,
+      sheet,
       status,
       t,
       titleRendered,

@@ -70,7 +70,7 @@ export function PickerRangeHead({ end, span, start }: PickerRangeHeadProps) {
         />
       </div>
 
-      <PickerHalf half={end} />
+      <PickerHalf half={end} span={span.empty ? undefined : span.text} />
     </div>
   );
 }
@@ -95,7 +95,13 @@ export function PickerHalfButton({
   );
 }
 
-function PickerHalf({ half }: { readonly half: PickerHalfView }) {
+interface PickerHalfProps {
+  readonly half: PickerHalfView;
+  /** The run's length, written in End's label row where the span with its steppers is away. */
+  readonly span?: string | undefined;
+}
+
+function PickerHalf({ half, span }: PickerHalfProps) {
   const id = useId();
 
   return (
@@ -111,6 +117,11 @@ function PickerHalf({ half }: { readonly half: PickerHalfView }) {
       <span data-part="half-label" data-part-half-label="" id={id}>
         {half.label}
       </span>
+      {span === undefined ? null : (
+        <span data-part="half-span" data-part-half-span="">
+          {span}
+        </span>
+      )}
       <span data-part="half-meta" data-part-half-meta="">
         {half.meta}
       </span>

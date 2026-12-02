@@ -414,7 +414,17 @@ export class SlActionSheetItem implements AfterViewInit {
   standalone: true,
   host: { 'data-part': 'footer', 'data-part-footer': '' },
 })
-export class SlActionSheetFooter {}
+export class SlActionSheetFooter implements OnInit, OnDestroy {
+  protected readonly sheet = inject(SlActionSheet);
+
+  ngOnInit() {
+    this.sheet.hasFooter.set(true);
+  }
+
+  ngOnDestroy() {
+    this.sheet.hasFooter.set(false);
+  }
+}
 
 /**
  * The explicit way out, on the consumer's own `button`. Never disabled: a sheet

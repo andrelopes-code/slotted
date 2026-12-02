@@ -87,8 +87,8 @@ export class PickerLayer {
       const panel = layer?.querySelector<HTMLElement>(':scope > [data-part="content"]') ?? null;
       if (layer == null || panel === null || !this.sheet()) return;
 
+      /* One scroll with its content, as a drawer's: the footer stays on the foot of the screen. */
       const handle = attachContentSheet(layer, panel, {
-        body: () => panel,
         isOpen: () => untracked(this.isOpen),
         onClose: () => this.setOpen(false, 'pointer', null),
         onHidden: () => presence.finish(),

@@ -42,6 +42,10 @@ const NOT_FIELDS = new Map([
     '[data-ui-collapsible] > [data-collapsible-more]:not([data-ui])',
     'a button over the end of a peeking panel',
   ],
+  [
+    '[data-ui-action-sheet] [data-part-cancel]',
+    'an outlined button on the sheet footer: its ground is the band it stands on',
+  ],
   ['[data-ui-kbd]', 'a key cap: the raised ground above its rim is what says the word is a key'],
   ['[data-ui-listbox]', 'a list on the page surface, not a field'],
   ['[data-ui-tree]', 'a list on the page surface, not a field'],

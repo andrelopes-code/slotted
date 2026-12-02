@@ -105,6 +105,9 @@ export class SlPickerRangeHead {}
   standalone: true,
   template: `
     <span data-part="half-label" data-part-half-label="" [attr.id]="id">{{ label() }}</span>
+    @if (span() !== undefined) {
+      <span data-part="half-span" data-part-half-span="">{{ span() }}</span>
+    }
     <span data-part="half-meta" data-part-half-meta="">{{ meta() }}</span>
     <span
       data-part="half-value"
@@ -132,6 +135,8 @@ export class SlPickerHalf {
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly label = input.required<string>();
   readonly meta = input.required<string>();
+  /** The run's length, written in End's label row where the span with its steppers is away. */
+  readonly span = input<string | undefined>(undefined);
 
   /** Pressing or focusing anywhere in the half makes it the end being chosen. */
   readonly entered = output();

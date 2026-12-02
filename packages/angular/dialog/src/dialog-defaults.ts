@@ -49,6 +49,14 @@ export type DialogMount = 'active' | 'lazy' | 'eager';
  */
 export type DialogFullScreen = 'never' | 'narrow' | 'always';
 
+/**
+ * How a modal layer is drawn. `auto` is a bottom sheet under
+ * `(max-width: 480px) and (pointer: coarse)` and a dialog everywhere else;
+ * `dialog` is a dialog at every size. A non-modal layer, and a panel asked to
+ * fill the layer (`fullScreen="always"`), is a dialog under both.
+ */
+export type DialogPresentation = 'dialog' | 'auto';
+
 /** Whether a dismissal source closes the layer. */
 export type DialogDismissPolicy = 'close' | 'none';
 
@@ -109,6 +117,7 @@ export interface DialogDefaults {
   mount: DialogMount;
   outsidePress: DialogDismissPolicy;
   placement: DialogPlacement;
+  presentation: DialogPresentation;
   scroll: DialogScroll;
   size: DialogSize;
   surface: DialogSurface;
@@ -122,6 +131,7 @@ const FALLBACK: DialogDefaults = {
   mount: 'active',
   outsidePress: 'close',
   placement: 'center',
+  presentation: 'auto',
   scroll: 'content',
   size: 'md',
   surface: 'panel',

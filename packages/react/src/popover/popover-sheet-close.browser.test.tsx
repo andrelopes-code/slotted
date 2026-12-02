@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   Popover,
+  PopoverActions,
   PopoverBody,
   PopoverClose,
   PopoverContent,
@@ -30,6 +31,20 @@ const HEADED = (
     <PopoverHeader>
       <PopoverTitle>Committed income</PopoverTitle>
       <PopoverClose />
+    </PopoverHeader>
+    <PopoverBody>Text</PopoverBody>
+  </PopoverContent>
+);
+
+/* The bar a phone app draws over its content: close, a centred title, a reload. */
+const CENTRED = (
+  <PopoverContent>
+    <PopoverHeader align="center">
+      <PopoverClose />
+      <PopoverTitle>Committed income</PopoverTitle>
+      <PopoverActions>
+        <button type="button">Reload</button>
+      </PopoverActions>
     </PopoverHeader>
     <PopoverBody>Text</PopoverBody>
   </PopoverContent>
@@ -79,6 +94,29 @@ describe('the close control of a popover sheet', () => {
     close.click();
 
     await expect.poll(() => document.querySelector('[data-part="content"]')).toBeNull();
+  });
+
+  it('stands before a centred title, with the actions after it and no second way out', async () => {
+    await page.viewport(393, 852);
+    await open(CENTRED);
+    const header = document.querySelector<HTMLElement>('[data-part="header"]')!;
+    const close = header.querySelector<HTMLElement>('[data-part="close"]')!;
+    const title = header.querySelector<HTMLElement>('[data-part="title"]')!;
+    const actions = header.querySelector<HTMLElement>('[data-part="actions"]')!;
+    const centre = (box: DOMRect) => box.left + box.width / 2;
+
+    expect(header.dataset['align']).toBe('center');
+    expect(close.getBoundingClientRect().right).toBeLessThanOrEqual(
+      title.getBoundingClientRect().left,
+    );
+    expect(actions.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      title.getBoundingClientRect().right,
+    );
+    expect(
+      Math.abs(centre(title.getBoundingClientRect()) - centre(header.getBoundingClientRect())),
+    ).toBeLessThanOrEqual(1);
+    const automatic = document.querySelector<HTMLElement>('[data-part="footer"][data-automatic]');
+    expect(automatic === null || getComputedStyle(automatic).display === 'none').toBe(true);
   });
 
   it('adds none to a footer of the consumer', async () => {

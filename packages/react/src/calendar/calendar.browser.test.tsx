@@ -375,3 +375,15 @@ function renderMonth({ dir, ...props }: CalendarProps) {
     </div>,
   );
 }
+
+/* The suite's screen is a touch screen: the page triggers were 38 pixels and the heading 19. */
+describe('the navigation under a finger', () => {
+  it('gives the page triggers and the heading a finger’s target', () => {
+    render(<Calendar aria-label="Due date" defaultFocusedDate={plainDate(2026, 9, 9)} />);
+
+    for (const part of ['previous', 'heading', 'next']) {
+      const box = document.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+});

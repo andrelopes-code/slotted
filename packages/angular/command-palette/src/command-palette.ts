@@ -150,6 +150,7 @@ export class SlCommandPaletteEmpty {
         [initialFocus]="inputElement()"
         fullScreen="narrow"
         placement="top"
+        presentation="dialog"
         surface="plain"
       >
         <!-- The dialog takes its name from a title it points at; the title is

@@ -78,7 +78,14 @@ const anatomy: AnatomyRow[] = [
     element: 'the element carrying slPopoverFooter',
     required: false,
     purpose:
-      'The actions row, separated from the body by a rule and kept under it. A sheet with no footer written draws one holding a full-width secondary Close button.',
+      'The actions row, separated from the body by a rule and kept under it. Every action of the panel goes here, Save, Apply and Clear included, also when the rest of the panel is a composition of your own inside slPopoverContent. A sheet with no footer written draws one holding a full-width secondary Close button, the footer for content with nothing to act on, such as a help text. A row of actions written anywhere but slPopoverFooter stands above that Close as a second footer.',
+  },
+  {
+    part: 'actions',
+    element: 'the element carrying slPopoverActions',
+    required: false,
+    purpose:
+      'One or two actions of the header, such as a reload, on the title\u2019s row: after the title and before the close button, or at the end of a centred header.',
   },
   {
     part: 'close',
@@ -236,7 +243,14 @@ const api = apiRows([
     "'popover' | 'auto'",
     'popover',
     'slPopover',
-    'auto presents the panel as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, with a scrim, a grip and focus held in it, headed by slPopoverTitle or by the panel’s aria-label. A touch anywhere on it, or a mouse on the grip, moves the sheet, as every bottom sheet moves, and a release past the threshold closes it by the same slide down as its scrim, Escape and the full-width Close. It reads the --slotted-sheet-* tokens every bottom sheet reads.',
+    'auto presents the panel as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, with a scrim, a grip and focus held in it, headed by slPopoverTitle or by the panel’s aria-label. A touch anywhere on it, or a mouse on the grip, moves the sheet, as every bottom sheet moves, and a release past the threshold closes it by the same slide down as its scrim, Escape and the full-width Close. It reads the --slotted-sheet-* tokens every bottom sheet reads. A panel with actions writes them in slPopoverFooter, which replaces the sheet’s Close footer; the footer row below states the rule.',
+  ],
+  [
+    'align',
+    "'start' | 'center'",
+    'start',
+    'slPopoverHeader',
+    'center sets the title in the middle, the slPopoverClose before it and slPopoverActions after it, the bar a phone app draws over its content. A centred header draws the slPopoverClose written in it in a sheet too, where a header set at the start draws none.',
   ],
   [
     'disabled',

@@ -25,6 +25,7 @@ import { Glyph, Icon } from '../icon';
 import { useSheet } from '../sheet/use-sheet';
 import { usePopover, usePopoverReposition } from './popover';
 import type {
+  PopoverActionsProps,
   PopoverAnchorProps,
   PopoverArrowProps,
   PopoverBodyProps,
@@ -624,7 +625,7 @@ function SheetFooter() {
   const popover = usePopover();
 
   return (
-    <div data-part="footer" data-part-footer="">
+    <div data-automatic="" data-part="footer" data-part-footer="">
       <PopoverClose
         render={({ children, ...props }) => (
           <Button
@@ -644,15 +645,36 @@ function SheetFooter() {
   );
 }
 
-/** Whether a part stands in the header, where a sheet draws no close control. */
-const InHeader = createContext(false);
+/**
+ * The alignment of the header a part stands in, or null outside one. A sheet draws no close
+ * control in a header set at the start; a centred header draws the one the consumer wrote.
+ */
+const InHeader = createContext<'start' | 'center' | null>(null);
 
 /** The title, the description and the close control, on the row that stays put. */
-export function PopoverHeader({ children, ref, render, ...nativeProps }: PopoverHeaderProps) {
+export function PopoverHeader({
+  align = 'start',
+  children,
+  ref,
+  render,
+  ...nativeProps
+}: PopoverHeaderProps) {
   const rootProps: HTMLAttributes<HTMLElement> = {
     ...nativeProps,
-    children: <InHeader.Provider value>{children}</InHeader.Provider>,
+    children: <InHeader.Provider value={align}>{children}</InHeader.Provider>,
     ...{ 'data-part': 'header', ...selectorKeyProps('part', 'header') },
+    ...(align === 'center' ? { 'data-align': 'center' } : {}),
+  };
+  if (render !== undefined) return render(rootProps);
+  return <div {...rootProps} ref={ref} />;
+}
+
+/** One or two actions of the header beside the title, such as a reload. */
+export function PopoverActions({ children, ref, render, ...nativeProps }: PopoverActionsProps) {
+  const rootProps: HTMLAttributes<HTMLElement> = {
+    ...nativeProps,
+    children,
+    ...{ 'data-part': 'actions', ...selectorKeyProps('part', 'actions') },
   };
   if (render !== undefined) return render(rootProps);
   return <div {...rootProps} ref={ref} />;
@@ -775,7 +797,7 @@ export function PopoverClose({ children, ref, render, ...nativeProps }: PopoverC
   );
 
   /* A sheet is left by its grip, the scrim and the footer's "Close", within reach of the thumb. */
-  if (inHeader && popover.sheet) return null;
+  if (inHeader === 'start' && popover.sheet) return null;
 
   const rootProps = keyedProps({
     ...nativeProps,

@@ -116,15 +116,17 @@ describe('the grip of a bottom sheet', () => {
 });
 
 describe('the close control of a bottom sheet', () => {
-  function closable(props: Partial<DrawerProps> & { footer?: boolean } = {}) {
-    const { footer = false, ...drawer } = props;
+  function closable(
+    props: Partial<DrawerProps> & { align?: 'start' | 'center'; footer?: boolean } = {},
+  ) {
+    const { align = 'start', footer = false, ...drawer } = props;
     render(
       <Drawer open side="bottom" size="content" {...drawer}>
         <DrawerPanel>
           <DrawerResizer />
-          <DrawerHeader>
-            <DrawerTitle>Choose</DrawerTitle>
+          <DrawerHeader align={align}>
             <DrawerClose />
+            <DrawerTitle>Choose</DrawerTitle>
           </DrawerHeader>
           <DrawerBody>
             <p style={{ blockSize: 200, margin: 0 }}>Body</p>
@@ -171,6 +173,30 @@ describe('the close control of a bottom sheet', () => {
 
     expect(document.querySelectorAll('[data-part="close"]')).toHaveLength(0);
     expect(document.querySelectorAll('[data-part="footer"]')).toHaveLength(1);
+  });
+
+  /* The bar a phone app draws over its content: the close before the title, which stands centred. */
+  it('stands before a centred title when the header is centred, in a bottom sheet too', async () => {
+    closable({ align: 'center' });
+    await frames(45);
+    const header = document.querySelector<HTMLElement>('[data-part="header"]')!;
+    const close = header.querySelector<HTMLElement>('[data-part="close"]')!;
+    const title = header.querySelector<HTMLElement>('[data-part="title"]')!;
+    const centre = (box: DOMRect) => box.left + box.width / 2;
+
+    expect(header.dataset['align']).toBe('center');
+    /* The suite's screen is a touch screen: a finger's target, as every control there. */
+    expect(close.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(close.getBoundingClientRect().right).toBeLessThanOrEqual(
+      title.getBoundingClientRect().left,
+    );
+    expect(
+      Math.abs(centre(title.getBoundingClientRect()) - centre(header.getBoundingClientRect())),
+    ).toBeLessThanOrEqual(1);
+    expect(getComputedStyle(title).textAlign).toBe('center');
+    /* The close it holds is the way out: no second one in an automatic footer. */
+    const automatic = document.querySelector<HTMLElement>('[data-part="footer"][data-automatic]');
+    expect(automatic === null || getComputedStyle(automatic).display === 'none').toBe(true);
   });
 
   it('stays in the header of a side drawer', async () => {
@@ -277,3 +303,53 @@ function contentWidth(element: HTMLElement) {
 
   return element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
 }
+
+/**
+ * The dim under scrimFrom follows the sheet: none up to the highest stop under
+ * scrimFrom and whole at it, growing with the position between them. Toggled at
+ * the crossing, it blinked a dim already whole, and raced the dim of a travel.
+ */
+describe('the dim of a sheet with scrimFrom', () => {
+  it('grows with the position from the stop under scrimFrom to scrimFrom', async () => {
+    render(
+      <Drawer
+        defaultExtent={0.25}
+        modal={false}
+        open
+        scrimFrom={0.6}
+        side="bottom"
+        snapPoints={[0.25, 0.6, 1]}
+      >
+        <DrawerPanel>
+          <DrawerResizer />
+          <DrawerHeader>
+            <DrawerTitle>Places</DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody>
+            <p style={{ blockSize: 1200, margin: 0 }}>Places</p>
+          </DrawerBody>
+        </DrawerPanel>
+      </Drawer>,
+    );
+    await frames(45);
+    const layer = document.querySelector<HTMLElement>('[data-ui="drawer"][data-sheet]')!;
+    const backdrop = layer.querySelector<HTMLElement>(':scope > [data-part="backdrop"]')!;
+    const dim = () => Number(getComputedStyle(backdrop, '::before').opacity);
+    const at = async (fraction: number) => {
+      layer.style.scrollSnapType = 'none';
+      layer.scrollTop = Math.round(fraction * layer.clientHeight);
+      await frames(4);
+    };
+
+    expect(dim()).toBeCloseTo(0, 1);
+
+    await at(0.425);
+
+    expect(dim()).toBeGreaterThan(0.35);
+    expect(dim()).toBeLessThan(0.65);
+
+    await at(0.6);
+
+    expect(dim()).toBeCloseTo(1, 1);
+  });
+});

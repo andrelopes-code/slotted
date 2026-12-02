@@ -28,7 +28,7 @@ import { Field, FieldError, FieldLabel } from '../field';
 import { useMessages } from '../i18n';
 import { Glyph, Icon } from '../icon';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../menu';
-import { Popover, PopoverContent, PopoverLayer, PopoverTrigger } from '../popover';
+import { Popover, PopoverContent, PopoverFooter, PopoverLayer, PopoverTrigger } from '../popover';
 import { TextField } from '../text-field';
 import type {
   SavedViewsAction,
@@ -309,7 +309,9 @@ export function SavedViews({
       cancel: '[data-cancel]',
       'save-as': '[data-save-as]',
     }[focusTarget.part];
-    scope?.querySelector<HTMLElement>(selector)?.focus();
+    /* Save as new view… is on the popover's footer, beside the panel rather than in it. */
+    const root = focusTarget.part === 'save-as' ? panel.parentElement : scope;
+    root?.querySelector<HTMLElement>(selector)?.focus();
   });
 
   useImperativeHandle(ref, () => ({
@@ -481,6 +483,8 @@ export function SavedViews({
     >
       <Popover
         initialFocus="[aria-current='true']"
+        /* A bottom sheet on a phone, as a menu of views is everywhere else there. */
+        presentation="auto"
         onOpenChange={(next, change) => {
           /* The dismissable layer asks in the capture phase; a form open
              inside is cancelled first and the close is refused. */
@@ -534,21 +538,23 @@ export function SavedViews({
                 {state.views.map((view) => renderItem(view))}
               </ul>
               {editing?.kind === 'create' ? renderForm('create') : null}
-              <div data-part="footer" data-part-footer="">
-                <Button
-                  data-save-as=""
-                  onClick={startCreate}
-                  size="sm"
-                  tone="secondary"
-                  variant="ghost"
-                >
-                  {t('saveAs')}
-                </Button>
-                <Button disabled={active === null || !modified} onClick={save} size="sm">
-                  {t('save')}
-                </Button>
-              </div>
             </div>
+            {/* The popover's own footer, out of the panel: a sheet ends in these actions, on the
+                footer every sheet has, and draws no "Close" beside them. */}
+            <PopoverFooter render={(footer) => <div {...footer} />}>
+              <Button
+                data-save-as=""
+                onClick={startCreate}
+                size="sm"
+                tone="secondary"
+                variant="ghost"
+              >
+                {t('saveAs')}
+              </Button>
+              <Button disabled={active === null || !modified} onClick={save} size="sm">
+                {t('save')}
+              </Button>
+            </PopoverFooter>
           </PopoverContent>
         </PopoverLayer>
       </Popover>

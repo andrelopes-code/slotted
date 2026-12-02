@@ -107,6 +107,17 @@
     max-inline-size: 100%;
   }
 
+  /* A finger's target on a touch screen, as the theme gives every control there: the page
+     triggers were 38 pixels under a thumb. */
+  @media (pointer: coarse) {
+    [data-ui-calendar][data-part-root] {
+      --_trigger-size: max(
+        var(--slotted-target-comfortable, 44px),
+        calc(var(--slotted-control-height-md, 34px) - 6px)
+      );
+    }
+  }
+
   [data-ui-calendar][data-part-root][data-week-numbers] {
     --_week-number-columns: 0.75;
   }
@@ -192,6 +203,10 @@
     grid-column: 2;
     justify-self: center;
     max-inline-size: 100%;
+    /* As tall as the page triggers beside it, its words on their middle: the month and year it
+       opens were a 19-pixel strip. */
+    align-content: center;
+    min-block-size: var(--_trigger-size);
     min-inline-size: 0;
     padding: var(--slotted-space-1, 0.125rem) var(--slotted-space-3, 0.375rem);
     /* One line, whatever the locale writes: a month name that wrapped would

@@ -235,6 +235,24 @@ describe('what the frame says', () => {
 });
 
 describe('opening and closing', () => {
+  /* A sheet's layer scrolled to the focused day drew the panel open for a frame before its travel. */
+  it('moves focus into the panel without scrolling anything to it', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    render(<DateRangePicker defaultValue={RUN} locale="pt-BR" />);
+
+    open();
+    await nextFrame();
+    await nextFrame();
+
+    const days = focus.mock.contexts.flatMap((element, index) =>
+      (element as HTMLElement).matches('[data-part="day"]') ? [focus.mock.calls[index]] : [],
+    );
+    expect(document.activeElement?.matches('[data-part="day"]')).toBe(true);
+    expect(days.length).toBeGreaterThan(0);
+    expect(days).toEqual(days.map(() => [{ preventScroll: true }]));
+    focus.mockRestore();
+  });
+
   it('opens and closes from the trigger, and opens from either field with the chord', () => {
     const onOpenChange = vi.fn();
     render(<DateRangePicker locale="pt-BR" onOpenChange={onOpenChange} />);

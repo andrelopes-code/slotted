@@ -118,7 +118,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div, rendered by ActionSheetCancel',
     required: false,
     purpose:
-      'The band that holds the cancel, on the sunken surface, carrying the bottom safe-area inset where a phone’s home indicator sits.',
+      'The band that holds the cancel, on the sheet’s surface behind a rule, carrying the bottom safe-area inset where a phone’s home indicator sits.',
   },
   {
     part: 'cancel',

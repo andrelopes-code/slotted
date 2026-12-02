@@ -35,7 +35,7 @@ import {
 import type { PlainDate, PlainDateTime, PlainTime } from '@slotted/core/date';
 import { createControllable } from '@slotted/core/state';
 import { useId, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
 import { Button } from '../button';
 import { Checkbox } from '../checkbox';
@@ -44,7 +44,7 @@ import { DateRangePicker } from '../date-range-picker';
 import { DateTimePicker } from '../datetime-picker';
 import { DateTimeRangePicker } from '../datetime-range-picker';
 import { NumberField } from '../number-field';
-import { Popover, PopoverContent, PopoverLayer, PopoverTrigger } from '../popover';
+import { Popover, PopoverContent, PopoverFooter, PopoverLayer, PopoverTrigger } from '../popover';
 import { Radio, RadioGroup } from '../radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
 import { TagsInput } from '../tags-input';
@@ -383,6 +383,8 @@ function TableFilterShell({
     <Popover
       onOpenChange={(next, source) => toggle(next, source)}
       open={open}
+      /* A bottom sheet on a phone: hung from a narrow column header, the controls were out of reach. */
+      presentation="auto"
       {...(align === undefined ? {} : { align })}
       {...(collisionPadding === undefined ? {} : { collisionPadding })}
       {...(defaultOpen === undefined ? {} : { defaultOpen })}
@@ -438,7 +440,11 @@ function TableFilterShell({
                 {renderCondition(1)}
               </>
             ) : null}
+          </div>
 
+          {/* The popover's own footer, out of the panel: a sheet ends in these actions and draws
+              no "Close" beside them. */}
+          <PopoverFooter>
             <div data-part="filter-actions" data-part-filter-actions="">
               <Button
                 disabled={!isFilterActive(draft)}
@@ -453,7 +459,7 @@ function TableFilterShell({
                 {t('filterApply')}
               </Button>
             </div>
-          </div>
+          </PopoverFooter>
         </PopoverContent>
       </PopoverLayer>
     </Popover>
@@ -909,6 +915,19 @@ function SetOperand({
   const covered = shown.filter((option) => chosen.includes(option.value));
   const searching = searchable ?? options.length >= searchThreshold;
 
+  function cover(checked: boolean) {
+    const visible = shown.map((option) => option.value);
+    onChange(
+      checked
+        ? [...new Set([...chosen, ...visible])]
+        : chosen.filter((held) => !visible.includes(held)),
+    );
+  }
+
+  function hold(value: string, checked: boolean) {
+    onChange(checked ? [...chosen, value] : chosen.filter((held) => held !== value));
+  }
+
   return (
     <>
       {searching ? (
@@ -937,18 +956,18 @@ function SetOperand({
         </p>
       ) : (
         <div data-part="filter-list" data-part-filter-list="" id={`${base}-list`}>
-          <div data-covering="" data-part="filter-option" data-part-filter-option="">
+          <div
+            data-covering=""
+            data-part="filter-option"
+            data-part-filter-option=""
+            onClick={(event) => {
+              pressRow(event, () => cover(covered.length !== shown.length));
+            }}
+          >
             <Checkbox
               checked={covered.length > 0 && covered.length === shown.length}
               indeterminate={covered.length > 0 && covered.length < shown.length}
-              onCheckedChange={(checked) => {
-                const visible = shown.map((option) => option.value);
-                onChange(
-                  checked
-                    ? [...new Set([...chosen, ...visible])]
-                    : chosen.filter((held) => !visible.includes(held)),
-                );
-              }}
+              onCheckedChange={cover}
             >
               {t('filterSelectAll')}
             </Checkbox>
@@ -956,16 +975,19 @@ function SetOperand({
           </div>
 
           {shown.map((option) => (
-            <div data-part="filter-option" data-part-filter-option="" key={option.value}>
+            <div
+              data-part="filter-option"
+              data-part-filter-option=""
+              key={option.value}
+              onClick={(event) => {
+                pressRow(event, () => hold(option.value, !chosen.includes(option.value)));
+              }}
+            >
               <Checkbox
                 checked={chosen.includes(option.value)}
-                onCheckedChange={(checked) =>
-                  onChange(
-                    checked
-                      ? [...chosen, option.value]
-                      : chosen.filter((held) => held !== option.value),
-                  )
-                }
+                onCheckedChange={(checked) => {
+                  hold(option.value, checked);
+                }}
               >
                 {option.label ?? option.value}
               </Checkbox>
@@ -976,4 +998,15 @@ function SetOperand({
       )}
     </>
   );
+}
+
+/**
+ * A press on a value's row, off its checkbox, toggles it: the row lights under the pointer as one
+ * target, and on a phone the box and its words alone were 94 by 20 pixels of a 393 by 44 row. A
+ * press on the checkbox is the checkbox's own.
+ */
+function pressRow(event: MouseEvent<HTMLElement>, toggle: () => void) {
+  if ((event.target as HTMLElement).closest('[data-ui="checkbox"]') !== null) return;
+
+  toggle();
 }

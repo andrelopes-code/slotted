@@ -37,14 +37,22 @@
     --_sheet-radius: var(--slotted-sheet-radius, var(--slotted-radius-lg, 8px));
     --_sheet-surface: var(--slotted-sheet-surface, var(--slotted-surface-raised, Canvas));
     --_sheet-edge: var(--slotted-border-width-thin, 1px);
-    /* The travels, resolved once: `attachSheet` reads these four. */
+    /* The travels, resolved once: `attachSheet` reads these five. */
     --_sheet-slide-duration: var(--slotted-sheet-slide-duration, var(--slotted-duration-long));
     --_sheet-slide-easing: var(--slotted-sheet-slide-easing, var(--slotted-easing-standard));
     --_sheet-exit-duration: var(--slotted-sheet-exit-duration, var(--slotted-duration-medium));
     --_sheet-exit-easing: var(--slotted-sheet-exit-easing, var(--slotted-easing-exit));
+    /* Between two open stops: soft at both ends, where the slide starts at its fastest and the exit ends at it. */
+    --_sheet-move-easing: cubic-bezier(0.4, 0, 0.2, 1);
 
     position: fixed;
     inset: 0;
+    /* What the virtual keyboard covers, which the drawer measures: the layer ends
+       above it. A padding instead grew the scroll by the keyboard, and the
+       browser's scroll to a focused field pushed the sheet past its top stop. */
+    inset-block-end: var(--slotted-keyboard-inset, 0px);
+    /* And starts where the visible area does, which the browser moves to show a focused field. */
+    inset-block-start: var(--slotted-sheet-viewport-top, 0px);
     isolation: isolate;
     display: block;
     box-sizing: border-box;
@@ -54,10 +62,11 @@
     block-size: auto;
     max-block-size: none;
     margin: 0;
-    /* What the virtual keyboard covers, which the drawer measures; the stops land above it. */
-    padding: 0 0 var(--slotted-keyboard-inset, 0px);
+    padding: 0;
     translate: none;
-    transform: none;
+    /* `initial`, not `none`: a minifier folds `translate: none` into `transform: none` and
+       drops it, and a family's own translate then moved the sheet's layer. */
+    transform: initial;
     animation: none;
     /* What `presence` holds an opening for: the travel up, and a step for it to start. */
     transition: content-visibility
@@ -66,7 +75,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scroll-snap-type: y mandatory;
-    scroll-padding-block-end: var(--slotted-keyboard-inset, 0px);
     scrollbar-width: none;
     scroll-timeline: --slotted-sheet block;
     pointer-events: none;
@@ -93,17 +101,24 @@
    */
   [data-ui][data-presentation='sheet'][data-sheet][data-open] {
     translate: none;
-    transform: none;
+    /* `initial`, not `none`: a minifier folds `translate: none` into `transform: none` and
+       drops it, and a family's own translate then moved the sheet's layer. */
+    transform: initial;
   }
 
   [data-ui][data-presentation='sheet'][data-sheet]::-webkit-scrollbar {
     display: none;
   }
 
+  /**
+   * The spacer above the panel: the layer's height, less the floor of a sheet
+   * the reader cannot dismiss (`--slotted-sheet-base`), so the scroll's edge is
+   * its lowest stop and no hand takes it below.
+   */
   [data-ui][data-presentation='sheet'][data-sheet]::before {
     content: '';
     display: block;
-    block-size: 100%;
+    block-size: calc(100% - var(--slotted-sheet-base, 0px));
   }
 
   /**
@@ -120,6 +135,12 @@
   [data-ui][data-presentation='sheet'][data-sheet][data-sheet-moving] {
     animation: slotted-sheet-hold calc(var(--_sheet-slide-duration) + var(--_sheet-exit-duration))
       step-end;
+    /* Declared too, above any family's closed rule: the animation starts a frame or more after
+       the family hides its layer while the touch's own momentum still scrolls it, and in that
+       gap the hidden layer had nothing to scroll, so its scroll fell to the bottom for one
+       frame — the panel gone and the scrim clear — and came back. */
+    content-visibility: visible !important;
+    visibility: visible !important;
   }
 
   @keyframes slotted-sheet-hold {
@@ -164,9 +185,22 @@
 
     [data-ui][data-presentation='sheet'][data-sheet]:not([data-sheet-content], [data-sheet-travel])
       > [data-part-backdrop] {
-      animation: slotted-sheet-filter linear both;
+      /* Longhands: a minifier folds `animation` and `animation-timeline` into one shorthand,
+         which Chrome rejects whole, and the scrim stopped following the sheet. */
+      animation: none;
+      animation-name: slotted-sheet-filter;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --slotted-sheet;
-      animation-range: 0px var(--slotted-sheet-floor, 100%);
+      /* Positions, not scroll offsets: a sheet with a floor scrolls that much less. The dim
+         grows over the range the controller writes, closed to the lowest stop or, under a
+         family's scrimFrom, the highest stop under it to it. */
+      animation-range: calc(var(--slotted-sheet-dim-start, 0px) - var(--slotted-sheet-base, 0px))
+        calc(
+          var(--slotted-sheet-dim-end, var(--slotted-sheet-floor, 100%)) -
+            var(--slotted-sheet-base, 0px)
+        );
     }
 
     [data-ui][data-presentation='sheet'][data-sheet] > [data-part-backdrop]::before {
@@ -175,9 +209,20 @@
       inset: 0;
       /* A decoration: unthemed, it is not painted rather than painted in a system color. */
       background: var(--slotted-sheet-scrim, var(--slotted-scrim));
-      animation: slotted-sheet-dim linear both;
+      animation: none;
+      animation-name: slotted-sheet-dim;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --slotted-sheet;
-      animation-range: 0px var(--slotted-sheet-floor, 100%);
+      /* Positions, not scroll offsets: a sheet with a floor scrolls that much less. The dim
+         grows over the range the controller writes, closed to the lowest stop or, under a
+         family's scrimFrom, the highest stop under it to it. */
+      animation-range: calc(var(--slotted-sheet-dim-start, 0px) - var(--slotted-sheet-base, 0px))
+        calc(
+          var(--slotted-sheet-dim-end, var(--slotted-sheet-floor, 100%)) -
+            var(--slotted-sheet-base, 0px)
+        );
     }
 
     [data-ui][data-presentation='sheet'][data-sheet][data-sheet-content]
@@ -199,6 +244,19 @@
       > [data-part-backdrop]::before {
       animation: none;
       opacity: var(--slotted-sheet-dim, 1);
+    }
+
+    /* Closed and still: clear. A scroll-driven animation made in a frame draws
+       nothing in it, and the one the end of a travel gave back drew the scrim
+       whole for that frame. */
+    [data-ui][data-presentation='sheet'][data-sheet]:not(
+        [data-open],
+        [data-sheet-travel],
+        [data-sheet-leaving]
+      )
+      > [data-part-backdrop]::before {
+      animation: none;
+      opacity: 0;
     }
   }
 
@@ -291,7 +349,9 @@
       0 50vh 0 0 var(--_sheet-surface);
     opacity: 1;
     translate: none;
-    transform: none;
+    /* `initial`, not `none`: a minifier folds `translate: none` into `transform: none` and
+       drops it, and a family's own translate then moved the sheet's layer. */
+    transform: initial;
     animation: none;
     transition: none;
     scroll-snap-align: end;
@@ -368,6 +428,13 @@
     scroll-snap-align: start;
   }
 
+  /* A field brought into view on focus stops clear of the header and the footer that stick over the content. */
+  [data-ui][data-presentation='sheet'][data-sheet]
+    > [data-sheet-panel]
+    :is(input, textarea, select, [contenteditable]) {
+    scroll-margin-block: calc(var(--slotted-space-12, 4rem) + var(--slotted-space-4, 1rem));
+  }
+
   [data-ui][data-presentation='sheet'][data-sheet='panel'][data-sheet-content] {
     scroll-snap-type: none;
   }
@@ -400,7 +467,9 @@
    * The footer sticks to the foot of the screen while the content scrolls. A
    * close lands the scroll at once and slides the panel with a transform, which
    * sticky positioning ignores: the travel's length holds the footer where it
-   * rested in the panel (`--slotted-sheet-travel`).
+   * rested in the panel (`--slotted-sheet-travel`). The keyboard is not in the
+   * inset: the layer already ends above it, and counted again it lifted the
+   * footer to the top of a short sheet.
    */
   [data-ui][data-presentation='sheet'][data-sheet='panel']
     > [data-sheet-panel]
@@ -410,7 +479,7 @@
     > [data-sheet-panel]
     > [data-part-footer] {
     position: sticky;
-    inset-block-end: calc(var(--slotted-keyboard-inset, 0px) - var(--slotted-sheet-travel, 0px));
+    inset-block-end: calc(0px - var(--slotted-sheet-travel, 0px));
     z-index: 1;
   }
 

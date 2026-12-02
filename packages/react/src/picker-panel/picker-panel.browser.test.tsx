@@ -160,6 +160,25 @@ describe('the sheet of a picker', () => {
     expect(document.querySelector('[inert]')).toBeNull();
   });
 
+  /* A hand pulling the sheet down scrolls the panel under its footer, which stays on the foot of the screen. */
+  it('keeps its footer over the field of a time that scrolls under it', async () => {
+    render(<DateTimePicker {...US} defaultOpen={false} aria-label="Pickup" />);
+    await userEvent.click(document.querySelector<HTMLElement>('[data-part="trigger"]')!);
+    await vi.waitFor(() => expect(positioner()?.hasAttribute('data-open')).toBe(true));
+    await arrived();
+    const layer = positioner()!;
+    const value = layer.querySelector<HTMLElement>('[data-part="time-value"]')!;
+    const footer = layer.querySelector<HTMLElement>('[data-part="footer"]')!;
+
+    layer.style.scrollSnapType = 'none';
+    layer.scrollTop -= footer.getBoundingClientRect().top - value.getBoundingClientRect().top + 8;
+    await frame();
+    const box = value.getBoundingClientRect();
+
+    expect(box.top).toBeGreaterThan(footer.getBoundingClientRect().top);
+    expect(footer.contains(document.elementFromPoint(box.left + 4, box.top + 4))).toBe(true);
+  });
+
   it('slides out on the exit tokens when it closes', async () => {
     render(<DatePicker aria-label="Due date" />);
     await userEvent.click(document.querySelector<HTMLElement>('[data-part="trigger"]')!);
@@ -215,9 +234,17 @@ function preset<V>(value: V) {
 }
 
 /** How much of a shortcut can be pressed: a point of it answers as the shortcut itself. */
+/**
+ * The rows a press reaches the shortcut on. A pill drawn shorter than a finger keeps a press area
+ * of a finger's size around it, so the rows are read past its drawn box, a reach away on each side.
+ */
 function visibleBlockSize(preset: HTMLElement) {
   const { height, left, top, width } = preset.getBoundingClientRect();
-  const rows = Array.from({ length: Math.round(height) }, (_, row) => top + row + 0.5);
+  const reach = 22;
+  const rows = Array.from(
+    { length: Math.round(height) + 2 * reach },
+    (_, row) => top - reach + row + 0.5,
+  );
 
   return rows.filter((y) => preset.contains(document.elementFromPoint(left + width / 2, y))).length;
 }

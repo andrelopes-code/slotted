@@ -195,7 +195,8 @@ export function Calendar({
   const [ownFocused, setOwnFocused] = useState<PlainDate>(opening);
   const focused = focusedDate ?? ownFocused;
   /** The focus is only moved into the DOM after a key, never on a render. */
-  const shouldRestoreFocus = useRef(false);
+  /* The focus a key or `focusDate` owes the tab stop, with the options it lands with. */
+  const shouldRestoreFocus = useRef<FocusOptions | null>(null);
 
   /**
    * Under `granularity="month"` the months of a year are where a choice is
@@ -297,7 +298,12 @@ export function Calendar({
   );
 
   const requestFocused = useCallback(
-    (next: PlainDate, reason: 'pointer' | 'keyboard', source: unknown) => {
+    (
+      next: PlainDate,
+      reason: 'pointer' | 'keyboard',
+      source: unknown,
+      focusOptions: FocusOptions = {},
+    ) => {
       const bounded = clampDate(next, min, max);
       const state = createControllable<PlainDate>({
         controlled: focusedDate,
@@ -305,7 +311,7 @@ export function Calendar({
         equals: (a, b) => isSameDate(a, b),
         onRequest: (request) => onFocusedDateChange?.(request.value, request),
       });
-      shouldRestoreFocus.current = reason === 'keyboard';
+      shouldRestoreFocus.current = reason === 'keyboard' ? focusOptions : null;
       if (state.request(bounded, reason, source)) setOwnFocused(bounded);
     },
     [focused, focusedDate, max, min, onFocusedDateChange],
@@ -334,7 +340,8 @@ export function Calendar({
    * steal the reader's place on the page.
    */
   useEffect(() => {
-    if (!shouldRestoreFocus.current) return;
+    const focusOptions = shouldRestoreFocus.current;
+    if (focusOptions === null) return;
     const root = rootRef.current;
     const stop = root?.querySelector<HTMLElement>(
       '[data-part="cell"]:not([data-outside-month]) [data-part="day"][tabindex="0"], [data-part="period"][tabindex="0"]',
@@ -346,25 +353,26 @@ export function Calendar({
        document. */
     if (stop === null || stop === undefined) {
       if (root?.querySelector('[data-part="day"][tabindex="0"]') == null) {
-        shouldRestoreFocus.current = false;
+        shouldRestoreFocus.current = null;
       }
       return;
     }
-    shouldRestoreFocus.current = false;
-    stop.focus();
+    shouldRestoreFocus.current = null;
+    stop.focus(focusOptions);
   });
 
   useImperativeHandle(
     ref,
     () => ({
-      focus: () => {
+      focus: (options?: FocusOptions) => {
         rootRef.current
           ?.querySelector<HTMLElement>(
             '[data-part="day"][tabindex="0"], [data-part="period"][tabindex="0"]',
           )
-          ?.focus();
+          ?.focus(options);
       },
-      focusDate: (date: PlainDate) => requestFocused(date, 'keyboard', undefined),
+      focusDate: (date: PlainDate, options?: FocusOptions) =>
+        requestFocused(date, 'keyboard', undefined, options),
     }),
     [requestFocused],
   );

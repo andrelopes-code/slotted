@@ -182,6 +182,20 @@
     transition: var(--_reveal);
   }
 
+  /**
+   * A finger's target on a touch screen, as the theme gives every control
+   * there: the close button, the way back and the header's actions, which take
+   * the close button's box, were 24 pixels under a thumb.
+   */
+  @media (pointer: coarse) {
+    [data-ui-drawer] {
+      --_close-size: max(
+        var(--slotted-target-comfortable, 44px),
+        min(calc(var(--_icon-size) + 2 * var(--slotted-space-2, 0.25rem)), var(--_inner-size))
+      );
+    }
+  }
+
   /** Leaving is shorter than arriving: a reader who has decided is waiting. */
   [data-ui-drawer]:not([data-open]) {
     --_slide: var(--slotted-drawer-slide-exit-duration, var(--slotted-duration-medium))
@@ -614,6 +628,33 @@
     border-start-end-radius: var(--slotted-drawer-radius-expanded, 0px);
   }
 
+  /**
+   * Under a hand the corners follow the scroll: `data-expanded` changes only
+   * when the sheet settles, and a sheet pulled down from the top kept its
+   * square corners until the release, then rounded them at once. The
+   * controller writes how far the sheet is into the last 4rem below the top
+   * (`--slotted-sheet-square`, 0 to 1), and the radius follows it with no
+   * transition to lag the hand. A travel, content read past the top and
+   * reduced motion keep `data-expanded`.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ui-drawer][data-presentation='sheet'][data-sheet][data-side='bottom']:not(
+        [data-sheet-travel],
+        [data-sheet-moving],
+        [data-sheet-content]
+      )
+      > [data-part-panel] {
+      --_square-radius: calc(
+        var(--_sheet-radius) + (var(--slotted-drawer-radius-expanded, 0px) - var(--_sheet-radius)) *
+          var(--slotted-sheet-square, 0)
+      );
+
+      border-start-start-radius: var(--_square-radius);
+      border-start-end-radius: var(--_square-radius);
+      transition: none;
+    }
+  }
+
   [data-ui-drawer][data-side='bottom'][data-expanded]
     > [data-part-panel]
     > form
@@ -725,6 +766,30 @@
   [data-ui-drawer][data-undimmed] > [data-part-backdrop] {
     opacity: 0;
     pointer-events: none;
+  }
+
+  /**
+   * A sheet's dim is the sheet's (`sheet/sheet.css`): the controller gives it
+   * the range scrimFrom names, so it is none up to the highest stop under
+   * scrimFrom and grows with the sheet's position to it. Toggling the scrim's
+   * opacity at the crossing blinked a dim already whole for a fraction of a
+   * second, and raced the dim of a travel. Without scroll-driven animations
+   * the crossing is the one signal there is, and it fades.
+   */
+  [data-ui-drawer][data-ui][data-presentation='sheet'][data-sheet][data-undimmed]
+    > [data-part-backdrop] {
+    pointer-events: none;
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    [data-ui-drawer][data-ui][data-presentation='sheet'][data-sheet] > [data-part-backdrop] {
+      transition: opacity var(--slotted-duration-short) var(--slotted-easing-standard);
+    }
+
+    [data-ui-drawer][data-ui][data-presentation='sheet'][data-sheet][data-undimmed]
+      > [data-part-backdrop] {
+      opacity: 0;
+    }
   }
 
   /* The layer is fixed over the whole viewport, so the scrim alone letting the
@@ -1333,6 +1398,77 @@
     color: var(--slotted-drawer-description-color, var(--slotted-text-muted, GrayText));
   }
 
+  /**
+   * A centred header (`align="center"`): one button before the title — the way back or the close
+   * button — the title and its description in the middle, the actions after it, the bar a phone app
+   * draws over its content. The two side tracks share what the middle leaves, so the title stands
+   * on the panel's centre whatever each side holds. The `:not` outweighs the column rules written
+   * for the parts a header holds.
+   */
+  [data-ui-drawer]
+    > [data-part-panel]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    ) {
+    grid-template-columns:
+      minmax(var(--_close-size), 1fr)
+      minmax(0, auto)
+      minmax(var(--_close-size), 1fr);
+  }
+
+  [data-ui-drawer]
+    > [data-part-panel]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    )
+    > :is([data-part-title], [data-part-description]) {
+    grid-column: 2;
+    text-align: center;
+  }
+
+  [data-ui-drawer]
+    > [data-part-panel]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    )
+    > :is([data-part-back], [data-part-close]) {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  [data-ui-drawer]
+    > [data-part-panel]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    )
+    > [data-part-actions] {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  /* The finger's target of a touch screen overhangs the title's line evenly, so the header keeps
+     the height it has without the button. */
+  @media (pointer: coarse) {
+    [data-ui-drawer]
+      > [data-part-panel]
+      > :is(form > [data-part-header], [data-part-header])
+      > :is([data-part-close], [data-part-back]) {
+      margin-block: calc(
+        (var(--_title-font-size) * var(--slotted-line-height-lg, 1.5) - var(--_close-size)) / 2
+      );
+    }
+  }
+
+  /* A close button written in a centred header is the sheet's way out: the automatic footer
+     would be a second one. */
+  [data-ui-drawer]
+    > [data-part-panel]:has(
+      > :is(form > [data-part-header], [data-part-header])[data-align='center'] > [data-part-close]
+    )
+    > [data-part-footer][data-automatic] {
+    display: none;
+  }
+
   /* ── The close button ─────────────────────────────────────────────────── */
 
   /**
@@ -1588,12 +1724,10 @@
     grid-template-rows: auto auto auto auto minmax(0, 1fr);
   }
 
-  /* `size="full"` is the screen: the footer rests at its bottom, in the row that takes what is left. */
-  [data-ui-drawer][data-sheet='panel'][data-size='full']
-    > [data-part-panel]
-    > form
-    > [data-part-footer],
-  [data-ui-drawer][data-sheet='panel'][data-size='full'] > [data-part-panel] > [data-part-footer] {
+  /* A panel taller than its content — `size="full"`, or a stop above the content's height — keeps
+     the footer at its bottom, in the row that takes what is left, not under the body mid-screen. */
+  [data-ui-drawer][data-sheet='panel'] > [data-part-panel] > form > [data-part-footer],
+  [data-ui-drawer][data-sheet='panel'] > [data-part-panel] > [data-part-footer] {
     grid-row: 5;
     align-self: end;
   }

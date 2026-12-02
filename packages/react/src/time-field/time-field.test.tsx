@@ -41,6 +41,18 @@ const typeDigits = (digits: string) => {
   for (const digit of digits) press(digit);
 };
 
+/** What a phone's keyboard sends: no key on `keydown`, and the text on `beforeinput`. */
+const typeOnPhone = (data: string | null, inputType = 'insertText') => {
+  const target = document.activeElement ?? document.body;
+  const input = new InputEvent('beforeinput', { bubbles: true, cancelable: true, data, inputType });
+  fireEvent.keyDown(target, { key: 'Unidentified' });
+  act(() => {
+    target.dispatchEvent(input);
+  });
+
+  return input;
+};
+
 const paste = (value: string) => {
   fireEvent.paste(screen.getByRole('group'), { clipboardData: { getData: () => value } });
 };
@@ -178,6 +190,30 @@ describe('the keyboard the pattern lists', () => {
     focusOn('hour');
     fireEvent.keyDown(segmentFor('hour'), { altKey: true, key: 'ArrowDown' });
     expect(text()).toEqual(['14', '30']);
+  });
+});
+
+describe('a phone keyboard', () => {
+  it('opens the number keys on the hour and the minute, and letters on the day period', () => {
+    render(<TimeField aria-label="Hora" hourCycle={12} locale="en-US" />);
+
+    expect(segmentFor('minute')).toHaveAttribute('contenteditable', 'true');
+    expect(segmentFor('minute')).toHaveAttribute('inputmode', 'numeric');
+    expect(segmentFor('dayPeriod')).toHaveAttribute('inputmode', 'text');
+  });
+
+  it('types any minute it sends, and the day period by its letter', () => {
+    const onValueChange = vi.fn();
+    render(
+      <TimeField aria-label="Hora" hourCycle={12} locale="en-US" onValueChange={onValueChange} />,
+    );
+    focusOn('hour');
+
+    const inputs = [...'0957p'].map((key) => typeOnPhone(key));
+
+    expect(text()).toEqual(['09', '57', 'PM']);
+    expect(onValueChange).toHaveBeenLastCalledWith(plainTime(21, 57), expect.anything());
+    expect(inputs.every((input) => input.defaultPrevented)).toBe(true);
   });
 });
 

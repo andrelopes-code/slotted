@@ -3,13 +3,15 @@ import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import { createFocusScope } from '@slotted/core/focus';
 import { observeKeyboardInset } from '@slotted/core/measure';
 import { createPortalRoot } from '@slotted/core/portal';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Glyph, Icon } from '../icon';
 import type { GlyphName } from '../icon';
 import { useDialog } from './dialog';
+import { DialogSheetFooter } from './dialog-sheet-footer';
+import { useDialogSheet } from './use-dialog-sheet';
 import type {
   AlertDialogActionProps,
   AlertDialogCancelProps,
@@ -147,6 +149,8 @@ export function DialogContent({
   const dialog = useDialog();
   const layer = usePortalContainer(dialog);
   const [content, setContent] = useState<HTMLElement | null>(null);
+  const [rootNode, setRootNode] = useState<HTMLElement | null>(null);
+  const [viewport, setViewport] = useState<HTMLElement | null>(null);
 
   const contentId = `${dialog.triggerId}-content`;
   const labelled = dialog.titleId !== '' && nativeProps['aria-label'] === undefined;
@@ -182,10 +186,18 @@ export function DialogContent({
      and only the values that change what the layer is re-register it. */
   const latest = useRef(dialog);
   latest.current = dialog;
-  const { back, escape, modal, open, outsidePress } = dialog;
+
+  /* Stable, so presence is not handed the node again on every render. */
+  const attachRoot = useCallback((node: HTMLDivElement | null) => {
+    setRootNode(node);
+    latest.current.registerLayer(node);
+  }, []);
+
+  const { back, escape, modal, open, outsidePress, sheet } = dialog;
   const trigger = dialog.nodes.trigger;
   useEffect(() => {
     if (content === null || !open) return;
+    if (sheet && viewport === null) return;
 
     const root = content.closest<HTMLElement>('[data-ui="dialog"]');
     if (root === null) return;
@@ -194,13 +206,13 @@ export function DialogContent({
     /* The frame is the layer and the panel is what a press is inside of: the
        scrim and the viewport around the panel are the way out. The click, not
        the pointerdown, so a selection dragged out of the panel is not a press
-       on the scrim. */
+       on the scrim. A sheet's panel is the viewport, grip included. */
     const layerHandle = createDismissableLayer(root, {
       /* A history entry is a modal layer's: a layer the page stays reachable
          under has no claim on the way back. */
       back: modal && back === 'close',
       branches,
-      content,
+      content: sheet && viewport !== null ? viewport : content,
       escape: escape === 'close',
       modal,
       onDismiss: (request) => {
@@ -236,14 +248,15 @@ export function DialogContent({
       layerHandle.destroy();
       scope.destroy();
     };
-  }, [back, content, escape, modal, open, outsidePress, trigger]);
+  }, [back, content, escape, modal, open, outsidePress, sheet, trigger, viewport]);
 
   /**
    * The virtual keyboard, while the panel can cover the layer: the layer
    * carries what the keys cover, and the stylesheet ends a full-screen panel's
-   * rows above them. A centerd panel reads nothing from it.
+   * rows above them, as a sheet's layer ends above them. A centerd panel
+   * reads nothing from it.
    */
-  const coversLayer = dialog.fullScreen !== 'never' || dialog.fullscreen;
+  const coversLayer = dialog.fullScreen !== 'never' || dialog.fullscreen || dialog.sheet;
   useEffect(() => {
     if (content === null || !dialog.open || !coversLayer) return;
     const root = content.closest<HTMLElement>('[data-ui="dialog"]');
@@ -258,6 +271,8 @@ export function DialogContent({
     };
   }, [content, coversLayer, dialog.open]);
 
+  useDialogSheet(rootNode, viewport);
+
   if (!dialog.mounted || layer === null) return null;
 
   const rootProps = keyedProps({
@@ -270,7 +285,9 @@ export function DialogContent({
     'data-outside-press': dialog.outsidePress,
     'data-part': 'root',
     'data-placement': dialog.placement,
+    'data-presentation': dialog.sheet ? 'sheet' : 'dialog',
     'data-scroll': dialog.scroll,
+    ...(dialog.sheet ? { 'data-sheet': 'panel' } : {}),
     'data-size': dialog.size,
     'data-surface': dialog.surface,
     ...(dialog.tone === undefined ? {} : { 'data-tone': dialog.tone }),
@@ -289,7 +306,12 @@ export function DialogContent({
     ...(described ? { 'aria-describedby': dialog.descriptionId } : {}),
     ...(labelled ? { 'aria-labelledby': dialog.titleId } : {}),
     ...(dialog.modal ? { 'aria-modal': true } : {}),
-    children,
+    children: (
+      <>
+        {children}
+        {dialog.sheet ? <DialogSheetFooter /> : null}
+      </>
+    ),
     className,
     'data-part': 'content' as const,
     id: contentId,
@@ -308,9 +330,15 @@ export function DialogContent({
   /* `inert` alongside the stylesheet's own closed state, so a browser without
      `content-visibility` still cannot put focus inside a layer that is shut. */
   return createPortal(
-    <div {...rootProps} {...(dialog.interactive ? {} : { inert: true })} ref={dialog.registerLayer}>
+    <div {...rootProps} {...(dialog.interactive ? {} : { inert: true })} ref={attachRoot}>
       <div data-part="backdrop" data-part-backdrop="" />
-      <div data-part="viewport" data-part-viewport="">
+      <div
+        data-part="viewport"
+        data-part-viewport=""
+        {...(dialog.sheet ? { 'data-sheet-panel': '' } : {})}
+        ref={setViewport}
+      >
+        {dialog.sheet ? <span aria-hidden="true" data-part="grip" data-part-grip="" /> : null}
         {panel}
       </div>
     </div>,

@@ -21,6 +21,7 @@ export {
   SlPopoverIdFactory,
 } from './popover-defaults';
 export {
+  SlPopoverActions,
   SlPopoverAnchor,
   SlPopoverArrow,
   SlPopoverBody,

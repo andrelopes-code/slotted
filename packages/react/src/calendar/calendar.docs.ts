@@ -629,7 +629,7 @@ const composition: ApiRow[] = apiRows([
     'Ref<CalendarHandle>',
     '—',
     'Calendar',
-    'focus() puts the reader on the cell holding the tab stop; focusDate() moves them to a date, paging the grid to reach it.',
+    'focus() puts the reader on the cell holding the tab stop; focusDate() moves them to a date, paging the grid to reach it. Both take the FocusOptions of element.focus(), such as { preventScroll: true }.',
   ],
   [
     'onKeyDown',

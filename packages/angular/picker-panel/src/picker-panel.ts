@@ -55,7 +55,7 @@ import type { PickerKind, PickerShowing } from './picker-views';
     'data-part-positioner': '',
     '[attr.data-open]': "layer().isOpen() ? '' : null",
     '[attr.data-presentation]': "layer().sheet() ? 'sheet' : 'popover'",
-    '[attr.data-sheet]': "layer().sheet() ? 'body' : null",
+    '[attr.data-sheet]': "layer().sheet() ? 'panel' : null",
   },
 })
 export class SlPickerLayer {

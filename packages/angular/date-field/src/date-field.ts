@@ -11,6 +11,7 @@ import {
   parseISOYearMonth,
   plainDate,
   segmentsOf,
+  segmentInputKeys,
   stepSegment,
   toISODate,
   toISOYearMonth,
@@ -132,6 +133,12 @@ export interface DateFieldChangeRequest extends ChangeRequest<PlainDate | null> 
             data-part="segment"
             data-part-segment=""
             role="spinbutton"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            [attr.contenteditable]="editable() ? 'true' : null"
+            [attr.enterkeyhint]="editable() ? 'next' : null"
+            [attr.inputmode]="editable() ? 'numeric' : null"
             [attr.data-field]="part.type"
             [attr.data-placeholder]="valueOf(part.type) === null ? '' : null"
             [attr.aria-label]="t(part.type)"
@@ -188,6 +195,7 @@ export interface DateFieldChangeRequest extends ChangeRequest<PlainDate | null> 
     'data-part-root': '',
     '(mousedown)': 'onRootMouseDown($event)',
     '(keydown)': 'onKeyDown($event)',
+    '(beforeinput)': 'onBeforeInput($event)',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-calendar]': 'resolvedCalendar()',
@@ -404,7 +412,7 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     this.resolvedDisabled() === true ? 'true' : null,
   );
 
-  private readonly editable = computed(
+  protected readonly editable = computed(
     () => this.resolvedDisabled() !== true && this.resolvedReadOnly() !== true,
   );
 
@@ -554,7 +562,7 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
    * `preventDefault` alone does not help — a shortcut handler reads the key,
    * not the default. The event has to stop.
    */
-  private consume(event: KeyboardEvent) {
+  private consume(event: Event) {
     event.preventDefault();
     event.stopPropagation();
   }
@@ -572,6 +580,34 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     const name = segment?.dataset['field'] as DateFieldName | undefined;
     if (name === undefined) return;
 
+    this.press(name, event.key, event.altKey, event);
+  }
+
+  /**
+   * What a phone's keyboard types. A phone's keyboard reports `Unidentified`
+   * on `keydown`, so its text arrives here. The segment is editable so that
+   * the keyboard opens, and its text stays the field's: the platform's own
+   * edit is refused, and each key it carries is pressed in the segment that
+   * has focus by then, since a digit that fills one segment moves focus to
+   * the next.
+   */
+  protected onBeforeInput(event: InputEvent) {
+    const segment = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+      '[data-part="segment"]',
+    );
+    const name = segment?.dataset['field'] as DateFieldName | undefined;
+    if (name === undefined) return;
+
+    event.preventDefault();
+    if (!this.editable()) return;
+
+    for (const key of segmentInputKeys(event)) {
+      this.press(this.focusedField() ?? name, key, false, event);
+    }
+  }
+
+  /** A key acted on in a segment, from a hardware keyboard or a phone's. */
+  private press(name: DateFieldName, key: string, alt: boolean, event: Event) {
     /* An inline direction is a physical pair of keys and a logical order, so
        the arrow that walks forward is the one pointing along the writing
        direction rather than the one pointing right. */
@@ -579,12 +615,12 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
 
-    if (event.key === forward) {
+    if (key === forward) {
       this.consume(event);
       this.moveBy(name, 1);
       return;
     }
-    if (event.key === backward) {
+    if (key === backward) {
       this.consume(event);
       this.moveBy(name, -1);
       return;
@@ -597,12 +633,12 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
      * calendar with `Alt`+`ArrowDown`, and a segment that stepped on it would
      * eat the only shortcut the surface has.
      */
-    if (event.altKey) return;
+    if (alt) return;
 
     const held = this.segments();
     const reference = this.reference();
 
-    switch (event.key) {
+    switch (key) {
       case 'ArrowUp':
         this.consume(event);
         this.commit(stepSegment(held, name, 1, reference), 'keyboard', event);
@@ -636,12 +672,18 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
         break;
     }
 
-    if (/^\d$/.test(event.key)) {
+    if (/^\d$/.test(key)) {
       this.consume(event);
-      const typed = typeDigit(held, name, Number(event.key), this.format(), reference);
+      const typed = typeDigit(held, name, Number(key), this.format(), reference);
       this.commit(typed.segments, 'keyboard', event);
       if (typed.advance) this.moveBy(name, 1);
     }
+  }
+
+  private focusedField(): DateFieldName | undefined {
+    return this.element.querySelector<HTMLElement>('[data-part="segment"]:focus')?.dataset[
+      'field'
+    ] as DateFieldName | undefined;
   }
 
   /**

@@ -6,6 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DatePicker } from './date-picker';
 import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './dialog';
+import {
   Drawer,
   DrawerBody,
   DrawerHeader,
@@ -69,8 +77,8 @@ const byText = (text: string) => () =>
   )!;
 
 /**
- * #258: five families present a bottom sheet on a phone, and each case below
- * must give the same answer for all five. One table, so a family that drifts
+ * #258: six families present a bottom sheet on a phone, and each case below
+ * must give the same answer for all six. One table, so a family that drifts
  * from the others fails here.
  */
 const FAMILIES: readonly Family[] = [
@@ -107,6 +115,23 @@ const FAMILIES: readonly Family[] = [
           </PopoverContent>
         </PopoverLayer>
       </Popover>
+    ),
+    trigger: byText('Open'),
+  },
+  {
+    name: 'Dialog presentation="auto"',
+    foot: 'close',
+    grows: true,
+    render: ({ onOpenChange, open, tall }) => (
+      <Dialog onOpenChange={onOpenChange} open={open}>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Sheet</DialogTitle>
+          </DialogHeader>
+          <DialogBody>{content(tall)}</DialogBody>
+        </DialogContent>
+      </Dialog>
     ),
     trigger: byText('Open'),
   },

@@ -75,6 +75,7 @@ import { SlNumberField, SlNumberFieldInput } from '@slotted/angular/number-field
 import {
   SlPopover,
   SlPopoverContent,
+  SlPopoverFooter,
   SlPopoverLayer,
   SlPopoverTrigger,
 } from '@slotted/angular/popover';
@@ -411,6 +412,7 @@ export abstract class SlTableFilterBase {
     SlButton,
     SlPopover,
     SlPopoverContent,
+    SlPopoverFooter,
     SlPopoverLayer,
     SlPopoverTrigger,
     SlRadio,
@@ -420,6 +422,7 @@ export abstract class SlTableFilterBase {
   ],
   template: `<ng-container
     slPopover
+    presentation="auto"
     [portal]="owner().portal()"
     [open]="owner().open()"
     (openChange)="owner().toggle($event)"
@@ -517,7 +520,11 @@ export abstract class SlTableFilterBase {
               }
             </div>
           }
+        </div>
 
+        <!-- The popover's own footer, out of the panel: a sheet ends in these actions and draws
+             no "Close" beside them. -->
+        <div slPopoverFooter>
           <div data-part="filter-actions" data-part-filter-actions="">
             <button
               slButton
@@ -1056,7 +1063,12 @@ export class SlTableBooleanFilter extends SlTableFilterBase {
           <p data-part="filter-empty" data-part-filter-empty="">{{ t('filterEmpty') }}</p>
         } @else {
           <div data-part="filter-list" data-part-filter-list="">
-            <div data-part="filter-option" data-part-filter-option="" data-covering>
+            <div
+              data-part="filter-option"
+              data-part-filter-option=""
+              data-covering
+              (click)="pressesRow($event) && coverAll(context, !allCovered(context))"
+            >
               <span
                 slCheckbox
                 [checked]="allCovered(context)"
@@ -1069,7 +1081,14 @@ export class SlTableBooleanFilter extends SlTableFilterBase {
             </div>
 
             @for (option of shown(); track option.value) {
-              <div data-part="filter-option" data-part-filter-option="">
+              <div
+                data-part="filter-option"
+                data-part-filter-option=""
+                (click)="
+                  pressesRow($event) &&
+                    hold(context, option.value, !chosen(context).includes(option.value))
+                "
+              >
                 <span
                   slCheckbox
                   [checked]="chosen(context).includes(option.value)"
@@ -1192,6 +1211,15 @@ export class SlTableSetFilter extends SlTableFilterBase {
   hold(context: TableFilterOperandContext, value: string, next: boolean) {
     const chosen = this.chosen(context);
     context.set(0, next ? [...chosen, value] : chosen.filter((held) => held !== value));
+  }
+
+  /**
+   * A press on a value's row, off its checkbox, toggles it: the row lights under the pointer as
+   * one target, and on a phone the box and its words alone were 94 by 20 pixels of a 393 by 44
+   * row. A press on the checkbox is the checkbox's own.
+   */
+  pressesRow(event: MouseEvent): boolean {
+    return (event.target as HTMLElement).closest('[data-ui="checkbox"]') === null;
   }
 
   coverAll(context: TableFilterOperandContext, next: boolean) {

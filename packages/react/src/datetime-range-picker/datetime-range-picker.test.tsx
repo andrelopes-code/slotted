@@ -345,6 +345,21 @@ describe('one part at a time', () => {
 });
 
 describe('the contract with the consumer', () => {
+  /* A sheet's layer scrolled to the focused day drew the panel open for a frame before its travel. */
+  it('moves focus into the panel without scrolling anything to it', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    draw({ defaultValue: RUN });
+
+    fireEvent.click(trigger());
+    await waitFor(() => expect(document.activeElement?.matches('[data-part="day"]')).toBe(true));
+
+    const days = focus.mock.contexts.flatMap((element, index) =>
+      (element as HTMLElement).matches('[data-part="day"]') ? [focus.mock.calls[index]] : [],
+    );
+    expect(days).toEqual(days.map(() => [{ preventScroll: true }]));
+    focus.mockRestore();
+  });
+
   it('posts two values, and returns to the first run on a reset', async () => {
     const { container } = draw(
       { defaultOpen: true, defaultValue: RUN, endName: 'to', startName: 'from' },

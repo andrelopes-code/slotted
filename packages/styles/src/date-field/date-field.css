@@ -150,6 +150,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* An editable segment keeps its text selectable: WebKit refuses to edit an element whose text
+     cannot be selected, and iOS then opens no keyboard. The press that focuses a segment still
+     prevents a drag from selecting across it. */
+  [data-ui-date-field] [data-part-segment][contenteditable='true'] {
+    user-select: text;
+  }
+
   [data-ui-date-field] [data-part-segment][data-field='year'] {
     --_digits: 4;
   }

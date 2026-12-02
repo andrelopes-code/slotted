@@ -61,6 +61,17 @@ const segmentFor = (fixture: Fixture, field: string) =>
 const text = (fixture: Fixture) =>
   segments(fixture).map((element) => (element.textContent ?? '').trim());
 
+/** What a phone's keyboard sends: no key on `keydown`, and the text on `beforeinput`. */
+const typeOnPhone = (fixture: Fixture, data: string | null, inputType = 'insertText') => {
+  const target = fixture.nativeElement.ownerDocument.activeElement as HTMLElement;
+  const input = new InputEvent('beforeinput', { bubbles: true, cancelable: true, data, inputType });
+  target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Unidentified' }));
+  target.dispatchEvent(input);
+  fixture.detectChanges();
+
+  return input;
+};
+
 const press = (fixture: Fixture, element: HTMLElement, key: string) => {
   element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   fixture.detectChanges();
@@ -233,6 +244,33 @@ describe('the keyboard the pattern lists', () => {
 
     press(fixture, segmentFor(fixture, 'day'), 'ArrowRight');
     expect(fixture.nativeElement.ownerDocument.activeElement).toBe(segmentFor(fixture, 'month'));
+  });
+});
+
+describe('a phone keyboard', () => {
+  it('opens a number keyboard on a segment, and none on a field that cannot be edited', () => {
+    const fixture = renderTemplate(`<div slDateField locale="pt-BR" aria-label="Data"></div>`);
+    const readOnly = renderTemplate(
+      `<div slDateField locale="pt-BR" aria-label="Data" [readOnly]="true"></div>`,
+    );
+
+    expect(segmentFor(fixture, 'day').getAttribute('contenteditable')).toBe('true');
+    expect(segmentFor(fixture, 'day').getAttribute('inputmode')).toBe('numeric');
+    expect(segmentFor(readOnly, 'day').hasAttribute('contenteditable')).toBe(false);
+  });
+
+  it('types what it sends, segment after segment, and refuses its own edit', () => {
+    const fixture = renderTemplate(`<div slDateField locale="pt-BR" aria-label="Data"></div>`);
+    segmentFor(fixture, 'day').focus();
+
+    const inputs = [...'25092026'].map((digit) => typeOnPhone(fixture, digit));
+
+    expect(text(fixture)).toEqual(['25', '09', '2026']);
+    expect(inputs.every((input) => input.defaultPrevented)).toBe(true);
+
+    typeOnPhone(fixture, null, 'deleteContentBackward');
+
+    expect(segmentFor(fixture, 'year').hasAttribute('data-placeholder')).toBe(true);
   });
 });
 

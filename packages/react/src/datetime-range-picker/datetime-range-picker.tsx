@@ -119,8 +119,9 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
   const layer = usePickerLayer({
     defaultOpen,
     focusPanel: () => {
-      calendarRef.current?.focusDate(panel.anchor);
-      calendarRef.current?.focus();
+      /* No scroll: a sheet's layer scrolled to the focused day draws the panel before its travel. */
+      calendarRef.current?.focusDate(panel.anchor, { preventScroll: true });
+      calendarRef.current?.focus({ preventScroll: true });
     },
     onEscape: () => walkDown(),
     onOpenChange,

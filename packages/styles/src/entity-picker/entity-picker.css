@@ -1108,9 +1108,15 @@
     }
 
     [data-ui-entity-picker][data-part-positioner] [data-part-group-label][data-stuck] ~ * {
-      animation: slotted-entity-picker-under-label linear forwards;
-      animation-range: exit;
+      /* Longhands: a minifier folds `animation` and `animation-timeline` into one shorthand,
+         which Chrome rejects whole. */
+      animation: none;
+      animation-name: slotted-entity-picker-under-label;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
       animation-timeline: view();
+      animation-range: exit;
     }
   }
 

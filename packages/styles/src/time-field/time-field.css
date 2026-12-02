@@ -169,6 +169,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* An editable segment keeps its text selectable: WebKit refuses to edit an element whose text
+     cannot be selected, and iOS then opens no keyboard. The press that focuses a segment still
+     prevents a drag from selecting across it. */
+  [data-ui-time-field] [data-part-segment][contenteditable='true'] {
+    user-select: text;
+  }
+
   /**
    * The day period holds a word rather than digits, so it is sized by what it
    * holds with a floor under it. `es-MX` writes `a.m.`, `en-US` writes `AM`

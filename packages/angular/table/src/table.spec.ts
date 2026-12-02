@@ -859,6 +859,30 @@ describe('the column filter', () => {
       (button) => (button.textContent ?? '').trim() === label,
     ) as HTMLElement;
 
+  /* On a phone the box and its words alone were 94 by 20 pixels of a 393 by 44 row. */
+  it('toggles a value from a press anywhere on its row', async () => {
+    await TestBed.configureTestingModule({ imports: [FilterHost] }).compileComponents();
+    const fixture = TestBed.createComponent(FilterHost);
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('[data-part="filter"]') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-part="filter-option"]')];
+    const box = () => rows[1]?.querySelector('input[type="checkbox"]') as HTMLInputElement;
+
+    rows[1]?.click();
+    fixture.detectChanges();
+
+    expect(box().checked).toBe(true);
+
+    rows[0]?.click();
+    fixture.detectChanges();
+    rows[0]?.click();
+    fixture.detectChanges();
+
+    expect(box().checked).toBe(false);
+  });
+
   it('reports nothing until Apply, and reports the descriptor the engine reads', async () => {
     await TestBed.configureTestingModule({ imports: [FilterHost] }).compileComponents();
     const fixture = TestBed.createComponent(FilterHost);

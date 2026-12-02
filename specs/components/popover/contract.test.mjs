@@ -98,6 +98,7 @@ test('names every part, including the plumbing it will not hide', () => {
     'header',
     'title',
     'description',
+    'actions',
     'body',
     'footer',
     'close',

@@ -37,6 +37,7 @@ export type {
   DialogMount,
   DialogOpenReason,
   DialogPlacement,
+  DialogPresentation,
   DialogProps,
   DialogRootProps,
   DialogScroll,

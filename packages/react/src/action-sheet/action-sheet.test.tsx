@@ -200,6 +200,16 @@ describe('ActionSheet', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Share' }));
   });
 
+  it("ends in its cancel's footer alone, and in drawer's Close only without one", () => {
+    const { rerender } = render(<Share defaultOpen />);
+    expect(document.querySelectorAll("[data-part='footer']")).toHaveLength(1);
+    expect(document.querySelector("[data-part='close']")).toBeNull();
+
+    rerender(<Share defaultOpen cancel={false} />);
+    expect(document.querySelectorAll("[data-part='footer']")).toHaveLength(1);
+    expect(document.querySelector("[data-part='close']")).not.toBeNull();
+  });
+
   it('closes with escape, and refuses it under escape="none"', () => {
     const onOpenChange = vi.fn();
     const { unmount } = render(<Share defaultOpen onOpenChange={onOpenChange} />);

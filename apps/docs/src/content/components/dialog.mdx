@@ -109,15 +109,19 @@ While a save is in progress, show it on the button that started it with `loading
 
 <Example name="non-modal" />
 
+## On a phone
+
+On a phone, under `(max-width: 480px) and (pointer: coarse)`, a modal dialog is a bottom sheet: the panel rises from the bottom edge as tall as its content, content that is taller than the screen scrolls with the sheet in one scroll under a header and over a footer that stay in place, and a hand that drags it down past the threshold closes it, as the scrim, Escape and the way back do. The header, the body and the footer keep their rows, so the actions sit within reach of the thumb. The ✕ written in the header is not drawn, because the footer, the drag, the scrim and the way back already close the sheet; a dialog with no footer gets one full-width Close. This is `presentation="auto"`, the default; `presentation="dialog"` keeps the centred panel at every size. A non-modal dialog and a dialog with `fullScreen="always"` stay dialogs.
+
 ## Full screen
 
-By default, a dialog fills the whole layer when the layer is narrower than 480 pixels, without margins or rounded corners. `fullScreen="always"` does so at every width and `fullScreen="never"` keeps the margins. `fullscreenToggle` adds a button to the header that lets the reader expand the panel and restore it.
+By default, a dialog that is not a bottom sheet fills the whole layer when the layer is narrower than 480 pixels, without margins or rounded corners. `fullScreen="always"` does so at every width and `fullScreen="never"` keeps the margins. `fullscreenToggle` adds a button to the header that lets the reader expand the panel and restore it.
 
 <Example name="full-screen" />
 
 ## Defaults for a section
 
-`DialogDefaultsProvider` in React and `provideDialogDefaults` in Angular set `size`, `placement`, `scroll`, `surface`, `mount`, `fullScreen`, `modal`, `escape`, `outsidePress` and `back` once for every dialog under them. A value set on one dialog still wins.
+`DialogDefaultsProvider` in React and `provideDialogDefaults` in Angular set `size`, `placement`, `presentation`, `scroll`, `surface`, `mount`, `fullScreen`, `modal`, `escape`, `outsidePress` and `back` once for every dialog under them. A value set on one dialog still wins.
 
 <Example name="defaults" />
 

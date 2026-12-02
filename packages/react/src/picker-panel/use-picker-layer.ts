@@ -62,12 +62,12 @@ export function usePickerLayer(options: PickerLayerOptions): PickerLayer {
   const { finishExit, mounted } = usePickerPresence(isOpen, layerNode);
   const container = usePickerContainer(mounted, rootRef, triggerRef);
 
-  /* On a phone the panel moves as every sheet does, and is what scrolls. */
+  /* On a phone the panel moves as every sheet does, one scroll with its content, as a drawer's
+     does: the footer stays on the foot of the screen while a hand moves the sheet. */
   const sheetPanel = sheet
     ? (layerNode?.querySelector<HTMLElement>(':scope > [data-part="content"]') ?? null)
     : null;
   useSheet({
-    body: () => sheetPanel,
     enabled: sheet,
     layer: layerNode,
     onClose: () => setOpen(false, 'pointer', null),

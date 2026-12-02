@@ -41,6 +41,18 @@ const typeDigits = (digits: string) => {
   for (const digit of digits) press(digit);
 };
 
+/** What a phone's keyboard sends: no key on `keydown`, and the text on `beforeinput`. */
+const typeOnPhone = (data: string | null, inputType = 'insertText') => {
+  const target = document.activeElement ?? document.body;
+  const input = new InputEvent('beforeinput', { bubbles: true, cancelable: true, data, inputType });
+  fireEvent.keyDown(target, { key: 'Unidentified' });
+  act(() => {
+    target.dispatchEvent(input);
+  });
+
+  return input;
+};
+
 const root = () => document.querySelector('[data-ui="datetime-field"]') as HTMLElement;
 const hidden = () =>
   document.querySelector('[data-part="hidden-input"]') as HTMLInputElement | null;
@@ -135,6 +147,17 @@ describe('typing', () => {
     typeDigits('20');
 
     expect(text()).toEqual(['10', '09', '2026', '15', '20']);
+  });
+
+  it('takes a whole value from a phone keyboard, any minute, and refuses its own edit', () => {
+    render(<DateTimeField aria-label="Quando" locale="pt-BR" referenceDateTime={REFERENCE} />);
+    focusOn('day');
+
+    const inputs = [...'100920261557'].map((digit) => typeOnPhone(digit));
+
+    expect(text()).toEqual(['10', '09', '2026', '15', '57']);
+    expect(segmentFor('minute')).toHaveAttribute('inputmode', 'numeric');
+    expect(inputs.every((input) => input.defaultPrevented)).toBe(true);
   });
 
   it('walks the arrows across the same boundary', () => {

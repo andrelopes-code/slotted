@@ -65,6 +65,8 @@ export const SHEET_RESERVE = 'var(--slotted-space-12, 4rem)';
 const REFUSED_CLOSE_MS = 300;
 /** How long a scroll with no event is taken as ended where `scrollend` is missing. */
 const SCROLL_IDLE_MS = 150;
+/** How far below the top of the layer a sheet starts squaring its corners, in pixels. */
+const SQUARE_REACH_PX = 64;
 /** Two positions this close are the same stop. */
 const SAME_PX = 2;
 /** Where a key is the control's own, and scrolls nothing. */
@@ -110,6 +112,14 @@ export interface SheetOptions {
   readonly onHidden?: () => void;
   /** Every scrolled frame, the visible fraction. Passive; leave it out when nothing reads it. */
   readonly onScroll?: (at: number) => void;
+  /**
+   * The fraction of the layer from which the page behind is dimmed whole
+   * (`scrimFrom`). The dim is none up to the highest stop under it and grows
+   * with the sheet's position to it, the way UIKit dims above its largest
+   * undimmed detent; 0 or left out, the dim grows from closed to the lowest
+   * stop.
+   */
+  readonly dimFrom?: () => number;
 }
 
 export interface Sheet {
@@ -136,6 +146,12 @@ export interface Sheet {
   /** Moves the sheet to `extent` in the slide tokens' time and curve, or at once. */
   scrollTo(extent: number, smooth: boolean): void;
   /**
+   * Lays the stops out again after an option the family reads changed under
+   * an open sheet — `dismissible`, the snap points — keeping the sheet where
+   * it stands, or on the stop it rests on.
+   */
+  update(): void;
+  /**
    * The family's open state, told on every change: an opening travels up from
    * out of sight to `extent`, or to the rest; a close other than by the hand
    * travels down. A close the hand asked for that the family refused — still
@@ -146,9 +162,10 @@ export interface Sheet {
   at(): number;
   /**
    * A drag that is not a touch — a mouse on the grabber — which no scroll
-   * takes. The snap is off while it moves. The end goes to the nearest stop,
-   * or, given the release's velocity in fractions per second, where
-   * `settleExtent` sends it; a close is asked for as its travel starts.
+   * takes. The snap is off while it moves. The end goes where `settleExtent`
+   * sends it, with the release's velocity in fractions per second, or the
+   * velocity of the last moves when none is given; a close is asked for as
+   * its travel starts.
    */
   drag(): { move(distance: number): void; end(velocity?: number): void };
   destroy(): void;
@@ -227,6 +244,7 @@ class SheetController implements Sheet {
   private readonly observer: ResizeObserver | null;
   private readonly rows: MutationObserver | null;
   private readonly stopPull: () => void;
+  private readonly stopViewport: () => void;
 
   private laidStops: number[] = [];
   private span = 0;
@@ -251,6 +269,8 @@ class SheetController implements Sheet {
   private travel: Animation | null = null;
   /** The scrim's dim layer along a travel, which the scroll that already landed would drive. */
   private dimming: Animation | null = null;
+  /** The backdrop's fade along a released hand's close (`fade`). */
+  private fading: Animation | null = null;
   /** Between an opening's first frame, out of sight, and its arrival: that bottom is no close. */
   private entering = false;
   /**
@@ -265,6 +285,29 @@ class SheetController implements Sheet {
   private told = false;
   /** Where the hand held the sheet, for the velocity its release reads. */
   private samples: ExtentSample[] = [];
+  /** The snap taken off under a finger heading for the close (`aim`). */
+  private unsnapped = false;
+  /** A released hand's close in flight (`leave`), which a close the family asks for joins. */
+  private leaving = false;
+  /** The last `--slotted-sheet-square` written, so a scroll that changes nothing writes nothing. */
+  private squared = '';
+  /**
+   * The floor of a sheet the reader cannot dismiss, in pixels: the spacer
+   * above the panel is this much shorter (`--slotted-sheet-base`), so the
+   * scroll's own edge is the lowest stop and no hand takes the sheet below it.
+   */
+  private base = 0;
+  /** Whether the spacer is folded away while content is read (`anchor`). */
+  private anchored = false;
+  /**
+   * Where an opening travels from, kept as it is asked for. A family that
+   * moves focus into the panel as it opens has the browser scroll the layer to
+   * that field before the stops are laid out: travelling from that scroll, the
+   * opening had nowhere left to go and the sheet appeared at once.
+   */
+  private entryFrom = 0;
+  /** The stops as positions, last laid out: the markers stand at these less the floor. */
+  private marked: number[] = [];
   private idle: ReturnType<typeof setTimeout> | undefined;
   /** Between the first scroll event and the settle: a written position would cut it short. */
   private moving = false;
@@ -273,6 +316,8 @@ class SheetController implements Sheet {
   /** The open state the family last told, under `sync`. */
   private shown = false;
   private refusal: ReturnType<typeof setTimeout> | undefined;
+  /** A released hand's close on its way to the family (`land`), and how to call it off. */
+  private telling: (() => void) | null = null;
 
   constructor(
     private readonly layer: HTMLElement,
@@ -306,6 +351,7 @@ class SheetController implements Sheet {
 
     this.stopPull =
       options.grip === undefined ? () => undefined : pullByGrip(layer, options.grip, this);
+    this.stopViewport = followViewportTop(layer, this.view);
   }
 
   layout(extent: number) {
@@ -318,7 +364,8 @@ class SheetController implements Sheet {
     this.laidOut = true;
     this.layer.style.removeProperty('scroll-snap-type');
     this.layer.setAttribute('data-sheet-ready', '');
-    this.layer.scrollTop = extent * this.span;
+    this.layer.scrollTop = extent * this.span - this.shift;
+    this.rebase();
     this.markTop();
   }
 
@@ -339,14 +386,17 @@ class SheetController implements Sheet {
 
   enter(extent: number | undefined) {
     this.pending?.();
-    this.entering = true;
     this.laidOut = false;
     this.layer.removeAttribute('data-sheet-ready');
     /* Off before the exit is cut short, and until the travel starts: the scroll lands between stops, and the snap would jump it to one. */
     this.layer.style.scrollSnapType = 'none';
+    /* The close cut short before the opening is marked: stopping a travel ends an opening. */
     this.halt();
+    this.entering = true;
     this.anchor(false);
     this.read(false);
+    /* Where the opening travels from: out of sight, or where a close was drawing it. */
+    this.entryFrom = this.position();
 
     const document = this.layer.ownerDocument;
     let measured: Measured | null = null;
@@ -376,8 +426,17 @@ class SheetController implements Sheet {
   }
 
   scrollTo(extent: number, smooth: boolean) {
+    /* The family's close, told after a released hand's: `leave` is already taking the panel there. */
+    if (this.leaving && extent === 0) return;
+
     this.anchor(false);
     this.glide(extent * this.span, smooth);
+  }
+
+  update() {
+    if (!this.laidOut || this.entering) return;
+
+    this.relayout();
   }
 
   sync(open: boolean, extent?: number) {
@@ -399,16 +458,20 @@ class SheetController implements Sheet {
     this.asked = true;
     const from = this.layer.scrollTop;
     this.layer.style.scrollSnapType = 'none';
+    let samples: ExtentSample[] = [];
+    const now = () => this.view?.performance.now() ?? Date.now();
 
     return {
       move: (distance) => {
         this.layer.scrollTop = from + distance;
+        samples = addExtentSample(samples, { at: now(), fraction: this.at() });
       },
       end: (velocity) => {
-        this.layer.style.removeProperty('scroll-snap-type');
         this.dragging = false;
-        if (velocity === undefined) this.toNearest();
-        else this.land(velocity, false);
+        /* Decided with the snap still off: given back first, the next read re-snapped the scroll,
+           and a close left from there with no travel. A travel gives it back on arrival. */
+        this.land(velocity ?? extentVelocity(samples, now()), false);
+        if (this.travel === null) this.layer.style.removeProperty('scroll-snap-type');
       },
     };
   }
@@ -421,10 +484,15 @@ class SheetController implements Sheet {
     this.rows?.disconnect();
     clearTimeout(this.idle);
     clearTimeout(this.refusal);
+    this.cancelTelling();
     this.unlisten();
     this.markers.remove();
     this.panel.style.removeProperty('--slotted-sheet-height');
     this.layer.style.removeProperty('--slotted-sheet-floor');
+    this.layer.style.removeProperty('--slotted-sheet-dim-start');
+    this.layer.style.removeProperty('--slotted-sheet-dim-end');
+    this.layer.style.removeProperty('--slotted-sheet-square');
+    this.layer.style.removeProperty('--slotted-sheet-base');
     this.layer.removeAttribute('data-top-stop');
     this.layer.removeAttribute('data-sheet-scrolls');
     this.layer.removeAttribute('data-sheet-content');
@@ -432,6 +500,7 @@ class SheetController implements Sheet {
     this.layer.removeAttribute('data-sheet-anchored');
     this.layer.removeAttribute('data-sheet-ready');
     this.stopPull();
+    this.stopViewport();
   }
 
   /** The hand on the layer, and what moves its scroll. */
@@ -497,11 +566,13 @@ class SheetController implements Sheet {
     const height = this.layer.clientHeight;
     const own = this.natural();
     const scrolls = own > height + SAME_PX;
+    /* Over a virtual keyboard the room is short: a content sheet takes all of it, the strip left. */
+    const reserve = this.keyboard() > 0 ? 0 : this.reserve.offsetHeight;
     const rest =
       height <= 0
         ? 1
         : this.options.content()
-          ? Math.min(own, height - this.reserve.offsetHeight) / height
+          ? Math.min(own, height - reserve) / height
           : Math.min(this.step.offsetHeight, height) / height;
     const snaps = orderSnapPoints(this.options.snapPoints());
     /* Past the top of a panel taller than the layer the content scrolls: it is no stop, the top is. */
@@ -513,22 +584,43 @@ class SheetController implements Sheet {
     return { height, rest, scrolls, stops: laid };
   }
 
+  /** What the virtual keyboard covers, as the family writes it on the layer (`--slotted-keyboard-inset`). */
+  private keyboard(): number {
+    if (this.view === null) return 0;
+
+    const inset = this.view
+      .getComputedStyle(this.layer)
+      .getPropertyValue('--slotted-keyboard-inset');
+
+    return Number.parseFloat(inset) || 0;
+  }
+
   private apply(measured: Measured) {
     this.span = measured.height;
-    if (this.shift > 0) this.shift = this.span;
+    if (this.anchored) this.shift = this.span;
     this.restAt = measured.rest;
     this.laidStops = measured.stops;
+    this.rebase();
     const positions = this.closeAndStops().map((stop) => Math.round(stop * this.span));
     const top = Math.round((this.laidStops.at(-1) ?? 1) * this.span);
     const floor = Math.round((this.laidStops[0] ?? 1) * this.span);
-    const signature = `${String(measured.scrolls)} ${String(top)} ${String(floor)} ${positions.join(',')}`;
+    const signature = `${String(measured.scrolls)} ${String(top)} ${String(floor)} ${positions.join(',')} ${this.dimRange().join(',')}`;
     if (signature === this.written) return;
 
     this.written = signature;
     this.layer.toggleAttribute('data-sheet-scrolls', measured.scrolls);
     this.panel.style.setProperty('--slotted-sheet-height', `${String(top)}px`);
     this.layer.style.setProperty('--slotted-sheet-floor', `${String(floor)}px`);
-    this.stopsBox.replaceChildren(...positions.map((offset) => this.marker(offset)));
+    const [dimStart, dimEnd] = this.dimRange();
+    this.layer.style.setProperty('--slotted-sheet-dim-start', `${String(dimStart)}px`);
+    this.layer.style.setProperty('--slotted-sheet-dim-end', `${String(dimEnd)}px`);
+    this.marked = positions;
+    this.placeMarkers();
+  }
+
+  /** The stops in the scroll's coordinates: a sheet with a floor scrolls that much less. */
+  private placeMarkers() {
+    this.stopsBox.replaceChildren(...this.marked.map((offset) => this.marker(offset - this.base)));
   }
 
   private marker(offset: number): HTMLElement {
@@ -603,19 +695,55 @@ class SheetController implements Sheet {
    * content goes on moving the sheet down.
    */
   private anchor(on: boolean) {
-    if (on === this.shift > 0) return;
+    if (on === this.anchored) return;
 
     const top = this.position();
-    this.shift = on ? this.span : 0;
+    this.anchored = on;
+    this.shift = on ? this.span : this.base;
     this.layer.toggleAttribute('data-sheet-anchored', on);
     this.layer.scrollTop = top - this.shift;
+  }
+
+  /**
+   * The floor of a sheet the reader cannot dismiss, laid under it once it has
+   * arrived: the lowest stop, or none. The sheet stays where it is drawn, and
+   * one on its way out below a new floor keeps the scroll it has.
+   */
+  private rebase() {
+    if (this.entering || !this.laidOut) return;
+
+    const floor = this.options.dismissible() ? 0 : Math.round((this.laidStops[0] ?? 0) * this.span);
+    if (floor === this.base) return;
+
+    const top = this.position();
+    if (floor > 0 && top < floor - SAME_PX) return;
+
+    this.floorAt(floor, top);
+  }
+
+  /** The floor taken away, so a close the family asks for can take the sheet out of sight. */
+  private unbase() {
+    if (this.base === 0) return;
+
+    this.floorAt(0, this.position());
+  }
+
+  private floorAt(floor: number, top: number) {
+    this.base = floor;
+    this.placeMarkers();
+    if (floor > 0) this.layer.style.setProperty('--slotted-sheet-base', `${String(floor)}px`);
+    else this.layer.style.removeProperty('--slotted-sheet-base');
+    if (this.anchored) return;
+
+    this.shift = floor;
+    this.layer.scrollTop = top - floor;
   }
 
   /**
    * Ends a travel where it is drawn: the scroll takes the offset the panel
    * still had, so a finger that lands on a moving sheet holds it there.
    */
-  private halt() {
+  private halt(hold = false) {
     if (this.travel === null) return;
 
     const offset =
@@ -625,12 +753,25 @@ class SheetController implements Sheet {
     this.travel.onfinish = null;
     this.travel.cancel();
     this.arrived();
+    /* An opening cut short is over: the bottom a close then reaches is that close's arrival. */
+    if (this.entering) this.entered();
+    /* A finger holds the sheet where it is drawn: given back, the snap jumped it to a stop. */
+    if (hold) this.unsnapped = true;
+    /* Off for the write, whoever stops the travel: `arrived` gave the snap back, and a scroll
+       written between two stops was snapped to one before the next travel read it. A close asked
+       for during the opening left from the open stop: the panel jumped up, then went down. The
+       travel that follows gives it back on arrival, and a jump as it lands (`glide`). */
+    if (hold || offset !== 0) this.layer.style.scrollSnapType = 'none';
     this.layer.scrollTop -= offset;
   }
 
   /** What a travel wrote for its run, taken back: the snap, and the offset held for its first frame. */
   private arrived() {
     this.travel = null;
+    this.leaving = false;
+    this.fading?.cancel();
+    this.fading = null;
+    this.layer.removeAttribute('data-sheet-leaving');
     this.dimming?.cancel();
     this.dimming = null;
     this.panel.style.removeProperty('transform');
@@ -638,8 +779,17 @@ class SheetController implements Sheet {
     this.layer.style.removeProperty('--slotted-sheet-dim');
     this.layer.style.removeProperty('--slotted-sheet-travel');
     this.layer.removeAttribute('data-sheet-moving');
-    /* An opening keeps it off until its own travel: the stops it would snap to are not laid out. */
-    if (!this.dragging && this.laidOut) this.layer.style.removeProperty('scroll-snap-type');
+    this.snapBack();
+  }
+
+  /**
+   * The snap given back, unless something still holds it off: a mouse drag, a finger (`aim`,
+   * `halt`), or an opening before its own travel, whose stops are not laid out.
+   */
+  private snapBack() {
+    if (this.dragging || this.unsnapped || !this.laidOut) return;
+
+    this.layer.style.removeProperty('scroll-snap-type');
   }
 
   private readonly settle = () => {
@@ -648,7 +798,7 @@ class SheetController implements Sheet {
     if (this.dragging || this.travel !== null || !this.laidOut) return;
     if (this.entering) {
       if (this.position() <= SAME_PX) return;
-      this.entering = false;
+      this.entered();
     }
 
     this.markTop();
@@ -666,27 +816,46 @@ class SheetController implements Sheet {
   };
 
   private readonly touched = (event: TouchEvent) => {
+    /* A press on the scrim dismisses; it does not take hold of the sheet. */
+    if (event.type === 'touchstart' && !this.panel.contains(event.target as Node | null)) return;
+
     const before = this.fingers;
     this.fingers = event.touches.length;
     if (this.fingers > 0 && before === 0) this.samples = [];
     if (this.fingers > 0) this.told = false;
-    if (this.fingers > 0) this.halt();
+    if (this.fingers > 0) this.halt(true);
     if (this.fingers > 0) this.anchor(false);
     else if (this.reading) this.anchor(true);
     /* A cancelled touch is the browser's: it decides nothing. */
     if (this.fingers === 0 && before > 0 && event.type === 'touchend') {
       this.released(event.timeStamp);
     }
+
+    if (this.fingers === 0) this.resnap();
   };
 
-  /** The last finger lifted: an open stop is the snap's, which the finger's scroll already runs. */
+  /**
+   * The last finger lifted: an open stop is the snap's, which the finger's
+   * scroll already runs — unless `aim` took the snap off, and the travel
+   * goes there instead.
+   */
   private released(time: number) {
     const moved = this.samples.length > 1;
     const velocity = extentVelocity(this.samples, time);
     this.samples = [];
-    if (!moved || this.dragging || this.entering || !this.laidOut || this.reading) return;
+    if (this.dragging || this.entering || !this.laidOut || this.reading) return;
+    /* A sheet held still after a travel was stopped has no snap to land it: the travel does. */
+    if (!moved && !this.unsnapped) return;
 
-    this.land(velocity, true);
+    this.land(velocity, !this.unsnapped);
+  }
+
+  /** The snap `aim` took off, given back; a travel gives it back on arrival. */
+  private resnap() {
+    if (!this.unsnapped) return;
+
+    this.unsnapped = false;
+    if (this.travel === null) this.layer.style.removeProperty('scroll-snap-type');
   }
 
   /**
@@ -705,7 +874,8 @@ class SheetController implements Sheet {
     });
     if (landing !== 'close' && snap) return;
 
-    this.glide(landing === 'close' ? 0 : landing * this.span, true);
+    if (landing === 'close') this.leave();
+    else this.glide(landing * this.span, true);
     /* No travel to wait for: the jump has landed. */
     if (this.travel === null) {
       this.settle();
@@ -715,40 +885,169 @@ class SheetController implements Sheet {
     if (landing !== 'close') return;
 
     this.told = true;
-    this.options.onSettle('close');
-    this.refusedLater();
+    /* Told two frames on, once the travel is drawn: a family that closes renders in the task it
+       is told in, and that render, ahead of the travel's first frame, held the panel and the
+       scrim still under the lifted finger for as long as it took, then cut to the travel's end. */
+    this.cancelTelling();
+    this.telling = this.nextFrame(() => {
+      this.telling = this.nextFrame(() => {
+        this.telling = null;
+        this.options.onSettle('close');
+        this.refusedLater();
+      });
+    });
   }
 
-  /** A mouse drag let go with no velocity: the nearest stop. */
-  private toNearest() {
-    const top = this.layer.scrollTop;
-    const positions = this.closeAndStops().map((stop) => stop * this.span);
-    const nearest = positions.reduce(
-      (best, value) => (Math.abs(value - top) < Math.abs(best - top) ? value : best),
-      positions[0] ?? top,
-    );
-    this.glide(nearest, true);
-    /* No travel to wait for: the jump has landed, or there was nowhere to go. */
-    if (this.travel === null) this.settle();
+  private cancelTelling() {
+    this.telling?.();
+    this.telling = null;
+  }
+
+  /**
+   * The close of a released hand. While a fast hand moves, the main thread's
+   * `scrollTop` lags the compositor's: a travel drawn from it put the panel
+   * back where the scroll was frames earlier, above the finger, and slid it
+   * down from there. Nothing is read or written here: the panel slides down
+   * by the height it showed, on top of a scroll that only goes on down (the
+   * snap is off), and the scroll goes to the bottom once the panel is out of
+   * sight.
+   */
+  private leave() {
+    this.halt();
+    const shown = this.position();
+    const reduced =
+      typeof this.view?.matchMedia === 'function' &&
+      this.view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timing =
+      !reduced && typeof this.panel.animate === 'function' && shown > 1 ? this.slide('exit') : null;
+    if (timing === null) {
+      this.glide(0, true);
+      return;
+    }
+
+    this.asked = true;
+    this.layer.style.scrollSnapType = 'none';
+    this.layer.setAttribute('data-sheet-moving', '');
+    try {
+      this.travel = this.panel.animate(
+        [{ transform: 'none' }, { transform: `translateY(${String(shown)}px)` }],
+        { ...timing, fill: 'forwards' },
+      );
+    } catch {
+      /* An easing the engine cannot parse: the jump. */
+      this.arrived();
+      this.glide(0, true);
+      return;
+    }
+
+    this.leaving = true;
+    const travel = this.travel;
+    travel.onfinish = () => {
+      /* In one task with the hold let go: no frame draws the panel back at the scroll it left. */
+      scrollLayer(this.layer, 0);
+      travel.effect?.updateTiming({ fill: 'none' });
+      this.arrived();
+      this.settle();
+    };
+    this.fade(timing);
+  }
+
+  /**
+   * The scrim along a released hand's close. It goes on following the scroll
+   * the compositor runs, and the whole backdrop fades over the travel on top
+   * of it: a value written from `scrollTop`, which lags a fast hand, dimmed
+   * the scrim back for the first frames of the close (`data-sheet-leaving`
+   * keeps the closed layer's clear scrim off until the arrival).
+   */
+  private fade(timing: KeyframeAnimationOptions) {
+    const backdrop = this.layer.querySelector<HTMLElement>(':scope > [data-part="backdrop"]');
+    if (backdrop === null) return;
+
+    this.layer.setAttribute('data-sheet-leaving', '');
+    try {
+      this.fading = backdrop.animate([{ opacity: 1 }, { opacity: 0 }], {
+        ...timing,
+        easing: 'linear',
+        fill: 'forwards',
+      });
+    } catch {
+      /* No Web Animations: the scrim follows the scroll alone, and clears at the arrival. */
+    }
   }
 
   private readonly scrolled = (event: Event) => {
+    /* A focus moved into the opening panel scrolls the layer to it before the stops are laid
+       out; put back before the frame is drawn, the panel stays out of sight until it travels. */
+    if (this.entering && !this.laidOut) {
+      if (Math.abs(this.position() - this.entryFrom) > 1) {
+        this.layer.scrollTop = this.entryFrom - this.shift;
+      }
+      return;
+    }
+
     this.moving = true;
     if (this.fingers > 0) this.asked = true;
     if (this.fingers > 0) {
       this.samples = addExtentSample(this.samples, { at: event.timeStamp, fraction: this.at() });
+      this.aim(event.timeStamp);
     }
 
     const top = this.position();
-    /* Past the top the content is read with no snap, from the frame the scroll gets there. */
-    if (!this.reading && top > this.span + SAME_PX) this.read(true);
-    else if (this.reading && top < this.span - SAME_PX) this.read(false);
+    this.square(top);
+    /* Past the top the content is read with no snap, from the frame the scroll gets there. Not
+       before the stops are laid out: the span is not known, and a focus scrolling the opening
+       layer read as content past the top, which a later touch folded the sheet out of sight for. */
+    if (this.laidOut && !this.entering) {
+      if (!this.reading && top > this.span + SAME_PX) this.read(true);
+      else if (this.reading && top < this.span - SAME_PX) this.read(false);
+    }
     this.options.onScroll?.(this.at());
     if (this.native) return;
 
     clearTimeout(this.idle);
     this.idle = setTimeout(this.settle, SCROLL_IDLE_MS);
   };
+
+  /**
+   * The platform snaps at the lift, on the compositor, before the release is
+   * read, and neither a written scroll nor an `overflow` ends that snap. A
+   * release that closed while the snap headed for an open stop had the snap
+   * add its remaining distance to the close: the panel rose on its way out,
+   * and left again. Under a finger heading for the close the snap is off, so
+   * the lift starts nothing the close has to undo.
+   */
+  private aim(time: number) {
+    if (this.entering || !this.laidOut || this.reading) return;
+
+    const closing =
+      settleExtent({
+        dismissible: this.options.dismissible(),
+        fraction: this.at(),
+        span: this.span,
+        stops: this.laidStops,
+        velocity: extentVelocity(this.samples, time),
+      }) === 'close';
+    if (closing === this.unsnapped) return;
+
+    this.unsnapped = closing;
+    if (closing) this.layer.style.scrollSnapType = 'none';
+    else this.layer.style.removeProperty('scroll-snap-type');
+  }
+
+  /**
+   * How far the sheet has come into the last `SQUARE_REACH_PX` below the top
+   * of the layer, 0 to 1, written for a family that squares its corners there
+   * (`--slotted-sheet-square`). A value and not an animation on the panel:
+   * the panel's animations are its travels.
+   */
+  private square(top: number) {
+    const share = this.span > 0 ? (top - (this.span - SQUARE_REACH_PX)) / SQUARE_REACH_PX : 0;
+    const value = Math.min(Math.max(share, 0), 1).toFixed(3);
+    if (value === this.squared) return;
+
+    this.squared = value;
+    this.layer.style.setProperty('--slotted-sheet-square', value);
+  }
 
   /* A wheel, or a key that scrolls the layer rather than a control in it. */
   private readonly steered = (event: Event) => {
@@ -805,20 +1104,32 @@ class SheetController implements Sheet {
   /** The opening's travel up, once the stops are laid out. */
   private rise(extent: number | undefined) {
     const target = extent ?? this.rest();
-    this.scrollTo(target, true);
+    this.anchor(false);
+    this.glide(target * this.span, true, this.entryFrom);
     if (this.travel === null) this.layer.style.removeProperty('scroll-snap-type');
     /* An opening that arrived at once — reduced motion, no Web Animations — is over. */
-    if (Math.abs(this.position() - target * this.span) <= SAME_PX) this.entering = false;
+    if (Math.abs(this.position() - target * this.span) <= SAME_PX) this.entered();
+  }
+
+  /** The opening is over: a floor the sheet keeps is laid under it now, where nothing shows it. */
+  private entered() {
+    this.entering = false;
+    this.rebase();
   }
 
   /**
-   * The time and curve of a travel up (`enter`) or down (`exit`): the sheet's
-   * tokens as `sheet.css` resolves them on the layer, or the foundation's where
-   * the stylesheet is not loaded.
+   * The time and curve of a travel: the opening (`enter`) and every way out
+   * (`exit`) in the sheet's tokens as `sheet.css` resolves them on the layer,
+   * or the foundation's where the stylesheet is not loaded. A travel between
+   * two open stops (`move`) keeps the slide's time on a curve soft at both
+   * ends (`--_sheet-move-easing`): the enter curve starts at its fastest and
+   * the exit curve ends at it, so a stop asked for by a control lurched off
+   * or slammed in.
    */
-  private slide(exit: boolean): KeyframeAnimationOptions | null {
+  private slide(kind: 'enter' | 'exit' | 'move'): KeyframeAnimationOptions | null {
     if (this.view === null) return null;
 
+    const exit = kind === 'exit';
     const style = this.view.getComputedStyle(this.layer);
     const read = (name: string) => style.getPropertyValue(name).trim();
     const duration = milliseconds(
@@ -827,13 +1138,13 @@ class SheetController implements Sheet {
     );
     if (duration === null) return null;
 
-    return {
-      duration,
-      easing:
-        read(exit ? '--_sheet-exit-easing' : '--_sheet-slide-easing') ||
-        read(exit ? '--slotted-easing-exit' : '--slotted-easing-standard') ||
-        'ease',
-    };
+    const easing =
+      kind === 'move'
+        ? read('--_sheet-move-easing') || read('--slotted-easing-standard')
+        : read(exit ? '--_sheet-exit-easing' : '--_sheet-slide-easing') ||
+          read(exit ? '--slotted-easing-exit' : '--slotted-easing-standard');
+
+    return { duration, easing: easing || 'ease' };
   }
 
   /**
@@ -841,19 +1152,26 @@ class SheetController implements Sheet {
    * the panel is drawn where it was and animated there. A travel with no
    * motion — reduced motion, no Web Animations, no distance — is the jump.
    */
-  private glide(top: number, smooth: boolean) {
+  private glide(top: number, smooth: boolean, origin?: number) {
     this.asked = true;
     this.halt();
-    const from = this.layer.scrollTop;
+    if (top <= SAME_PX) this.unbase();
+    /* `top` is a position; the scroll is that less the floor or the folded spacer. */
+    const target = top - this.shift;
+    /* Where the panel is drawn from: where the scroll is, or the position the caller kept. */
+    const from = origin === undefined ? this.layer.scrollTop : origin - this.shift;
     const reduced =
       typeof this.view?.matchMedia === 'function' &&
       this.view.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timing =
-      smooth && !reduced && typeof this.panel.animate === 'function' && Math.abs(top - from) > 1
-        ? this.slide(top < from)
+      smooth && !reduced && typeof this.panel.animate === 'function' && Math.abs(target - from) > 1
+        ? this.slide(top <= SAME_PX ? 'exit' : this.entering ? 'enter' : 'move')
         : null;
-    scrollLayer(this.layer, top);
-    if (timing === null) return;
+    scrollLayer(this.layer, target);
+    if (timing === null) {
+      this.snapBack();
+      return;
+    }
 
     this.travelFrom(from, timing);
   }
@@ -879,9 +1197,9 @@ class SheetController implements Sheet {
       this.arrived();
       this.settle();
     };
-    this.dim(from, this.layer.scrollTop, timing);
+    this.dim(from + this.shift, this.position(), timing);
     /* A transform takes no part in sticky positioning: closed, the scroll would stick the footer to the panel's top. */
-    if (this.layer.scrollTop <= SAME_PX) {
+    if (this.position() <= SAME_PX) {
       this.layer.style.setProperty(
         '--slotted-sheet-travel',
         `${String(from - this.layer.scrollTop)}px`,
@@ -894,25 +1212,55 @@ class SheetController implements Sheet {
    * travel's curve. Its value is held on the layer for the first frame, as the
    * panel's offset is; it is whole from the lowest stop up, so a travel across
    * that stop reaches it at the point of the curve where the panel does.
+   *
+   * A close is the exception: the exit curve keeps most of its distance for
+   * its last frames, and a sheet resting above the lowest stop reaches that
+   * stop late, so the scrim held whole and went out in two frames. Closing,
+   * it clears over the whole travel at an even pace.
    */
   private dim(from: number, to: number, timing: KeyframeAnimationOptions) {
     const backdrop = this.layer.querySelector<HTMLElement>(':scope > [data-part="backdrop"]');
     if (backdrop === null) return;
 
-    const floor = Math.round((this.laidStops[0] ?? 1) * this.span);
-    const share = (top: number) => (floor > 0 ? Math.min(top / floor, 1) : 1);
-    const keyframes: Keyframe[] = [{ opacity: share(from) }, { opacity: share(to) }];
-    if ((from - floor) * (to - floor) < 0) {
-      keyframes.splice(1, 0, { offset: (floor - from) / (to - from), opacity: 1 });
-    }
+    const [start, end] = this.dimRange();
+    const share = (top: number) =>
+      end > start ? Math.min(Math.max((top - start) / (end - start), 0), 1) : 1;
+    const closing = to <= SAME_PX;
+    /* The dim is linear in the position between its two ends and flat outside them: a travel
+       across an end turns there. */
+    const turns = closing
+      ? []
+      : [start, end]
+          .filter((edge) => (from - edge) * (to - edge) < 0)
+          .map((edge) => ({ offset: (edge - from) / (to - from), opacity: share(edge) }))
+          .sort((a, b) => a.offset - b.offset);
+    const keyframes: Keyframe[] = [{ opacity: share(from) }, ...turns, { opacity: share(to) }];
 
     this.layer.style.setProperty('--slotted-sheet-dim', String(share(from)));
     this.layer.setAttribute('data-sheet-travel', '');
     try {
-      this.dimming = backdrop.animate(keyframes, { ...timing, pseudoElement: '::before' });
+      this.dimming = backdrop.animate(keyframes, {
+        ...timing,
+        ...(closing ? { easing: 'linear' } : {}),
+        pseudoElement: '::before',
+      });
     } catch {
       /* No pseudo-element animations: the layer is held at the start until the panel arrives. */
     }
+  }
+
+  /**
+   * The positions, in pixels from closed, where the dim starts and where it is
+   * whole: closed to the lowest stop, or, from `dimFrom`, the highest stop
+   * under it to it.
+   */
+  private dimRange(): [number, number] {
+    const from = this.options.dimFrom?.() ?? 0;
+    if (from <= 0) return [0, Math.round((this.laidStops[0] ?? 1) * this.span)];
+
+    const under = this.laidStops.filter((stop) => stop < from - 1e-6);
+
+    return [Math.round((under.at(-1) ?? 0) * this.span), Math.round(from * this.span)];
   }
 
   /* A frame later the state of an accepted close is not there yet, and reading it then brought a closing sheet back up. */
@@ -978,6 +1326,38 @@ function pullByGrip(layer: HTMLElement, grip: () => HTMLElement | null, sheet: S
     layer.removeEventListener('pointermove', move);
     layer.removeEventListener('pointerup', up);
     layer.removeEventListener('pointercancel', up);
+  };
+}
+
+/**
+ * The top of the visual viewport, on the layer (`--slotted-sheet-viewport-top`).
+ * Over a virtual keyboard the browser moves the visible area down the page to
+ * show a focused field; the family's keyboard inset follows its bottom, and
+ * with this the layer is the visible area exactly, wherever the browser put
+ * it. Without it the layer's top, and the header, went off the screen and
+ * came back as the reader moved between fields.
+ */
+function followViewportTop(layer: HTMLElement, view: (Window & typeof globalThis) | null) {
+  const viewport = view?.visualViewport;
+  if (viewport === null || viewport === undefined) return () => undefined;
+
+  let written = -1;
+  const write = () => {
+    const top = Math.max(0, Math.round(viewport.offsetTop));
+    if (top === written) return;
+
+    written = top;
+    if (top === 0) layer.style.removeProperty('--slotted-sheet-viewport-top');
+    else layer.style.setProperty('--slotted-sheet-viewport-top', `${String(top)}px`);
+  };
+  write();
+  viewport.addEventListener('resize', write);
+  viewport.addEventListener('scroll', write);
+
+  return () => {
+    viewport.removeEventListener('resize', write);
+    viewport.removeEventListener('scroll', write);
+    layer.style.removeProperty('--slotted-sheet-viewport-top');
   };
 }
 

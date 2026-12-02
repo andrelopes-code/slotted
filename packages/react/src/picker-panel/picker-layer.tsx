@@ -36,7 +36,7 @@ export function PickerLayer({ children, label, layer, onApply }: PickerLayerProp
       data-part="positioner"
       data-part-positioner=""
       data-presentation={layer.sheet ? 'sheet' : 'popover'}
-      data-sheet={layer.sheet ? 'body' : undefined}
+      data-sheet={layer.sheet ? 'panel' : undefined}
       data-ui="picker-panel"
       data-ui-picker-panel=""
       ref={layer.setLayerNode}

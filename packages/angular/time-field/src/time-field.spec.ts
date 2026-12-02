@@ -67,6 +67,17 @@ const durationInput = (fixture: Fixture) =>
 const preview = (fixture: Fixture) =>
   fixture.nativeElement.querySelector('[data-part="preview"]') as HTMLElement | null;
 
+/** What a phone's keyboard sends: no key on `keydown`, and the text on `beforeinput`. */
+const typeOnPhone = (fixture: Fixture, data: string | null, inputType = 'insertText') => {
+  const target = fixture.nativeElement.ownerDocument.activeElement as HTMLElement;
+  const input = new InputEvent('beforeinput', { bubbles: true, cancelable: true, data, inputType });
+  target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Unidentified' }));
+  target.dispatchEvent(input);
+  fixture.detectChanges();
+
+  return input;
+};
+
 /** A key press on one segment, which is how a spin button is driven. */
 const press = (fixture: Fixture, field: string, key: string, init: KeyboardEventInit = {}) => {
   segmentFor(fixture, field).dispatchEvent(
@@ -78,6 +89,22 @@ const press = (fixture: Fixture, field: string, key: string, init: KeyboardEvent
 const typeDigits = (fixture: Fixture, field: string, digits: string) => {
   for (const digit of digits) press(fixture, field, digit);
 };
+
+describe('a phone keyboard', () => {
+  it('types any minute it sends, and the day period by its letter, on the keyboard it opens', () => {
+    const fixture = renderTemplate(
+      `<div slTimeField locale="en-US" aria-label="Time" [hourCycle]="12"></div>`,
+    );
+    segmentFor(fixture, 'hour').focus();
+
+    const inputs = [...'0957p'].map((key) => typeOnPhone(fixture, key));
+
+    expect(text(fixture)).toEqual(['09', '57', 'PM']);
+    expect(segmentFor(fixture, 'minute').getAttribute('inputmode')).toBe('numeric');
+    expect(segmentFor(fixture, 'dayPeriod').getAttribute('inputmode')).toBe('text');
+    expect(inputs.every((input) => input.defaultPrevented)).toBe(true);
+  });
+});
 
 describe('the shape the pattern asks for', () => {
   it('wraps the fields in a group named by the whole time', () => {

@@ -38,6 +38,18 @@ const typeDigits = (digits: string) => {
   for (const digit of digits) press(digit);
 };
 
+/** What a phone's keyboard sends: no key on `keydown`, and the text on `beforeinput`. */
+const typeOnPhone = (data: string | null, inputType = 'insertText') => {
+  const target = document.activeElement ?? document.body;
+  const input = new InputEvent('beforeinput', { bubbles: true, cancelable: true, data, inputType });
+  fireEvent.keyDown(target, { key: 'Unidentified' });
+  act(() => {
+    target.dispatchEvent(input);
+  });
+
+  return input;
+};
+
 const paste = (value: string) => {
   fireEvent.paste(screen.getByRole('group'), {
     clipboardData: { getData: () => value },
@@ -202,6 +214,35 @@ describe('the keyboard the pattern lists', () => {
     press('Backspace');
 
     expect(text()).toEqual(['09', 'mm', '2026']);
+  });
+});
+
+describe('a phone keyboard', () => {
+  it('opens a number keyboard on a segment, and none on a field that cannot be edited', () => {
+    const { rerender } = render(<DateField aria-label="Data" locale="pt-BR" />);
+
+    expect(segmentFor('day')).toHaveAttribute('contenteditable', 'true');
+    expect(segmentFor('day')).toHaveAttribute('inputmode', 'numeric');
+
+    rerender(<DateField aria-label="Data" locale="pt-BR" readOnly />);
+
+    expect(segmentFor('day')).not.toHaveAttribute('contenteditable');
+  });
+
+  it('types what it sends, segment after segment, and refuses its own edit', () => {
+    const onValueChange = vi.fn();
+    render(<DateField aria-label="Data" locale="pt-BR" onValueChange={onValueChange} />);
+    focusOn('day');
+
+    const inputs = [...'25092026'].map((digit) => typeOnPhone(digit));
+
+    expect(text()).toEqual(['25', '09', '2026']);
+    expect(onValueChange).toHaveBeenLastCalledWith(plainDate(2026, 9, 25), expect.anything());
+    expect(inputs.every((input) => input.defaultPrevented)).toBe(true);
+
+    typeOnPhone(null, 'deleteContentBackward');
+
+    expect(segmentFor('year')).toHaveAttribute('data-placeholder');
   });
 });
 

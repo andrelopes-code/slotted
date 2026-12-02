@@ -185,7 +185,8 @@ describe('SlDialog', () => {
     const parts = [...document.querySelectorAll('[data-part]')].map((node) =>
       node.getAttribute('data-part'),
     );
-    for (const declared of contract.members.dialog.parts) {
+    /* The grip is drawn on a phone alone: the sheet conformance suite holds it. */
+    for (const declared of contract.members.dialog.parts.filter((name) => name !== 'grip')) {
       expect(parts, `${declared} is declared and never rendered`).toContain(declared);
     }
     expect(layer()?.getAttribute('data-ui')).toBe('dialog');
@@ -669,7 +670,8 @@ describe('SlAlertDialog', () => {
     const parts = [...document.querySelectorAll('[data-part]')].map((node) =>
       node.getAttribute('data-part'),
     );
-    for (const declared of contract.members.alertDialog.parts) {
+    /* The grip is drawn on a phone alone: the sheet conformance suite holds it. */
+    for (const declared of contract.members.alertDialog.parts.filter((name) => name !== 'grip')) {
       expect(parts, `${declared} is declared and never rendered`).toContain(declared);
     }
   });
@@ -949,7 +951,11 @@ describe('stacked layers that close in one change', () => {
 @Component({
   standalone: true,
   imports: [SlDialog],
-  template: `<sl-dialog [open]="true" [fullScreen]="fullScreen()" aria-label="Search"></sl-dialog>`,
+  template: `
+    <sl-dialog [open]="true" [fullScreen]="fullScreen()" aria-label="Search">
+      <input aria-label="Query" />
+    </sl-dialog>
+  `,
 })
 class KeyboardHost {
   readonly fullScreen = signal<'narrow' | 'never'>('narrow');

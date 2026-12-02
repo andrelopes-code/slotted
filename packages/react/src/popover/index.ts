@@ -1,6 +1,7 @@
 export { Popover, usePopover } from './popover';
 export { PopoverDefaultsProvider, POPOVER_FALLBACK, usePopoverDefaults } from './popover-defaults';
 export {
+  PopoverActions,
   PopoverAnchor,
   PopoverArrow,
   PopoverBody,
@@ -14,6 +15,7 @@ export {
   PopoverTrigger,
 } from './popover-parts';
 export type {
+  PopoverActionsProps,
   PopoverAlign,
   PopoverAnchorProps,
   PopoverArrowProps,

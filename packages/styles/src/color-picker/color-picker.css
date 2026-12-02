@@ -48,6 +48,11 @@
     min-inline-size: 0;
   }
 
+  /* A bottom sheet is the screen's width: the area takes it, a larger plane under the finger. */
+  [data-presentation='sheet'] [data-ui-color-picker][data-part-root] {
+    inline-size: 100%;
+  }
+
   [data-ui-color-picker][data-part-root][data-size='sm'] {
     --_gap: var(--slotted-space-4, 0.5rem);
     --_inner-size: var(--slotted-control-inner-size-sm, 22px);

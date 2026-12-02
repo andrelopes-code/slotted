@@ -22,6 +22,7 @@ import {
   ElementRef,
   HostAttributeToken,
   inject,
+  input,
   signal,
   TemplateRef,
   untracked,
@@ -495,9 +496,30 @@ export class SlPopoverLayer {
   selector: '[slPopoverHeader]',
   standalone: true,
   exportAs: 'slPopoverHeader',
-  host: { 'data-part': 'header', 'data-part-header': '' },
+  host: {
+    'data-part': 'header',
+    'data-part-header': '',
+    '[attr.data-align]': "align() === 'center' ? 'center' : null",
+  },
 })
-export class SlPopoverHeader {}
+export class SlPopoverHeader {
+  /**
+   * `start` sets the title at the start and the actions and the close button after it. `center`
+   * sets the title in the middle, the close button before it and the actions after it, the bar a
+   * phone app draws over its content. A centred header draws the close button written in it in a
+   * sheet too, where a header set at the start draws none.
+   */
+  readonly align = input<'start' | 'center'>('start');
+}
+
+/** One or two actions of the header beside the title, such as a reload. */
+@Directive({
+  selector: '[slPopoverActions]',
+  standalone: true,
+  exportAs: 'slPopoverActions',
+  host: { 'data-part': 'actions', 'data-part-actions': '' },
+})
+export class SlPopoverActions {}
 
 /**
  * The panel's accessible name. The consumer writes the element, so a heading
@@ -606,7 +628,9 @@ export class SlPopoverClose {
   protected readonly label = computed(
     () => this.written ?? (this.hasText() ? null : this.popover.t('close')),
   );
-  protected readonly inSheetHeader = computed(() => this.header !== null && this.popover.sheet());
+  protected readonly inSheetHeader = computed(
+    () => this.header !== null && this.header.align() === 'start' && this.popover.sheet(),
+  );
 
   constructor() {
     afterEveryRender(() => this.hasText.set((this.native.textContent ?? '').trim() !== ''));
@@ -643,7 +667,7 @@ export class SlPopoverClose {
     }
     <ng-content />
     @if (popover.sheet() && !popover.hasFooter()) {
-      <div data-part="footer" data-part-footer="">
+      <div data-part="footer" data-part-footer="" data-automatic="">
         <button
           slButton
           type="button"

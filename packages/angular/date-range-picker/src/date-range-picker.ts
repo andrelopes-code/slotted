@@ -272,6 +272,7 @@ let sequence = 0;
               [empty]="endWords().empty"
               [invalid]="refusal() !== null"
               [label]="t('end')"
+              [span]="span().empty ? undefined : span().text"
               [meta]="endWords().meta"
               (entered)="enter('end')"
             >

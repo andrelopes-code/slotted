@@ -9,6 +9,7 @@ import {
   EMPTY_SEGMENTS,
   isComplete,
   plainDate,
+  segmentInputKeys,
   segmentsOf,
   stepSegment,
   typeDigit,
@@ -203,5 +204,25 @@ describe('stepping a segment', () => {
     segments = type(segments, 'day', '05');
     segments = stepSegment(segments, 'month', 1, REFERENCE);
     expect(dateOf(segments)).toEqual(plainDate(2026, 3, 5));
+  });
+});
+
+describe('segmentInputKeys', () => {
+  it('reads what a phone keyboard types as the keys a hardware keyboard sends', () => {
+    expect(segmentInputKeys({ data: '5', inputType: 'insertText' })).toEqual(['5']);
+    expect(segmentInputKeys({ data: '57', inputType: 'insertText' })).toEqual(['5', '7']);
+    expect(segmentInputKeys({ data: 'p', inputType: 'insertReplacementText' })).toEqual(['p']);
+    expect(segmentInputKeys({ data: null, inputType: 'deleteContentBackward' })).toEqual([
+      'Backspace',
+    ]);
+    expect(segmentInputKeys({ data: null, inputType: 'deleteContentForward' })).toEqual([
+      'Backspace',
+    ]);
+  });
+
+  it('reads no key from a line break, an undo or a drop', () => {
+    expect(segmentInputKeys({ data: null, inputType: 'insertParagraph' })).toEqual([]);
+    expect(segmentInputKeys({ data: null, inputType: 'historyUndo' })).toEqual([]);
+    expect(segmentInputKeys({ data: '12', inputType: 'insertFromDrop' })).toEqual([]);
   });
 });

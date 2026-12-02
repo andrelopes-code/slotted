@@ -278,6 +278,17 @@ export interface PopoverContentProps extends ComponentPropsWithRef<'div'> {
 }
 
 export interface PopoverHeaderProps extends ComponentPropsWithRef<'div'> {
+  /**
+   * `start` sets the title at the start and the actions and the close button after it. `center`
+   * sets the title in the middle, the close button before it and the actions after it, the bar a
+   * phone app draws over its content. A centred header draws the close button written in it in a
+   * sheet too, where a header set at the start draws none.
+   */
+  align?: 'start' | 'center' | undefined;
+  render?: ((props: HTMLAttributes<HTMLElement>) => ReactNode) | undefined;
+}
+
+export interface PopoverActionsProps extends ComponentPropsWithRef<'div'> {
   render?: ((props: HTMLAttributes<HTMLElement>) => ReactNode) | undefined;
 }
 

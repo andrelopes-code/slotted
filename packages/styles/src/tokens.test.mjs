@@ -179,10 +179,15 @@ test('names every runtime prefix once, where a family can find the reason', () =
     '--slotted-sparkline-from',
     '--slotted-sparkline-to',
     '--slotted-collapse-floor',
+    '--slotted-sheet-base',
     '--slotted-sheet-dim',
+    '--slotted-sheet-dim-end',
+    '--slotted-sheet-dim-start',
     '--slotted-sheet-floor',
     '--slotted-sheet-height',
+    '--slotted-sheet-square',
     '--slotted-sheet-travel',
+    '--slotted-sheet-viewport-top',
   ]);
   assert.equal(isRuntimeProperty('--slotted-positioner-arrow-x'), true);
   assert.equal(isRuntimeProperty('--slotted-space-4'), false);

@@ -1,6 +1,9 @@
+import { SlButton } from '@slotted/angular/button';
 import { injectMessages } from '@slotted/angular/i18n';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
+import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { createFocusScope } from '@slotted/core/focus';
 import { dialogMessages, type DialogMessages, type PartialMessages } from '@slotted/core/i18n';
 import type { FocusScopeHandle } from '@slotted/core/focus';
@@ -11,6 +14,7 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
 import { createControllable } from '@slotted/core/state';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -44,6 +48,7 @@ import type {
   DialogMount,
   DialogOpenReason,
   DialogPlacement,
+  DialogPresentation,
   DialogScroll,
   DialogSize,
   DialogSurface,
@@ -77,6 +82,12 @@ export abstract class SlDialogBase {
 
   readonly size = input<DialogSize | undefined>(undefined);
   readonly placement = input<DialogPlacement | undefined>(undefined);
+  /**
+   * `auto` presents a modal layer as a bottom sheet on a phone: it rises from
+   * the bottom edge, a hand drags it down to close it, and the header, the body
+   * and the footer keep their rows. `dialog` keeps the dialog at every size.
+   */
+  readonly presentation = input<DialogPresentation | undefined>(undefined);
   readonly scroll = input<DialogScroll | undefined>(undefined);
   readonly surface = input<DialogSurface | undefined>(undefined);
   readonly mount = input<DialogMount | undefined>(undefined);
@@ -145,6 +156,7 @@ export abstract class SlDialogBase {
   });
 
   protected readonly layerRef = viewChild<ElementRef<HTMLElement>>('layer');
+  protected readonly viewportRef = viewChild<ElementRef<HTMLElement>>('viewport');
   protected readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
 
   /** The parts that have said they exist, so only what was rendered is wired. */
@@ -206,6 +218,21 @@ export abstract class SlDialogBase {
   );
   readonly resolvedEscape = computed(() => this.escape() ?? this.defaults.escape);
   readonly resolvedBack = computed(() => this.back() ?? this.defaults.back);
+  readonly resolvedPresentation = computed(() => this.presentation() ?? this.defaults.presentation);
+  /** Whether this is a phone, once the browser has been asked. */
+  private readonly phone = signal(false);
+  /**
+   * The layer is a bottom sheet. A sheet is modal, and as tall as its content:
+   * a layer the page stays reachable under, or a panel asked to fill the
+   * layer, is a dialog at every size.
+   */
+  readonly sheet = computed(
+    () =>
+      this.resolvedModal() &&
+      this.resolvedPresentation() === 'auto' &&
+      this.resolvedFullScreen() !== 'always' &&
+      this.phone(),
+  );
   /**
    * A confirmation has no corner controls at all, for the reason it has no
    * close button, so neither the state nor the control that sets it is its.
@@ -259,6 +286,7 @@ export abstract class SlDialogBase {
   private portal: PortalRootHandle | null = null;
   private layer: DismissableLayerHandle | null = null;
   private scope: FocusScopeHandle | null = null;
+  private sheetHandle: Sheet | null = null;
   /** Whether the layer, the focus scope and the `closed` owed are standing. */
   private engaged = false;
 
@@ -276,6 +304,10 @@ export abstract class SlDialogBase {
 
   constructor() {
     this.parent?.nested.add(this);
+    afterNextRender(() => {
+      this.destroyRef.onDestroy(watchMedia(SHEET_QUERY, (matches) => this.phone.set(matches)));
+    });
+
     effect(() => {
       if (this.open()) this.seen.set(true);
       this.presence.sync(this.open());
@@ -309,6 +341,7 @@ export abstract class SlDialogBase {
     effect((onCleanup) => {
       const node = this.layerRef()?.nativeElement;
       const panel = this.panelRef()?.nativeElement;
+      const viewport = this.viewportRef()?.nativeElement;
       if (!this.open() || node === undefined || panel === undefined) return;
 
       const escape = this.resolvedEscape() === 'close';
@@ -322,11 +355,11 @@ export abstract class SlDialogBase {
       /* The frame is the layer and the panel is what a press is inside of: the
          scrim and the viewport around the panel are the way out. The click, not
          the pointerdown, so a selection dragged out of the panel is not a press
-         on the scrim. */
+         on the scrim. A sheet's panel is the viewport, grip included. */
       this.layer = createDismissableLayer(node, {
         back,
         branches: trigger === null ? [] : [trigger],
-        content: panel,
+        content: this.sheet() && viewport !== undefined ? viewport : panel,
         escape,
         modal,
         onDismiss: (request) => {
@@ -362,11 +395,13 @@ export abstract class SlDialogBase {
     /**
      * The virtual keyboard, while the panel can cover the layer: the layer
      * carries what the keys cover, and the stylesheet ends a full-screen
-     * panel's rows above them. A centerd panel reads nothing from it.
+     * panel's rows above them, as a sheet's layer ends above them. A centerd
+     * panel reads nothing from it.
      */
     effect((onCleanup) => {
       const node = this.layerRef()?.nativeElement;
-      const coversLayer = this.resolvedFullScreen() !== 'never' || this.resolvedFullscreen();
+      const coversLayer =
+        this.resolvedFullScreen() !== 'never' || this.resolvedFullscreen() || this.sheet();
       if (!this.open() || node === undefined || !coversLayer) return;
       const stop = observeKeyboardInset(node.ownerDocument.defaultView, (pixels) => {
         if (pixels === 0) node.style.removeProperty('--slotted-keyboard-inset');
@@ -378,6 +413,12 @@ export abstract class SlDialogBase {
       });
     });
 
+    effect((onCleanup) => onCleanup(this.attachSheet()));
+    effect(() => {
+      const open = this.open();
+      untracked(() => this.sheetHandle?.sync(open));
+    });
+
     this.destroyRef.onDestroy(() => {
       this.parent?.nested.delete(this);
       this.layer?.destroy();
@@ -385,6 +426,32 @@ export abstract class SlDialogBase {
       this.presence.destroy();
       this.releasePortal();
     });
+  }
+
+  /**
+   * The bottom sheet of `presentation="auto"` on a phone
+   * (`attachContentSheet`). The viewport is the sheet's panel: it rises as the
+   * dialog opens and falls as it closes, the content scrolls with the layer in
+   * one scroll, as a drawer's does, and a hand that lets it go past the
+   * threshold closes the dialog with `pointer`.
+   */
+  private attachSheet(): () => void {
+    const node = this.layerRef()?.nativeElement;
+    const viewport = this.viewportRef()?.nativeElement;
+    if (!this.sheet() || node === undefined || viewport === undefined) return () => undefined;
+
+    const handle = attachContentSheet(node, viewport, {
+      isOpen: () => untracked(this.open),
+      onClose: () => this.request(false, 'pointer', undefined, null),
+      onHidden: () => this.presence.finish(),
+    });
+    this.sheetHandle = handle;
+    handle.sync(untracked(this.open));
+
+    return () => {
+      handle.destroy();
+      this.sheetHandle = null;
+    };
   }
 
   /**
@@ -503,6 +570,8 @@ const LAYER_TEMPLATE = `
       data-part="root" data-part-root=""
       [attr.data-size]="resolvedSize()"
       [attr.data-placement]="resolvedPlacement()"
+      [attr.data-presentation]="sheet() ? 'sheet' : 'dialog'"
+      [attr.data-sheet]="sheet() ? 'panel' : null"
       [attr.data-scroll]="resolvedScroll()"
       [attr.data-surface]="resolvedSurface()"
       [attr.data-mount]="resolvedMount()"
@@ -516,7 +585,14 @@ const LAYER_TEMPLATE = `
       [attr.inert]="interactive() ? null : ''"
     >
       <div data-part="backdrop" data-part-backdrop=""></div>
-      <div data-part="viewport" data-part-viewport="">
+      <div
+        #viewport
+        data-part="viewport" data-part-viewport=""
+        [attr.data-sheet-panel]="sheet() ? '' : null"
+      >
+        @if (sheet()) {
+          <span aria-hidden="true" data-part="grip" data-part-grip=""></span>
+        }
         <div
           #panel
           data-part="content" data-part-content=""
@@ -528,6 +604,23 @@ const LAYER_TEMPLATE = `
           [attr.aria-describedby]="describedBy()"
         >
           <ng-content />
+          @if (sheet()) {
+            <footer data-part="footer" data-part-footer="" data-automatic="">
+              <button
+                slButton
+                type="button"
+                fullWidth
+                tone="secondary"
+                variant="outline"
+                [attr.data-part]="'close'"
+                [attr.data-part-root]="null"
+                [attr.data-part-close]="''"
+                (click)="request(false, 'dismiss', undefined, $event)"
+              >
+                {{ t('close') }}
+              </button>
+            </footer>
+          }
         </div>
       </div>
     </div>
@@ -538,7 +631,8 @@ const LAYER_TEMPLATE = `
   standalone: true,
   exportAs: 'slDialog',
   template: LAYER_TEMPLATE,
-  styleUrl: '../../../styles/src/dialog/dialog.css',
+  imports: [SlButton],
+  styleUrls: ['../../../styles/src/dialog/dialog.css', '../../../styles/src/sheet/sheet.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   /* The host is the origin the layer inherits its theme from, and nothing else. */
@@ -582,7 +676,8 @@ export class SlDialog extends SlDialogBase {
   standalone: true,
   exportAs: 'slAlertDialog',
   template: LAYER_TEMPLATE,
-  styleUrl: '../../../styles/src/dialog/dialog.css',
+  imports: [SlButton],
+  styleUrls: ['../../../styles/src/dialog/dialog.css', '../../../styles/src/sheet/sheet.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { '[style.display]': "'contents'" },

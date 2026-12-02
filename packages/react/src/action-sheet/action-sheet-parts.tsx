@@ -15,6 +15,7 @@ import type {
 
 import {
   DrawerDescription,
+  DrawerFooter,
   DrawerPanel,
   DrawerResizer,
   DrawerTitle,
@@ -428,13 +429,14 @@ export function ActionSheetCancel({
     type: 'button',
   });
 
+  /* drawer's footer, so the sheet draws no automatic Close beside the cancel. */
   return (
-    <div data-part="footer" data-part-footer="">
+    <DrawerFooter render={(footer) => <div {...footer} />}>
       {render === undefined ? (
         <button {...(rootProps as ActionSheetCancelProps)} disabled={false} />
       ) : (
         render(rootProps)
       )}
-    </div>
+    </DrawerFooter>
   );
 }

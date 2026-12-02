@@ -263,6 +263,19 @@ export interface TypedDigit {
 }
 
 /**
+ * The keys a segment reads from one `beforeinput`. A phone's keyboard reports
+ * `Unidentified` on `keydown`, so what it types arrives here instead: each
+ * character is the key a hardware keyboard would have sent, and a deletion is
+ * `Backspace`. Anything else — a line break, an undo, a drop — is no key.
+ */
+export function segmentInputKeys(input: Pick<InputEvent, 'data' | 'inputType'>): string[] {
+  if (input.inputType.startsWith('delete')) return ['Backspace'];
+  if (input.inputType !== 'insertText' && input.inputType !== 'insertReplacementText') return [];
+
+  return [...(input.data ?? '')];
+}
+
+/**
  * Takes one typed digit.
  *
  * Typing `3` into a month waits, because `30` is not a month but `03` needs no

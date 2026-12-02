@@ -16,6 +16,7 @@ import {
   plainDate,
   resolveRelative,
   segmentsOfTime,
+  segmentInputKeys,
   stepSegment,
   timeOf,
   toISOTime,
@@ -380,7 +381,7 @@ export function TimeField({
    * on the page. `preventDefault` alone does not help: a shortcut handler reads
    * the key, not the default. Recorded first by `date-field`.
    */
-  const consume = (event: KeyboardEvent<HTMLElement>) => {
+  const consume = (event: Pick<Event, 'preventDefault' | 'stopPropagation'>) => {
     event.preventDefault();
     event.stopPropagation();
   };
@@ -391,6 +392,29 @@ export function TimeField({
     onKeyDown?.(event as never);
     if (event.defaultPrevented) return;
 
+    press(name, event.key, event.altKey, event);
+  };
+
+  /**
+   * What a phone's keyboard types. The segment is editable so that the keyboard
+   * opens, and its text stays the field's: the platform's own edit is refused,
+   * and each key it carries is pressed in the segment that has focus by then,
+   * since a digit that fills one segment moves focus to the next.
+   */
+  const onSegmentBeforeInput = (name: TimeFieldName) => (event: InputEvent) => {
+    event.preventDefault();
+    if (!editable) return;
+
+    for (const key of segmentInputKeys(event)) press(focusedField() ?? name, key, false, event);
+  };
+
+  /** A key acted on in a segment, from a hardware keyboard or a phone's. */
+  const press = (
+    name: TimeFieldName,
+    key: string,
+    alt: boolean,
+    event: Pick<Event, 'preventDefault' | 'stopPropagation'>,
+  ) => {
     /* An inline direction is a physical pair of keys and a logical order, so
        the arrow that walks forward is the one pointing along the writing
        direction rather than the one pointing right. */
@@ -398,12 +422,12 @@ export function TimeField({
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
 
-    if (event.key === forward) {
+    if (key === forward) {
       consume(event);
       moveBy(name, 1);
       return;
     }
-    if (event.key === backward) {
+    if (key === backward) {
       consume(event);
       moveBy(name, -1);
       return;
@@ -416,15 +440,15 @@ export function TimeField({
      * panel with `Alt`+`ArrowDown`, and a segment that stepped on it would eat
      * the only shortcut the surface has.
      */
-    if (event.altKey) return;
+    if (alt) return;
 
-    if (resolvedRelative && isRelativeKey(event.key)) {
+    if (resolvedRelative && isRelativeKey(key)) {
       consume(event);
-      setExpression(event.key);
+      setExpression(key);
       return;
     }
 
-    switch (event.key) {
+    switch (key) {
       case 'ArrowUp':
         consume(event);
         commit(stepSegment(read(), name, 1, reference), 'keyboard', event);
@@ -460,8 +484,8 @@ export function TimeField({
 
     /* The day period holds two words rather than digits, and the platform's own
        control takes it by the first letter of either. */
-    if (name === 'dayPeriod' && /^\p{L}$/u.test(event.key)) {
-      const typed = typeDayPeriod(read(), event.key, format);
+    if (name === 'dayPeriod' && /^\p{L}$/u.test(key)) {
+      const typed = typeDayPeriod(read(), key, format);
       if (typed === null) return;
       consume(event);
       commit(typed.segments, 'keyboard', event);
@@ -469,13 +493,17 @@ export function TimeField({
       return;
     }
 
-    if (/^\d$/.test(event.key)) {
+    if (/^\d$/.test(key)) {
       consume(event);
-      const typed = typeDigit(read(), name, Number(event.key), format, reference);
+      const typed = typeDigit(read(), name, Number(key), format, reference);
       commit(typed.segments, 'keyboard', event);
       if (typed.advance) moveBy(name, 1);
     }
   };
+
+  const focusedField = () =>
+    rootRef.current?.querySelector('[data-part="segment"]:focus')?.getAttribute('data-field') as
+      TimeFieldName | null | undefined;
 
   const onExpressionKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event as never);
@@ -658,6 +686,7 @@ export function TimeField({
                 key={name}
                 onBlur={onSegmentBlur}
                 onFocus={() => setActiveField(name)}
+                onBeforeInput={onSegmentBeforeInput(name)}
                 onKeyDown={onSegmentKeyDown(name)}
                 label={t(name)}
                 readOnly={resolvedReadOnly === true}
@@ -757,6 +786,7 @@ function Segment({
   disabled,
   field,
   format,
+  onBeforeInput,
   onBlur,
   onFocus,
   onKeyDown,
@@ -768,6 +798,7 @@ function Segment({
   disabled: boolean;
   field: TimeFieldName;
   format: TimeFormat;
+  onBeforeInput: (event: InputEvent) => void;
   onBlur: () => void;
   onFocus: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
@@ -800,6 +831,19 @@ function Segment({
       data-part="segment"
       data-part-segment=""
       {...(raw === null ? { 'data-placeholder': '' } : {})}
+      /* Editable, so a phone opens its keyboard on a press — the number keys, or
+         letters for the day period: a `div` that is not opens none. */
+      {...(disabled || readOnly
+        ? {}
+        : {
+            autoCapitalize: 'off',
+            autoCorrect: 'off',
+            contentEditable: true,
+            enterKeyHint: 'next' as const,
+            inputMode: field === 'dayPeriod' ? ('text' as const) : ('numeric' as const),
+            spellCheck: false,
+            suppressContentEditableWarning: true,
+          })}
       onBlur={onBlur}
       onFocus={onFocus}
       onKeyDown={onKeyDown}
@@ -808,6 +852,11 @@ function Segment({
       onMouseDown={(event) => {
         event.preventDefault();
         event.currentTarget.focus();
+      }}
+      ref={(node) => {
+        node?.addEventListener('beforeinput', onBeforeInput);
+
+        return () => node?.removeEventListener('beforeinput', onBeforeInput);
       }}
       role="spinbutton"
       tabIndex={disabled ? -1 : tabIndex}

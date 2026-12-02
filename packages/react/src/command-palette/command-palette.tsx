@@ -1068,6 +1068,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
         open={currentOpen}
         outsidePress={resolved.outsidePress}
         placement="top"
+        presentation="dialog"
         size={resolved.size}
         surface="plain"
       >

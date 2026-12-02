@@ -21,6 +21,7 @@
     "attribute": "data-presentation on the layer: popover, or sheet while presentation is auto and the query matches",
     "sheet": "a bottom sheet over the page: modal, the scroll locked, focus held in the panel and given back to the trigger. It moves as every bottom sheet does (sheet/sheet.css and attachContentSheet from @slotted/core/extent): its height is its content's, capped four rems short of the screen with the rest scrolling inside it; a touch anywhere on it moves it and a mouse pulls it by the grip; it rises in the sheet's slide tokens, and a release past the threshold, a press on the scrim, Escape and the platform's way back all close it by one slide down in the exit tokens, from where the panel stands. The body is what scrollsh",
     "heading": "the title part, or the panel's own aria-label drawn as one beside a close control",
+    "headerAlign": "a header with align=center carries data-align=center: the close button before the title, the title and the description centred on the panel, the actions part after it, the bar of UIKit's navigation item and Material's center-aligned top app bar. A centred header draws the close button written in it in a sheet too, where a header set at the start draws none",
     "tokens": "the sheet's tokens every bottom sheet reads: --slotted-sheet-slide-duration and -easing, --slotted-sheet-exit-duration and -easing, --slotted-sheet-radius, --slotted-sheet-surface, --slotted-sheet-border-color, --slotted-sheet-scrim, --slotted-sheet-scrim-backdrop-filter, --slotted-sheet-grip-color and --slotted-sheet-inline-size",
     "reason": "A note of several paragraphs opened on a phone covers the controls around it at a place its trigger decides, and has no visible way out. The pickers are sheets under the same query"
   },
@@ -284,6 +285,7 @@
         "header",
         "title",
         "description",
+        "actions",
         "body",
         "footer",
         "close",

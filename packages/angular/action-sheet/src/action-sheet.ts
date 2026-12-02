@@ -157,6 +157,7 @@ export class SlActionSheet {
   /** What the parts say exists; the sheet hands it to `drawer`. */
   readonly hasTitle = signal(false);
   readonly hasMessage = signal(false);
+  readonly hasFooter = signal(false);
   readonly triggerNode = signal<HTMLElement | null>(null);
 
   /** The ids `drawer`'s panel is named and described by, once it exists. */
@@ -206,6 +207,14 @@ export class SlActionSheet {
         drawer.hasDescription.set(message);
         drawer.triggerNode.set(trigger);
       });
+    });
+
+    /* A written footer is drawer's footer, so the sheet draws no automatic Close beside the cancel. */
+    effect((onCleanup) => {
+      const drawer = this.drawer();
+      if (drawer === undefined || !this.hasFooter()) return;
+
+      onCleanup(untracked(() => drawer.register('footer')));
     });
 
     /**

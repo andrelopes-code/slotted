@@ -133,6 +133,8 @@ export interface DrawerContextValue {
   /** The consumer's parent for this layer, or nothing for the shared root. */
   container: Element | null | undefined;
   descriptionId: string;
+  /** Whether the reader can put the panel away (`dismissible`). */
+  dismissible: boolean;
   /** Whether the reader has the separator under the pointer. */
   dragging: boolean;
   drag: DrawerDrag;
@@ -256,6 +258,13 @@ export interface DrawerProps {
    * failure the APG calls severe.
    */
   modal?: boolean | undefined;
+  /**
+   * `false` makes a panel the reader cannot put away — the ride picker of a
+   * map app: no drag, Escape, press outside or way back closes it, a sheet's
+   * lowest stop is its floor, and it draws no automatic Close. Only `open`
+   * set to `false` closes it. Defaults to `true`.
+   */
+  dismissible?: boolean | undefined;
   escape?: DrawerDismissPolicy | undefined;
   outsidePress?: DrawerDismissPolicy | undefined;
   /**
@@ -313,7 +322,15 @@ export interface DrawerPanelProps
   extends ComponentPropsWithRef<'div'>, WithRender<DrawerPanelRootProps> {}
 
 export interface DrawerHeaderProps
-  extends ComponentPropsWithRef<'header'>, WithRender<PartProps<HTMLElement>> {}
+  extends ComponentPropsWithRef<'header'>, WithRender<PartProps<HTMLElement>> {
+  /**
+   * `start` sets the title at the start, the way back before it and the actions and the close
+   * button after it. `center` sets the title in the middle, one button before it — the way back
+   * or the close button — and the actions after it, the bar a phone app draws over its content.
+   * A centred header draws the close button you write in it, in a bottom sheet too.
+   */
+  align?: 'start' | 'center';
+}
 
 export interface DrawerTitleProps
   extends ComponentPropsWithRef<'h2'>, WithRender<PartProps<HTMLHeadingElement>> {}

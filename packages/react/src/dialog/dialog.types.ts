@@ -54,6 +54,13 @@ export type DialogMount = 'active' | 'lazy' | 'eager';
  */
 export type DialogFullScreen = 'never' | 'narrow' | 'always';
 
+/**
+ * How a modal layer is drawn. `auto` is a bottom sheet under
+ * `(max-width: 480px) and (pointer: coarse)` and a dialog everywhere else;
+ * `dialog` is a dialog at every size. A non-modal layer is a dialog under both.
+ */
+export type DialogPresentation = 'dialog' | 'auto';
+
 /** Whether a dismissal source closes the layer. */
 export type DialogDismissPolicy = 'close' | 'none';
 
@@ -121,6 +128,7 @@ export interface DialogDefaults {
   mount: DialogMount;
   outsidePress: DialogDismissPolicy;
   placement: DialogPlacement;
+  presentation: DialogPresentation;
   scroll: DialogScroll;
   size: DialogSize;
   surface: DialogSurface;
@@ -175,6 +183,10 @@ export interface DialogContextValue {
   openWith: (reason: DialogOpenReason, source: unknown) => void;
   outsidePress: DialogDismissPolicy;
   placement: DialogPlacement;
+  /** The layer is a bottom sheet: `presentation="auto"`, modal, on a phone. */
+  sheet: boolean;
+  /** The sheet arrived out of sight: the exit `presence` waits for is over. */
+  settle: () => void;
   /** Records the panel, which the layer's focus scope is built on. */
   registerContent: (node: HTMLElement | null) => void;
   /** Records the layer, which presence measures its own exit on. */
@@ -218,6 +230,12 @@ interface DialogOwnProps {
   onOpenChangeComplete?: ((open: boolean) => void) | undefined;
   size?: DialogSize | undefined;
   placement?: DialogPlacement | undefined;
+  /**
+   * `auto` presents a modal layer as a bottom sheet on a phone: it rises from
+   * the bottom edge, a hand drags it down to close it, and the header, the body
+   * and the footer keep their rows. `dialog` keeps the dialog at every size.
+   */
+  presentation?: DialogPresentation | undefined;
   scroll?: DialogScroll | undefined;
   surface?: DialogSurface | undefined;
   mount?: DialogMount | undefined;

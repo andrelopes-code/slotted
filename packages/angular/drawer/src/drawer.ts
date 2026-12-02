@@ -137,14 +137,14 @@ const REFUSED_CLOSE_MS = 300;
             <div slDrawerResizer data-implicit=""></div>
           }
           <ng-content />
-          @if (sheet() && written().footer === 0) {
-            <footer data-part="footer" data-part-footer="">
+          @if (sheet() && written().footer === 0 && resolvedDismissible()) {
+            <footer data-part="footer" data-part-footer="" data-automatic="">
               <button
                 slButton
                 type="button"
                 fullWidth
-                tone="secondary"
-                variant="outline"
+                tone="accent"
+                variant="solid"
                 [attr.data-part]="'close'"
                 [attr.data-part-root]="null"
                 [attr.data-part-close]="''"
@@ -196,6 +196,17 @@ export class SlDrawer implements OnInit {
    * failure the APG calls severe.
    */
   readonly modal = input(true, { transform: booleanAttribute });
+  /**
+   * `false` makes a panel the reader cannot put away — the ride picker of a
+   * map app: no drag, Escape, press outside or way back closes it, a sheet's
+   * lowest stop is its floor, and it draws no automatic Close. Only `open`
+   * set to `false` closes it.
+   */
+  readonly dismissible = input(true, { transform: booleanAttribute });
+  /** Whether the reader can put the panel away: never under `mode="inline"`. */
+  readonly resolvedDismissible = computed(
+    () => this.dismissible() && this.resolvedMode() !== 'inline',
+  );
   /** Whether the panel's content is still on its way. */
   readonly loading = input(false, { transform: booleanAttribute });
   /** Words laid over the catalog of the language in force, key by key: the close control's name (`close`). */
@@ -356,14 +367,15 @@ export class SlDrawer implements OnInit {
   readonly resolvedModal = computed(() =>
     this.resolvedMode() === 'inline' ? false : this.modal(),
   );
+  /* A panel the reader cannot put away answers no way out but `open`. */
   readonly resolvedEscape = computed<DrawerDismissPolicy>(() =>
-    this.resolvedMode() === 'inline' ? 'none' : (this.escape() ?? this.defaults.escape),
+    this.resolvedDismissible() ? (this.escape() ?? this.defaults.escape) : 'none',
   );
   readonly resolvedBack = computed<DrawerDismissPolicy>(() =>
-    this.resolvedMode() === 'inline' ? 'none' : (this.back() ?? this.defaults.back),
+    this.resolvedDismissible() ? (this.back() ?? this.defaults.back) : 'none',
   );
   readonly resolvedOutsidePress = computed<DrawerDismissPolicy>(() =>
-    this.resolvedMode() === 'inline' ? 'none' : (this.outsidePress() ?? this.defaults.outsidePress),
+    this.resolvedDismissible() ? (this.outsidePress() ?? this.defaults.outsidePress) : 'none',
   );
 
   /**
@@ -674,7 +686,8 @@ export class SlDrawer implements OnInit {
               ? panel.querySelector<HTMLElement>(':scope > [data-part="body"]')
               : null,
           content: () => this.resolvedSize() === 'content',
-          dismissible: () => true,
+          dimFrom: () => this.scrimFrom(),
+          dismissible: () => this.resolvedDismissible(),
           onScroll: (at) => {
             const from = this.scrimFrom();
             if (from > 0) node.toggleAttribute('data-undimmed', at < from);
@@ -729,6 +742,13 @@ export class SlDrawer implements OnInit {
           if (scroll.at() > 0) scroll.scrollTo(0, true);
         }
       });
+    });
+
+    /* A sheet whose options change while open lays its stops and its floor out again. */
+    afterRenderEffect(() => {
+      this.resolvedDismissible();
+      this.snapPoints();
+      untracked(() => this.sheetScroll?.update());
     });
 
     /* A measure asked for by the keyboard, the grabber or the consumer is scrolled to. */

@@ -73,6 +73,7 @@ export function Drawer({
   back,
   container,
   defaultExtent,
+  dismissible = true,
   defaultOpen,
   drag,
   escape,
@@ -130,10 +131,11 @@ export function Drawer({
     size ??
     defaults.size ??
     (resolvedSide === 'top' || resolvedSide === 'bottom' ? 'content' : 'md');
-  const resolvedEscape = resolvedMode === 'inline' ? 'none' : (escape ?? defaults.escape);
-  const resolvedBack = resolvedMode === 'inline' ? 'none' : (back ?? defaults.back);
-  const resolvedOutsidePress =
-    resolvedMode === 'inline' ? 'none' : (outsidePress ?? defaults.outsidePress);
+  /* A panel the reader cannot put away answers no way out but `open`. */
+  const fixed = resolvedMode === 'inline' || !dismissible;
+  const resolvedEscape = fixed ? 'none' : (escape ?? defaults.escape);
+  const resolvedBack = fixed ? 'none' : (back ?? defaults.back);
+  const resolvedOutsidePress = fixed ? 'none' : (outsidePress ?? defaults.outsidePress);
   const resolvedSnapPoints = snapPoints ?? NO_SNAP_POINTS;
 
   /**
@@ -336,6 +338,7 @@ export function Drawer({
       close: (reason, result, source) => requestOpen(false, reason, result, source),
       container,
       descriptionId: descriptionRendered ? `${baseId}description` : '',
+      dismissible: dismissible && resolvedMode !== 'inline',
       dragging,
       drag: drag ?? defaults.drag,
       scrimFrom: scrimFrom ?? 0,
@@ -395,6 +398,7 @@ export function Drawer({
       finalFocus,
       initialFocus,
       loading,
+      dismissible,
       mounted,
       registerLayer,
       finishExit,

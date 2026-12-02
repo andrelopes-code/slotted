@@ -110,7 +110,7 @@ describe('a material inside a dialog', () => {
   it('filters a painted panel’s backdrop through the family token', async () => {
     document.documentElement.style.setProperty('--slotted-dialog-backdrop-filter', 'blur(9px)');
     render(
-      <Dialog open>
+      <Dialog open presentation="dialog">
         <DialogContent>
           <DialogTitle>T</DialogTitle>
           <DialogBody>B</DialogBody>
