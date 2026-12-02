@@ -52,6 +52,7 @@ import {
   normalizeFilterGroup,
   operandCount,
   operatorsFor,
+  readFilterSheet,
   removeNodeAt,
   ruleFor,
   serializeFilterGroup,
@@ -72,6 +73,7 @@ import type {
   FilterPath,
   FilterRule,
 } from '@slotted/core/filter';
+import { watchMedia } from '@slotted/core/extent';
 import { createRemovalFocus, createRovingTabindex } from '@slotted/core/focus';
 import { filterBarMessages } from '@slotted/core/i18n';
 import type {
@@ -131,8 +133,10 @@ import {
   FILTER_BAR_DEFAULT_SIZE,
   injectFilterBarDefaults,
   type FilterBarApply,
+  type FilterBarChips,
   type FilterBarField,
   type FilterBarOpenReason,
+  type FilterBarPresentation,
   type FilterBarPreset,
   type FilterBarPresetReason,
   type FilterBarQueryReason,
@@ -140,6 +144,9 @@ import {
   type FilterBarSize,
   type FilterBarValueReason,
 } from './filter-bar.constants';
+import { SlFilterBarSheet } from './filter-bar-sheet';
+import type { FilterBarSheetOpenRequest } from './filter-bar-sheet';
+import type { FilterBarSheetWrite } from './filter-bar-sheet-editor';
 
 type Condition = FilterCondition<string, unknown>;
 
@@ -184,7 +191,7 @@ function sameGroup(a: FilterGroup | null, b: FilterGroup | null) {
   return serializeFilterGroup(a) === serializeFilterGroup(b);
 }
 
-function fieldByKey(fields: readonly FilterBarField[], key: string) {
+export function fieldByKey(fields: readonly FilterBarField[], key: string) {
   return fields.find((field) => field.key === key);
 }
 
@@ -232,7 +239,7 @@ function blankRule(field: FilterBarField): FilterDescriptor {
  * its first two and a count, the whole list kept in `full` for the name and the
  * title.
  */
-function ruleWords(
+export function ruleWords(
   t: FilterBarTranslator,
   field: FilterBarField | undefined,
   filter: FilterDescriptor | null | undefined,
@@ -271,7 +278,7 @@ function ruleWords(
   return { operator, value, full: value, operands };
 }
 
-function countActive(group: FilterGroup | null): number {
+export function countActive(group: FilterGroup | null): number {
   const active = normalizeFilterGroup(group);
   if (!active) return 0;
   let count = 0;
@@ -316,6 +323,29 @@ export interface FilterBarOperandContext {
 export class SlFilterBarOperand {
   readonly field = input.required<string>({ alias: 'slFilterBarOperand' });
   readonly template = inject<TemplateRef<FilterBarOperandContext>>(TemplateRef);
+}
+
+/** What a `slFilterBarSheetEditor` template is handed for the field's own screen in the sheet. */
+export interface FilterBarSheetEditorContext {
+  $implicit: FilterBarField;
+  field: FilterBarField;
+  /** The operator the sheet writes for the field. */
+  operator: FilterOperator;
+  /** The rule the screen edits, or `null` while it holds nothing; Apply writes it. */
+  value: FilterDescriptor | null;
+  set: (value: FilterDescriptor | null) => void;
+  size: FilterBarSize;
+}
+
+/**
+ * A domain control for one field's screen in the sheet presentation — a money
+ * input, a date range — in place of the kind's controls. `slFilterBarSheetEditor`
+ * names the field. The screen keeps its Remove and Apply.
+ */
+@Directive({ selector: 'ng-template[slFilterBarSheetEditor]', standalone: true })
+export class SlFilterBarSheetEditor {
+  readonly field = input.required<string>({ alias: 'slFilterBarSheetEditor' });
+  readonly template = inject<TemplateRef<FilterBarSheetEditorContext>>(TemplateRef);
 }
 
 /**
@@ -388,7 +418,14 @@ export interface FilterBarEnvironment {
         </sl-select>
       </div>
     }
-    <div data-part="operand" data-part-operand="" [attr.id]="ids()?.operand ?? null">
+    @if (bare()) {
+      <ng-container [ngTemplateOutlet]="controls" />
+    } @else {
+      <div data-part="operand" data-part-operand="" [attr.id]="ids()?.operand ?? null">
+        <ng-container [ngTemplateOutlet]="controls" />
+      </div>
+    }
+    <ng-template #controls>
       @for (slot of slots(); track slot) {
         @if (customTemplate(); as custom) {
           <ng-container
@@ -488,7 +525,7 @@ export interface FilterBarEnvironment {
           }
         }
       }
-    </div>
+    </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -507,6 +544,12 @@ export class SlFilterBarCondition {
   readonly invalid = input(false, { transform: booleanAttribute });
   /** Ids for the two parts, which a rule card's sentence names in `aria-controls`. */
   readonly ids = input<{ operator: string; operand: string } | undefined>(undefined);
+  /** One end of the operands alone, as the sheet draws each under its own label. */
+  readonly slot = input<0 | 1 | undefined>(undefined);
+  /** The operand control's name, in place of Value, From and To. */
+  readonly label = input<string | undefined>(undefined);
+  /** The controls without the operand part around them, for a surface that lays them out itself. */
+  readonly bare = input(false, { transform: booleanAttribute });
   readonly applyRequest = output<void>();
   readonly conditionChange = output<Condition>();
 
@@ -522,6 +565,8 @@ export class SlFilterBarCondition {
     this.operators().map((operator) => ({ label: this.operatorName(operator), value: operator })),
   );
   protected readonly slots = computed<readonly (0 | 1)[]>(() => {
+    const only = this.slot();
+    if (only !== undefined) return [only];
     const operands = operandCount(this.condition().operator as FilterOperator);
     return operands === 0 ? [] : operands === 1 ? [0] : [0, 1];
   });
@@ -541,6 +586,8 @@ export class SlFilterBarCondition {
   }
 
   protected operandLabel(slot: 0 | 1) {
+    const own = this.label();
+    if (own !== undefined) return own;
     if (this.slots().length < 2) return this.t('value');
     return slot === 0 ? this.t('from') : this.t('to');
   }
@@ -1158,6 +1205,7 @@ interface PendingRule {
     SlFilterBarGroup,
     SlFilterBarPart,
     SlFilterBarRuleEditor,
+    SlFilterBarSheet,
     SlGlyph,
     SlIcon,
     SlIconButton,
@@ -1227,7 +1275,7 @@ interface PendingRule {
           slButton
           slFilterBarPart="summary"
           type="button"
-          tone="secondary"
+          [tone]="shape() === 'sheet' && activeCount() > 0 ? 'accent' : 'secondary'"
           variant="outline"
           aria-haspopup="dialog"
           [size]="sizeValue()"
@@ -1240,7 +1288,7 @@ interface PendingRule {
           <span>{{ t('summary', { count: activeCount() }) }}</span>
         </button>
 
-        @for (member of members(); track member.id) {
+        @for (member of chipsShown() ? members() : []; track member.id) {
           @if (pillOf(member); as pill) {
             <button
               data-part="pill"
@@ -1419,7 +1467,7 @@ interface PendingRule {
           }
         }
 
-        @if (folded() > 0) {
+        @if (chipsShown() && folded() > 0) {
           <button
             data-part="more"
             data-part-more=""
@@ -1432,7 +1480,7 @@ interface PendingRule {
           </button>
         }
 
-        @if (!readOnly()) {
+        @if (!readOnly() && chipsShown()) {
           @if (chipCount() > 0) {
             <!-- With a chip in the bar, add is its glyph alone, in the chips' shape; the label stays its name. -->
             <button
@@ -1504,7 +1552,9 @@ interface PendingRule {
           </sl-menu>
         }
 
-        @if (!readOnly() && (activeCount() > 0 || shownQuery() !== '' || pending())) {
+        @if (
+          chipsShown() && !readOnly() && (activeCount() > 0 || shownQuery() !== '' || pending())
+        ) {
           <button
             slButton
             slFilterBarPart="clear"
@@ -1599,83 +1649,107 @@ interface PendingRule {
       }
     </div>
 
-    <sl-drawer
-      [side]="sheet() ? 'bottom' : 'end'"
-      [size]="sheet() ? 'content' : 'xl'"
-      [container]="container()"
-      [open]="isOpen()"
-      (openChangeRequest)="onDrawerRequest($event)"
-    >
-      <header slDrawerHeader>
-        <h2 slDrawerTitle>{{ t('builder') }}</h2>
-        <button slDrawerClose></button>
-      </header>
-      <div slDrawerBody>
-        <div
-          data-part="builder"
-          data-part-builder=""
-          data-ui="filter-bar"
-          data-ui-filter-bar=""
-          [id]="id + '-builder'"
-        >
-          <fieldset
-            slFilterBarGroup
-            [group]="drawerDraft() ?? empty"
-            [root]="drawerDraft() ?? empty"
-            [fields]="fields()"
-            [translator]="t"
-            [size]="sizeValue()"
-            [operandTemplates]="operandTemplates()"
-            [expanded]="expanded()"
-            (expandedChange)="expanded.set($event)"
-            (rootChange)="drawerDraft.set($event)"
-            (applyRequest)="commitDrawer()"
+    @if (presented() === 'builder') {
+      <sl-drawer
+        [side]="sheet() ? 'bottom' : 'end'"
+        [size]="sheet() ? 'content' : 'xl'"
+        [container]="container()"
+        [open]="isOpen()"
+        (openChangeRequest)="onDrawerRequest($event)"
+      >
+        <header slDrawerHeader>
+          <h2 slDrawerTitle>{{ t('builder') }}</h2>
+          <button slDrawerClose></button>
+        </header>
+        <div slDrawerBody>
+          <div
+            data-part="builder"
+            data-part-builder=""
+            data-ui="filter-bar"
+            data-ui-filter-bar=""
+            [id]="id + '-builder'"
           >
-            @if (draftActive() > 0) {
-              <button
-                slButton
-                slFilterBarPart="clear"
-                type="button"
-                [size]="sizeValue()"
-                tone="secondary"
-                variant="ghost"
-                (click)="drawerDraft.set(baseline())"
-              >
-                {{ t('clear') }}
-              </button>
-            }
-            @if (savePresetEnabled()) {
-              <button
-                slButton
-                slFilterBarPart="save-preset"
-                type="button"
-                [size]="sizeValue()"
-                tone="secondary"
-                variant="ghost"
-                (click)="savePreset.emit(normalized(drawerDraft()))"
-              >
-                {{ t('savePreset') }}
-              </button>
-            }
-          </fieldset>
+            <fieldset
+              slFilterBarGroup
+              [group]="drawerDraft() ?? empty"
+              [root]="drawerDraft() ?? empty"
+              [fields]="fields()"
+              [translator]="t"
+              [size]="sizeValue()"
+              [operandTemplates]="operandTemplates()"
+              [expanded]="expanded()"
+              (expandedChange)="expanded.set($event)"
+              (rootChange)="drawerDraft.set($event)"
+              (applyRequest)="commitDrawer()"
+            >
+              @if (draftActive() > 0) {
+                <button
+                  slButton
+                  slFilterBarPart="clear"
+                  type="button"
+                  [size]="sizeValue()"
+                  tone="secondary"
+                  variant="ghost"
+                  (click)="drawerDraft.set(baseline())"
+                >
+                  {{ t('clear') }}
+                </button>
+              }
+              @if (savePresetEnabled()) {
+                <button
+                  slButton
+                  slFilterBarPart="save-preset"
+                  type="button"
+                  [size]="sizeValue()"
+                  tone="secondary"
+                  variant="ghost"
+                  (click)="savePreset.emit(normalized(drawerDraft()))"
+                >
+                  {{ t('savePreset') }}
+                </button>
+              }
+            </fieldset>
+          </div>
         </div>
-      </div>
-      <footer slDrawerFooter>
-        <button
-          slButton
-          type="button"
-          [size]="sizeValue()"
-          tone="secondary"
-          variant="ghost"
-          (click)="requestOpen(false, 'dismiss', $event)"
-        >
-          {{ t('cancel') }}
-        </button>
-        <button slButton type="button" [size]="sizeValue()" (click)="commitDrawer()">
-          {{ t('apply') }}
-        </button>
-      </footer>
-    </sl-drawer>
+        <footer slDrawerFooter>
+          <button
+            slButton
+            type="button"
+            [size]="sizeValue()"
+            tone="secondary"
+            variant="ghost"
+            (click)="requestOpen(false, 'dismiss', $event)"
+          >
+            {{ t('cancel') }}
+          </button>
+          <button slButton type="button" [size]="sizeValue()" (click)="commitDrawer()">
+            {{ t('apply') }}
+          </button>
+        </footer>
+      </sl-drawer>
+    } @else {
+      <sl-filter-bar-sheet
+        [fields]="fields()"
+        [value]="shown()"
+        [open]="isOpen()"
+        [screen]="sheetScreen()"
+        [apply]="applyValue()"
+        [count]="count()"
+        [loading]="loading()"
+        [readOnly]="readOnly()"
+        [more]="more()"
+        [container]="container()"
+        [finalFocus]="summaryElement()"
+        [operandTemplates]="operandTemplates()"
+        [editors]="sheetEditors()"
+        [size]="sizeValue()"
+        [t]="t"
+        (valueChange)="onSheetWrite($event)"
+        (openRequest)="onSheetOpenRequest($event)"
+        (screenChange)="sheetScreen.set($event)"
+        (moreRequest)="openMoreOptions($event)"
+      />
+    }
   `,
   styleUrl: '../../../styles/src/filter-bar/filter-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1689,6 +1763,7 @@ interface PendingRule {
     role: 'search',
     '[attr.aria-label]': "ariaLabel ?? t('bar')",
     '[attr.data-apply]': 'applyValue()',
+    '[attr.data-chips]': "chipsShown() ? 'inline' : 'none'",
     '[attr.data-size]': 'sizeValue()',
     '[attr.data-disabled]': 'disabled() ? "" : null',
     '[attr.data-readonly]': 'readOnly() ? "" : null',
@@ -1725,6 +1800,13 @@ export class SlFilterBar {
   readonly isOpen = computed(() => this.open() ?? this.defaultOpen());
   readonly isRevealed = computed(() => this.revealed() ?? this.defaultRevealed());
   readonly apply = input<FilterBarApply | undefined>(undefined);
+  /**
+   * The builder, a sheet of one row per field, or `auto` (the default): the
+   * sheet in the compact size class, the builder above it.
+   */
+  readonly presentation = input<FilterBarPresentation>('auto');
+  /** A chip per rule on the bar (`inline`), none, or `auto` (the default): none under the sheet. */
+  readonly chips = input<FilterBarChips>('auto');
   readonly sticky = input(false, { transform: booleanAttribute });
   /** A parent for the builder's drawer alone, instead of the shared portal root. */
   readonly container = input<Element | null | undefined>(undefined);
@@ -1777,6 +1859,7 @@ export class SlFilterBar {
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly barElement = viewChild.required<ElementRef<HTMLDivElement>>('barRow');
   protected readonly operandTemplates = contentChildren(SlFilterBarOperand);
+  protected readonly sheetEditors = contentChildren(SlFilterBarSheetEditor);
   protected readonly endSlot = contentChild(SlFilterBarEnd);
 
   readonly id = `slotted-filter-bar-${(counter += 1)}`;
@@ -1816,6 +1899,34 @@ export class SlFilterBar {
   protected readonly narrow = signal(false);
   /** Whether the viewport is under the sheet breakpoint: the builder then comes up from the bottom. */
   protected readonly sheet = signal(false);
+  /** Whether the primary pointer is fine: the sheet's footer then offers the builder. */
+  private readonly fine = signal(false);
+  /** The sheet's open screen, by its field's key. */
+  protected readonly sheetScreen = signal<string | null>(null);
+  /** The builder the sheet's "More options" swapped in, until it closes. */
+  private readonly builderOverride = signal(false);
+  /** `auto` is the sheet in the compact size class and the builder above it. */
+  protected readonly shape = computed(() => {
+    const presentation = this.presentation();
+    if (presentation !== 'auto') return presentation;
+
+    return this.sheet() ? 'sheet' : 'builder';
+  });
+  protected readonly presented = computed(() =>
+    this.builderOverride() ? 'builder' : this.shape(),
+  );
+  protected readonly chipsShown = computed(() => {
+    const chips = this.chips();
+
+    return chips === 'auto' ? this.shape() !== 'sheet' : chips === 'inline';
+  });
+  /** The builder one press away from the sheet, on a pointer that can work it, or for a tree only it can edit. */
+  protected readonly more = computed(
+    () =>
+      this.presentation() === 'auto' &&
+      this.shape() === 'sheet' &&
+      (this.fine() || readFilterSheet(this.shown(), this.fields()).readOnly),
+  );
   private readonly typed = signal<string | null>(null);
   /** A tree the builder opens on instead of the shown one: a rule the reader just started. */
   private seed: FilterGroup | null = null;
@@ -1955,6 +2066,13 @@ export class SlFilterBar {
   });
 
   constructor() {
+    /* A closed bar has no screen open over its sheet, and no builder swapped in. */
+    effect(() => {
+      if (this.isOpen()) return;
+      this.sheetScreen.set(null);
+      this.builderOverride.set(false);
+    });
+
     /* A controlled value that changes from outside replaces the draft: the application's value wins. */
     let last = untracked(this.currentValue);
     effect(() => {
@@ -2026,6 +2144,7 @@ export class SlFilterBar {
         query.addEventListener?.('change', read);
         this.destroyRef.onDestroy(() => query.removeEventListener?.('change', read));
       }
+      this.destroyRef.onDestroy(watchMedia('(pointer: fine)', (matches) => this.fine.set(matches)));
     });
 
     /* The document key that reaches the search, unless the reader is typing. */
@@ -2427,10 +2546,19 @@ export class SlFilterBar {
       return;
     }
     this.invalid.set(null);
-    this.requestValue(draft.value, 'submit', source);
-    if (draft.query !== this.currentQuery()) this.requestQuery(draft.query, 'submit', source);
+    this.commit(draft.value, draft.query, source);
+  }
+
+  /**
+   * The tree and the query applied at once, and the draft dropped: the bar's
+   * Apply, and the sheet's primary action under `manual`, whose own draft
+   * holds the tree.
+   */
+  private commit(tree: FilterGroup | null, typed: string, source?: unknown) {
+    this.requestValue(tree, 'submit', source);
+    if (typed !== this.currentQuery()) this.requestQuery(typed, 'submit', source);
     this.draft.set(null);
-    const applied = normalizeFilterGroup(draft.value);
+    const applied = normalizeFilterGroup(tree);
     this.announce(
       applied
         ? this.t('appliedCount', {
@@ -2471,6 +2599,11 @@ export class SlFilterBar {
 
   /** The builder open on one field's rule: the applied one, the pending one, or a fresh one. */
   private openBuilderOn(key: string, source?: unknown) {
+    if (this.presented() === 'sheet') {
+      this.sheetScreen.set(key);
+      this.requestOpen(true, 'pointer', source);
+      return;
+    }
     const field = fieldByKey(this.fields(), key);
     const shown = this.shown();
     const pending = this.pending();
@@ -2514,6 +2647,29 @@ export class SlFilterBar {
 
   protected onDrawerRequest(request: ChangeRequest<boolean>) {
     this.requestOpen(request.value, request.reason as FilterBarOpenReason, request.source);
+  }
+
+  /* ── The sheet ─────────────────────────────────────────────────────── */
+
+  protected onSheetWrite(next: FilterBarSheetWrite) {
+    if (this.applyValue() === 'manual') this.commit(next.tree, this.shownQuery());
+    else this.edit(next.tree, next.reason);
+  }
+
+  protected onSheetOpenRequest(request: FilterBarSheetOpenRequest) {
+    this.requestOpen(request.open, request.reason, request.source);
+  }
+
+  /** The builder in place of the sheet, on the sheet's tree, until the bar closes. */
+  protected openMoreOptions(tree: FilterGroup | null) {
+    this.drawerDraft.set(tree);
+    this.expanded.set(null);
+    this.builderOverride.set(true);
+  }
+
+  /** Where focus returns when the sheet closes: the summary that opened it. */
+  protected summaryElement(): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>('[data-part="summary"]');
   }
 
   /* ── The query ─────────────────────────────────────────────────────── */

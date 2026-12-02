@@ -7,10 +7,12 @@ export {
   SlFilterBarPart,
   SlFilterBarRule,
   SlFilterBarRuleEditor,
+  SlFilterBarSheetEditor,
 } from './filter-bar';
 export type {
   FilterBarEnvironment,
   FilterBarOperandContext,
+  FilterBarSheetEditorContext,
   FilterBarTranslator,
 } from './filter-bar';
 export {
@@ -24,10 +26,14 @@ export {
 } from './filter-bar.constants';
 export type {
   FilterBarApply,
+  FilterBarChips,
   FilterBarDefaults,
   FilterBarField,
+  FilterBarFieldSheet,
+  FilterBarFieldStatus,
   FilterBarOpenReason,
   FilterBarOption,
+  FilterBarPresentation,
   FilterBarPreset,
   FilterBarPresetReason,
   FilterBarQueryReason,

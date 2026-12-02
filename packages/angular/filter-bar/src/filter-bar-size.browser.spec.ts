@@ -23,6 +23,7 @@ const STEPS = { sm: '30px', md: '34px', lg: '38px' } as const;
   imports: [SlFilterBar],
   template: `<div
     slFilterBar
+    presentation="builder"
     [fields]="fields"
     [defaultOpen]="opened()"
     [defaultValue]="value()"

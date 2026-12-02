@@ -86,18 +86,13 @@ beforeAll(async () => {
 beforeEach(async () => {
   written.length = 0;
   await page.viewport(393, 852);
-  await cdp().send('Emulation.setEmulatedMedia', {
-    features: [
-      { name: 'pointer', value: 'coarse' },
-      { name: 'hover', value: 'none' },
-      { name: 'any-pointer', value: 'coarse' },
-      { name: 'any-hover', value: 'none' },
-    ],
-  });
+  /* A touch screen is what makes the pointer coarse: the media emulation of `pointer` changes nothing. */
+  await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  expect(matchMedia('(pointer: coarse)').matches).toBe(true);
 });
 
 afterEach(async () => {
-  await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+  await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: true });
   await page.viewport(412, 915);
   withFace(null);
 });

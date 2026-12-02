@@ -8,7 +8,7 @@ import type { FilterBarField } from './filter-bar.constants';
 
 @Component({
   imports: [SlFilterBar],
-  template: `<div slFilterBar [fields]="fields" [defaultOpen]="true"></div>`,
+  template: `<div slFilterBar presentation="builder" [fields]="fields" [defaultOpen]="true"></div>`,
 })
 class Bar {
   readonly fields: FilterBarField[] = [{ key: 'name', kind: 'text', label: 'Name' }];
