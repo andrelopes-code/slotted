@@ -151,7 +151,7 @@ export interface FilterBarSheetOpenRequest {
                   >{{ text(row) }}</span
                 >
                 <span data-part="sheet-mark" data-part-sheet-mark="">
-                  <span slIcon directional size="sm"><svg slGlyph name="chevron-right"></svg></span>
+                  <span slIcon directional><svg slGlyph name="chevron-right"></svg></span>
                 </span>
               </button>
             }

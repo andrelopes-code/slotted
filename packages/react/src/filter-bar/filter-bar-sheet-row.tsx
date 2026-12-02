@@ -49,7 +49,7 @@ export function FilterBarSheetRow({ onOpen, row, text }: FilterBarSheetRowProps)
       {/* The space keeps the accessible name "label value" where the grid drops it from the layout. */}{' '}
       {value}
       <span data-part="sheet-mark" data-part-sheet-mark="">
-        <Icon directional size="sm">
+        <Icon directional>
           <Glyph name="chevron-right" />
         </Icon>
       </span>

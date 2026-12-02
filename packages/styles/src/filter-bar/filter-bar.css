@@ -1226,11 +1226,6 @@
     font-size: var(--slotted-font-size-lg, 1rem);
   }
 
-  [data-ui-filter-bar][data-part-sheet-editor] {
-    padding-block: var(--slotted-space-6, 1rem);
-    padding-inline: var(--_inset-start) var(--_inset-end);
-  }
-
   /* The sentence over a tree the sheet cannot write: what the read-only rows mean. */
   [data-ui-filter-bar] [data-part-sheet-locked] {
     color: var(--_muted);

@@ -89,7 +89,7 @@ const PLACEHOLDERS = ['60%', '40%', '60%', '40%', '60%', '40%', '60%'];
         </span>
         <span aria-hidden="true" data-part="sheet-option-check" data-part-sheet-option-check="">
           @if (chosen) {
-            <span slIcon size="sm"><svg slGlyph name="check"></svg></span>
+            <span slIcon><svg slGlyph name="check"></svg></span>
           }
         </span>
       </button>

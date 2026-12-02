@@ -37,7 +37,7 @@ export function FilterBarSheetOption({
       </span>
       <span aria-hidden="true" data-part="sheet-option-check" data-part-sheet-option-check="">
         {chosen ? (
-          <Icon size="sm">
+          <Icon>
             <Glyph name="check" />
           </Icon>
         ) : null}
