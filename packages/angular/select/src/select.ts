@@ -335,8 +335,11 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
             answer the pointer and nothing else. What it says is already said,
             by the trigger's own name and by each option's aria-selected.
           -->
-      @if (resolvedMultiple() && selection().length > 0) {
+      @if (resolvedMultiple()) {
         <div data-part="chosen" data-part-chosen="" aria-hidden="true">
+          @if (selection().length === 0) {
+            <span>{{ t('summary', { count: 0 }) }}</span>
+          }
           @for (value of selection(); track value) {
             <span
               data-ui="tag"

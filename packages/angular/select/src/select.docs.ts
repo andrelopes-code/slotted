@@ -157,10 +157,10 @@ const anatomy: AnatomyRow[] = [
   },
   {
     part: 'chosen',
-    element: 'div, aria-hidden, drawn while several values are chosen',
+    element: 'div, aria-hidden, drawn in a multiple list from the open on',
     required: false,
     purpose:
-      'Every chosen value of a multiple select, as tags at the top of the list. The control holds one line, so it may show three tags and a count; this band shows them all, wraps, and scrolls after two rows. It is aria-hidden and holds no buttons: without search focus never reaches the list, and with search Tab leaves the control, so a remove button here would answer only the pointer. A value is removed from its option or from its tag in the control.',
+      'Every chosen value of a multiple select, as tags at the top of the list. The control holds one line, so it may show three tags and a count; this band shows them all on one line that scrolls sideways, drawn from the open on so a choice never moves the options. It is aria-hidden and holds no buttons: without search focus never reaches the list, and with search Tab leaves the control, so a remove button here would answer only the pointer. A value is removed from its option or from its tag in the control.',
   },
   {
     part: 'match',

@@ -440,11 +440,11 @@ describe('SlSelect', () => {
       expect(band()?.querySelector('button')).toBeNull();
     });
 
-    it('is not drawn at all while nothing is chosen, or in single selection', () => {
+    it('is drawn from the open on in multiple selection, and never in single', () => {
       fixture.componentInstance.multiple.set(true);
       fixture.detectChanges();
       open();
-      expect(band()).toBeNull();
+      expect(band()?.textContent?.trim()).toBe('0 selected');
 
       fixture.componentInstance.multiple.set(false);
       fixture.componentInstance.value.set('apple');

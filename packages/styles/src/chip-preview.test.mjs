@@ -154,20 +154,22 @@ test('keeps the row on one line and no taller than the control', () => {
 /**
  * SL10. Everything that is chosen, at the top of the popup. The band is stuck
  * to the top of the scrollport rather than laid above it — the surface is the
- * scroller as well as the box — and it scrolls itself, so the list under it
- * keeps its own scroll. It is separated from the list by a rule from the border
- * scale and never by a shadow, and it is capped at two whole rows of chips.
+ * scroller as well as the box — and it scrolls itself, inline, so the list
+ * under it keeps its own scroll. It is separated from the list by a rule from
+ * the border scale and never by a shadow, and it is one row of chips high, so
+ * a choice never moves the options under the pointer.
  */
-test('holds the chosen values in a band that scrolls itself', () => {
+test('holds the chosen values in a one-line band that scrolls itself', () => {
   for (const { family } of HOSTS) {
     const css = sheet(family);
     const band = rule(css, `[data-ui-${family.toLowerCase()}] [data-part-chosen]`);
     assert.notEqual(band, '', `${family} draws no band of chosen values`);
     assert.match(band, /position:sticky/);
-    assert.match(band, /overflow-y:auto/);
+    assert.match(band, /overflow-x:auto/);
+    assert.match(band, /overflow-y:hidden/);
     assert.match(band, /overscroll-behavior:contain/);
-    assert.match(band, /flex-wrap:wrap/);
-    assert.match(band, /max-block-size:calc\(2 \* var\(--slotted-target-min/);
+    assert.match(band, /flex-wrap:nowrap/);
+    assert.match(band, /min-block-size:calc\(var\(--slotted-target-min/);
     assert.match(band, /border-block-end:var\(--_border-width\) solid var\(--_border-color\)/);
     assert.doesNotMatch(band, /box-shadow/, 'the band is separated by a shadow instead of a rule');
     assert.doesNotMatch(band, /transition|animation/, 'the band animates its own box (R7)');

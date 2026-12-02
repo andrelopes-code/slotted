@@ -1188,8 +1188,11 @@
    * Everything that is chosen, at the top of the popup (SL10).
    *
    * The control holds one line, so twelve chosen values are three chips and a
-   * count; here they are all of them. The band wraps and takes about two rows
-   * of its own before it scrolls, and it scrolls **itself** — the list under it
+   * count; here they are all of them. The band is one line, drawn from the
+   * moment a multiple list opens, with nothing chosen too, and its chips scroll
+   * inline: a band that appeared at the first choice and wrapped at the fourth
+   * moved every option under the finger between two presses, and on a phone
+   * the list has few rows to lose. It scrolls **itself** — the list under it
    * keeps its own scroll, and `overscroll-behavior` stops one from carrying the
    * other once it reaches its end.
    *
@@ -1200,11 +1203,16 @@
    * has to end — a rule from the border scale, not a shadow.
    */
   [data-ui-select] [data-part-chosen] {
+    align-items: center;
     background: var(--_surface);
     border-block-end: var(--_border-width) solid var(--_border-color);
     box-sizing: border-box;
+    /* The words it says while nothing is chosen; a chip sets its own. */
+    color: var(--slotted-text-muted, GrayText);
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    font-size: var(--slotted-font-size-xs, 0.75rem);
+    line-height: var(--slotted-line-height-sm, 1.45);
     gap: var(--slotted-space-2, 0.25rem);
     grid-column: 1 / -1;
     /* Its own padding stands where the surface's would, so nothing shows above
@@ -1212,25 +1220,27 @@
     inset-block-start: calc(-1 * var(--_inset-block));
     margin-block: calc(-1 * var(--_inset-block)) var(--_inset-block);
     margin-inline: calc(-1 * var(--_inset-inline));
-    /**
-     * Two rows of chips, the gap between them, and the air above the first.
-     * Two *whole* rows: a chip drawn to half its height is not an affordance,
-     * it is a chip that looks broken. What says there is more is the scrollbar
-     * and the rule under it. The row is the target minimum, which is the floor
-     * a chip's own remove control puts under it everywhere else (TG2/SL8), so
-     * a chip at the small step never overruns the cap.
-     */
-    max-block-size: calc(
-      2 * var(--slotted-target-min, 24px) + var(--slotted-space-2, 0.25rem) + var(--_inset-block)
-    );
+    /* One row of chips at the target minimum, the floor a chip's own remove
+       control puts under it everywhere else (TG2/SL8), and the air around it. */
+    min-block-size: calc(var(--slotted-target-min, 24px) + 2 * var(--_inset-block));
     min-inline-size: 0;
-    overflow-y: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior: contain;
+    scrollbar-width: none;
     padding-block: var(--_inset-block);
     padding-inline: var(--_inset-inline);
     position: sticky;
     /* Above a group label stuck to the same edge. */
     z-index: 2;
+  }
+
+  [data-ui-select] [data-part-chosen] > * {
+    flex: none;
+  }
+
+  [data-ui-select] [data-part-chosen]::-webkit-scrollbar {
+    display: none;
   }
 
   /**

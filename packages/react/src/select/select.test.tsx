@@ -410,10 +410,10 @@ describe('Select', () => {
       expect(band()?.querySelector('button')).toBeNull();
     });
 
-    it('is not drawn at all while nothing is chosen, or in single selection', async () => {
+    it('is drawn from the open on in multiple selection, and never in single', async () => {
       const { unmount } = render(<Basic multiple />);
       await open();
-      expect(band()).toBeNull();
+      expect(band()?.textContent).toBe('0 selected');
       unmount();
 
       render(<Basic defaultValue="apple" />);

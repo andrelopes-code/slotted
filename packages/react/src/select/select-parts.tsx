@@ -1127,28 +1127,28 @@ export function SelectContent({
    * Taking a value back is the option's own row, which the list has open
    * beside it, and the chips in the control, which are focusable.
    */
-  const chosen =
-    select.multiple && select.selection.length > 0 ? (
-      <div aria-hidden="true" data-part="chosen" data-part-chosen="">
-        {select.selection.map((value) => (
-          <span
-            data-part="root"
-            data-part-root=""
-            data-size="sm"
-            data-ui="tag"
-            data-ui-tag=""
-            data-variant="soft"
-            key={String(value)}
-          >
-            <span data-part="body" data-part-body="">
-              <span data-part="label" data-part-label="">
-                {select.labelFor(value) ?? String(value)}
-              </span>
+  const chosen = select.multiple ? (
+    <div aria-hidden="true" data-part="chosen" data-part-chosen="">
+      {select.selection.length === 0 ? <span>{select.t('summary', { count: 0 })}</span> : null}
+      {select.selection.map((value) => (
+        <span
+          data-part="root"
+          data-part-root=""
+          data-size="sm"
+          data-ui="tag"
+          data-ui-tag=""
+          data-variant="soft"
+          key={String(value)}
+        >
+          <span data-part="body" data-part-body="">
+            <span data-part="label" data-part-label="">
+              {select.labelFor(value) ?? String(value)}
             </span>
           </span>
-        ))}
-      </div>
-    ) : null;
+        </span>
+      ))}
+    </div>
+  ) : null;
 
   /*
    * The two rows a consumer configures rather than places. A popup that opens

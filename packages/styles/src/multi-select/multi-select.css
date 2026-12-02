@@ -1190,6 +1190,10 @@
     background: var(--_surface);
     border-block-end: var(--_border-width) solid var(--_border-color);
     box-sizing: border-box;
+    /* The words it says while nothing is chosen; a chip sets its own. */
+    color: var(--slotted-multi-select-counter-color, var(--slotted-text-muted, GrayText));
+    font-size: var(--slotted-font-size-xs, 0.75rem);
+    line-height: var(--slotted-line-height-sm, 1.45);
     align-items: center;
     display: flex;
     flex-wrap: nowrap;
@@ -1219,13 +1223,6 @@
 
   [data-ui-multi-select] [data-part-chosen]::-webkit-scrollbar {
     display: none;
-  }
-
-  /* What the band says while nothing is chosen. */
-  [data-ui-multi-select] [data-part-chosen] > :not([data-ui-tag]) {
-    color: var(--slotted-multi-select-counter-color, var(--slotted-text-muted, GrayText));
-    font-size: var(--slotted-font-size-sm, 0.8125rem);
-    line-height: var(--slotted-line-height-sm, 1.45);
   }
 
   /* ── Groups ───────────────────────────────────────────────────────────── */
