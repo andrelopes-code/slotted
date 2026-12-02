@@ -20,7 +20,7 @@ const ONE: FilterGroup = {
 function bar(value: FilterGroup | null) {
   const { container } = render(
     <div style={{ inlineSize: 390 }}>
-      <FilterBar fields={FIELDS} value={value} />
+      <FilterBar fields={FIELDS} presentation="builder" value={value} />
     </div>,
   );
   const box = (part: string) =>
@@ -66,6 +66,7 @@ describe('the value of a filter chip', () => {
               options: [{ label: 'Pending, Shipping', value: 'p' }],
             },
           ]}
+          presentation="builder"
           size={size}
         />
       </div>,

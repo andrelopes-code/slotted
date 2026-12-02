@@ -20,7 +20,7 @@ afterEach(async () => {
 describe('a rule card in the narrow builder', () => {
   it('spans its summary across the card, under the remove control', async () => {
     await page.viewport(393, 852);
-    render(<FilterBar defaultOpen fields={FIELDS} />);
+    render(<FilterBar defaultOpen fields={FIELDS} presentation="builder" />);
     await expect.poll(() => document.querySelector('[data-part="add-rule"]')).toBeTruthy();
 
     await userEvent.click(document.querySelector('[data-part="add-rule"]')!);

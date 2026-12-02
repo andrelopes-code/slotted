@@ -45,6 +45,7 @@ import { DetailPanel, DetailPanelBody, DetailPanelSection, DetailPanelTabs } fro
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from '../dialog';
 import { Divider } from '../divider';
 import { FilterBar } from '../filter-bar';
+import { FilterBarSheetOption } from '../filter-bar/filter-bar-sheet-option';
 import { EventCalendar } from '../event-calendar';
 import {
   Drawer,
@@ -1116,6 +1117,30 @@ const CASES: readonly Case[] = [
     { text: '[data-part="chip-value"] [data-value]' },
   ],
   [
+    'filter-bar sheet row label',
+    '[data-part="sheet-mark"] svg',
+    <FilterBarSheetProbe />,
+    { text: '[data-part="sheet-label"]' },
+  ],
+  [
+    'filter-bar sheet row value',
+    '[data-part="sheet-mark"] svg',
+    <FilterBarSheetProbe />,
+    { text: '[data-part="sheet-value"]' },
+  ],
+  [
+    'filter-bar sheet option',
+    '[data-part="sheet-option-check"] svg',
+    <FilterBarOptionProbe />,
+    { text: '[data-part="sheet-option-label"]' },
+  ],
+  [
+    'filter-bar sheet option context',
+    '[data-part="sheet-option-check"] svg',
+    <FilterBarOptionProbe />,
+    { text: '[data-part="sheet-option-context"]' },
+  ],
+  [
     'message activity step',
     '[data-part="activity-step"] > :first-child',
     <MessageActivity>
@@ -1497,6 +1522,33 @@ function EventCalendarProbe({
   );
 }
 
+/** The sheet of a filter bar, open on one row whose name and value are the probe word. */
+function FilterBarSheetProbe() {
+  return (
+    <FilterBar
+      defaultOpen
+      defaultValue={{ join: 'and', rules: [{ field: 'status', filter: setFilter(['a']) }] }}
+      fields={[{ key: 'status', kind: 'set', label: WORD, options: [{ label: WORD, value: 'a' }] }]}
+      presentation="sheet"
+    />
+  );
+}
+
+/** One chosen option of the sheet's list, its name and its context the probe word. */
+function FilterBarOptionProbe() {
+  return (
+    <div data-part="sheet-list" data-part-sheet-list="" data-ui="filter-bar" data-ui-filter-bar="">
+      <FilterBarSheetOption
+        chosen
+        context={WORD}
+        label={WORD}
+        onPress={() => undefined}
+        role="radio"
+      />
+    </div>
+  );
+}
+
 /** A filter bar with one condition whose field, operator and value read the probe word. */
 function FilterBarProbe() {
   /* Wide enough for the operator's own segment; the chip stands inside the 412-pixel window. */
@@ -1513,6 +1565,7 @@ function FilterBarProbe() {
             options: [{ label: WORD, value: 'a' }],
           },
         ]}
+        presentation="builder"
         messages={{ operators: { anyOf: WORD } }}
       />
     </div>

@@ -20,7 +20,7 @@ describe('the match sentence in the builder sheet', () => {
       await page.viewport(393, 852);
       render(
         <SlottedProvider catalogs={{ 'pt-BR': PT_BR }} locale={locale}>
-          <FilterBar defaultOpen fields={FIELDS} />
+          <FilterBar defaultOpen fields={FIELDS} presentation="builder" />
         </SlottedProvider>,
       );
 

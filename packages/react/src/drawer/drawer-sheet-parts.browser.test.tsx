@@ -102,7 +102,13 @@ describe('the grip of a bottom sheet', () => {
   });
 
   it('is drawn on the filter builder sheet', async () => {
-    render(<FilterBar defaultOpen fields={[{ key: 'a', kind: 'set', label: 'A', options: [] }]} />);
+    render(
+      <FilterBar
+        defaultOpen
+        fields={[{ key: 'a', kind: 'set', label: 'A', options: [] }]}
+        presentation="builder"
+      />,
+    );
     await frames(5);
 
     expect(document.querySelector('[data-ui="drawer"] [data-part="grip"]')).not.toBeNull();

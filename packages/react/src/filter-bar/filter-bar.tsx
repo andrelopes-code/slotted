@@ -11,6 +11,7 @@ import {
   normalizeFilterGroup,
   operandCount,
   operatorsFor,
+  readFilterSheet,
   removeNodeAt,
   ruleFor,
   serializeFilterGroup,
@@ -74,8 +75,10 @@ import {
 } from '../popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
 import { useMessages } from '../i18n';
+import { useMediaQuery } from '../picker-panel/use-media-query';
 import { TextField } from '../text-field';
 import { useFilterBarDefaults } from './filter-bar-defaults';
+import { FilterBarSheet } from './filter-bar-sheet';
 import {
   blankRule,
   ConditionEditor,
@@ -213,6 +216,7 @@ export function FilterBar({
   apply: applyProp,
   children,
   chipLimit: chipLimitProp,
+  chips: chipsProp = 'auto',
   count,
   defaultOpen,
   defaultPreset,
@@ -231,6 +235,7 @@ export function FilterBar({
   onValueChange,
   open: openProp,
   preset: presetProp,
+  presentation = 'auto',
   presets,
   query: queryProp,
   queryDelay: queryDelayProp,
@@ -261,6 +266,7 @@ export function FilterBar({
   const bar = useRef<HTMLDivElement | null>(null);
   const narrow = useNarrow(root);
   const sheet = useSheet();
+  const fine = useMediaQuery('(pointer: fine)');
 
   /* ── The five values ─────────────────────────────────────────────────── */
 
@@ -275,6 +281,28 @@ export function FilterBar({
 
   const [ownOpen, setOwnOpen] = useState(defaultOpen ?? false);
   const open = openProp === undefined ? ownOpen : openProp;
+
+  /* The sheet's open screen, and the builder the sheet's "More options" swapped in until it closes. */
+  const [sheetScreen, setSheetScreen] = useState<string | null>(null);
+  const [builderOverride, setBuilderOverride] = useState(false);
+  if (!open && (sheetScreen !== null || builderOverride)) {
+    setSheetScreen(null);
+    setBuilderOverride(false);
+  }
+
+  /* `auto` is the sheet in the compact size class and the builder above it. */
+  const compactShape = sheet ? 'sheet' : 'builder';
+  const shape = presentation === 'auto' ? compactShape : presentation;
+  const presented = builderOverride ? 'builder' : shape;
+  const chipsShown = chipsProp === 'auto' ? shape !== 'sheet' : chipsProp === 'inline';
+  const summaryFocus = useMemo(
+    () => ({
+      get current() {
+        return root.current?.querySelector<HTMLElement>('[data-part="summary"]') ?? null;
+      },
+    }),
+    [],
+  );
 
   const [ownRevealed, setOwnRevealed] = useState(defaultRevealed ?? false);
   const revealed = revealedProp === undefined ? ownRevealed : revealedProp;
@@ -425,10 +453,19 @@ export function FilterBar({
       return;
     }
     setInvalid(null);
-    requestValue(draft.value, 'submit', source);
-    if (draft.query !== query) requestQuery(draft.query, 'submit', source);
+    commit(draft.value, draft.query, source);
+  }
+
+  /**
+   * The tree and the query applied at once, and the draft dropped: the bar's
+   * Apply, and the sheet's primary action under `manual`, whose own draft
+   * holds the tree.
+   */
+  function commit(tree: FilterGroup | null, typed: string, source?: unknown) {
+    requestValue(tree, 'submit', source);
+    if (typed !== query) requestQuery(typed, 'submit', source);
     setDraft(null);
-    const applied = normalizeFilterGroup(draft.value);
+    const applied = normalizeFilterGroup(tree);
     announce(
       applied
         ? t('appliedCount', {
@@ -664,6 +701,11 @@ export function FilterBar({
 
   /** The builder open on one field's rule: the applied one, the pending one, or a fresh one. */
   function openBuilderOn(key: string, source?: unknown) {
+    if (presented === 'sheet') {
+      setSheetScreen(key);
+      requestOpen(true, 'pointer', source);
+      return;
+    }
     const field = fieldByKey(fields, key);
     const applied = shown
       ? shown.rules.findIndex((node) => !isFilterGroup(node) && node.field === key)
@@ -1103,12 +1145,25 @@ export function FilterBar({
   const chipCount = chipIndex;
   const folded = Math.max(0, chipCount - chipLimit);
 
+  /* The builder one press away from the sheet, on a pointer that can work it, or for a tree only it can edit. */
+  const moreOptions =
+    presentation === 'auto' &&
+    shape === 'sheet' &&
+    (fine || readFilterSheet(shown, fields).readOnly);
+
+  function openMoreOptions(tree: FilterGroup | null) {
+    drawerDraft.set(tree);
+    setExpanded(null);
+    setBuilderOverride(true);
+  }
+
   return (
     <div
       aria-label={t('bar')}
       role="search"
       {...withSelectorKey(nativeProps, 'part', 'root')}
       data-apply={apply}
+      data-chips={chipsShown ? 'inline' : 'none'}
 
       data-size={size}
       data-ui="filter-bar"
@@ -1165,15 +1220,15 @@ export function FilterBar({
                 <Glyph name="funnel" />
               </Icon>
             }
-            tone="secondary"
+            tone={shape === 'sheet' && activeCount > 0 ? 'accent' : 'secondary'}
             variant="outline"
           >
             <span>{t('summary', { count: activeCount })}</span>
           </Button>
 
-          {members}
+          {chipsShown ? members : null}
 
-          {folded > 0 ? (
+          {chipsShown && folded > 0 ? (
             <button
               aria-expanded={revealed}
               data-part="more"
@@ -1186,7 +1241,7 @@ export function FilterBar({
             </button>
           ) : null}
 
-          {readOnly ? null : (
+          {readOnly || !chipsShown ? null : (
             <Menu>
               <MenuTrigger
                 render={(props) =>
@@ -1252,7 +1307,7 @@ export function FilterBar({
             </Menu>
           )}
 
-          {!readOnly && (activeCount > 0 || shownQuery !== '' || pending) ? (
+          {chipsShown && !readOnly && (activeCount > 0 || shownQuery !== '' || pending) ? (
             <Button
               disabled={disabled}
               onClick={(event) => clearAll(event)}
@@ -1345,86 +1400,112 @@ export function FilterBar({
         ) : null}
       </div>
 
-      <Drawer
-        container={container}
-        onOpenChange={(next, request) => {
-          requestOpen(next, request.reason as FilterBarOpenReason, request.source);
-        }}
-        open={open}
-        side={sheet ? 'bottom' : 'end'}
-        size={sheet ? 'content' : 'xl'}
-      >
-        <DrawerPanel>
-          <DrawerHeader>
-            <DrawerTitle>{t('builder')}</DrawerTitle>
-            <DrawerClose />
-          </DrawerHeader>
-          <DrawerBody>
-            <div
-              data-part="builder"
-              data-part-builder=""
-              data-ui="filter-bar"
-              data-ui-filter-bar=""
-              id={`${base}builder`}
-            >
-              <GroupEditor
-                environment={{
-                  ...environment,
-                  apply: () => commitDrawer(),
-                  expanded,
-                  onExpandedChange: setExpanded,
-                }}
-                extra={
-                  <>
-                    {drawerDraft.value && countActive(drawerDraft.value) > 0 ? (
-                      <Button
-                        onClick={() => drawerDraft.set(baseline())}
-                        render={(props) => <button {...withSelectorKey(props, 'part', 'clear')} />}
-                        size={size}
-                        tone="secondary"
-                        variant="ghost"
-                      >
-                        {t('clear')}
-                      </Button>
-                    ) : null}
-                    {onPresetSave ? (
-                      <Button
-                        onClick={() => onPresetSave(normalizeFilterGroup(drawerDraft.value))}
-                        render={(props) => (
-                          <button {...withSelectorKey(props, 'part', 'save-preset')} />
-                        )}
-                        size={size}
-                        tone="secondary"
-                        variant="ghost"
-                      >
-                        {t('savePreset')}
-                      </Button>
-                    ) : null}
-                  </>
-                }
-                firstField={fields[0]}
-                group={drawerDraft.value ?? emptyFilterGroup()}
-                onRootChange={(next) => drawerDraft.set(next)}
-                path={[]}
-                root={drawerDraft.value ?? emptyFilterGroup()}
-              />
-            </div>
-          </DrawerBody>
-          <DrawerFooter>
-            <Button
-              onClick={(event) => requestOpen(false, 'dismiss', event)}
-              size={size}
-              tone="secondary"
-              variant="ghost"
-            >
-              {t('cancel')}
-            </Button>
-            <Button onClick={() => commitDrawer()} size={size}>
-              {t('apply')}
-            </Button>
-          </DrawerFooter>
-        </DrawerPanel>
-      </Drawer>
+      {presented === 'builder' ? (
+        <Drawer
+          container={container}
+          onOpenChange={(next, request) => {
+            requestOpen(next, request.reason as FilterBarOpenReason, request.source);
+          }}
+          open={open}
+          side={sheet ? 'bottom' : 'end'}
+          size={sheet ? 'content' : 'xl'}
+        >
+          <DrawerPanel>
+            <DrawerHeader>
+              <DrawerTitle>{t('builder')}</DrawerTitle>
+              <DrawerClose />
+            </DrawerHeader>
+            <DrawerBody>
+              <div
+                data-part="builder"
+                data-part-builder=""
+                data-ui="filter-bar"
+                data-ui-filter-bar=""
+                id={`${base}builder`}
+              >
+                <GroupEditor
+                  environment={{
+                    ...environment,
+                    apply: () => commitDrawer(),
+                    expanded,
+                    onExpandedChange: setExpanded,
+                  }}
+                  extra={
+                    <>
+                      {drawerDraft.value && countActive(drawerDraft.value) > 0 ? (
+                        <Button
+                          onClick={() => drawerDraft.set(baseline())}
+                          render={(props) => (
+                            <button {...withSelectorKey(props, 'part', 'clear')} />
+                          )}
+                          size={size}
+                          tone="secondary"
+                          variant="ghost"
+                        >
+                          {t('clear')}
+                        </Button>
+                      ) : null}
+                      {onPresetSave ? (
+                        <Button
+                          onClick={() => onPresetSave(normalizeFilterGroup(drawerDraft.value))}
+                          render={(props) => (
+                            <button {...withSelectorKey(props, 'part', 'save-preset')} />
+                          )}
+                          size={size}
+                          tone="secondary"
+                          variant="ghost"
+                        >
+                          {t('savePreset')}
+                        </Button>
+                      ) : null}
+                    </>
+                  }
+                  firstField={fields[0]}
+                  group={drawerDraft.value ?? emptyFilterGroup()}
+                  onRootChange={(next) => drawerDraft.set(next)}
+                  path={[]}
+                  root={drawerDraft.value ?? emptyFilterGroup()}
+                />
+              </div>
+            </DrawerBody>
+            <DrawerFooter>
+              <Button
+                onClick={(event) => requestOpen(false, 'dismiss', event)}
+                size={size}
+                tone="secondary"
+                variant="ghost"
+              >
+                {t('cancel')}
+              </Button>
+              <Button onClick={() => commitDrawer()} size={size}>
+                {t('apply')}
+              </Button>
+            </DrawerFooter>
+          </DrawerPanel>
+        </Drawer>
+      ) : (
+        <FilterBarSheet
+          apply={apply}
+          container={container}
+          count={count}
+          fields={fields}
+          finalFocus={summaryFocus}
+          loading={loading}
+          onMore={moreOptions ? openMoreOptions : undefined}
+          onOpenChange={requestOpen}
+          onScreenChange={setSheetScreen}
+          onValueChange={(next, reason) =>
+            apply === 'manual' ? commit(next, shownQuery) : edit(next, reason)
+          }
+          open={open}
+          readOnly={readOnly}
+          renderOperand={renderOperand}
+          screen={sheetScreen}
+          size={size}
+          t={t}
+          value={shown}
+        />
+      )}
     </div>
   );
 

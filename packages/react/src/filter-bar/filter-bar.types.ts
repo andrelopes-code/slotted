@@ -11,6 +11,15 @@ import type { ComponentPropsWithRef, ReactNode, RefObject } from 'react';
 
 export type FilterBarApply = 'live' | 'manual';
 export type FilterBarSize = 'sm' | 'md' | 'lg';
+/**
+ * How the bar edits its tree: the query `builder`, a `sheet` of one row per
+ * field, or `auto`, the sheet in the compact size class and the builder above.
+ */
+export type FilterBarPresentation = 'builder' | 'sheet' | 'auto';
+/** Whether the bar draws a chip per rule: `auto` draws none under the sheet. */
+export type FilterBarChips = 'inline' | 'none' | 'auto';
+/** Whether a field's options are in hand, on their way, or failed to arrive. */
+export type FilterBarFieldStatus = 'ready' | 'loading' | 'error';
 
 export type FilterBarValueReason = Extract<
   ChangeReason,
@@ -50,6 +59,41 @@ export interface FilterBarRevealedRequest extends ChangeRequest<boolean> {
 export interface FilterBarOption {
   value: string;
   label: string;
+  /** A heading key: the sheet lists the options of one group together under it (`messages.groupLabels`). */
+  group?: string | undefined;
+  /** Muted words at the end of the option in the sheet's list, such as a category's parent. */
+  context?: ReactNode | undefined;
+  /** What the sheet's search compares besides the label. */
+  searchText?: string | undefined;
+}
+
+/** What a field's own screen in the sheet is handed by `sheet.editor`. */
+export interface FilterBarSheetEditorProps {
+  field: FilterBarField;
+  /** The operator the sheet writes for the field. */
+  operator: FilterOperator;
+  /** The rule the screen edits, or `null` while it holds nothing; Apply writes it. */
+  value: FilterDescriptor | null;
+  onValueChange: (value: FilterDescriptor | null) => void;
+  size: FilterBarSize;
+}
+
+/** How a field shows in the sheet presentation. */
+export interface FilterBarFieldSheet {
+  /** Leaves the field out of the sheet. */
+  hidden?: boolean | undefined;
+  /** The row's place; rows without one keep the order of `fields`. */
+  order?: number | undefined;
+  /**
+   * The one operator the sheet writes. Defaults to `anyOf` for a set,
+   * `between` for a number, a day or a time, and the field's own default
+   * operator for the rest.
+   */
+  operator?: FilterOperator | undefined;
+  /** How the row writes one operand: a sum of money, a day. Defaults to the option's label, or the value. */
+  format?: ((value: unknown) => string) | undefined;
+  /** A domain control for the field's own screen (a money input, a date range), in place of the kind's. */
+  editor?: ((props: FilterBarSheetEditorProps) => ReactNode) | undefined;
 }
 
 /**
@@ -89,6 +133,14 @@ export interface FilterBarField {
   searchable?: boolean | undefined;
   /** The values a `set` field offers. */
   options?: readonly FilterBarOption[] | undefined;
+  /** A set field holds many values (`true`, the default: a checkbox list) or one (a radio list). */
+  multiple?: boolean | undefined;
+  /** How the field shows in the sheet presentation. */
+  sheet?: FilterBarFieldSheet | undefined;
+  /** The sheet's list draws placeholders while `loading`, and the failure with Try again on `error`. */
+  status?: FilterBarFieldStatus | undefined;
+  /** Asks for the options again, from the failure's Try again. */
+  onRetry?: (() => void) | undefined;
   /** Bounds and step for `number`, `date`, `time` and `datetime` operands, handed to their control. */
   min?: number | string | undefined;
   max?: number | string | undefined;
@@ -172,6 +224,13 @@ export interface FilterBarProps extends Omit<
 
   /** `live` commits as the reader goes; `manual` edits a draft until Apply. */
   apply?: FilterBarApply | undefined;
+  /**
+   * The builder, a sheet of one row per field, or `auto` (the default): the
+   * sheet in the compact size class, the builder above it.
+   */
+  presentation?: FilterBarPresentation | undefined;
+  /** A chip per rule on the bar (`inline`), none, or `auto` (the default): none under the sheet. */
+  chips?: FilterBarChips | undefined;
   /** Sticks under the page chrome, reading `--slotted-page-sticky-top`. */
   sticky?: boolean | undefined;
   /** A parent for the builder's drawer alone, instead of the shared portal root. */
@@ -190,7 +249,8 @@ export interface FilterBarProps extends Omit<
   /**
    * The number of rows the filter kept, and the number there are. Written by
    * the `count` message, or `countOnly` without a total, in the digits of the
-   * language in force.
+   * language in force; the sheet's primary action reads it as
+   * `sheetShowCount` while the bar is not `loading`.
    */
   count?: number | undefined;
   total?: number | undefined;

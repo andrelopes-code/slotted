@@ -1,0 +1,275 @@
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import nunito from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
+import sourceSans from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
+import { render } from '@testing-library/react';
+import type { FilterGroup } from '@slotted/core/filter';
+import { useState } from 'react';
+import { cdp, page, userEvent } from 'vitest/browser';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+import { FilterBar } from './index';
+import type { FilterBarField, FilterBarOption } from './index';
+
+/** The six faces of the acceptance line; `system-ui` is the platform's. */
+const FACES = [
+  ['Geist', geist],
+  ['Inter', inter],
+  ['Source Sans 3', sourceSans],
+  ['Nunito', nunito],
+  ['Geist Mono', geistMono],
+] as const;
+const FONTS = [...FACES.map(([name]) => name), 'system-ui'];
+
+const GROUPS = ['Accounts', 'Cards', 'Investments', 'Categories'];
+
+/** Forty values of one field, ten under each of four headings. */
+const ACCOUNTS: FilterBarOption[] = Array.from({ length: 40 }, (_, index) => ({
+  group: GROUPS[Math.floor(index / 10)]!,
+  label: `Account ${String(index + 1).padStart(2, '0')}`,
+  value: `a${String(index + 1)}`,
+}));
+
+const TAGS: FilterBarOption[] = Array.from({ length: 8 }, (_, index) => ({
+  label: `Tag ${String(index + 1)}`,
+  value: `t${String(index + 1)}`,
+}));
+
+const FIELDS: FilterBarField[] = [
+  { key: 'account', kind: 'set', label: 'Account', multiple: false, options: ACCOUNTS },
+  { key: 'tag', kind: 'set', label: 'Tag', options: TAGS },
+  { key: 'amount', kind: 'number', label: 'Amount' },
+];
+
+const CHOSEN: FilterGroup = {
+  join: 'and',
+  rules: [
+    {
+      field: 'account',
+      filter: { conditions: [{ operator: 'anyOf', value: ['a12'] }], join: 'and', kind: 'set' },
+    },
+  ],
+};
+
+const written: (FilterGroup | null)[] = [];
+
+interface HarnessProps {
+  initial?: FilterGroup | null;
+}
+
+function Harness({ initial = null }: HarnessProps) {
+  const [value, setValue] = useState<FilterGroup | null>(initial);
+
+  function handleValueChange(next: FilterGroup | null) {
+    written.push(next);
+    setValue(next);
+  }
+
+  return (
+    <FilterBar
+      fields={FIELDS}
+      onValueChange={handleValueChange}
+      presentation="auto"
+      value={value}
+    />
+  );
+}
+
+beforeAll(async () => {
+  for (const [name, url] of FACES) {
+    const face = new FontFace(name, `url(${url})`, { weight: '100 900' });
+    document.fonts.add(await face.load());
+  }
+});
+
+beforeEach(async () => {
+  written.length = 0;
+  await page.viewport(393, 852);
+  await cdp().send('Emulation.setEmulatedMedia', {
+    features: [
+      { name: 'pointer', value: 'coarse' },
+      { name: 'hover', value: 'none' },
+      { name: 'any-pointer', value: 'coarse' },
+      { name: 'any-hover', value: 'none' },
+    ],
+  });
+});
+
+afterEach(async () => {
+  await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+  await page.viewport(412, 915);
+  withFace(null);
+});
+
+/** The acceptance line of the sheet presentation, on a phone held in the hand. */
+describe('the sheet presentation of a compact bar on a coarse pointer', () => {
+  it('1. draws no chip, reads Filters, and opens one row per field with the empty words', async () => {
+    render(<Harness />);
+    const trigger = await summary();
+
+    expect(document.querySelectorAll('[data-part="chip"]')).toHaveLength(0);
+    expect(trigger.textContent).toBe('Filters');
+
+    await openSheet();
+
+    expect(values()).toEqual(['All', 'All', 'Any']);
+  });
+
+  it('2. opens the list with no focus in its search, and one touch writes, closes and names the row', async () => {
+    render(<Harness />);
+    await openSheet();
+
+    await userEvent.click(rows()[0]!);
+    await expect.poll(() => list()).not.toBeNull();
+    const search = list()!.querySelector('input')!;
+
+    expect(document.activeElement).not.toBe(search);
+
+    await userEvent.click(option('Account 12'));
+
+    expect(written.at(-1)).toEqual(CHOSEN);
+    await expect.poll(() => list()).toBeNull();
+    expect(values()[0]).toBe('Account 12');
+    expect((await summary()).textContent).toBe('Filters (1)');
+  });
+
+  it('3. keeps each option of a multi-value list at 48 px with five values chosen', async () => {
+    render(<Harness />);
+    await openSheet();
+
+    await userEvent.click(rows()[1]!);
+    await expect.poll(() => list()).not.toBeNull();
+    for (const label of ['Tag 1', 'Tag 2', 'Tag 3', 'Tag 4', 'Tag 5']) {
+      await userEvent.click(option(label));
+    }
+
+    const chosen = options().filter((item) => item.getAttribute('aria-checked') === 'true');
+
+    expect(list()).not.toBeNull();
+    expect(chosen).toHaveLength(5);
+    for (const item of options()) {
+      expect(item.getBoundingClientRect().height).toBeCloseTo(48, 1);
+    }
+  });
+
+  it('4. refuses To below From in the number range, and writes between on Apply', async () => {
+    render(<Harness />);
+    await openSheet();
+
+    await userEvent.click(rows()[2]!);
+    await expect.poll(() => editor()).not.toBeNull();
+    const [from, to] = [...editor()!.querySelectorAll('input')];
+    const apply = editor()!
+      .closest('[data-ui="drawer"]')!
+      .querySelector<HTMLButtonElement>('[data-part="sheet-apply"]')!;
+
+    await userEvent.fill(from!, '50');
+    await userEvent.fill(to!, '10');
+    await userEvent.tab();
+
+    await expect.poll(() => to!.getAttribute('aria-invalid')).toBe('true');
+    expect(apply.disabled).toBe(true);
+
+    await userEvent.fill(to!, '100');
+    await userEvent.tab();
+    await userEvent.click(apply);
+
+    expect(written).toHaveLength(1);
+    expect(written[0]).toEqual({
+      join: 'and',
+      rules: [
+        {
+          field: 'amount',
+          filter: {
+            conditions: [{ end: 100, operator: 'between', value: 50 }],
+            join: 'and',
+            kind: 'number',
+          },
+        },
+      ],
+    });
+    await expect.poll(() => editor()).toBeNull();
+  });
+
+  it.each(FONTS)('5. stands each row text on the chevron centre in %s', async (font) => {
+    withFace(font);
+    await document.fonts.ready;
+    render(<Harness initial={CHOSEN} />);
+    await openSheet();
+
+    for (const row of rows()) {
+      const mark = row.querySelector('[data-part="sheet-mark"] svg')!.getBoundingClientRect();
+      const centre = (mark.top + mark.bottom) / 2;
+      for (const text of row.querySelectorAll<HTMLElement>(
+        '[data-part="sheet-label"], [data-part="sheet-value"]',
+      )) {
+        const offset = Math.abs(capCentre(text) - centre);
+
+        expect(offset, `${text.textContent}: ${String(offset)}`).toBeLessThanOrEqual(0.5);
+      }
+    }
+  });
+});
+
+/** Presses the trigger and waits for one row per field. */
+async function openSheet(): Promise<void> {
+  await userEvent.click(await summary());
+  await expect.poll(() => rows()).toHaveLength(3);
+}
+
+async function summary(): Promise<HTMLElement> {
+  await expect.poll(() => document.querySelector('[data-part="summary"]')).not.toBeNull();
+
+  return document.querySelector<HTMLElement>('[data-part="summary"]')!;
+}
+
+function rows(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-part="sheet-row"]')];
+}
+
+function values(): string[] {
+  return rows().map((row) => row.querySelector('[data-part="sheet-value"]')!.textContent);
+}
+
+function list(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-part="sheet-list"]');
+}
+
+function options(): HTMLElement[] {
+  return [...list()!.querySelectorAll<HTMLElement>('[data-part="sheet-option"]')];
+}
+
+function option(label: string): HTMLElement {
+  return options().find((item) => item.textContent.includes(label))!;
+}
+
+function editor(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-part="sheet-editor"]');
+}
+
+/** The middle of the capitals of a text: a probe one cap tall, standing on its baseline. */
+function capCentre(text: HTMLElement): number {
+  const probe = document.createElement('span');
+  probe.style.cssText =
+    'display:inline-block;inline-size:0;block-size:1cap;vertical-align:baseline';
+  text.append(probe);
+  const box = probe.getBoundingClientRect();
+  probe.remove();
+
+  return (box.top + box.bottom) / 2;
+}
+
+/** Sets every face token the families read, and the inherited face, on the document. */
+function withFace(font: string | null): void {
+  const root = document.documentElement.style;
+  for (const property of [
+    '--slotted-control-font-family',
+    '--slotted-font-family-heading',
+    '--slotted-font-family-sans',
+    'font-family',
+  ]) {
+    if (font === null) root.removeProperty(property);
+    else root.setProperty(property, font === 'system-ui' ? font : `'${font}'`);
+  }
+}
