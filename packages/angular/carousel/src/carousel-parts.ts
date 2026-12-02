@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
+  type AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -123,12 +124,26 @@ export class SlCarouselSlide {
     '[attr.aria-label]': "label ?? carousel.t('previous')",
     '[attr.aria-disabled]': "carousel.canPrevious() ? null : 'true'",
     '[attr.data-disabled]': "carousel.canPrevious() ? null : ''",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlCarouselPrevious {
+export class SlCarouselPrevious implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly carousel = inject(SlCarousel);
   protected readonly label = consumerLabel();
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented || !this.carousel.canPrevious()) return;
@@ -155,12 +170,26 @@ export class SlCarouselPrevious {
     '[attr.aria-label]': "label ?? carousel.t('next')",
     '[attr.aria-disabled]': "carousel.canNext() ? null : 'true'",
     '[attr.data-disabled]': "carousel.canNext() ? null : ''",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlCarouselNext {
+export class SlCarouselNext implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly carousel = inject(SlCarousel);
   protected readonly label = consumerLabel();
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented || !this.carousel.canNext()) return;
@@ -188,12 +217,26 @@ export class SlCarouselNext {
     '[attr.hidden]': "carousel.rotates() ? null : ''",
     '[attr.aria-controls]': 'carousel.viewportId',
     '[attr.aria-label]': "label ?? carousel.t(carousel.isPlaying() ? 'stop' : 'start')",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlCarouselAutoplay {
+export class SlCarouselAutoplay implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly carousel = inject(SlCarousel);
   protected readonly label = consumerLabel();
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;
@@ -233,10 +276,11 @@ export class SlCarouselControls {
     '[attr.data-current]': "current() ? '' : null",
     '[attr.data-distance]': 'distance()',
     '[attr.tabindex]': 'current() ? 0 : -1',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlCarouselIndicator {
+export class SlCarouselIndicator implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The page this indicator shows. */
   readonly page = input.required<number>();
   protected readonly carousel = inject(SlCarousel);
@@ -260,6 +304,18 @@ export class SlCarouselIndicator {
       count: this.carousel.pageCount(),
     });
   });
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.element.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.element.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;

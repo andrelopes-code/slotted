@@ -1,8 +1,10 @@
 import { hostSelectorKey } from '@slotted/core/selector-key';
 import {
+  type AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   Directive,
   ElementRef,
   HostAttributeToken,
@@ -60,10 +62,11 @@ function ownPart(native: HTMLElement, part: string): string | null {
     '[attr.aria-controls]': 'controls()',
     '[attr.data-open]': "dialog().open() ? '' : null",
     '[id]': 'dialog().triggerId',
-    '(click)': 'press($event)',
   },
 })
-export class SlDialogTrigger implements OnInit, OnDestroy {
+export class SlDialogTrigger implements AfterViewInit, OnDestroy, OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The layer this control opens, reached with a template reference variable. */
   readonly dialog = input.required<SlDialogBase>({ alias: 'slDialogTrigger' });
 
@@ -82,6 +85,18 @@ export class SlDialogTrigger implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (this.dialog().triggerNode() === this.native) this.dialog().triggerNode.set(null);
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected press(event: MouseEvent) {
@@ -239,10 +254,12 @@ export class SlDialogFooter {}
     'data-part-close': '',
     type: 'button',
     '[attr.aria-label]': 'label()',
-    '(click)': 'press($event)',
   },
 })
-export class SlDialogClose {
+export class SlDialogClose implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The result the close carries out, which is the platform's `returnValue`. */
   readonly value = input<string | undefined>(undefined);
 
@@ -258,6 +275,18 @@ export class SlDialogClose {
         'sl-alert-dialog has no close part: a confirmation is answered with slAlertDialogCancel or slAlertDialogAction, not dismissed by an ✕.',
       );
     }
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected press(event: MouseEvent) {
@@ -313,9 +342,11 @@ export class SlAlertDialogIcon {
   selector: '[slAlertDialogCancel]',
   standalone: true,
   exportAs: 'slAlertDialogCancel',
-  host: { '[attr.data-part]': 'part', type: 'button', '(click)': 'press($event)' },
+  host: { '[attr.data-part]': 'part', type: 'button' },
 })
-export class SlAlertDialogCancel implements OnInit, OnDestroy {
+export class SlAlertDialogCancel implements AfterViewInit, OnDestroy, OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly value = input<string>('cancel');
 
   private readonly dialog = inject(SlDialogBase);
@@ -332,6 +363,18 @@ export class SlAlertDialogCancel implements OnInit, OnDestroy {
     if (this.dialog.cancelNode() === this.native) this.dialog.cancelNode.set(null);
   }
 
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
+
   protected press(event: MouseEvent) {
     if (event.defaultPrevented) return;
     this.dialog.request(false, 'dismiss', this.value(), event);
@@ -346,9 +389,11 @@ export class SlAlertDialogCancel implements OnInit, OnDestroy {
   selector: '[slAlertDialogAction]',
   standalone: true,
   exportAs: 'slAlertDialogAction',
-  host: { '[attr.data-part]': 'part', type: 'button', '(click)': 'press($event)' },
+  host: { '[attr.data-part]': 'part', type: 'button' },
 })
-export class SlAlertDialogAction {
+export class SlAlertDialogAction implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly value = input<string>('confirm');
 
   private readonly dialog = inject(SlDialogBase);
@@ -356,6 +401,18 @@ export class SlAlertDialogAction {
   /** `action`, unless the element is another family's root. */
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly part = hostSelectorKey(this.native, 'part', ownPart(this.native, 'action'));
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected press(event: MouseEvent) {
     if (event.defaultPrevented) return;

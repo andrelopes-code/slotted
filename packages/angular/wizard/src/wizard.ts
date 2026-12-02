@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -1417,12 +1418,25 @@ export class SlWizard implements AfterContentInit {
     '[attr.data-part-next]': "wizard.isFinal() && !wizard.returning() ? null : ''",
     '[attr.data-final]': "wizard.isFinal() && !wizard.returning() ? '' : null",
     '[attr.form]': 'wizard.hasForm() ? wizard.formId : null',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlWizardNext {
+export class SlWizardNext implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly wizard = inject(SlWizard);
   private readonly button = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.button.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.button.removeEventListener('click', onClick));
+  }
+
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;
     if (this.wizard.busy() || this.wizard.disabled()) {
@@ -1441,11 +1455,25 @@ export class SlWizardNext {
     '[attr.data-part]': "'previous'",
     '[attr.data-part-root]': 'null',
     '[attr.data-part-previous]': "''",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlWizardPrevious {
+export class SlWizardPrevious implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   private readonly wizard = inject(SlWizard);
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
+
   protected onClick(event: MouseEvent) {
     if (!event.defaultPrevented) this.wizard.previous(event);
   }
@@ -1458,11 +1486,25 @@ export class SlWizardPrevious {
     '[attr.data-part]': "'cancel'",
     '[attr.data-part-root]': 'null',
     '[attr.data-part-cancel]': "''",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlWizardCancel {
+export class SlWizardCancel implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   private readonly wizard = inject(SlWizard);
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
+
   protected onClick(event: MouseEvent) {
     if (!event.defaultPrevented) this.wizard.cancel(event);
   }
@@ -1475,11 +1517,25 @@ export class SlWizardCancel {
     '[attr.data-part]': "'save-draft'",
     '[attr.data-part-root]': 'null',
     '[attr.data-part-save-draft]': "''",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlWizardSaveDraft {
+export class SlWizardSaveDraft implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   private readonly wizard = inject(SlWizard);
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
+
   protected onClick(event: MouseEvent) {
     if (!event.defaultPrevented) this.wizard.saveDraft('pointer', event);
   }
@@ -1492,11 +1548,25 @@ export class SlWizardSaveDraft {
     '[attr.data-part]': "'skip'",
     '[attr.data-part-root]': 'null',
     '[attr.data-part-skip]': "''",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlWizardSkip {
+export class SlWizardSkip implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   private readonly wizard = inject(SlWizard);
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
+
   protected onClick(event: MouseEvent) {
     if (!event.defaultPrevented) this.wizard.skip(event);
   }
@@ -1547,10 +1617,12 @@ export class SlWizardDraftStatus {
     'data-part-edit': '',
     type: 'button',
     '[attr.aria-disabled]': "unavailable() ? 'true' : null",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlWizardEdit {
+export class SlWizardEdit implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly wizard = inject(SlWizard);
   readonly step = input.required<string>({ alias: 'slWizardEdit' });
   protected readonly target = computed(() =>
@@ -1559,6 +1631,18 @@ export class SlWizardEdit {
   protected readonly unavailable = computed(
     () => this.wizard.disabled() || this.wizard.busy() || this.target() === undefined,
   );
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented || this.unavailable()) return;

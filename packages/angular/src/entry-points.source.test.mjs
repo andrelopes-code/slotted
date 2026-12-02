@@ -96,3 +96,41 @@ test('declares every input, model and output public', () => {
   );
   assert.deepEqual(hidden, []);
 });
+
+/**
+ * A host `(click)` is bound when the directive is created, before the `(click)`
+ * a consumer writes on the same element, so a handler that reads
+ * `defaultPrevented` there reads it before the consumer could set it, and a
+ * consumer's `preventDefault()` refuses nothing. React composes the consumer's
+ * `onClick` first. A handler that honors the refusal listens after the view.
+ */
+test('reads no refusal in a host click handler', () => {
+  const early = componentSources().flatMap(({ path, code }) =>
+    code.split(/^(?=@(?:Component|Directive)\()/m).flatMap((declaration) =>
+      [...declaration.matchAll(/'\(click\)':\s*'(?:[\w.]+\.)?(\w+)\(/g)]
+        .map((match) => match[1])
+        .filter((method) => /defaultPrevented/.test(methodBody(declaration, method)))
+        .map((method) => `${path} › ${declaration.match(/export class (\w+)/)?.[1]}.${method}`),
+    ),
+  );
+  assert.deepEqual(early, []);
+});
+
+/** The body of the method declared with that name in one class. */
+function methodBody(code, name) {
+  const declaration = new RegExp(
+    `\\n\\s*(?:(?:protected|private|public|readonly)\\s+)*${name}\\s*\\(`,
+  );
+  const start = code.search(declaration);
+  if (start < 0) return '';
+
+  const open = code.indexOf('{', code.indexOf(')', start));
+  let depth = 0;
+  for (let index = open; index < code.length; index += 1) {
+    if (code[index] === '{') depth += 1;
+    if (code[index] === '}') depth -= 1;
+    if (depth === 0) return code.slice(open, index + 1);
+  }
+
+  return '';
+}

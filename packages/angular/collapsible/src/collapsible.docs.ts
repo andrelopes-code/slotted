@@ -131,7 +131,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'variant',
     title: 'The three ways it is drawn',
-    note: 'plain paints no chrome, ruled puts a hairline above the header so a stack reads as one list, and framed is a card. All three keep the same geometry.',
+    note: 'plain paints no chrome, ruled puts a hairline above the header so a stack reads as one list, and framed is a card. The header is the same in all three; plain sets its panel content on the edges of its column, and the other two inset it by the control padding.',
     snippet: defineSnippet({
       id: 'collapsible-angular-variant',
       language: 'angular',
@@ -351,7 +351,7 @@ export const ANGULAR_COLLAPSIBLE_DOCS = {
         "'plain' | 'ruled' | 'framed'",
         'plain',
         'slCollapsible, provideCollapsibleDefaults',
-        'plain paints no chrome, ruled draws a hairline above the header so a stack reads as one list, and framed is its own card. An slAccordion hands its items the one its own variant maps onto.',
+        'plain paints no chrome and sets its panel content on the edges of its column, ruled draws a hairline above the header so a stack reads as one list, and framed is its own card. ruled and framed inset the panel content by the control padding. An slAccordion hands its items the one its own variant maps onto.',
       ],
       [
         'indicator',

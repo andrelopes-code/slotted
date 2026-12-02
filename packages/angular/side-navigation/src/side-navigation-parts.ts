@@ -17,6 +17,7 @@ import {
 } from '@slotted/angular/tooltip';
 import {
   afterNextRender,
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -282,10 +283,11 @@ const HINT_HOST = {
     '[attr.aria-disabled]': "item.resolvedDisabled() ? 'true' : null",
     '[attr.aria-label]': 'ariaLabel()',
     '[attr.data-current]': "resolvedCurrent() ? '' : null",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlSideNavigationLink extends SideNavigationRow {
+export class SlSideNavigationLink extends SideNavigationRow implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   /**
    * Whether this is the current destination, stated on the row itself. It
    * wins over the root's `value`; unstated, an `aria-current` the router wrote
@@ -319,6 +321,18 @@ export class SlSideNavigationLink extends SideNavigationRow {
     super();
     this.item.hasLink.set(true);
     inject(DestroyRef).onDestroy(() => this.item.hasLink.set(false));
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: Event) {
@@ -375,10 +389,11 @@ export class SlSideNavigationLink extends SideNavigationRow {
     '[attr.aria-current]': "destination() ? 'page' : null",
     '[attr.data-current]': "destination() ? '' : null",
     '[disabled]': 'item.resolvedDisabled()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlSideNavigationTrigger extends SideNavigationRow {
+export class SlSideNavigationTrigger extends SideNavigationRow implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   /**
    * The row is where the reader is. A trigger that is the whole row is a
    * destination too; stated, it wins over the root's `value`.
@@ -400,6 +415,18 @@ export class SlSideNavigationTrigger extends SideNavigationRow {
       this.item.triggerNode.set(null);
       this.item.triggerCurrent.set(undefined);
     });
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: Event) {

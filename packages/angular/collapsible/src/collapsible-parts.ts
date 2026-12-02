@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  type AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -100,10 +101,12 @@ export class SlCollapsibleHeader {
     '[attr.aria-expanded]': 'collapsible.isOpen()',
     '[attr.aria-disabled]': "collapsible.held() ? 'true' : null",
     '[disabled]': 'collapsible.resolvedDisabled()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlCollapsibleTrigger {
+export class SlCollapsibleTrigger implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly collapsible = inject(SlCollapsible);
 
   /**
@@ -130,6 +133,18 @@ export class SlCollapsibleTrigger {
 
   protected ids() {
     return this.collapsible.ids();
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: MouseEvent) {
@@ -281,10 +296,11 @@ export class SlCollapsiblePanel {
     'aria-expanded': 'false',
     '[attr.hidden]': "collapsible.isOpen() || collapsible.resolvedPeek() === undefined ? '' : null",
     '[disabled]': 'collapsible.resolvedDisabled()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlCollapsibleMore {
+export class SlCollapsibleMore implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly collapsible = inject(SlCollapsible);
 
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
@@ -295,6 +311,18 @@ export class SlCollapsibleMore {
     'part',
     this.native.hasAttribute('data-ui') ? this.native.getAttribute('data-part') : 'more',
   );
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;

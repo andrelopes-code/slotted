@@ -1,8 +1,10 @@
 import { SlSkeletonText } from '@slotted/angular/skeleton';
 import {
+  type AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   Directive,
   effect,
   ElementRef,
@@ -286,10 +288,12 @@ export class SlPageHeaderControls {}
     '[attr.aria-expanded]': 'header.expanded()',
     '[attr.aria-controls]': 'header.ids().areaId',
     '[attr.aria-label]': 'label()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlPageHeaderToggle {
+export class SlPageHeaderToggle implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly header = inject(SlPageHeader);
   private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
 
@@ -297,6 +301,18 @@ export class SlPageHeaderToggle {
     if (this.written !== null) return this.written;
     return this.header.expanded() ? this.header.t('collapse') : this.header.t('expand');
   });
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;
@@ -322,10 +338,12 @@ export class SlPageHeaderToggle {
     '[attr.aria-pressed]': 'header.pinned()',
     '[attr.data-pressed]': "header.pinned() ? '' : null",
     '[attr.aria-label]': 'label()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlPageHeaderPin {
+export class SlPageHeaderPin implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly header = inject(SlPageHeader);
   private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
 
@@ -333,6 +351,18 @@ export class SlPageHeaderPin {
     if (this.written !== null) return this.written;
     return this.header.pinned() ? this.header.t('unpin') : this.header.t('pin');
   });
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;

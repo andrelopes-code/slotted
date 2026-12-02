@@ -854,10 +854,11 @@ export class SlColumnManager {
     '[attr.aria-expanded]': 'manager().open()',
     '[attr.aria-controls]': 'manager().open() ? manager().rootId : null',
     '[attr.data-open]': "manager().open() ? '' : null",
-    '(click)': 'onClick($event)',
   },
 })
 export class SlColumnManagerTrigger implements OnInit, AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly manager = input.required<SlColumnManager>({ alias: 'slColumnManagerTriggerFor' });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -921,6 +922,12 @@ export class SlColumnManagerTrigger implements OnInit, AfterViewInit {
   /* The count goes inside the button's label, where React's Button holds it with the words;
      the label exists once the button's own view does. */
   ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.host.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.host.removeEventListener('click', onClick));
+
     this.label.set(
       Array.from(this.host.children).find((child) => child.getAttribute('data-part') === 'label') ??
         this.host,

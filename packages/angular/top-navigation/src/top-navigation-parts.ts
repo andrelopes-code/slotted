@@ -7,6 +7,7 @@ import {
 } from '@slotted/angular/tooltip';
 import {
   afterNextRender,
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -347,10 +348,11 @@ export class SlTopNavigationNav implements OnInit {
     '[attr.data-overflow]': 'navigation.panelHolds() ? navigation.collapsed().length : null',
     '[attr.data-current]': "navigation.currentFolded() ? '' : null",
     '[attr.data-open]': "navigation.moreOpen() ? '' : null",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTopNavigationMore extends TopNavigationControl {
+export class SlTopNavigationMore extends TopNavigationControl implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly text = computed(() => {
     const folded = this.navigation.collapsed().length;
     return folded > 0
@@ -362,6 +364,18 @@ export class SlTopNavigationMore extends TopNavigationControl {
     super();
     this.navigation.moreNode.set(this.native);
     inject(DestroyRef).onDestroy(() => this.navigation.moreNode.set(null));
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: Event) {
@@ -512,10 +526,12 @@ export class SlTopNavigationItem implements NavigationMenuSection {
     '[attr.aria-current]': "resolvedCurrent() ? 'page' : null",
     '[attr.aria-disabled]': "item.resolvedDisabled() ? 'true' : null",
     '[attr.data-current]': "resolvedCurrent() ? '' : null",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTopNavigationLink {
+export class SlTopNavigationLink implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   /** Whether this is the current destination, stated on the row itself. */
   readonly current = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: (state) => (state === undefined ? undefined : booleanAttribute(state)),
@@ -541,6 +557,18 @@ export class SlTopNavigationLink {
       this.item.explicitCurrent.set(stated ?? written);
     });
     inject(DestroyRef).onDestroy(() => this.item.explicitCurrent.set(false));
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: Event) {
@@ -596,11 +624,24 @@ export class SlTopNavigationTrigger {}
     'data-part-search-close': '',
     type: 'button',
     '[attr.aria-label]': 'text()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTopNavigationSearchClose extends TopNavigationControl {
+export class SlTopNavigationSearchClose extends TopNavigationControl implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly text = computed(() => this.navigation.t('closeSearch'));
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: Event) {
     if (event.defaultPrevented) return;
@@ -624,16 +665,29 @@ export class SlTopNavigationSearchClose extends TopNavigationControl {
     'data-part-search-toggle': '',
     type: 'button',
     '[attr.aria-label]': 'text()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTopNavigationSearchToggle extends TopNavigationControl {
+export class SlTopNavigationSearchToggle extends TopNavigationControl implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly text = computed(() => this.navigation.t('search'));
 
   constructor() {
     super();
     this.navigation.searchToggleNode.set(this.native);
     inject(DestroyRef).onDestroy(() => this.navigation.searchToggleNode.set(null));
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: Event) {

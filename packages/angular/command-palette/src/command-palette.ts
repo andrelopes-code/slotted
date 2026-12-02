@@ -1,5 +1,6 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -1085,10 +1086,11 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
     '[attr.aria-expanded]': 'palette().open()',
     '[attr.data-open]': 'palette().open() ? "" : null',
     '[attr.disabled]': 'palette().disabled() ? "" : null',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlCommandPaletteTrigger {
+export class SlCommandPaletteTrigger implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly palette = input.required<SlCommandPalette>({ alias: 'slCommandPaletteTrigger' });
 
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
@@ -1113,6 +1115,18 @@ export class SlCommandPaletteTrigger {
       const dialog = this.palette().dialog();
       if (dialog?.triggerNode() === this.native) dialog.triggerNode.set(null);
     });
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: MouseEvent) {

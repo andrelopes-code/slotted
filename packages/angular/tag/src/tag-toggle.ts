@@ -1,11 +1,14 @@
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import {
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   output,
@@ -91,10 +94,12 @@ class SelectionState {
     type: 'button',
     '[attr.aria-pressed]': 'isSelected()',
     '[attr.disabled]': "tag.disabled() ? '' : null",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTagToggle {
+export class SlTagToggle implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   /** Present means controlled, for the life of the component. */
   readonly selected = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
@@ -122,6 +127,18 @@ export class SlTagToggle {
   constructor() {
     /* The chip box paints the selection; the control owns it. */
     effect(() => this.tag.setSelected(this.isSelected()));
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: MouseEvent) {

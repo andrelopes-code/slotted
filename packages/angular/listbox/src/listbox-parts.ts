@@ -1,9 +1,12 @@
 import {
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   Directive,
+  ElementRef,
   inject,
   input,
   numberAttribute,
@@ -53,11 +56,13 @@ export const OPTION_SELECTOR = "[data-part='option']";
     '[attr.aria-setsize]': 'setSize()',
     '[attr.aria-posinset]': 'posInSet()',
     '[attr.tabindex]': 'tabIndex()',
-    '(click)': 'onClick($event)',
     '(pointerdown)': 'onPointerDown($event)',
   },
 })
-export class SlListboxOption {
+export class SlListboxOption implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The key this option chooses. It is what the listbox value holds. */
   readonly value = input.required<string>();
   /**
@@ -92,6 +97,18 @@ export class SlListboxOption {
   protected readonly setSize = computed(() => this.listbox.setSize());
   protected readonly posInSet = computed(() => this.listbox.posInSet(this.value()));
   protected readonly tabIndex = computed(() => this.listbox.optionTabIndex(this.value()));
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;

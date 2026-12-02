@@ -2,6 +2,7 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceStatus } from '@slotted/core/presence';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -129,13 +130,27 @@ export class SlNavigationMenuItem implements NavigationMenuSection {
     '[attr.data-open]': "section.open() ? '' : null",
     '[attr.data-current]': "section.hasCurrent() ? '' : null",
     '[attr.disabled]': "section.disabled() ? '' : null",
-    '(click)': 'onClick($event)',
     '(pointerenter)': 'onPointerEnter($event)',
   },
 })
-export class SlNavigationMenuTriggerWiring {
+export class SlNavigationMenuTriggerWiring implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly section = inject(NAVIGATION_MENU_SECTION);
   private readonly navigation = inject(SlNavigationMenu);
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented || this.section.disabled()) return;
@@ -248,10 +263,12 @@ export class SlNavigationMenuContent {
     '[attr.data-current]': "resolvedCurrent() ? '' : null",
     '[attr.aria-disabled]': "disabled() ? 'true' : null",
     '[attr.data-disabled]': "disabled() ? '' : null",
-    '(click)': 'onClick($event)',
   },
 })
-export class SlNavigationMenuLink {
+export class SlNavigationMenuLink implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   /** This link is the page the reader is on. Unstated, a router's `aria-current` is read. */
   readonly current = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: (state) => (state === undefined ? undefined : booleanAttribute(state)),
@@ -282,6 +299,18 @@ export class SlNavigationMenuLink {
       effect(() => item.reportCurrent(this, this.resolvedCurrent()));
       inject(DestroyRef).onDestroy(() => item.reportCurrent(this, false));
     }
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: MouseEvent) {

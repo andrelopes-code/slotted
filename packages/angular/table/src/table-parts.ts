@@ -1,11 +1,13 @@
 import { placeholderWidth } from '@slotted/core/loading';
 import {
   afterEveryRender,
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
+  DestroyRef,
   Directive,
   ElementRef,
   inject,
@@ -171,10 +173,11 @@ export class SlTableFooter {}
     '[style.--slotted-table-depth]': 'level() ?? null',
     '[attr.data-parent]': 'parent() ?? null',
     '[attr.id]': 'parent() === undefined ? null : rowId()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTableRow {
+export class SlTableRow implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The row's key, required wherever selection or expansion is on. */
   readonly value = input<string | undefined>(undefined);
   /**
@@ -239,6 +242,18 @@ export class SlTableRow {
   readonly rowId = computed(() => `${this.table.id}-row-${this.value() ?? ''}`);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.host.nativeElement.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.host.nativeElement.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented || this.disabled()) return;
@@ -370,15 +385,29 @@ export class SlTableCell {}
     'data-part': 'sort',
     'data-part-sort': '',
     type: 'button',
-    '(click)': 'press($event)',
   },
 })
-export class SlTableSort {
+export class SlTableSort implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   /** Overrides the column the header states, where a header holds two. */
   readonly column = input<string | undefined>(undefined);
 
   private readonly table = inject(SlTable);
   private readonly header = inject(SlTableColumnHeader, { optional: true });
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   press(event: Event) {
     if (event.defaultPrevented) return;
@@ -543,10 +572,11 @@ export class SlTableMark {}
     type: 'button',
     '[attr.aria-expanded]': 'row.expanded()',
     '[attr.aria-label]': 'name()',
-    '(click)': 'press($event)',
   },
 })
-export class SlTableExpander {
+export class SlTableExpander implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly value = input<string | undefined>(undefined);
 
   readonly table = inject(SlTable);
@@ -571,6 +601,18 @@ export class SlTableExpander {
   readonly name = computed(() => {
     return this.row.expanded() ? this.table.t('collapse') : this.table.t('expand');
   });
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.host.nativeElement.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.host.nativeElement.removeEventListener('click', onClick));
+  }
 
   press(event: Event) {
     if (event.defaultPrevented) return;

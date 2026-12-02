@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  type AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -290,14 +291,28 @@ export class SlBubbleTyping {
     'data-part-retry': '',
     type: 'button',
     '[attr.aria-label]': 'label()',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlBubbleRetry {
+export class SlBubbleRetry implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   private readonly row = inject(SlMessage, { optional: true });
   private readonly t = injectMessageWords();
   private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
   protected readonly label = computed(() => this.written ?? this.t('retry'));
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: MouseEvent) {
     if (event.defaultPrevented) return;
@@ -344,14 +359,28 @@ export class SlBubbleReactions {
     '[attr.data-pressed]': "pressed() ? '' : null",
     '[attr.data-disabled]': "disabled() ? '' : null",
     '[disabled]': 'disabled()',
-    '(click)': 'toggle($event)',
   },
 })
-export class SlBubbleReaction {
+export class SlBubbleReaction implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly pressed = model(false);
   readonly count = input<number | undefined>(undefined);
   readonly disabled = input(false);
   readonly pressedChangeRequest = output<ChangeRequest<boolean>>();
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.toggle(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected toggle(event: MouseEvent) {
     if (event.defaultPrevented || this.disabled()) return;

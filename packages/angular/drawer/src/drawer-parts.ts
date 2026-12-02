@@ -18,6 +18,7 @@ import {
 import type { ExtentSample, Sheet } from '@slotted/core/extent';
 import { clamp } from '@slotted/core/measure';
 import {
+  type AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -75,10 +76,11 @@ function activationReason(event: MouseEvent): DrawerOpenReason {
     '[attr.aria-controls]': 'controls()',
     '[attr.data-open]': "drawer().open() ? '' : null",
     '[id]': 'drawer().triggerId',
-    '(click)': 'press($event)',
   },
 })
-export class SlDrawerTrigger implements OnInit, OnDestroy {
+export class SlDrawerTrigger implements AfterViewInit, OnDestroy, OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The drawer this control opens, reached with a template reference variable. */
   readonly drawer = input.required<SlDrawer>({ alias: 'slDrawerTrigger' });
 
@@ -109,6 +111,18 @@ export class SlDrawerTrigger implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (this.drawer().triggerNode() === this.native) this.drawer().triggerNode.set(null);
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected press(event: MouseEvent) {
@@ -249,10 +263,12 @@ export class SlDrawerFooter {
     '[style.display]': "inSheetHeader() ? 'none' : null",
     type: 'button',
     '[attr.aria-label]': 'label()',
-    '(click)': 'press($event)',
   },
 })
-export class SlDrawerClose {
+export class SlDrawerClose implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The result the close carries out, which is the platform's `returnValue`. */
   readonly value = input<string | undefined>(undefined);
 
@@ -264,6 +280,18 @@ export class SlDrawerClose {
 
   protected readonly label = computed(() => this.ownLabel ?? this.drawer.t('close'));
   protected readonly inSheetHeader = computed(() => this.header !== null && this.drawer.sheet());
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected press(event: MouseEvent) {
     if (event.defaultPrevented) return;
@@ -295,7 +323,7 @@ export class SlDrawerClose {
     '[attr.aria-label]': 'label()',
   },
 })
-export class SlDrawerBack implements OnInit {
+export class SlDrawerBack implements AfterViewInit {
   private readonly drawer = inject(SlDrawer);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
@@ -305,17 +333,20 @@ export class SlDrawerBack implements OnInit {
   protected readonly label = computed(() => this.ownLabel ?? this.drawer.t('back'));
 
   /**
-   * Listened from here rather than from `host`: a component's host listener
-   * runs before the `(click)` its consumer writes on the element, and the
-   * consumer's `preventDefault()` has to be seen first.
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
    */
-  ngOnInit() {
-    const press = (event: MouseEvent) => {
-      if (event.defaultPrevented) return;
-      this.drawer.request(false, 'back', undefined, event);
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
     };
-    this.native.addEventListener('click', press);
-    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', press));
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
+
+  protected press(event: MouseEvent) {
+    if (event.defaultPrevented) return;
+    this.drawer.request(false, 'back', undefined, event);
   }
 }
 

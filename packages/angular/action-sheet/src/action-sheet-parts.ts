@@ -4,6 +4,7 @@ import { hostSelectorKey } from '@slotted/core/selector-key';
 import { createTypeahead, isPrintable } from '@slotted/core/typeahead';
 import {
   AfterContentChecked,
+  type AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -57,10 +58,11 @@ const uniqueId = (prefix: string) => `${prefix}-${(nextId += 1)}`;
     '[attr.aria-controls]': 'controls()',
     '[attr.data-open]': "sheet().open() ? '' : null",
     '[attr.id]': 'sheet().triggerId()',
-    '(click)': 'press($event)',
   },
 })
-export class SlActionSheetTrigger implements OnInit, OnDestroy {
+export class SlActionSheetTrigger implements AfterViewInit, OnDestroy, OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The sheet this control opens, reached with a template reference variable. */
   readonly sheet = input.required<SlActionSheet>({ alias: 'slActionSheetTrigger' });
 
@@ -87,6 +89,18 @@ export class SlActionSheetTrigger implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (this.sheet().triggerNode() === this.native) this.sheet().triggerNode.set(null);
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.press(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected press(event: Event) {
@@ -299,7 +313,6 @@ export class SlActionSheetItemDescription {
     '[attr.data-text-value]': 'textValue() ?? null',
     '[attr.data-tone]': 'tone() ?? null',
     '[attr.data-value]': 'value() ?? null',
-    '(click)': 'onClick($event)',
     '(pointermove)': 'onPointerMove($event)',
     '(pointerleave)': 'onPointerLeave($event)',
   },
@@ -318,7 +331,9 @@ export class SlActionSheetItemDescription {
     <ng-content select="[slActionSheetItemDescription]" />
   `,
 })
-export class SlActionSheetItem {
+export class SlActionSheetItem implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** What the close carries as its `result` when this item is chosen. */
   readonly value = input<string | undefined>(undefined);
   /** What typeahead matches on, when the visible label is not the word. */
@@ -338,6 +353,18 @@ export class SlActionSheetItem {
   protected readonly isLink = this.element.tagName === 'A';
   protected readonly description = contentChild(SlActionSheetItemDescription);
   protected readonly inert = computed(() => this.disabled() || this.loading());
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.element.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.element.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: Event) {
     if (this.inert()) {
@@ -403,12 +430,26 @@ export class SlActionSheetFooter {}
     'data-part-cancel': '',
     type: 'button',
     '[disabled]': 'false',
-    '(click)': 'onClick($event)',
   },
   template: `<ng-content>{{ sheet.t('cancel') }}</ng-content>`,
 })
-export class SlActionSheetCancel {
+export class SlActionSheetCancel implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly sheet = inject(SlActionSheet);
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
+  }
 
   protected onClick(event: Event) {
     if (event.defaultPrevented) return;

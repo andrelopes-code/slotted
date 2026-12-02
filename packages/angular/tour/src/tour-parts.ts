@@ -2,9 +2,11 @@ import { writeSelectorKey } from '@slotted/core/selector-key';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
+  type AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   Directive,
   ElementRef,
   HostAttributeToken,
@@ -230,12 +232,26 @@ abstract class TourAction {
   standalone: true,
   host: {
     '[attr.hidden]': 'tour.showSkip() ? null : ""',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTourSkip extends TourAction {
+export class SlTourSkip extends TourAction implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
     super('skip');
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: MouseEvent) {
@@ -249,12 +265,26 @@ export class SlTourSkip extends TourAction {
   standalone: true,
   host: {
     '[attr.hidden]': 'tour.showPrev() ? null : ""',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTourPrev extends TourAction {
+export class SlTourPrev extends TourAction implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
     super('prev');
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: MouseEvent) {
@@ -273,12 +303,26 @@ export class SlTourPrev extends TourAction {
   host: {
     '[attr.hidden]': 'tour.showNext() ? null : ""',
     '[attr.data-last]': 'tour.last() ? "" : null',
-    '(click)': 'onClick($event)',
   },
 })
-export class SlTourNext extends TourAction {
+export class SlTourNext extends TourAction implements AfterViewInit {
+  private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
     super('next');
+  }
+
+  /**
+   * After the view, so a `(click)` the consumer writes on the element runs
+   * first and its `preventDefault()` refuses.
+   */
+  ngAfterViewInit() {
+    const onClick = (event: MouseEvent) => {
+      this.onClick(event);
+    };
+    this.native.addEventListener('click', onClick);
+    this.destroyRef.onDestroy(() => this.native.removeEventListener('click', onClick));
   }
 
   protected onClick(event: MouseEvent) {
