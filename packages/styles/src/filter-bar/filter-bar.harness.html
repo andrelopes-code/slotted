@@ -2788,3 +2788,145 @@
     </fieldset>
   </div>
 </section>
+<!--
+  The sheet: one row per field, the list of a set field with its headings,
+  its placeholders and its notice, and the two ends of a range. Each lives in
+  a drawer body in the bindings; here they stand on the page.
+-->
+<section data-scene="sheet" style="max-inline-size: 24.5rem">
+  <div data-ui="filter-bar" data-ui-filter-bar="" data-part="sheet" data-part-sheet="">
+    <p data-part="sheet-locked" data-part-sheet-locked="">These filters can only be cleared here</p>
+    <button
+      aria-haspopup="dialog"
+      data-part="sheet-row"
+      data-part-sheet-row=""
+      data-field="customer"
+      type="button"
+    >
+      <span data-part="sheet-label" data-part-sheet-label="">Customer</span>
+      <span data-part="sheet-value" data-part-sheet-value="" data-set="">Ernst Handel</span>
+      <span data-part="sheet-mark" data-part-sheet-mark=""
+        ><span data-ui="icon" data-ui-icon="" data-size="sm"
+          ><svg data-ui="glyph" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg></span
+      ></span>
+    </button>
+    <div data-part="sheet-row" data-part-sheet-row="" data-readonly="">
+      <span data-part="sheet-label" data-part-sheet-label="">Status</span>
+      <span data-part="sheet-value" data-part-sheet-value="">All</span>
+      <span aria-hidden="true" data-part="sheet-mark" data-part-sheet-mark=""></span>
+    </div>
+  </div>
+  <div
+    data-ui="filter-bar"
+    data-ui-filter-bar=""
+    data-part="sheet-actions"
+    data-part-sheet-actions=""
+  >
+    <button
+      data-ui="button"
+      data-ui-button=""
+      data-part="sheet-more"
+      data-part-sheet-more=""
+      data-tone="accent"
+      data-variant="ghost"
+      type="button"
+    >
+      More options
+    </button>
+    <button
+      data-ui="button"
+      data-ui-button=""
+      data-part="sheet-show"
+      data-part-sheet-show=""
+      type="button"
+    >
+      Show 6 results
+    </button>
+    <button
+      data-ui="button"
+      data-ui-button=""
+      data-part="sheet-clear"
+      data-part-sheet-clear=""
+      data-tone="secondary"
+      data-variant="ghost"
+      type="button"
+    >
+      Clear
+    </button>
+  </div>
+  <div data-ui="filter-bar" data-ui-filter-bar="" data-part="sheet-list" data-part-sheet-list="">
+    <div data-part="sheet-search" data-part-sheet-search=""></div>
+    <div
+      data-part="sheet-options"
+      data-part-sheet-options=""
+      role="radiogroup"
+      aria-label="Customer"
+    >
+      <button
+        aria-checked="false"
+        data-part="sheet-option"
+        data-part-sheet-option=""
+        role="radio"
+        type="button"
+      >
+        <span data-part="sheet-option-label" data-part-sheet-option-label="">All</span>
+        <span data-part="sheet-option-context" data-part-sheet-option-context=""></span>
+        <span
+          aria-hidden="true"
+          data-part="sheet-option-check"
+          data-part-sheet-option-check=""
+        ></span>
+      </button>
+      <div role="presentation">
+        <div data-part="sheet-group" data-part-sheet-group="" role="presentation">Wholesale</div>
+        <button
+          aria-checked="true"
+          data-part="sheet-option"
+          data-part-sheet-option=""
+          role="radio"
+          type="button"
+        >
+          <span data-part="sheet-option-label" data-part-sheet-option-label="">Ernst Handel</span>
+          <span data-part="sheet-option-context" data-part-sheet-option-context="">Austria</span>
+          <span aria-hidden="true" data-part="sheet-option-check" data-part-sheet-option-check=""
+            ><span data-ui="icon" data-ui-icon="" data-size="sm"
+              ><svg data-ui="glyph" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span
+          ></span>
+        </button>
+      </div>
+    </div>
+    <div data-part="sheet-placeholder" data-part-sheet-placeholder=""></div>
+    <div data-part="sheet-notice" data-part-sheet-notice=""><span>Nothing matches “zzz”</span></div>
+  </div>
+  <div
+    data-ui="filter-bar"
+    data-ui-filter-bar=""
+    data-part="sheet-editor"
+    data-part-sheet-editor=""
+  >
+    <div data-part="sheet-range" data-part-sheet-range="">
+      <div>From</div>
+      <div>To</div>
+    </div>
+    <button
+      data-ui="button"
+      data-ui-button=""
+      data-part="sheet-remove"
+      data-part-sheet-remove=""
+      data-tone="secondary"
+      data-variant="outline"
+      type="button"
+    >
+      Remove
+    </button>
+    <button
+      data-ui="button"
+      data-ui-button=""
+      data-part="sheet-apply"
+      data-part-sheet-apply=""
+      type="button"
+    >
+      Apply
+    </button>
+  </div>
+</section>

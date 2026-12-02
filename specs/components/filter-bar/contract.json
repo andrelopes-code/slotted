@@ -49,7 +49,8 @@
     "summary": "below the narrow breakpoint the pills and the chips fold behind one button, 'Filters (n)', which opens the builder",
     "reason": "a tree with a nested group needs a column; a popover anchored to a pill has neither the height nor the anchor for it",
     "add": "a menu of the fields not yet filtered; choosing one draws its chip at once, incomplete, with the field's defaultOperator, and opens the value popover on it",
-    "narrow": "under 36rem of the bar a chip's value segment, a pill and the summary all open the builder, with the rule they name expanded — a popover anchored to a chip in a scrolling row has no room on a phone, and one surface for every edit is the one a thumb learns"
+    "narrow": "under 36rem of the bar a chip's value segment, a pill and the summary all open the builder, with the rule they name expanded — a popover anchored to a chip in a scrolling row has no room on a phone, and one surface for every edit is the one a thumb learns. Under the sheet presentation they open the sheet instead, on the field's screen",
+    "sheet": "presentation=sheet, or auto in the compact size class (a viewport under 36rem): the summary opens a bottom drawer at content height with its resizer, sheetTitle, sheet-clear in the header actions while a shown field holds a condition (clearFilterSheet: shown fields cleared, hidden fields and the query kept, required fields to their default), one sheet-row per field (filterSheetFields: sheet.hidden left out, sheet.order) and a footer of sheet-actions: sheet-more (auto, a fine pointer or a tree the sheet cannot show: the builder on the sheet's tree) and sheet-show, full width, sheetShow or sheetShowCount while count is given and the bar is not loading, which closes it with the reason submit. A set row opens sheet-list in a full bottom drawer over the sheet: DrawerBack named by sheetBack, sheet-search taking no focus on open (initialFocus=container), allOption chosen while empty, the options under sheet-group headings (groupFilterSheetOptions, groupLabels), sheet-option role=radio for multiple=false (one touch writes and closes the list) and role=checkbox otherwise (toggles, stays), and a footer of one full-width outline button named by sheetBack. status=loading draws seven sheet-placeholder rows, status=error a sheet-notice with loadFailed and retry (onRetry), a search with no match a sheet-notice with noMatch and clearSearch. Any other row opens sheet-editor in a bottom drawer at content height: sheet-range (From and To at equal width) for between, one control otherwise, or sheet.editor (slFilterBarSheetEditor); sheet-remove while set and sheet-apply, refused with sheetReversed or sheetIncomplete under To (filterSheetRangeProblem). Under apply=manual the sheet edits a draft taken on open that sheet-show applies at once; a tree the sheet cannot show (readFilterSheet.readOnly) draws every row read-only under sheet-locked. Escape closes the drawer on top only; focus returns to the row, then to the summary"
   },
   "apply": {
     "live": "a popover commits every change and the engine's inactive rule keeps a half-typed condition out; the builder commits on Apply; removing a chip, Clear and choosing a preset commit at once",
@@ -249,7 +250,9 @@
   "axes": {
     "apply": ["live", "manual"],
     "sticky": ["false", "true"],
-    "size": ["sm", "md", "lg"]
+    "size": ["sm", "md", "lg"],
+    "presentation": ["builder", "sheet", "auto"],
+    "chips": ["inline", "none", "auto"]
   },
   "sizeReach": {
     "rule": "the bar's size reaches every control the bar draws: the search, the chips, the builder (match control, Add rule, Add group, Remove group, Clear, Save preset), the rule popover (Clear, Done) and the drawer's footer (Cancel, Apply). No surface steps down",
@@ -281,7 +284,11 @@
     "data-pinned": "on a chip whose field is pinned; removing its condition draws the field's pill in its place",
     "data-incomplete": "on a chip while its condition lacks an operand",
     "data-compact": "on add while a chip is in the bar: the glyph alone",
-    "data-operator": "on the span inside chip-value and rule-summary that holds the operator's words"
+    "data-operator": "on the span inside chip-value and rule-summary that holds the operator's words",
+    "data-chips": "inline or none, on the root: the resolved chips; none draws no pill, chip, more, add or clear, and the summary at every width",
+    "data-set": "on sheet-value while its field holds a condition",
+    "data-readonly": "on the root while readOnly; on a sheet-row the sheet cannot write, which opens nothing",
+    "data-field": "on a sheet-row and a pill, the field key"
   },
   "stateModel": {
     "filter": {
@@ -331,7 +338,8 @@
     "--slotted-filter-bar-value-max-narrow": "9rem: the value segment's measure on a phone, where one chip and the start of the next should share 375 pixels",
     "--slotted-filter-bar-sheet-row-height": "56px: a row of the sheet, the 44px touch target and 12px, with its words centred on the chevron",
     "--slotted-filter-bar-sheet-option-height": "48px: an option of the sheet's list, above the 44px touch target and the same with five values chosen",
-    "--slotted-filter-bar-sheet-group-height": "32px: a group heading of the sheet's list, half a touch row, its words on the bottom"
+    "--slotted-filter-bar-sheet-group-height": "32px: a group heading of the sheet's list, half a touch row, its words on the bottom",
+    "sheet rows": "every sheet text is trimmed to its capitals (text-box: trim-both cap alphabetic) and given its half-leading back, so it centres on sheet-mark and sheet-option-check in any face"
   },
   "members": {
     "filterBar": {
@@ -410,7 +418,31 @@
         "add-rule",
         "add-group",
         "remove-group",
-        "save-preset"
+        "save-preset",
+        "sheet",
+        "sheet-locked",
+        "sheet-row",
+        "sheet-label",
+        "sheet-value",
+        "sheet-mark",
+        "sheet-clear",
+        "sheet-actions",
+        "sheet-more",
+        "sheet-show",
+        "sheet-list",
+        "sheet-search",
+        "sheet-options",
+        "sheet-group",
+        "sheet-option",
+        "sheet-option-label",
+        "sheet-option-context",
+        "sheet-option-check",
+        "sheet-placeholder",
+        "sheet-notice",
+        "sheet-editor",
+        "sheet-range",
+        "sheet-remove",
+        "sheet-apply"
       ]
     }
   },

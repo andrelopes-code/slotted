@@ -142,6 +142,12 @@
     row-gap: var(--_gap);
   }
 
+  /* With no chip to wrap, the toolbar is the summary and its actions: it stands on the search's line. */
+  [data-ui-filter-bar][data-chips='none'] > [data-part-frame] {
+    grid-template-areas: 'search bar end count';
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+
   [data-ui-filter-bar] > [data-part-frame] > [data-part-search] {
     grid-area: search;
     max-inline-size: var(--slotted-filter-bar-search-max, 28rem);
@@ -1225,6 +1231,23 @@
     padding-inline: var(--_inset-start) var(--_inset-end);
   }
 
+  /* The sentence over a tree the sheet cannot write: what the read-only rows mean. */
+  [data-ui-filter-bar] [data-part-sheet-locked] {
+    color: var(--_muted);
+    font-size: var(--slotted-font-size-md, 0.875rem);
+    margin: 0;
+    padding-block: var(--slotted-space-4, 0.5rem);
+    padding-inline: var(--_inset-start) var(--_inset-end);
+  }
+
+  /* The footer's actions, one under the other at its full width: More options, then the primary action. */
+  [data-ui-filter-bar][data-part-sheet-actions] {
+    display: grid;
+    flex: 1;
+    gap: var(--slotted-space-2, 0.25rem);
+    min-inline-size: 0;
+  }
+
   /** What makes the row the sheet's: the box it is pressed in, and the line under it. */
   [data-ui-filter-bar] :is([data-part-sheet-row], [data-part-sheet-option]) {
     align-items: center;
@@ -1351,6 +1374,11 @@
     margin: 0;
     padding-block-end: var(--slotted-space-2, 0.25rem);
     padding-inline: var(--_inset-start) var(--_inset-end);
+  }
+
+  [data-ui-filter-bar] [data-part-sheet-options] {
+    display: flex;
+    flex-direction: column;
   }
 
   [data-ui-filter-bar] [data-part-sheet-search] {

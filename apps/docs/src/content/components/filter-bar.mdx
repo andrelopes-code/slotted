@@ -37,9 +37,29 @@ Chips beyond `chipLimit` fold behind a `+n more` control, which becomes `Show le
 
 ## Groups and the builder
 
-Add filter, a group chip or `Filters (n)` open the builder, a drawer that edits the whole tree. Each group has a join chooser, rows of field, operator and operand, Add rule, Add group and Remove group. A group inside a group is a nested group with the opposite join, and on the bar it is one chip that opens the builder. `open()` on the React ref handle, and `openBuilder()` on the `slFilterBar` export in Angular, open the builder from outside. `open` and `onOpenChange` control it in React, `[(open)]` in Angular.
+Add filter, a group chip or the `Filters` summary open the builder, a drawer that edits the whole tree. Each group has a join chooser, rows of field, operator and operand, Add rule, Add group and Remove group. A group inside a group is a nested group with the opposite join, and on the bar it is one chip that opens the builder. `open()` on the React ref handle, and `openBuilder()` on the `slFilterBar` export in Angular, open the builder from outside. `open` and `onOpenChange` control it in React, `[(open)]` in Angular.
 
 <Example name="groups" wide />
+
+## On a phone: the sheet
+
+`presentation` decides how the bar edits its tree. `auto`, the default, opens the builder above the compact size class (a viewport under 36rem) and a sheet below it; `builder` and `sheet` choose one at every width. The sheet is a bottom drawer with one row per field: its name, its value at the end ("All" or "Any" while it holds none) and a chevron. A set row opens its list over the sheet, with a search that does not raise the keyboard until it is touched, "All" first and the options under their `group` headings with their muted `context`. A field with `multiple: false` writes on one touch and closes its list; any other set field toggles checkboxes. A number row opens From and To side by side, and Apply refuses To below From. The bar draws no chips under the sheet (`chips="auto"`): the summary reads `Filters`, or `Filters (n)` in the accent tone. With `count` the primary action reads "Show n results". Press Filters to open the sheet.
+
+<Example name="sheet" wide />
+
+The sheet reads and writes the same `FilterGroup` as the builder, one first-level rule per field, on the operator `sheet.operator` names (`anyOf` for a set and `between` for a number, a day or a time by default). A tree with groups, `or` or another operator is shown read-only with Clear, and under `presentation="auto"` the footer offers More options, the builder on the same tree, for such a tree and on a fine pointer. `sheet.hidden` leaves a field out of the sheet, `sheet.order` moves its row, `sheet.format` writes its value in the row, and `searchText` gives the search more words than the label. Escape closes the drawer on top only, and focus returns to the row and then to the summary.
+
+## A field's own screen
+
+`sheet.editor` in React, and an `ng-template` marked `slFilterBarSheetEditor` with the field's key in Angular, replace the kind's controls in a field's screen with a domain control: a money input, a date range, a list of periods. It receives the field, the operator, the rule it edits and a setter, and the screen keeps its Remove and Apply. Open Issued and choose a period.
+
+<Example name="sheet-editor" wide />
+
+## Waiting for options
+
+A set field whose options arrive from a request reports it with `status`: `loading` draws seven placeholder rows shaped like options, `error` reads the failure with Try again, which calls `onRetry`, and `ready` lists the options. A search that matches nothing reads it with Clear search. Open Carrier: the first request fails, and Try again loads the list.
+
+<Example name="sheet-status" wide />
 
 ## Applying in a batch
 

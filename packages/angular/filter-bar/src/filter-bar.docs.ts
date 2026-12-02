@@ -25,8 +25,9 @@ export const ANGULAR_FILTER_BAR_TOKENS = filterBarTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  SlFilterBar,\n  SlFilterBarEnd,\n  SlFilterBarOperand,\n  provideFilterBarDefaults,\n} from '@slotted/angular/filter-bar';\nimport { createFilterGroupPredicate, createSearchPredicate } from '@slotted/core/filter';",
-  selector: '[slFilterBar], [slFilterBarEnd], ng-template[slFilterBarOperand]',
+    "import {\n  SlFilterBar,\n  SlFilterBarEnd,\n  SlFilterBarOperand,\n  SlFilterBarSheetEditor,\n  provideFilterBarDefaults,\n} from '@slotted/angular/filter-bar';\nimport { createFilterGroupPredicate, createSearchPredicate } from '@slotted/core/filter';",
+  selector:
+    '[slFilterBar], [slFilterBarEnd], ng-template[slFilterBarOperand], ng-template[slFilterBarSheetEditor]',
   exportAs: 'slFilterBar',
 };
 
@@ -36,7 +37,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: true,
     purpose:
-      'The role="search" landmark named by the bar message. Carries data-ui="filter-bar", data-apply, data-size, data-dirty, data-open, data-sticky, data-readonly, data-disabled, data-loading. It is the query container; nothing on it changes grid.',
+      'The role="search" landmark named by the bar message. Carries data-ui="filter-bar", data-apply, data-chips, data-size, data-dirty, data-open, data-sticky, data-readonly, data-disabled, data-loading. It is the query container; nothing on it changes grid.',
   },
   {
     part: 'frame',
@@ -107,7 +108,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button',
     required: true,
     purpose:
-      'First on the bar, drawn only below 36rem: "Filters (n)", which opens the builder. Outside the narrow width it is hidden and out of the focus ring.',
+      'First on the bar: "Filters", or "Filters (n)" with n conditions applied, in the accent tone under the sheet. It opens the builder or the sheet. Drawn below 36rem, and at every width while the bar draws no chips; elsewhere it is hidden and out of the focus ring.',
   },
   {
     part: 'end',
@@ -256,6 +257,168 @@ const anatomy: AnatomyRow[] = [
     required: false,
     purpose:
       'Asks the application to save the tree as a view, when onPresetSave exists. The application asks for the name.',
+  },
+  {
+    part: 'sheet',
+    element: 'div',
+    required: false,
+    purpose:
+      'The body of the sheet presentation, in a bottom drawer at its content’s height: one sheet-row per field the sheet shows, in sheet.order. It carries data-ui="filter-bar" of its own, because the drawer renders outside the root.',
+  },
+  {
+    part: 'sheet-locked',
+    element: 'p',
+    required: false,
+    purpose:
+      'Drawn over the rows when the tree is more than one rule per field joined by and: every row is then read-only, and Clear is the edit left.',
+  },
+  {
+    part: 'sheet-row',
+    element: 'button',
+    required: false,
+    purpose:
+      'One field: its label, its value and a chevron, at --slotted-filter-bar-sheet-row-height. Opens the field’s list or screen over the sheet. A row the sheet cannot write is a div with data-readonly that opens nothing.',
+  },
+  {
+    part: 'sheet-label',
+    element: 'span',
+    required: false,
+    purpose:
+      'The field’s label, never cut, trimmed to its capitals so it centres on the chevron in any face.',
+  },
+  {
+    part: 'sheet-value',
+    element: 'span',
+    required: false,
+    purpose:
+      'What the field holds, at the end of the row: the anyValue word while empty, the option labels, a range, or sheet.format. data-set while the field holds a condition. A long value ends with an ellipsis.',
+  },
+  {
+    part: 'sheet-mark',
+    element: 'span',
+    required: false,
+    purpose: 'The chevron, in a column every row keeps, so each value ends on the same line.',
+  },
+  {
+    part: 'sheet-clear',
+    element: 'button',
+    required: false,
+    purpose:
+      'In the sheet’s header actions while a shown field holds a condition. Clears every field the sheet shows, with the reason clear, and keeps a hidden field’s rule and the query.',
+  },
+  {
+    part: 'sheet-actions',
+    element: 'div',
+    required: false,
+    purpose: 'The sheet’s footer: sheet-more over sheet-show, each at its full width.',
+  },
+  {
+    part: 'sheet-more',
+    element: 'button',
+    required: false,
+    purpose:
+      'More options: the builder on the sheet’s tree, under presentation="auto", on a fine pointer or for a tree the sheet cannot write.',
+  },
+  {
+    part: 'sheet-show',
+    element: 'button',
+    required: false,
+    purpose:
+      'The primary action, sheetShow or sheetShowCount while count is given and the bar is not loading. Closes the sheet with the reason submit, and applies the draft under apply="manual".',
+  },
+  {
+    part: 'sheet-list',
+    element: 'div',
+    required: false,
+    purpose:
+      'The list of a set field, in a full-height drawer over the sheet whose header starts with a way back.',
+  },
+  {
+    part: 'sheet-search',
+    element: 'div',
+    required: false,
+    purpose:
+      'The list’s search, a wrapped text-field that takes no focus when the list opens. It compares the label and searchText.',
+  },
+  {
+    part: 'sheet-options',
+    element: 'div',
+    required: false,
+    purpose:
+      'The options, role="radiogroup" for multiple: false and role="group" otherwise: the all option first, then the options under their group headings.',
+  },
+  {
+    part: 'sheet-group',
+    element: 'div',
+    required: false,
+    purpose:
+      'A group heading, at --slotted-filter-bar-sheet-group-height, from groupLabels or the group key.',
+  },
+  {
+    part: 'sheet-option',
+    element: 'button',
+    required: false,
+    purpose:
+      'One option, role="radio" or role="checkbox" with aria-checked, at --slotted-filter-bar-sheet-option-height whatever is chosen.',
+  },
+  {
+    part: 'sheet-option-label',
+    element: 'span',
+    required: false,
+    purpose: 'The option’s label, cut with an ellipsis when long.',
+  },
+  {
+    part: 'sheet-option-context',
+    element: 'span',
+    required: false,
+    purpose: 'The option’s context, muted, at the end.',
+  },
+  {
+    part: 'sheet-option-check',
+    element: 'span',
+    required: false,
+    purpose: 'The check of a chosen option, in a column every option keeps.',
+  },
+  {
+    part: 'sheet-placeholder',
+    element: 'div',
+    required: false,
+    purpose: 'One of seven option-shaped placeholders while the field’s status is loading.',
+  },
+  {
+    part: 'sheet-notice',
+    element: 'div',
+    required: false,
+    purpose:
+      'In place of the options: loadFailed with Try again while the status is error, or noMatch with Clear search.',
+  },
+  {
+    part: 'sheet-editor',
+    element: 'div',
+    required: false,
+    purpose:
+      'A field’s screen for any operator but a set’s, in a drawer at its content’s height: sheet-range, one control, or the field’s own editor.',
+  },
+  {
+    part: 'sheet-range',
+    element: 'div',
+    required: false,
+    purpose:
+      'From and To side by side at equal width, each a field with its label above; the error under To while To is below From.',
+  },
+  {
+    part: 'sheet-remove',
+    element: 'button',
+    required: false,
+    purpose:
+      'Removes the field’s rule, with the reason remove. Drawn while the field holds a condition.',
+  },
+  {
+    part: 'sheet-apply',
+    element: 'button',
+    required: false,
+    purpose:
+      'Writes the screen’s rule, with the reason submit. Refused while To is below From, or a range of days lacks an end.',
   },
 ];
 
@@ -510,7 +673,7 @@ export const ANGULAR_FILTER_BAR_DOCS = {
         'FilterBarField[]',
         '—',
         'FilterBar',
-        'The filterable fields: key, label, kind, icon (glyph name or TemplateRef), operators, pinned, required, defaultValue, section, options, searchable',
+        'The filterable fields: key, label, kind, icon (glyph name or TemplateRef), operators, pinned, required, defaultValue, section, searchable, options (value, label, group, context, searchText), multiple, sheet (hidden, order, operator, format), status and onRetry',
       ],
       [
         'value',
@@ -559,6 +722,20 @@ export const ANGULAR_FILTER_BAR_DOCS = {
         'live',
         'FilterBar',
         'Requests on every edit, or edits a draft until Apply',
+      ],
+      [
+        'presentation',
+        "'builder' | 'sheet' | 'auto'",
+        'auto',
+        'FilterBar',
+        'The builder, a sheet of one row per field, or the sheet below 36rem of viewport and the builder above',
+      ],
+      [
+        'chips',
+        "'inline' | 'none' | 'auto'",
+        'auto',
+        'FilterBar',
+        'A chip per rule on the bar, none, or none under the sheet and inline under the builder',
       ],
       [
         'sticky',
@@ -611,7 +788,13 @@ export const ANGULAR_FILTER_BAR_DOCS = {
         'FilterBar',
         'Keeps the width, turns off Apply, spinner in place of the count',
       ],
-      ['count', 'number', '—', 'FilterBar', 'How many rows the filter kept'],
+      [
+        'count',
+        'number',
+        '—',
+        'FilterBar',
+        'How many rows the filter kept; the sheet’s primary action reads it',
+      ],
       ['total', 'number', '—', 'FilterBar', 'How many there are'],
       [
         'messages',
@@ -633,6 +816,13 @@ export const ANGULAR_FILTER_BAR_DOCS = {
         '—',
         'FilterBar',
         'Replaces the operand control of the named field, or of every field with "*"',
+      ],
+      [
+        'ng-template[slFilterBarSheetEditor]',
+        'projection',
+        '—',
+        'FilterBar',
+        'Replaces the controls of the named field’s screen in the sheet; the context holds field, operator, value, set and size',
       ],
       [
         '[slFilterBarEnd]',

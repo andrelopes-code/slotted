@@ -33,8 +33,8 @@ test('lives in the component layer', () => {
 /**
  * Every part the contract declares is either drawn by this sheet or is another
  * family's root worn inside a part of this family's. `add`, `clear`, `apply`,
- * `reset`, `summary`, `add-rule`, `add-group`, `remove-group` and
- * `save-preset` are `button`'s and carry this family's part name on the
+ * `reset`, `summary`, `add-rule`, `add-group`, `remove-group`,
+ * `save-preset` and the sheet's five buttons are `button`'s and carry this family's part name on the
  * button itself, which `button.css` never selects; `search`, `preset`,
  * `field` and `operator` wrap a `text-field` or a `select`, whose sheets do
  * select their own root.
@@ -49,6 +49,11 @@ test('styles or wears every part the contract declares', () => {
     'add-group',
     'remove-group',
     'save-preset',
+    'sheet-clear',
+    'sheet-more',
+    'sheet-show',
+    'sheet-remove',
+    'sheet-apply',
   ]);
   for (const part of contract.members.filterBar.parts) {
     if (worn.has(part)) continue;

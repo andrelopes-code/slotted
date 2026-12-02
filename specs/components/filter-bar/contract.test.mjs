@@ -203,8 +203,9 @@ test('names the owner of every declined capability', () => {
   }
 });
 
-test('names the thirty-five parts a filter bar is made of', () => {
-  assert.equal(filterBar.parts.length, 35);
+test('names the fifty-nine parts a filter bar is made of, the sheet’s twenty-four among them', () => {
+  assert.equal(filterBar.parts.length, 59);
+  assert.equal(filterBar.parts.filter((part) => part.startsWith('sheet')).length, 24);
   for (const part of [
     'search',
     'bar',
@@ -217,9 +218,27 @@ test('names the thirty-five parts a filter bar is made of', () => {
     /* The builder's rows: the joining word before each rule or nested group. */
     'rules',
     'conjunction',
+    /* The sheet: a row per field, its list and its range. */
+    'sheet-row',
+    'sheet-option',
+    'sheet-range',
   ]) {
     assert.ok(filterBar.parts.includes(part), part);
   }
+});
+
+/**
+ * The sheet is a presentation of the same bar: it reads and writes the tree
+ * the builder edits, through the model in the engine, and the bar draws no
+ * chip under it unless asked.
+ */
+test('presents the bar as a sheet of one row per field in the compact size class', () => {
+  assert.deepEqual(contract.axes.presentation, ['builder', 'sheet', 'auto']);
+  assert.deepEqual(contract.axes.chips, ['inline', 'none', 'auto']);
+  assert.match(contract.surfaces.sheet, /readFilterSheet/);
+  assert.match(contract.surfaces.sheet, /initialFocus=container/);
+  assert.match(contract.surfaces.sheet, /Escape closes the drawer on top only/);
+  assert.match(contract.dataAttributes['data-chips'], /summary at every width/);
 });
 
 test('resolves disabled over every other state', () => {
