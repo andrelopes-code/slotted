@@ -81,3 +81,25 @@ export type {
   FilterPath,
   FilterRule,
 } from './group';
+export {
+  clearFilterSheet,
+  filterSheetFields,
+  filterSheetOperator,
+  filterSheetRangeProblem,
+  filterSheetValueText,
+  groupFilterSheetOptions,
+  readFilterSheet,
+  writeFilterSheet,
+} from './sheet';
+export type {
+  FilterSheetField,
+  FilterSheetOperand,
+  FilterSheetOption,
+  FilterSheetOptionGroup,
+  FilterSheetRangeProblem,
+  FilterSheetRow,
+  FilterSheetScreen,
+  FilterSheetSettings,
+  FilterSheetView,
+  FilterSheetWords,
+} from './sheet';
