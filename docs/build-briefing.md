@@ -385,8 +385,8 @@ not recoverable from the index, so:
    lane takes whatever you left staged — `detail-panel`'s stylesheet and
    registry hunks landed inside `table-of-contents`'s commits that way, and a
    registry entry was committed twice.
-4. **A failure outside your family is not yours.** `pnpm check:full` sees the
-   other lane mid-write. Report it at the gate and carry on.
+4. **A failure outside your family is not yours.** `pnpm check:affected` sees
+   the other lane mid-write. Report it at the gate and carry on.
 5. **Ask before restarting a Storybook.** It interrupts the other lane too.
 
 The harness output is yours alone: it is named after the family.
@@ -417,7 +417,7 @@ shooter reads the same `out/<module>.html`.
 ```bash
 node --test specs/components/<family>/*.test.mjs
 pnpm check
-pnpm check:full
+pnpm check:affected
 ```
 
 ## The gate

@@ -181,8 +181,8 @@ The catalogs live in `packages/core/src/i18n` (`docs/decisions/0003-internationa
 ## Validation Commands
 
 - `pnpm check`: normal fast repository gate.
-- `pnpm check:affected`: changed task-bearing packages and their dependents.
-- `pnpm check:full`: all task-bearing packages and root checks.
+- `pnpm check:affected`: `pnpm check`, then the tests the changed files reach (`pnpm test:changed`).
+- `pnpm check:full`: all task-bearing packages and root checks; CI runs it.
 - `pnpm check:gates`: the root checks of `pnpm check:full` alone.
 - `pnpm test:i18n`: no family writes words outside the catalog; every locale matches `en-US`.
 - `pnpm format`: explicitly rewrite supported files with Prettier.
@@ -193,7 +193,9 @@ A package's `verify` checks it and never builds it: Turbo builds the package and
 
 The Angular specs run with `isolate: true` (`angular.json`). The builder's default shares one module state across the spec files of a worker, and 24 of 3178 tests then failed only in the full run, never alone.
 
-Choose the smallest command that covers the changed surface. Pull requests that alter toolchain or cross-package contracts should use `pnpm check:full`.
+`pnpm test:changed` (`scripts/test-changed.mjs`) runs, one package at a time: the unit and browser tests of each changed React family and Angular entry point; `vitest related` from the changed core and agent-docs files; the parity of each changed docs example family; the whole `test` of a light package. It reports the changed files no rule reaches, and leaves them to CI.
+
+Choose the smallest command that covers the changed surface. The whole suite is CI's: locally it takes longer than five minutes and more memory than a shared machine has free.
 
 ## Product Direction
 

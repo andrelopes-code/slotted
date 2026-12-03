@@ -972,7 +972,7 @@ and resize of `dialog`) and `gauge` (arc of `progress-indicator`).
 
 ## Commit rule
 
-One family per commit, `pnpm check` per family and `pnpm check:full` per wave.
+One family per commit, `pnpm check:affected` per family, and CI's `pnpm check:full` per wave.
 A reopening that changes a `packages/core` module commits the module and the
 touched consumers together, so the tree never has two versions of a
 vocabulary.

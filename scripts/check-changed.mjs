@@ -1,6 +1,7 @@
-import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
+
+import { changedFiles } from './changed-files.mjs';
 
 /**
  * Runs Prettier or ESLint on the files this branch changed, and on nothing
@@ -25,25 +26,7 @@ if (tool !== 'format' && tool !== 'lint') {
   process.exit(2);
 }
 
-const git = (...args) => {
-  const result = spawnSync('git', args, { encoding: 'utf8' });
-  return result.status === 0 ? result.stdout : null;
-};
-
-const base = git('merge-base', 'HEAD', 'origin/main')?.trim() || 'HEAD';
-const listed = (
-  all
-    ? [git('ls-files', '--cached', '--others', '--exclude-standard') ?? '']
-    : [
-        git('diff', '--name-only', '--diff-filter=ACMR', base) ?? '',
-        git('diff', '--name-only', '--diff-filter=ACMR') ?? '',
-        git('ls-files', '--others', '--exclude-standard') ?? '',
-      ]
-)
-  .join('\n')
-  .split('\n')
-  .filter((file) => file !== '' && existsSync(file));
-const files = [...new Set(listed)].filter(
+const files = changedFiles({ all }).filter(
   (file) => tool === 'format' || /\.(?:[cm]?js|tsx?)$/.test(file),
 );
 

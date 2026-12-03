@@ -36,11 +36,12 @@ Do not impose a hard time limit on implementation. When work becomes long or cha
 
 - Isolated documentation or configuration: run its specific checker.
 - One task-bearing package: run that package's filtered checks.
-- Shared contract or dependency edge: run affected packages and dependents.
-- Toolchain, release, or cross-cutting change: run `pnpm check:full`.
+- Shared contract, dependency edge, toolchain, release, or cross-cutting change: `pnpm check:affected` locally; CI runs the whole suite.
 - Security-sensitive or otherwise high-risk behavior: add independent review.
 
-Use `pnpm check` for the normal fast gate, `pnpm check:affected` for changed packages and dependents, and `pnpm check:full` only when the change surface warrants it. `pnpm check` runs its gates in parallel and format-checks and lints only the files changed since `origin/main` (`scripts/check-changed.mjs`); `pnpm check:full` checks every file. Prettier, ESLint and the typecheck keep caches in `node_modules/.cache`.
+Use `pnpm check` for the normal fast gate and `pnpm check:affected` for the gate plus the tests the changed files reach (`scripts/test-changed.mjs`). `pnpm check` runs its gates in parallel and format-checks and lints only the files changed since `origin/main` (`scripts/check-changed.mjs`). Prettier, ESLint and the typecheck keep caches in `node_modules/.cache`.
+
+`pnpm check:full` is CI's: every package's whole suite, run on every push to `main` and every pull request as parallel jobs (`.github/workflows/ci.yml`). It is not run locally: it takes longer than five minutes and more memory than a machine shared with other sessions has free. A failure CI reports is fixed in a follow-up commit.
 
 Except for `pnpm format`, verification commands must not modify files.
 

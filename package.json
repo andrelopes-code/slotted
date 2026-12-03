@@ -33,10 +33,12 @@
     "test:release": "node --test scripts/pack-beta.test.mjs scripts/release.test.mjs scripts/add-declaration-extensions.test.mjs",
     "test:docs": "node --test scripts/verify-docs-snippets.test.mjs scripts/verify-typecheck-projects.test.mjs && pnpm --filter @slotted/agent-docs exec vitest run src/content.test.ts src/guidelines.test.ts src/references.test.ts src/registry.test.ts src/skills.test.ts",
     "test:i18n": "node --test scripts/verify-i18n.test.mjs && node scripts/verify-i18n.mjs",
-    "check": "node scripts/run-gates.mjs format:changed lint:changed typecheck test:contracts test:package-layers test:release test:docs test:i18n test:language",
-    "check:affected": "pnpm check && turbo run verify verify:site --affected",
+    "test:changed": "node scripts/test-changed.mjs",
+    "test:scripts": "node --test scripts/test-changed.test.mjs",
+    "check": "node scripts/run-gates.mjs format:changed lint:changed typecheck test:contracts test:scripts test:package-layers test:release test:docs test:i18n test:language",
+    "check:affected": "pnpm check && pnpm test:changed",
     "check:full": "pnpm check:gates && turbo run verify verify:site && pnpm --filter @slotted/react test:perf",
-    "check:gates": "node scripts/run-gates.mjs format:check lint typecheck test:contracts test:package-layers test:release test:docs test:i18n test:language",
+    "check:gates": "node scripts/run-gates.mjs format:check lint typecheck test:contracts test:scripts test:package-layers test:release test:docs test:i18n test:language",
     "eval:agent-docs": "node tools/agent-docs/bin/eval.mjs"
   },
   "devDependencies": {
