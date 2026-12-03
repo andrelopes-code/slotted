@@ -104,8 +104,10 @@ describe('the sheet presentation', () => {
 
     await userEvent.click(trigger);
     await expect.poll(() => rows()).toHaveLength(3);
+    await settle();
     await userEvent.click(rows()[0]!);
     await expect.poll(() => list()).not.toBeNull();
+    await settle();
     await userEvent.keyboard('{Escape}');
 
     await expect.poll(() => list()).toBeNull();
@@ -211,6 +213,7 @@ describe('the sheet presentation', () => {
     });
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(3);
+    await settle();
 
     await userEvent.click(part('sheet-clear'));
 
@@ -253,6 +256,7 @@ describe('the sheet presentation', () => {
     fixture.autoDetectChanges();
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(3);
+    await settle();
 
     expect(document.querySelector('[data-part="sheet-more"]')).toBeNull();
 
@@ -282,6 +286,7 @@ describe('the sheet presentation', () => {
     mount((each) => each.fields.set([price]));
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(1);
+    await settle();
     await userEvent.click(rows()[0]!);
     await expect.poll(() => document.querySelector('[data-testid="ten"]')).not.toBeNull();
 
@@ -300,6 +305,7 @@ describe('the sheet presentation', () => {
     const harness = mount((each) => each.count.set(12));
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(3);
+    await settle();
 
     expect(part('sheet-show').textContent.trim()).toBe('Show 12 results');
 
@@ -316,6 +322,7 @@ describe('the sheet presentation', () => {
     });
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(2);
+    await settle();
 
     for (const row of rows()) {
       const label = row.querySelector<HTMLElement>('[data-part="sheet-label"]')!;
@@ -343,9 +350,11 @@ function mount(configure?: (harness: Harness) => void): Harness {
 async function openList(index: number): Promise<void> {
   await userEvent.click(summary());
   await expect.poll(() => rows().length).toBeGreaterThan(index);
+  await settle();
   await rested();
   await userEvent.click(rows()[index]!);
   await expect.poll(() => list()).not.toBeNull();
+  await settle();
   await rested();
 }
 
@@ -388,4 +397,12 @@ function options(): HTMLElement[] {
 
 function and(...rules: FilterGroup['rules']): FilterGroup {
   return { join: 'and', rules };
+}
+
+/** Waits for the sheets to stand still: a press on a sheet still rising takes hold of the sheet. */
+async function settle(): Promise<void> {
+  for (let index = 0; index < 2; index += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
 }
