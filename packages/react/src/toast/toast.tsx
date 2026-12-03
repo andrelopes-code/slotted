@@ -1,27 +1,31 @@
 import { withSelectorKey } from '@slotted/core/selector-key';
 import '@slotted/styles/toast/toast.css';
 
+import { SHEET_QUERY } from '@slotted/core/extent';
 import { createRemovalFocus } from '@slotted/core/focus';
 import { type FamilyTranslator, toastMessages, type ToastMessages } from '@slotted/core/i18n';
 import { createPortalRoot } from '@slotted/core/portal';
 import type { ToastMessage } from '@slotted/core/toast';
-import { createToastStore } from '@slotted/core/toast';
+import { createToastStore, observeToastPile, pileIndices } from '@slotted/core/toast';
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { CSSProperties, FocusEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useMessages } from '../i18n';
+import { useMediaQuery } from '../picker-panel/use-media-query';
 import { useToastDefaults, useToaster } from './toast-defaults';
 import { Toast } from './toast-parts';
 import type { ToastContent, ToastDefaults, ToastRegionProps, ToastStore } from './toast.types';
+import { useToastKeyboardInset } from './use-toast-keyboard-inset';
+import { useToastReach } from './use-toast-reach';
 
 export interface ToastRegionContextValue {
   store: ToastStore<ToastContent>;
@@ -66,35 +70,6 @@ function matchesHotkey(event: KeyboardEvent, hotkey: string): boolean {
 }
 
 /**
- * A message's own height, which is not the height it is drawn at: a closed
- * pile draws every message at the front one's height, and an opening one
- * animates it. The override is lifted for the one read, and not at all while
- * the height is moving, because lifting it then cancels the movement — the
- * last measurement stands until the transition ends and the observer fires
- * again. Chrome names the logical property's transition by its physical one.
- */
-function naturalHeight(item: HTMLElement): number {
-  const moving =
-    typeof item.getAnimations === 'function' &&
-    item
-      .getAnimations()
-      .some((animation) =>
-        ['block-size', 'height', 'width'].includes(
-          (animation as Animation & { transitionProperty?: string }).transitionProperty ?? '',
-        ),
-      );
-  if (moving) {
-    const last = Number.parseFloat(item.style.getPropertyValue('--slotted-toast-height'));
-    if (!Number.isNaN(last)) return last;
-  }
-  const inline = item.style.blockSize;
-  item.style.blockSize = 'auto';
-  const height = item.getBoundingClientRect().height;
-  item.style.blockSize = inline;
-  return height;
-}
-
-/**
  * The place transient messages appear, and the only part of this family a page
  * renders directly.
  *
@@ -134,7 +109,10 @@ export function ToastRegion({
 
   const resolvedAttach = attach ?? defaults.attach;
   const resolvedPlacement = placement ?? defaults.placement;
-  const resolvedStacking = stacking ?? defaults.stacking;
+  /* `auto` is a pile on a phone, where a column of messages fills the screen. */
+  const askedStacking = stacking ?? defaults.stacking;
+  const phone = useMediaQuery(askedStacking === 'auto' ? SHEET_QUERY : null);
+  const resolvedStacking = askedStacking === 'auto' ? (phone ? 'stack' : 'list') : askedStacking;
   const resolvedSwipe = swipe ?? defaults.swipe;
   const resolvedHotkey = hotkey ?? defaults.hotkey;
 
@@ -252,49 +230,22 @@ export function ToastRegion({
     return () => handle.destroy();
   }, [node]);
 
-  /**
-   * The pointer over the region and the keyboard inside it are the two pause
-   * conditions the store cannot see for itself. The third — a hidden document
-   * — is the store's own, because the Page Visibility API is not something two
-   * bindings should each listen to.
-   */
-  const interacting = useRef({ pointer: false, focus: false });
-  const report = useCallback(() => {
-    store.setInteracting(interacting.current.pointer || interacting.current.focus);
-  }, [store]);
+  const reach = useToastReach(store, snapshot.paused, nativeProps);
+  useToastKeyboardInset(node, resolvedAttach !== 'inline');
 
   /**
-   * Measured, and only for the pile. A column of messages that are not all the
-   * same height cannot be opened from arithmetic alone, so each message's own
-   * height and the room the messages in front of it take are written back as
-   * the custom properties the stylesheet reads.
+   * Measured before the frame is painted, in both arrangements: every message
+   * is positioned, and a message that has not been measured has no place.
    */
-  useEffect(() => {
-    if (resolvedStacking !== 'stack' || node === null) return;
-    const list = node.querySelector<HTMLElement>('[data-part="list"]');
-    const view = node.ownerDocument.defaultView;
-    if (!list || !view || typeof view.ResizeObserver !== 'function') return;
-
-    const measure = () => {
-      const items = [...list.querySelectorAll<HTMLElement>('[data-part="item"]')];
-      const gap = Number.parseFloat(view.getComputedStyle(list).rowGap) || 0;
-      let offset = 0;
-      items.forEach((item, index) => {
-        const height = naturalHeight(item);
-        item.style.setProperty('--slotted-toast-height', `${height}px`);
-        item.style.setProperty('--slotted-toast-stack-offset', `${offset}px`);
-        if (index === 0) node.style.setProperty('--slotted-toast-front-height', `${height}px`);
-        offset += height + gap;
-      });
-      /* The open pile's whole height, so its gaps are the region's. */
-      node.style.setProperty('--slotted-toast-stack-height', `${Math.max(0, offset - gap)}px`);
-    };
-
-    const observer = new view.ResizeObserver(measure);
-    for (const item of list.querySelectorAll('[data-part="item"]')) observer.observe(item);
-    measure();
-    return () => observer.disconnect();
-  }, [node, resolvedStacking, snapshot.visible]);
+  const leaving = snapshot.visible.map((message) => message.status === 'closing');
+  useLayoutEffect(() => {
+    if (node === null) return;
+    return observeToastPile(
+      node,
+      snapshot.visible.map((message) => message.status === 'closing'),
+    );
+  }, [node, snapshot.visible]);
+  const indices = pileIndices(leaving);
 
   const style = {
     ...(nativeProps.style ?? {}),
@@ -324,30 +275,11 @@ export function ToastRegion({
         data-swipe={String(resolvedSwipe)}
         data-ui="toast"
         data-ui-toast=""
-        {...(snapshot.paused ? { 'data-expanded': '' } : {})}
-        onFocus={(event: FocusEvent<HTMLElement>) => {
-          nativeProps.onFocus?.(event);
-          interacting.current.focus = true;
-          report();
-        }}
-        onBlur={(event: FocusEvent<HTMLElement>) => {
-          nativeProps.onBlur?.(event);
-          const next = event.relatedTarget;
-          if (next === null || !event.currentTarget.contains(next)) {
-            interacting.current.focus = false;
-            report();
-          }
-        }}
-        onPointerEnter={(event: ReactPointerEvent<HTMLElement>) => {
-          nativeProps.onPointerEnter?.(event);
-          interacting.current.pointer = true;
-          report();
-        }}
-        onPointerLeave={(event: ReactPointerEvent<HTMLElement>) => {
-          nativeProps.onPointerLeave?.(event);
-          interacting.current.pointer = false;
-          report();
-        }}
+        {...(reach.expanded ? { 'data-expanded': '' } : {})}
+        onBlur={reach.onBlur}
+        onFocus={reach.onFocus}
+        onPointerEnter={reach.onPointerEnter}
+        onPointerLeave={reach.onPointerLeave}
         ref={(element: HTMLElement | null) => {
           setNode(element);
           if (typeof ref === 'function') ref(element as HTMLElement & null);
@@ -362,7 +294,7 @@ export function ToastRegion({
             children ? (
               children(message)
             ) : (
-              <Toast index={index} key={message.id} message={message} />
+              <Toast index={indices[index] ?? index} key={message.id} message={message} />
             ),
           )}
         </ol>

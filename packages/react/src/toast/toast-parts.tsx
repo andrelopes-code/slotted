@@ -2,12 +2,13 @@ import { keyedProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceStatus } from '@slotted/core/presence';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 
 import { Glyph, Icon } from '../icon';
 import { Loader } from '../progress-indicator';
 import type { GlyphName } from '../icon';
 import { useToastRegion } from './toast';
+import { useToastSwipe } from './use-toast-swipe';
 import type {
   ToastCloseProps,
   ToastDescriptionProps,
@@ -77,23 +78,7 @@ function useLeaving(open: boolean, onGone: () => void) {
   /* Stopped, not destroyed: StrictMode mounts again on the same handle. */
   useEffect(() => () => presence.stop(), [presence]);
 
-  return { open: status === 'open', ref: setNode };
-}
-
-/** Which way a message is dragged away, given the edge its region sits at. */
-function swipeAxis(placement: string | undefined, direction: string) {
-  const block = placement?.startsWith('top') ? -1 : 1;
-  const rtl = direction === 'rtl';
-  const inline = placement?.endsWith('-start')
-    ? rtl
-      ? 1
-      : -1
-    : placement?.endsWith('-end')
-      ? rtl
-        ? -1
-        : 1
-      : 0;
-  return { block, inline };
+  return { open: status === 'open', node, ref: setNode };
 }
 
 /**
@@ -109,13 +94,13 @@ export function Toast({ children, index = 0, message, ref, ...nativeProps }: Toa
   const region = useToastRegion();
   const content = message.data ?? {};
 
-  const { open, ref: setNode } = useLeaving(message.status !== 'closing', () =>
-    region.store.remove(message.id),
-  );
+  const {
+    open,
+    node,
+    ref: setNode,
+  } = useLeaving(message.status !== 'closing', () => region.store.remove(message.id));
 
-  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
-  const [dragging, setDragging] = useState(false);
-  const [offset, setOffset] = useState<{ x: number; y: number } | null>(null);
+  useToastSwipe(node, message.id);
 
   const tone = content.tone ?? region.defaults.tone;
   const variant = content.variant ?? region.defaults.variant;
@@ -123,29 +108,17 @@ export function Toast({ children, index = 0, message, ref, ...nativeProps }: Toa
   const progress = (content.progress ?? region.defaults.progress) && message.duration > 0;
   const item = useMemo(() => ({ tone, loading: message.loading }), [tone, message.loading]);
 
-  function endDrag(element: HTMLElement, pointerId: number, distance: number) {
-    drag.current = null;
-    setDragging(false);
-    setOffset(null);
-    if (element.hasPointerCapture(pointerId)) element.releasePointerCapture(pointerId);
-    /* Past the threshold the gesture was a dismissal; short of it the message
-       springs back, which is the only way a reader can change their mind. */
-    if (distance >= region.swipeThreshold) region.store.dismiss(message.id, 'pointer');
-  }
-
   /**
-   * The three values the stylesheet cannot work out for itself: where this
-   * message is in the pile, how long it was given, and how far the pointer has
-   * taken it. They are runtime properties rather than tokens, and
-   * `packages/styles/src/runtime-properties.mjs` says why.
+   * The two values the stylesheet cannot work out for itself: where this
+   * message is in the pile, and how long it was given. How far a hand has
+   * taken it is written by the swipe on the element. They are runtime
+   * properties rather than tokens, and `packages/styles/src/runtime-properties.mjs`
+   * says why.
    */
   const style = {
     ...(nativeProps.style ?? {}),
     '--slotted-toast-index': index,
     ...(message.duration > 0 ? { '--slotted-toast-duration': `${message.duration}ms` } : {}),
-    ...(offset === null
-      ? {}
-      : { '--slotted-toast-swipe-x': `${offset.x}px`, '--slotted-toast-swipe-y': `${offset.y}px` }),
   } as CSSProperties;
 
   return (
@@ -156,7 +129,6 @@ export function Toast({ children, index = 0, message, ref, ...nativeProps }: Toa
       data-variant={variant}
       {...(open ? { 'data-open': '' } : {})}
       {...(message.loading ? { 'data-loading': '' } : {})}
-      {...(dragging ? { 'data-dragging': '' } : {})}
       onKeyDown={(event: KeyboardEvent<HTMLLIElement>) => {
         nativeProps.onKeyDown?.(event);
         if (event.defaultPrevented || event.key !== 'Escape') return;
@@ -164,46 +136,6 @@ export function Toast({ children, index = 0, message, ref, ...nativeProps }: Toa
            itself: a page whose dialog is open must keep its own Escape. */
         event.stopPropagation();
         region.store.dismiss(message.id, 'escape');
-      }}
-      onPointerDown={(event: PointerEvent<HTMLLIElement>) => {
-        nativeProps.onPointerDown?.(event);
-        if (!region.swipe || event.button !== 0) return;
-        /* A control inside the message is what the pointer came for. */
-        if ((event.target as HTMLElement).closest('button, a, input, select, textarea')) return;
-        drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={(event: PointerEvent<HTMLLIElement>) => {
-        nativeProps.onPointerMove?.(event);
-        const start = drag.current;
-        if (!start || start.id !== event.pointerId) return;
-
-        const element = event.currentTarget;
-        const view = element.ownerDocument.defaultView;
-        const axis = swipeAxis(
-          region.placement,
-          view?.getComputedStyle(element).direction ?? 'ltr',
-        );
-        /* Only movement toward the edge the region sits at counts. Dragging a
-           message into the page is not a gesture, it is a slip. */
-        const x = axis.inline === 0 ? 0 : Math.max(0, (event.clientX - start.x) * axis.inline);
-        const y = Math.max(0, (event.clientY - start.y) * axis.block);
-        const moved = Math.max(x, y);
-        if (!dragging && moved < 2) return;
-
-        setDragging(true);
-        setOffset({ x: x * axis.inline, y: y * axis.block });
-      }}
-      onPointerUp={(event: PointerEvent<HTMLLIElement>) => {
-        nativeProps.onPointerUp?.(event);
-        if (!drag.current || drag.current.id !== event.pointerId) return;
-        const moved = offset === null ? 0 : Math.max(Math.abs(offset.x), Math.abs(offset.y));
-        endDrag(event.currentTarget, event.pointerId, moved);
-      }}
-      onPointerCancel={(event: PointerEvent<HTMLLIElement>) => {
-        nativeProps.onPointerCancel?.(event);
-        if (!drag.current || drag.current.id !== event.pointerId) return;
-        endDrag(event.currentTarget, event.pointerId, 0);
       }}
       ref={(element: HTMLLIElement | null) => {
         setNode(element);

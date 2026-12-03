@@ -1,5 +1,6 @@
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -23,11 +24,18 @@ import { injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlLoader } from '@slotted/angular/progress-indicator';
 import type { GlyphName } from '@slotted/angular/icon';
+import { SHEET_QUERY, watchMedia } from '@slotted/core/extent';
 import { createRemovalFocus } from '@slotted/core/focus';
 import { type PartialMessages, toastMessages, type ToastMessages } from '@slotted/core/i18n';
+import { observeKeyboardInset } from '@slotted/core/measure';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPresence } from '@slotted/core/presence';
-import { createToastStore } from '@slotted/core/toast';
+import {
+  attachToastSwipe,
+  createToastStore,
+  observeToastPile,
+  pileIndices,
+} from '@slotted/core/toast';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { ToastMessage, ToastStore } from '@slotted/core/toast';
 
@@ -53,51 +61,6 @@ const TONE_GLYPH: Record<ToastTone, GlyphName | null> = {
   danger: 'status-danger',
 };
 
-/** Which way a message is dragged away, given the edge its region sits at. */
-function swipeAxis(placement: ToastPlacement, direction: string) {
-  const block = placement.startsWith('top') ? -1 : 1;
-  const rtl = direction === 'rtl';
-  const inline = placement.endsWith('-start')
-    ? rtl
-      ? 1
-      : -1
-    : placement.endsWith('-end')
-      ? rtl
-        ? -1
-        : 1
-      : 0;
-  return { block, inline };
-}
-
-/**
- * A message's own height, which is not the height it is drawn at: a closed
- * pile draws every message at the front one's height, and an opening one
- * animates it. The override is lifted for the one read, and not at all while
- * the height is moving, because lifting it then cancels the movement — the
- * last measurement stands until the transition ends and the observer fires
- * again. Chrome names the logical property's transition by its physical one.
- */
-function naturalHeight(item: HTMLElement): number {
-  const moving =
-    typeof item.getAnimations === 'function' &&
-    item
-      .getAnimations()
-      .some((animation) =>
-        ['block-size', 'height', 'width'].includes(
-          (animation as Animation & { transitionProperty?: string }).transitionProperty ?? '',
-        ),
-      );
-  if (moving) {
-    const last = Number.parseFloat(item.style.getPropertyValue('--slotted-toast-height'));
-    if (!Number.isNaN(last)) return last;
-  }
-  const inline = item.style.blockSize;
-  item.style.blockSize = 'auto';
-  const height = item.getBoundingClientRect().height;
-  item.style.blockSize = inline;
-  return height;
-}
-
 /**
  * One message: everything about it that is behavior rather than markup.
  *
@@ -117,16 +80,9 @@ function naturalHeight(item: HTMLElement): number {
     '[attr.data-variant]': 'variant()',
     '[attr.data-open]': "isOpen() ? '' : null",
     '[attr.data-loading]': "message().loading ? '' : null",
-    '[attr.data-dragging]': "dragging() ? '' : null",
     '[style.--slotted-toast-index]': 'index()',
     '[style.--slotted-toast-duration]': 'durationValue()',
-    '[style.--slotted-toast-swipe-x]': 'swipeX()',
-    '[style.--slotted-toast-swipe-y]': 'swipeY()',
     '(keydown)': 'onKeyDown($event)',
-    '(pointerdown)': 'onPointerDown($event)',
-    '(pointermove)': 'onPointerMove($event)',
-    '(pointerup)': 'onPointerUp($event)',
-    '(pointercancel)': 'onPointerUp($event)',
   },
 })
 export class SlToastItem {
@@ -144,9 +100,6 @@ export class SlToastItem {
   readonly injector = inject(Injector);
 
   private readonly status = signal<'entering' | 'open' | 'exiting' | 'unmounted'>('entering');
-  protected readonly dragging = signal(false);
-  private readonly offset = signal<{ x: number; y: number } | null>(null);
-  private drag: { id: number; x: number; y: number } | null = null;
 
   readonly tone = computed(() => this.message().data.tone ?? this.region.defaults.tone);
   /**
@@ -165,14 +118,6 @@ export class SlToastItem {
     const duration = this.message().duration;
     return duration > 0 ? `${duration}ms` : null;
   });
-  protected readonly swipeX = computed(() => {
-    const value = this.offset();
-    return value === null ? null : `${value.x}px`;
-  });
-  protected readonly swipeY = computed(() => {
-    const value = this.offset();
-    return value === null ? null : `${value.y}px`;
-  });
 
   /**
    * `packages/core/src/presence` reads the exit the stylesheet declares and
@@ -188,11 +133,24 @@ export class SlToastItem {
   });
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     this.presence.setNode(this.host.nativeElement);
     effect(() => {
       this.presence.request(this.message().status !== 'closing', 'programmatic');
     });
-    inject(DestroyRef).onDestroy(() => this.presence.destroy());
+    destroyRef.onDestroy(() => this.presence.destroy());
+
+    /* The handle reads the region on every press, so a region that turns the
+       swipe off, or moves, needs no new handle. */
+    afterNextRender(() => {
+      const detach = attachToastSwipe(this.host.nativeElement, {
+        enabled: () => this.region.resolvedSwipe(),
+        placement: () => this.region.resolvedPlacement(),
+        threshold: () => this.region.defaults.swipeThreshold,
+        onDismiss: () => this.region.store.dismiss(this.message().id, 'pointer'),
+      });
+      destroyRef.onDestroy(detach);
+    });
   }
 
   protected onKeyDown(event: KeyboardEvent) {
@@ -201,52 +159,6 @@ export class SlToastItem {
        its own Escape. */
     event.stopPropagation();
     this.region.store.dismiss(this.message().id, 'escape');
-  }
-
-  protected onPointerDown(event: PointerEvent) {
-    if (!this.region.resolvedSwipe() || event.button !== 0) return;
-    /* A control inside the message is what the pointer came for. */
-    if ((event.target as HTMLElement).closest('button, a, input, select, textarea')) return;
-    this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    this.host.nativeElement.setPointerCapture(event.pointerId);
-  }
-
-  protected onPointerMove(event: PointerEvent) {
-    const start = this.drag;
-    if (!start || start.id !== event.pointerId) return;
-
-    const element = this.host.nativeElement;
-    const view = element.ownerDocument.defaultView;
-    const axis = swipeAxis(
-      this.region.resolvedPlacement(),
-      view?.getComputedStyle(element).direction ?? 'ltr',
-    );
-    /* Only movement toward the edge the region sits at counts. Dragging a
-       message into the page is not a gesture, it is a slip. */
-    const x = axis.inline === 0 ? 0 : Math.max(0, (event.clientX - start.x) * axis.inline);
-    const y = Math.max(0, (event.clientY - start.y) * axis.block);
-    if (!this.dragging() && Math.max(x, y) < 2) return;
-
-    this.dragging.set(true);
-    this.offset.set({ x: x * axis.inline, y: y * axis.block });
-  }
-
-  protected onPointerUp(event: PointerEvent) {
-    if (!this.drag || this.drag.id !== event.pointerId) return;
-    const moved = this.offset();
-    const distance = moved === null ? 0 : Math.max(Math.abs(moved.x), Math.abs(moved.y));
-
-    this.drag = null;
-    this.dragging.set(false);
-    this.offset.set(null);
-    const element = this.host.nativeElement;
-    if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
-
-    /* Past the threshold the gesture was a dismissal; short of it the message
-       springs back, which is the only way a reader can change their mind. */
-    if (event.type !== 'pointercancel' && distance >= this.region.defaults.swipeThreshold) {
-      this.region.store.dismiss(this.message().id, 'pointer');
-    }
   }
 }
 
@@ -279,7 +191,7 @@ export class SlToastItem {
     tabindex="-1"
     [attr.aria-label]="t('label')"
     [attr.data-attach]="resolvedAttach()"
-    [attr.data-expanded]="paused() ? '' : null"
+    [attr.data-expanded]="expanded() ? '' : null"
     [attr.data-placement]="resolvedPlacement()"
     [attr.data-stacking]="resolvedStacking()"
     [attr.data-swipe]="resolvedSwipe()"
@@ -287,12 +199,16 @@ export class SlToastItem {
     [style.--slotted-toast-play-state]="paused() ? 'paused' : 'running'"
     (focusin)="onFocus(true)"
     (focusout)="onFocusOut($event)"
-    (pointerenter)="onPointer(true)"
-    (pointerleave)="onPointer(false)"
+    (pointerenter)="onPointer($event, true)"
+    (pointerleave)="onPointer($event, false)"
   >
     <ol data-part="list" data-part-list="">
       @for (message of visible(); track message.id; let index = $index) {
-        <li [slToastItem]="message" [slToastItemIndex]="index" #item="slToastItem">
+        <li
+          [slToastItem]="message"
+          [slToastItemIndex]="indices()[index] ?? index"
+          #item="slToastItem"
+        >
           @if (message.data.body; as body) {
             <ng-container
               [ngTemplateOutlet]="body"
@@ -363,7 +279,7 @@ export class SlToastRegion implements OnInit {
   readonly placement = input<ToastPlacement | undefined>(undefined);
   /** Defaults to the token, then to `portal`. */
   readonly attach = input<ToastAttach | undefined>(undefined);
-  /** Defaults to the token, then to `list`. */
+  /** Defaults to the token, then to `auto`: the pile on a phone, the column elsewhere. */
   readonly stacking = input<ToastStacking | undefined>(undefined);
   readonly swipe = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
@@ -406,6 +322,7 @@ export class SlToastRegion implements OnInit {
   private readonly layer = viewChild.required<ElementRef<HTMLElement>>('layer');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly destroyRef = inject(DestroyRef);
 
   /**
    * A region the page's own array feeds cannot share the injected service: the
@@ -423,14 +340,37 @@ export class SlToastRegion implements OnInit {
   readonly visible = computed(() => this.snapshot().visible);
   readonly queued = computed(() => this.snapshot().queued);
   readonly paused = computed(() => this.snapshot().paused);
+  /** How far each message is from the front, over the messages that stay. */
+  readonly indices = computed(() =>
+    pileIndices(this.visible().map((message) => message.status === 'closing')),
+  );
 
   readonly resolvedPlacement = computed(() => this.placement() ?? this.defaults.placement);
   readonly resolvedAttach = computed(() => this.attach() ?? this.defaults.attach);
-  readonly resolvedStacking = computed(() => this.stacking() ?? this.defaults.stacking);
+  /** Whether the screen is a phone's, for `stacking="auto"`. */
+  private readonly phone = signal(false);
+  /* `auto` is a pile on a phone, where a column of messages fills the screen. */
+  readonly resolvedStacking = computed(() => {
+    const stacking = this.stacking() ?? this.defaults.stacking;
+    if (stacking !== 'auto') return stacking;
+    return this.phone() ? 'stack' : 'list';
+  });
   readonly resolvedSwipe = computed(() => this.swipe() ?? this.defaults.swipe);
   readonly resolvedHotkey = computed(() => this.hotkey() ?? this.defaults.hotkey);
 
-  private readonly interacting = { pointer: false, focus: false };
+  /**
+   * The reader's hand and keyboard in the region: the two pause conditions the
+   * store cannot see for itself. The third — a hidden document — is the
+   * store's own. Each holds the clock. A finger does not open the pile: it is
+   * on the message to swipe it, and a pile that opened under it moved every
+   * other message while one was being thrown. A tap focuses the message, and
+   * focus opens it.
+   */
+  private readonly reach = signal({ hover: false, touch: false, focus: false });
+  readonly expanded = computed(() => {
+    const { hover, touch, focus } = this.reach();
+    return this.paused() && (hover || focus || !touch);
+  });
   /** Where the keyboard was before the hotkey moved it into the region. */
   private cameFrom: HTMLElement | null = null;
 
@@ -447,6 +387,29 @@ export class SlToastRegion implements OnInit {
     effect(() => {
       const owned = this.toasts();
       if (owned !== undefined) this.store.sync(owned);
+    });
+
+    afterNextRender(() => {
+      this.destroyRef.onDestroy(watchMedia(SHEET_QUERY, (matches) => this.phone.set(matches)));
+    });
+
+    /**
+     * What the virtual keyboard covers, on the region: a message at the bottom
+     * of the screen stands above the keys, not under them. A region inside a
+     * panel has no keyboard under it.
+     */
+    effect((onCleanup) => {
+      const section = this.layer().nativeElement;
+      if (!this.browser || this.resolvedAttach() === 'inline') return;
+
+      const stop = observeKeyboardInset(section.ownerDocument.defaultView, (pixels) => {
+        if (pixels === 0) section.style.removeProperty('--slotted-keyboard-inset');
+        else section.style.setProperty('--slotted-keyboard-inset', `${String(pixels)}px`);
+      });
+      onCleanup(() => {
+        stop();
+        section.style.removeProperty('--slotted-keyboard-inset');
+      });
     });
 
     /**
@@ -524,44 +487,20 @@ export class SlToastRegion implements OnInit {
     });
 
     /**
-     * Measured, and only for the pile. A column of messages that are not all
-     * the same height cannot be opened from arithmetic alone.
+     * Measured in both arrangements: every message is positioned, and a
+     * message that has not been measured has no place.
      *
      * After render rather than as an `effect`: a component's effect runs
      * before its view is refreshed, so the messages that just arrived were not
-     * in the list yet and the pile was never measured.
+     * in the list yet and were never measured.
      */
     afterRenderEffect((onCleanup) => {
       const section = this.layer().nativeElement;
-      if (this.resolvedStacking() !== 'stack') return;
-      void this.visible();
-
-      const list = section.querySelector<HTMLElement>('[data-part="list"]');
-      const view = section.ownerDocument.defaultView;
-      if (!list || !view || typeof view.ResizeObserver !== 'function') return;
-
-      const measure = () => {
-        const items = [...list.querySelectorAll<HTMLElement>('[data-part="item"]')];
-        const gap = Number.parseFloat(view.getComputedStyle(list).rowGap) || 0;
-        let offset = 0;
-        items.forEach((item, index) => {
-          const height = naturalHeight(item);
-          item.style.setProperty('--slotted-toast-height', `${height}px`);
-          item.style.setProperty('--slotted-toast-stack-offset', `${offset}px`);
-          if (index === 0) section.style.setProperty('--slotted-toast-front-height', `${height}px`);
-          offset += height + gap;
-        });
-        /* The open pile's whole height, so its gaps are the region's. */
-        section.style.setProperty('--slotted-toast-stack-height', `${Math.max(0, offset - gap)}px`);
-      };
-
-      const observer = new view.ResizeObserver(measure);
-      for (const item of list.querySelectorAll('[data-part="item"]')) observer.observe(item);
-      measure();
-      onCleanup(() => observer.disconnect());
+      const leaving = this.visible().map((message) => message.status === 'closing');
+      onCleanup(observeToastPile(section, leaving));
     });
 
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.stop();
       this.ownStore?.destroy();
     });
@@ -590,24 +529,25 @@ export class SlToastRegion implements OnInit {
     this.layer().nativeElement.querySelector<HTMLElement>('[data-part="item"]')?.focus();
   }
 
-  protected onPointer(inside: boolean) {
-    this.interacting.pointer = inside;
-    this.report();
+  protected onPointer(event: PointerEvent, inside: boolean) {
+    const key = event.pointerType === 'touch' ? 'touch' : 'hover';
+    this.reachTo({ [key]: inside });
   }
 
   protected onFocus(inside: boolean) {
-    this.interacting.focus = inside;
-    this.report();
+    this.reachTo({ focus: inside });
   }
 
   protected onFocusOut(event: FocusEvent) {
     const next = event.relatedTarget;
     if (next instanceof Node && this.layer().nativeElement.contains(next)) return;
-    this.interacting.focus = false;
-    this.report();
+    this.reachTo({ focus: false });
   }
 
-  private report() {
-    this.store.setInteracting(this.interacting.pointer || this.interacting.focus);
+  /** Reported at once, not on the next render: the clock is running meanwhile. */
+  private reachTo(change: Partial<{ hover: boolean; touch: boolean; focus: boolean }>) {
+    const next = { ...this.reach(), ...change };
+    this.reach.set(next);
+    this.store.setInteracting(next.hover || next.touch || next.focus);
   }
 }

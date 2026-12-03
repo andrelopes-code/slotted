@@ -50,6 +50,8 @@ export const RUNTIME_PROPERTY_PREFIXES = [
   '--slotted-toast-play-state',
   '--slotted-toast-stack-height',
   '--slotted-toast-stack-offset',
+  '--slotted-toast-swipe-duration',
+  '--slotted-toast-swipe-progress',
   '--slotted-toast-swipe-x',
   '--slotted-toast-swipe-y',
   /**

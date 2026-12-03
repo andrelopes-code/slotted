@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideSlotted } from '@slotted/angular/i18n';
+import { SHEET_QUERY } from '@slotted/core/extent';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 
 import contract from '../../../../specs/components/toast/contract.json';
@@ -68,7 +69,9 @@ describe('SlToastRegion', () => {
     const defaults = contract.members.toast.defaults;
     const root = region(fixture);
     expect(root.getAttribute('data-placement')).toBe(defaults.placement);
-    expect(root.getAttribute('data-stacking')).toBe(defaults.stacking);
+    /* `auto` draws the column off a phone, and jsdom is not one. */
+    expect(defaults.stacking).toBe('auto');
+    expect(root.getAttribute('data-stacking')).toBe('list');
     expect(items(fixture)[0]?.getAttribute('data-tone')).toBe(defaults.tone);
     expect(items(fixture)[0]?.getAttribute('data-variant')).toBe(defaults.variant);
   });
@@ -120,6 +123,90 @@ describe('SlToastRegion', () => {
     expect(items(fixture)[0]?.hasAttribute('data-open')).toBe(false);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [SlToastRegion],
+  template: `<sl-toast-region attach="inline" stacking="stack" placement="bottom" />`,
+})
+class PhoneHost {
+  readonly toasts = inject(SlToastService);
+}
+
+describe('on a phone', () => {
+  function renderPhone() {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(PhoneHost);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('piles the messages under the sheet query when stacking is auto', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === SHEET_QUERY,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const fixture = render();
+    fixture.componentInstance.toasts.show({ title: 'Draft saved' });
+    /* The query is read after the first render, as the browser is. */
+    TestBed.tick();
+    fixture.detectChanges();
+
+    expect(region(fixture).getAttribute('data-stacking')).toBe('stack');
+  });
+
+  it('holds the clock under a finger without opening the pile', () => {
+    const fixture = renderPhone();
+    fixture.componentInstance.toasts.show({ title: 'Draft saved', duration: 1000 });
+    fixture.detectChanges();
+
+    region(fixture).dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+    fixture.detectChanges();
+    expect(region(fixture).style.getPropertyValue('--slotted-toast-play-state')).toBe('paused');
+    expect(region(fixture).hasAttribute('data-expanded')).toBe(false);
+
+    items(fixture)[0]?.focus();
+    fixture.detectChanges();
+    expect(region(fixture).hasAttribute('data-expanded')).toBe(true);
+  });
+
+  it('dismisses a swiped message with the pointer reason and carries it off', () => {
+    const fixture = renderPhone();
+    const reasons: string[] = [];
+    fixture.componentInstance.toasts.store.onRequest((request) => reasons.push(request.reason));
+    fixture.componentInstance.toasts.show({ id: 'one', title: 'Draft saved' });
+    TestBed.tick();
+    vi.advanceTimersByTime(100);
+    fixture.detectChanges();
+    const item = items(fixture)[0] as HTMLElement;
+
+    swipe(item, 'pointerdown', 100, 0);
+    swipe(item, 'pointermove', 130, 16);
+    swipe(item, 'pointermove', 200, 32);
+    swipe(item, 'pointerup', 200, 40);
+    fixture.detectChanges();
+
+    expect(reasons.at(-1)).toBe('pointer');
+    expect(item.hasAttribute('data-swiped')).toBe(true);
+    expect(item.hasAttribute('data-open')).toBe(false);
+  });
+});
+
+/** A pointer event with the fields jsdom leaves off a `MouseEvent`. */
+function swipe(target: HTMLElement, type: string, x: number, at: number) {
+  const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: 0 });
+  Object.defineProperties(event, {
+    pointerId: { value: 1 },
+    pointerType: { value: 'touch' },
+    timeStamp: { value: at },
+  });
+  target.dispatchEvent(event);
+}
 
 @Component({
   standalone: true,

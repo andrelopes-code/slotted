@@ -1,3 +1,4 @@
+import { SHEET_QUERY } from '@slotted/core/extent';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
@@ -69,7 +70,9 @@ describe('ToastRegion', () => {
     const defaults = contract.members.toast.defaults;
     const root = region();
     expect(root).toHaveAttribute('data-placement', defaults.placement);
-    expect(root).toHaveAttribute('data-stacking', defaults.stacking);
+    /* `auto` draws the column off a phone, and jsdom is not one. */
+    expect(defaults.stacking).toBe('auto');
+    expect(root).toHaveAttribute('data-stacking', 'list');
     expect(root).toHaveAttribute('data-swipe', String(defaults.swipe));
     expect(items()[0]).toHaveAttribute('data-tone', defaults.tone);
     expect(items()[0]).toHaveAttribute('data-variant', defaults.variant);
@@ -142,6 +145,75 @@ describe('ToastRegion', () => {
     expect(items().map((item) => item.textContent)).toEqual(['b', 'a']);
   });
 });
+
+describe('on a phone', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('piles the messages under the sheet query when stacking is auto', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === SHEET_QUERY,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const { toaster } = setup();
+    act(() => {
+      toaster.show({ title: 'Draft saved' });
+    });
+
+    expect(region()).toHaveAttribute('data-stacking', 'stack');
+  });
+
+  it('holds the clock under a finger without opening the pile', () => {
+    const { toaster } = setup(() => <ToastRegion attach="inline" stacking="stack" />);
+    act(() => {
+      toaster.show({ title: 'Draft saved', duration: 1000 });
+    });
+
+    fireEvent.pointerEnter(region(), { pointerType: 'touch' });
+    expect(region().style.getPropertyValue('--slotted-toast-play-state')).toBe('paused');
+    expect(region()).not.toHaveAttribute('data-expanded');
+
+    act(() => {
+      items()[0]?.focus();
+    });
+    expect(region()).toHaveAttribute('data-expanded');
+  });
+
+  it('dismisses a swiped message with the pointer reason and carries it off', () => {
+    const onToastsChange = vi.fn();
+    const { toaster } = setup(() => <ToastRegion attach="inline" placement="bottom" />);
+    toaster.store.onRequest((request) => onToastsChange(request.reason));
+    act(() => {
+      toaster.show({ id: 'one', title: 'Draft saved' });
+    });
+    frame();
+    const item = items()[0] as HTMLElement;
+
+    swipe(item, 'pointerdown', 100, 0);
+    swipe(item, 'pointermove', 130, 16);
+    swipe(item, 'pointermove', 200, 32);
+    act(() => {
+      swipe(item, 'pointerup', 200, 40);
+    });
+
+    expect(onToastsChange).toHaveBeenLastCalledWith('pointer');
+    expect(item).toHaveAttribute('data-swiped');
+    expect(item).not.toHaveAttribute('data-open');
+  });
+});
+
+/** A pointer event with the fields jsdom leaves off a `MouseEvent`. */
+function swipe(target: HTMLElement, type: string, x: number, at: number) {
+  const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: 0 });
+  Object.defineProperties(event, {
+    pointerId: { value: 1 },
+    pointerType: { value: 'touch' },
+    timeStamp: { value: at },
+  });
+  target.dispatchEvent(event);
+}
 
 describe('dismissal', () => {
   it('names the reason the message left, and refuses a request the page cancelled', () => {

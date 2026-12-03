@@ -115,7 +115,8 @@ test('answers every placement the contract declares', () => {
       `${placement} is not answered by any rule`,
     );
   }
-  assert.ok(!/inset-(?:left|right|top|bottom)/.test(normalized));
+  /* `safe-area-inset-*` are environment variables, not properties. */
+  assert.ok(!/(?<!safe-area-)inset-(?:left|right|top|bottom)/.test(normalized));
 });
 
 /**
@@ -129,7 +130,7 @@ test('draws the pile from the index rather than from a rule per message', () => 
   const open = rule(`${ui}[data-stacking='stack']>[data-part-list]>[data-part-item][data-open]`);
   assert.ok(!/scale/.test(stacked), 'a box of words may not be scaled (R7)');
   assert.match(open, /opacity:calc\(1 - min\(var\(--slotted-toast-index/);
-  assert.match(stacked, /z-index:calc\(var\(--slotted-toast-count/);
+  assert.match(rule(item), /z-index:calc\(2 \* \(var\(--slotted-toast-count/);
   assert.ok(
     !/--slotted-toast-index:\s*\d/.test(normalized),
     'the sheet states an index of its own',
@@ -195,12 +196,9 @@ test('steps the close control by at least a surface step on every ground', () =>
  */
 test('keeps the pointer in the region across the gap between two messages', () => {
   assert.match(rule(`${ui}[data-expanded]>[data-part-list]`), /pointer-events:auto/);
-  /* A pile's messages are positioned, so its list is given the open pile's
-     measured height or it covers no gap at all. */
-  assert.match(
-    rule(`${ui}[data-stacking='stack'][data-expanded]>[data-part-list]`),
-    /block-size:var\(--slotted-toast-stack-height/,
-  );
+  /* Every message is positioned, so the list is given the column's measured
+     height or it covers no gap at all. */
+  assert.match(rule(`${ui}>[data-part-list]`), /block-size:var\(--slotted-toast-stack-height/);
   assert.ok(contract.runtimeProperties.includes('--slotted-toast-stack-height'));
 });
 
@@ -272,4 +270,85 @@ test('breaks an unbreakable title inside the message rather than growing it', ()
     assert.match(words, /overflow-wrap:anywhere/, `${part} keeps break-word`);
     assert.match(words, /min-inline-size:0/, `${part} does not shrink`);
   }
+});
+
+/**
+ * Every edge adds what the screen covers there, the block end takes the
+ * keyboard when it is taller, and a region inside a panel adds nothing.
+ */
+test('stands clear of the notch, the gesture bar and the keyboard', () => {
+  const region = rule(root);
+  assert.match(region, /--_safe-start:env\(safe-area-inset-top,0px\)/);
+  assert.match(
+    region,
+    /--_safe-end:max\(env\(safe-area-inset-bottom,0px\),var\(--slotted-keyboard-inset,0px\)\)/,
+  );
+  assert.match(
+    rule(`${root}[data-placement^='bottom']`),
+    /calc\(var\(--_offset\) \+ var\(--_safe-end\)\)/,
+  );
+  assert.match(rule(`${root}[data-attach='inline']`), /--_safe-end:0px/);
+});
+
+/** The query is `SHEET_QUERY` of `@slotted/core/extent`, written out. */
+test('spans the screen on a phone, at the block edge the placement names', () => {
+  const phone = normalized.split('@media (max-width:480px) and (pointer:coarse){')[1] ?? '';
+  const spans = phone.split(`${root}:not([data-attach='inline']){`)[1]?.split('}')[0] ?? '';
+  assert.match(spans, /inline-size:auto/);
+  assert.match(spans, /inset-inline:calc\(var\(--_offset\) \+ var\(--_safe-inline\)\)/);
+});
+
+/**
+ * A thrown message keeps one target from the release to the end of its exit,
+ * and the selector outranks the open pile's translate.
+ */
+test('carries a thrown message on, with one target for the whole exit', () => {
+  const swiped = rule(
+    `${ui}[data-swipe='true'][data-placement]>[data-part-list]>[data-part-item][data-swiped]`,
+  );
+  assert.match(swiped, /transform var\(--slotted-toast-swipe-duration/);
+  assert.ok(
+    !/data-swiped\]:not\(\[data-open\]\)/.test(normalized),
+    'a second target while closing',
+  );
+});
+
+/**
+ * `translate` is the message's place in the pile; the hand adds to it with
+ * `transform` and never writes it.
+ */
+test('moves a message under the hand by transform, never by its place', () => {
+  const swipe = rule(`${ui}[data-swipe='true']>[data-part-list]>[data-part-item]`);
+  assert.match(
+    swipe,
+    /transform:translate\(var\(--slotted-toast-swipe-x,0px\),var\(--slotted-toast-swipe-y,0px\)\)/,
+  );
+  assert.ok(!/translate:var\(--slotted-toast-swipe/.test(normalized), 'the hand writes the place');
+  const dragging = rule(
+    `${ui}[data-swipe='true']>[data-part-list]>[data-part-item][data-open][data-dragging]`,
+  );
+  assert.match(dragging, /transition-property:block-size,translate/);
+  assert.match(dragging, /--slotted-toast-swipe-progress/);
+});
+
+/**
+ * A column moves its messages to measured places by `translate`, as an open
+ * pile does: laid out in flow, a message that left moved the ones above it by
+ * its whole height in one frame.
+ */
+test('places every message by translate, in a column and in a pile', () => {
+  assert.match(rule(item), /position:absolute/);
+  assert.match(rule(item), /translate:0 calc\(var\(--_place\) \+ var\(--_shift\)\)/);
+  assert.match(
+    rule(`${ui}[data-placement^='bottom']>[data-part-list]>[data-part-item]`),
+    /--_place:calc\(-1 \* var\(--slotted-toast-stack-offset/,
+  );
+  assert.ok(!/flex-direction:column-reverse/.test(normalized), 'a column laid out in flow');
+});
+
+/** `enter` over two hundred milliseconds covered half a move in the first frame. */
+test('moves an open message on the standard curve', () => {
+  const open = rule(`${item}[data-open]`);
+  assert.match(open, /translate var\(--slotted-duration-medium\) var\(--slotted-easing-standard\)/);
+  assert.ok(!/easing-enter/.test(open));
 });

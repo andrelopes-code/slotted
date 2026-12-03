@@ -210,8 +210,10 @@ test('paints a tone in three ways, and names the neutral one as its default', ()
  * snap.
  */
 test('says what the pile measures, and what measuring it costs', () => {
-  assert.deepEqual(contract.axes.stacking, ['list', 'stack']);
-  assert.equal(member.defaults.stacking, 'list');
+  assert.deepEqual(contract.axes.stacking, ['auto', 'list', 'stack']);
+  assert.equal(member.defaults.stacking, 'auto');
+  assert.ok(contract.stacking.auto.length > 0);
+  assert.ok(contract.stacking.touch.length > 0);
   assert.equal(contract.stacking.measures, true);
   for (const measured of contract.stacking.measured) {
     assert.ok(
@@ -233,6 +235,8 @@ test('names every runtime property it writes, and files none as a token', () => 
     '--slotted-toast-play-state',
     '--slotted-toast-stack-height',
     '--slotted-toast-stack-offset',
+    '--slotted-toast-swipe-duration',
+    '--slotted-toast-swipe-progress',
     '--slotted-toast-swipe-x',
     '--slotted-toast-swipe-y',
   ]);
@@ -317,9 +321,23 @@ test('declares one scenario per demonstration the reference pages owe', () => {
     'promise',
     'queue',
     'stacking',
+    'phone',
     'dismissal',
     'keyboard',
     'content',
     'composition',
   ]);
+});
+
+/**
+ * A phone is not a small desktop. The region spans the screen clear of what
+ * covers it, and the swipe is a thrown thing with a direction and a speed.
+ */
+test('states what a phone changes, and how a swipe is released and leaves', () => {
+  for (const key of ['query', 'placement', 'safeArea', 'keyboard']) {
+    assert.ok(contract.phone[key].length > 0, `phone.${key}`);
+  }
+  for (const key of ['direction', 'axis', 'release', 'exit', 'owner']) {
+    assert.ok(contract.swipe[key].length > 0, `swipe.${key}`);
+  }
 });

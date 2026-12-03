@@ -29,8 +29,12 @@ export type ToastPlacement =
  */
 export type ToastAttach = 'portal' | 'viewport' | 'inline';
 
-/** Whether the messages stand in a column or in a pile that opens. */
-export type ToastStacking = 'list' | 'stack';
+/**
+ * Whether the messages stand in a column or in a pile that opens. `auto` is
+ * the pile on a phone (`SHEET_QUERY` of `@slotted/core/extent`) and the column
+ * everywhere else.
+ */
+export type ToastStacking = 'auto' | 'list' | 'stack';
 
 export type { ToastMessage, ToastPriority, ToastReason, ToastStatus, ToastStore };
 
@@ -107,7 +111,7 @@ export const TOAST_HOTKEY = 'F6';
 const FALLBACK: ToastDefaults = {
   placement: 'bottom-end',
   attach: 'portal',
-  stacking: 'list',
+  stacking: 'auto',
   tone: 'accent',
   variant: 'raised',
   priority: 'polite',

@@ -59,9 +59,15 @@ Every message is announced when it appears. `polite`, the default, waits for the
 
 ## Stacking
 
-`stacking="stack"` draws the messages as a pile and opens it while the pointer is over it or focus is inside it. It suits a region that can hold several messages on a small screen.
+`stacking="stack"` draws the messages as a pile and opens it while the pointer is over it or focus is inside it. `list` keeps them in a column at their own height. `auto`, the default, is the pile on a phone and the column elsewhere.
 
 <Example name="stacking" />
+
+## On a phone
+
+On a touch screen under 481 pixels the region spans the screen at the edge `placement` names, clear of the notch, the gesture bar and the virtual keyboard: focus the note and save it to see the message above the keys. The messages form a pile that a tap opens. A message follows the finger and leaves by either side or toward its edge, after a flick or a drag past 48 pixels; anything less returns it to its place.
+
+<Example name="phone" />
 
 ## Placement
 

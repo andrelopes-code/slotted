@@ -198,12 +198,23 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'stacking',
     title: 'A pile that opens',
-    note: 'Four messages at full height fill a phone. stack puts them one behind another at the edge the placement names and opens the pile when the pointer is over it or the keyboard is inside — the same two conditions that stop the clock, because both mean the reader is reading.',
+    note: 'Three messages at full height fill a phone. stack puts them one behind another at the edge the placement names and opens the pile when the pointer is over it or the keyboard is inside — the same two conditions that stop the clock, because both mean the reader is reading. auto, the default, is the pile on a phone and the column elsewhere; a finger opens it with a tap.',
     snippet: defineSnippet({
       id: 'toast-angular-stacking',
       language: 'angular',
       label: 'The pile, and what opens it',
       source: '<sl-toast-region stacking="stack" />',
+    }),
+  },
+  {
+    id: 'phone',
+    title: 'On a phone',
+    note: 'Under 481 pixels on a finger the region spans the screen at the block edge the placement names, clear of the notch, the gesture bar and the virtual keyboard. A message follows the finger on one axis, leaves by either side or toward its edge, and goes on off the screen at the speed it was thrown; one that was not thrown far or fast enough springs back. A finger on the region holds the clock.',
+    snippet: defineSnippet({
+      id: 'toast-angular-phone',
+      language: 'angular',
+      label: 'One region, drawn for the screen it is on',
+      source: '<sl-toast-region placement="bottom" />',
     }),
   },
   {
@@ -291,10 +302,10 @@ export const ANGULAR_TOAST_DOCS = {
       ],
       [
         'stacking',
-        "'list' | 'stack'",
-        'list',
+        "'auto' | 'list' | 'stack'",
+        'auto',
         'sl-toast-region',
-        'How the messages are arranged. list is a column at their own height; stack is a pile that opens while the pointer is over it or focus is inside it.',
+        'How the messages are arranged. list is a column at their own height; stack is a pile that opens while the pointer is over it or focus is inside it; auto is the pile on a phone and the column elsewhere.',
       ],
       [
         'limit',
@@ -315,7 +326,7 @@ export const ANGULAR_TOAST_DOCS = {
         'boolean',
         'true',
         'sl-toast-region',
-        'Whether a message can be dragged toward the edge of the placement to dismiss it. A drag that starts on a control is not a swipe.',
+        'Whether a message can be swiped off the edge of the placement: past 48 pixels, or flicked from any distance. On a phone either side is an edge. A drag that starts on a control is not a swipe.',
       ],
       [
         'pauseOnHover',

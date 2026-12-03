@@ -24,7 +24,7 @@ export const TOAST_HOTKEY = 'F6';
 const FALLBACK: ToastDefaults = {
   placement: 'bottom-end',
   attach: 'portal',
-  stacking: 'list',
+  stacking: 'auto',
   tone: 'accent',
   variant: 'raised',
   priority: 'polite',

@@ -75,10 +75,22 @@
      */
     --_enter-shift: var(--slotted-space-7, 1.25rem);
 
+    /**
+     * What the screen itself covers at each edge: the notch, the home
+     * indicator or the gesture bar, and at the block end the virtual keyboard
+     * (`--slotted-keyboard-inset`, written by the binding) — whichever is
+     * taller, because the keys cover the bar. The inline edge takes the larger
+     * of the two sides on both: the notch of a phone held sideways is on one
+     * side, and which one is a physical fact a logical property cannot name.
+     */
+    --_safe-start: env(safe-area-inset-top, 0px);
+    --_safe-end: max(env(safe-area-inset-bottom, 0px), var(--slotted-keyboard-inset, 0px));
+    --_safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+
     box-sizing: border-box;
     container-name: slotted-toast;
     container-type: inline-size;
-    inline-size: min(var(--_measure), calc(100% - 2 * var(--_offset)));
+    inline-size: min(var(--_measure), calc(100% - 2 * (var(--_offset) + var(--_safe-inline))));
     /* The single stack, above every overlay: a message about what just
        happened has to be readable over the dialog that caused it. */
     position: fixed;
@@ -94,6 +106,11 @@
    * same, including the placement, which now names the edges of the panel.
    */
   [data-ui-toast][data-part-root][data-attach='inline'] {
+    /* A panel has no notch and no keyboard under it. */
+    --_safe-start: 0px;
+    --_safe-end: 0px;
+    --_safe-inline: 0px;
+
     position: absolute;
   }
 
@@ -105,52 +122,76 @@
    */
 
   [data-ui-toast][data-part-root][data-placement^='top'] {
-    inset-block-start: var(--_offset);
+    inset-block-start: calc(var(--_offset) + var(--_safe-start));
   }
 
   [data-ui-toast][data-part-root][data-placement^='bottom'] {
-    inset-block-end: var(--_offset);
+    inset-block-end: calc(var(--_offset) + var(--_safe-end));
+    transition: inset-block-end var(--slotted-duration-medium) var(--slotted-easing-standard);
   }
 
   [data-ui-toast][data-part-root][data-placement$='-start'] {
-    inset-inline-start: var(--_offset);
+    inset-inline-start: calc(var(--_offset) + var(--_safe-inline));
   }
 
   [data-ui-toast][data-part-root][data-placement$='-end'] {
-    inset-inline-end: var(--_offset);
+    inset-inline-end: calc(var(--_offset) + var(--_safe-inline));
   }
 
   /**
    * Centerd by giving the box both insets and letting the automatic margins
    * divide what is left. It is the one centering that needs no transform, so
-   * the transform stays free for the enter, the exit and the swipe.
+   * the transform stays free for the swipe.
    */
   [data-ui-toast][data-part-root][data-placement='top'],
   [data-ui-toast][data-part-root][data-placement='bottom'] {
-    inset-inline: var(--_offset);
+    inset-inline: calc(var(--_offset) + var(--_safe-inline));
     margin-inline: auto;
+  }
+
+  /**
+   * On a phone a corner is a few pixels from the middle, and a message held in
+   * one reads as misplaced. The region spans the screen less its offsets, at
+   * the block edge `placement` names, which is where every platform puts its
+   * own: the inline half of `placement` is a desktop's decision. The query is
+   * `SHEET_QUERY` of `@slotted/core/extent`, the one under which a dialog
+   * becomes a sheet; a media condition cannot read a custom property, so it is
+   * written out.
+   */
+  @media (max-width: 480px) and (pointer: coarse) {
+    [data-ui-toast][data-part-root]:not([data-attach='inline']) {
+      inline-size: auto;
+      inset-inline: calc(var(--_offset) + var(--_safe-inline));
+      margin-inline: 0;
+    }
   }
 
   /* ── The list ──────────────────────────────────────────────────────────
    *
    * Newest first in the document, so `F6` and the reading order both reach the
-   * message that just arrived before the ones the reader has already seen. A
-   * region at the block end reverses the visual order instead of the document
-   * order, which puts the newest nearest the edge of the screen — where the
-   * reader's eye already is — without moving it in the accessibility tree.
+   * message that just arrived before the ones the reader has already seen. The
+   * newest is drawn nearest the edge of the screen — where the reader's eye
+   * already is — without moving it in the accessibility tree.
+   *
+   * Every message is positioned at the edge `placement` names and moved to its
+   * place by `translate`, in a column and in a pile alike. The places are
+   * measured by `observeToastPile` in `packages/core/src/toast`, because
+   * messages are not all the same height. A column laid out in flow moved
+   * the messages above one that left by its whole height in a single frame,
+   * and pushed them up the same way when one arrived; positioned, they move
+   * to their new places by the transition every message already has. The list
+   * is as tall as the column it holds, so the region keeps its size.
    */
   [data-ui-toast] > [data-part-list] {
-    display: flex;
-    flex-direction: column;
+    block-size: var(--slotted-toast-stack-height, auto);
+    display: block;
+    /* Read by `observeToastPile` as the distance between two messages. */
     gap: var(--_gap);
     list-style: none;
     margin: 0;
     padding: 0;
     pointer-events: none;
-  }
-
-  [data-ui-toast][data-placement^='bottom'] > [data-part-list] {
-    flex-direction: column-reverse;
+    position: relative;
   }
 
   /**
@@ -173,6 +214,14 @@
    * them so a second row exists only when there are actions to put in it.
    */
   [data-ui-toast] > [data-part-list] > [data-part-item] {
+    /**
+     * Where the message stands, and how far it is from there on its way in or
+     * out. `--_place` is measured (see the list above); `--_shift` is the
+     * arrival's distance while the message is closed and nothing once open.
+     */
+    --_place: 0px;
+    --_shift: var(--_enter-shift);
+
     /* The tone's five roles, defaulted to `accent`, restated by each tone
        below. Every one of them is a role the theme's contrast test measures. */
     --_solid: var(--slotted-tone-accent-solid);
@@ -285,33 +334,71 @@
     padding-inline: var(--_inset-inline);
     row-gap: var(--_row-gap);
 
+    inset-inline: 0;
+    position: absolute;
+    /**
+     * Newest in front, two steps per message: the odd step between two is
+     * the one a leaving message takes, so it fades over the message taking
+     * its place rather than under it. The count is what lets the rule read
+     * the same at any depth without a rule per index.
+     */
+    z-index: calc(2 * (var(--slotted-toast-count, 1) - var(--slotted-toast-index, 0)));
+
     /**
      * Closed is the state the element is born in, so a message that mounts
      * already open has a style to transition from. The exit is the same
      * declaration, which is why it is written here and not under `[data-open]`.
      */
     opacity: 0;
-    translate: 0 var(--_enter-shift);
+    translate: 0 calc(var(--_place) + var(--_shift));
     transition:
+      block-size var(--slotted-duration-short) var(--slotted-easing-exit),
       opacity var(--slotted-duration-short) var(--slotted-easing-exit),
       translate var(--slotted-duration-short) var(--slotted-easing-exit);
   }
 
-  /**
-   * A message at the block start of the screen arrives from above it. The
-   * shift is the same distance in the other direction rather than a second
-   * number, so the two placements are one motion seen twice.
-   */
-  [data-ui-toast][data-placement^='top'] > [data-part-list] > [data-part-item] {
-    translate: 0 calc(-1 * var(--_enter-shift));
+  [data-ui-toast] > [data-part-list] > [data-part-item]:not([data-open]) {
+    z-index: calc(2 * (var(--slotted-toast-count, 1) - var(--slotted-toast-index, 0)) + 1);
   }
 
+  /**
+   * At the block end a message hangs from the list's end and its place is
+   * above it; at the block start it hangs from the list's start and its place
+   * is below. A message there arrives from above: the shift is the same
+   * distance in the other direction rather than a second number, so the two
+   * placements are one motion seen twice.
+   */
+  [data-ui-toast][data-placement^='bottom'] > [data-part-list] > [data-part-item] {
+    --_place: calc(-1 * var(--slotted-toast-stack-offset, 0px));
+
+    inset-block-end: 0;
+  }
+
+  [data-ui-toast][data-placement^='top'] > [data-part-list] > [data-part-item] {
+    --_place: var(--slotted-toast-stack-offset, 0px);
+    --_shift: calc(-1 * var(--_enter-shift));
+
+    inset-block-start: 0;
+  }
+
+  /**
+   * Every move of an open message — arriving, a neighbour leaving, the pile
+   * opening — is one transition, so a move begun by one is taken over by the
+   * next rather than restarted.
+   *
+   * The curve is `standard`, not `enter`. `enter` is an emphasized
+   * deceleration drawn for four or five hundred milliseconds; over the
+   * `medium` two hundred it covered half of every move in the first frame,
+   * and an arrival read as a pop and a neighbour's move as a jump.
+   */
   [data-ui-toast] > [data-part-list] > [data-part-item][data-open] {
+    --_shift: 0px;
+
     opacity: 1;
-    translate: 0;
     transition:
-      opacity var(--slotted-duration-medium) var(--slotted-easing-enter),
-      translate var(--slotted-duration-medium) var(--slotted-easing-enter);
+      block-size var(--slotted-duration-medium) var(--slotted-easing-standard),
+      opacity var(--slotted-duration-medium) var(--slotted-easing-standard),
+      translate var(--slotted-duration-medium) var(--slotted-easing-standard);
   }
 
   /* ── Tone: the color, and the mark that says the same thing ───────────
@@ -740,19 +827,13 @@
 
   /* ── The collapsed stack ──────────────────────────────────────────────
    *
-   * Four messages at full height fill a phone. `stacking="stack"` puts them
-   * one behind another at the edge `placement` names, each stepped back and
-   * drawn slightly smaller, and expands the pile when the pointer is over the
-   * region or focus is inside it — the same two conditions that pause the
-   * timer, because both mean the reader is reading.
-   *
-   * Every message is positioned in both states and moves only by `translate`,
-   * which is what lets one become the other rather than snap. The numbers it
-   * moves by are measured — `--slotted-toast-height` per message,
-   * `--slotted-toast-stack-offset` for the messages in front of it,
-   * `--slotted-toast-front-height` for the one at the edge — because the pile
-   * has to be readable when it opens, and a pile of messages that are not all
-   * the same height cannot be opened from arithmetic alone.
+   * Three messages at full height fill a phone. `stacking="stack"` puts them
+   * one behind another at the edge `placement` names, each stepped back, and
+   * expands the pile when the pointer is over the region or focus is inside
+   * it — the same two conditions that pause the timer, because both mean the
+   * reader is reading. Open, the pile is the column (see the list above):
+   * the same measured places, reached by the same `translate`, which is what
+   * lets one state become the other rather than snap.
    *
    * Depth is said by the step back and by the ink, and it was said by a scale
    * per index until R7: a message is a box of words, and drawing it at
@@ -762,22 +843,12 @@
    * back in opacity, and the front one, which is the one being read, is at
    * full strength.
    */
-  [data-ui-toast][data-stacking='stack'] > [data-part-list] {
-    display: block;
-    position: relative;
+  [data-ui-toast][data-stacking='stack']:not([data-expanded]) > [data-part-list] {
+    block-size: var(--slotted-toast-front-height, auto);
   }
 
   [data-ui-toast][data-stacking='stack'] > [data-part-list] > [data-part-item] {
     block-size: var(--slotted-toast-front-height, auto);
-    inset-inline: 0;
-    position: absolute;
-    /* Newest in front. The count is what lets the rule read the same at any
-       depth without a rule per index. */
-    z-index: calc(var(--slotted-toast-count, 1) - var(--slotted-toast-index, 0));
-    transition:
-      block-size var(--slotted-duration-medium) var(--slotted-easing-standard),
-      opacity var(--slotted-duration-medium) var(--slotted-easing-standard),
-      translate var(--slotted-duration-medium) var(--slotted-easing-standard);
   }
 
   /**
@@ -792,57 +863,33 @@
     opacity: calc(1 - min(var(--slotted-toast-index, 0), 2) * var(--_stack-fade));
   }
 
-  [data-ui-toast][data-stacking='stack'][data-placement^='bottom']
+  /* Closed, the place is a step back per index; open, it is the measured one
+     every column has. */
+  [data-ui-toast][data-stacking='stack']:not([data-expanded])[data-placement^='bottom']
     > [data-part-list]
     > [data-part-item] {
-    inset-block-end: 0;
-    translate: 0 calc(-1 * var(--slotted-toast-index, 0) * var(--_stack-step));
+    --_place: calc(-1 * var(--slotted-toast-index, 0) * var(--_stack-step));
   }
 
-  [data-ui-toast][data-stacking='stack'][data-placement^='top']
+  [data-ui-toast][data-stacking='stack']:not([data-expanded])[data-placement^='top']
     > [data-part-list]
     > [data-part-item] {
-    inset-block-start: 0;
-    translate: 0 calc(var(--slotted-toast-index, 0) * var(--_stack-step));
+    --_place: calc(var(--slotted-toast-index, 0) * var(--_stack-step));
   }
 
   /**
    * Opened. Every message returns to its own height and its own place in the
    * column, and the gap between two of them is the region's own gap — the
-   * offset script writes already carries it.
+   * offset the measurement writes already carries it.
    */
   [data-ui-toast][data-stacking='stack'][data-expanded] > [data-part-list] > [data-part-item] {
     block-size: var(--slotted-toast-height, auto);
-  }
-
-  /**
-   * The messages of a pile are positioned, so the list is as tall as none of
-   * them, and the rule that gives an expanded list the pointer covered no gap
-   * at all. Opened, it is as tall as the open pile — the measured sum of every
-   * message and the gaps between them — and the gaps are the region's. The
-   * messages hang from the list's edge at `placement`, so the list grows away
-   * from that edge and nothing it holds moves.
-   */
-  [data-ui-toast][data-stacking='stack'][data-expanded] > [data-part-list] {
-    block-size: var(--slotted-toast-stack-height, auto);
   }
 
   [data-ui-toast][data-stacking='stack'][data-expanded]
     > [data-part-list]
     > [data-part-item][data-open] {
     opacity: 1;
-  }
-
-  [data-ui-toast][data-stacking='stack'][data-expanded][data-placement^='bottom']
-    > [data-part-list]
-    > [data-part-item] {
-    translate: 0 calc(-1 * var(--slotted-toast-stack-offset, 0px));
-  }
-
-  [data-ui-toast][data-stacking='stack'][data-expanded][data-placement^='top']
-    > [data-part-list]
-    > [data-part-item] {
-    translate: 0 var(--slotted-toast-stack-offset, 0px);
   }
 
   /**
@@ -863,21 +910,75 @@
    *
    * The gesture the platform trained the reader to expect, and the answer to a
    * dismiss control that is a small target on a box that is moving. The
-   * pointer's distance is published by `packages/core/src/toast` and the
-   * message follows it exactly, with no transition in the way: a drag that
-   * lags the finger reads as a stuck interface.
+   * distance is written on the message by `attachToastSwipe` in
+   * `packages/core/src/toast` and the message follows it exactly, with no
+   * transition in the way: a drag that lags the finger reads as a stuck
+   * interface. It fades as it goes, by the share of its own size it has
+   * travelled, so the reader sees it leaving before it has left.
+   *
+   * The hand moves the message with `transform`, never `translate`.
+   * `translate` is the message's place — in the pile, in the opening, on the
+   * way in — and the browser adds the transform to it. A drag that wrote
+   * `translate` replaced the place: a message dragged from the top of an open
+   * pile fell to the front one's place, behind it.
+   *
+   * Every rule here carries the region's `data-swipe` and lands after the
+   * pile's, so its opacity outranks the pile's ink in both of its states.
    */
-  [data-ui-toast] > [data-part-list] > [data-part-item][data-dragging] {
-    cursor: grabbing;
-    transition: none;
-    translate: var(--slotted-toast-swipe-x, 0px) var(--slotted-toast-swipe-y, 0px);
+  [data-ui-toast][data-swipe='true'] > [data-part-list] > [data-part-item] {
     /* The browser's own scroll gesture and this one are the same finger. */
     touch-action: none;
-    user-select: none;
+    transform: translate(var(--slotted-toast-swipe-x, 0px), var(--slotted-toast-swipe-y, 0px));
   }
 
-  [data-ui-toast][data-swipe='true'] > [data-part-list] > [data-part-item] {
-    touch-action: none;
+  /**
+   * Under the hand the transform and the fade follow at once; the place keeps
+   * its own transition, so a pile that opens or closes during a drag still
+   * moves rather than snaps. Every transition the family declares on a
+   * message lasts the same `medium`, so the list of properties maps onto it.
+   */
+  [data-ui-toast][data-swipe='true']
+    > [data-part-list]
+    > [data-part-item][data-open][data-dragging] {
+    cursor: grabbing;
+    opacity: calc(1 - 0.6 * var(--slotted-toast-swipe-progress, 0));
+    transition-property: block-size, translate;
+    user-select: none;
+    will-change: transform;
+  }
+
+  /**
+   * Released past the threshold, or flung. The message goes on from where the
+   * hand let it go, in the same direction, off the screen, at the speed the
+   * hand had — the duration is that speed, measured — and decelerates as it
+   * goes, which is the curve a thrown thing draws. It does not travel back to
+   * its own place first to leave by the ordinary exit.
+   *
+   * The rule holds from the release, before the message is closed, and it is
+   * the same picture once it is: one target for the whole exit. A transition
+   * retargeted from the open place to the thrown one fired `transitioncancel`,
+   * which `presence` reads as an exit that finished, and the message was taken
+   * out of the document under the finger. The placement in the selector only
+   * raises it above the open pile's ink.
+   */
+  [data-ui-toast][data-swipe='true'][data-placement]
+    > [data-part-list]
+    > [data-part-item][data-swiped] {
+    opacity: 0;
+    transition:
+      opacity var(--slotted-toast-swipe-duration, var(--slotted-duration-short)) linear,
+      transform var(--slotted-toast-swipe-duration, var(--slotted-duration-short))
+        var(--slotted-easing-enter),
+      translate var(--slotted-duration-medium) var(--slotted-easing-standard),
+      block-size var(--slotted-duration-medium) var(--slotted-easing-standard);
+  }
+
+  /* A closed message drops by the enter shift as it leaves. A thrown one
+     stays in its place and leaves only the way it was thrown. */
+  [data-ui-toast][data-swipe='true'][data-placement]
+    > [data-part-list]
+    > [data-part-item][data-swiped] {
+    --_shift: 0px;
   }
 
   /* ── A narrow region ──────────────────────────────────────────────────
@@ -965,6 +1066,13 @@
     [data-ui-toast] > [data-part-list] > [data-part-item] > [data-part-progress] {
       animation-name: none;
       inline-size: 100%;
+    }
+
+    /* The one duration measured from a hand rather than taken from the scale. */
+    [data-ui-toast][data-swipe='true'][data-placement]
+      > [data-part-list]
+      > [data-part-item][data-swiped] {
+      transition-duration: var(--slotted-duration-short);
     }
   }
 }

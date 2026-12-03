@@ -32,6 +32,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     promise: PromiseScene,
     queue: Queue,
     stacking: Stacking,
+    phone: Phone,
     dismissal: Dismissal,
     keyboard: Keyboard,
     content: Content,
@@ -274,6 +275,29 @@ export const Stacking: Story = {
       ],
     },
     template: stage('<sl-toast-demo size="layer" stacking="stack" [limit]="3" [seed]="seed" />'),
+  }),
+};
+
+export const Phone: Story = {
+  parameters: scenario('phone'),
+  render: () => ({
+    props: {
+      seed: [
+        { title: 'Draft saved', tone: 'accent' },
+        { title: 'Filters cleared', tone: 'secondary' },
+        {
+          title: 'Invoice sent',
+          description: 'A copy went to finance.',
+          tone: 'success',
+        },
+      ],
+    },
+    template: stage(`<div class="slotted-demo-room" data-room="phone">
+        <sl-toast-demo size="tall" placement="bottom" stacking="stack" [limit]="3" [seed]="seed" />
+      </div>
+      <p slText size="sm" tone="muted">
+        Swipe the front message to either side, or down. A tap opens the pile; a finger on it holds the clock.
+      </p>`),
   }),
 };
 

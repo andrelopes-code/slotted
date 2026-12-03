@@ -156,12 +156,18 @@
       "--slotted-toast-stack-height"
     ],
     "expandsOn": ["hover", "focus"],
+    "auto": "the pile under `SHEET_QUERY` of `@slotted/core/extent` — a finger, under 481 pixels — and the column everywhere else. Three messages at full height fill a phone; the pile keeps one in view and the edges of the rest.",
+    "touch": "a finger on the region holds the clock and does not open the pile: it is there to swipe a message, and a pile that opened under it moved every other message while one was being thrown. A tap focuses the message, and focus opens the pile.",
     "step": "--slotted-toast-stack-step",
     "reason": "Closed, the messages share the one anchor `placement` already names, step back by a token distance computed from `--slotted-toast-index` and are held back in opacity by the same index. Open, each one returns to its own height and its own place in the column. Both states are positioned and differ only by a translate, an opacity and a height, which is what lets one become the other rather than snap — and a pile of messages that are not all the same height cannot be opened from arithmetic alone. Three measurements are what the second half costs, and they are the same three Base UI takes. A fourth, the open pile's whole height, gives the list the size of what it holds, so the gaps between open messages belong to the region and a pointer crossing one does not close the pile under it.",
     "cost": "One ResizeObserver per region, and four runtime custom properties a static picture cannot produce on its own. The alternative was considered and rejected: with no measurement the closed pile is the same picture, and opening it is a snap rather than a movement — which is the whole of what the axis is for."
   },
   "swipe": {
-    "direction": "follows `placement`: a region at the block end swipes toward the block end, one at the block start swipes toward the block start, and both also swipe toward the inline edge they sit on",
+    "direction": "follows `placement`: a region at the block end swipes toward the block end, one at the block start toward the block start, and both also toward the inline edge they sit on. A centred region, and any region on a phone, swipes toward either inline side.",
+    "axis": "the first `SHEET_DRAG_SLOP_PX` of movement decide the axis, and the message moves on that axis alone. A direction it cannot leave by gives `TOAST_SWIPE_RESISTANCE_PX` at most.",
+    "release": "past the threshold, unless the hand was throwing it back, or faster than `SHEET_FLING_PX_PER_S` from any distance. Anything else springs back; a cancelled press springs back however far it went.",
+    "exit": "a dismissed message goes on from where it was released, in the direction of the release, off the screen, at the speed the hand had (`--slotted-toast-swipe-duration`), fading as it goes. Under reduced motion the duration is the scale's.",
+    "owner": "`attachToastSwipe` in `packages/core/src/toast`, attached by both bindings. It writes the distance on the element, so a drag renders nothing in the framework.",
     "threshold": "--slotted-toast-swipe-threshold",
     "reason": "Three surveyed implementations ship it. On touch it is the gesture the platform trained the reader to expect, and the alternative is a small target at the corner of a box that is moving.",
     "ignoresControls": "a swipe never starts on a control inside the message, because the control is what the pointer came for"
@@ -175,9 +181,17 @@
     "--slotted-toast-play-state",
     "--slotted-toast-stack-height",
     "--slotted-toast-stack-offset",
+    "--slotted-toast-swipe-duration",
+    "--slotted-toast-swipe-progress",
     "--slotted-toast-swipe-x",
     "--slotted-toast-swipe-y"
   ],
+  "phone": {
+    "query": "SHEET_QUERY of `@slotted/core/extent`",
+    "placement": "the region spans the screen less its offsets, at the block edge `placement` names; the inline half of `placement` is a desktop's decision",
+    "safeArea": "every edge adds what the screen covers there: `env(safe-area-inset-*)`, and at the block end the virtual keyboard (`--slotted-keyboard-inset`) when it is taller. A region inside a panel adds nothing.",
+    "keyboard": "the binding writes `--slotted-keyboard-inset` on a region attached to the screen, from `observeKeyboardInset` of `@slotted/core/measure`, and a message at the bottom stands above the keys"
+  },
   "queueing": {
     "limit": 3,
     "limitReason": "Three surveyed defaults out of four are 3. What exceeds it waits rather than being dropped, and takes its place as a message leaves.",
@@ -219,7 +233,7 @@
   "axes": {
     "placement": ["top-start", "top", "top-end", "bottom-start", "bottom", "bottom-end"],
     "attach": ["portal", "viewport", "inline"],
-    "stacking": ["list", "stack"],
+    "stacking": ["auto", "list", "stack"],
     "tone": ["accent", "secondary", "info", "success", "warning", "danger"],
     "variant": ["raised", "soft", "solid"],
     "priority": ["polite", "assertive"],
@@ -232,7 +246,7 @@
   "resolution": {
     "placement": ["prop", "defaults", "bottom-end"],
     "attach": ["prop", "defaults", "portal"],
-    "stacking": ["prop", "defaults", "list"],
+    "stacking": ["prop", "defaults", "auto"],
     "tone": ["prop", "defaults", "accent"],
     "variant": ["prop", "defaults", "raised"],
     "priority": ["prop", "defaults", "polite"],
@@ -278,7 +292,7 @@
       "defaults": {
         "placement": "bottom-end",
         "attach": "portal",
-        "stacking": "list",
+        "stacking": "auto",
         "tone": "accent",
         "variant": "raised",
         "priority": "polite",
@@ -328,6 +342,7 @@
       "promise",
       "queue",
       "stacking",
+      "phone",
       "dismissal",
       "keyboard",
       "content",
