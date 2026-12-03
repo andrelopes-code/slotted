@@ -11,6 +11,7 @@ import {
   createEntityResolver,
   createEntitySearch,
   entityOptions,
+  entityPickerHoldsKeys,
   entitySections,
   localEntitySource,
   offersCreation,
@@ -20,6 +21,7 @@ import type {
   Entity,
   EntityCache,
   EntityOption,
+  EntityPickerHeldKey,
   EntityResolver,
   EntitySearchSession,
   EntitySearchState,
@@ -45,7 +47,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { MutableRefObject } from 'react';
+import type { MutableRefObject, RefObject } from 'react';
 
 import { useField } from '../field';
 import { useLocale, useMessages } from '../i18n';
@@ -53,6 +55,7 @@ import { useMediaQuery } from '../picker-panel/use-media-query';
 import { useEntityPickerDefaults } from './entity-picker-defaults';
 import { EntityPickerControl } from './entity-picker-control';
 import { EntityPickerPopup } from './entity-picker-popup';
+import { useHeldKeys } from './use-held-keys';
 import type {
   EntityPickerHighlightReason,
   EntityPickerInputReason,
@@ -85,6 +88,10 @@ export interface EntityPickerContextValue {
   creating: boolean;
   disabled: boolean;
   entry: MutableRefObject<EntityPickerEntry>;
+  /** The arrows and Enter pressed while `holdsKeys`, played on the answer (`useHeldKeys`). */
+  heldKeys: RefObject<EntityPickerHeldKey[]>;
+  /** The rows on screen answer an earlier query: the arrows and Enter wait for the answer. */
+  holdsKeys: boolean;
   highlightMatch: boolean;
   highlighted: string | null;
   inputId: string;
@@ -757,6 +764,17 @@ export function EntityPicker(props: EntityPickerProps) {
   const sheet = useMediaQuery(
     (presentation ?? defaults.presentation) === 'auto' ? SHEET_QUERY : null,
   );
+  const holdsKeys = entityPickerHoldsKeys(search);
+  const heldKeys = useHeldKeys({
+    activate,
+    highlighted: currentHighlighted,
+    holds: holdsKeys,
+    loop: loop ?? defaults.loop,
+    multiple,
+    open: currentOpen,
+    options,
+    setHighlighted,
+  });
 
   const context: EntityPickerContextValue = {
     activate,
@@ -772,6 +790,8 @@ export function EntityPicker(props: EntityPickerProps) {
     disabled: resolvedDisabled,
     entry,
     fullWidth: fullWidth ?? defaults.fullWidth,
+    heldKeys,
+    holdsKeys,
     highlightMatch: highlightMatch ?? defaults.highlightMatch,
     highlighted: currentHighlighted,
     inputId,

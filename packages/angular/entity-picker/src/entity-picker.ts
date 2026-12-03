@@ -54,14 +54,17 @@ import {
   entityInitials,
   entityName,
   entityOptions,
+  entityPickerHoldsKeys,
   entityPickerKey,
   entitySections,
   localEntitySource,
   offersCreation,
+  replayEntityPickerKeys,
 } from '@slotted/core/entity-picker';
 import type {
   Entity,
   EntityOption,
+  EntityPickerHeldKey,
   EntityResolver,
   EntitySearchSession,
   EntitySearchState,
@@ -1051,6 +1054,10 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   );
 
   readonly search = computed<EntitySearchState>(() => this.searchState() ?? this.session.state);
+  /** The rows on screen answer an earlier query: the arrows and Enter wait for the answer. */
+  private readonly holdsKeys = computed(() => entityPickerHoldsKeys(this.search()));
+  /** The arrows and Enter pressed while `holdsKeys`, played on the answer. */
+  private readonly heldKeys: EntityPickerHeldKey[] = [];
 
   /* ── Windowing ──────────────────────────────────────────────────────── */
 
@@ -1345,6 +1352,13 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
       const options = this.options();
       if (!this.isOpen()) return;
       untracked(() => this.placeHighlight(options));
+    });
+
+    /* The arrows and Enter pressed while a query waited, played on its answer; a close drops them. */
+    effect(() => {
+      if (this.holdsKeys()) return;
+      const open = this.isOpen();
+      untracked(() => this.replayHeldKeys(open));
     });
 
     /* The failure is said once, by the announcer. */
@@ -1770,20 +1784,42 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
 
     const intents: Partial<Record<string, MoveIntent>> = { ArrowDown: 'next', ArrowUp: 'previous' };
     const intent = intents[event.key];
+    const holds = this.holdsKeys();
     if (intent !== undefined) {
       event.preventDefault();
-      this.move(intent, event);
+      if (holds) this.heldKeys.push({ type: 'move', intent });
+      else this.move(intent, event);
       return true;
     }
 
-    const held = this.highlightedValue();
-    if (event.key !== 'Enter' || held === null) return false;
+    const highlighted = this.highlightedValue();
+    if (event.key !== 'Enter') return false;
+    if (highlighted === null && !(holds && this.heldKeys.length > 0)) return false;
 
     event.preventDefault();
     /* Enter on the list is a hardware key; in the search field it may be the on-screen one. */
     if (event.target === this.surfaceNode && !this.multiple()) this.refocus = true;
-    this.activate(held, 'keyboard', event);
+    if (holds) this.heldKeys.push({ type: 'activate' });
+    else if (highlighted !== null) this.activate(highlighted, 'keyboard', event);
     return true;
+  }
+
+  /** The held keys, in order, on the answer now on screen. */
+  private replayHeldKeys(open: boolean) {
+    const keys = this.heldKeys.splice(0);
+    if (keys.length === 0 || !open) return;
+
+    const steps = replayEntityPickerKeys({
+      keys,
+      options: this.options(),
+      highlighted: this.highlightedValue(),
+      loop: this.loop() ?? this.defaults.loop,
+      selectionMode: this.selectionMode(),
+    });
+    for (const step of steps) {
+      if (step.type === 'highlight') this.setHighlighted(step.key, 'keyboard');
+      else this.activate(step.key, 'keyboard');
+    }
   }
 
   /** Text that is not the chosen name goes back to it; an emptied field clears the choice. */
@@ -1801,6 +1837,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   protected onKeyDown(event: KeyboardEvent) {
     if (this.resolvedDisabled()) return;
     const input = event.target as HTMLInputElement;
+    const held = this.holdsKeys() ? this.heldKeys : [];
     const action = entityPickerKey({
       key: event.key,
       altKey: event.altKey,
@@ -1810,7 +1847,8 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
       open: this.isOpen(),
       selectionMode: this.selectionMode(),
       readOnly: this.resolvedReadOnly(),
-      highlighted: this.highlightedValue() !== null,
+      /* Enter after an arrow that waits for the answer waits too. */
+      highlighted: this.highlightedValue() !== null || held.length > 0,
       empty: input.value === '',
       caretAtStart: input.selectionStart === 0 && input.selectionEnd === 0,
       chips: this.chosen().length,
@@ -1832,12 +1870,14 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
         return;
       case 'move':
         event.preventDefault();
-        this.move(action.intent, event);
+        if (this.holdsKeys()) held.push(action);
+        else this.move(action.intent, event);
         return;
       case 'activate': {
         event.preventDefault();
-        const held = this.highlightedValue();
-        if (held !== null) this.activate(held, 'keyboard', event);
+        const highlighted = this.highlightedValue();
+        if (this.holdsKeys()) held.push(action);
+        else if (highlighted !== null) this.activate(highlighted, 'keyboard', event);
         return;
       }
       case 'revert':

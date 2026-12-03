@@ -8,11 +8,13 @@ import {
   entityInitials,
   entityName,
   entityOptions,
+  entityPickerHoldsKeys,
   entityPickerKey,
   entitySections,
   localEntitySource,
   offersCreation,
   rememberRecent,
+  replayEntityPickerKeys,
   RETRY_OPTION,
 } from './index';
 import type { Entity, EntitySearchResult, EntitySearchState, EntitySource } from './index';
@@ -284,6 +286,76 @@ describe('entityPickerKey', () => {
     expect(entityPickerKey({ ...base, key: 'ArrowDown', metaKey: true })).toEqual({
       type: 'none',
     });
+  });
+});
+
+describe('entityPickerHoldsKeys', () => {
+  const state = (status: EntitySearchState['status'], answered: boolean) =>
+    ({ status, answered }) as EntitySearchState;
+
+  it('holds the keys while the rows on screen answer an earlier query', () => {
+    expect(entityPickerHoldsKeys(state('waiting', false))).toBe(true);
+    expect(entityPickerHoldsKeys(state('loading', false))).toBe(true);
+    expect(entityPickerHoldsKeys(state('ready', true))).toBe(false);
+    expect(entityPickerHoldsKeys(state('error', false))).toBe(false);
+    expect(entityPickerHoldsKeys(state('short', false))).toBe(false);
+    expect(entityPickerHoldsKeys(state('idle', false))).toBe(false);
+  });
+});
+
+describe('replayEntityPickerKeys', () => {
+  const options = [
+    { key: 'ride', disabled: false },
+    { key: 'off', disabled: true },
+    { key: 'rides', disabled: false },
+  ];
+  const base = { options, highlighted: null, loop: false, selectionMode: 'single' as const };
+
+  it('moves from where the arrow before left the highlight, then takes it', () => {
+    const steps = replayEntityPickerKeys({
+      ...base,
+      keys: [
+        { type: 'move', intent: 'next' },
+        { type: 'move', intent: 'next' },
+        { type: 'activate' },
+      ],
+    });
+
+    expect(steps).toEqual([
+      { type: 'highlight', key: 'ride' },
+      { type: 'highlight', key: 'rides' },
+      { type: 'activate', key: 'rides' },
+    ]);
+  });
+
+  it('starts from a highlight the answer kept, and takes nothing without one', () => {
+    expect(
+      replayEntityPickerKeys({ ...base, highlighted: 'ride', keys: [{ type: 'activate' }] }),
+    ).toEqual([{ type: 'activate', key: 'ride' }]);
+    expect(replayEntityPickerKeys({ ...base, keys: [{ type: 'activate' }] })).toEqual([]);
+    expect(
+      replayEntityPickerKeys({ ...base, options: [], keys: [{ type: 'move', intent: 'next' }] }),
+    ).toEqual([]);
+  });
+
+  it('drops the keys after the choice of a single picker, and goes on in a multiple one', () => {
+    const keys = [
+      { type: 'move', intent: 'next' },
+      { type: 'activate' },
+      { type: 'move', intent: 'next' },
+      { type: 'activate' },
+    ] as const;
+
+    expect(replayEntityPickerKeys({ ...base, keys })).toEqual([
+      { type: 'highlight', key: 'ride' },
+      { type: 'activate', key: 'ride' },
+    ]);
+    expect(replayEntityPickerKeys({ ...base, selectionMode: 'multiple', keys })).toEqual([
+      { type: 'highlight', key: 'ride' },
+      { type: 'activate', key: 'ride' },
+      { type: 'highlight', key: 'rides' },
+      { type: 'activate', key: 'rides' },
+    ]);
   });
 });
 

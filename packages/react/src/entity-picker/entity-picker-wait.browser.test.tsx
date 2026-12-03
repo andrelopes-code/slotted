@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { cdp, page } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Field, FieldLabel } from '../field';
@@ -97,6 +97,95 @@ describe('an entity picker waiting in a sheet', () => {
     expect(retry.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     expect(retry.getBoundingClientRect().width).toBeLessThan(list().clientWidth / 2);
     expect(list().querySelector('[data-part="placeholder"]')).toBeNull();
+  });
+});
+
+/*
+ * The last answer stays on screen while the next query waits, and the arrows
+ * and Enter acted on it: typing "Ride" and pressing ArrowDown, Enter at once
+ * chose "Food", the first row of the answer to the empty query.
+ */
+describe('the keys pressed while a query waits', () => {
+  const CATEGORIES: readonly Entity[] = [
+    { id: 'food', label: 'Food', avatar: null },
+    { id: 'ride', label: 'Ride-hailing', avatar: null },
+  ];
+
+  beforeEach(async () => {
+    await page.viewport(1024, 800);
+  });
+
+  afterEach(async () => {
+    await page.viewport(412, 915);
+  });
+
+  it('choose from the answer to the text in the field, from a local list', async () => {
+    const onValueChange = vi.fn();
+    render(<EntityPicker aria-label="Category" items={CATEGORIES} onValueChange={onValueChange} />);
+
+    await userEvent.click(control());
+    await vi.waitFor(() => expect(layer()?.hasAttribute('data-open')).toBe(true));
+    await userEvent.keyboard('Ride{ArrowDown}{Enter}');
+
+    await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange.mock.calls[0]![0]).toBe('ride');
+  });
+
+  it('wait for a remote answer, then move and choose in it', async () => {
+    const onValueChange = vi.fn();
+    const { answer, source } = heldSource();
+    render(
+      <EntityPicker
+        aria-label="Category"
+        onValueChange={onValueChange}
+        searchDelay={0}
+        source={source}
+      />,
+    );
+    await userEvent.click(control());
+    answer(CATEGORIES);
+    await vi.waitFor(() => expect(labels()).toHaveLength(2));
+
+    await userEvent.keyboard('Ride{ArrowDown}{ArrowDown}{Enter}');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(labels().map((label) => label.textContent)).toEqual(['Food', 'Ride-hailing']);
+
+    answer([CATEGORIES[1]!, { id: 'rides', label: 'Rides abroad', avatar: null }]);
+
+    await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+    expect(onValueChange.mock.calls[0]![0]).toBe('rides');
+  });
+
+  it('wait in the search field of a sheet too', async () => {
+    await page.viewport(393, 852);
+    const onValueChange = vi.fn();
+    const { answer, source } = heldSource();
+    render(
+      <EntityPicker
+        aria-label="Category"
+        onValueChange={onValueChange}
+        presentation="auto"
+        searchDelay={0}
+        source={source}
+      />,
+    );
+    await open();
+    answer(CATEGORIES);
+    await vi.waitFor(() => expect(labels()).toHaveLength(2));
+    layer()!.querySelector<HTMLInputElement>('[data-part="search-input"]')!.focus();
+
+    await userEvent.keyboard('Ride{ArrowDown}{Enter}');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    answer([CATEGORIES[1]!]);
+
+    await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+    expect(onValueChange.mock.calls[0]![0]).toBe('ride');
   });
 });
 

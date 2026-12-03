@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
 import type { Entity, EntitySource } from '@slotted/core/entity-picker';
-import { cdp, page } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { SlEntityPicker } from './entity-picker';
@@ -113,6 +113,103 @@ describe('an entity picker waiting in a sheet', () => {
   });
 });
 
+const CATEGORIES: readonly Entity[] = [
+  { id: 'food', label: 'Food', avatar: null },
+  { id: 'ride', label: 'Ride-hailing', avatar: null },
+];
+
+@Component({
+  imports: [SlEntityPicker],
+  template: `
+    @if (source(); as held) {
+      <sl-entity-picker
+        aria-label="Category"
+        presentation="auto"
+        searchDelay="0"
+        [source]="held"
+        (valueChangeRequest)="chosen.push($event.value)"
+      />
+    } @else {
+      <sl-entity-picker
+        aria-label="Category"
+        [items]="items"
+        (valueChangeRequest)="chosen.push($event.value)"
+      />
+    }
+  `,
+})
+class Categories {
+  readonly items = CATEGORIES;
+  readonly source = signal<EntitySource | null>(null);
+  readonly chosen: unknown[] = [];
+}
+
+/** The twin of the same describe in `entity-picker-wait.browser.test.tsx`. */
+describe('the keys pressed while a query waits', () => {
+  beforeEach(async () => {
+    await page.viewport(1024, 800);
+  });
+
+  it('choose from the answer to the text in the field, from a local list', async () => {
+    const fixture = TestBed.createComponent(Categories);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    await userEvent.click(control());
+    await expect.poll(() => layer()?.hasAttribute('data-open') ?? false).toBe(true);
+    await userEvent.keyboard('Ride{ArrowDown}{Enter}');
+
+    await expect.poll(() => fixture.componentInstance.chosen.length).toBe(1);
+    expect(fixture.componentInstance.chosen).toEqual(['ride']);
+  });
+
+  it('wait for a remote answer, then move and choose in it', async () => {
+    const held = heldSource();
+    const fixture = TestBed.createComponent(Categories);
+    fixture.componentInstance.source.set(held.source);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await userEvent.click(control());
+    held.answer(CATEGORIES);
+    await expect.poll(() => labels().length).toBe(2);
+
+    await userEvent.keyboard('Ride{ArrowDown}{ArrowDown}{Enter}');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(fixture.componentInstance.chosen).toEqual([]);
+    expect(labels().map((label) => label.textContent?.trim())).toEqual(['Food', 'Ride-hailing']);
+
+    held.answer([CATEGORIES[1]!, { id: 'rides', label: 'Rides abroad', avatar: null }]);
+
+    await expect.poll(() => fixture.componentInstance.chosen.length).toBe(1);
+    expect(fixture.componentInstance.chosen).toEqual(['rides']);
+  });
+
+  it('wait in the search field of a sheet too', async () => {
+    await page.viewport(393, 852);
+    const held = heldSource();
+    const fixture = TestBed.createComponent(Categories);
+    fixture.componentInstance.source.set(held.source);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await tap(control());
+    await expect.poll(() => layer()?.hasAttribute('data-open') ?? false).toBe(true);
+    held.answer(CATEGORIES);
+    await expect.poll(() => labels().length).toBe(2);
+    layer()!.querySelector<HTMLInputElement>('[data-part="search-input"]')!.focus();
+
+    await userEvent.keyboard('Ride{ArrowDown}{Enter}');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(fixture.componentInstance.chosen).toEqual([]);
+
+    held.answer([CATEGORIES[1]!]);
+
+    await expect.poll(() => fixture.componentInstance.chosen.length).toBe(1);
+    expect(fixture.componentInstance.chosen).toEqual(['ride']);
+  });
+});
+
 /** A source that answers when the test says so: each search waits for the next answer. */
 function heldSource() {
   let settle: ((items: readonly Entity[]) => void) | null = null;
@@ -156,13 +253,7 @@ async function open(source?: EntitySource) {
   fixture.detectChanges();
   await fixture.whenStable();
 
-  const rect = control().getBoundingClientRect();
-  const frame = window.frameElement?.getBoundingClientRect();
-  const scale = frame === undefined ? 1 : frame.width / window.innerWidth;
-  const x = (frame?.left ?? 0) + (rect.left + Math.min(20, rect.width / 2)) * scale;
-  const y = (frame?.top ?? 0) + (rect.top + rect.height / 2) * scale;
-  await cdp().send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  await cdp().send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await tap(control());
   await expect.poll(() => layer()?.hasAttribute('data-open') ?? false).toBe(true);
   await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
   for (let index = 0; index < 3; index += 1) {
@@ -170,4 +261,14 @@ async function open(source?: EntitySource) {
   }
 
   return fixture;
+}
+
+async function tap(element: HTMLElement) {
+  const rect = element.getBoundingClientRect();
+  const frame = window.frameElement?.getBoundingClientRect();
+  const scale = frame === undefined ? 1 : frame.width / window.innerWidth;
+  const x = (frame?.left ?? 0) + (rect.left + Math.min(20, rect.width / 2)) * scale;
+  const y = (frame?.top ?? 0) + (rect.top + rect.height / 2) * scale;
+  await cdp().send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await cdp().send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }

@@ -213,7 +213,7 @@
     },
     "refresh": {
       "attribute": "data-loading on content, or on the list in a sheet",
-      "reason": "A new query with rows already on screen keeps those rows, through the typing pause and while the request travels, dimmed once the indicator is drawn, with aria-busy on the listbox, and swaps them when the answer arrives. Replacing them with the skeleton, or emptying the list, on every keystroke is the flicker the loading-states skill names; the skeleton answers only a list with nothing painted."
+      "reason": "A new query with rows already on screen keeps those rows, through the typing pause and while the request travels, dimmed once the indicator is drawn, with aria-busy on the listbox, and swaps them when the answer arrives. Replacing them with the skeleton, or emptying the list, on every keystroke is the flicker the loading-states skill names; the skeleton answers only a list with nothing painted. The arrows and Enter pressed meanwhile, in the field or in the sheet, wait for the answer and act on it in order (entityPickerHoldsKeys and replayEntityPickerKeys in @slotted/core/entity-picker): acted on the kept rows, they chose an option that does not match the text in the field."
     },
     "timing": {
       "delay": 200,

@@ -22,8 +22,15 @@ export function handleSheetKey(
   const source = event.nativeEvent;
   const intent = INTENTS[event.key];
 
+  const held = picker.holdsKeys ? picker.heldKeys.current : null;
+
   if (intent !== undefined) {
     event.preventDefault();
+    if (held !== null) {
+      held.push({ type: 'move', intent });
+      return true;
+    }
+
     const options = picker.options;
     const next = moveIndex({
       enabled: options.map((option) => !option.disabled),
@@ -35,7 +42,15 @@ export function handleSheetKey(
     return true;
   }
 
-  if (event.key !== 'Enter' || picker.highlighted === null) return false;
+  if (event.key !== 'Enter') return false;
+
+  if (held !== null && (picker.highlighted !== null || held.length > 0)) {
+    event.preventDefault();
+    held.push({ type: 'activate' });
+    return true;
+  }
+
+  if (picker.highlighted === null) return false;
 
   event.preventDefault();
   picker.activate(picker.highlighted, 'keyboard', source);

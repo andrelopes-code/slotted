@@ -25,8 +25,14 @@ export type {
   EntitySource,
   LocalEntitySourceOptions,
 } from './entity-picker';
-export { entityPickerKey } from './keys';
-export type { EntityPickerKeyAction, EntityPickerKeyInput } from './keys';
+export { entityPickerHoldsKeys, entityPickerKey, replayEntityPickerKeys } from './keys';
+export type {
+  EntityPickerHeldKey,
+  EntityPickerHeldStep,
+  EntityPickerKeyAction,
+  EntityPickerKeyInput,
+  EntityPickerReplayInput,
+} from './keys';
 export { createEntityResolver, createEntitySearch } from './search';
 export type {
   EntityResolution,

@@ -174,6 +174,7 @@ export function EntityPickerControl() {
   const handleKey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (picker.disabled) return;
     const input = event.currentTarget;
+    const held = picker.holdsKeys ? picker.heldKeys.current : [];
     const action = entityPickerKey({
       key: event.key,
       altKey: event.altKey,
@@ -183,7 +184,8 @@ export function EntityPickerControl() {
       open: picker.open,
       selectionMode: multiple ? 'multiple' : 'single',
       readOnly: picker.readOnly,
-      highlighted: picker.highlighted !== null,
+      /* Enter after an arrow that waits for the answer waits too. */
+      highlighted: picker.highlighted !== null || held.length > 0,
       empty: input.value === '',
       caretAtStart: input.selectionStart === 0 && input.selectionEnd === 0,
       chips: chosen.length,
@@ -205,11 +207,15 @@ export function EntityPickerControl() {
         return;
       case 'move':
         event.preventDefault();
-        move(action.intent, source);
+        if (picker.holdsKeys) held.push(action);
+        else move(action.intent, source);
         return;
       case 'activate':
         event.preventDefault();
-        if (picker.highlighted !== null) picker.activate(picker.highlighted, 'keyboard', source);
+        if (picker.holdsKeys) held.push(action);
+        else if (picker.highlighted !== null) {
+          picker.activate(picker.highlighted, 'keyboard', source);
+        }
         return;
       case 'revert':
         event.preventDefault();

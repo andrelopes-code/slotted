@@ -9,7 +9,9 @@
  * as in `multi-select`.
  */
 
+import { moveIndex } from '../collection/navigation';
 import type { MoveIntent } from '../collection/navigation';
+import type { EntitySearchState } from './search';
 
 export interface EntityPickerKeyInput {
   readonly key: string;
@@ -96,4 +98,65 @@ export function entityPickerKey(input: EntityPickerKeyInput): EntityPickerKeyAct
     default:
       return NONE;
   }
+}
+
+/** A key that waits for the answer to the query in the field. */
+export type EntityPickerHeldKey =
+  { readonly type: 'move'; readonly intent: MoveIntent } | { readonly type: 'activate' };
+
+/** What a held key does once the answer is on screen. */
+export type EntityPickerHeldStep =
+  | { readonly type: 'highlight'; readonly key: string }
+  | { readonly type: 'activate'; readonly key: string };
+
+export interface EntityPickerReplayInput {
+  readonly keys: readonly EntityPickerHeldKey[];
+  /** The options of the answer, in order. */
+  readonly options: readonly { readonly key: string; readonly disabled: boolean }[];
+  readonly highlighted: string | null;
+  readonly loop: boolean;
+  readonly selectionMode: 'single' | 'multiple';
+}
+
+/**
+ * Whether the arrows and Enter wait. While a new query waits for its delay
+ * and travels, the rows on screen are the previous answer's: a key acted on
+ * them chose an option that does not match the text in the field.
+ */
+export function entityPickerHoldsKeys(search: EntitySearchState): boolean {
+  return !search.answered && (search.status === 'waiting' || search.status === 'loading');
+}
+
+/**
+ * The held keys, in order, on the answer that arrived: each arrow moves the
+ * highlight from where the one before left it, and Enter takes it. A single
+ * picker closes on its choice, so the keys after it are dropped.
+ */
+export function replayEntityPickerKeys(input: EntityPickerReplayInput): EntityPickerHeldStep[] {
+  const enabled = input.options.map((option) => !option.disabled);
+  const steps: EntityPickerHeldStep[] = [];
+  let highlighted = input.highlighted;
+
+  for (const held of input.keys) {
+    if (held.type === 'activate') {
+      if (highlighted === null) continue;
+
+      steps.push({ type: 'activate', key: highlighted });
+      if (input.selectionMode === 'single') break;
+      continue;
+    }
+
+    const next = moveIndex({
+      enabled,
+      from: input.options.findIndex((option) => option.key === highlighted),
+      intent: held.intent,
+      loop: input.loop,
+    });
+    if (next < 0) continue;
+
+    highlighted = input.options[next]!.key;
+    steps.push({ type: 'highlight', key: highlighted });
+  }
+
+  return steps;
 }
