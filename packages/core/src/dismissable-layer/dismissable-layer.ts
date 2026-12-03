@@ -165,6 +165,13 @@ interface DocumentStack {
    */
   pressStart: EventTarget | null;
   /**
+   * The layers that stood when the pointer went down, for the same layers. A
+   * tap that opens a sheet on focus raises its backdrop under the finger, and
+   * the tap's own click lands there: a layer counts a pointer's click only
+   * when it stood at that pointer's press.
+   */
+  pressed: ReadonlySet<Layer> | null;
+  /**
    * How many `popstate` events are the stack's own doing — a `history.back()`
    * that takes a closed layer's entry away — and not the reader's gesture.
    */
@@ -219,7 +226,13 @@ function documentStack(doc: Document): DocumentStack {
   const existing = stacks.get(doc);
   if (existing) return existing;
 
-  const state: DocumentStack = { layers: [], pressStart: null, ownPops: 0, detach: () => {} };
+  const state: DocumentStack = {
+    layers: [],
+    pressStart: null,
+    pressed: null,
+    ownPops: 0,
+    detach: () => {},
+  };
 
   const onKeyDown = (event: Event) => handleKeyDown(state, event as KeyboardEvent);
   const onPress = (event: Event) => handlePress(state, event);
@@ -306,9 +319,16 @@ function handleKeyDown(state: DocumentStack, event: KeyboardEvent) {
 }
 
 function handlePress(state: DocumentStack, event: Event) {
-  if (event.type === 'pointerdown') state.pressStart = event.target;
+  if (event.type === 'pointerdown') {
+    state.pressStart = event.target;
+    state.pressed = new Set(state.layers);
+  }
   const began = event.type === 'click' ? state.pressStart : null;
-  if (event.type === 'click') state.pressStart = null;
+  const pressed = event.type === 'click' ? state.pressed : null;
+  if (event.type === 'click') {
+    state.pressStart = null;
+    state.pressed = null;
+  }
 
   /* Top down, so a submenu is asked before the menu it opened from. */
   for (const layer of [...state.layers].reverse()) {
@@ -321,12 +341,24 @@ function handlePress(state: DocumentStack, event: Event) {
     const counts =
       event.type === wanted &&
       outside !== false &&
+      (event.type !== 'click' || stoodAtPress(layer, event, pressed)) &&
       (typeof outside !== 'function' || outside(event.target, event));
     if (counts && !request(layer, 'outsidePress', event)) return;
 
     /* A modal layer covers the layers under it: a press outside it is not a press on them. */
     if (layer.options.modal === true) return;
   }
+}
+
+/**
+ * Whether a click may close a layer: one a pointer made counts only when the
+ * layer stood as that pointer went down. A click no pointer made — a key's, a
+ * script's, `detail` 0 — began nowhere and counts.
+ */
+function stoodAtPress(layer: Layer, event: Event, pressed: ReadonlySet<Layer> | null): boolean {
+  const byPointer = 'detail' in event && typeof event.detail === 'number' && event.detail > 0;
+
+  return !byPointer || pressed?.has(layer) === true;
 }
 
 function handleFocusIn(state: DocumentStack, event: Event) {

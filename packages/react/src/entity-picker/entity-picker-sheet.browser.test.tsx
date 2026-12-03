@@ -41,6 +41,31 @@ describe('the list of an entity picker on a phone', () => {
     expect(panel.querySelector('[data-part="footer"]')).toBeNull();
   });
 
+  /* The tap's click lands on the backdrop that rose under the finger, and read as a press
+     outside although the sheet was not open when the finger went down. */
+  it('stays open after the tap on the field that opened it on focus', async () => {
+    await page.viewport(390, 800);
+    render(
+      <EntityPicker
+        aria-label="Category"
+        items={[
+          { id: 'food', label: 'Food' },
+          { id: 'ride', label: 'Ride-hailing' },
+        ]}
+        openOn="focus"
+        presentation="auto"
+      />,
+    );
+
+    await tap(control());
+    await vi.waitFor(() => expect(layer()?.hasAttribute('data-open')).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    expect(layer()?.hasAttribute('data-open')).toBe(true);
+    expect(layer()!.dataset['presentation']).toBe('sheet');
+    expect(control().getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('closes on a choice of a single picker, the field showing the name', async () => {
     const onValueChange = vi.fn();
     render(<Owners onValueChange={onValueChange} />);

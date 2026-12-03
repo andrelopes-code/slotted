@@ -492,6 +492,39 @@ describe('createDismissableLayer', () => {
     });
 
     /**
+     * A tap on a field that opens a sheet on focus: the sheet rises under the
+     * finger before the finger lifts, and the tap's own click lands outside it.
+     */
+    it('ignores the click of a pointer that went down before the layer stood', () => {
+      element('page').dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      const layer = recorder();
+      const handle = createDismissableLayer(element('parent'), {
+        ...layer,
+        outsidePressEvent: 'click',
+      });
+
+      element('page').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      expect(layer.reasons).toEqual([]);
+
+      element('page').dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      element('page').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      expect(layer.reasons).toEqual(['outsidePress']);
+      handle.destroy();
+    });
+
+    it('counts a click that no pointer made', () => {
+      const layer = recorder();
+      const handle = createDismissableLayer(element('parent'), {
+        ...layer,
+        outsidePressEvent: 'click',
+      });
+
+      element('page').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+      expect(layer.reasons).toEqual(['outsidePress']);
+      handle.destroy();
+    });
+
+    /**
      * DG1. A dialog's node is a frame — a scrim and a viewport around the
      * panel — and a press on the scrim landed inside the node, so the scrim
      * was never a way out. The frame still carries the depth and the `inert`
