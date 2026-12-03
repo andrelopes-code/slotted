@@ -8,6 +8,7 @@ export type {
   DatePickerHandle,
   DatePickerMonthProps,
   DatePickerPlacement,
+  DatePickerPresentation,
   DatePickerProps,
   DatePickerRootProps,
   DatePickerSize,

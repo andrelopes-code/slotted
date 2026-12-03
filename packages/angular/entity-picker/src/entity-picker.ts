@@ -31,11 +31,13 @@ import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlAvatar } from '@slotted/angular/avatar';
+import { SlButton } from '@slotted/angular/button';
 import { SlField } from '@slotted/angular/field';
 import { SlHighlight } from '@slotted/angular/highlight';
 import { SlSelect, SlSelectItem } from '@slotted/angular/select';
 import {
   createRowMetrics,
+  listViewport,
   moveIndex,
   offsetForIndex,
   virtualWindow,
@@ -65,6 +67,8 @@ import type {
   EntitySearchState,
   EntitySource,
 } from '@slotted/core/entity-picker';
+import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { createArrowNavigation, createRemovalFocus } from '@slotted/core/focus';
 import type { ArrowNavigationHandle, RemovalFocusHandle } from '@slotted/core/focus';
 import {
@@ -83,6 +87,7 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle } from '@slotted/core/presence';
 import { markStuckWithin } from '@slotted/core/sticky-header';
 import { createControllable } from '@slotted/core/state';
+import { controlLabel } from '@slotted/core/text';
 import type { ChangeRequest } from '@slotted/core/state';
 
 import { injectEntityPickerDefaults } from './entity-picker-defaults';
@@ -95,6 +100,7 @@ import type {
   EntityPickerOpenReason,
   EntityPickerOptionContext,
   EntityPickerOverflow,
+  EntityPickerPresentation,
   EntityPickerScope,
   EntityPickerScopeReason,
   EntityPickerSelectionMode,
@@ -213,12 +219,22 @@ const OVERSCAN = 6;
   exportAs: 'slEntityPicker',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet, SlAvatar, SlGlyph, SlHighlight, SlIcon, SlSelect, SlSelectItem],
+  imports: [
+    NgTemplateOutlet,
+    SlAvatar,
+    SlButton,
+    SlGlyph,
+    SlHighlight,
+    SlIcon,
+    SlSelect,
+    SlSelectItem,
+  ],
   styleUrls: [
     '../../../styles/src/entity-picker/entity-picker.css',
     '../../../styles/src/tag/tag.css',
     '../../../styles/src/spinner/spinner.css',
     '../../../styles/src/skeleton/skeleton.css',
+    '../../../styles/src/sheet/sheet.css',
   ],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlEntityPicker), multi: true },
@@ -469,6 +485,186 @@ const OVERSCAN = 6;
       />
     </ng-template>
 
+    <!-- The listbox's rows: the anchored popup's surface, or the list of the sheet. -->
+    <ng-template #rows>
+      @if (!(failed() && search().items.length === 0)) {
+        @for (section of sections().sections; track section.key) {
+          @if (sections().headings) {
+            <div
+              data-part="group"
+              data-part-group=""
+              role="group"
+              [attr.aria-labelledby]="contentId + '-' + section.key"
+            >
+              <div
+                data-part="group-label"
+                data-part-group-label=""
+                [id]="contentId + '-' + section.key"
+              >
+                {{ section.label }}
+              </div>
+              @for (entity of section.entities; track entity.id) {
+                <ng-container
+                  [ngTemplateOutlet]="row"
+                  [ngTemplateOutletContext]="{ $implicit: entity }"
+                />
+              }
+            </div>
+          } @else if (!windowing()) {
+            @for (entity of section.entities; track entity.id) {
+              <ng-container
+                [ngTemplateOutlet]="row"
+                [ngTemplateOutletContext]="{ $implicit: entity }"
+              />
+            }
+          }
+        }
+        @if (windowing()) {
+          <div
+            aria-hidden="true"
+            style="grid-column: 1 / -1"
+            [style.block-size.px]="spacerBefore()"
+          ></div>
+          @for (item of windowEntities(); track item.entity.id) {
+            <ng-container
+              [ngTemplateOutlet]="row"
+              [ngTemplateOutletContext]="{ $implicit: item.entity, position: item.position }"
+            />
+          }
+          <div
+            aria-hidden="true"
+            style="grid-column: 1 / -1"
+            [style.block-size.px]="spacerAfter()"
+          ></div>
+        }
+      }
+      @if (firstPage() && search().indicator) {
+        <div data-part="placeholder" data-part-placeholder="" aria-hidden="true">
+          @for (row of [0, 1, 2]; track row) {
+            <div>
+              <span
+                data-ui="skeleton"
+                data-ui-skeleton=""
+                data-part="root"
+                data-part-root=""
+                data-shape="circle"
+                data-size="xs"
+                data-loading
+              ></span>
+              <span
+                data-ui="skeleton"
+                data-ui-skeleton=""
+                data-part="root"
+                data-part-root=""
+                data-shape="text"
+                data-loading
+              ></span>
+              <span
+                data-ui="skeleton"
+                data-ui-skeleton=""
+                data-part="root"
+                data-part-root=""
+                data-shape="text"
+                data-loading
+              ></span>
+            </div>
+          }
+        </div>
+      }
+      @if (search().loadingMore && search().indicator) {
+        <div data-part="more" data-part-more="" aria-hidden="true">
+          <div>
+            <span
+              data-ui="skeleton"
+              data-ui-skeleton=""
+              data-part="root"
+              data-part-root=""
+              data-shape="circle"
+              data-size="xs"
+              data-loading
+            ></span>
+            <span
+              data-ui="skeleton"
+              data-ui-skeleton=""
+              data-part="root"
+              data-part-root=""
+              data-shape="text"
+              data-loading
+            ></span>
+            <span
+              data-ui="skeleton"
+              data-ui-skeleton=""
+              data-part="root"
+              data-part-root=""
+              data-shape="text"
+              data-loading
+            ></span>
+          </div>
+        </div>
+      }
+      <div data-sentinel></div>
+      @if (offerCreate()) {
+        <div
+          role="option"
+          data-part="item"
+          data-part-item=""
+          data-create
+          aria-selected="false"
+          [attr.data-value]="CREATE"
+          [id]="optionId(CREATE)"
+          [attr.data-current]="highlightedValue() === CREATE ? '' : null"
+          [attr.data-loading]="creating() ? '' : null"
+          (pointerdown)="keepFocus($event)"
+          (pointerenter)="setHighlighted(CREATE, 'pointer', $event)"
+          (click)="activate(CREATE, 'pointer', $event)"
+        >
+          <span data-part="media" data-part-media="" aria-hidden="true"
+            ><span slIcon><svg slGlyph name="plus"></svg></span
+          ></span>
+          <span data-part="label" data-part-label="">{{ createText() }}</span>
+        </div>
+      }
+      @if (failed()) {
+        <div data-part="error" data-part-error="">
+          <span data-part="error-mark" data-part-error-mark="" aria-hidden="true"
+            ><span slIcon><svg slGlyph name="circle-alert"></svg></span
+          ></span>
+          <span data-part="error-title" data-part-error-title="">{{ t('error') }}</span>
+          <span data-part="error-hint" data-part-error-hint="">{{ t('errorHint') }}</span>
+        </div>
+        <div
+          role="option"
+          data-part="item"
+          data-part-item=""
+          data-retry
+          aria-selected="false"
+          [attr.data-value]="RETRY"
+          [id]="optionId(RETRY)"
+          [attr.data-current]="highlightedValue() === RETRY ? '' : null"
+          (pointerdown)="keepFocus($event)"
+          (pointerenter)="setHighlighted(RETRY, 'pointer', $event)"
+          (click)="activate(RETRY, 'pointer', $event)"
+        >
+          <span data-part="media" data-part-media="" aria-hidden="true"
+            ><span slIcon><svg slGlyph name="rotate-ccw"></svg></span
+          ></span>
+          <span data-part="label" data-part-label="">{{ t('retry') }}</span>
+        </div>
+      }
+      @if (showEmpty()) {
+        <div data-part="empty" data-part-empty="">{{ t('empty') }}</div>
+      }
+      <div
+        data-part="status"
+        data-part-status=""
+        role="status"
+        aria-live="polite"
+        [attr.data-loading]="waiting() ? '' : null"
+      >
+        {{ statusMessage() }}
+      </div>
+    </ng-template>
+
     <ng-template #layer>
       <div
         data-ui="entity-picker"
@@ -478,186 +674,103 @@ const OVERSCAN = 6;
         data-align="start"
         [attr.data-size]="resolvedSize()"
         [attr.data-width]="resolvedWidth()"
-        [attr.data-open]="isOpen() && positioned() ? '' : null"
+        [attr.data-open]="isOpen() && (positioned() || sheet()) ? '' : null"
+        [attr.data-presentation]="sheet() ? 'sheet' : 'popover'"
+        [attr.data-sheet]="sheet() ? 'panel' : null"
         [attr.inert]="isOpen() ? null : ''"
       >
-        <div
-          data-part="content"
-          data-part-content=""
-          role="listbox"
-          [id]="contentId"
-          [attr.aria-label]="ariaLabel() ?? null"
-          [attr.aria-multiselectable]="multiple() ? true : null"
-          [attr.aria-busy]="search().status === 'loading' ? true : null"
-          [attr.data-loading]="refreshing() ? '' : null"
-        >
-          @if (!(failed() && search().items.length === 0)) {
-            @for (section of sections().sections; track section.key) {
-              @if (sections().headings) {
-                <div
-                  data-part="group"
-                  data-part-group=""
-                  role="group"
-                  [attr.aria-labelledby]="contentId + '-' + section.key"
-                >
-                  <div
-                    data-part="group-label"
-                    data-part-group-label=""
-                    [id]="contentId + '-' + section.key"
-                  >
-                    {{ section.label }}
-                  </div>
-                  @for (entity of section.entities; track entity.id) {
-                    <ng-container
-                      [ngTemplateOutlet]="row"
-                      [ngTemplateOutletContext]="{ $implicit: entity }"
-                    />
+        @if (sheet()) {
+          <div aria-hidden="true" data-part="backdrop" data-part-backdrop=""></div>
+          <div
+            data-part="content"
+            data-part-content=""
+            role="dialog"
+            aria-modal="true"
+            data-sheet-panel=""
+            [attr.aria-labelledby]="contentId + '-heading'"
+          >
+            <span aria-hidden="true" data-part="grip" data-part-grip=""></span>
+            <div data-part="header" data-part-header="">
+              <div data-part="title" data-part-title="" [id]="contentId + '-heading'">
+                {{ heading() }}
+              </div>
+              <div data-part="search" data-part-search="">
+                <span data-part="search-icon" data-part-search-icon="" aria-hidden="true">
+                  @if (search().indicator && search().status === 'loading') {
+                    <!-- The answer to the query is travelling: the ring stands where the glass stood. A next page is said by the row at the list's foot. -->
+                    <span data-ui="spinner" data-ui-spinner=""
+                      ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="8.875" />
+                        <circle cx="12" cy="12" r="8.875" pathLength="100" /></svg
+                    ></span>
+                  } @else {
+                    <span slIcon><svg slGlyph name="search"></svg></span>
                   }
-                </div>
-              } @else if (!windowing()) {
-                @for (entity of section.entities; track entity.id) {
-                  <ng-container
-                    [ngTemplateOutlet]="row"
-                    [ngTemplateOutletContext]="{ $implicit: entity }"
-                  />
-                }
-              }
-            }
-            @if (windowing()) {
-              <div
-                aria-hidden="true"
-                style="grid-column: 1 / -1"
-                [style.block-size.px]="spacerBefore()"
-              ></div>
-              @for (item of windowEntities(); track item.entity.id) {
-                <ng-container
-                  [ngTemplateOutlet]="row"
-                  [ngTemplateOutletContext]="{ $implicit: item.entity, position: item.position }"
+                </span>
+                <input
+                  type="text"
+                  role="combobox"
+                  data-part="search-input"
+                  data-part-search-input=""
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-expanded="true"
+                  aria-autocomplete="list"
+                  [attr.aria-controls]="contentId"
+                  [attr.aria-activedescendant]="activeDescendant()"
+                  [attr.aria-label]="t('search')"
+                  [placeholder]="t('searchPlaceholder')"
+                  [value]="query()"
+                  (input)="onSheetSearchInput($event)"
+                  (keydown)="onSheetSearchKeyDown($event)"
                 />
-              }
-              <div
-                aria-hidden="true"
-                style="grid-column: 1 / -1"
-                [style.block-size.px]="spacerAfter()"
-              ></div>
-            }
-          }
-          @if (firstPage() && search().indicator) {
-            <div data-part="placeholder" data-part-placeholder="" aria-hidden="true">
-              @for (row of [0, 1, 2]; track row) {
-                <div>
-                  <span
-                    data-ui="skeleton"
-                    data-ui-skeleton=""
-                    data-part="root"
-                    data-part-root=""
-                    data-shape="circle"
-                    data-size="xs"
-                    data-loading
-                  ></span>
-                  <span
-                    data-ui="skeleton"
-                    data-ui-skeleton=""
-                    data-part="root"
-                    data-part-root=""
-                    data-shape="text"
-                    data-loading
-                  ></span>
-                  <span
-                    data-ui="skeleton"
-                    data-ui-skeleton=""
-                    data-part="root"
-                    data-part-root=""
-                    data-shape="text"
-                    data-loading
-                  ></span>
-                </div>
-              }
-            </div>
-          }
-          @if (search().loadingMore && search().indicator) {
-            <div data-part="more" data-part-more="" aria-hidden="true">
-              <div>
-                <span
-                  data-ui="skeleton"
-                  data-ui-skeleton=""
-                  data-part="root"
-                  data-part-root=""
-                  data-shape="circle"
-                  data-size="xs"
-                  data-loading
-                ></span>
-                <span
-                  data-ui="skeleton"
-                  data-ui-skeleton=""
-                  data-part="root"
-                  data-part-root=""
-                  data-shape="text"
-                  data-loading
-                ></span>
-                <span
-                  data-ui="skeleton"
-                  data-ui-skeleton=""
-                  data-part="root"
-                  data-part-root=""
-                  data-shape="text"
-                  data-loading
-                ></span>
               </div>
             </div>
-          }
-          <div data-sentinel></div>
-          @if (offerCreate()) {
             <div
-              role="option"
-              data-part="item"
-              data-part-item=""
-              data-create
-              aria-selected="false"
-              [attr.data-value]="CREATE"
-              [id]="optionId(CREATE)"
-              [attr.data-current]="highlightedValue() === CREATE ? '' : null"
-              [attr.data-loading]="creating() ? '' : null"
-              (pointerdown)="keepFocus($event)"
-              (pointerenter)="setHighlighted(CREATE, 'pointer', $event)"
-              (click)="activate(CREATE, 'pointer', $event)"
+              data-part="list"
+              data-part-list=""
+              role="listbox"
+              tabindex="-1"
+              [id]="contentId"
+              [attr.aria-label]="ariaLabel() ?? null"
+              [attr.aria-labelledby]="ariaLabel() === undefined ? contentId + '-heading' : null"
+              [attr.aria-multiselectable]="multiple() ? true : null"
+              [attr.aria-activedescendant]="activeDescendant()"
+              [attr.aria-busy]="search().status === 'loading' ? true : null"
+              [attr.data-loading]="refreshing() ? '' : null"
+              (keydown)="onListKeyDown($event)"
             >
-              <span data-part="media" data-part-media="" aria-hidden="true"
-                ><span slIcon><svg slGlyph name="plus"></svg></span
-              ></span>
-              <span data-part="label" data-part-label="">{{ createText() }}</span>
+              <ng-container [ngTemplateOutlet]="rows" />
             </div>
-          }
-          @if (failed()) {
-            <div data-part="error" data-part-error="">
-              <span slIcon><svg slGlyph name="circle-alert"></svg></span>{{ t('error') }}
-            </div>
-            <div
-              role="option"
-              data-part="item"
-              data-part-item=""
-              data-retry
-              aria-selected="false"
-              [attr.data-value]="RETRY"
-              [id]="optionId(RETRY)"
-              [attr.data-current]="highlightedValue() === RETRY ? '' : null"
-              (pointerdown)="keepFocus($event)"
-              (pointerenter)="setHighlighted(RETRY, 'pointer', $event)"
-              (click)="activate(RETRY, 'pointer', $event)"
-            >
-              <span data-part="media" data-part-media="" aria-hidden="true"
-                ><span slIcon><svg slGlyph name="rotate-ccw"></svg></span
-              ></span>
-              <span data-part="label" data-part-label="">{{ t('retry') }}</span>
-            </div>
-          }
-          @if (showEmpty()) {
-            <div data-part="empty" data-part-empty="">{{ t('empty') }}</div>
-          }
-          <div data-part="status" data-part-status="" role="status" aria-live="polite">
-            {{ statusMessage() }}
+            @if (multiple()) {
+              <footer data-part="footer" data-part-footer="">
+                <button
+                  slButton
+                  type="button"
+                  fullWidth
+                  tone="secondary"
+                  variant="outline"
+                  (click)="done($event)"
+                >
+                  {{ t('done') }}
+                </button>
+              </footer>
+            }
           </div>
-        </div>
+        } @else {
+          <div
+            data-part="content"
+            data-part-content=""
+            role="listbox"
+            [id]="contentId"
+            [attr.aria-label]="ariaLabel() ?? null"
+            [attr.aria-multiselectable]="multiple() ? true : null"
+            [attr.aria-busy]="search().status === 'loading' ? true : null"
+            [attr.data-loading]="refreshing() ? '' : null"
+          >
+            <ng-container [ngTemplateOutlet]="rows" />
+          </div>
+        }
       </div>
     </ng-template>
 
@@ -814,6 +927,8 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   readonly loop = input(undefined, { transform: SlEntityPicker.flag });
   readonly highlightMatch = input(undefined, { transform: SlEntityPicker.flag });
   readonly portal = input(undefined, { transform: SlEntityPicker.flag });
+  /** `auto` is a bottom sheet on a phone (`EntityPickerPresentation`). Defaults to the provider, then `auto`. */
+  readonly presentation = input<EntityPickerPresentation | undefined>(undefined);
   readonly fullWidth = input(undefined, { transform: SlEntityPicker.flag });
   readonly disabled = input(undefined, { transform: SlEntityPicker.flag });
   readonly readOnly = input(undefined, { transform: SlEntityPicker.flag });
@@ -861,6 +976,12 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   private unmarkStuck: (() => void) | null = null;
   private portalRoot: PortalRootHandle | null = null;
   private positionerHandle: PositionerHandle | null = null;
+  /** The bottom sheet the layer is on a phone, which outlives the open state by its way out. */
+  private sheetHandle: Sheet | null = null;
+  private sheetPanel: HTMLElement | null = null;
+  /** The sheet gives focus back to the field as its layer goes: a key closed it. */
+  private refocus = false;
+  private readonly phone = signal(false);
   private layer: DismissableLayerHandle | null = null;
   private presence: PresenceHandle | null = null;
   private observer: IntersectionObserver | null = null;
@@ -988,14 +1109,15 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   readonly sections = computed(() => {
     this.version();
     const search = this.search();
-    const results = search.answered || search.status === 'loading' ? search.items : EMPTY;
     return entitySections({
       query: this.query(),
       scope: this.scope(),
       chosen: this.multiple() ? this.cache.pick(this.chosen()) : EMPTY,
       favorites: this.favorites(),
       recent: this.recent(),
-      results: search.status === 'error' || search.status === 'short' ? search.items : results,
+      /* The last answer stays while the next query waits and travels: a list emptied on each
+         keystroke left the reader in front of nothing, and the answer landed from nowhere. */
+      results: search.items,
       searchedEmpty: this.resolvedMinQuery() === 0,
       labels: {
         chosen: this.t('chosen'),
@@ -1070,18 +1192,31 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     );
   });
 
+  /** The rows of a wait say it to the eye; the status keeps saying it to a screen reader. */
+  protected readonly waiting = computed(() => {
+    const search = this.search();
+    return search.indicator && (this.firstPage() || search.loadingMore);
+  });
+
   readonly statusMessage = computed(() => {
     const search = this.search();
     if (search.status === 'short') {
       return this.t('minQuery', { count: this.resolvedMinQuery() });
     }
     if (search.status === 'error') return '';
-    if (search.indicator && (this.firstPage() || search.loadingMore)) return this.t('loading');
+    if (this.waiting()) return this.t('loading');
     if (search.status === 'ready' && this.query() !== '') {
       return this.t('count', { count: search.total ?? search.items.length });
     }
     return '';
   });
+
+  /** The list is a bottom sheet: `presentation="auto"`, on a phone. */
+  readonly sheet = computed(
+    () => (this.presentation() ?? this.defaults.presentation) === 'auto' && this.phone(),
+  );
+  /** The words that head the sheet: the label of the control, as a reader hears it. */
+  protected readonly heading = signal('');
 
   readonly activeDescendant = computed(() => {
     const held = this.highlightedValue();
@@ -1230,7 +1365,10 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
       untracked(() => this.observeRows());
     });
 
-    afterNextRender(() => this.wireChips());
+    afterNextRender(() => {
+      this.wireChips();
+      destroyRef.onDestroy(watchMedia(SHEET_QUERY, (matches) => this.phone.set(matches)));
+    });
 
     destroyRef.onDestroy(() => {
       this.session.dispose();
@@ -1298,6 +1436,11 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     this.inputRef()?.nativeElement.focus({ preventScroll: true });
   }
 
+  /** In a sheet the field is behind the scrim, and focus on it raises the keyboard. */
+  private focusUnlessSheet() {
+    if (!this.sheet()) this.focus();
+  }
+
   /** Asks the source again for the current query. */
   refresh() {
     this.session.refresh();
@@ -1342,15 +1485,19 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     if (root === null || flat === null || metrics === undefined) return;
     const index = flat.findIndex((entity) => entity.id === key);
     if (index < 0) return;
-    root.scrollTop = offsetForIndex({
+
+    const scroller = this.sheet() ? this.layerNode : null;
+    const current = listViewport(root, scroller);
+    const target = offsetForIndex({
       index,
       itemCount: flat.length,
       metrics,
-      scrollOffset: root.scrollTop,
-      viewportSize: root.clientHeight,
+      scrollOffset: current.offset,
+      viewportSize: current.size,
       align: 'nearest',
     });
-    this.viewport.set({ offset: root.scrollTop, size: root.clientHeight });
+    (scroller ?? root).scrollTop += target - current.offset;
+    this.viewport.set(listViewport(root, scroller));
   }
 
   /** The scroll and the size of the list, and the size of each option drawn. */
@@ -1358,11 +1505,14 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     this.unwatchViewport?.();
     const root = this.surfaceNode;
     if (root === null) return;
-    const read = () => this.viewport.set({ offset: root.scrollTop, size: root.clientHeight });
+    /* A sheet's list scrolls as one with its layer, under the header and above the footer. */
+    const scroller = this.sheet() ? this.layerNode : null;
+    const source = scroller ?? root;
+    const read = () => this.viewport.set(listViewport(root, scroller));
     read();
-    root.addEventListener('scroll', read, { passive: true });
+    source.addEventListener('scroll', read, { passive: true });
     const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
-    sized?.observe(root);
+    sized?.observe(source);
     this.rowObserver =
       typeof ResizeObserver === 'undefined'
         ? null
@@ -1378,7 +1528,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
             if (changed) this.measured.update((count) => count + 1);
           });
     this.unwatchViewport = () => {
-      root.removeEventListener('scroll', read);
+      source.removeEventListener('scroll', read);
       sized?.disconnect();
       this.rowObserver?.disconnect();
       this.rowObserver = null;
@@ -1450,13 +1600,13 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   activate(key: string, reason: EntityPickerValueReason, source?: Event) {
     if (key === RETRY_OPTION) {
       this.session.retry();
-      this.focus();
+      this.focusUnlessSheet();
       return;
     }
     if (key === CREATE_OPTION) {
       this.makeEntity(reason, source);
       if (!this.multiple()) this.setOpen(false, 'select', source);
-      this.focus();
+      this.focusUnlessSheet();
       return;
     }
     const entity = this.cache.get(key);
@@ -1579,12 +1729,61 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     this.onTouched();
     const next = event.relatedTarget;
     const control = this.controlRef().nativeElement;
-    if (next instanceof Node && (this.surfaceNode?.contains(next) || control.contains(next)))
-      return;
+    /* A sheet's panel holds its own search field beside the list. */
+    const inside = this.sheet() ? this.layerNode : this.surfaceNode;
+    if (next instanceof Node && (inside?.contains(next) || control.contains(next))) return;
     const began = pressOrigin(control.ownerDocument);
-    if (began instanceof Node && this.surfaceNode?.contains(began) === true) return;
+    if (began instanceof Node && inside?.contains(began) === true) return;
     this.settle(event);
     if (this.isOpen()) this.setOpen(false, 'blur', event);
+  }
+
+  /** The search field of the sheet types into the control's query. */
+  protected onSheetSearchInput(event: Event) {
+    this.typed.set(true);
+    this.setInput((event.target as HTMLInputElement).value, 'keyboard', event);
+  }
+
+  /** The arrows move the highlight and Enter takes it, as in the control's field. */
+  protected onSheetSearchKeyDown(event: KeyboardEvent) {
+    this.sheetKey(event);
+  }
+
+  /** The keys of the sheet's list: those of its field, and a printable key goes on to the field. */
+  protected onListKeyDown(event: KeyboardEvent) {
+    if (this.sheetKey(event)) return;
+    if (event.key.length !== 1 || event.altKey || event.ctrlKey || event.metaKey) return;
+
+    this.layerNode?.querySelector<HTMLInputElement>("[data-part='search-input']")?.focus();
+  }
+
+  /** Done, in the footer of the sheet: the sheet closes on the choices as made. */
+  protected done(event: MouseEvent) {
+    /* A key gives focus back to the field; a touch does not, or the keyboard would rise. */
+    this.refocus = event.detail === 0;
+    this.setOpen(false, 'select', event);
+  }
+
+  /** The keys a sheet's list and its search field share. Returns whether the key was one of them. */
+  private sheetKey(event: KeyboardEvent): boolean {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return false;
+
+    const intents: Partial<Record<string, MoveIntent>> = { ArrowDown: 'next', ArrowUp: 'previous' };
+    const intent = intents[event.key];
+    if (intent !== undefined) {
+      event.preventDefault();
+      this.move(intent, event);
+      return true;
+    }
+
+    const held = this.highlightedValue();
+    if (event.key !== 'Enter' || held === null) return false;
+
+    event.preventDefault();
+    /* Enter on the list is a hardware key; in the search field it may be the on-screen one. */
+    if (event.target === this.surfaceNode && !this.multiple()) this.refocus = true;
+    this.activate(held, 'keyboard', event);
+    return true;
   }
 
   /** Text that is not the chosen name goes back to it; an emptied field clears the choice. */
@@ -1774,7 +1973,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   protected onRowClick(entity: Entity, event: MouseEvent) {
     if (this.isDisabled(entity)) return;
     this.activate(entity.id, 'pointer', event);
-    this.focus();
+    this.focusUnlessSheet();
   }
 
   protected keepFocus(event: PointerEvent) {
@@ -1820,14 +2019,20 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
 
   private show() {
     this.build();
-    this.position();
+    if (this.sheet()) this.heading.set(controlLabel(this.inputRef()?.nativeElement ?? null));
+    else this.position();
     this.bind();
+    /* The list of a sheet holds focus, so the keyboard stays down until a touch on its field. */
+    if (this.sheet()) this.surfaceNode?.focus({ preventScroll: true });
   }
 
   private build() {
     if (this.view !== null) {
       this.presence?.sync(true);
       this.view.detectChanges();
+      /* The sheet and the anchored list are two surfaces: the one drawn now is the one read. */
+      this.surfaceNode = this.layerNode?.querySelector<HTMLElement>("[role='listbox']") ?? null;
+      this.watchViewport();
       return;
     }
     const origin = this.inputRef()?.nativeElement ?? this.host.nativeElement;
@@ -1837,7 +2042,10 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     this.layerNode = this.view.rootNodes.find(
       (node: unknown): node is HTMLElement => node instanceof HTMLElement,
     ) as HTMLElement | null;
-    this.surfaceNode = this.layerNode?.querySelector<HTMLElement>("[data-part='content']") ?? null;
+    this.surfaceNode = this.layerNode?.querySelector<HTMLElement>("[role='listbox']") ?? null;
+    if (this.layerNode === null) return;
+
+    this.portalRoot.container?.append(this.layerNode);
     this.watchViewport();
     /* `data-stuck` on a group label while rows pass under it: only then does
        it paint a surface of its own. */
@@ -1845,9 +2053,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
       this.surfaceNode === null
         ? null
         : markStuckWithin(this.surfaceNode, '[data-part-group-label]');
-    if (this.layerNode === null) return;
-    this.portalRoot.container?.append(this.layerNode);
-    this.presence = createPresence({ present: true });
+    this.presence = createPresence({ present: true, onExitComplete: () => this.exited() });
     this.presence.setNode(this.layerNode);
   }
 
@@ -1878,14 +2084,24 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
 
   private bind() {
     if (this.layerNode === null) return;
+
+    /* The sheet is modal: the page is inert under its scrim, and a press on the scrim is outside. */
+    const sheet = this.sheet();
+    const panel = this.layerNode.querySelector<HTMLElement>('[data-sheet-panel]');
+    this.layer?.destroy();
     this.layer = createDismissableLayer(this.layerNode, {
+      back: sheet,
       branches: [this.controlRef().nativeElement],
+      ...(sheet && panel !== null ? { content: panel } : {}),
       escape: true,
       focusOutside: false,
-      modal: false,
+      modal: sheet,
       outsidePress: true,
-      scrollLock: false,
+      outsidePressEvent: sheet ? 'click' : 'pointerdown',
+      scrollLock: sheet,
       onDismiss: (request) => {
+        /* A sheet gives focus back once its layer is gone: focus on an `inert` field is refused. */
+        if (sheet && request.reason === 'escape') this.refocus = true;
         this.setOpen(
           false,
           request.reason === 'escape' ? 'escape' : 'outsidePress',
@@ -1893,15 +2109,21 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
         );
       },
     });
+
+    /* On a phone the panel moves as every sheet does, one scroll with its list. */
+    if (sheet && panel !== null) this.sheetLayer(this.layerNode, panel).sync(true);
+    else this.dropSheet();
   }
 
   private observeEnd() {
     this.observer?.disconnect();
     this.observer = null;
-    const root = this.surfaceNode;
-    if (root === null || !this.search().hasMore || typeof IntersectionObserver !== 'function')
-      return;
-    const sentinel = root.querySelector<HTMLElement>('[data-sentinel]');
+    const list = this.surfaceNode;
+    /* A sheet scrolls as one with its layer, not in its list. */
+    const root = this.sheet() ? this.layerNode : list;
+    if (root === null || list === null) return;
+    if (!this.search().hasMore || typeof IntersectionObserver !== 'function') return;
+    const sentinel = list.querySelector<HTMLElement>('[data-sentinel]');
     if (sentinel === null) return;
     this.observer = new IntersectionObserver(
       (entries) => {
@@ -1912,18 +2134,62 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     this.observer.observe(sentinel);
   }
 
+  /** A sheet that travels down is taken down once it has gone; anything else goes at once. */
   private hide() {
+    if (this.layerNode === null) return;
+
+    /* The sheet left without a choice: the field shows the chosen name again, as on a blur. */
+    if (this.sheetHandle !== null) this.settle();
+    this.unbind();
+    this.sheetHandle?.sync(false);
+    if (this.layerNode.hasAttribute('data-sheet-moving')) {
+      this.presence?.sync(false);
+      return;
+    }
+
+    this.teardown();
+  }
+
+  private exited() {
+    if (!this.isOpen()) this.teardown();
+  }
+
+  /** The layer is no sheet any longer, or is taken down. */
+  private dropSheet() {
+    this.sheetHandle?.destroy();
+    this.sheetHandle = null;
+    this.sheetPanel = null;
+  }
+
+  /** The sheet on this layer and panel, attached once. */
+  private sheetLayer(layer: HTMLElement, panel: HTMLElement): Sheet {
+    if (this.sheetHandle !== null && this.sheetPanel === panel) return this.sheetHandle;
+
+    this.sheetHandle?.destroy();
+    this.sheetPanel = panel;
+    this.sheetHandle = attachContentSheet(layer, panel, {
+      isOpen: () => untracked(this.isOpen),
+      onClose: () => this.setOpen(false, 'pointer'),
+      onHidden: () => this.presence?.finish(),
+    });
+
+    return this.sheetHandle;
+  }
+
+  private unbind() {
     this.layer?.destroy();
+    if (this.refocus) this.focus();
+    this.refocus = false;
     this.positionerHandle?.destroy();
     this.observer?.disconnect();
     this.layer = null;
     this.positionerHandle = null;
     this.observer = null;
     this.positioned.set(false);
-    this.teardown();
   }
 
   private teardown() {
+    this.dropSheet();
     this.unwatchViewport?.();
     this.unmarkStuck?.();
     this.unmarkStuck = null;

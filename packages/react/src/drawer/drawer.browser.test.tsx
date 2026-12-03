@@ -1184,9 +1184,10 @@ describe('a message scroller in a bottom sheet', () => {
 describe('a bottom sheet’s entrance', () => {
   beforeEach(async () => {
     await page.viewport(390, 844);
+    /* Long enough that a main thread held up by a loaded machine still samples the travel. */
     document.documentElement.style.setProperty('--slotted-duration-medium', '200ms');
     document.documentElement.style.setProperty('--slotted-duration-long', '320ms');
-    document.documentElement.style.setProperty('--slotted-sheet-slide-duration', '240ms');
+    document.documentElement.style.setProperty('--slotted-sheet-slide-duration', '900ms');
   });
   afterEach(async () => {
     document.documentElement.removeAttribute('style');
@@ -1227,14 +1228,21 @@ describe('a bottom sheet’s entrance', () => {
   /** The panel's top edge and the layer's scroll, once per frame, until both rest. */
   async function sample() {
     const samples: { top: number; scroll: number }[] = [];
-    for (let index = 0; index < 60; index += 1) {
+    for (let index = 0; index < 600; index += 1) {
       await frame();
       const layer = document.querySelector<HTMLElement>('[data-ui="drawer"]');
       const panel = layer?.querySelector<HTMLElement>('[data-part="panel"]');
       if (!layer || !panel) continue;
       samples.push({ top: panel.getBoundingClientRect().top, scroll: layer.scrollTop });
+      if (samples.length > 10 && panel.getAnimations().length === 0 && resting(samples)) break;
     }
     return samples;
+  }
+
+  /** The last five samples stand still. */
+  function resting(samples: readonly { top: number; scroll: number }[]) {
+    const last = samples.slice(-5);
+    return last.every(({ top, scroll }) => top === last[0]!.top && scroll === last[0]!.scroll);
   }
 
   function expectTravel(
@@ -1322,18 +1330,29 @@ describe('a bottom sheet’s entrance curve', () => {
     }
     render(<Sheet />);
     document.querySelector<HTMLElement>('button')?.click();
-    const tops: number[] = [];
-    for (let index = 0; index < 60; index += 1) {
-      await frame();
-      const panel = document.querySelector<HTMLElement>('[data-ui="drawer"] [data-part="panel"]');
-      if (panel) tops.push(panel.getBoundingClientRect().top);
-    }
-    const from = window.innerHeight;
+    const panel = await vi.waitFor(() => {
+      const node = document.querySelector<HTMLElement>('[data-ui="drawer"] [data-part="panel"]');
+      expect(node?.getAnimations()).toHaveLength(1);
+      return node!;
+    });
+    const [travel] = panel.getAnimations();
+    const lift = () => new DOMMatrixReadOnly(getComputedStyle(panel).transform).m42;
+
+    /* The curve is read where the travel's own clock puts it, not where a loaded main thread
+       happened to sample it: the offset it starts from, and what is left of it one frame in. */
+    travel!.pause();
+    travel!.currentTime = 0;
+    const start = lift();
+    travel!.currentTime = 1000 / 60;
+    const first = lift();
+    travel!.play();
+    await travel!.finished;
+    await frame();
     const stop = window.innerHeight * 0.15;
-    expect(Math.abs(tops.at(-1)! - stop)).toBeLessThanOrEqual(2);
-    const first = tops.find((top) => top < from - 1);
-    expect(first, 'the panel never moved').toBeDefined();
-    expect((from - first!) / (from - stop)).toBeLessThanOrEqual(0.1);
+
+    expect(start, 'the panel never moved').toBeGreaterThan(0);
+    expect((start - first) / start).toBeLessThanOrEqual(0.1);
+    expect(Math.abs(panel.getBoundingClientRect().top - stop)).toBeLessThanOrEqual(2);
   });
 });
 

@@ -216,3 +216,12 @@ test('submits two named values in a plain form', () => {
   assert.deepEqual(contract.forms.react, ['startName', 'endName']);
   assert.match(contract.forms.angular, /ControlValueAccessor/);
 });
+
+test('is a bottom sheet on a phone by default, and an application keeps it anchored once', () => {
+  assert.deepEqual(contract.presentation.values, ['auto', 'popover']);
+  assert.equal(contract.presentation.default, 'auto');
+  assert.deepEqual(contract.resolution.presentation, ['prop', 'defaults', 'auto']);
+  assert.equal(contract.members.dateRangePicker.defaults.presentation, 'auto');
+  assert.match(contract.presentation.configuration, /DateRangePickerDefaultsProvider/);
+  assert.match(contract.presentation.configuration, /provideDateRangePickerDefaults/);
+});

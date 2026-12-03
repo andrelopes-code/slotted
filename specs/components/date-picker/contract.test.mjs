@@ -131,3 +131,12 @@ test('declares the same single-value calendar axis the composed families do', ()
   assert.deepEqual(contract.axes.calendar, dateField.axes.calendar);
   assert.deepEqual(contract.axes.calendar, calendar.axes.calendar);
 });
+
+test('is a bottom sheet on a phone by default, and an application keeps it anchored once', () => {
+  assert.deepEqual(contract.presentation.values, ['auto', 'popover']);
+  assert.equal(contract.presentation.default, 'auto');
+  assert.deepEqual(contract.resolution.presentation, ['prop', 'defaults', 'auto']);
+  assert.equal(contract.members.datePicker.defaults.presentation, 'auto');
+  assert.match(contract.presentation.configuration, /DatePickerDefaultsProvider/);
+  assert.match(contract.presentation.configuration, /provideDatePickerDefaults/);
+});

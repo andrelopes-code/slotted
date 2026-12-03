@@ -1,6 +1,6 @@
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { PresenceHandle } from '@slotted/core/presence';
-import { spokenText } from '@slotted/core/text';
+import { controlLabel } from '@slotted/core/text';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
@@ -11,7 +11,9 @@ import { useSelect } from './select';
 /**
  * The bottom sheet of a select on a phone: a modal layer over a scrim, with
  * focus on the list it holds and given back to the trigger as it closes. It
- * moves as every sheet does (`useSheet`), and its list is what scrolls.
+ * moves as every sheet does (`useSheet`), and the panel and its list are one
+ * scroll, the drawer's and the dialog's: a touch that scrolls the list back to
+ * its top goes on moving the sheet down.
  * Answers the words that head it: the label of the control, as a reader
  * hears it.
  */
@@ -34,7 +36,7 @@ export function useSelectSheet(
     if (layer === null || shown === null) return;
 
     layer.setAttribute('data-open', '');
-    setHeading(labelOf(latest.current.triggerNode));
+    setHeading(controlLabel(latest.current.triggerNode));
 
     return () => layer.removeAttribute('data-open');
   }, [layer, shown]);
@@ -74,7 +76,6 @@ export function useSelectSheet(
   }, [list, shown]);
 
   useSheet({
-    body: () => list,
     enabled: sheet,
     layer,
     onClose: () => latest.current.setOpen(false, 'pointer', null),
@@ -84,16 +85,4 @@ export function useSelectSheet(
   });
 
   return heading;
-}
-
-/** The label of a control, as a reader hears it, or its own name. */
-function labelOf(trigger: HTMLElement | null): string {
-  if (trigger === null) return '';
-
-  const labelledBy = trigger.getAttribute('aria-labelledby');
-  const named = labelledBy === null ? null : trigger.ownerDocument.getElementById(labelledBy);
-  const label = named ?? (trigger as HTMLButtonElement).labels?.[0] ?? null;
-  const text = label === null ? '' : spokenText(label);
-
-  return text === '' ? (trigger.getAttribute('aria-label') ?? '') : text;
 }

@@ -319,3 +319,14 @@ test('opens on typing and on a press on the input, and never on a Tab into it', 
   assert.match(contract.opening.press, /never closes/);
   assert.match(contract.opening.press, /manual/);
 });
+
+/**
+ * A wait drew its rows under the options it already had, and the sentence of
+ * the wait under the rows: three indicators for one wait.
+ */
+test('draws the rows of a wait only over an empty list, and says the wait once', () => {
+  assert.match(contract.waiting.placeholder.reason, /only while no option is on screen/);
+  assert.match(contract.waiting.placeholder.reason, /each bar where a label starts/);
+  assert.equal(contract.waiting.status.attribute, 'data-loading');
+  assert.match(contract.waiting.status.reason, /clipped to one pixel/);
+});

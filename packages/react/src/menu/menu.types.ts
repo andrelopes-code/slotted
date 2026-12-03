@@ -70,8 +70,12 @@ export interface MenuValueChangeRequest extends ChangeRequest<string> {
   readonly reason: MenuValueReason;
 }
 
-/** Where focus goes when a surface opens. */
-export type MenuEntry = 'first' | 'last' | 'trigger';
+/**
+ * Where focus goes when a surface opens: an item at one end, the surface
+ * itself after a touch, so no item stands highlighted under a finger that
+ * has not chosen one, or nowhere for a menu arrowed open along a bar.
+ */
+export type MenuEntry = 'first' | 'last' | 'surface' | 'trigger';
 
 /**
  * An element, a ref to one, or a selector inside the surface — the shape

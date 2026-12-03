@@ -96,10 +96,41 @@ const anatomy: AnatomyRow[] = [
     'The layer the positioner places. It carries data-layout and reserves the widest width the window of columns can reach, so a growing path never moves it.',
   ),
   row(
+    'backdrop',
+    'div',
+    false,
+    'The scrim over the page while the tree is a sheet (presentation="auto" on a phone), aria-hidden. A press on it closes the sheet.',
+  ),
+  row(
     'content',
     'div',
     true,
-    'The surface. role="dialog" with search; on its own, with data-ui, it is the panel on the page.',
+    'The surface. role="dialog" with search; on its own, with data-ui, it is the panel on the page. In the sheet it is a dialog, aria-modal and named by the title, that holds the header, the breadcrumb, one level of the tree and the footer.',
+  ),
+  row(
+    'grip',
+    'span',
+    false,
+    'The bar at the top of the sheet, aria-hidden. A mouse pulls the sheet by it; a touch moves the sheet anywhere on it.',
+  ),
+  row(
+    'header',
+    'div',
+    false,
+    'The head of the sheet, sticking to the top of the screen: the bar, then the search row under search.',
+  ),
+  row('bar', 'div', false, 'The row of the header holding the way back and the title.'),
+  row(
+    'back',
+    'button',
+    false,
+    'The way up one level, before the title, named “Back to” the level above. Drawn below the roots, and not while a query is shown.',
+  ),
+  row(
+    'title',
+    'div',
+    false,
+    'The heading of the sheet: the label of the control, as a reader hears it.',
   ),
   row('search', 'div', false, 'The search row, under search.'),
   row(
@@ -168,6 +199,12 @@ const anatomy: AnatomyRow[] = [
     'role="status": how many results a query found, or a level that failed with its retry.',
   ),
   row('empty', 'div', false, 'A level with nothing in it, or a query with no answer.'),
+  row(
+    'footer',
+    'footer',
+    false,
+    'Drawn only in the sheet of a multiple cascader: a full-width Done that closes it with the choices as they were made.',
+  ),
 ];
 
 const scenes: ReferenceSceneMeta[] = [
@@ -604,6 +641,13 @@ const api = apiRows([
     'true',
     'sl-cascader',
     'Whether the layer is rendered at the end of the document.',
+  ],
+  [
+    'presentation',
+    "'popover' | 'auto'",
+    'auto',
+    'sl-cascader',
+    'auto, the default, draws the tree in a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, one level per screen with a way back before its title, headed by the field’s label and, under search, a search field of its own, at the full height of the screen less a strip of scrim, moved as every bottom sheet is. A single cascader closes on a choice; a multiple one stays open and ends in Done. A release past the threshold, the scrim, Escape and the platform’s way back close it, each by one slide down in the --slotted-sheet-* tokens, and focus goes back to the trigger. popover keeps the anchored layer on every screen.',
   ],
   [
     'disabled',

@@ -350,6 +350,13 @@ const api: ApiRow[] = apiRows([
     'Where the panel opens, before the positioner has read the room.',
   ],
   [
+    'presentation',
+    "'auto' | 'popover'",
+    'auto',
+    'DateRangePicker',
+    'auto, the default, draws the panel in a modal bottom sheet under (max-width: 480px) and (pointer: coarse), headed by the field’s label and taking the screen’s width. popover keeps the anchored panel on every screen. The defaults provider sets it once for the application.',
+  ],
+  [
     'size',
     "'sm' | 'md' | 'lg'",
     'md',
@@ -421,7 +428,7 @@ const composition: ApiRow[] = apiRows([
     'component',
     '—',
     'application',
-    'Sets calendar, confirm, count, months, placement, size, timeZone, today and variant once.',
+    'Sets calendar, confirm, count, months, placement, presentation, size, timeZone, today and variant once.',
   ],
   [
     'footer',

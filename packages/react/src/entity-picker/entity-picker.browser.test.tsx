@@ -31,6 +31,7 @@ describe('an option written through renderOption', () => {
   it('places the name in the second column of the row', async () => {
     render(
       <EntityPicker
+        presentation="popover"
         aria-label="Owner"
         items={PEOPLE}
         openOn="focus"
@@ -60,6 +61,7 @@ describe('an option holding a bare element', () => {
   it('places the element in the name’s column, as the parts do', async () => {
     render(
       <EntityPicker
+        presentation="popover"
         aria-label="Fruit"
         items={[{ id: 'a', label: 'A long option label to widen the first column', avatar: null }]}
         media="none"
@@ -89,7 +91,7 @@ const MANY = Array.from({ length: 150 }, (_, index) => ({
  */
 describe('a long list of records', () => {
   it('draws the options in view and reaches the last match from the keyboard', async () => {
-    render(<EntityPicker aria-label="Owner" items={MANY} searchDelay={0} />);
+    render(<EntityPicker presentation="popover" aria-label="Owner" items={MANY} searchDelay={0} />);
     const input = screen.getByRole('combobox', { name: 'Owner' });
     await userEvent.click(input);
     await userEvent.keyboard('P');
@@ -112,7 +114,13 @@ describe('a picker near the bottom of the viewport', () => {
   it('opens above when the room below holds less than a usable list', async () => {
     const picker = (items: typeof MANY) => (
       <div style={{ insetBlockEnd: 75, insetInlineStart: 16, position: 'fixed', inlineSize: 300 }}>
-        <EntityPicker aria-label="Owner" items={items} openOn="focus" searchDelay={0} />
+        <EntityPicker
+          presentation="popover"
+          aria-label="Owner"
+          items={items}
+          openOn="focus"
+          searchDelay={0}
+        />
       </div>
     );
     const view = render(picker([]));
@@ -138,7 +146,13 @@ describe('a picker near the bottom of the viewport', () => {
           <PopoverLayer>
             <PopoverContent aria-label="Filter">
               <PopoverBody>
-                <EntityPicker aria-label="Owner" items={items} openOn="focus" searchDelay={0} />
+                <EntityPicker
+                  presentation="popover"
+                  aria-label="Owner"
+                  items={items}
+                  openOn="focus"
+                  searchDelay={0}
+                />
               </PopoverBody>
               <PopoverFooter>
                 <button type="button">Apply</button>
@@ -180,7 +194,13 @@ describe('a stuck group label', () => {
       <div
         style={{ '--slotted-entity-picker-surface': 'rgb(255 255 255 / 0.68)' } as CSSProperties}
       >
-        <EntityPicker aria-label="Owner" items={grouped} openOn="focus" searchDelay={0} />
+        <EntityPicker
+          presentation="popover"
+          aria-label="Owner"
+          items={grouped}
+          openOn="focus"
+          searchDelay={0}
+        />
       </div>,
     );
     await userEvent.click(screen.getByRole('combobox', { name: 'Owner' }));

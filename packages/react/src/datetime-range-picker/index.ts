@@ -13,6 +13,7 @@ export type {
   DateTimeRangePickerDefaultsProviderProps,
   DateTimeRangePickerHandle,
   DateTimeRangePickerPlacement,
+  DateTimeRangePickerPresentation,
   DateTimeRangePickerPosition,
   DateTimeRangePickerProps,
   DateTimeRangePickerRootProps,

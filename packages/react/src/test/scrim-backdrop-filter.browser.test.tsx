@@ -20,7 +20,8 @@ const LAYERS: [
     'dialog',
     'content',
     (open, modal) => (
-      <Dialog modal={modal} open={open}>
+      /* The centred dialog: a sheet's scrim reads the sheet's own filter. */
+      <Dialog modal={modal} open={open} presentation="dialog">
         <DialogContent>
           <DialogTitle>Review</DialogTitle>
           <DialogBody>Sharp words on the panel</DialogBody>

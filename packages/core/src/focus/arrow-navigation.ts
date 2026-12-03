@@ -60,7 +60,9 @@ export interface ArrowNavigationOptions {
   /**
    * Where a key pressed outside every item is treated as coming from. It is
    * what lets a caller holding a tab stop of its own move from the stop rather
-   * than from the start of the list. Defaults to the first item.
+   * than from the start of the list. Defaults to the first item. `-1` is
+   * before every item: the next key goes to the first item and the previous
+   * one to the last, as from a container that holds focus with no item on it.
    */
   origin?: () => number;
 }
@@ -276,10 +278,11 @@ export function createArrowNavigation(
      */
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
+    const outside = origin === -1;
     if (event.key === keys.next || (crossAxis && event.key === cross.next)) {
-      moveTo(step(origin, 1), origin);
+      moveTo(outside ? edge(1) : step(origin, 1), origin);
     } else if (event.key === keys.previous || (crossAxis && event.key === cross.previous)) {
-      moveTo(step(origin, -1), origin);
+      moveTo(outside ? edge(-1) : step(origin, -1), origin);
     } else if (event.key === 'Home') moveTo(edge(1), origin);
     else if (event.key === 'End') moveTo(edge(-1), origin);
     else return;

@@ -468,10 +468,10 @@ export const REACT_COLUMN_MANAGER_DOCS = {
       ],
       [
         'presentation',
-        "'popover' | 'drawer' | 'inline'",
-        'popover',
+        "'auto' | 'popover' | 'drawer' | 'inline'",
+        'auto',
         'ColumnManager, ColumnManagerProvider',
-        'A popover on the trigger, a drawer at the end, or the panel in place',
+        'auto, the default, is a popover on the trigger and a bottom sheet under (max-width: 480px) and (pointer: coarse), its footer at the foot of the screen; popover keeps the popover on every screen; drawer stands at the end; inline draws the panel in place.',
       ],
       [
         'apply',

@@ -17,6 +17,12 @@ export type EntityPickerOverflow = 'collapse' | 'wrap';
 export type EntityPickerOpenOn = 'input' | 'focus' | 'manual';
 export type EntityPickerSide = 'bottom' | 'top';
 export type EntityPickerWidth = 'anchor' | 'content';
+/**
+ * `auto`, the default, draws the list in a bottom sheet on a phone
+ * (`SHEET_QUERY`), headed by the field's label and a search field, a multiple
+ * picker ended by Done; `popover` keeps the anchored list on every screen.
+ */
+export type EntityPickerPresentation = 'popover' | 'auto';
 export type EntityPickerStrategy = 'absolute' | 'fixed';
 export type EntityPickerSelectionMode = 'single' | 'multiple';
 
@@ -81,6 +87,7 @@ export interface EntityPickerDefaults {
   openOn: EntityPickerOpenOn;
   overflow: EntityPickerOverflow;
   portal: boolean;
+  presentation: EntityPickerPresentation;
   readOnly: boolean;
   required: boolean;
   searchDelay: number;
@@ -104,6 +111,7 @@ export const ENTITY_PICKER_FALLBACK: EntityPickerDefaults = {
   openOn: 'input',
   overflow: 'collapse',
   portal: true,
+  presentation: 'auto',
   readOnly: false,
   required: false,
   searchDelay: 250,

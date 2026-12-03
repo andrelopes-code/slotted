@@ -121,7 +121,7 @@ const reveal = (item: HTMLElement) => {
         [attr.data-width]="resolvedWidth()"
         [attr.data-open]="isOpen() ? '' : null"
         [attr.data-presentation]="sheet() ? 'sheet' : 'popover'"
-        [attr.data-sheet]="sheet() ? 'body' : null"
+        [attr.data-sheet]="sheet() ? 'panel' : null"
         [attr.data-step]="sheet() && parent !== null ? '' : null"
         [attr.inert]="isOpen() ? null : ''"
       >
@@ -267,7 +267,12 @@ export class SlMenu {
    */
   readonly finalFocus = signal<HTMLElement | null>(null);
   /** Where focus lands when the surface opens. */
-  readonly entry: { current: 'first' | 'last' | 'trigger' } = { current: 'first' };
+  /**
+   * Where focus goes as the surface opens: an item at one end, the surface
+   * itself after a touch, so no item stands highlighted under a finger that
+   * has not chosen one, or nowhere for a menu arrowed open along a bar.
+   */
+  readonly entry: { current: 'first' | 'last' | 'surface' | 'trigger' } = { current: 'first' };
 
   private view: EmbeddedViewRef<unknown> | null = null;
   private layerNode: HTMLElement | null = null;
@@ -544,7 +549,7 @@ export class SlMenu {
       },
     });
 
-    /* On a phone the surface moves as every sheet does, and is what scrolls. */
+    /* On a phone the surface moves as every sheet does, one scroll with the layer. */
     if (sheet) this.sheetLayer(this.layerNode, this.surfaceNode).sync(true);
     else this.dropSheet();
 
@@ -554,6 +559,8 @@ export class SlMenu {
       itemSelector: MENU_ITEM_SELECTOR,
       loop: () => this.resolvedLoop(),
       orientation: () => 'vertical',
+      /* The surface holds focus with no item on it after a touch or a pointer that left an item. */
+      origin: () => -1,
     });
 
     if (this.resolvedTypeahead()) {
@@ -570,6 +577,11 @@ export class SlMenu {
     this.entry.current = 'first';
     if (bar !== null) bar.entry.current = 'first';
     if (entry === 'trigger') return;
+
+    if (entry === 'surface') {
+      this.surfaceNode?.focus({ preventScroll: true });
+      return;
+    }
 
     const list = this.items();
     const ordered = entry === 'first' ? list : [...list].reverse();
@@ -607,7 +619,6 @@ export class SlMenu {
     this.sheetHandle?.destroy();
     this.sheetSurface = surface;
     this.sheetHandle = attachContentSheet(layer, surface, {
-      body: () => surface,
       isOpen: () => untracked(this.isOpen),
       onClose: () => this.toggle(false, 'pointer'),
       onHidden: () => this.presence?.finish(),

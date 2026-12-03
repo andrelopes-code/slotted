@@ -44,7 +44,7 @@ import {
   MultiSelectItem,
 } from '../multi-select';
 import { NumberField } from '../number-field';
-import { Popover, PopoverAnchor, PopoverContent, PopoverLayer } from '../popover';
+import { Popover, PopoverAnchor, PopoverContent, PopoverFooter, PopoverLayer } from '../popover';
 import { Segment, SegmentedControl } from '../segmented-control';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
 import { TextField } from '../text-field';
@@ -541,6 +541,9 @@ export function DataGridFilterPanel<Row>({ column, children }: PanelProps<Row>) 
         if (!next) close();
       }}
       open={open}
+      /* A bottom sheet on a phone, as the table's filter: hung from a narrow column header, the
+         conditions and their actions were out of reach. */
+      presentation="auto"
       side="bottom"
       align="start"
       size="sm"
@@ -568,6 +571,11 @@ export function DataGridFilterPanel<Row>({ column, children }: PanelProps<Row>) 
             >
               {renderCondition(0)}
               {showsSecond ? renderCondition(1) : null}
+            </div>
+
+            {/* The popover's own footer, out of the panel: a sheet ends in these actions and
+                draws no "Close" beside them. */}
+            <PopoverFooter>
               <div data-part="filter-actions" data-part-filter-actions="">
                 <Button
                   disabled={!isFilterActive(current) && committed === null}
@@ -582,7 +590,7 @@ export function DataGridFilterPanel<Row>({ column, children }: PanelProps<Row>) 
                   {t('filterApply')}
                 </Button>
               </div>
-            </div>
+            </PopoverFooter>
           </PopoverContent>
         </PopoverLayer>
       ) : null}

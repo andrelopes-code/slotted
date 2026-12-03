@@ -16,6 +16,7 @@ export const ptBR: SavedViewsMessages = {
   label: 'Visualizações',
   modified: 'Modificada',
   name: 'Nome da visualização',
+  newView: 'Nova visualização',
   rename: 'Renomear',
   renameView: 'Renomear {name}',
   renamed: 'Visualização renomeada para {name}',

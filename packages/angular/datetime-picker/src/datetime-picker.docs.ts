@@ -405,6 +405,13 @@ const api: ApiRow[] = apiRows([
     'Where the panel opens, before the positioner has read the room.',
   ],
   [
+    'presentation',
+    "'auto' | 'popover'",
+    'auto',
+    'SlDateTimePicker',
+    'auto, the default, draws the panel in a modal bottom sheet under (max-width: 480px) and (pointer: coarse), headed by the field’s label and taking the screen’s width. popover keeps the anchored panel on every screen. The defaults provider sets it once for the application.',
+  ],
+  [
     'size',
     "'sm' | 'md' | 'lg'",
     'md',
@@ -471,7 +478,7 @@ const composition: ApiRow[] = apiRows([
     'function',
     '—',
     'application',
-    'Sets calendar, confirm, granularity, hourCycle, placement, size, step, timeZone, today and variant once.',
+    'Sets calendar, confirm, granularity, hourCycle, placement, presentation, size, step, timeZone, today and variant once.',
   ],
   [
     'slDateTimePickerFooter',

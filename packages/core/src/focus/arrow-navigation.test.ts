@@ -139,6 +139,24 @@ describe('createArrowNavigation', () => {
     handle.destroy();
   });
 
+  it.each([
+    ['ArrowDown', 0],
+    ['ArrowUp', 2],
+  ] as const)('goes from before every item to an end on %s', (key, index) => {
+    const { container, items } = mount(three);
+    const handle = createArrowNavigation(container, {
+      itemSelector: 'button',
+      loop: () => true,
+      orientation: () => 'vertical',
+      origin: () => -1,
+    });
+
+    press(container, key);
+
+    expect(document.activeElement).toBe(items[index]);
+    handle.destroy();
+  });
+
   it('follows the reading direction rather than the physical arrow', () => {
     const { container, items } = mount(three);
     const handle = createArrowNavigation(container, {

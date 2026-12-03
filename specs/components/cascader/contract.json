@@ -68,6 +68,15 @@
     "crumbs": "cascaderCrumbs folds a trail longer than maxCrumbs into the first level, one fold for the middle and the deepest levels; a press on the fold goes to the deepest level it holds",
     "scrollReason": "The first capture scrolled a deep path sideways inside the popup. A horizontal scrollbar inside a layer is hidden on most pointers and absent on touch, and the column a reader just left slid out of view with nothing saying it was there."
   },
+  "presentation": {
+    "values": ["popover", "auto"],
+    "default": "auto",
+    "query": "(max-width: 480px) and (pointer: coarse)",
+    "attribute": "data-presentation on the positioner: popover, or sheet while presentation is auto and the query matches",
+    "sheet": "a bottom sheet over the page: modal, the scroll locked, the page inert under a scrim. The content is a dialog named by the control's label. Its header holds a bar with the way back and the title, and the search field under it when search is on, a combobox bound to the query; the breadcrumb follows and sticks under the header, at --slotted-sheet-head. The tree is drawn one level per screen, the drill layout, whatever layout the anchored layer takes; it holds DOM focus as the sheet opens, so the on-screen keyboard rises only on a touch on the search field, and a printable key on the tree goes on to that field. The way back is a button before the title, at least --slotted-target-comfortable square, named by the back message and the label of the level above, drawn below the roots and not while a query is shown. The sheet stands at the full height of the screen less the strip of scrim from the open on, so a level shorter than the last leaves it where it stands; the panel and its tree are one scroll with the layer. It moves as every bottom sheet does (sheet/sheet.css and attachContentSheet from @slotted/core/extent). A single cascader closes on a choice and draws no footer; a multiple one keeps it open and ends in a footer holding a full-width Done, the done message. Escape clears a query first, then closes; a release past the threshold, a press on the scrim, Done and the platform's way back close it by one slide down in the exit tokens, and focus goes back to the trigger. Every node and every crumb is at least --slotted-target-min tall",
+    "tokens": "the sheet's tokens every bottom sheet reads: --slotted-sheet-slide-duration and -easing, --slotted-sheet-exit-duration and -easing, --slotted-sheet-radius, --slotted-sheet-surface, --slotted-sheet-border-color, --slotted-sheet-scrim, --slotted-sheet-scrim-backdrop-filter, --slotted-sheet-grip-color and --slotted-sheet-inline-size",
+    "reason": "Columns anchored under a trigger on a phone are narrower than a thumb's reach of the screen, beside the select of the same form that rises as a sheet"
+  },
   "wiring": {
     "aria-haspopup": "tree on the trigger; dialog when search is on, because the popup then holds a text field and a tree",
     "aria-expanded": "on the trigger, true while the popup is open; on a branch node, true while its level is shown",
@@ -245,6 +254,7 @@
     "search": [true, false],
     "clearable": [true, false],
     "portal": [true, false],
+    "presentation": ["popover", "auto"],
     "disabled": [true, false],
     "readOnly": [true, false],
     "required": [true, false],
@@ -263,6 +273,7 @@
     "search": ["prop", "defaults", false],
     "clearable": ["prop", "defaults", true],
     "portal": ["prop", "defaults", true],
+    "presentation": ["prop", "defaults", "auto"],
     "disabled": ["prop", "defaults", false],
     "readOnly": ["prop", "defaults", false],
     "required": ["prop", "defaults", false],
@@ -284,6 +295,7 @@
       "search",
       "clearable",
       "portal",
+      "presentation",
       "disabled",
       "readOnly",
       "required",
@@ -298,6 +310,7 @@
     "back",
     "breadcrumb",
     "clear",
+    "done",
     "empty",
     "failed",
     "loading",
@@ -388,6 +401,7 @@
         "search": false,
         "clearable": true,
         "portal": true,
+        "presentation": "auto",
         "disabled": false,
         "readOnly": false,
         "required": false,
@@ -445,7 +459,13 @@
         "busy",
         "arrow",
         "positioner",
+        "backdrop",
         "content",
+        "grip",
+        "header",
+        "bar",
+        "back",
+        "title",
         "search",
         "search-input",
         "breadcrumb",
@@ -462,7 +482,8 @@
         "expander",
         "loader",
         "status",
-        "empty"
+        "empty",
+        "footer"
       ]
     }
   },

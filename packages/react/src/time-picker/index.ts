@@ -9,6 +9,7 @@ export type {
   TimePickerDefaultsProviderProps,
   TimePickerHandle,
   TimePickerPlacement,
+  TimePickerPresentation,
   TimePickerProps,
   TimePickerRootProps,
   TimePickerSize,

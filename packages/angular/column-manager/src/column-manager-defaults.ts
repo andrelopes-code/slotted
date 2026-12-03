@@ -2,8 +2,11 @@ import { inject, Injectable, InjectionToken } from '@angular/core';
 import type { GridColumnState, GridColumnStateChange } from '@slotted/core/grid';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 
-/** Where the panel stands: a popover on the trigger, a drawer at the end, or in place. */
-export type ColumnManagerPresentation = 'popover' | 'drawer' | 'inline';
+/**
+ * Where the panel stands: `auto`, a popover on the trigger and a bottom sheet
+ * on a phone; `popover` on every screen; a drawer at the end; or in place.
+ */
+export type ColumnManagerPresentation = 'auto' | 'popover' | 'drawer' | 'inline';
 
 /** Whether every action asks at once, or edits a draft that Apply asks for once. */
 export type ColumnManagerApply = 'live' | 'confirm';
@@ -33,7 +36,7 @@ export interface ColumnManagerDefaults {
 }
 
 const FALLBACK: ColumnManagerDefaults = {
-  presentation: 'popover',
+  presentation: 'auto',
   apply: 'live',
 };
 

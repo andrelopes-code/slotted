@@ -6,6 +6,8 @@ export interface CascaderMessages {
   readonly back: Message<{ label: string }>;
   readonly breadcrumb: Message;
   readonly clear: Message;
+  /** The button that closes the sheet of a multiple cascader on a phone. */
+  readonly done: Message;
   readonly empty: Message;
   readonly failed: Message<{ label: string }>;
   readonly loading: Message;
@@ -24,6 +26,7 @@ export const en: CascaderMessages = {
   back: 'Back to {label}',
   breadcrumb: 'Path',
   clear: 'Clear selection',
+  done: 'Done',
   empty: 'Nothing here',
   failed: 'Could not load {label}.',
   loading: 'Loading…',

@@ -1241,12 +1241,63 @@
     min-inline-size: 0;
   }
 
-  [data-ui-data-grid][data-part-filter-panel] [data-part-filter-actions] {
+  /**
+   * Clear and Apply stand in the popover's own footer, out of the panel, so a
+   * sheet ends in them and draws no "Close" beside them. In a popover the
+   * footer's inline inset is the panel's, and the actions line up with the
+   * conditions above them; in a sheet the two split the width at a finger's
+   * size. The panel is the content's child, or its grandchild under a host
+   * element that draws no box.
+   */
+  [data-part-content]:has(
+      > [data-ui-data-grid][data-part-filter-panel],
+      > * > [data-ui-data-grid][data-part-filter-panel]
+    )
+    > [data-part-footer] {
+    padding-inline: var(--slotted-space-5, 12px);
+  }
+
+  [data-part-content]:has(
+      > [data-ui-data-grid][data-part-filter-panel],
+      > * > [data-ui-data-grid][data-part-filter-panel]
+    )
+    > [data-part-footer]
+    > [data-part-filter-actions] {
     display: flex;
-    gap: var(--_panel-gap);
-    grid-column: 1 / -1;
+    flex: 1;
+    gap: var(--slotted-space-3, 0.375rem);
     justify-content: end;
-    margin-block-start: var(--slotted-space-2, 0.25rem);
+  }
+
+  [data-presentation='sheet']
+    [data-part-content]:has(
+      > [data-ui-data-grid][data-part-filter-panel],
+      > * > [data-ui-data-grid][data-part-filter-panel]
+    )
+    > [data-part-footer] {
+    padding-inline: var(--slotted-space-7, 1.25rem);
+  }
+
+  [data-presentation='sheet']
+    [data-part-content]:has(
+      > [data-ui-data-grid][data-part-filter-panel],
+      > * > [data-ui-data-grid][data-part-filter-panel]
+    )
+    > [data-part-footer]
+    > [data-part-filter-actions] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-presentation='sheet']
+    [data-part-content]:has(
+      > [data-ui-data-grid][data-part-filter-panel],
+      > * > [data-ui-data-grid][data-part-filter-panel]
+    )
+    > [data-part-footer]
+    > [data-part-filter-actions]
+    > button {
+    min-block-size: var(--slotted-target-comfortable, 44px);
   }
 
   /**

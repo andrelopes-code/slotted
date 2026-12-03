@@ -14,7 +14,7 @@ const CASES: [family: string, content: string, overlay: ReactNode][] = [
   [
     'Select',
     '[data-ui-select] > [data-part-content]',
-    <Select defaultOpen key="s">
+    <Select defaultOpen key="s" presentation="popover">
       <SelectTrigger>
         <SelectValue placeholder="Currency" />
       </SelectTrigger>
@@ -35,12 +35,13 @@ const CASES: [family: string, content: string, overlay: ReactNode][] = [
       defaultOpen
       items={ROWS.map((row) => ({ id: String(row), label: `Account ${row}` }))}
       key="e"
+      presentation="popover"
     />,
   ],
   [
     'Menu',
     '[data-ui-menu] > [data-part-content]',
-    <Menu defaultOpen key="m">
+    <Menu defaultOpen key="m" presentation="popover">
       <MenuTrigger>Actions</MenuTrigger>
       <MenuContent>
         {ROWS.map((row) => (

@@ -99,13 +99,13 @@ The clear button appears while the control holds tags or typed text. It empties 
 
 ## Loading options
 
-Set `loading` while options are on their way. The chevron becomes a spinner, the list shows three placeholder rows, and a status row announces the `loading` message. Here the options are requested the first time the list opens, from `onOpenChange` in React and `(openChange)` in Angular.
+Set `loading` while options are on their way. The chevron becomes a spinner. A list with no option yet shows three placeholder rows where the options will stand, from 200 milliseconds into the wait. A list that already has options keeps them, marked busy, and in a sheet the search field's icon becomes the spinner. The `loading` message is announced to screen readers and not printed under the rows. Here the options are requested the first time the list opens, from `onOpenChange` in React and `(openChange)` in Angular.
 
 <Example name="loading" />
 
 ## Searching on the server
 
-`filter={null}` turns the built-in filter off, for options a server has already filtered. Send the typed text to the server from `onInputValueChange` in React or `(inputValueChange)` in Angular, render what comes back, and set `loading` while the request runs. Tags keep their labels when a later search no longer returns their options. The `empty` message replaces "No matches" when nothing comes back.
+`filter={null}` turns the built-in filter off, for options a server has already filtered. Send the typed text to the server from `onInputValueChange` in React or `(inputValueChange)` in Angular, render what comes back, and set `loading` while the request runs. The options of the last answer stay on screen while the next one travels. Tags keep their labels when a later search no longer returns their options. The `empty` message replaces "No matches" when nothing comes back.
 
 <Example name="async-search" />
 
@@ -126,6 +126,12 @@ In React, `name` renders one hidden input per value under the same name, so `For
 Under 120 pixels there is no room for a tag, and the control shows a count such as `3 chosen` instead; the count ends in an ellipsis when the clear button and the chevron leave too little room for it, and the grid still announces it whole. `width="content"` lets the list grow past a narrow control, so labels keep their length.
 
 <Example name="narrow" />
+
+## A sheet on a phone
+
+On a phone, under `(max-width: 480px) and (pointer: coarse)`, the list opens as a bottom sheet headed by the field's label and a search field, with every option at least 44 pixels tall. This is the default, `presentation="auto"`: a long list with a search field reads better on the full height of the screen than in a layer under the field. `presentation="popover"` keeps the anchored list on every screen; an application sets it once for every multi-select with `MultiSelectDefaultsProvider presentation="popover"` in React or `provideMultiSelectDefaults({ presentation: 'popover' })` in Angular, and `presentation` on one multi-select still wins. The sheet stands at the full height of the screen from the start, so a query that shortens the list leaves it where it is. The list holds focus as the sheet opens, and the on-screen keyboard rises only when the reader touches the search field; the field and the control share one text, so a query typed in either filters the same list.
+
+A choice keeps the sheet open, and the band of chosen values stays under the header as the list scrolls. Done, in the sheet's footer, closes it with the choices as they were made; a drag released past the threshold, a press on the scrim, Escape and the platform's way back close it too. After Escape, focus returns to the control's field. After a touch it does not, because focus on the field would raise the keyboard.
 
 ## Keyboard and reordering
 

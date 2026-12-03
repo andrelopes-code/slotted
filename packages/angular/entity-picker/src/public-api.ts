@@ -25,6 +25,7 @@ export type {
   EntityPickerOpenReason,
   EntityPickerOptionContext,
   EntityPickerOverflow,
+  EntityPickerPresentation,
   EntityPickerScope,
   EntityPickerScopeReason,
   EntityPickerSelectionMode,

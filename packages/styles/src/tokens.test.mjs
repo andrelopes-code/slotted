@@ -186,6 +186,7 @@ test('names every runtime prefix once, where a family can find the reason', () =
     '--slotted-sheet-dim-end',
     '--slotted-sheet-dim-start',
     '--slotted-sheet-floor',
+    '--slotted-sheet-head',
     '--slotted-sheet-height',
     '--slotted-sheet-square',
     '--slotted-sheet-travel',

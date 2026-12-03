@@ -476,7 +476,7 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
     'data-align': align,
     'data-part': 'root',
     'data-presentation': sheet ? ('sheet' as const) : ('popover' as const),
-    ...(sheet ? { 'data-sheet': 'body' as const } : {}),
+    ...(sheet ? { 'data-sheet': 'panel' as const } : {}),
     'data-size': popover.size,
     'data-ui': 'popover',
     'data-width': popover.width,
@@ -496,6 +496,8 @@ export function PopoverLayer({ children, ref, render, ...nativeProps }: PopoverL
  * The bottom sheet: a modal layer over the page, with focus held in the panel
  * and given back to the trigger. It moves as every sheet does (`useSheet`):
  * a hand moves it anywhere on it, and a release past the threshold closes it.
+ * The panel and its body are one scroll, the drawer's and the dialog's: a
+ * touch that scrolls the body back to its top goes on moving the sheet down.
  */
 function usePopoverSheet(layer: HTMLElement | null, presence: RefObject<PresenceHandle | null>) {
   const popover = usePopover();
@@ -544,7 +546,6 @@ function usePopoverSheet(layer: HTMLElement | null, presence: RefObject<Presence
   }, [closeOnEscape, closeOnOutsidePress, layer, shown]);
 
   useSheet({
-    body: () => contentNode?.querySelector<HTMLElement>(':scope > [data-part="body"]') ?? null,
     enabled: sheet,
     layer,
     onClose: () => latest.current.toggle(false, 'pointer', null),

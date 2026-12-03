@@ -21,6 +21,8 @@ export interface PickerLayerOptions extends PickerOpenOptions {
   /** Escape is the picker's own first: `true` when it took the key and the panel stays. */
   readonly onEscape?: (() => boolean) | undefined;
   readonly placement: string;
+  /** `auto` is a bottom sheet on a phone; `popover` stays anchored there too. */
+  readonly presentation: 'auto' | 'popover';
   readonly rootRef: RefObject<HTMLElement | null>;
 }
 
@@ -48,7 +50,8 @@ export function usePickerLayer(options: PickerLayerOptions): PickerLayer {
   const { onEscape, placement, rootRef } = options;
   const { isOpen, setOpen } = usePickerOpen(options);
   const contentId = useId();
-  const sheet = useMediaQuery(SHEET_QUERY);
+  const phone = useMediaQuery(SHEET_QUERY);
+  const sheet = phone && options.presentation === 'auto';
   const narrow = useMediaQuery(NARROW_QUERY);
 
   const [layerNode, setLayerNode] = useState<HTMLElement | null>(null);

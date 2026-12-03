@@ -5,6 +5,8 @@ import type { Message } from '../types';
 export interface SelectMessages {
   readonly clear: Message;
   readonly count: Message<{ count: number }>;
+  /** The footer of a multiple select's sheet: the choices are kept as they are made. */
+  readonly done: Message;
   readonly empty: Message;
   readonly loading: Message;
   readonly remove: Message<{ label: string }>;
@@ -16,6 +18,7 @@ export interface SelectMessages {
 export const en: SelectMessages = {
   clear: 'Clear selection',
   count: '{count, plural, one {# result} other {# results}}',
+  done: 'Done',
   empty: 'No options',
   loading: 'Loading…',
   remove: 'Remove {label}',

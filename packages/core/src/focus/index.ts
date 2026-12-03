@@ -26,3 +26,4 @@ export type { RovingTabindexHandle, RovingTabindexOptions } from './roving-tabin
 export { createFocusOrigin, FOCUS_ORIGIN_ATTRIBUTE } from './focus-origin';
 export type { FocusOrigin, FocusOriginHandle } from './focus-origin';
 export { focusTarget } from './focus-target';
+export { pressedByTouch } from './pressed-by-touch';

@@ -57,7 +57,7 @@ A run may have one end open: `{ start, end: null }` and `{ start: null, end }` a
 
 ## Placement
 
-`placement` is where the panel opens before the positioner has read the room: `bottom-start`, the default, `bottom`, `bottom-end`, `top-start`, `top` or `top-end`.
+`placement` is where the panel opens before the positioner has read the room: `bottom-start`, the default, `bottom`, `bottom-end`, `top-start`, `top` or `top-end`. Under 480 pixels on a touch screen the panel opens as a modal bottom sheet instead, with `presentation="auto"`, the default. `presentation="popover"` keeps the anchored panel on a phone too, and `TimeRangePickerDefaultsProvider` in React or `provideTimeRangePickerDefaults` in Angular sets it once for the application.
 
 <Example name="placement" wide />
 

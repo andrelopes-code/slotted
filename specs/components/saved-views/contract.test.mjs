@@ -129,6 +129,19 @@ test('declares a scenario per question a reader of the page has', () => {
 });
 
 test('composes the families it renders and owns none of their behavior', () => {
-  assert.deepEqual(contract.composes, ['popover', 'menu', 'button', 'field', 'text-field']);
+  assert.deepEqual(contract.composes, [
+    'popover',
+    'menu',
+    'button',
+    'field',
+    'text-field',
+    'dialog',
+  ]);
   assert.match(contract.engine, /@slotted\/core\/grid/);
+});
+
+test('names a view in a second sheet on a phone', () => {
+  assert.match(contract.anatomy.form, /second sheet over it/);
+  assert.ok(contract.composes.includes('dialog'));
+  assert.ok(contract.messages.includes('newView'));
 });

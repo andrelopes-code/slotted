@@ -27,6 +27,7 @@ export function useDateRangePickerConfig(props: DateRangePickerProps) {
     locale: props.locale ?? appLocale,
     months: props.months ?? defaults.months,
     placement: props.placement ?? defaults.placement,
+    presentation: props.presentation ?? defaults.presentation,
     readOnly,
     required: props.required ?? field?.required,
     size: props.size ?? field?.size ?? defaults.size,

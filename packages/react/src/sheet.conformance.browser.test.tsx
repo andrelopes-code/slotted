@@ -189,6 +189,7 @@ describe('a bottom sheet, the same in every family (#258)', () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     document.documentElement.removeAttribute('style');
     await cdp().send('Emulation.setEmulatedMedia', { features: [] });
     await page.viewport(412, 915);
@@ -410,9 +411,14 @@ async function openThenWatchExit(family: Family) {
 
   return {
     lastTop: async () => {
-      await vi.waitFor(() => expect(removedTop).not.toBeNull(), { timeout: 3000 });
-      watching = false;
-      spy.mockRestore();
+      /* Restored on a timeout too: a spy left in place wraps the next test's, and the two
+         recurse until the stack runs out. */
+      try {
+        await vi.waitFor(() => expect(removedTop).not.toBeNull(), { timeout: 3000 });
+      } finally {
+        watching = false;
+        spy.mockRestore();
+      }
 
       return removedTop!;
     },

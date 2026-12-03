@@ -336,7 +336,12 @@ describe('DataGrid, the query', () => {
     const input = within(panel).getByRole('textbox', { name: 'Value' });
     fireEvent.change(input, { target: { value: 'au' } });
     expect(onQueryChange).not.toHaveBeenCalled();
-    fireEvent.click(within(panel).getByRole('button', { name: 'Apply' }));
+    /* Clear and Apply are the popover's footer, beside the panel: a sheet draws no Close. */
+    const footer = panel.parentElement!.querySelector<HTMLElement>(
+      ':scope > [data-part="footer"]',
+    )!;
+    expect(footer.querySelector('[data-part="filter-actions"]')).not.toBeNull();
+    fireEvent.click(within(footer).getByRole('button', { name: 'Apply' }));
     expect(onQueryChange).toHaveBeenCalledTimes(1);
     expect(grid().querySelectorAll('[data-part="row"]')).toHaveLength(1);
   });

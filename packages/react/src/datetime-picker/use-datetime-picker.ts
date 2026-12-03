@@ -36,6 +36,7 @@ export function useDateTimePickerConfig(props: DateTimePickerProps) {
     locale: props.locale ?? appLocale,
     now,
     placement: props.placement ?? defaults.placement,
+    presentation: props.presentation ?? defaults.presentation,
     readOnly,
     required: props.required ?? field?.required,
     size: props.size ?? field?.size ?? defaults.size,

@@ -13,6 +13,9 @@ export type TimeRange = TimeRangeValue;
 export type TimeRangePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type TimeRangePickerPresentation = 'auto' | 'popover';
+
 export type TimeRangePickerSize = 'sm' | 'md' | 'lg';
 export type TimeRangePickerVariant = 'outline' | 'subtle' | 'plain';
 
@@ -33,6 +36,7 @@ export interface TimeRangePickerDefaults {
   /** "2 hr 30 min", in the product's own words; seconds in, and the family's locale. */
   lengthLabel: (seconds: number, locale: string | undefined) => string;
   placement: TimeRangePickerPlacement;
+  presentation: TimeRangePickerPresentation;
   size: TimeRangePickerSize;
   /** Seconds between two offered times. */
   step: number;
@@ -119,6 +123,8 @@ export interface TimeRangePickerProps extends Omit<
   size?: TimeRangePickerSize | undefined;
   variant?: TimeRangePickerVariant | undefined;
   placement?: TimeRangePickerPlacement | undefined;
+  /** `auto` is a bottom sheet on a phone (`TimeRangePickerPresentation`). Defaults to the provider, then `auto`. */
+  presentation?: TimeRangePickerPresentation | undefined;
   /**
    * Whether the panel keeps a draft until Apply. `false` writes a whole run on
    * every press, and closes on the one that completes it. Defaults to `true`.

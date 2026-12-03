@@ -2,8 +2,10 @@ import { withSelectorKey } from '@slotted/core/selector-key';
 import '@slotted/styles/cascader/cascader.css';
 import '@slotted/styles/skeleton/skeleton.css';
 import '@slotted/styles/spinner/spinner.css';
+import '@slotted/styles/sheet/sheet.css';
 
-import { cascaderFit, cascaderMeasure, pathTo } from '@slotted/core/cascader';
+import { cascaderBack, cascaderFit, cascaderMeasure, pathTo } from '@slotted/core/cascader';
+import { SHEET_QUERY } from '@slotted/core/extent';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
@@ -26,13 +28,16 @@ import { createPortal } from 'react-dom';
 
 import { useField } from '../field';
 import { Glyph, Icon } from '../icon';
+import { useMediaQuery } from '../picker-panel/use-media-query';
 import { ChipRow } from '../select/select-tags';
 import { useCascaderDefaults } from './cascader-defaults';
 import { useCascaderState } from './cascader-state';
 import type { CascaderState } from './cascader-state';
+import { CascaderSheetPanel } from './cascader-sheet-panel';
 import { CascaderSurfaceBody, useRevealActive } from './cascader-surface';
 import type { CascaderPanelProps, CascaderProps } from './cascader.types';
 import { SPINNER_RING } from '../button/spinner-ring';
+import { useCascaderSheet } from './use-cascader-sheet';
 
 const directionOf = (node: Element | null): 'ltr' | 'rtl' =>
   node !== null && node.ownerDocument.defaultView?.getComputedStyle(node).direction === 'rtl'
@@ -139,6 +144,7 @@ export function Cascader<T>(props: CascaderProps<T>) {
     variant,
     fullWidth,
     portal,
+    presentation,
     required,
     invalid,
     separator,
@@ -169,6 +175,7 @@ export function Cascader<T>(props: CascaderProps<T>) {
   const [layerNode, setLayerNode] = useState<HTMLElement | null>(null);
   const [surfaceNode, setSurfaceNode] = useState<HTMLElement | null>(null);
   const [searchNode, setSearchNode] = useState<HTMLInputElement | null>(null);
+  const [panelNode, setPanelNode] = useState<HTMLDivElement | null>(null);
   const [container, setContainer] = useState<Element | null>(null);
   const [status, setStatus] = useState<PresenceStatus>('unmounted');
   /**
@@ -183,6 +190,11 @@ export function Cascader<T>(props: CascaderProps<T>) {
 
   const latestOpen = useRef({ open, currentOpen, onOpenChange, trigger });
   latestOpen.current = { open, currentOpen, onOpenChange, trigger };
+
+  /* A phone takes the tree in a bottom sheet, one level per screen. */
+  const sheet = useMediaQuery(
+    (presentation ?? defaults.presentation) === 'auto' ? SHEET_QUERY : null,
+  );
 
   const setOpen = useCallback(
     (
@@ -254,7 +266,7 @@ export function Cascader<T>(props: CascaderProps<T>) {
     searchValue,
     defaultSearchValue,
     onSearchValueChange,
-    layout,
+    layout: sheet ? 'drill' : layout,
     selectable,
     checkedStrategy,
     expandOn,
@@ -360,7 +372,7 @@ export function Cascader<T>(props: CascaderProps<T>) {
   }, []);
 
   useLayoutEffect(() => {
-    if (layerNode === null || frame === null) return;
+    if (layerNode === null || frame === null || sheet) return;
     /* One level at a time and the tree are as wide as the control; columns
        take the window's width, reserved below. */
     const handle = createPositioner(frame, layerNode, {
@@ -389,7 +401,7 @@ export function Cascader<T>(props: CascaderProps<T>) {
       positioner.current = null;
       layerNode.removeAttribute('data-open');
     };
-  }, [frame, layerNode, layoutForPlacement, place]);
+  }, [frame, layerNode, layoutForPlacement, place, sheet]);
 
   useLayoutEffect(() => {
     const handle = positioner.current;
@@ -417,7 +429,7 @@ export function Cascader<T>(props: CascaderProps<T>) {
   latestState.current = state;
 
   useEffect(() => {
-    if (layerNode === null || !currentOpen) return;
+    if (layerNode === null || !currentOpen || sheet) return;
     const layer = createDismissableLayer(layerNode, {
       branches: [frame].filter((branch): branch is HTMLDivElement => branch !== null),
       escape: true,
@@ -437,12 +449,29 @@ export function Cascader<T>(props: CascaderProps<T>) {
       },
     });
     return () => layer.destroy();
-  }, [currentOpen, frame, layerNode, setOpen]);
+  }, [currentOpen, frame, layerNode, setOpen, sheet]);
 
   useEffect(() => {
-    if (!currentOpen || !resolvedSearch || searchNode === null) return;
+    /* In a sheet the tree takes focus: the keyboard rises only on a touch on the field. */
+    if (!currentOpen || !resolvedSearch || searchNode === null || sheet) return;
     searchNode.focus({ preventScroll: true });
-  }, [currentOpen, resolvedSearch, searchNode]);
+  }, [currentOpen, resolvedSearch, searchNode, sheet]);
+
+  const heading = useCascaderSheet({
+    clearQuery: (source) => {
+      if (latestState.current.query === '') return false;
+      latestState.current.setQuery('', 'clear', source);
+      return true;
+    },
+    close: (reason, source) => setOpen(false, reason, source),
+    frame,
+    layer: layerNode,
+    open: currentOpen,
+    panel: panelNode,
+    presence,
+    sheet,
+    trigger,
+  });
 
   useRevealActive(surfaceNode, state.activeKey === null ? null : state.nodeId(state.activeKey));
 
@@ -464,7 +493,8 @@ export function Cascader<T>(props: CascaderProps<T>) {
   const onKey = (event: KeyboardEvent<HTMLElement>, fromSearch: boolean) => {
     if (resolvedDisabled) return;
     if (event.key === 'Tab') {
-      if (currentOpen) setOpen(false, 'blur', event.nativeEvent);
+      /* A sheet is modal: Tab goes on to its field, its way back and its Done. */
+      if (currentOpen && !sheet) setOpen(false, 'blur', event.nativeEvent);
       return;
     }
     if (!currentOpen) {
@@ -475,6 +505,11 @@ export function Cascader<T>(props: CascaderProps<T>) {
       return;
     }
     if (event.key === 'Escape') return;
+    /* In a sheet the tree holds focus, and a character goes on to the search field. */
+    if (sheet && !fromSearch && resolvedSearch && isPrintable(event.key, false)) {
+      searchNode?.focus({ preventScroll: true });
+      return;
+    }
     if (!fromSearch && !resolvedSearch && typeahead(event.key, event.nativeEvent)) {
       event.preventDefault();
       return;
@@ -560,7 +595,80 @@ export function Cascader<T>(props: CascaderProps<T>) {
     setOpen(!currentOpen, event.detail === 0 ? 'keyboard' : 'pointer', event.nativeEvent);
   };
 
-  const content = (
+  const searchRow = resolvedSearch ? (
+    <div data-part="search" data-part-search="">
+      <Icon>
+        <Glyph name="search" />
+      </Icon>
+      <input
+        aria-activedescendant={state.activeKey === null ? undefined : state.nodeId(state.activeKey)}
+        aria-autocomplete="list"
+        aria-controls={treeId}
+        aria-expanded
+        aria-label={state.t('search')}
+        data-part="search-input"
+        data-part-search-input=""
+        onChange={(event) => state.setQuery(event.target.value, 'keyboard', event.nativeEvent)}
+        onKeyDown={(event) => onKey(event, true)}
+        placeholder={state.t('searchPlaceholder')}
+        ref={setSearchNode}
+        role="combobox"
+        value={state.query}
+      />
+    </div>
+  ) : null;
+
+  const body = (
+    <CascaderSurfaceBody
+      data={props}
+      expandOn={expandOn ?? defaults.expandOn}
+      hoverDelay={hoverDelay ?? defaults.hoverDelay}
+      label={ariaLabel}
+      labelledBy={ariaLabel === undefined ? (ariaLabelledBy ?? field?.ids.label) : undefined}
+      separator={resolvedSeparator}
+      state={state}
+      treeId={treeId}
+      {...(sheet
+        ? {
+            treeProps: {
+              tabIndex: -1,
+              onKeyDown: (event: KeyboardEvent<HTMLElement>) => onKey(event, false),
+            },
+          }
+        : {})}
+    />
+  );
+
+  /* One level up, named for a reader, while the sheet shows a level below the roots. */
+  const up = sheet && !state.view.searching ? cascaderBack(state.view.crumbs) : null;
+  const back =
+    up === null
+      ? null
+      : {
+          label: state.t('back', {
+            label:
+              up.key === undefined
+                ? state.t('root')
+                : (state.collection.nodeFor(up.key)?.label ?? up.key),
+          }),
+          onBack: (source: Event) => state.goTo(up.key, 'pointer', source),
+        };
+
+  const content = sheet ? (
+    <CascaderSheetPanel
+      back={back}
+      body={body}
+      done={state.multiple ? state.t('done') : null}
+      heading={heading}
+      headingId={`${contentId}heading`}
+      onDone={(source) => setOpen(false, 'select', source)}
+      panelRef={(element) => {
+        setPanelNode(element);
+        setSurfaceNode(element);
+      }}
+      search={searchRow}
+    />
+  ) : (
     <div
       aria-label={resolvedSearch ? (ariaLabel ?? state.t('search')) : undefined}
       data-part="content"
@@ -569,40 +677,8 @@ export function Cascader<T>(props: CascaderProps<T>) {
       ref={setSurfaceNode}
       role={resolvedSearch ? 'dialog' : undefined}
     >
-      {resolvedSearch ? (
-        <div data-part="search" data-part-search="">
-          <Icon>
-            <Glyph name="search" />
-          </Icon>
-          <input
-            aria-activedescendant={
-              state.activeKey === null ? undefined : state.nodeId(state.activeKey)
-            }
-            aria-autocomplete="list"
-            aria-controls={treeId}
-            aria-expanded
-            aria-label={state.t('search')}
-            data-part="search-input"
-            data-part-search-input=""
-            onChange={(event) => state.setQuery(event.target.value, 'keyboard', event.nativeEvent)}
-            onKeyDown={(event) => onKey(event, true)}
-            placeholder={state.t('searchPlaceholder')}
-            ref={setSearchNode}
-            role="combobox"
-            value={state.query}
-          />
-        </div>
-      ) : null}
-      <CascaderSurfaceBody
-        data={props}
-        expandOn={expandOn ?? defaults.expandOn}
-        hoverDelay={hoverDelay ?? defaults.hoverDelay}
-        label={ariaLabel}
-        labelledBy={ariaLabel === undefined ? (ariaLabelledBy ?? field?.ids.label) : undefined}
-        separator={resolvedSeparator}
-        state={state}
-        treeId={treeId}
-      />
+      {searchRow}
+      {body}
     </div>
   );
 
@@ -611,13 +687,16 @@ export function Cascader<T>(props: CascaderProps<T>) {
       data-layout={state.layout}
       data-part="positioner"
       data-part-positioner=""
+      data-presentation={sheet ? 'sheet' : 'popover'}
       data-selection={state.multiple ? 'multiple' : undefined}
       data-size={resolvedSize}
       data-ui="cascader"
       data-ui-cascader=""
       inert={currentOpen ? undefined : true}
       ref={setLayerNode}
+      {...(sheet ? { 'data-sheet': 'panel' } : {})}
     >
+      {sheet && <div aria-hidden="true" data-part="backdrop" data-part-backdrop="" />}
       {content}
     </div>
   ) : null;

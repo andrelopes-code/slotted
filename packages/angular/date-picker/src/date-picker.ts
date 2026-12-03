@@ -78,6 +78,7 @@ import { injectDatePickerDefaults } from './date-picker-defaults';
 import type {
   DatePickerCalendar,
   DatePickerPlacement,
+  DatePickerPresentation,
   DatePickerSize,
   DatePickerVariant,
 } from './date-picker-defaults';
@@ -329,6 +330,8 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
   readonly size = input<DatePickerSize | undefined>(undefined);
   readonly variant = input<DatePickerVariant | undefined>(undefined);
   readonly placement = input<DatePickerPlacement | undefined>(undefined);
+  /** `auto` is a bottom sheet on a phone (`DatePickerPresentation`). Defaults to the provider, then `auto`. */
+  readonly presentation = input<DatePickerPresentation | undefined>(undefined);
   /**
    * Whether the panel keeps a draft until Apply. Off for one date or one
    * month, which a press finishes; on for a run and for a set.
@@ -406,6 +409,7 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
     onEscape: () => this.walkDown(),
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
+    presentation: computed(() => this.presentation() ?? this.defaults.presentation),
     requested: (request) => this.openChange.emit(request),
     root: this.element,
     trigger: () => this.triggerRef?.nativeElement,

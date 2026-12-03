@@ -10,9 +10,9 @@ export type SelectAlign = 'start' | 'center' | 'end';
 export type SelectWidth = 'anchor' | 'content';
 export type SelectMount = 'active' | 'lazy' | 'eager';
 /**
- * `auto` draws the listbox in a bottom sheet on a phone (`SHEET_QUERY`),
- * headed by the field's label. A select with a search field keeps its
- * anchored list: the on-screen keyboard covers the bottom of the screen.
+ * `auto`, the default, draws the listbox in a bottom sheet on a phone
+ * (`SHEET_QUERY`), headed by the field's label and its search field;
+ * `popover` keeps the anchored list on every screen.
  */
 export type SelectPresentation = 'popover' | 'auto';
 export type SelectStrategy = 'absolute' | 'fixed';

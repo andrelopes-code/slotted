@@ -31,6 +31,7 @@ import type { MenuSelectEvent } from '@slotted/angular/menu';
 import { SlPopover, SlPopoverContent, SlPopoverLayer } from '@slotted/angular/popover';
 import { SlTextField, SlTextFieldInput, SlTextFieldStart } from '@slotted/angular/text-field';
 import { createDragController, type DragController, type DragState } from '@slotted/core/drag';
+import { SHEET_QUERY, watchMedia } from '@slotted/core/extent';
 import {
   columnStateChanges,
   normalizeColumnState,
@@ -178,14 +179,16 @@ export class SlColumnManagerPart implements AfterViewInit {
     SlTextFieldStart,
   ],
   template: `
-    @switch (resolvedPresentation()) {
+    @switch (layerKind()) {
       @case ('popover') {
+        <!-- The search field takes focus anchored; a sheet keeps it on the panel, so the keyboard stays down. -->
         <ng-container
           slPopover
           size="lg"
           side="bottom"
           align="start"
-          initialFocus="[data-part='search'] input"
+          [presentation]="resolvedPresentation() === 'auto' ? 'auto' : 'popover'"
+          [initialFocus]="sheet() ? undefined : searchFocus"
           [open]="open()"
           (openChangeRequest)="onLayerRequest($event)"
         >
@@ -449,6 +452,17 @@ export class SlColumnManager {
   /** What a drag of a column says, in the language in force. */
   private readonly dragT = injectMessages(dragMessages);
   readonly resolvedPresentation = computed(() => this.presentation() ?? this.defaults.presentation);
+  /** The layer the panel stands in: `auto` is the popover's, a bottom sheet on a phone. */
+  protected readonly layerKind = computed(() => {
+    const presentation = this.resolvedPresentation();
+
+    return presentation === 'auto' ? 'popover' : presentation;
+  });
+  protected readonly searchFocus = "[data-part='search'] input";
+  /** The screen is a phone's: `SHEET_QUERY`, read once the component is in a document. */
+  private readonly phone = signal(false);
+  /** The popover is a bottom sheet: `presentation="auto"`, on a phone. */
+  protected readonly sheet = computed(() => this.resolvedPresentation() === 'auto' && this.phone());
   readonly resolvedApply = computed(() => this.apply() ?? this.defaults.apply);
   protected readonly confirm = computed(() => this.resolvedApply() === 'confirm');
 
@@ -611,7 +625,12 @@ export class SlColumnManager {
       }
     });
 
-    inject(DestroyRef).onDestroy(() => this.controller?.destroy());
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.controller?.destroy());
+
+    afterNextRender(() => {
+      destroyRef.onDestroy(watchMedia(SHEET_QUERY, (matches) => this.phone.set(matches)));
+    });
   }
 
   private createController(element: HTMLElement): DragController {

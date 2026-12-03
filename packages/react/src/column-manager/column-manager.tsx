@@ -2,6 +2,7 @@ import { keyedProps, withSelectorKey } from '@slotted/core/selector-key';
 import '@slotted/styles/column-manager/column-manager.css';
 
 import { createDragController, type DragController, type DragState } from '@slotted/core/drag';
+import { SHEET_QUERY } from '@slotted/core/extent';
 import {
   columnStateChanges,
   normalizeColumnState,
@@ -45,6 +46,7 @@ import { Drawer, DrawerPanel, DrawerResizer, useDrawer } from '../drawer';
 import { useMessages } from '../i18n';
 import { Glyph, Icon } from '../icon';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../menu';
+import { useMediaQuery } from '../picker-panel/use-media-query';
 import { Popover, PopoverContent, PopoverLayer, usePopover } from '../popover';
 import { TextField } from '../text-field';
 import { VisuallyHidden } from '../visually-hidden';
@@ -256,6 +258,8 @@ export function ColumnManager<Row = unknown>({
 }: ColumnManagerProps<Row>) {
   const defaults = useColumnManagerDefaults();
   const presentation = presentationProp ?? defaults.presentation;
+  /* A phone takes the panel in a bottom sheet, its footer at the foot of the screen. */
+  const sheet = useMediaQuery(presentation === 'auto' ? SHEET_QUERY : null);
   const applyMode = applyProp ?? defaults.apply;
   const t = useMessages(columnManagerMessages, messages);
 
@@ -832,12 +836,14 @@ export function ColumnManager<Row = unknown>({
     );
   }
 
+  /* The search field takes focus anchored; a sheet keeps it on the panel, so the keyboard stays down. */
   return (
     <Popover
       align="start"
-      initialFocus="[data-part='search'] input"
+      initialFocus={sheet ? undefined : "[data-part='search'] input"}
       onOpenChange={onLayerChange}
       open={open}
+      presentation={presentation === 'auto' ? 'auto' : 'popover'}
       side="bottom"
       size="lg"
     >

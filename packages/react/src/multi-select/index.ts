@@ -29,6 +29,7 @@ export type {
   MultiSelectOptionValue,
   MultiSelectOverflow,
   MultiSelectPositionerProps,
+  MultiSelectPresentation,
   MultiSelectProps,
   MultiSelectRefuseCause,
   MultiSelectRootProps,

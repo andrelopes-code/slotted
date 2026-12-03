@@ -20,6 +20,9 @@ export type DateTimeRange = DateTimeRangeValue;
 export type DateTimeRangePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type DateTimeRangePickerPresentation = 'auto' | 'popover';
+
 export type DateTimeRangePickerSize = 'sm' | 'md' | 'lg';
 export type DateTimeRangePickerVariant = 'outline' | 'subtle' | 'plain';
 
@@ -46,6 +49,7 @@ export interface DateTimeRangePickerDefaults {
   /** How many months the panel shows; one, in one column. */
   months: number;
   placement: DateTimeRangePickerPlacement;
+  presentation: DateTimeRangePickerPresentation;
   size: DateTimeRangePickerSize;
   /** Seconds between two offered times. */
   step: number;
@@ -168,6 +172,8 @@ export interface DateTimeRangePickerProps extends Omit<
   size?: DateTimeRangePickerSize | undefined;
   variant?: DateTimeRangePickerVariant | undefined;
   placement?: DateTimeRangePickerPlacement | undefined;
+  /** `auto` is a bottom sheet on a phone (`DateTimeRangePickerPresentation`). Defaults to the provider, then `auto`. */
+  presentation?: DateTimeRangePickerPresentation | undefined;
   /**
    * Whether the panel keeps a draft until Apply. `false` writes a whole run on
    * every press, and closes on the one that completes it. Defaults to `true`.

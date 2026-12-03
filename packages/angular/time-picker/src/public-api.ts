@@ -8,6 +8,7 @@ export {
 export type {
   TimePickerDefaults,
   TimePickerPlacement,
+  TimePickerPresentation,
   TimePickerSize,
   TimePickerVariant,
 } from './time-picker-defaults';

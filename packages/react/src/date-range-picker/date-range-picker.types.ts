@@ -11,6 +11,9 @@ export type { DateRange } from '../calendar';
 export type DateRangePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type DateRangePickerPresentation = 'auto' | 'popover';
+
 export type DateRangePickerSize = 'sm' | 'md' | 'lg';
 export type DateRangePickerVariant = 'outline' | 'subtle' | 'plain';
 export type DateRangePickerCalendar = 'gregory';
@@ -38,6 +41,7 @@ export interface DateRangePickerDefaults {
   count: DateRangePickerCount;
   months: number;
   placement: DateRangePickerPlacement;
+  presentation: DateRangePickerPresentation;
   size: DateRangePickerSize;
   timeZone: string | undefined;
   /** The day it is, stated by the application. Unset, the clock answers in `timeZone`. */
@@ -130,6 +134,8 @@ export interface DateRangePickerProps extends Omit<
   size?: DateRangePickerSize | undefined;
   variant?: DateRangePickerVariant | undefined;
   placement?: DateRangePickerPlacement | undefined;
+  /** `auto` is a bottom sheet on a phone (`DateRangePickerPresentation`). Defaults to the provider, then `auto`. */
+  presentation?: DateRangePickerPresentation | undefined;
   /**
    * Whether the panel keeps a draft until Apply. `false` writes the run on the
    * press that closes it. On by default.

@@ -1,0 +1,174 @@
+import { render } from '@testing-library/react';
+import { cdp, page } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { Field, FieldLabel } from '../field';
+import { EntityPicker } from './entity-picker';
+import type { Entity, EntitySource } from './entity-picker.types';
+
+const MANY: readonly Entity[] = Array.from({ length: 400 }, (_, index) => ({
+  id: `c${String(index + 1)}`,
+  label: `Customer ${String(index + 1).padStart(3, '0')}`,
+  description: `ACC-${String(10000 + index)}`,
+}));
+
+/**
+ * An entity picker in a sheet drew seven rows of 400 until a drag, emptied
+ * its list on each keystroke with nothing to say a search was on its way, and
+ * said a failure in one grey line.
+ */
+describe('an entity picker waiting in a sheet', () => {
+  beforeEach(async () => {
+    await page.viewport(393, 852);
+  });
+
+  afterEach(async () => {
+    await page.viewport(412, 915);
+  });
+
+  it('draws a long list to the foot of the screen as the sheet rises', async () => {
+    render(<Customers items={MANY} />);
+    await open();
+    const drawn = [...list().querySelectorAll<HTMLElement>('[role="option"]')];
+
+    expect(drawn.length).toBeGreaterThan(7);
+    expect(drawn.at(-1)!.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(window.innerHeight);
+  });
+
+  it('keeps the last answer while the next query travels, the field ringing', async () => {
+    const { answer, source } = heldSource();
+    render(<Customers source={source} />);
+    await open();
+    answer(MANY.slice(0, 5));
+    await vi.waitFor(() => expect(labels()).toHaveLength(5));
+
+    search('Customer 00');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    /* The query is still waiting out the typing pause: the last answer stays. */
+    expect(labels()).toHaveLength(5);
+
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    expect(labels()).toHaveLength(5);
+    expect(list().getAttribute('aria-busy')).toBe('true');
+    expect(list().querySelector('[data-part="placeholder"]')).toBeNull();
+    expect(ring()).not.toBeNull();
+
+    answer(MANY.slice(0, 2));
+    await vi.waitFor(() => expect(labels()).toHaveLength(2));
+    await new Promise((resolve) => setTimeout(resolve, 450));
+
+    expect(ring()).toBeNull();
+  });
+
+  it('draws the first answer as rows, saying the wait to a screen reader only', async () => {
+    const { source } = heldSource();
+    render(<Customers source={source} />);
+    await open();
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    const status = list().querySelector<HTMLElement>('[data-part="status"]')!;
+
+    expect(list().querySelectorAll('[data-part="placeholder"] > *')).toHaveLength(3);
+    expect(status.textContent).toBe('Loading…');
+    expect(status.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+  });
+
+  it('says a failure as a state of its own, the action centered under it', async () => {
+    const { fail, source } = heldSource();
+    render(<Customers source={source} />);
+    await open();
+    fail();
+    await vi.waitFor(() => expect(list().querySelector('[data-part="error"]')).not.toBeNull());
+    const middle = center(list());
+    const parts = ['error-mark', 'error-title', 'error-hint'].map((part) =>
+      list().querySelector<HTMLElement>(`[data-part="${part}"]`)!,
+    );
+    const retry = list().querySelector<HTMLElement>('[data-retry]')!;
+
+    expect(parts.map((part) => part.textContent)).toEqual([
+      '',
+      'Couldn’t load results',
+      'Check the connection, then try again.',
+    ]);
+    for (const part of [...parts, retry]) {
+      expect(Math.abs(center(part) - middle)).toBeLessThanOrEqual(1);
+    }
+    expect(retry.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(retry.getBoundingClientRect().width).toBeLessThan(list().clientWidth / 2);
+    expect(list().querySelector('[data-part="placeholder"]')).toBeNull();
+  });
+});
+
+interface CustomersProps {
+  readonly items?: readonly Entity[];
+  readonly source?: EntitySource;
+}
+
+function Customers({ items, source }: CustomersProps) {
+  return (
+    <Field>
+      <FieldLabel>Customer</FieldLabel>
+      <EntityPicker
+        presentation="auto"
+        searchDelay={source === undefined ? 0 : 300}
+        {...(items === undefined ? {} : { items })}
+        {...(source === undefined ? {} : { source })}
+      />
+    </Field>
+  );
+}
+
+/** A source that answers when the test says so: each search waits for the next answer. */
+function heldSource() {
+  let settle: ((items: readonly Entity[]) => void) | null = null;
+  let refuse: (() => void) | null = null;
+  const source: EntitySource = {
+    search: () =>
+      new Promise((resolve, reject) => {
+        settle = (items) => resolve({ items: [...items], total: items.length });
+        refuse = () => reject(new Error('The directory did not answer'));
+      }),
+  };
+
+  return {
+    answer: (items: readonly Entity[]) => settle?.(items),
+    fail: () => refuse?.(),
+    source,
+  };
+}
+
+const control = () => document.querySelector<HTMLInputElement>('[data-part="input"]')!;
+const layer = () =>
+  document.querySelector<HTMLElement>('[data-ui="entity-picker"][data-part="positioner"]');
+const list = () => layer()!.querySelector<HTMLElement>('[role="listbox"]')!;
+const labels = () => [...list().querySelectorAll('[role="option"] [data-part="label"]')];
+const ring = () => layer()!.querySelector('[data-part="search-icon"] [data-ui="spinner"]');
+const center = (element: HTMLElement) => {
+  const box = element.getBoundingClientRect();
+  return box.left + box.width / 2;
+};
+
+function search(query: string) {
+  const field = layer()!.querySelector<HTMLInputElement>('[data-part="search-input"]')!;
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+  set.call(field, query);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/** A finger on the control, as a phone opens it. */
+async function open() {
+  const box = control().getBoundingClientRect();
+  const frame = window.frameElement?.getBoundingClientRect();
+  const point = {
+    x: (frame?.left ?? 0) + box.left + Math.min(20, box.width / 2),
+    y: (frame?.top ?? 0) + box.top + box.height / 2,
+  };
+  await cdp().send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await cdp().send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await vi.waitFor(() => expect(layer()?.hasAttribute('data-open')).toBe(true));
+  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  for (let index = 0; index < 3; index += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}

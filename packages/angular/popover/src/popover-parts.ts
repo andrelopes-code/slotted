@@ -234,7 +234,7 @@ export class SlPopoverLayer {
     writeSelectorKey(layer, 'ui', 'popover');
     writeSelectorKey(layer, 'part', 'root');
     layer.dataset['presentation'] = presentation;
-    if (sheet) layer.dataset['sheet'] = 'body';
+    if (sheet) layer.dataset['sheet'] = 'panel';
 
     const view = this.viewContainer.createEmbeddedView(this.template);
     view.detectChanges();
@@ -366,7 +366,9 @@ export class SlPopoverLayer {
   /**
    * The sheet the layer is on a phone (`attachContentSheet`): it moves as
    * every sheet does, travels up as the popover opens and down as it closes,
-   * and its body is what scrolls. It stands for as long as the layer does.
+   * and the panel and its body are one scroll, the drawer's and the dialog's:
+   * a touch that scrolls the body back to its top goes on moving the sheet
+   * down. It stands for as long as the layer does.
    */
   private attachSheet(): () => void {
     const layer = this.layerNode();
@@ -374,7 +376,6 @@ export class SlPopoverLayer {
     if (!this.popover.sheet() || layer === null || content === null) return () => undefined;
 
     const handle = attachContentSheet(layer, content, {
-      body: () => content.querySelector<HTMLElement>(':scope > [data-part="body"]'),
       isOpen: () => untracked(this.popover.isOpen),
       onClose: () => this.popover.toggle(false, 'pointer'),
       onHidden: () => this.presence.finish(),

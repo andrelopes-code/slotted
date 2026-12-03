@@ -19,6 +19,9 @@ triggers:
     layer,
     host,
     popover,
+    footer,
+    sheet,
+    bottom sheet,
     notification-center,
     brand,
   ]
@@ -100,3 +103,14 @@ Do: Hide the hint under the media query. Keep a `kbd` that is content — a sett
 Don't: Hide the control the hint stands beside, or key the rule on width: a narrow window on a laptop still has a keyboard.
 Seen in: Nexora · the search trigger's Ctrl+K on a phone; the palette's footer, which the family now hides itself · corrected
 Check: On a touch screen the search trigger shows the magnifier and the words alone, and the palette's footer is absent.
+
+### SC-07 · A panel's actions are its footer
+
+Level: MUST
+Applies to: a `popover` whose content holds actions — Save, Apply, Clear, Cancel — whether it is written from the family's parts or is a composition of the consumer's own inside `content`
+Rule: Every action of the panel stands in the popover's `footer` part, and nowhere else in the panel.
+Why: On a phone the popover is a bottom sheet, and a sheet with no `footer` draws one of its own holding a full-width Close, so actions written in the body stand above that Close as a second footer.
+Do: Put the row of actions in `footer`, also when the rest of the panel is the consumer's own markup. Leave a panel with nothing to act on, such as a help text, without a `footer`: the sheet draws its Close there. A header set at the center holds its own `close`, and the sheet draws no footer under it.
+Don't: Draw a row of buttons at the end of `body` or of a consumer region, or add a Close button of the consumer's own beside the one the sheet draws.
+Seen in: docs · the data grid's column filter and the table filter as sheets, Close under Apply and Clear · corrected
+Check: At 390px with a coarse pointer, open each popover: the sheet ends in exactly one footer, and it holds the panel's actions or the single Close.

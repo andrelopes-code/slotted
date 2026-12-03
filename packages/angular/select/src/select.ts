@@ -1,6 +1,6 @@
 import { createFilter, moveIndex, revealWithin } from '@slotted/core/collection';
 import type { MoveIntent } from '@slotted/core/collection';
-import { tabbables } from '@slotted/core/focus';
+import { pressedByTouch, tabbables } from '@slotted/core/focus';
 import { createWidthGate } from '@slotted/core/measure';
 import type { WidthGateHandle } from '@slotted/core/measure';
 import { createCollapse, leadChipRoom } from '@slotted/core/overflow';
@@ -18,7 +18,7 @@ import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/exten
 import type { Sheet } from '@slotted/core/extent';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
-import { spokenText } from '@slotted/core/text';
+import { controlLabel } from '@slotted/core/text';
 import { createTypeahead, isPrintable } from '@slotted/core/typeahead';
 import type { TypeaheadHandle } from '@slotted/core/typeahead';
 import {
@@ -51,9 +51,11 @@ import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
+import { SlButton } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlField } from '@slotted/angular/field';
 
+import { SlSelectChosenBand } from './select-chosen-band';
 import { injectSelectDefaults } from './select-defaults';
 
 /** The width, in CSS pixels, under which a chip has no room for a word (SL4). */
@@ -120,7 +122,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
   selector: 'sl-select',
   standalone: true,
   exportAs: 'slSelect',
-  imports: [NgTemplateOutlet, SlGlyph, SlIcon],
+  imports: [NgTemplateOutlet, SlButton, SlSelectChosenBand, SlGlyph, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrls: [
@@ -357,11 +359,13 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
         </div>
       }
       <ng-content />
-      @if (loading()) {
+      @if (loading() && empty()) {
         <!--
-              The wait, as the shape of the list that is coming: three rows the
-              height of an option, drawn by the skeleton sheet (SL6/CB5). Hidden
-              assistive technology — the status row is the live region.
+              The first answer, as the shape of the list that is coming: three rows
+              the height of an option, drawn by the skeleton sheet (SL6/CB5), and only
+              while no option is on screen. A list already drawn stays as it is while
+              the next answer travels, and the search field's ring says so. Hidden from
+              assistive technology: the status row is the live region.
             -->
         <div data-part="placeholder" data-part-placeholder="" aria-hidden="true">
           @for (row of [0, 1, 2]; track row) {
@@ -400,6 +404,43 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
       }
     </ng-template>
 
+    <!-- The field the reader filters with: the anchored popup's first row, the sheet's header. -->
+    <ng-template #searchField>
+      <div data-part="search" data-part-search="">
+        <span data-part="search-icon" data-part-search-icon="" aria-hidden="true">
+          @if (loading()) {
+            <!-- The answer to the query is travelling: the ring stands where the glass stood. -->
+            <span data-ui="spinner" data-ui-spinner=""
+              ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="8.875" />
+                <circle cx="12" cy="12" r="8.875" pathLength="100" /></svg
+            ></span>
+          } @else {
+            <span slIcon><svg slGlyph name="search"></svg></span>
+          }
+        </span>
+        <input
+          #search
+          type="text"
+          role="combobox"
+          data-part="search-input"
+          data-part-search-input=""
+          autocomplete="off"
+          spellcheck="false"
+          aria-expanded="true"
+          aria-autocomplete="list"
+          [id]="searchId"
+          [attr.aria-controls]="listId"
+          [attr.aria-activedescendant]="activeDescendant()"
+          [attr.aria-label]="t('search')"
+          [placeholder]="t('searchPlaceholder')"
+          [value]="query()"
+          (input)="onSearchInput($event)"
+          (keydown)="onSearchKeyDown($event)"
+        />
+      </div>
+    </ng-template>
+
     <ng-template #layer>
       <div
         data-ui="select"
@@ -411,7 +452,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
         [attr.data-width]="resolvedWidth()"
         [attr.data-open]="isOpen() ? '' : null"
         [attr.data-presentation]="sheet() ? 'sheet' : 'popover'"
-        [attr.data-sheet]="sheet() ? 'body' : null"
+        [attr.data-sheet]="sheet() ? 'panel' : null"
         [attr.inert]="isOpen() ? null : ''"
       >
         @if (sheet()) {
@@ -425,12 +466,16 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
             [id]="contentId"
             [attr.aria-labelledby]="contentId + '-heading'"
             [attr.data-loading]="loading() ? '' : null"
+            [attr.data-search]="resolvedSearch() ? '' : null"
           >
             <span aria-hidden="true" data-part="grip" data-part-grip=""></span>
             <div data-part="header" data-part-header="">
               <div data-part="title" data-part-title="" [id]="contentId + '-heading'">
                 {{ heading() }}
               </div>
+              @if (resolvedSearch()) {
+                <ng-container [ngTemplateOutlet]="searchField" />
+              }
             </div>
             <div
               data-part="list"
@@ -446,6 +491,20 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
             >
               <ng-container [ngTemplateOutlet]="rows" />
             </div>
+            @if (resolvedMultiple()) {
+              <footer data-part="footer" data-part-footer="">
+                <button
+                  slButton
+                  type="button"
+                  fullWidth
+                  tone="secondary"
+                  variant="outline"
+                  (click)="done($event)"
+                >
+                  {{ t('done') }}
+                </button>
+              </footer>
+            }
           </div>
         } @else {
           <div
@@ -468,30 +527,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
             it: a listbox holds options and groups, and a text field is neither.
           -->
             @if (resolvedSearch()) {
-              <div data-part="search" data-part-search="">
-                <span data-part="search-icon" data-part-search-icon="" aria-hidden="true"
-                  ><span slIcon><svg slGlyph name="search"></svg></span
-                ></span>
-                <input
-                  #search
-                  type="text"
-                  role="combobox"
-                  data-part="search-input"
-                  data-part-search-input=""
-                  autocomplete="off"
-                  spellcheck="false"
-                  aria-expanded="true"
-                  aria-autocomplete="list"
-                  [id]="searchId"
-                  [attr.aria-controls]="listId"
-                  [attr.aria-activedescendant]="activeDescendant()"
-                  [attr.aria-label]="t('search')"
-                  [placeholder]="t('searchPlaceholder')"
-                  [value]="query()"
-                  (input)="onSearchInput($event)"
-                  (keydown)="onSearchKeyDown($event)"
-                />
-              </div>
+              <ng-container [ngTemplateOutlet]="searchField" />
             }
             @if (resolvedSearch()) {
               <div
@@ -657,12 +693,9 @@ export class SlSelect implements ControlValueAccessor, Validator {
   readonly resolvedClearable = computed(() => this.clearable() ?? this.defaults.clearable);
   readonly resolvedLoop = computed(() => this.loop() ?? this.defaults.loop);
   readonly resolvedSearch = computed(() => this.search() ?? this.defaults.search);
-  /** The listbox is a bottom sheet: `presentation="auto"`, no search field, on a phone. */
+  /** The listbox is a bottom sheet: `presentation="auto"`, on a phone. */
   readonly sheet = computed(
-    () =>
-      (this.presentation() ?? this.defaults.presentation) === 'auto' &&
-      !this.resolvedSearch() &&
-      this.phone(),
+    () => (this.presentation() ?? this.defaults.presentation) === 'auto' && this.phone(),
   );
   /** The words that head the sheet: the label of the control, as a reader hears it. */
   protected readonly heading = signal('');
@@ -925,6 +958,12 @@ export class SlSelect implements ControlValueAccessor, Validator {
     this.triggerRef().nativeElement.focus({ preventScroll: true });
   }
 
+  /** Done, in the footer of a multiple select's sheet: the sheet closes on the choices as made. */
+  protected done(event: Event) {
+    this.setOpen(false, 'select', event);
+    this.focus();
+  }
+
   /**
    * Whether a click landed on the control's frame. A click a `label` elsewhere
    * forwards to the button carries the label's coordinates, which lie outside it.
@@ -1067,7 +1106,9 @@ export class SlSelect implements ControlValueAccessor, Validator {
       return;
     }
     if (this.resolvedDisabled() || this.resolvedReadOnly()) return;
-    this.entry = 'selected';
+    /* A finger has chosen nothing yet: no option stands highlighted under it, and the chosen one
+       keeps its mark. A mouse lands on the chosen option, as a native select does. */
+    this.entry = pressedByTouch(event) ? 'none' : 'selected';
     this.setOpen(!this.isOpen(), 'pointer', event);
   }
 
@@ -1306,7 +1347,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
 
   private show() {
     this.build();
-    if (this.sheet()) this.heading.set(labelOf(this.triggerRef().nativeElement));
+    if (this.sheet()) this.heading.set(controlLabel(this.triggerRef().nativeElement));
     else this.position();
     this.bind();
     this.enter();
@@ -1419,7 +1460,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
       },
     });
 
-    /* On a phone the surface moves as every sheet does, and its list is what scrolls. */
+    /* On a phone the surface moves as every sheet does, one scroll with its list. */
     if (sheet && this.surfaceNode !== null) {
       this.sheetLayer(this.layerNode, this.surfaceNode).sync(true);
     } else {
@@ -1444,7 +1485,8 @@ export class SlSelect implements ControlValueAccessor, Validator {
    */
   private enter() {
     this.recount();
-    if (this.resolvedSearch()) this.searchNode()?.focus({ preventScroll: true });
+    /* A sheet's field waits for a touch: raised at once, the keyboard covered half the screen. */
+    if (this.resolvedSearch() && !this.sheet()) this.searchNode()?.focus({ preventScroll: true });
     /* The sheet's list holds focus and names the highlighted option, as the trigger does anchored. */
     if (this.sheet()) {
       this.surfaceNode
@@ -1508,7 +1550,6 @@ export class SlSelect implements ControlValueAccessor, Validator {
     this.sheetHandle?.destroy();
     this.sheetSurface = surface;
     this.sheetHandle = attachContentSheet(layer, surface, {
-      body: () => surface.querySelector<HTMLElement>(':scope > [data-part="list"]'),
       isOpen: () => untracked(this.isOpen),
       onClose: () => this.setOpen(false, 'pointer'),
       onHidden: () => this.presence?.finish(),
@@ -1571,14 +1612,4 @@ export class SlSelect implements ControlValueAccessor, Validator {
     if (!this.resolvedRequired()) return null;
     return this.selection().length === 0 ? { required: true } : null;
   }
-}
-
-/** The label of a control, as a reader hears it, or its own name. */
-function labelOf(trigger: HTMLButtonElement): string {
-  const labelledBy = trigger.getAttribute('aria-labelledby');
-  const named = labelledBy === null ? null : trigger.ownerDocument.getElementById(labelledBy);
-  const label = named ?? trigger.labels?.[0] ?? null;
-  const text = label === null ? '' : spokenText(label);
-
-  return text === '' ? (trigger.getAttribute('aria-label') ?? '') : text;
 }

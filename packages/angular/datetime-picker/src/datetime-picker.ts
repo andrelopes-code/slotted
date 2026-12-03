@@ -95,6 +95,7 @@ import { injectDateTimePickerDefaults } from './datetime-picker-defaults';
 import type {
   DateTimePickerHourCycle,
   DateTimePickerPlacement,
+  DateTimePickerPresentation,
   DateTimePickerSize,
   DateTimePickerVariant,
 } from './datetime-picker-defaults';
@@ -413,6 +414,8 @@ export class SlDateTimePicker implements AfterViewInit, ControlValueAccessor, Va
   readonly size = input<DateTimePickerSize | undefined>(undefined);
   readonly variant = input<DateTimePickerVariant | undefined>(undefined);
   readonly placement = input<DateTimePickerPlacement | undefined>(undefined);
+  /** `auto` is a bottom sheet on a phone (`DateTimePickerPresentation`). Defaults to the provider, then `auto`. */
+  readonly presentation = input<DateTimePickerPresentation | undefined>(undefined);
   /**
    * Whether the panel keeps a draft until Apply. `false` writes a whole moment
    * on every press, and closes on the one that completes it. On by default.
@@ -541,6 +544,7 @@ export class SlDateTimePicker implements AfterViewInit, ControlValueAccessor, Va
     onEscape: () => this.walkDown(),
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
+    presentation: computed(() => this.presentation() ?? this.defaults.presentation),
     requested: (request) => this.openChange.emit(request),
     root: this.element,
     trigger: () => this.trigger()?.nativeElement,

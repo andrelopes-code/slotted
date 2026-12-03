@@ -429,6 +429,13 @@ const api: ApiRow[] = apiRows([
     'The side and alignment where the panel opens, before the positioner has read the room.',
   ],
   [
+    'presentation',
+    "'auto' | 'popover'",
+    'auto',
+    'TimeRangePicker',
+    'auto, the default, draws the panel in a modal bottom sheet under (max-width: 480px) and (pointer: coarse), headed by the field’s label and taking the screen’s width. popover keeps the anchored panel on every screen. The defaults provider sets it once for the application.',
+  ],
+  [
     'size',
     "'sm' | 'md' | 'lg'",
     'md',
@@ -505,7 +512,7 @@ const composition: ApiRow[] = apiRows([
     'component',
     '—',
     'application',
-    'Sets confirm, granularity, hourCycle, lengthLabel, placement, size, step, timeZone and variant once, for every picker under it. A prop on a picker wins.',
+    'Sets confirm, granularity, hourCycle, lengthLabel, placement, presentation, size, step, timeZone and variant once, for every picker under it. A prop on a picker wins.',
   ],
   [
     'footer',

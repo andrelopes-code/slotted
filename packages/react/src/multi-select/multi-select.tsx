@@ -11,8 +11,10 @@ import '@slotted/styles/multi-select/multi-select.css';
 import '@slotted/styles/tag/tag.css';
 import '@slotted/styles/spinner/spinner.css';
 import '@slotted/styles/skeleton/skeleton.css';
+import '@slotted/styles/sheet/sheet.css';
 
 import { createFilter, revealWithin } from '@slotted/core/collection';
+import { SHEET_QUERY } from '@slotted/core/extent';
 import {
   multiSelectMessages,
   type FamilyTranslator,
@@ -34,6 +36,7 @@ import type { MutableRefObject } from 'react';
 
 import { useField } from '../field';
 import { useLocale, useMessages } from '../i18n';
+import { useMediaQuery } from '../picker-panel/use-media-query';
 import { useMultiSelectDefaults } from './multi-select-defaults';
 import type {
   MultiSelectAlign,
@@ -139,6 +142,8 @@ export interface MultiSelectContextValue {
   setInputValue: (value: string, reason: MultiSelectInputReason, source?: unknown) => void;
   setNarrow: (narrow: boolean) => void;
   setOpen: (next: boolean, reason: MultiSelectOpenReason, source?: unknown) => void;
+  /** The listbox is a bottom sheet: `presentation="auto"`, on a phone. */
+  sheet: boolean;
   shift: boolean;
   side: MultiSelectSide;
   sideOffset: number;
@@ -246,6 +251,9 @@ export function MultiSelect({
   const [contentNode, setContentNode] = useState<HTMLElement | null>(null);
   const [duplicate, setDuplicate] = useState<MultiSelectOptionValue | null>(null);
   const [narrow, setNarrow] = useState(false);
+  const sheet = useMediaQuery(
+    (axes.presentation ?? defaults.presentation) === 'auto' ? SHEET_QUERY : null,
+  );
 
   const resolvedDisabled = axes.disabled ?? field?.disabled ?? defaults.disabled;
   const resolvedReadOnly = axes.readOnly ?? field?.readOnly ?? defaults.readOnly;
@@ -698,6 +706,7 @@ export function MultiSelect({
     setInputValue,
     setNarrow,
     setOpen,
+    sheet,
     shift: axes.shift ?? defaults.shift,
     side: axes.side ?? defaults.side,
     sideOffset: axes.sideOffset ?? defaults.sideOffset,

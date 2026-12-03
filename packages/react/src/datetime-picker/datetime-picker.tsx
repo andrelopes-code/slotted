@@ -69,6 +69,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
     open,
     options,
     placement: _placement,
+    presentation: _presentation,
     presets,
     readOnly: _readOnly,
     ref,
@@ -109,6 +110,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
     onOpenChange,
     open,
     placement: config.placement,
+    presentation: config.presentation,
     rootRef,
   });
   const panel = useDateTimePanel({

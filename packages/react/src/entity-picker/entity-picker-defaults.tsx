@@ -18,6 +18,7 @@ export const ENTITY_PICKER_FALLBACK: EntityPickerDefaults = {
   openOn: 'input',
   overflow: 'collapse',
   portal: true,
+  presentation: 'auto',
   readOnly: false,
   required: false,
   searchDelay: 250,

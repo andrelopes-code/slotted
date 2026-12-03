@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 import type { ColumnManagerDefaults, ColumnManagerProviderProps } from './column-manager.types';
 
 const FALLBACK: ColumnManagerDefaults = {
-  presentation: 'popover',
+  presentation: 'auto',
   apply: 'live',
 };
 

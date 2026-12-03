@@ -103,7 +103,7 @@ const anatomy: AnatomyRow[] = [
     element: 'form',
     required: false,
     purpose:
-      'A Field with the name label, a TextField and the error, then Cancel and the submit: in the row for a rename, above the footer for Save as new view…',
+      'A Field with the name label, a TextField and the error, then Cancel and the submit: in the row for a rename, above the footer for Save as new view…. On a phone, where the views are a bottom sheet, the name is typed in a second sheet over it, a Dialog titled New view or Rename with Cancel and the submit on its footer.',
   },
   {
     part: 'footer',

@@ -325,7 +325,16 @@ export interface DialogContentProps
   extends ComponentPropsWithRef<'div'>, WithRender<PartProps<HTMLElement>> {}
 
 export interface DialogHeaderProps
-  extends ComponentPropsWithRef<'header'>, WithRender<PartProps<HTMLElement>> {}
+  extends ComponentPropsWithRef<'header'>, WithRender<PartProps<HTMLElement>> {
+  /**
+   * `start` sets the title at the start and the close button after it.
+   * `center` sets the title in the middle and the close button before it, the
+   * bar a phone app draws over its content; in a bottom sheet a centred header
+   * draws the close button written in it, where a header set at the start
+   * draws none. Defaults to `start`.
+   */
+  align?: 'start' | 'center' | undefined;
+}
 
 export interface DialogTitleProps
   extends ComponentPropsWithRef<'h2'>, WithRender<PartProps<HTMLHeadingElement>> {}

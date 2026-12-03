@@ -35,11 +35,11 @@ describe('observeToastPile', () => {
   function build(heights: number[]): HTMLElement {
     const region = document.createElement('section');
     const list = document.createElement('ol');
-    list.dataset.part = 'list';
+    list.dataset['part'] = 'list';
     list.style.rowGap = '12px';
     for (const height of heights) {
       const item = document.createElement('li');
-      item.dataset.part = 'item';
+      item.dataset['part'] = 'item';
       vi.spyOn(item, 'getBoundingClientRect').mockReturnValue(
         DOMRect.fromRect({ width: 300, height }),
       );

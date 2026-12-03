@@ -33,6 +33,8 @@ export interface PickerLayerOptions {
   readonly onEscape?: () => boolean;
   readonly open: Signal<boolean | undefined>;
   readonly placement: Signal<string>;
+  /** `auto` is a bottom sheet on a phone; `popover` stays anchored there too. */
+  readonly presentation: Signal<'auto' | 'popover'>;
   readonly requested: (request: ChangeRequest<boolean>) => void;
   /** The root of the picker, which holds the control the panel hangs from. */
   readonly root: HTMLElement;
@@ -47,7 +49,8 @@ export interface PickerLayerOptions {
 export class PickerLayer {
   readonly contentId = `sl-picker-panel-${String((sequence += 1))}`;
   readonly narrow = mediaSignal(NARROW_QUERY);
-  readonly sheet = mediaSignal(SHEET_QUERY);
+  private readonly phone = mediaSignal(SHEET_QUERY);
+  readonly sheet = computed(() => this.phone() && this.options.presentation() === 'auto');
 
   private readonly own = signal(false);
   readonly isOpen = computed(() => this.options.open() ?? this.own());

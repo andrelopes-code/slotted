@@ -1259,6 +1259,96 @@
     padding-block-end: var(--slotted-keyboard-inset, 0px);
   }
 
+  /* ── A centred header ─────────────────────────────────────────────────── */
+
+  /**
+   * `align="center"`: the close button before the title, the title and its
+   * description in the middle, the full-screen toggle after them, the bar a
+   * phone app draws over its content. The two side tracks share what the
+   * middle leaves, so the title stands on the panel's centre whatever each
+   * side holds; an alert's mark stands over the title. The `:not` outweighs
+   * the column rules written for the parts a header holds.
+   */
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    ) {
+    grid-template-columns:
+      minmax(var(--_close-size), 1fr)
+      minmax(0, auto)
+      minmax(var(--_close-size), 1fr);
+  }
+
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    )
+    > :is([data-part-title], [data-part-description]) {
+    grid-column: 2;
+    text-align: center;
+  }
+
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    )
+    > [data-part-close] {
+    grid-column: 1;
+    justify-self: start;
+    /* The box overhangs the panel's start edge by its own air, so the mark aligns with the inset. */
+    margin-inline: calc(-1 * (var(--_close-size) - var(--_icon-size)) / 2) 0;
+  }
+
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    )
+    > [data-part-fullscreen] {
+    grid-column: 3;
+    justify-self: end;
+    margin-inline-start: 0;
+  }
+
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    ):has(> [data-part-icon])
+    > [data-part-icon] {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    ):has(> [data-part-icon])
+    > [data-part-title] {
+    grid-row: 2;
+  }
+
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]
+    > :is(form > [data-part-header], [data-part-header])[data-align='center']:not(
+      [data-align='start']
+    ):has(> [data-part-icon])
+    > [data-part-description] {
+    grid-row: 3;
+  }
+
   /* ── The phone presentation: a bottom sheet ──────────────────────────── */
 
   /**
@@ -1395,25 +1485,28 @@
 
   /**
    * A sheet is left by its grip, the scrim, the way back and the footer, within
-   * reach of the thumb: the ✕ written in the header is not drawn. A dialog with
-   * no footer of its own gets the full-width "Close" every bottom sheet draws.
+   * reach of the thumb: the ✕ written in a header set at the start is not
+   * drawn. A centred header draws the one written in it, the sheet's way out
+   * chosen on purpose. A dialog with no footer of its own and no such ✕ gets
+   * the full-width "Close" every bottom sheet draws.
    */
   [data-ui-dialog][data-presentation='sheet']
     > [data-part-viewport]
     > [data-part-content]
     > form
-    > [data-part-header]
+    > [data-part-header]:not([data-align='center'])
     > [data-part-close],
   [data-ui-dialog][data-presentation='sheet']
     > [data-part-viewport]
     > [data-part-content]
-    > [data-part-header]
+    > [data-part-header]:not([data-align='center'])
     > [data-part-close],
   [data-ui-dialog][data-presentation='sheet']
     > [data-part-viewport]
     > [data-part-content]:has(
       > [data-part-footer]:not([data-automatic]),
-      > form > [data-part-footer]
+      > form > [data-part-footer],
+      > :is(form > [data-part-header], [data-part-header])[data-align='center'] > [data-part-close]
     )
     > [data-part-footer][data-automatic] {
     display: none;

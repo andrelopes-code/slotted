@@ -102,7 +102,7 @@ export interface SelectContextValue {
   setQuery: (next: string, reason: SelectSearchReason, source?: unknown) => void;
   setSearchNode: (node: HTMLInputElement | null) => void;
   setTriggerNode: (node: HTMLElement | null) => void;
-  /** The listbox is a bottom sheet: `presentation="auto"`, no search field, on a phone. */
+  /** The listbox is a bottom sheet: `presentation="auto"`, on a phone. */
   sheet: boolean;
   shift: boolean;
   side: SelectSide;
@@ -269,7 +269,7 @@ export function Select({
   const currentHighlighted = highlightedValue === undefined ? ownHighlighted : highlightedValue;
   const resolvedSearch = search ?? defaults.search;
   const sheet = useMediaQuery(
-    (presentation ?? defaults.presentation) === 'auto' && !resolvedSearch ? SHEET_QUERY : null,
+    (presentation ?? defaults.presentation) === 'auto' ? SHEET_QUERY : null,
   );
   const keys = useRef<((event: KeyboardEvent<HTMLElement>) => void) | null>(null);
   /* A query only exists while there is a field holding it, so a select whose

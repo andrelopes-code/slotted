@@ -111,6 +111,7 @@ import {
   SlPopoverAnchor,
   SlPopoverBody,
   SlPopoverContent,
+  SlPopoverFooter,
   SlPopoverLayer,
   SlPopoverTrigger,
 } from '@slotted/angular/popover';
@@ -338,6 +339,7 @@ function contentWidth(cell: HTMLElement): number {
     SlPopoverAnchor,
     SlPopoverBody,
     SlPopoverContent,
+    SlPopoverFooter,
     SlPopoverLayer,
     SlPopoverTrigger,
     SlResultState,
@@ -445,8 +447,11 @@ function contentWidth(cell: HTMLElement): number {
             </div>
           }
           @for (column of mountedColumns(); track column.id) {
+            <!-- A bottom sheet on a phone, as the table's filter: hung from a narrow column
+                 header, the conditions and their actions were out of reach. -->
             <ng-container
               slPopover
+              presentation="auto"
               side="bottom"
               align="start"
               size="sm"
@@ -715,6 +720,7 @@ function contentWidth(cell: HTMLElement): number {
                   [attr.aria-label]="t('filterColumn', { column: column.column.label })"
                 >
                   <sl-data-grid-filter-panel
+                    #filterPanel
                     [column]="$any(column)"
                     [kind]="filterKind(column)!"
                     [committed]="filterOf(column.id)"
@@ -724,6 +730,31 @@ function contentWidth(cell: HTMLElement): number {
                     [customTemplate]="filterTemplate(column.id)"
                     (applyRequest)="applyPanel(column.id, $event)"
                   />
+                  <!-- The popover's own footer, out of the panel: a sheet ends in these actions
+                       and draws no "Close" beside them. -->
+                  <div slPopoverFooter>
+                    <div data-part="filter-actions" data-part-filter-actions="">
+                      <button
+                        slButton
+                        type="button"
+                        size="sm"
+                        tone="secondary"
+                        variant="ghost"
+                        [disabled]="!filterPanel.clearable()"
+                        (click)="filterPanel.clear()"
+                      >
+                        {{ t('filterClear') }}
+                      </button>
+                      <button
+                        slButton
+                        type="button"
+                        size="sm"
+                        (click)="filterPanel.apply('pointer')"
+                      >
+                        {{ t('filterApply') }}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </ng-template>
             </ng-container>

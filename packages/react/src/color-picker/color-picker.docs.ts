@@ -67,7 +67,8 @@ const anatomy: AnatomyRow[] = [
     part: 'row',
     element: 'div (ColorPickerRow)',
     required: false,
-    purpose: 'The preview, the value as text, its notation and the eyedropper, on one line.',
+    purpose:
+      'The preview with the notation and the eyedropper at its end, then the value as text on a line of its own, whole at the panel width.',
   },
   {
     part: 'swatch',

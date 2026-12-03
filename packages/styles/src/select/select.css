@@ -1082,6 +1082,8 @@
   [data-ui-select] [data-part-list] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
+    /* Rows keep their own height: a list stretched into a tall sheet stretched its one row. */
+    align-content: start;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-block: var(--_inset-block);
@@ -1143,6 +1145,8 @@
    */
   [data-ui-select] [data-part-search-icon] {
     --slotted-icon-size: var(--_content-icon-size);
+    /* The ring that stands in the glass's place while the answer to a query travels. */
+    --slotted-spinner-size: var(--_content-icon-size);
 
     align-items: center;
     block-size: var(--_content-icon-size);
@@ -1203,8 +1207,13 @@
    * has to end — a rule from the border scale, not a shadow.
    */
   [data-ui-select] [data-part-chosen] {
+    /* The ground the edge gradients fade the chips into: the band's own. */
+    --_chosen-ground: var(--_surface);
+    /* Where the first chip, or the words said while none is chosen, starts. */
+    --_chosen-inset: var(--_inset-inline);
+
     align-items: center;
-    background: var(--_surface);
+    background: var(--_chosen-ground);
     border-block-end: var(--_border-width) solid var(--_border-color);
     box-sizing: border-box;
     /* The words it says while nothing is chosen; a chip sets its own. */
@@ -1229,7 +1238,7 @@
     overscroll-behavior: contain;
     scrollbar-width: none;
     padding-block: var(--_inset-block);
-    padding-inline: var(--_inset-inline);
+    padding-inline: var(--_chosen-inset);
     position: sticky;
     /* Above a group label stuck to the same edge. */
     z-index: 2;
@@ -1241,6 +1250,59 @@
 
   [data-ui-select] [data-part-chosen]::-webkit-scrollbar {
     display: none;
+  }
+
+  /**
+   * The band scrolls along its line and draws no bar, so a chip cut by its
+   * edge was the only sign of more. The edge that has more lays the surface
+   * over the chips in a gradient from the band's own edge: `data-scrollable`,
+   * written by `watchScrollEdges` from `@slotted/core/extent`, names each edge
+   * the reader can still scroll toward, and a band whose chips fit draws none.
+   * A gradient of the surface and not a mask: a mask would fade the band's own
+   * ground and rule too, and the options scrolling under the band would show.
+   *
+   * Each gradient is a sticky item of the band's own line, held to its edge
+   * while the chips scroll under it. A sticky item stops at the scroll
+   * container's padding, so the negative inset carries it across the band's
+   * inset to the edge. Its margins add up to nothing with the gap, so the
+   * chips and the scroll length stay as they were when the gradient appears.
+   */
+  [data-ui-select] [data-part-chosen][data-scrollable~='start']::before,
+  [data-ui-select] [data-part-chosen][data-scrollable~='end']::after {
+    --_chosen-fade: var(--slotted-space-11, 3rem);
+
+    align-self: stretch;
+    content: '';
+    flex: none;
+    inline-size: var(--_chosen-fade);
+    margin-block: calc(-1 * var(--_inset-block));
+    pointer-events: none;
+    position: sticky;
+  }
+
+  [data-ui-select] [data-part-chosen][data-scrollable~='start']::before {
+    background: linear-gradient(to left, transparent, var(--_chosen-ground));
+    inset-inline-start: calc(-1 * var(--_chosen-inset));
+    margin-inline: calc(-1 * var(--_chosen-inset))
+      calc(var(--_chosen-inset) - var(--_chosen-fade) - var(--slotted-space-2, 0.25rem));
+  }
+
+  [data-ui-select] [data-part-chosen][data-scrollable~='end']::after {
+    background: linear-gradient(to right, transparent, var(--_chosen-ground));
+    inset-inline-end: calc(-1 * var(--_chosen-inset));
+    margin-inline: calc(
+        var(--_chosen-inset) - var(--_chosen-fade) - var(--slotted-space-2, 0.25rem)
+      )
+      calc(-1 * var(--_chosen-inset));
+  }
+
+  /* The line runs the other way in a right-to-left document, and so do its gradients. */
+  [data-ui-select] [data-part-chosen][data-scrollable~='start']:dir(rtl)::before {
+    background: linear-gradient(to right, transparent, var(--_chosen-ground));
+  }
+
+  [data-ui-select] [data-part-chosen][data-scrollable~='end']:dir(rtl)::after {
+    background: linear-gradient(to left, transparent, var(--_chosen-ground));
   }
 
   /**
@@ -1652,9 +1714,11 @@
     display: none;
   }
 
-  /* Beside the empty message the status says the same thing to the eye. It
-     stays the live region that announces the count, clipped to one pixel. */
-  [data-ui-select] [data-part-empty] ~ [data-part-status] {
+  /* Beside the empty message the status says the same thing to the eye, and while an answer
+     travels the rows or the field's ring say it. It stays the live region that announces, clipped
+     to one pixel: a sentence under the rows of a wait was a second indicator of one wait. */
+  [data-ui-select] [data-part-empty] ~ [data-part-status],
+  [data-ui-select] [data-part-status][data-loading] {
     block-size: 1px;
     clip-path: inset(50%);
     inline-size: 1px;
@@ -1672,40 +1736,64 @@
    * (SL6/CB5). The bars are `skeleton/skeleton.css`'s — the family places them
    * and states nothing about how a placeholder is painted.
    *
-   * The three widths descend, because three identical bars read as a table and
+   * The three widths vary, because three identical bars read as a table and
    * a list of labels is ragged. They are the consumer's nothing, so they are
    * hidden from assistive technology: the `status` row beside them is the live
    * region and it already says what is happening.
    */
   [data-ui-select] [data-part-placeholder] {
     display: grid;
-    /* The surface is a grid of option columns; the rows span all of them, as
-       the status and empty rows do. */
+    /* The surface is a grid of option columns, and the rows take them as an
+       option does: each bar starts where a label starts. No inset of its own
+       above or below: the first row stands where the first option will. */
     grid-column: 1 / -1;
-    padding-block: var(--slotted-space-2, 0.25rem);
-    padding-inline: var(--_item-inset);
+    grid-template-columns: subgrid;
+    /* Drawn once the wait is worth reporting: an answer inside 200 ms paints no
+       rows, and the box is held meanwhile, so nothing moves when they appear.
+       The delay is the medium step of the motion scale, 200 ms. */
+    animation: slotted-select-wait var(--slotted-duration-instant) var(--slotted-duration-medium)
+      both;
   }
 
-  [data-ui-select] [data-part-placeholder] > [data-ui-skeleton] {
-    align-self: center;
+  @keyframes slotted-select-wait {
+    from {
+      visibility: hidden;
+    }
+
+    to {
+      visibility: visible;
+    }
   }
 
   /**
-   * Each row is an option: the same minimum height, so three of them measure
-   * what three options measure and the popup does not resize when they land.
+   * Each row is an option: the same columns, inset and minimum height, so
+   * three of them measure what three options measure and the popup does not
+   * resize when they land.
    */
   [data-ui-select] [data-part-placeholder] > * {
     align-items: center;
-    display: flex;
+    box-sizing: border-box;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     min-block-size: var(--_item-height);
+    padding-inline: var(--_item-inset);
+  }
+
+  [data-ui-select] [data-part-placeholder] > * > [data-ui-skeleton] {
+    grid-column: 2;
+  }
+
+  [data-ui-select] [data-part-placeholder] > :nth-child(1) [data-ui-skeleton] {
+    inline-size: 58%;
   }
 
   [data-ui-select] [data-part-placeholder] > :nth-child(2) [data-ui-skeleton] {
-    inline-size: 78%;
+    inline-size: 41%;
   }
 
   [data-ui-select] [data-part-placeholder] > :nth-child(3) [data-ui-skeleton] {
-    inline-size: 56%;
+    inline-size: 49%;
   }
 
   /**
@@ -1722,9 +1810,9 @@
   /* ── The sheet of a phone ─────────────────────────────────────────────── */
 
   /**
-   * `presentation="auto"` on a phone, without a search field, is the bottom
-   * sheet every family presents (`sheet/sheet.css`), headed by the label of
-   * the control; its list is what scrolls. What is the select's own: its
+   * `presentation="auto"` on a phone is the bottom sheet every family
+   * presents (`sheet/sheet.css`), headed by the label of the control. What is
+   * the select's own: its
    * scrim's fade, the column of the heading and the list under the grip, and a
    * row never shorter than a target.
    */
@@ -1742,15 +1830,41 @@
   [data-ui-select][data-part-positioner][data-presentation='sheet'] > [data-part-content] {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
     padding-block-start: var(--slotted-target-min, 24px);
     padding-inline: 0;
   }
 
+  /**
+   * The header's own box takes the grip's row above it, so the label keeps that
+   * distance from the top of the screen once the header sticks there over the
+   * list (`sheet/sheet.css`); the grip is drawn over it.
+   */
   [data-ui-select] > [data-part-content] > [data-part-header] {
     flex: none;
-    padding-block-end: var(--slotted-space-3, 0.375rem);
+    margin-block-start: calc(0px - var(--slotted-target-min, 24px));
+    padding-block: var(--slotted-target-min, 24px) var(--slotted-space-3, 0.375rem);
     padding-inline: calc(var(--_inset-inline) + var(--_item-inset));
+    background: var(--_sheet-surface);
+  }
+
+  /* As specific as the sheet's own grip rule, and one more: that rule sets the layer it is on. */
+  [data-ui-select][data-presentation='sheet'][data-sheet]
+    > [data-part-content][data-sheet-panel]
+    > [data-part-grip] {
+    z-index: 2;
+  }
+
+  /**
+   * One scroll, the drawer's and the dialog's (`data-sheet='panel'`): the list
+   * is as tall as its options and scrolls with the layer. A list that scrolled
+   * on its own kept a touch that began on it: a pull that reached its top went
+   * no further, and the sheet came down only to a second touch. The home
+   * indicator sits under its last row.
+   */
+  [data-ui-select][data-presentation='sheet'] > [data-part-content] > [data-part-list] {
+    flex: none;
+    overflow: visible;
+    padding-block-end: calc(var(--_inset-block) + env(safe-area-inset-bottom, 0px));
   }
 
   [data-ui-select] > [data-part-content] > [data-part-header] > [data-part-title] {
@@ -1768,6 +1882,95 @@
 
   [data-ui-select][data-presentation='sheet'] [data-part-list] {
     outline: none;
+  }
+
+  /**
+   * With a search field the sheet stands at its full height from the open on:
+   * a list that shrank under each typed character pulled the sheet down the
+   * screen while the reader typed. The list takes what the rows leave.
+   */
+  [data-ui-select][data-presentation='sheet'][data-sheet] > [data-part-content][data-search] {
+    /* Not the measured height: the list stretches into this floor, and the measure reads it back. */
+    min-block-size: calc(100% - var(--slotted-space-12, 4rem));
+  }
+
+  [data-ui-select][data-presentation='sheet']
+    > [data-part-content][data-search]
+    > [data-part-list] {
+    flex: 1 0 auto;
+  }
+
+  /**
+   * The search field of a sheet is a field of its own under the label, the
+   * height a thumb takes, on the sunken ground of a control. The list holds
+   * focus as the sheet opens, so the field is not focused for as long as the
+   * sheet is open: it draws the focus ring a field draws.
+   */
+  [data-ui-select][data-presentation='sheet'] [data-part-header] > [data-part-search] {
+    min-block-size: var(--slotted-target-comfortable, 44px);
+    margin-block-start: var(--slotted-space-4, 0.5rem);
+    padding-block: 0;
+    padding-inline: var(--slotted-space-5, 0.75rem);
+    border: var(--slotted-control-border-width, 1px) solid
+      var(--slotted-select-border-color, var(--slotted-control-border-color, ButtonBorder));
+    border-radius: var(--slotted-select-radius, var(--slotted-control-radius, 4px));
+    background-color: var(--slotted-select-background, var(--slotted-control-surface, Field));
+  }
+
+  [data-ui-select][data-presentation='sheet']
+    [data-part-header]
+    > [data-part-search]:has(> [data-part-search-input]:focus-visible) {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-control-focus-ring-offset, var(--slotted-focus-ring-offset, 2px));
+  }
+
+  /* A header that holds the field draws the rule under it: the list scrolls under that rule. */
+  [data-ui-select][data-presentation='sheet']
+    > [data-part-content][data-search]
+    > [data-part-header] {
+    padding-block-end: var(--slotted-space-4, 0.5rem);
+    border-block-end: var(--_border-width) solid var(--_border-color);
+  }
+
+  /**
+   * A multiple select keeps the sheet open while the reader chooses; Done in
+   * a footer of the sheet's own leaves it, full width, as every bottom sheet's
+   * way out. It stands on the panel's surface at the foot of the screen, and
+   * the home indicator sits under it, not under the list.
+   */
+  [data-ui-select][data-presentation='sheet'] > [data-part-content] > [data-part-footer] {
+    display: flex;
+    flex: none;
+    padding-block: var(--slotted-space-4, 0.5rem)
+      calc(var(--slotted-space-4, 0.5rem) + env(safe-area-inset-bottom, 0px));
+    padding-inline: var(--slotted-space-7, 1.25rem);
+    border-block-start: var(--_border-width) solid var(--_border-color);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-select][data-presentation='sheet'] > [data-part-content] > [data-part-footer] > * {
+    min-block-size: var(--slotted-target-comfortable, 44px);
+  }
+
+  [data-ui-select][data-presentation='sheet']
+    > [data-part-content]:has(> [data-part-footer])
+    > [data-part-list] {
+    padding-block-end: var(--_inset-block);
+  }
+
+  /* In a sheet the layer is the scroll: a group's label and the band of chosen chips stick under
+     the header, on the sheet's ground. */
+  [data-ui-select][data-presentation='sheet'] [data-part-group-label] {
+    inset-block-start: var(--slotted-sheet-head, 0px);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-select][data-presentation='sheet'] [data-part-chosen] {
+    --_chosen-ground: var(--_sheet-surface);
+    /* In a sheet the chips start where the labels under them start. */
+    --_chosen-inset: calc(var(--_inset-inline) + var(--_item-inset));
+
+    inset-block-start: var(--slotted-sheet-head, 0px);
   }
 
   [data-ui-select][data-presentation='sheet'] [data-part-item] {

@@ -123,7 +123,7 @@ When nothing matches, the last option offers to create what was typed. It is an 
 
 ## Searching a server
 
-For results that come from a server, turn the filter off, control the text, and set `loading` while a request is in flight. The trigger shows a spinner, the popup shows three placeholder rows, and the status row announces the wait. Debounce the request in your own code; the combobox reports every keystroke.
+For results that come from a server, turn the filter off, control the text, and set `loading` while a request is in flight. The trigger shows a spinner. A popup with no option yet shows three placeholder rows, from 200 milliseconds into the wait; a popup that already has options keeps them, marked busy, until the answer replaces them. The status row announces the wait to screen readers without printing it. Debounce the request in your own code; the combobox reports every keystroke.
 
 <Example name="async-search" />
 

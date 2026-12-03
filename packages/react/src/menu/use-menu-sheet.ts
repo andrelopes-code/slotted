@@ -10,7 +10,7 @@ import type { MenuOpenReason } from './menu.types';
 /**
  * The bottom sheet of a menu on a phone: a modal layer over a scrim, focus in
  * its items and given back to the trigger as it closes. It moves as every
- * sheet does (`useSheet`), and its panel is what scrolls. A submenu is a
+ * sheet does (`useSheet`), its panel one scroll with the layer. A submenu is a
  * second step of the same sheet: a layer over the first, at least as tall,
  * whose scrim is clear because the first one already dims the page.
  */
@@ -85,7 +85,6 @@ export function useMenuSheet(
   }, [closeOnEscape, closeOnOutsidePress, layer, parentSurface, shown, triggerNode]);
 
   useSheet({
-    body: () => surface,
     enabled: sheet,
     layer,
     onClose: () => latest.current.menu.toggle(false, 'pointer', null),

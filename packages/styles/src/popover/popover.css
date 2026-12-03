@@ -662,16 +662,48 @@
   }
 
   /**
-   * A part of the consumer's own in the panel — not the header, the body or
-   * the footer — keeps its own height. The panel is as tall as the sheet's
-   * highest stop, which is read from the parts: stretched into that height, a
-   * panel once read too tall measured the stretch as content and never came
-   * back down. The body still fills its row and scrolls.
+   * One scroll, the drawer's and the dialog's (`data-sheet='panel'`): the
+   * panel is as tall as what it holds and scrolls with the layer, under a
+   * header and over a footer that stick (`sheet/sheet.css`). A body that
+   * scrolled on its own kept a touch that began on it: a pull that reached its
+   * top went no further, and the sheet came down only to a second touch. The
+   * body draws no scroll shadow: it no longer scrolls, and its edges are the
+   * header's and the footer's.
    */
-  [data-ui-popover][data-sheet='body']
+  [data-ui-popover][data-presentation='sheet'] > [data-part-content] {
+    /* Every row its content's height: a body that took the rest of a panel the sheet sized from
+       its rows measured the stretch as content, and the panel grew to the screen. */
+    grid-template-rows: auto auto auto;
+    align-content: start;
+  }
+
+  [data-ui-popover][data-presentation='sheet'] > [data-part-content] > [data-part-body] {
+    background: none;
+  }
+
+  /* The header's own box takes the grip's row above it, so the title keeps that distance from the
+     top of the screen once the header sticks there; the grip is drawn over it. */
+  [data-ui-popover][data-presentation='sheet']
     > [data-part-content]
-    > :not([data-part-header], [data-part-body], [data-part-footer], [data-part-grip]) {
-    align-self: start;
+    > [data-part-grip]
+    + [data-part-header] {
+    margin-block-start: calc(0px - var(--slotted-target-min, 24px));
+    padding-block-start: var(--slotted-target-min, 24px);
+    background: var(--_sheet-surface);
+  }
+
+  /* As specific as the sheet's own grip rule, and one more: that rule sets the layer it is on. */
+  [data-ui-popover][data-presentation='sheet'][data-sheet]
+    > [data-part-content][data-sheet-panel]
+    > [data-part-grip] {
+    z-index: 2;
+  }
+
+  /* The footer stands on the panel's own surface over the content that scrolls under it, and the
+     home indicator sits under its last row. */
+  [data-ui-popover][data-presentation='sheet'] > [data-part-content] > [data-part-footer] {
+    padding-block-end: calc(var(--_inset-block) + env(safe-area-inset-bottom, 0px));
+    background: var(--_sheet-surface);
   }
 
   /* The grip is out of the rows, so a consumer's one child is still one. */
@@ -681,9 +713,5 @@
     + :last-child:not([data-part-header], [data-part-body], [data-part-footer]) {
     grid-row: 2;
     min-block-size: 0;
-  }
-
-  [data-ui-popover] > [data-part-content] > [data-part-grip] + [data-part-header] {
-    padding-block-start: 0;
   }
 }

@@ -196,7 +196,16 @@ test('declares the anatomy the harness and both bindings answer', () => {
     'trigger',
     'arrow',
     'positioner',
+    'backdrop',
     'content',
+    'grip',
+    'header',
+    'title',
+    'search',
+    'search-icon',
+    'search-input',
+    'list',
+    'footer',
     'chosen',
     'group',
     'group-label',
@@ -322,4 +331,24 @@ test('opens on typing and on a press on the input, and never on a Tab into it', 
   assert.match(contract.opening.press, /pointer/);
   assert.match(contract.opening.press, /never closes/);
   assert.match(contract.opening.press, /manual/);
+});
+
+test('fades the edge of the chosen band that has more', () => {
+  assert.match(contract.overflow.bandEdges, /data-scrollable/);
+});
+
+/**
+ * A wait drew its rows under the options it already had, and the sentence of
+ * the wait under the rows: three indicators for one wait.
+ */
+test('draws the rows of a wait only over an empty list, and says the wait once', () => {
+  assert.match(contract.waiting.placeholder.reason, /only while no option is on screen/);
+  assert.match(contract.waiting.placeholder.reason, /each bar where a label starts/);
+  assert.equal(contract.waiting.status.attribute, 'data-loading');
+  assert.match(contract.waiting.status.reason, /clipped to one pixel/);
+});
+
+test('rings the search field of a sheet while an answer travels', () => {
+  assert.equal(contract.waiting.searchRing.part, 'search-icon');
+  assert.equal(contract.waiting.searchRing.ui, 'spinner');
 });

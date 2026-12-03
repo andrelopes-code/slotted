@@ -30,6 +30,7 @@ export type {
   EntityPickerOpenReason,
   EntityPickerOptionState,
   EntityPickerOverflow,
+  EntityPickerPresentation,
   EntityPickerProps,
   EntityPickerRootProps,
   EntityPickerScope,

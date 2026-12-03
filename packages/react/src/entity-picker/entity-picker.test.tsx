@@ -302,9 +302,11 @@ describe('EntityPicker', () => {
       const error = (await screen.findByText('Couldn’t load results')).closest(
         "[data-part='error']",
       );
-      expect(error?.querySelector("[data-ui='icon'] > svg")).toHaveAttribute(
-        'data-glyph',
-        'circle-alert',
+      expect(
+        error?.querySelector("[data-part='error-mark'] [data-ui='icon'] > svg"),
+      ).toHaveAttribute('data-glyph', 'circle-alert');
+      expect(error?.querySelector("[data-part='error-hint']")).toHaveTextContent(
+        'Check the connection, then try again.',
       );
       const retry = document.querySelector("[data-part='item'][data-retry]");
       expect(glyph(retry, 'media')).toHaveAttribute('data-glyph', 'rotate-ccw');

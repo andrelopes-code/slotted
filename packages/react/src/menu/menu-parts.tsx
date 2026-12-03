@@ -1,7 +1,7 @@
 import { revealWithin } from '@slotted/core/collection';
 import { keyedProps, selectorKeyProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
-import { createArrowNavigation, tabbables } from '@slotted/core/focus';
+import { createArrowNavigation, pressedByTouch, tabbables } from '@slotted/core/focus';
 import { createPointerIntent } from '@slotted/core/pointer-intent';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPositioner, submenuOffsets } from '@slotted/core/positioner';
@@ -66,7 +66,7 @@ const textOf = (item: HTMLElement) =>
 
 const enabled = (item: HTMLElement) => item.dataset['disabled'] === undefined;
 
-type Entry = 'first' | 'last';
+type Entry = 'first' | 'last' | 'surface';
 
 /**
  * Focus without the browser's own scroll, which reveals an item by scrolling
@@ -88,6 +88,11 @@ function focusItem(surface: HTMLElement | null, index: number) {
 
 /** The first item a reader can act on, or the first one if none can. */
 function focusEntry(surface: HTMLElement | null, entry: Entry) {
+  if (entry === 'surface') {
+    surface?.focus({ preventScroll: true });
+    return;
+  }
+
   const list = items(surface);
   const ordered = entry === 'first' ? list : [...list].reverse();
   const item = ordered.find(enabled) ?? ordered[0];
@@ -176,7 +181,7 @@ export function MenuTrigger({
   const onClick = (event: { nativeEvent: Event }) => {
     if (menu.disabled) return;
     if (menu.open && parent !== null) return;
-    menu.entry.current = 'first';
+    menu.entry.current = pressedByTouch(event.nativeEvent) ? 'surface' : 'first';
     menu.toggle(!menu.open, 'pointer', event.nativeEvent);
   };
 
@@ -601,6 +606,8 @@ export function MenuContent({ children, loading, ref, render, ...nativeProps }: 
       itemSelector: ITEM_SELECTOR,
       loop: () => latest.current.menu.loop,
       orientation: () => 'vertical',
+      /* The surface holds focus with no item on it after a touch or a pointer that left an item. */
+      origin: () => -1,
     });
     return () => navigation.destroy();
   }, [surfaceNode]);
@@ -718,7 +725,7 @@ export function MenuContent({ children, loading, ref, render, ...nativeProps }: 
     ...(menu.open ? {} : { inert: true }),
     'data-part': 'root',
     'data-presentation': menu.sheet ? 'sheet' : 'popover',
-    ...(menu.sheet ? { 'data-sheet': 'body' } : {}),
+    ...(menu.sheet ? { 'data-sheet': 'panel' } : {}),
     'data-size': menu.size,
     'data-ui': 'menu',
     'data-width': menu.width,

@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { page, userEvent } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Menu } from './menu';
@@ -51,6 +51,50 @@ async function open() {
   await vi.waitFor(() => expect(layers()).toHaveLength(1));
   await settle();
 }
+
+/**
+ * A menu opened by a finger stood with its first item highlighted, as if the
+ * finger had chosen it.
+ */
+describe('a menu opened by a touch', () => {
+  afterEach(async () => {
+    await page.viewport(412, 915);
+  });
+
+  it.each([
+    ['as a sheet', 'auto'],
+    ['anchored', 'popover'],
+  ] as const)(
+    'highlights no item %s, and the arrows start from the top',
+    async (_, presentation) => {
+      await page.viewport(390, 844);
+      render(<RowActions presentation={presentation} />);
+
+      await tap(trigger());
+      await vi.waitFor(() => expect(layers()).toHaveLength(1));
+      await settle();
+      const menu = layers()[0]!.querySelector<HTMLElement>('[role="menu"]')!;
+
+      expect(layers()[0]!.dataset['presentation']).toBe(
+        presentation === 'auto' ? 'sheet' : 'popover',
+      );
+      expect(document.activeElement).toBe(menu);
+      expect(menu.querySelector('[role="menuitem"]:focus')).toBeNull();
+
+      await userEvent.keyboard('{ArrowDown}');
+
+      expect(document.activeElement?.textContent).toBe('Edit');
+    },
+  );
+
+  it('keeps the first item focused after a click of the mouse, as the pattern says', async () => {
+    render(<RowActions presentation="popover" />);
+
+    await open();
+
+    expect(document.activeElement?.textContent).toBe('Edit');
+  });
+});
 
 /**
  * A menu of row actions on a phone opened as a list anchored to its trigger,
@@ -156,9 +200,18 @@ describe('a menu on a phone', () => {
     expect(layers()[0]!.dataset['presentation']).toBe('sheet');
   });
 
+  it('stays anchored with no presentation on a phone: popover is the default', async () => {
+    await page.viewport(390, 844);
+    render(<RowActions />);
+
+    await open();
+
+    expect(layers()[0]!.dataset['presentation']).toBe('popover');
+  });
+
   it.each([
     ['presentation="auto" on a wide screen', 'auto', 1024],
-    ['no presentation on a phone', undefined, 390],
+    ['presentation="popover" on a phone', 'popover', 390],
     ['no presentation on a wide screen', undefined, 1024],
   ] as const)('is the anchored list with %s', async (_, presentation, width) => {
     await page.viewport(width, 844);
@@ -171,3 +224,14 @@ describe('a menu on a phone', () => {
     expect(document.querySelector('[inert]')).toBeNull();
   });
 });
+
+/** A touch through the browser's input pipeline, carried through the frame's offset. */
+async function tap(element: Element) {
+  const rect = element.getBoundingClientRect();
+  const frame = window.frameElement?.getBoundingClientRect();
+  const x = (frame?.left ?? 0) + rect.left + rect.width / 2;
+  const y = (frame?.top ?? 0) + rect.top + rect.height / 2;
+  await cdp().send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await cdp().send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+}

@@ -13,6 +13,7 @@ export type {
   DateTimeRangePickerDefaults,
   DateTimeRangePickerHourCycle,
   DateTimeRangePickerPlacement,
+  DateTimeRangePickerPresentation,
   DateTimeRangePickerPosition,
   DateTimeRangePickerSize,
   DateTimeRangePickerVariant,

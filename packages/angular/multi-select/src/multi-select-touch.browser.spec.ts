@@ -12,7 +12,7 @@ const NAMES = Array.from({ length: 20 }, (_, index) => `Account ${String(index +
   imports: [SlMultiSelect, SlMultiSelectItem],
   template: `
     <div style="inline-size: 361px; padding: 16px">
-      <sl-multi-select aria-label="Accounts" [overflow]="overflow()">
+      <sl-multi-select aria-label="Accounts" presentation="popover" [overflow]="overflow()">
         @for (name of names; track name) {
           <sl-multi-select-item [value]="name" [label]="name" />
         }

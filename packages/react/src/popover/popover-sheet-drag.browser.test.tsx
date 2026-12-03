@@ -21,9 +21,10 @@ afterEach(async () => {
 });
 
 /**
- * A popover sheet moved only by its grip, where the drawer's sheet follows a
- * touch anywhere on it: a pull on the body moves the sheet while what it holds
- * is at its top, and leaves the touch to that scroll otherwise.
+ * A popover sheet follows a touch anywhere on it, as the drawer's and the
+ * dialog's do. The panel and its body are one scroll: a push up takes the
+ * sheet to the top of the screen and goes on into the body, and one touch down
+ * brings the body back to its top and the sheet down after it.
  */
 describe('a popover sheet pulled by its body', () => {
   it('follows the finger and closes past half its height', async () => {
@@ -50,27 +51,43 @@ describe('a popover sheet pulled by its body', () => {
     );
   });
 
-  it('scrolls a body below its top first, and stays open', async () => {
-    const onOpenChange = await open(60);
+  it('goes on down with the touch that scrolled its body back to the top', async () => {
+    await open(60);
     const content = sheetContent();
-    const body = content.querySelector<HTMLElement>('[data-part="body"]')!;
-    body.scrollTop = 200;
-    await frame();
-    const top = content.getBoundingClientRect().top;
+    const layer = content.parentElement!;
     const x = content.getBoundingClientRect().left + content.offsetWidth / 2;
-    const y = body.getBoundingClientRect().top + 40;
 
-    await touch('touchStart', x, y);
-    for (let step = 1; step <= 10; step += 1) {
-      await touch('touchMove', x, y + step * 15);
-      await frame();
-    }
-    const held = content.getBoundingClientRect().top;
-    await touch('touchEnd', x, y + 150);
+    /* A push up takes the sheet to the top of the screen and goes on into the body. */
+    await touch('touchStart', x, 620);
+    for (let step = 1; step <= 10; step += 1) await touch('touchMove', x, 620 - step * 30);
+    await touch('touchEnd', x, 320);
+    await expect.poll(() => layer.hasAttribute('data-sheet-content')).toBe(true);
+    expect(content.getBoundingClientRect().top).toBeLessThan(0);
 
-    expect(body.scrollTop).toBeLessThan(200);
-    expect(held).toBeCloseTo(top, 0);
-    expect(onOpenChange).not.toHaveBeenCalled();
+    /* One touch down: the body first, then the sheet under the same finger. */
+    await touch('touchStart', x, 300);
+    for (let step = 1; step <= 12; step += 1) await touch('touchMove', x, 300 + step * 40);
+
+    expect(content.getBoundingClientRect().top).toBeGreaterThan(150);
+
+    await touch('touchEnd', x, 780);
+  });
+
+  it('keeps its header at the top while the body scrolls under it', async () => {
+    await open(60);
+    const content = sheetContent();
+    const layer = content.parentElement!;
+    const x = content.getBoundingClientRect().left + content.offsetWidth / 2;
+
+    await touch('touchStart', x, 620);
+    for (let step = 1; step <= 10; step += 1) await touch('touchMove', x, 620 - step * 30);
+    await touch('touchEnd', x, 320);
+    await expect.poll(() => layer.hasAttribute('data-sheet-content')).toBe(true);
+    const header = content.querySelector<HTMLElement>('[data-part="header"]')!;
+    const footer = content.querySelector<HTMLElement>('[data-part="footer"]')!;
+
+    expect(Math.round(header.getBoundingClientRect().top)).toBe(0);
+    expect(Math.round(footer.getBoundingClientRect().bottom)).toBe(window.innerHeight);
   });
 
   it('still closes from its grip', async () => {

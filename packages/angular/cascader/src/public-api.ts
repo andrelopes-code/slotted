@@ -12,6 +12,7 @@ export type {
   CascaderDefaults,
   CascaderExpandOn,
   CascaderLayoutAxis,
+  CascaderPresentation,
   CascaderSelectionMode,
   CascaderSize,
   CascaderValue,

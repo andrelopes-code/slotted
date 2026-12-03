@@ -8,11 +8,16 @@ export interface MultiSelectMessages {
   readonly count: Message<{ count: number }>;
   readonly counter: Message<{ count: number; max: number }>;
   readonly create: Message<{ query: string }>;
+  /** The button that ends the sheet a phone draws the list in. */
+  readonly done: Message;
   readonly empty: Message;
   readonly loading: Message;
   readonly more: Message<{ count: number }>;
   readonly remove: Message<{ label: string }>;
   readonly reorder: Message<{ label: string; position: number; count: number }>;
+  /** The name of the search field at the top of the sheet a phone draws the list in. */
+  readonly search: Message;
+  readonly searchPlaceholder: Message;
   readonly trigger: Message;
 }
 
@@ -22,11 +27,14 @@ export const en: MultiSelectMessages = {
   count: '{count, plural, one {# result} other {# results}}',
   counter: '{count} of {max}',
   create: 'Add “{query}”',
+  done: 'Done',
   empty: 'No matches',
   loading: 'Loading…',
   more: '+{count}',
   remove: 'Remove {label}',
   reorder: '{label}, position {position} of {count}',
+  search: 'Search options',
+  searchPlaceholder: 'Search…',
   trigger: 'Show options',
 };
 

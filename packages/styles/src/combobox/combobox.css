@@ -1115,9 +1115,11 @@
     display: none;
   }
 
-  /* Beside the empty message the status says the same thing to the eye. It
-     stays the live region that announces the count, clipped to one pixel. */
-  [data-ui-combobox] [data-part-empty] ~ [data-part-status] {
+  /* Beside the empty message the status says the same thing to the eye, and while an answer
+     travels the rows or the ring say it. It stays the live region that announces, clipped to one
+     pixel: a sentence under the rows of a wait was a second indicator of one wait. */
+  [data-ui-combobox] [data-part-empty] ~ [data-part-status],
+  [data-ui-combobox] [data-part-status][data-loading] {
     block-size: 1px;
     clip-path: inset(50%);
     inline-size: 1px;
@@ -1139,31 +1141,54 @@
    */
   [data-ui-combobox] [data-part-placeholder] {
     display: grid;
-    /* The surface is a grid of option columns; the rows span all of them, as
-       the status and empty rows do. */
+    /* The rows take the option columns as an option does: each bar starts where
+       a label starts. No inset of its own above or below: the first row stands
+       where the first option will. */
     grid-column: 1 / -1;
-    padding-block: var(--slotted-space-2, 0.25rem);
-    padding-inline: var(--_item-inset);
+    grid-template-columns: subgrid;
+    /* Drawn once the wait is worth reporting: an answer inside 200 ms paints no
+       rows, and the box is held meanwhile, so nothing moves when they appear.
+       The delay is the medium step of the motion scale, 200 ms. */
+    animation: slotted-combobox-wait var(--slotted-duration-instant) var(--slotted-duration-medium)
+      both;
+  }
+
+  @keyframes slotted-combobox-wait {
+    from {
+      visibility: hidden;
+    }
+
+    to {
+      visibility: visible;
+    }
   }
 
   [data-ui-combobox] [data-part-placeholder] > * {
     align-items: center;
-    display: flex;
+    box-sizing: border-box;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     min-block-size: var(--_item-height);
+    padding-inline: var(--_item-inset);
   }
 
-  [data-ui-combobox] [data-part-placeholder] > [data-ui-skeleton] {
-    align-self: center;
+  [data-ui-combobox] [data-part-placeholder] > * > [data-ui-skeleton] {
+    grid-column: 2;
   }
 
-  /* Three ragged widths: three identical bars read as a table, and a list of
-     labels is ragged. */
+  /* As long as labels run, not as wide as the row: a bar across the whole row read as a rule, and
+     three identical bars read as a table. */
+  [data-ui-combobox] [data-part-placeholder] > :nth-child(1) [data-ui-skeleton] {
+    inline-size: 58%;
+  }
+
   [data-ui-combobox] [data-part-placeholder] > :nth-child(2) [data-ui-skeleton] {
-    inline-size: 78%;
+    inline-size: 41%;
   }
 
   [data-ui-combobox] [data-part-placeholder] > :nth-child(3) [data-ui-skeleton] {
-    inline-size: 56%;
+    inline-size: 49%;
   }
 
   /**

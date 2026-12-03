@@ -63,7 +63,13 @@ test('declares every part of the anatomy', () => {
     'busy',
     'arrow',
     'positioner',
+    'backdrop',
     'content',
+    'grip',
+    'header',
+    'bar',
+    'back',
+    'title',
     'search',
     'search-input',
     'breadcrumb',
@@ -81,6 +87,7 @@ test('declares every part of the anatomy', () => {
     'loader',
     'status',
     'empty',
+    'footer',
   ]);
 });
 
@@ -222,4 +229,12 @@ test('declares one page of demonstrations for every scenario', () => {
     'keyboard',
     'composition',
   ]);
+});
+
+test('presents the tree as a bottom sheet on a phone, one level per screen', () => {
+  assert.deepEqual(contract.axes.presentation, ['popover', 'auto']);
+  assert.equal(member.defaults.presentation, 'auto');
+  assert.equal(contract.presentation.query, '(max-width: 480px) and (pointer: coarse)');
+  assert.match(contract.presentation.sheet, /one level per screen, the drill layout/);
+  assert.ok(contract.messages.includes('done'));
 });

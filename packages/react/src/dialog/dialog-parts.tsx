@@ -358,6 +358,7 @@ export function DialogContent({
  * close, which is where a window's controls put it.
  */
 export function DialogHeader({
+  align = 'start',
   children,
   className,
   ref,
@@ -376,6 +377,7 @@ export function DialogHeader({
     ),
     className,
     'data-part': 'header' as const,
+    ...(align === 'center' ? { 'data-align': 'center' } : {}),
     style,
   });
   if (render !== undefined) return render(rootProps);

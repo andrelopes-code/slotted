@@ -1,3 +1,4 @@
+import { pressedByTouch } from '@slotted/core/focus';
 import { writeSelectorKey } from '@slotted/core/selector-key';
 import { createPointerIntent } from '@slotted/core/pointer-intent';
 import type { PointerIntentHandle } from '@slotted/core/pointer-intent';
@@ -103,7 +104,7 @@ export class SlMenuTrigger {
     /* A submenu already open stays open under a press: the press is how a
        reader on a touch screen reaches it, not how they close it. */
     if (menu.isOpen() && this.isSubmenu()) return;
-    menu.entry.current = 'first';
+    menu.entry.current = pressedByTouch(event) ? 'surface' : 'first';
     menu.toggle(!menu.isOpen(), 'pointer', event);
   }
 

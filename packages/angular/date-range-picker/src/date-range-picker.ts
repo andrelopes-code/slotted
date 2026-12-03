@@ -83,6 +83,7 @@ import type {
   DateRangePickerCalendar,
   DateRangePickerCount,
   DateRangePickerPlacement,
+  DateRangePickerPresentation,
   DateRangePickerPosition,
   DateRangePickerSize,
   DateRangePickerVariant,
@@ -412,6 +413,8 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
   readonly size = input<DateRangePickerSize | undefined>(undefined);
   readonly variant = input<DateRangePickerVariant | undefined>(undefined);
   readonly placement = input<DateRangePickerPlacement | undefined>(undefined);
+  /** `auto` is a bottom sheet on a phone (`DateRangePickerPresentation`). Defaults to the provider, then `auto`. */
+  readonly presentation = input<DateRangePickerPresentation | undefined>(undefined);
   /**
    * Whether the panel keeps a draft until Apply. `false` writes the run on the
    * press that closes it. On by default.
@@ -593,6 +596,7 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
     onEscape: () => this.walkDown(),
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
+    presentation: computed(() => this.presentation() ?? this.defaults.presentation),
     requested: (request) => this.openChange.emit(request),
     root: this.element,
     trigger: () => this.triggerRef?.nativeElement,

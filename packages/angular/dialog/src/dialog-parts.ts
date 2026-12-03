@@ -148,9 +148,22 @@ export class SlDialogTrigger implements AfterViewInit, OnDestroy, OnInit {
       </button>
     }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'data-part': 'header', 'data-part-header': '' },
+  host: {
+    'data-part': 'header',
+    'data-part-header': '',
+    '[attr.data-align]': "align() === 'center' ? 'center' : null",
+  },
 })
 export class SlDialogHeader {
+  /**
+   * `start` sets the title at the start and the close button after it.
+   * `center` sets the title in the middle and the close button before it, the
+   * bar a phone app draws over its content; in a bottom sheet a centred header
+   * draws the close button written in it, where a header set at the start
+   * draws none.
+   */
+  readonly align = input<'start' | 'center'>('start');
+
   protected readonly dialog = inject(SlDialogBase);
 
   protected toggle(event: MouseEvent) {

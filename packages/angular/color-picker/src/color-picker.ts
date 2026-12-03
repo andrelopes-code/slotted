@@ -172,34 +172,6 @@ const optionalBoolean = (value: boolean | string | undefined) =>
       >
         <span slIcon><svg slGlyph name="rotate-ccw"></svg></span>
       </button>
-      <div
-        data-ui="text-field"
-        data-ui-text-field=""
-        data-part="root"
-        data-part-root=""
-        data-variant="outline"
-        [attr.data-size]="resolvedSize()"
-        data-mono=""
-        [attr.data-invalid]="inputInvalid() ? '' : null"
-        [attr.data-disabled]="resolvedDisabled() ? '' : null"
-        [attr.data-readonly]="resolvedReadOnly() ? '' : null"
-      >
-        <input
-          data-part="input"
-          data-part-input=""
-          dir="ltr"
-          autocomplete="off"
-          spellcheck="false"
-          [attr.aria-label]="t('input')"
-          [attr.aria-invalid]="inputInvalid() ? 'true' : null"
-          [disabled]="resolvedDisabled()"
-          [readOnly]="resolvedReadOnly()"
-          [value]="draft() ?? current()"
-          (input)="draft.set($any($event.target).value)"
-          (keydown.enter)="$event.preventDefault(); commit($event)"
-          (blur)="commit($event); onTouched()"
-        />
-      </div>
       <button
         data-part="format"
         data-part-format=""
@@ -233,6 +205,34 @@ const optionalBoolean = (value: boolean | string | undefined) =>
           <span slIcon><svg slGlyph name="pipette"></svg></span>
         </button>
       }
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-variant="outline"
+        [attr.data-size]="resolvedSize()"
+        data-mono=""
+        [attr.data-invalid]="inputInvalid() ? '' : null"
+        [attr.data-disabled]="resolvedDisabled() ? '' : null"
+        [attr.data-readonly]="resolvedReadOnly() ? '' : null"
+      >
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-label]="t('input')"
+          [attr.aria-invalid]="inputInvalid() ? 'true' : null"
+          [disabled]="resolvedDisabled()"
+          [readOnly]="resolvedReadOnly()"
+          [value]="draft() ?? current()"
+          (input)="draft.set($any($event.target).value)"
+          (keydown.enter)="$event.preventDefault(); commit($event)"
+          (blur)="commit($event); onTouched()"
+        />
+      </div>
     </div>
     @if (outOfGamut()) {
       <p data-part="gamut" data-part-gamut="" role="status">

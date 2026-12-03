@@ -15,6 +15,9 @@ export type DateTimePickerHourCycle = DateTimeFieldHourCycle;
 export type DateTimePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type DateTimePickerPresentation = 'auto' | 'popover';
+
 export interface DateTimePickerDefaults {
   calendar: 'gregory';
   /** Whether the panel keeps a draft until Apply. */
@@ -22,6 +25,7 @@ export interface DateTimePickerDefaults {
   granularity: TimeGranularity;
   hourCycle: DateTimePickerHourCycle | undefined;
   placement: DateTimePickerPlacement;
+  presentation: DateTimePickerPresentation;
   size: DateTimePickerSize;
   /** Seconds between two offered times. */
   step: number;
@@ -37,6 +41,7 @@ const FALLBACK: DateTimePickerDefaults = {
   granularity: 'minute',
   hourCycle: undefined,
   placement: 'bottom-start',
+  presentation: 'auto',
   size: 'md',
   step: 900,
   timeZone: undefined,

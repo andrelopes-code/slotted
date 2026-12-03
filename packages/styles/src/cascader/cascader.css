@@ -1292,28 +1292,46 @@
   /* ── Waiting, empty, status ───────────────────────────────────────────── */
 
   /**
-   * A level on its way, as the shape of the rows that are coming: three bars
-   * the height of a node, descending in width, from `skeleton`'s sheet. The
-   * column's `aria-busy` is what a reader hears.
+   * A level on its way, as the shape of the rows that are coming: three rows
+   * on the node's own columns, inset and height, each bar where a label
+   * starts, at varied widths, from `skeleton`'s sheet. They stand only in a
+   * level with no node yet, and are drawn once the wait passes the medium step
+   * of the motion scale, 200 ms, the box held meanwhile. The column's
+   * `aria-busy` is what a reader hears.
    */
   [data-ui-cascader] [data-part-loader] {
     align-items: center;
-    display: flex;
+    animation: slotted-cascader-wait var(--slotted-duration-instant) var(--slotted-duration-medium)
+      both;
+    box-sizing: border-box;
+    display: grid;
     grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     min-block-size: var(--_item-height);
     padding-inline: var(--_item-inset);
   }
 
+  @keyframes slotted-cascader-wait {
+    from {
+      visibility: hidden;
+    }
+
+    to {
+      visibility: visible;
+    }
+  }
+
   [data-ui-cascader] [data-part-loader] > [data-ui-skeleton] {
-    flex: 1 1 auto;
+    grid-column: 3;
+    inline-size: 58%;
   }
 
   [data-ui-cascader] [data-part-loader]:nth-child(3n + 2) > [data-ui-skeleton] {
-    flex: 0 1 78%;
+    inline-size: 41%;
   }
 
   [data-ui-cascader] [data-part-loader]:nth-child(3n) > [data-ui-skeleton] {
-    flex: 0 1 56%;
+    inline-size: 49%;
   }
 
   /**
@@ -1350,6 +1368,204 @@
     padding: 0;
     position: absolute;
     white-space: nowrap;
+  }
+
+  /* ── The sheet of a phone ─────────────────────────────────────────────── */
+
+  /**
+   * `presentation="auto"` on a phone is the bottom sheet every family presents
+   * (`sheet/sheet.css`): one level of the tree per screen, the drill layout,
+   * under a header that holds the way back, the label of the control and the
+   * search field, and the breadcrumb that sticks under it. It stands at the
+   * full height of the screen less the strip of scrim from the open on, so a
+   * level shorter than the last leaves it where it stands.
+   */
+  [data-ui-cascader] > [data-part-backdrop] {
+    background: var(--slotted-sheet-scrim, var(--slotted-scrim, Canvas));
+    opacity: 0;
+    transition: opacity var(--slotted-duration-short) var(--slotted-easing-exit);
+  }
+
+  [data-ui-cascader][data-open] > [data-part-backdrop] {
+    opacity: 1;
+    transition: opacity var(--slotted-duration-long) var(--slotted-easing-standard);
+  }
+
+  /* The sheet spans the screen, whatever width the anchored layer takes. */
+  [data-ui-cascader][data-part-positioner][data-presentation='sheet'] {
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+
+  [data-ui-cascader][data-part-positioner][data-presentation='sheet'] > [data-part-content] {
+    padding-block: var(--slotted-target-min, 24px) 0;
+    padding-inline: 0;
+    box-shadow: none;
+  }
+
+  /* Not the measured height: the tree stretches into this floor, and the measure reads it back. */
+  [data-ui-cascader][data-presentation='sheet'][data-sheet]
+    > [data-part-content][data-sheet-panel] {
+    min-block-size: calc(100% - var(--slotted-space-12, 4rem));
+  }
+
+  /**
+   * The header's own box takes the grip's row above it, so the label keeps that
+   * distance from the top of the screen once the header sticks there.
+   */
+  [data-ui-cascader][data-presentation='sheet'] > [data-part-content] > [data-part-header] {
+    flex: none;
+    margin-block-start: calc(0px - var(--slotted-target-min, 24px));
+    padding-block: var(--slotted-target-min, 24px) var(--slotted-space-4, 0.5rem);
+    padding-inline: var(--slotted-space-7, 1.25rem);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-cascader][data-presentation='sheet'][data-sheet]
+    > [data-part-content][data-sheet-panel]
+    > [data-part-grip] {
+    z-index: 3;
+  }
+
+  /* The way back stands before the label, the height a thumb takes. */
+  [data-ui-cascader][data-presentation='sheet'] [data-part-header] > [data-part-bar] {
+    display: flex;
+    align-items: center;
+    gap: var(--slotted-space-3, 0.375rem);
+    min-block-size: var(--slotted-target-comfortable, 44px);
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] [data-part-back] {
+    --slotted-icon-size: var(--_content-icon-size);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--slotted-target-comfortable, 44px);
+    block-size: var(--slotted-target-comfortable, 44px);
+    margin-inline-start: calc(0px - var(--slotted-space-5, 0.75rem));
+    padding: 0;
+    border: 0;
+    border-radius: var(--slotted-control-radius, 4px);
+    appearance: none;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] [data-part-back]:hover:not(:disabled) {
+    background-color: var(--_highlight);
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] [data-part-back]:active:not(:disabled) {
+    background-color: var(--_highlight-active);
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] [data-part-back]:focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: 0;
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] [data-part-bar] > [data-part-title] {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-family: var(
+      --slotted-font-family-heading,
+      var(--slotted-font-family-sans, ui-sans-serif, system-ui, sans-serif)
+    );
+    font-size: var(--slotted-font-size-md, 0.875rem);
+    font-weight: var(--slotted-font-weight-semibold, 600);
+    line-height: var(--slotted-line-height-md, 1.25rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /**
+   * The search field: a field of its own under the label, the height a thumb
+   * takes, on the ground of the control. The tree holds focus as the sheet
+   * opens, so the keyboard rises only on a touch on the field.
+   */
+  [data-ui-cascader][data-presentation='sheet'] [data-part-header] > [data-part-search] {
+    min-block-size: var(--slotted-target-comfortable, 44px);
+    margin-block-start: var(--slotted-space-4, 0.5rem);
+    padding-block: 0;
+    padding-inline: var(--slotted-space-5, 0.75rem);
+    border: var(--slotted-control-border-width, 1px) solid
+      var(--slotted-cascader-border-color, var(--slotted-control-border-color, ButtonBorder));
+    border-radius: var(--slotted-control-radius, 4px);
+    background-color: var(--slotted-cascader-background, var(--slotted-control-surface, Field));
+  }
+
+  [data-ui-cascader][data-presentation='sheet']
+    [data-part-header]
+    > [data-part-search]:has(> [data-part-search-input]:focus-visible) {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-control-focus-ring-offset, var(--slotted-focus-ring-offset, 2px));
+  }
+
+  /* Sixteen pixels or more: a phone zooms the page onto a smaller field as it takes focus. */
+  [data-ui-cascader][data-presentation='sheet'] [data-part-search-input] {
+    font-size: max(16px, var(--_content-font-size));
+  }
+
+  /* The path sticks under the header, each crumb the height a thumb takes. */
+  [data-ui-cascader][data-presentation='sheet'] > [data-part-content] > [data-part-breadcrumb] {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: var(--slotted-sheet-head, 0px);
+    padding-inline: calc(var(--slotted-space-7, 1.25rem) - var(--slotted-space-2, 0.25rem));
+    border-block: var(--_border-width) solid var(--_border-color);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] [data-part-crumb] {
+    min-block-size: var(--slotted-target-comfortable, 44px);
+  }
+
+  /* One scroll, the drawer's and the dialog's: the level scrolls with the layer. */
+  [data-ui-cascader][data-presentation='sheet'] > [data-part-content] > [data-part-panel] {
+    flex: 1 0 auto;
+    min-block-size: auto;
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] [data-part-column] {
+    max-block-size: none;
+    overflow: visible;
+    padding-inline: var(--slotted-space-4, 0.5rem);
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] [data-part-node] {
+    min-block-size: max(var(--_item-height), var(--slotted-target-min, 24px));
+  }
+
+  /**
+   * Done, full width, as every bottom sheet's way out: a multiple cascader
+   * keeps the sheet open through each choice, and the footer stands on the
+   * panel's surface at the foot of the screen, the home indicator under it.
+   */
+  [data-ui-cascader][data-presentation='sheet'] > [data-part-content] > [data-part-footer] {
+    display: flex;
+    flex: none;
+    padding-block: var(--slotted-space-4, 0.5rem)
+      calc(var(--slotted-space-4, 0.5rem) + env(safe-area-inset-bottom, 0px));
+    padding-inline: var(--slotted-space-7, 1.25rem);
+    border-block-start: var(--_border-width) solid var(--_border-color);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-cascader][data-presentation='sheet'] > [data-part-content] > [data-part-footer] > * {
+    min-block-size: var(--slotted-target-comfortable, 44px);
+  }
+
+  /* A single cascader closes on a choice and draws no footer: the tree's foot takes the home indicator. */
+  [data-ui-cascader][data-presentation='sheet']
+    > [data-part-content]:not(:has(> [data-part-footer]))
+    > [data-part-panel] {
+    padding-block-end: env(safe-area-inset-bottom, 0px);
   }
 
   /* ── Forced colors ───────────────────────────────────────────────────── */

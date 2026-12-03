@@ -5,6 +5,9 @@ import type { PlainDate } from '@slotted/core/date';
 export type DatePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type DatePickerPresentation = 'auto' | 'popover';
+
 export type DatePickerSize = 'sm' | 'md' | 'lg';
 export type DatePickerVariant = 'outline' | 'subtle' | 'plain';
 export type DatePickerCalendar = 'gregory';
@@ -14,6 +17,7 @@ export interface DatePickerDefaults {
   /** Whether the panel keeps a draft until Apply. Unset, only a run or a set does. */
   confirm: boolean | undefined;
   placement: DatePickerPlacement;
+  presentation: DatePickerPresentation;
   size: DatePickerSize;
   timeZone: string | undefined;
   /** The day it is, stated by the application. Unset, the clock answers in `timeZone`. */
@@ -25,6 +29,7 @@ const FALLBACK: DatePickerDefaults = {
   calendar: 'gregory',
   confirm: undefined,
   placement: 'bottom-start',
+  presentation: 'auto',
   size: 'md',
   timeZone: undefined,
   today: undefined,

@@ -20,6 +20,8 @@ export {
 } from './filter';
 export type { Filter, FilterOptions, Ranker } from './filter';
 export { createCollection } from './items';
+export { listViewport } from './list-viewport';
+export type { ListViewport } from './list-viewport';
 export { revealWithin } from './reveal';
 export type {
   Collection,

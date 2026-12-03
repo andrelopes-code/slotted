@@ -77,6 +77,24 @@ describe('attachSheet', () => {
     expect(scroll.at()).toBe(0.5);
   });
 
+  /* A binding that renders a part through a host element of its own draws that host as
+     `display: contents`: its box is its children's, and its own height reads 0. */
+  it('measures the parts a contents host holds by their own heights', () => {
+    const host = document.createElement('div');
+    host.style.display = 'contents';
+    const crumbs = document.createElement('nav');
+    const tree = document.createElement('div');
+    host.append(crumbs, tree);
+    panel.append(host);
+    Object.defineProperty(crumbs, 'offsetHeight', { configurable: true, get: () => 20 });
+    Object.defineProperty(tree, 'offsetHeight', { configurable: true, get: () => 80 });
+
+    const { scroll } = attach();
+    scroll.layout(0.5);
+
+    expect(scroll.rest()).toBe(500 / 800);
+  });
+
   it('takes the floor away for a close the family asks for, so the sheet can leave', () => {
     const { scroll } = attach({ dismissible: () => false });
     scroll.layout(0.5);

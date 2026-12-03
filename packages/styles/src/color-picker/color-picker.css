@@ -204,15 +204,25 @@
 
   /* ── The row under the channels ─────────────────────────────────────────
    *
-   * The preview on the start, then the text of the value, its notation and
-   * the eyedropper. The row is the control height, so the text input inside
-   * it lines up with any field beside the panel.
+   * The preview on the start, its notation and the eyedropper at the end,
+   * then the text of the value on a line of its own. Each line is the control
+   * height, so the text input lines up with any field beside the panel.
    */
   [data-ui-color-picker] [data-part-row] {
     align-items: center;
     display: flex;
+    flex-wrap: wrap;
     gap: var(--slotted-space-3, 0.375rem);
     min-inline-size: 0;
+  }
+
+  /* The notation and the eyedropper stand at the end of the preview's line. */
+  [data-ui-color-picker] [data-part-row] > [data-part-format],
+  [data-ui-color-picker]
+    [data-part-row]
+    > :is([data-part-swatch], [data-part-previous])
+    + [data-part-eyedropper] {
+    margin-inline-start: auto;
   }
 
   /**
@@ -286,11 +296,13 @@
     outline-offset: var(--slotted-focus-ring-offset, 2px);
   }
 
-  /* The value as text sits in a `text-field` the binding renders; it takes
-     the width the row leaves. */
+  /* The value as text sits in a `text-field` the binding renders, on a line of its own at the
+     panel's width: beside the notation and the eyedropper a 256px panel left it 87px for a value of
+     157px, and an oklch value with alpha showed one character. Last in any composition. */
   [data-ui-color-picker] [data-part-row] > [data-ui-text-field] {
-    flex: 1 1 0;
+    flex: 1 0 100%;
     inline-size: auto;
+    order: 1;
   }
 
   /* ── Format and eyedropper ──────────────────────────────────────────────

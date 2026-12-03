@@ -152,3 +152,12 @@ test('keeps the field typable while the panel is showing', () => {
 test('writes its identity on the control, and the panel writes its own', () => {
   assert.deepEqual(contract.portalledIdentity.elements, ['root']);
 });
+
+test('is a bottom sheet on a phone by default, and an application keeps it anchored once', () => {
+  assert.deepEqual(contract.presentation.values, ['auto', 'popover']);
+  assert.equal(contract.presentation.default, 'auto');
+  assert.deepEqual(contract.resolution.presentation, ['prop', 'defaults', 'auto']);
+  assert.equal(contract.members.dateTimePicker.defaults.presentation, 'auto');
+  assert.match(contract.presentation.configuration, /DateTimePickerDefaultsProvider/);
+  assert.match(contract.presentation.configuration, /provideDateTimePickerDefaults/);
+});

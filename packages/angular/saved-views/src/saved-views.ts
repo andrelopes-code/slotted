@@ -6,6 +6,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   Directive,
   ElementRef,
   HostAttributeToken,
@@ -20,6 +21,14 @@ import {
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
 import { SlButton } from '@slotted/angular/button';
+import {
+  SlDialog,
+  SlDialogBody,
+  SlDialogFooter,
+  SlDialogHeader,
+  SlDialogTitle,
+} from '@slotted/angular/dialog';
+import type { DialogChangeRequest } from '@slotted/angular/dialog';
 import { SlField, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlMenu, SlMenuItem, SlMenuTrigger } from '@slotted/angular/menu';
@@ -56,6 +65,7 @@ import {
   savedViewsMessages,
   type SavedViewsMessages,
 } from '@slotted/core/i18n';
+import { SHEET_QUERY, watchMedia } from '@slotted/core/extent';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import type { ChangeRequest } from '@slotted/core/state';
 
@@ -121,6 +131,11 @@ export class SlSavedViewsPart {
   imports: [
     NgTemplateOutlet,
     SlButton,
+    SlDialog,
+    SlDialogBody,
+    SlDialogFooter,
+    SlDialogHeader,
+    SlDialogTitle,
     SlField,
     SlFieldError,
     SlFieldLabel,
@@ -285,7 +300,7 @@ export class SlSavedViewsPart {
                 </li>
               }
             </ul>
-            @if (editing()?.kind === 'create') {
+            @if (inline()?.kind === 'create') {
               <ng-container
                 [ngTemplateOutlet]="nameForm"
                 [ngTemplateOutletContext]="{ kind: 'create', name: '' }"
@@ -321,6 +336,57 @@ export class SlSavedViewsPart {
       </button>
     }
 
+    <!-- The name of a view being saved or renamed, with the reason it is refused. -->
+    <ng-template #nameField>
+      <div slField size="sm" [invalid]="error() !== null">
+        <label slFieldLabel>{{ t('name') }}</label>
+        <div slTextField size="sm">
+          <input
+            slTextFieldInput
+            autocomplete="off"
+            [value]="draft()"
+            (valueChange)="onDraft($event.value)"
+          />
+        </div>
+        @if (error(); as reason) {
+          <span slFieldError>{{ reason === 'empty' ? t('empty') : t('duplicate') }}</span>
+        }
+      </div>
+    </ng-template>
+
+    <!--
+      The second sheet a phone names a view in, over the sheet of views: a field typed into
+      inside the list's sheet sat under the keyboard, between rows that kept moving.
+    -->
+    <sl-dialog
+      size="sm"
+      [open]="phone() && naming() !== null"
+      [finalFocus]="false"
+      (openChangeRequest)="onNameSheetRequest($event)"
+    >
+      <form novalidate (submit)="submit($event)">
+        <header slDialogHeader>
+          <h2 slDialogTitle>{{ nameSheet().title }}</h2>
+        </header>
+        <div #nameBody slDialogBody>
+          <ng-container [ngTemplateOutlet]="nameField" />
+        </div>
+        <footer slDialogFooter>
+          <button
+            slButton
+            data-cancel
+            type="button"
+            tone="secondary"
+            variant="ghost"
+            (click)="cancelEditing()"
+          >
+            {{ t('cancel') }}
+          </button>
+          <button slButton type="submit">{{ nameSheet().submit }}</button>
+        </footer>
+      </form>
+    </sl-dialog>
+
     <ng-template #nameForm let-kind="kind" let-name="name">
       <form
         data-part="form"
@@ -329,20 +395,7 @@ export class SlSavedViewsPart {
         [attr.aria-label]="kind === 'create' ? t('saveAs') : t('renameView', { name: name })"
         (submit)="submit($event)"
       >
-        <div slField size="sm" [invalid]="error() !== null">
-          <label slFieldLabel>{{ t('name') }}</label>
-          <div slTextField size="sm">
-            <input
-              slTextFieldInput
-              autocomplete="off"
-              [value]="draft()"
-              (valueChange)="onDraft($event.value)"
-            />
-          </div>
-          @if (error(); as reason) {
-            <span slFieldError>{{ reason === 'empty' ? t('empty') : t('duplicate') }}</span>
-          }
-        </div>
+        <ng-container [ngTemplateOutlet]="nameField" />
         <div data-buttons>
           <button
             slButton
@@ -400,7 +453,29 @@ export class SlSavedViews {
 
   private readonly triggerRef = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      destroyRef.onDestroy(watchMedia(SHEET_QUERY, (matches) => this.phone.set(matches)));
+    });
+  }
+
   protected readonly editing = signal<Editing>(null);
+  /** The screen is a phone's: the views are a bottom sheet, and a name is typed in a second one. */
+  protected readonly phone = signal(false);
+  /** A name being typed: a new view's or a renamed one's. */
+  protected readonly naming = computed(() => {
+    const editing = this.editing();
+
+    return editing !== null && editing.kind !== 'delete' ? editing : null;
+  });
+  /** What the list draws in place: every form, but a name typed in a sheet of its own on a phone. */
+  protected readonly inline = computed(() =>
+    this.phone() && this.naming() !== null ? null : this.editing(),
+  );
+  /** The title and the button of the name sheet, kept while it slides away. */
+  protected readonly nameSheet = signal({ title: '', submit: '' });
+  private readonly nameBody = viewChild<ElementRef<HTMLElement>>('nameBody');
   protected readonly draft = signal('');
   protected readonly error = signal<'empty' | 'duplicate' | null>(null);
 
@@ -452,7 +527,7 @@ export class SlSavedViews {
   }
 
   protected editingKind(row: Row): 'rename' | 'delete' | null {
-    const editing = this.editing();
+    const editing = this.inline();
     if (editing === null || editing.kind === 'create' || editing.id !== row.id) return null;
     return editing.kind;
   }
@@ -521,6 +596,7 @@ export class SlSavedViews {
 
   protected startCreate() {
     this.editing.set({ kind: 'create' });
+    this.nameSheet.set({ title: this.t('newView'), submit: this.t('create') });
     this.draft.set('');
     this.error.set(null);
     this.focusAfterRender({ id: null, part: 'input' });
@@ -528,6 +604,10 @@ export class SlSavedViews {
 
   protected startRename(view: SavedView) {
     this.editing.set({ kind: 'rename', id: view.id });
+    this.nameSheet.set({
+      title: this.t('renameView', { name: view.name }),
+      submit: this.t('rename'),
+    });
     this.draft.set(view.name);
     this.error.set(null);
     this.focusAfterRender({ id: view.id, part: 'input' });
@@ -606,6 +686,11 @@ export class SlSavedViews {
    * follows one open state; a form open inside is cancelled first and the
    * close is refused.
    */
+  /** The name sheet closes as the form is cancelled: by Escape, the scrim, the hand or the way back. */
+  protected onNameSheetRequest(request: DialogChangeRequest) {
+    if (!request.value) this.cancelEditing();
+  }
+
   protected onLayerRequest(request: ChangeRequest<boolean>) {
     request.cancel();
     if (!request.value && request.reason === 'escape' && this.editing() !== null) {
@@ -686,6 +771,12 @@ export class SlSavedViews {
           this.focus();
           return;
         }
+
+        if (target.part === 'input' && this.phone() && this.naming() !== null) {
+          this.nameBody()?.nativeElement.querySelector('input')?.focus();
+          return;
+        }
+
         const panel = this.host.ownerDocument.getElementById(this.panelId);
         if (panel === null) return;
         const scope =

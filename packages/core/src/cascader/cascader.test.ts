@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createTreeCollection } from '../collection';
 import {
   cascaderColumns,
+  cascaderBack,
   cascaderCrumbs,
   cascaderFit,
   cascaderWindow,
@@ -402,5 +403,26 @@ describe('cascaderSelection', () => {
 
   it('marks a branch whose children are all chosen, from a value under child', () => {
     expect(cascaderSelection(collection, ['alf', 'bel'])).toEqual(['lis', 'alf', 'bel']);
+  });
+});
+
+describe('cascaderBack', () => {
+  it('is the level above the current one', () => {
+    expect(cascaderBack(cascaderCrumbs([undefined, 'pt', 'lis']))).toEqual({ key: 'pt' });
+  });
+
+  it('is the root one level down', () => {
+    expect(cascaderBack(cascaderCrumbs([undefined, 'pt']))).toEqual({ key: undefined });
+  });
+
+  it('is the deepest level of a fold that stands before the current one', () => {
+    const crumbs = cascaderCrumbs([undefined, 'a', 'b', 'c', 'd', 'e'], 2);
+
+    expect(crumbs.at(-2)?.type).toBe('collapsed');
+    expect(cascaderBack(crumbs)).toEqual({ key: 'd' });
+  });
+
+  it('is nothing at the root', () => {
+    expect(cascaderBack(cascaderCrumbs([undefined]))).toBeNull();
   });
 });

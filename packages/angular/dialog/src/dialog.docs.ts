@@ -725,7 +725,14 @@ const sharedApi: ApiTuple[] = [
     "'dialog' | 'auto'",
     'auto',
     'sl-dialog, sl-alert-dialog, provideDialogDefaults',
-    'auto draws a modal dialog as a bottom sheet under (max-width: 480px) and (pointer: coarse): the panel rises from the bottom edge as tall as its content, content that is taller than the screen scrolls with the sheet in one scroll under a header and over a footer that stay in place, and a touch anywhere on it, or a mouse on the grip, moves it; a release past the threshold closes it with the reason pointer, as the scrim, Escape and the way back close it. The header, the body and the footer keep their rows. The ✕ written in the header and the full-screen toggle are not drawn, since the footer, the grip, the scrim and the way back already close it; a dialog with no footer gets a full-width Close. The sheet reads the --slotted-sheet-* tokens every bottom sheet reads. dialog keeps the centred panel at every size. A non-modal dialog, and one with fullScreen="always", stays a dialog.',
+    'auto draws a modal dialog as a bottom sheet under (max-width: 480px) and (pointer: coarse): the panel rises from the bottom edge as tall as its content, content that is taller than the screen scrolls with the sheet in one scroll under a header and over a footer that stay in place, and a touch anywhere on it, or a mouse on the grip, moves it; a release past the threshold closes it with the reason pointer, as the scrim, Escape and the way back close it. The header, the body and the footer keep their rows. The full-screen toggle is not drawn, nor the ✕ written in a header set at the start, since the footer, the grip, the scrim and the way back already close it; a centred header (slDialogHeader align="center") draws its ✕. A dialog with no footer and no such ✕ gets a full-width Close. The sheet reads the --slotted-sheet-* tokens every bottom sheet reads. dialog keeps the centred panel at every size. A non-modal dialog, and one with fullScreen="always", stays a dialog.',
+  ],
+  [
+    'align',
+    "'start' | 'center'",
+    'start',
+    'slDialogHeader',
+    'center sets the title in the middle, the slDialogClose before it and the full-screen toggle after it, the bar a phone app draws over its content. A centred header draws the slDialogClose written in it in a bottom sheet too, where a header set at the start draws none.',
   ],
   [
     'scroll',

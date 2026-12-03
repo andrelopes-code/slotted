@@ -10,6 +10,7 @@ export type {
   DateRangePickerCount,
   DateRangePickerDefaults,
   DateRangePickerPlacement,
+  DateRangePickerPresentation,
   DateRangePickerPosition,
   DateRangePickerSize,
   DateRangePickerVariant,

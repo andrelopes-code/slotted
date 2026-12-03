@@ -6,6 +6,7 @@ import { createPositioner } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
+import { watchScrollEdges } from '@slotted/core/extent';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type {
   ChangeEvent,
@@ -21,6 +22,8 @@ import { useField } from '../field';
 import { Glyph, Icon } from '../icon';
 import { useMultiSelect } from './multi-select';
 import { ChipRow } from './multi-select-chips';
+import { MultiSelectSheetPanel } from './multi-select-sheet-panel';
+import { useMultiSelectSheet } from './use-multi-select-sheet';
 import {
   entryHighlight,
   isCreateRow,
@@ -40,6 +43,9 @@ import { SPINNER_RING } from '../button/spinner-ring';
 /** The width, in CSS pixels, under which a chip has no room for a word. */
 export const NARROW_WIDTH = 120;
 
+/** The band of chosen chips says which of its edges has more (`data-scrollable`). */
+const watchBand = (node: HTMLDivElement | null) =>
+  node === null ? undefined : watchScrollEdges(node);
 function compose<E extends { defaultPrevented: boolean }>(
   theirs: ((event: E) => void) | undefined,
   ours: (event: E) => void,
@@ -317,6 +323,10 @@ export function MultiSelectControl({ ref, render, ...nativeProps }: MultiSelectC
     const next = event.relatedTarget;
     if (next instanceof Node && multiSelect.contentNode?.contains(next) === true) return;
     if (next instanceof Node && frame.current?.contains(next) === true) return;
+    /* A sheet opened by a mouse or a key takes focus from the field to its list
+       in the commit that renders it, before `contentNode` names its panel. */
+    const list = node?.ownerDocument.getElementById(multiSelect.contentId) ?? null;
+    if (next instanceof Node && list?.contains(next) === true) return;
     /* A press on the popup's own surface takes focus off the field and reports
        no `relatedTarget`, which is indistinguishable from the reader leaving.
        The layer stack records where the press in flight went down. */
@@ -558,6 +568,7 @@ export function MultiSelectContent({
 
   const [layerNode, setLayerNode] = useState<HTMLElement | null>(null);
   const [surfaceNode, setSurfaceNode] = useState<HTMLElement | null>(null);
+  const [panelNode, setPanelNode] = useState<HTMLElement | null>(null);
   const [container, setContainer] = useState<Element | null>(null);
   const [status, setStatus] = useState<PresenceStatus>('unmounted');
   /**
@@ -587,7 +598,11 @@ export function MultiSelectContent({
 
   useEffect(() => presence.current?.sync(multiSelect.open), [multiSelect.open]);
   useEffect(() => presence.current?.setNode(layerNode), [layerNode]);
-  useEffect(() => multiSelect.setContentNode(surfaceNode), [multiSelect, surfaceNode]);
+  /* A sheet's panel holds the field and the list: a press on either is a press inside. */
+  useEffect(
+    () => multiSelect.setContentNode(multiSelect.sheet ? panelNode : surfaceNode),
+    [multiSelect, panelNode, surfaceNode],
+  );
 
   /**
    * Open renders the popup in the commit that opens it, rather than once the
@@ -641,6 +656,8 @@ export function MultiSelectContent({
   const positioner = useRef<PositionerHandle | null>(null);
   const revealFrame = useRef(0);
 
+  const heading = useMultiSelectSheet(layerNode, panelNode, surfaceNode, presence);
+
   /**
    * `data-open` is written by the measurement that places the popup, on the
    * element, in the task that opened it: the position, the side and the open
@@ -664,7 +681,7 @@ export function MultiSelectContent({
   }, []);
 
   useLayoutEffect(() => {
-    if (layerNode === null || multiSelect.inputNode === null) return;
+    if (layerNode === null || multiSelect.inputNode === null || multiSelect.sheet) return;
 
     /* The anchor is the frame rather than the field, so the popup is as wide as
        the control the reader sees and not as wide as the caret's cell. */
@@ -700,6 +717,7 @@ export function MultiSelectContent({
     hideWhenDetached,
     layerNode,
     multiSelect.inputNode,
+    multiSelect.sheet,
     shift,
     side,
     sideOffset,
@@ -723,7 +741,7 @@ export function MultiSelectContent({
   }, [layerNode, place, multiSelect.open]);
 
   useEffect(() => {
-    if (layerNode === null || !multiSelect.open) return;
+    if (layerNode === null || !multiSelect.open || multiSelect.sheet) return;
     const root = multiSelect.inputNode?.closest<HTMLElement>("[data-part='root']") ?? null;
     const branches = [root].filter((branch): branch is HTMLElement => branch !== null);
 
@@ -753,6 +771,7 @@ export function MultiSelectContent({
     multiSelect.closeOnOutsidePress,
     multiSelect.inputNode,
     multiSelect.open,
+    multiSelect.sheet,
     layerNode,
   ]);
 
@@ -834,6 +853,9 @@ export function MultiSelectContent({
       return;
     }
 
+    /* A sheet is modal: Tab goes on to its field and its Done. */
+    if (event.key === 'Tab' && state.sheet) return;
+
     if (event.key === 'Tab') {
       state.inputNode?.focus({ preventScroll: true });
       state.setOpen(false, 'dismiss', source);
@@ -841,7 +863,10 @@ export function MultiSelectContent({
     }
 
     if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      state.inputNode?.focus({ preventScroll: true });
+      const field = state.sheet
+        ? panelNode?.querySelector<HTMLInputElement>("[data-part='search-input']")
+        : state.inputNode;
+      field?.focus({ preventScroll: true });
     }
   };
 
@@ -878,6 +903,8 @@ export function MultiSelectContent({
     'data-align': align,
     ...(multiSelect.open ? {} : { inert: true }),
     'data-part': 'positioner',
+    'data-presentation': multiSelect.sheet ? 'sheet' : 'popover',
+    ...(multiSelect.sheet ? { 'data-sheet': 'panel' } : {}),
     'data-size': multiSelect.size,
     'data-ui': 'multi-select',
     'data-width': multiSelect.width,
@@ -900,6 +927,134 @@ export function MultiSelectContent({
     !multiSelect.full &&
     multiSelect.query.trim() !== '';
 
+  const listbox = (
+    <div
+      {...(multiSelect.sheet
+        ? { 'data-part': 'list', 'data-part-list': '' }
+        : withSelectorKey(nativeProps, 'part', 'content'))}
+      aria-busy={multiSelect.loading ? true : undefined}
+      aria-activedescendant={
+        multiSelect.open && multiSelect.highlighted !== null
+          ? multiSelect.optionId(multiSelect.highlighted)
+          : undefined
+      }
+      aria-multiselectable="true"
+      data-loading={multiSelect.loading ? '' : undefined}
+      id={multiSelect.contentId}
+      onKeyDown={compose(nativeProps.onKeyDown, onListKeyDown)}
+      ref={setSurfaceNode}
+      role="listbox"
+      tabIndex={-1}
+    >
+      {/*
+        Every chosen value, whatever the row in the control did with them. It
+        is what makes `overflow="collapse"` legal against §6: the `+N` chip
+        summarizes and this band is where the whole set stays reachable. It
+        stands from the open on, one line high, so a choice never moves the
+        options. Its chips carry no remove control — focus reaches the
+        listbox and never a control in it, so one would be reachable by
+        pointer and by nothing else.
+      */}
+      {chosen ? (
+        <div data-part="chosen" data-part-chosen="" ref={watchBand}>
+          {multiSelect.value.length === 0 ? (
+            <span>{multiSelect.t('chosen', { count: 0 })}</span>
+          ) : null}
+          {multiSelect.value.map((value) => (
+            <span
+              data-part="root"
+              data-part-root=""
+              data-size="sm"
+              data-ui="tag"
+              data-ui-tag=""
+              data-variant="soft"
+              key={value}
+            >
+              <span data-part="body" data-part-body="">
+                <span data-part="label" data-part-label="">
+                  {multiSelect.labelFor(value) ?? value}
+                </span>
+              </span>
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {children}
+      <div ref={sentinel} />
+      {offering ? (
+        <div
+          data-create=""
+          data-part="item"
+          data-part-item=""
+          data-value={multiSelect.query}
+          id={multiSelect.optionId(multiSelect.query)}
+          onClick={(event) => {
+            multiSelect.admit([multiSelect.query], 'submit', event.nativeEvent);
+            multiSelect.setInputValue('', 'submit', event.nativeEvent);
+            if (!multiSelect.contentNode?.contains(document.activeElement)) {
+              multiSelect.inputNode?.focus({ preventScroll: true });
+            }
+          }}
+          onPointerDown={(event) => {
+            if (event.defaultPrevented) return;
+            event.preventDefault();
+          }}
+          onPointerEnter={(event) =>
+            multiSelect.setHighlighted(multiSelect.query, 'pointer', event.nativeEvent)
+          }
+          role="option"
+          aria-selected={false}
+          {...(multiSelect.highlighted === multiSelect.query ? { 'data-current': '' } : {})}
+        >
+          <span data-part="icon" data-part-icon="" />
+          <span data-part="label" data-part-label="">
+            {multiSelect.t('create', { query: multiSelect.query })}
+          </span>
+          <span data-part="indicator" data-part-indicator="">
+            <Icon>
+              <Glyph name="plus" />
+            </Icon>
+          </span>
+        </div>
+      ) : null}
+      {!multiSelect.loading && count === 0 && !offering ? (
+        <div data-part="empty" data-part-empty="">
+          {empty ?? multiSelect.t('empty')}
+        </div>
+      ) : null}
+      {/*
+        The first answer, as the shape of the list that is coming, and only while no option is on
+        screen. A list already drawn stays as it is while the next answer travels, and the ring in
+        the control, or in the sheet's search field, says so.
+      */}
+      {multiSelect.loading && count === 0 ? (
+        <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
+          {[0, 1, 2].map((row) => (
+            <div key={row}>
+              <span
+                data-part="root"
+                data-part-root=""
+                data-shape="text"
+                data-ui="skeleton"
+                data-ui-skeleton=""
+                data-loading=""
+              />
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <div
+        aria-live="polite"
+        data-part="status"
+        data-part-status=""
+        {...(multiSelect.loading ? { 'data-loading': '' } : {})}
+        role="status"
+      >
+        {message}
+      </div>
+    </div>
+  );
+
   const element = (
     <div
       {...rootProps}
@@ -908,125 +1063,17 @@ export function MultiSelectContent({
         attach(element, ref as Ref<HTMLDivElement> | undefined);
       }}
     >
-      <div
-        {...withSelectorKey(nativeProps, 'part', 'content')}
-        aria-busy={multiSelect.loading ? true : undefined}
-        aria-activedescendant={
-          multiSelect.open && multiSelect.highlighted !== null
-            ? multiSelect.optionId(multiSelect.highlighted)
-            : undefined
-        }
-        aria-multiselectable="true"
-        data-loading={multiSelect.loading ? '' : undefined}
-
-        id={multiSelect.contentId}
-        onKeyDown={compose(nativeProps.onKeyDown, onListKeyDown)}
-        ref={setSurfaceNode}
-        role="listbox"
-        tabIndex={-1}
-      >
-        {/*
-          Every chosen value, whatever the row in the control did with them. It
-          is what makes `overflow="collapse"` legal against §6: the `+N` chip
-          summarizes and this band is where the whole set stays reachable. It
-          stands from the open on, one line high, so a choice never moves the
-          options. Its chips carry no remove control — focus reaches the
-          listbox and never a control in it, so one would be reachable by
-          pointer and by nothing else.
-        */}
-        {chosen ? (
-          <div data-part="chosen" data-part-chosen="">
-            {multiSelect.value.length === 0 ? (
-              <span>{multiSelect.t('chosen', { count: 0 })}</span>
-            ) : null}
-            {multiSelect.value.map((value) => (
-              <span
-                data-part="root"
-                data-part-root=""
-                data-size="sm"
-                data-ui="tag"
-                data-ui-tag=""
-                data-variant="soft"
-                key={value}
-              >
-                <span data-part="body" data-part-body="">
-                  <span data-part="label" data-part-label="">
-                    {multiSelect.labelFor(value) ?? value}
-                  </span>
-                </span>
-              </span>
-            ))}
-          </div>
-        ) : null}
-        {children}
-        <div ref={sentinel} />
-        {offering ? (
-          <div
-            data-create=""
-            data-part="item"
-            data-part-item=""
-            data-value={multiSelect.query}
-            id={multiSelect.optionId(multiSelect.query)}
-            onClick={(event) => {
-              multiSelect.admit([multiSelect.query], 'submit', event.nativeEvent);
-              multiSelect.setInputValue('', 'submit', event.nativeEvent);
-              if (!multiSelect.contentNode?.contains(document.activeElement)) {
-                multiSelect.inputNode?.focus({ preventScroll: true });
-              }
-            }}
-            onPointerDown={(event) => {
-              if (event.defaultPrevented) return;
-              event.preventDefault();
-            }}
-            onPointerEnter={(event) =>
-              multiSelect.setHighlighted(multiSelect.query, 'pointer', event.nativeEvent)
-            }
-            role="option"
-            aria-selected={false}
-            {...(multiSelect.highlighted === multiSelect.query ? { 'data-current': '' } : {})}
-          >
-            <span data-part="icon" data-part-icon="" />
-            <span data-part="label" data-part-label="">
-              {multiSelect.t('create', { query: multiSelect.query })}
-            </span>
-            <span data-part="indicator" data-part-indicator="">
-              <Icon>
-                <Glyph name="plus" />
-              </Icon>
-            </span>
-          </div>
-        ) : null}
-        {!multiSelect.loading && count === 0 && !offering ? (
-          <div data-part="empty" data-part-empty="">
-            {empty ?? multiSelect.t('empty')}
-          </div>
-        ) : null}
-        {multiSelect.loading ? (
-          <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
-            {[0, 1, 2].map((row) => (
-              <div key={row}>
-                <span
-                  data-part="root"
-                  data-part-root=""
-                  data-shape="text"
-                  data-ui="skeleton"
-                  data-ui-skeleton=""
-                  data-loading=""
-                />
-              </div>
-            ))}
-          </div>
-        ) : null}
-        <div
-          aria-live="polite"
-          data-part="status"
-          data-part-status=""
-          {...(multiSelect.loading ? { 'data-loading': '' } : {})}
-          role="status"
-        >
-          {message}
-        </div>
-      </div>
+      {multiSelect.sheet && <div aria-hidden="true" data-part="backdrop" data-part-backdrop="" />}
+      {multiSelect.sheet && (
+        <MultiSelectSheetPanel
+          attributes={nativeProps}
+          heading={heading}
+          list={listbox}
+          listNode={surfaceNode}
+          panelRef={setPanelNode}
+        />
+      )}
+      {!multiSelect.sheet && listbox}
     </div>
   );
 

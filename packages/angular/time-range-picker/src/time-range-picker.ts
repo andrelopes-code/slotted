@@ -81,6 +81,7 @@ import type {
   TimeRangePickerDefaults,
   TimeRangePickerHourCycle,
   TimeRangePickerPlacement,
+  TimeRangePickerPresentation,
   TimeRangePickerPosition,
   TimeRangePickerSize,
   TimeRangePickerVariant,
@@ -439,6 +440,8 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
   readonly size = input<TimeRangePickerSize | undefined>(undefined);
   readonly variant = input<TimeRangePickerVariant | undefined>(undefined);
   readonly placement = input<TimeRangePickerPlacement | undefined>(undefined);
+  /** `auto` is a bottom sheet on a phone (`TimeRangePickerPresentation`). Defaults to the provider, then `auto`. */
+  readonly presentation = input<TimeRangePickerPresentation | undefined>(undefined);
   /**
    * Whether the panel keeps a draft until Apply. `false` writes a whole run on
    * every press, and closes on the one that completes it. On by default.
@@ -568,6 +571,7 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
     left: () => this.draft.set(this.state.held()),
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
+    presentation: computed(() => this.presentation() ?? this.defaults.presentation),
     requested: (request) => this.openChange.emit(request),
     root: this.element,
     trigger: () => this.trigger()?.nativeElement,

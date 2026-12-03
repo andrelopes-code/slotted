@@ -6,6 +6,7 @@ export {
   sameStop,
   stopAsExtent,
 } from './gesture';
+export { watchScrollEdges } from './scroll-edges';
 export { SHEET_QUERY, watchMedia } from './sheet-query';
 export { attachContentSheet, attachSheet, SHEET_RESERVE } from './sheet';
 export type { ContentSheetOptions, Sheet, SheetOptions } from './sheet';

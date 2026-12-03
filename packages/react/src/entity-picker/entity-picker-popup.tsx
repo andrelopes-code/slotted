@@ -5,18 +5,26 @@ import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
-import { createRowMetrics, offsetForIndex, virtualWindow } from '@slotted/core/collection';
+import {
+  createRowMetrics,
+  listViewport,
+  offsetForIndex,
+  virtualWindow,
+} from '@slotted/core/collection';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
 import { markStuckWithin } from '@slotted/core/sticky-header';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { MouseEvent, PointerEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Highlight } from '../highlight';
 import { Glyph, Icon } from '../icon';
 import { useEntityPicker } from './entity-picker';
 import { EntityFace } from './entity-picker-control';
+import { EntityPickerSheetPanel } from './entity-picker-sheet-panel';
+import { handleSheetKey } from './sheet-keys';
+import { useEntityPickerSheet } from './use-entity-picker-sheet';
 
 /**
  * An option refuses the press so focus stays on the input: an option cannot
@@ -78,6 +86,7 @@ export function EntityPickerPopup() {
 
   const [layerNode, setLayerNode] = useState<HTMLElement | null>(null);
   const [surfaceNode, setSurfaceNode] = useState<HTMLElement | null>(null);
+  const [panelNode, setPanelNode] = useState<HTMLDivElement | null>(null);
   const [container, setContainer] = useState<Element | null>(null);
   const [status, setStatus] = useState<PresenceStatus>('unmounted');
   /**
@@ -104,6 +113,8 @@ export function EntityPickerPopup() {
 
   useEffect(() => presence.current?.sync(picker.open), [picker.open]);
   useEffect(() => presence.current?.setNode(layerNode), [layerNode]);
+
+  const heading = useEntityPickerSheet(layerNode, panelNode, surfaceNode, presence);
 
   /* `data-stuck` on a group label while rows pass under it: only then does it
      paint a surface of its own. */
@@ -139,7 +150,7 @@ export function EntityPickerPopup() {
     return () => handle.release();
   }, [layered, picker.inputNode, picker.portal]);
 
-  const { side, strategy, width, controlNode } = picker;
+  const { side, sheet, strategy, width, controlNode } = picker;
 
   /* The anchor is the frame, not the root: the popup lines up with the text
      and not with the scope in front of it. */
@@ -159,7 +170,7 @@ export function EntityPickerPopup() {
   }, []);
 
   useLayoutEffect(() => {
-    if (layerNode === null || controlNode === null) return;
+    if (layerNode === null || controlNode === null || sheet) return;
     const handle = createPositioner(controlNode, layerNode, {
       align: 'start',
       alignOffset: 0,
@@ -181,7 +192,7 @@ export function EntityPickerPopup() {
       positioner.current = null;
       layerNode.removeAttribute('data-open');
     };
-  }, [controlNode, layerNode, place, side, strategy, width]);
+  }, [controlNode, layerNode, place, sheet, side, strategy, width]);
 
   useLayoutEffect(() => {
     const handle = positioner.current;
@@ -191,7 +202,7 @@ export function EntityPickerPopup() {
   }, [layerNode, picker.open, place]);
 
   useEffect(() => {
-    if (layerNode === null || !picker.open || controlNode === null) return;
+    if (layerNode === null || !picker.open || controlNode === null || sheet) return;
     const layer = createDismissableLayer(layerNode, {
       branches: [controlNode],
       escape: true,
@@ -208,7 +219,7 @@ export function EntityPickerPopup() {
       },
     });
     return () => layer.destroy();
-  }, [controlNode, layerNode, picker.open]);
+  }, [controlNode, layerNode, picker.open, sheet]);
 
   /**
    * Where the highlight lands as the popup opens, and where it goes when a
@@ -259,7 +270,8 @@ export function EntityPickerPopup() {
   /* The last row came into view: the next page, if there is one. */
   useEffect(() => {
     const target = sentinel.current;
-    const root = surfaceNode;
+    /* A sheet scrolls as one with its layer, not in its list. */
+    const root = sheet ? layerNode : surfaceNode;
     if (target === null || root === null || !search.hasMore) return;
     if (typeof IntersectionObserver !== 'function') return;
     const observer = new IntersectionObserver(
@@ -270,7 +282,7 @@ export function EntityPickerPopup() {
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [search.hasMore, search.items.length, surfaceNode]);
+  }, [layerNode, search.hasMore, search.items.length, sheet, surfaceNode]);
 
   /* ── Windowing ──────────────────────────────────────────────────────── */
 
@@ -295,13 +307,14 @@ export function EntityPickerPopup() {
 
   useLayoutEffect(() => {
     if (!windowing || surfaceNode === null) return undefined;
-    const read = () =>
-      setViewport({ offset: surfaceNode.scrollTop, size: surfaceNode.clientHeight });
+    const scroller = sheet ? layerNode : null;
+    const source = scroller ?? surfaceNode;
+    const read = () => setViewport(listViewport(surfaceNode, scroller));
     read();
-    surfaceNode.addEventListener('scroll', read, { passive: true });
+    source.addEventListener('scroll', read, { passive: true });
     const viewportObserver =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
-    viewportObserver?.observe(surfaceNode);
+    viewportObserver?.observe(source);
     rowObserver.current =
       typeof ResizeObserver === 'undefined'
         ? null
@@ -317,12 +330,12 @@ export function EntityPickerPopup() {
             if (changed) setMeasured((count) => count + 1);
           });
     return () => {
-      surfaceNode.removeEventListener('scroll', read);
+      source.removeEventListener('scroll', read);
       viewportObserver?.disconnect();
       rowObserver.current?.disconnect();
       rowObserver.current = null;
     };
-  }, [heights, surfaceNode, windowing]);
+  }, [heights, layerNode, sheet, surfaceNode, windowing]);
 
   const metrics = useMemo(
     () =>
@@ -349,21 +362,44 @@ export function EntityPickerPopup() {
     flat === null || picker.highlighted === null
       ? -1
       : flat.findIndex((entity) => entity.id === picker.highlighted);
+  const revealed = useRef('');
   useLayoutEffect(() => {
-    if (slice === null || surfaceNode === null || highlightedIndex < 0 || metrics === undefined) {
+    if (highlightedIndex < 0) {
+      revealed.current = '';
       return;
     }
+
+    if (slice === null || surfaceNode === null || metrics === undefined) return;
+
+    /* Once per highlight and answer: a scroll that carries the highlighted row away is the reader's. */
+    const mark = `${picker.query}\u0000${String(picker.highlighted)}`;
+    if (mark === revealed.current) return;
+
+    revealed.current = mark;
     if (highlightedIndex >= slice.startIndex && highlightedIndex < slice.endIndex) return;
-    surfaceNode.scrollTop = offsetForIndex({
+    const scroller = sheet ? layerNode : null;
+    const current = listViewport(surfaceNode, scroller);
+    const target = offsetForIndex({
       index: highlightedIndex,
       itemCount: flat?.length ?? 0,
       metrics,
-      scrollOffset: surfaceNode.scrollTop,
-      viewportSize: surfaceNode.clientHeight,
+      scrollOffset: current.offset,
+      viewportSize: current.size,
       align: 'nearest',
     });
-    setViewport({ offset: surfaceNode.scrollTop, size: surfaceNode.clientHeight });
-  }, [flat, highlightedIndex, metrics, slice, surfaceNode]);
+    (scroller ?? surfaceNode).scrollTop += target - current.offset;
+    setViewport(listViewport(surfaceNode, scroller));
+  }, [
+    flat,
+    highlightedIndex,
+    layerNode,
+    metrics,
+    picker.highlighted,
+    picker.query,
+    sheet,
+    slice,
+    surfaceNode,
+  ]);
 
   const measure = useCallback((node: HTMLDivElement | null) => {
     if (node !== null) rowObserver.current?.observe(node);
@@ -385,12 +421,14 @@ export function EntityPickerPopup() {
     search.status !== 'waiting' &&
     search.status !== 'short';
 
+  /* The rows of a wait say it to the eye; the status keeps saying it to a screen reader. */
+  const waiting = search.indicator && (firstPage || search.loadingMore);
   const message = (() => {
     if (search.status === 'short') {
       return t('minQuery', { count: picker.props.minQueryLength ?? 0 });
     }
     if (failed) return null;
-    if (search.indicator && (firstPage || search.loadingMore)) return t('loading');
+    if (waiting) return t('loading');
     if (search.status === 'ready' && picker.query !== '') {
       return t('count', { count: search.total ?? search.items.length });
     }
@@ -407,7 +445,8 @@ export function EntityPickerPopup() {
     const choose = (event: MouseEvent<HTMLDivElement>) => {
       if (disabled) return;
       picker.activate(key, 'pointer', event.nativeEvent);
-      picker.inputNode?.focus({ preventScroll: true });
+      /* In a sheet the field is behind the scrim, and focus on it raises the keyboard. */
+      if (!picker.sheet) picker.inputNode?.focus({ preventScroll: true });
     };
     const content =
       picker.props.renderOption !== undefined ? (
@@ -500,114 +539,152 @@ export function EntityPickerPopup() {
     </div>
   );
 
+  /* A printable key goes on to the search field, which takes the character. */
+  const handleListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (handleSheetKey(picker, event)) return;
+    if (event.key.length !== 1 || event.altKey || event.ctrlKey || event.metaKey) return;
+
+    panelNode?.querySelector<HTMLInputElement>("[data-part='search-input']")?.focus();
+  };
+
   const { sections, headings } = picker.sections;
   const showRecords = !(failed && search.items.length === 0);
+
+  /* In a sheet the list holds focus and names the highlighted option itself. */
+  const sheetList = sheet
+    ? {
+        'aria-activedescendant':
+          picker.highlighted === null ? undefined : picker.optionId(picker.highlighted),
+        'aria-labelledby': `${picker.contentId}-heading`,
+        'data-part': 'list',
+        'data-part-list': '',
+        onKeyDown: handleListKeyDown,
+        tabIndex: -1,
+      }
+    : { 'data-part': 'content', 'data-part-content': '' };
+
+  const listbox = (
+    <div
+      aria-busy={search.status === 'loading' ? true : undefined}
+      aria-label={picker.props['aria-label']}
+      {...sheetList}
+      id={picker.contentId}
+      ref={setSurfaceNode}
+      role="listbox"
+      {...(picker.multiple ? { 'aria-multiselectable': true } : {})}
+      {...(refreshing ? { 'data-loading': '' } : {})}
+    >
+      {showRecords && slice !== null && flat !== null && metrics !== undefined ? (
+        <>
+          <div aria-hidden="true" style={{ blockSize: slice.startOffset, gridColumn: '1 / -1' }} />
+          {flat
+            .slice(slice.startIndex, slice.endIndex)
+            .map((entity, index) => option(entity, slice.startIndex + index))}
+          <div
+            aria-hidden="true"
+            style={{
+              blockSize: slice.totalSize - metrics.offsetOf(slice.endIndex),
+              gridColumn: '1 / -1',
+            }}
+          />
+        </>
+      ) : showRecords ? (
+        sections.map((section) =>
+          headings ? (
+            <div
+              aria-labelledby={`${headingPrefix}${section.key}`}
+              data-part="group"
+              data-part-group=""
+              key={section.key}
+              role="group"
+            >
+              <div
+                data-part="group-label"
+                data-part-group-label=""
+                id={`${headingPrefix}${section.key}`}
+              >
+                {section.label}
+              </div>
+              {section.entities.map(option)}
+            </div>
+          ) : (
+            section.entities.map(option)
+          ),
+        )
+      ) : null}
+      {firstPage && search.indicator ? (
+        <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
+          <SkeletonRow />
+          <SkeletonRow />
+          <SkeletonRow />
+        </div>
+      ) : null}
+      {search.loadingMore && search.indicator ? (
+        <div aria-hidden="true" data-part="more" data-part-more="">
+          <SkeletonRow />
+        </div>
+      ) : null}
+      <div ref={sentinel} />
+      {picker.offerCreate
+        ? offer(CREATE_OPTION, t('create', { query: picker.query.trim() }), (event) =>
+            picker.activate(CREATE_OPTION, 'pointer', event.nativeEvent),
+          )
+        : null}
+      {failed ? (
+        <div data-part="error" data-part-error="">
+          <span aria-hidden="true" data-part="error-mark" data-part-error-mark="">
+            <Icon>
+              <Glyph name="circle-alert" />
+            </Icon>
+          </span>
+          <span data-part="error-title" data-part-error-title="">
+            {t('error')}
+          </span>
+          <span data-part="error-hint" data-part-error-hint="">
+            {t('errorHint')}
+          </span>
+        </div>
+      ) : null}
+      {failed
+        ? offer(RETRY_OPTION, t('retry'), () => {
+            picker.retry();
+            if (!picker.sheet) picker.inputNode?.focus({ preventScroll: true });
+          })
+        : null}
+      {empty ? (
+        <div data-part="empty" data-part-empty="">
+          {t('empty')}
+        </div>
+      ) : null}
+      <div
+        aria-live="polite"
+        data-part="status"
+        data-part-status=""
+        role="status"
+        {...(waiting ? { 'data-loading': '' } : {})}
+      >
+        {message}
+      </div>
+    </div>
+  );
 
   const element = (
     <div
       data-align="start"
       data-part="positioner"
       data-part-positioner=""
+      data-presentation={sheet ? 'sheet' : 'popover'}
       data-size={picker.size}
       data-ui="entity-picker"
       data-ui-entity-picker=""
       data-width={picker.width}
       ref={setLayerNode}
+      {...(sheet ? { 'data-sheet': 'panel' } : {})}
       {...(picker.open ? {} : { inert: true })}
     >
-      <div
-        aria-busy={search.status === 'loading' ? true : undefined}
-        aria-label={picker.props['aria-label']}
-        data-part="content"
-        data-part-content=""
-        id={picker.contentId}
-        ref={setSurfaceNode}
-        role="listbox"
-        {...(picker.multiple ? { 'aria-multiselectable': true } : {})}
-        {...(refreshing ? { 'data-loading': '' } : {})}
-      >
-        {showRecords && slice !== null && flat !== null && metrics !== undefined ? (
-          <>
-            <div
-              aria-hidden="true"
-              style={{ blockSize: slice.startOffset, gridColumn: '1 / -1' }}
-            />
-            {flat
-              .slice(slice.startIndex, slice.endIndex)
-              .map((entity, index) => option(entity, slice.startIndex + index))}
-            <div
-              aria-hidden="true"
-              style={{
-                blockSize: slice.totalSize - metrics.offsetOf(slice.endIndex),
-                gridColumn: '1 / -1',
-              }}
-            />
-          </>
-        ) : showRecords ? (
-          sections.map((section) =>
-            headings ? (
-              <div
-                aria-labelledby={`${headingPrefix}${section.key}`}
-                data-part="group"
-                data-part-group=""
-                key={section.key}
-                role="group"
-              >
-                <div
-                  data-part="group-label"
-                  data-part-group-label=""
-                  id={`${headingPrefix}${section.key}`}
-                >
-                  {section.label}
-                </div>
-                {section.entities.map(option)}
-              </div>
-            ) : (
-              section.entities.map(option)
-            ),
-          )
-        ) : null}
-        {firstPage && search.indicator ? (
-          <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
-            <SkeletonRow />
-            <SkeletonRow />
-            <SkeletonRow />
-          </div>
-        ) : null}
-        {search.loadingMore && search.indicator ? (
-          <div aria-hidden="true" data-part="more" data-part-more="">
-            <SkeletonRow />
-          </div>
-        ) : null}
-        <div ref={sentinel} />
-        {picker.offerCreate
-          ? offer(CREATE_OPTION, t('create', { query: picker.query.trim() }), (event) =>
-              picker.activate(CREATE_OPTION, 'pointer', event.nativeEvent),
-            )
-          : null}
-        {failed ? (
-          <div data-part="error" data-part-error="">
-            <Icon>
-              <Glyph name="circle-alert" />
-            </Icon>
-            {t('error')}
-          </div>
-        ) : null}
-        {failed
-          ? offer(RETRY_OPTION, t('retry'), () => {
-              picker.retry();
-              picker.inputNode?.focus({ preventScroll: true });
-            })
-          : null}
-        {empty ? (
-          <div data-part="empty" data-part-empty="">
-            {t('empty')}
-          </div>
-        ) : null}
-        <div aria-live="polite" data-part="status" data-part-status="" role="status">
-          {message}
-        </div>
-      </div>
+      {sheet && <div aria-hidden="true" data-part="backdrop" data-part-backdrop="" />}
+      {sheet && <EntityPickerSheetPanel heading={heading} list={listbox} panelRef={setPanelNode} />}
+      {!sheet && listbox}
     </div>
   );
 

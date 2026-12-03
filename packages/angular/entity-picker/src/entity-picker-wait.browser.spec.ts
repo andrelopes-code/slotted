@@ -1,0 +1,173 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { SlField, SlFieldLabel } from '@slotted/angular/field';
+import type { Entity, EntitySource } from '@slotted/core/entity-picker';
+import { cdp, page } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { SlEntityPicker } from './entity-picker';
+
+const MANY: readonly Entity[] = Array.from({ length: 400 }, (_, index) => ({
+  id: `c${String(index + 1)}`,
+  label: `Customer ${String(index + 1).padStart(3, '0')}`,
+  description: `ACC-${String(10000 + index)}`,
+}));
+
+@Component({
+  imports: [SlField, SlFieldLabel, SlEntityPicker],
+  template: `
+    <div slField>
+      <label slFieldLabel>Customer</label>
+      @if (source(); as held) {
+        <sl-entity-picker presentation="auto" searchDelay="300" [source]="held" />
+      } @else {
+        <sl-entity-picker presentation="auto" searchDelay="0" [items]="items" />
+      }
+    </div>
+  `,
+})
+class Customers {
+  readonly items = MANY;
+  readonly source = signal<EntitySource | null>(null);
+}
+
+beforeEach(async () => {
+  await page.viewport(393, 852);
+  await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+});
+
+afterEach(async () => {
+  TestBed.resetTestingModule();
+  await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await page.viewport(412, 915);
+});
+
+/** The twin of `entity-picker-wait.browser.test.tsx` in `@slotted/react`. */
+describe('an entity picker waiting in a sheet', () => {
+  it('draws a long list to the foot of the screen as the sheet rises', async () => {
+    await open();
+    const drawn = [...list().querySelectorAll<HTMLElement>('[role="option"]')];
+
+    expect(drawn.length).toBeGreaterThan(7);
+    expect(drawn.at(-1)!.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(window.innerHeight);
+  });
+
+  it('keeps the last answer while the next query travels, the field ringing', async () => {
+    const held = heldSource();
+    await open(held.source);
+    held.answer(MANY.slice(0, 5));
+    await expect.poll(() => labels().length).toBe(5);
+
+    search('Customer 00');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    /* The query is still waiting out the typing pause: the last answer stays. */
+    expect(labels()).toHaveLength(5);
+
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    expect(labels()).toHaveLength(5);
+    expect(list().getAttribute('aria-busy')).toBe('true');
+    expect(list().querySelector('[data-part="placeholder"]')).toBeNull();
+    expect(ring()).not.toBeNull();
+
+    held.answer(MANY.slice(0, 2));
+    await expect.poll(() => labels().length).toBe(2);
+    await new Promise((resolve) => setTimeout(resolve, 450));
+
+    expect(ring()).toBeNull();
+  });
+
+  it('draws the first answer as rows, saying the wait to a screen reader only', async () => {
+    await open(heldSource().source);
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    const status = list().querySelector<HTMLElement>('[data-part="status"]')!;
+
+    expect(list().querySelectorAll('[data-part="placeholder"] > *')).toHaveLength(3);
+    expect(status.textContent?.trim()).toBe('Loading…');
+    expect(status.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+  });
+
+  it('says a failure as a state of its own, the action centered under it', async () => {
+    const held = heldSource();
+    await open(held.source);
+    held.fail();
+    await expect.poll(() => list().querySelector('[data-part="error"]')).not.toBeNull();
+    const middle = center(list());
+    const parts = ['error-mark', 'error-title', 'error-hint'].map((part) =>
+      list().querySelector<HTMLElement>(`[data-part="${part}"]`)!,
+    );
+    const retry = list().querySelector<HTMLElement>('[data-retry]')!;
+
+    expect(parts.map((part) => part.textContent?.trim())).toEqual([
+      '',
+      'Couldn’t load results',
+      'Check the connection, then try again.',
+    ]);
+    for (const part of [...parts, retry]) {
+      expect(Math.abs(center(part) - middle)).toBeLessThanOrEqual(1);
+    }
+    expect(retry.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(retry.getBoundingClientRect().width).toBeLessThan(list().clientWidth / 2);
+    expect(list().querySelector('[data-part="placeholder"]')).toBeNull();
+  });
+});
+
+/** A source that answers when the test says so: each search waits for the next answer. */
+function heldSource() {
+  let settle: ((items: readonly Entity[]) => void) | null = null;
+  let refuse: (() => void) | null = null;
+  const source: EntitySource = {
+    search: () =>
+      new Promise((resolve, reject) => {
+        settle = (items) => resolve({ items: [...items], total: items.length });
+        refuse = () => reject(new Error('The directory did not answer'));
+      }),
+  };
+
+  return {
+    answer: (items: readonly Entity[]) => settle?.(items),
+    fail: () => refuse?.(),
+    source,
+  };
+}
+
+const control = () => document.querySelector<HTMLInputElement>('[data-part="input"]')!;
+const layer = () =>
+  document.querySelector<HTMLElement>('[data-ui="entity-picker"][data-part="positioner"]');
+const list = () => layer()!.querySelector<HTMLElement>('[role="listbox"]')!;
+const labels = () => [...list().querySelectorAll('[role="option"] [data-part="label"]')];
+const ring = () => layer()!.querySelector('[data-part="search-icon"] [data-ui="spinner"]');
+const center = (element: HTMLElement) => {
+  const box = element.getBoundingClientRect();
+  return box.left + box.width / 2;
+};
+
+function search(query: string) {
+  const field = layer()!.querySelector<HTMLInputElement>('[data-part="search-input"]')!;
+  field.value = query;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/** A finger on the control, as a phone opens it. */
+async function open(source?: EntitySource) {
+  const fixture = TestBed.createComponent(Customers);
+  if (source !== undefined) fixture.componentInstance.source.set(source);
+  fixture.detectChanges();
+  await fixture.whenStable();
+
+  const rect = control().getBoundingClientRect();
+  const frame = window.frameElement?.getBoundingClientRect();
+  const scale = frame === undefined ? 1 : frame.width / window.innerWidth;
+  const x = (frame?.left ?? 0) + (rect.left + Math.min(20, rect.width / 2)) * scale;
+  const y = (frame?.top ?? 0) + (rect.top + rect.height / 2) * scale;
+  await cdp().send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await cdp().send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect.poll(() => layer()?.hasAttribute('data-open') ?? false).toBe(true);
+  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  for (let index = 0; index < 3; index += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  return fixture;
+}

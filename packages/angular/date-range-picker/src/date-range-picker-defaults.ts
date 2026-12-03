@@ -7,6 +7,9 @@ export type { DateRange } from '@slotted/angular/calendar';
 export type DateRangePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type DateRangePickerPresentation = 'auto' | 'popover';
+
 export type DateRangePickerSize = 'sm' | 'md' | 'lg';
 export type DateRangePickerVariant = 'outline' | 'subtle' | 'plain';
 export type DateRangePickerCalendar = 'gregory';
@@ -28,6 +31,7 @@ export interface DateRangePickerDefaults {
   count: DateRangePickerCount;
   months: number;
   placement: DateRangePickerPlacement;
+  presentation: DateRangePickerPresentation;
   size: DateRangePickerSize;
   timeZone: string | undefined;
   /** The day it is, stated by the application. Unset, the clock answers in `timeZone`. */
@@ -41,6 +45,7 @@ const FALLBACK: DateRangePickerDefaults = {
   count: 'days',
   months: 2,
   placement: 'bottom-start',
+  presentation: 'auto',
   size: 'md',
   timeZone: undefined,
   today: undefined,

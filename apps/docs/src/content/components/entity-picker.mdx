@@ -37,13 +37,13 @@ On an empty query the list opens with `favorites`, then `recent`, then what the 
 
 ## Waiting for the source
 
-The source of this example answers after 400 milliseconds and returns five records per page, with `hasMore` set while records remain. The first page waits as three skeleton records, a new query dims the rows already shown, and the next page arrives under one skeleton row at the end of the list. Nothing is drawn for an answer faster than 200 milliseconds. A request that a newer one replaces is aborted through its `signal`. Open the field and reach the end of the list to load the second page.
+The source of this example answers after 400 milliseconds and returns five records per page, with `hasMore` set while records remain. The first page waits as three skeleton records. A new query keeps the rows already shown, through the typing pause and while the request runs, then dims them; in a sheet the search field's icon becomes a spinner. The next page arrives under one skeleton row at the end of the list. Nothing is drawn for an answer faster than 200 milliseconds. A request that a newer one replaces is aborted through its `signal`. Open the field and reach the end of the list to load the second page.
 
 <Example name="waiting" />
 
 ## When the source fails
 
-A rejected `search` shows a sentence that names what failed. Under it, an option searches again. The option is reached with ArrowDown and taken with Enter, like any record. Open the field to see the failure.
+A rejected `search` shows a failure state in the list: an alert mark, a title that names what failed, a hint that says what to do, and a Try again button under them. The button is an option of the list. The option is reached with ArrowDown and taken with Enter, like any record. Open the field to see the failure.
 
 <Example name="failure" />
 
@@ -70,6 +70,12 @@ A rejected `search` shows a sentence that names what failed. Under it, an option
 `openOn` decides what opens the popup: `input` for typing or a press, `focus` for every focus, `manual` for the trigger and the arrow keys only. `side="top"` opens the popup above the field, and it flips when there is no room. `width="anchor"` pins the popup to the width of the field; the default, `content`, makes it as wide as its longest row. `loop` makes the arrow keys wrap past the ends of the list, `clearable={false}` removes the clear button, and `highlightMatch={false}` stops marking the span the query found. In Angular, a boolean input takes a bound value, as in `[clearable]="false"`.
 
 <Example name="popup" />
+
+## A sheet on a phone
+
+On a phone, under `(max-width: 480px) and (pointer: coarse)`, the list opens as a bottom sheet headed by the field's label and a search field, with every record at least 44 pixels tall. This is the default, `presentation="auto"`: a long list with a search field reads better on the full height of the screen than in a layer under the field. `presentation="popover"` keeps the anchored list on every screen; an application sets it once for every entity picker with `EntityPickerDefaultsProvider presentation="popover"` in React or `provideEntityPickerDefaults({ presentation: 'popover' })` in Angular, and `presentation` on one entity picker still wins. The sheet stands at the full height of the screen from the start, so a new answer that shortens the list leaves it where it is. The list holds focus as the sheet opens, and the on-screen keyboard rises only when the reader touches the search field; that field holds the control's query, so a search typed in it is the search the control runs. A list of more than 100 records draws only the rows in sight as the sheet scrolls.
+
+A single picker closes on a choice. A multiple picker keeps the sheet open through each choice and ends in a footer with Done. A drag released past the threshold, a press on the scrim, Escape and the platform's way back close either one; a sheet closed without a choice puts the chosen name back in the field. After Escape, focus returns to the control's field. After a touch it does not, because focus on the field would raise the keyboard.
 
 ## Composition
 

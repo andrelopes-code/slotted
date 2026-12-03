@@ -93,6 +93,8 @@ The panel keeps 16 pixels from each edge of the screen, whatever its `size`: the
 
 `presentation="auto"` presents the panel as a bottom sheet on a phone, under `(max-width: 480px) and (pointer: coarse)`, and as the anchored panel anywhere else. Use it for a note of several paragraphs, which an anchored panel opens over what it explains. The sheet is modal and moves as the bottom sheet of Drawer does: a drag from anywhere on it released past the threshold, a press on the scrim, Escape, its Close and the platform's way back close it with the same slide down, and focus returns to the trigger. Its heading is the title of the panel or, without one, the panel's `aria-label`.
 
+The sheet is as tall as its content. Content taller than the screen scrolls with the sheet as one scroll: a push up lifts the sheet to the top of the screen and goes on into the body, the header stays at the top and the footer at the foot, and one pull down brings the body back to its top and then the sheet down with the same finger.
+
 The sheet ends in a footer. A panel with nothing to act on, such as that note, gets one holding a full-width Close. A panel with actions writes them in `PopoverFooter` (`slPopoverFooter`), and that footer replaces the Close. The rule holds when the rest of the panel is a composition of your own: Save, Apply or Clear written inside it, rather than in `PopoverFooter`, stand above the Close as a second footer.
 
 ## Defaults for a section

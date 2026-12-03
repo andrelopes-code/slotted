@@ -22,6 +22,27 @@ describe('the row of a color picker', () => {
 
     expect(new Set(heights).size, heights.join(', ')).toBe(1);
   });
+
+  /* Beside the notation and the eyedropper the 256px panel left the text 87px
+     for a value of 157px: an oklch value with alpha showed one character. */
+  it.each(['rgb(22 163 74 / 60%)', 'oklch(62.7% 0.17 149.2 / 60%)'])(
+    'gives the text %s a line of its own, whole',
+    (value) => {
+      const { container } = render(<ColorPicker defaultValue={value} />);
+      const row = container.querySelector<HTMLElement>('[data-part-row]')!;
+      const input = row.querySelector<HTMLInputElement>('[data-part-input]')!;
+      const swatch = row.querySelector('[data-part-swatch]')!.getBoundingClientRect();
+      const eyedropper = row.querySelector('[data-part-eyedropper]');
+      const end = (eyedropper ?? row.querySelector('[data-part-format]')!).getBoundingClientRect();
+
+      expect(input.scrollWidth).toBeLessThanOrEqual(input.clientWidth);
+      expect(Math.round(input.getBoundingClientRect().top)).toBeGreaterThan(
+        Math.round(swatch.bottom),
+      );
+      expect(Math.round(end.top)).toBe(Math.round(swatch.top));
+      expect(Math.round(end.right)).toBe(Math.round(row.getBoundingClientRect().right));
+    },
+  );
 });
 
 describe('a color outside sRGB', () => {

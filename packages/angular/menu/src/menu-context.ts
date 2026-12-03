@@ -13,7 +13,7 @@ export interface MenubarSurface {
   /** The name of the menu now open, or `undefined`. */
   readonly value: () => string | undefined;
   /** Where focus goes when the bar opens one of its menus. */
-  readonly entry: { current: 'first' | 'last' | 'trigger' };
+  readonly entry: { current: 'first' | 'last' | 'surface' | 'trigger' };
   open(value: string, reason: MenuOpenReason, source?: Event): void;
   close(reason: MenuOpenReason, source?: Event): void;
   /** Moves to the neighbouring trigger, and opens its menu when asked. */

@@ -10,8 +10,12 @@ export interface EntityPickerMessages {
   readonly complete: Message<{ max: number }>;
   readonly count: Message<{ count: number }>;
   readonly create: Message<{ query: string }>;
+  /** The button that closes the sheet of a multiple picker on a phone. */
+  readonly done: Message;
   readonly empty: Message;
   readonly error: Message;
+  /** What to do about a failed search, under the sentence that says it failed. */
+  readonly errorHint: Message;
   readonly favorites: Message;
   readonly loading: Message;
   /** A chip whose record is on its way, named by its id. */
@@ -25,6 +29,9 @@ export interface EntityPickerMessages {
   readonly results: Message;
   readonly retry: Message;
   readonly scope: Message;
+  /** The name of the search field heading the sheet on a phone. */
+  readonly search: Message;
+  readonly searchPlaceholder: Message;
   readonly trigger: Message;
   readonly unresolved: Message;
   /** A chip whose record the source could not find, named by its id. */
@@ -39,8 +46,10 @@ export const en: EntityPickerMessages = {
   complete: 'Limit of {max} reached',
   count: '{count, plural, one {# result} other {# results}}',
   create: 'Create “{query}”',
+  done: 'Done',
   empty: 'No results',
   error: 'Couldn’t load results',
+  errorHint: 'Check the connection, then try again.',
   favorites: 'Favorites',
   loading: 'Loading…',
   loadingChip: 'Loading…, {id}',
@@ -53,6 +62,8 @@ export const en: EntityPickerMessages = {
   results: 'Results',
   retry: 'Try again',
   scope: 'Search in',
+  search: 'Search records',
+  searchPlaceholder: 'Search…',
   trigger: 'Show results',
   unresolved: 'Unavailable',
   unresolvedChip: 'Unavailable, {id}',

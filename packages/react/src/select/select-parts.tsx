@@ -1,6 +1,6 @@
 import { keyedProps, selectorKeyProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
-import { tabbables } from '@slotted/core/focus';
+import { pressedByTouch, tabbables } from '@slotted/core/focus';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
@@ -8,6 +8,7 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle, PresenceStatus } from '@slotted/core/presence';
 import { createTypeahead, isPrintable } from '@slotted/core/typeahead';
 import type { TypeaheadHandle } from '@slotted/core/typeahead';
+import { watchScrollEdges } from '@slotted/core/extent';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, Ref } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,6 +16,7 @@ import { createPortal } from 'react-dom';
 import { useField } from '../field';
 import { Glyph, Icon } from '../icon';
 import { useSelect } from './select';
+import { SelectSheetPanel } from './select-sheet-panel';
 import { ChipRow } from './select-tags';
 import { useSelectSheet } from './use-select-sheet';
 import {
@@ -42,6 +44,10 @@ import { SPINNER_RING } from '../button/spinner-ring';
  * has not called `preventDefault`. Composing rather than replacing is what lets
  * a page put its own `onKeyDown` on a trigger and keep both.
  */
+
+/** The band of chosen chips says which of its edges has more (`data-scrollable`). */
+const watchBand = (node: HTMLDivElement | null) =>
+  node === null ? undefined : watchScrollEdges(node);
 function compose<E extends { defaultPrevented: boolean }>(
   theirs: ((event: E) => void) | undefined,
   ours: (event: E) => void,
@@ -324,7 +330,9 @@ export function SelectTrigger({
       return;
     }
     if (select.disabled || select.readOnly) return;
-    select.entry.current = 'selected';
+    /* A finger has chosen nothing yet: no option stands highlighted under it, and the chosen one
+       keeps its mark. A mouse lands on the chosen option, as a native select does. */
+    select.entry.current = pressedByTouch(event.nativeEvent) ? 'none' : 'selected';
     select.setOpen(!select.open, 'pointer', event.nativeEvent);
   };
 
@@ -706,9 +714,16 @@ export function SelectSearch({ icon, ref, render, ...nativeProps }: SelectSearch
         ? null
         : (icon ?? (
             <span aria-hidden="true" data-part="search-icon" data-part-search-icon="">
-              <Icon>
-                <Glyph name="search" />
-              </Icon>
+              {select.loading ? (
+                /* The answer to the query is travelling: the ring stands where the glass stood. */
+                <span data-ui="spinner" data-ui-spinner="">
+                  {SPINNER_RING}
+                </span>
+              ) : (
+                <Icon>
+                  <Glyph name="search" />
+                </Icon>
+              )}
             </span>
           ))}
       <input
@@ -1038,6 +1053,10 @@ export function SelectContent({
    * a reader who had to press `Tab` first would be one key from the capability
    * they asked for.
    *
+   * A sheet is the exception: the list takes focus as it opens, and a touch on
+   * the field raises the on-screen keyboard. Raised at once, the keyboard
+   * covered half the screen before anything was typed.
+   *
    * The trigger takes focus back where the popup is closed — by `Escape`, by a
    * commit, by `Tab` — and each of those does it where the close happens. It is
    * deliberately not done here, on the popup unmounting: an outside press has
@@ -1046,9 +1065,9 @@ export function SelectContent({
    */
   const searchNode = select.searchNode;
   useEffect(() => {
-    if (!select.open || !select.search || searchNode === null) return;
+    if (!select.open || !select.search || select.sheet || searchNode === null) return;
     searchNode.focus({ preventScroll: true });
-  }, [searchNode, select.open, select.search]);
+  }, [searchNode, select.open, select.search, select.sheet]);
 
   /**
    * The highlight follows the query. A reader who types four characters and
@@ -1094,7 +1113,7 @@ export function SelectContent({
     ...(select.open ? {} : { inert: true }),
     'data-part': 'positioner',
     'data-presentation': select.sheet ? 'sheet' : 'popover',
-    ...(select.sheet ? { 'data-sheet': 'body' } : {}),
+    ...(select.sheet ? { 'data-sheet': 'panel' } : {}),
     'data-size': select.size,
     'data-ui': 'select',
     'data-width': select.width,
@@ -1128,7 +1147,7 @@ export function SelectContent({
    * beside it, and the chips in the control, which are focusable.
    */
   const chosen = select.multiple ? (
-    <div aria-hidden="true" data-part="chosen" data-part-chosen="">
+    <div aria-hidden="true" data-part="chosen" data-part-chosen="" ref={watchBand}>
       {select.selection.length === 0 ? <span>{select.t('summary', { count: 0 })}</span> : null}
       {select.selection.map((value) => (
         <span
@@ -1162,12 +1181,13 @@ export function SelectContent({
     <>
       {chosen}
       {children}
-      {select.loading ? (
+      {select.loading && count === 0 ? (
         /*
-          The wait, as the shape of the list that is coming: three rows the
-          height of an option, drawn by `skeleton` (SL6). Hidden from assistive
-          technology — the status row below is the live region and it already
-          says what is happening.
+          The first answer, as the shape of the list that is coming: three rows
+          the height of an option, drawn by `skeleton` (SL6), and only while no
+          option is on screen. A list already drawn stays as it is while the next
+          answer travels, and the search field's ring says so. Hidden from
+          assistive technology: the status row below is the live region.
         */
         <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
           {[0, 1, 2].map((row) => (
@@ -1226,38 +1246,14 @@ export function SelectContent({
     >
       {select.sheet && <div aria-hidden="true" data-part="backdrop" data-part-backdrop="" />}
       {select.sheet && (
-        <div
-          {...nativeProps}
-          {...withSelectorKey({}, 'part', 'content')}
-          aria-labelledby={`${select.contentId}-heading`}
-          aria-modal="true"
-          data-loading={select.loading ? '' : undefined}
-          data-sheet-panel=""
-          id={select.contentId}
-          ref={setSurfaceNode}
-          role="dialog"
-        >
-          <span aria-hidden="true" data-part="grip" data-part-grip="" />
-          <div data-part="header" data-part-header="">
-            <div data-part="title" data-part-title="" id={`${select.contentId}-heading`}>
-              {heading}
-            </div>
-          </div>
-          <div
-            {...withSelectorKey(listWiring, 'part', 'list')}
-            aria-activedescendant={
-              select.highlighted === null ? undefined : select.optionId(select.highlighted)
-            }
-            aria-labelledby={select.triggerId}
-            id={select.listId}
-            onKeyDown={(event) => select.keys.current?.(event)}
-            ref={setListNode}
-            role="listbox"
-            tabIndex={-1}
-          >
-            {rows}
-          </div>
-        </div>
+        <SelectSheetPanel
+          attributes={nativeProps}
+          heading={heading}
+          listRef={setListNode}
+          rows={rows}
+          search={select.search ? <SelectSearch {...searchProps} /> : null}
+          surfaceRef={setSurfaceNode}
+        />
       )}
       {!select.sheet && (
         <div

@@ -312,6 +312,7 @@ test('names every part, and no part it does not own', () => {
     'search-icon',
     'search-input',
     'list',
+    'footer',
     'chosen',
     'group',
     'group-label',
@@ -432,4 +433,34 @@ test('declares a scenario for every capability a reference page has to prove', (
     'form',
     'composition',
   ]);
+});
+
+test('stays anchored by default, and an application turns the sheet on in its defaults', () => {
+  assert.equal(contract.presentation.default, 'popover');
+  assert.match(contract.presentation.configuration, /SelectDefaultsProvider/);
+  assert.match(contract.presentation.configuration, /provideSelectDefaults/);
+});
+
+test('highlights no option after a touch opens the popup', () => {
+  assert.match(contract.focus.onOpen, /touch or a pen/);
+});
+
+test('fades the edge of the chosen band that has more', () => {
+  assert.match(contract.chips.bandEdges, /data-scrollable/);
+});
+
+/**
+ * A wait drew its rows under the options it already had, and the sentence of
+ * the wait under the rows: three indicators for one wait.
+ */
+test('draws the rows of a wait only over an empty list, and says the wait once', () => {
+  assert.match(contract.waiting.placeholder.reason, /only while no option is on screen/);
+  assert.match(contract.waiting.placeholder.reason, /each bar where a label starts/);
+  assert.equal(contract.waiting.status.attribute, 'data-loading');
+  assert.match(contract.waiting.status.reason, /clipped to one pixel/);
+});
+
+test('rings the search field of a sheet while an answer travels', () => {
+  assert.equal(contract.waiting.searchRing.part, 'search-icon');
+  assert.equal(contract.waiting.searchRing.ui, 'spinner');
 });

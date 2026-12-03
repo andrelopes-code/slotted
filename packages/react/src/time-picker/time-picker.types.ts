@@ -10,6 +10,9 @@ import type { TimeFieldHourCycle } from '../time-field';
 export type TimePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type TimePickerPresentation = 'auto' | 'popover';
+
 export type TimePickerSize = 'sm' | 'md' | 'lg';
 export type TimePickerVariant = 'outline' | 'subtle' | 'plain';
 
@@ -20,6 +23,7 @@ export interface TimePickerDefaults {
   granularity: TimeGranularity;
   hourCycle: TimeFieldHourCycle | undefined;
   placement: TimePickerPlacement;
+  presentation: TimePickerPresentation;
   size: TimePickerSize;
   /** Seconds between two offered times. */
   step: number;
@@ -91,6 +95,8 @@ export interface TimePickerProps extends Omit<
   size?: TimePickerSize | undefined;
   variant?: TimePickerVariant | undefined;
   placement?: TimePickerPlacement | undefined;
+  /** `auto` is a bottom sheet on a phone (`TimePickerPresentation`). Defaults to the provider, then `auto`. */
+  presentation?: TimePickerPresentation | undefined;
   /**
    * Whether the panel keeps a draft until Apply. `false` writes the value on
    * the press that completes the time, and closes. On by default.

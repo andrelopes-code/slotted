@@ -123,7 +123,7 @@ In React, `startName` and `endName` add two hidden inputs that submit the ends a
 
 ## Narrow screens
 
-Under 760 pixels, the panel shows one month and the shortcuts become a strip. Under 480 pixels on a touch screen, it opens as a sheet attached to the bottom of the viewport instead of a popover under the frame. The positioner carries `data-presentation="sheet"`.
+Under 760 pixels, the panel shows one month and the shortcuts become a strip. Under 480 pixels on a touch screen, it opens as a sheet attached to the bottom of the viewport instead of a popover under the frame. The positioner carries `data-presentation="sheet"`. The sheet is the default, `presentation="auto"`. `presentation="popover"` keeps the anchored panel on a phone too, and `DateRangePickerDefaultsProvider` in React or `provideDateRangePickerDefaults` in Angular sets it once for the application.
 
 <Example name="narrow" />
 

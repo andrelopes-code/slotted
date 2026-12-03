@@ -1030,6 +1030,9 @@
    */
   [data-ui-entity-picker]
     > [data-part-content][data-loading]
+    > :is([data-part-group], [data-part-item]),
+  [data-ui-entity-picker]
+    [data-part-list][data-loading]
     > :is([data-part-group], [data-part-item]) {
     opacity: 0.55;
     transition: opacity var(--slotted-control-transition-duration)
@@ -1424,9 +1427,11 @@
     display: none;
   }
 
-  /* Beside the empty message the status says the same thing to the eye. It
-     stays the live region that announces the count, clipped to one pixel. */
-  [data-ui-entity-picker][data-part-positioner] [data-part-empty] ~ [data-part-status] {
+  /* Beside the empty message the status says the same thing to the eye, and while an answer
+     travels the rows of the wait say it. It stays the live region that announces, clipped to one
+     pixel: a sentence under the rows of a wait was a second indicator of one wait. */
+  [data-ui-entity-picker][data-part-positioner] [data-part-empty] ~ [data-part-status],
+  [data-ui-entity-picker][data-part-positioner] [data-part-status][data-loading] {
     block-size: 1px;
     clip-path: inset(50%);
     inline-size: 1px;
@@ -1438,26 +1443,66 @@
   }
 
   /**
-   * The error names what failed in the text color, with the alert mark — a
-   * `Glyph` the binding draws before the words — beside it in the danger
-   * tone, centerd in the face's column; the offer to search again follows as an
-   * option. It stands on the row's inset like every row, not centerd like
-   * the empty sentence: it is the first of two rows that belong together.
+   * The failure, as a state of its own and not a row among the records: a
+   * mark in a disc of the danger tone, what failed in the text color, what
+   * to do in the muted one, all centered, with the one action below them. No
+   * skeleton goes on behind it (`loading-states` §7).
    */
   [data-ui-entity-picker][data-part-positioner] [data-part-error] {
-    align-items: center;
     color: var(--_text);
-    display: flex;
-    gap: var(--_column-gap);
-    padding-block: var(--slotted-space-4, 0.5rem) var(--slotted-space-2, 0.25rem);
-    text-align: start;
+    display: grid;
+    justify-items: center;
+    padding-block: var(--slotted-space-8, 1.5rem) var(--slotted-space-5, 0.75rem);
+    row-gap: var(--slotted-space-2, 0.25rem);
+    text-align: center;
   }
 
-  [data-ui-entity-picker][data-part-positioner] [data-part-error] > [data-ui-icon] {
+  [data-ui-entity-picker][data-part-positioner] [data-part-error-mark] {
     --slotted-icon-size: var(--_content-icon-size);
 
+    align-items: center;
+    background-color: var(
+      --slotted-entity-picker-error-surface,
+      var(--slotted-tone-danger-surface, Canvas)
+    );
+    block-size: calc(var(--_media-size) + var(--slotted-space-4, 0.5rem));
+    border-radius: 50%;
     color: var(--slotted-entity-picker-error-color, var(--slotted-tone-danger-text));
-    margin-inline: calc((var(--_media-size) - var(--_content-icon-size)) / 2);
+    display: flex;
+    inline-size: calc(var(--_media-size) + var(--slotted-space-4, 0.5rem));
+    justify-content: center;
+    margin-block-end: var(--slotted-space-2, 0.25rem);
+  }
+
+  [data-ui-entity-picker][data-part-positioner] [data-part-error-title] {
+    font-weight: var(--slotted-font-weight-medium, 500);
+  }
+
+  [data-ui-entity-picker][data-part-positioner] [data-part-error-hint] {
+    color: var(--_muted);
+    font-size: var(--_secondary-font-size);
+  }
+
+  /**
+   * The offer to search again under the failure is the one action there is,
+   * drawn as the button it is: outlined, centered, as tall as a row so a finger
+   * finds it. It stays an option, so ArrowDown reaches it and Enter takes it.
+   */
+  [data-ui-entity-picker][data-part-positioner] [data-part-item][data-retry] {
+    border: var(--slotted-border-width-thin, 1px) solid var(--slotted-border-strong, ButtonBorder);
+    border-radius: var(--slotted-control-radius, 6px);
+    color: var(--_text);
+    column-gap: var(--slotted-space-3, 0.375rem);
+    display: inline-flex;
+    justify-self: center;
+    margin-block-end: var(--slotted-space-7, 1.25rem);
+    padding-inline: var(--slotted-space-5, 0.75rem) var(--slotted-space-6, 1rem);
+  }
+
+  [data-ui-entity-picker][data-part-positioner] [data-part-item][data-retry] > [data-part-media] {
+    align-self: center;
+    block-size: auto;
+    inline-size: auto;
   }
 
   /* ── The wait ─────────────────────────────────────────────────────────── */
@@ -1549,6 +1594,198 @@
     > :nth-child(3)
     > :nth-child(3) {
     --slotted-skeleton-inline-size: 36%;
+  }
+
+  /* ── The sheet of a phone ─────────────────────────────────────────────── */
+
+  /**
+   * `presentation="auto"` on a phone is the bottom sheet every family presents
+   * (`sheet/sheet.css`), as `multi-select`'s: the label of the control and a
+   * search field head it, the listbox follows as one scroll with the layer,
+   * and a multiple picker ends in Done. It stands at the full height of the
+   * screen less the strip of scrim from the open on, so a new answer that
+   * shortens the list leaves it where it stands.
+   */
+  [data-ui-entity-picker] > [data-part-backdrop] {
+    background: var(--slotted-sheet-scrim, var(--slotted-scrim, Canvas));
+    opacity: 0;
+    transition: opacity var(--slotted-duration-short) var(--slotted-easing-exit);
+  }
+
+  [data-ui-entity-picker][data-open] > [data-part-backdrop] {
+    opacity: 1;
+    transition: opacity var(--slotted-duration-long) var(--slotted-easing-standard);
+  }
+
+  /* The sheet spans the screen, whatever width the anchored list takes. */
+  [data-ui-entity-picker][data-part-positioner][data-presentation='sheet'] {
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+
+  [data-ui-entity-picker][data-part-positioner][data-presentation='sheet'] > [data-part-content] {
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--slotted-target-min, 24px) 0;
+    padding-inline: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Not the measured height: the list stretches into this floor, and the measure reads it back. */
+  [data-ui-entity-picker][data-presentation='sheet'][data-sheet]
+    > [data-part-content][data-sheet-panel] {
+    min-block-size: calc(100% - var(--slotted-space-12, 4rem));
+  }
+
+  /**
+   * The header's own box takes the grip's row above it, so the label keeps that
+   * distance from the top of the screen once the header sticks there over the
+   * list; the grip is drawn over it. The rule under the field is the edge the
+   * list scrolls under.
+   */
+  [data-ui-entity-picker][data-presentation='sheet'] > [data-part-content] > [data-part-header] {
+    flex: none;
+    margin-block-start: calc(0px - var(--slotted-target-min, 24px));
+    padding-block: var(--slotted-target-min, 24px) var(--slotted-space-4, 0.5rem);
+    padding-inline: calc(var(--_inset-inline) + var(--_item-inset));
+    border-block-end: var(--_border-width) solid var(--_border-color);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-entity-picker][data-presentation='sheet'][data-sheet]
+    > [data-part-content][data-sheet-panel]
+    > [data-part-grip] {
+    z-index: 2;
+  }
+
+  [data-ui-entity-picker][data-presentation='sheet'] [data-part-header] > [data-part-title] {
+    overflow: hidden;
+    font-family: var(
+      --slotted-font-family-heading,
+      var(--slotted-font-family-sans, ui-sans-serif, system-ui, sans-serif)
+    );
+    font-size: var(--slotted-font-size-md, 0.875rem);
+    font-weight: var(--slotted-font-weight-semibold, 600);
+    line-height: var(--slotted-line-height-md, 1.25rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /**
+   * The search field: a field of its own under the label, the height a thumb
+   * takes, on the ground of the control. The list holds focus as the sheet
+   * opens, so the keyboard rises only on a touch on the field.
+   */
+  [data-ui-entity-picker][data-presentation='sheet'] [data-part-header] > [data-part-search] {
+    display: flex;
+    align-items: center;
+    gap: var(--_column-gap);
+    box-sizing: border-box;
+    min-block-size: var(--slotted-target-comfortable, 44px);
+    margin-block-start: var(--slotted-space-4, 0.5rem);
+    padding-inline: var(--slotted-space-5, 0.75rem);
+    border: var(--slotted-control-border-width, 1px) solid
+      var(--slotted-entity-picker-border-color, var(--slotted-control-border-color, ButtonBorder));
+    border-radius: var(--slotted-control-radius, 4px);
+    background-color: var(
+      --slotted-entity-picker-background,
+      var(--slotted-control-surface, Field)
+    );
+  }
+
+  [data-ui-entity-picker][data-presentation='sheet']
+    [data-part-header]
+    > [data-part-search]:has(> [data-part-search-input]:focus-visible) {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-control-focus-ring-offset, var(--slotted-focus-ring-offset, 2px));
+  }
+
+  [data-ui-entity-picker][data-presentation='sheet'] [data-part-search-icon] {
+    --slotted-icon-size: var(--_content-icon-size);
+    /* The ring that stands in the glass's place while the answer to a query travels. */
+    --slotted-spinner-size: var(--_content-icon-size);
+
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--_muted);
+    pointer-events: none;
+  }
+
+  [data-ui-entity-picker][data-presentation='sheet'] [data-part-search-input] {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    /* Sixteen pixels or more: a phone zooms the page onto a smaller field as it takes focus. */
+    font-size: max(16px, var(--_content-font-size));
+    text-overflow: ellipsis;
+  }
+
+  /**
+   * One scroll, the drawer's and the dialog's: the list is as tall as its
+   * records, or as the room the floor leaves, and scrolls with the layer.
+   */
+  [data-ui-entity-picker][data-presentation='sheet'] > [data-part-content] > [data-part-list] {
+    display: grid;
+    flex: 1 0 auto;
+    grid-auto-rows: max-content;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(25%) auto;
+    align-content: start;
+    padding-block: var(--_inset-block);
+    padding-inline: var(--_inset-inline);
+    outline: none;
+  }
+
+  /* A group's label sticks under the header, on the sheet's ground. */
+  [data-ui-entity-picker][data-part-positioner][data-presentation='sheet'] [data-part-group-label] {
+    inset-block-start: var(--slotted-sheet-head, 0px);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-entity-picker][data-presentation='sheet'] [data-part-item] {
+    min-block-size: max(var(--_item-height), var(--slotted-target-min, 24px));
+  }
+
+  /* The one button of the failure, under a thumb: the height every action of a sheet takes. */
+  [data-ui-entity-picker][data-presentation='sheet'] [data-part-item][data-retry] {
+    min-block-size: var(--slotted-target-comfortable, 44px);
+  }
+
+  /**
+   * Done, full width, as every bottom sheet's way out: a multiple picker keeps
+   * the sheet open through each choice, and the footer stands on the panel's
+   * surface at the foot of the screen, the home indicator under it.
+   */
+  [data-ui-entity-picker][data-presentation='sheet'] > [data-part-content] > [data-part-footer] {
+    display: flex;
+    flex: none;
+    padding-block: var(--slotted-space-4, 0.5rem)
+      calc(var(--slotted-space-4, 0.5rem) + env(safe-area-inset-bottom, 0px));
+    padding-inline: var(--slotted-space-7, 1.25rem);
+    border-block-start: var(--_border-width) solid var(--_border-color);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-entity-picker][data-presentation='sheet']
+    > [data-part-content]
+    > [data-part-footer]
+    > * {
+    min-block-size: var(--slotted-target-comfortable, 44px);
+  }
+
+  /* A single picker closes on a choice and draws no footer: the list's foot takes the home indicator. */
+  [data-ui-entity-picker][data-presentation='sheet']
+    > [data-part-content]:not(:has(> [data-part-footer]))
+    > [data-part-list] {
+    padding-block-end: calc(var(--_inset-block) + env(safe-area-inset-bottom, 0px));
   }
 
   /* ── Forced colors ───────────────────────────────────────────────────── */

@@ -23,7 +23,7 @@ describe('a context menu while its target scrolls', () => {
     const { baseElement } = render(
       <div data-testid="scroller" style={{ blockSize: 200, overflow: 'auto' }}>
         <div style={{ blockSize: 600, paddingBlockStart: 40 }}>
-          <ContextMenu>
+          <ContextMenu presentation="popover">
             <ContextMenuTrigger>
               <div style={{ blockSize: 60 }}>Q3 board deck.pdf</div>
             </ContextMenuTrigger>

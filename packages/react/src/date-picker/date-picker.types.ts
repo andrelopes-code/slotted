@@ -9,6 +9,9 @@ import type { CalendarSelectionMode, CalendarValue, CalendarView } from '../cale
 export type DatePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type DatePickerPresentation = 'auto' | 'popover';
+
 export type DatePickerSize = 'sm' | 'md' | 'lg';
 export type DatePickerVariant = 'outline' | 'subtle' | 'plain';
 export type DatePickerCalendar = 'gregory';
@@ -19,6 +22,7 @@ export interface DatePickerDefaults {
   /** Whether the panel keeps a draft until Apply. Unset, only a run or a set does. */
   confirm: boolean | undefined;
   placement: DatePickerPlacement;
+  presentation: DatePickerPresentation;
   size: DatePickerSize;
   timeZone: string | undefined;
   /** The day it is, stated by the application. Unset, the clock answers in `timeZone`. */
@@ -101,6 +105,8 @@ export interface DatePickerDayProps extends Omit<
   size?: DatePickerSize | undefined;
   variant?: DatePickerVariant | undefined;
   placement?: DatePickerPlacement | undefined;
+  /** `auto` is a bottom sheet on a phone (`DatePickerPresentation`). Defaults to the provider, then `auto`. */
+  presentation?: DatePickerPresentation | undefined;
   /**
    * Whether the panel keeps a draft until Apply. Off for one date or one
    * month, which a press finishes; on for a run and for a set.

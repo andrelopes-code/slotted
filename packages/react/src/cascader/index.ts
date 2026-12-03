@@ -19,6 +19,7 @@ export type {
   CascaderOpenRequest,
   CascaderPanelProps,
   CascaderPathRequest,
+  CascaderPresentation,
   CascaderProps,
   CascaderSearchRequest,
   CascaderSelectable,

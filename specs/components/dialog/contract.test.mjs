@@ -381,3 +381,8 @@ test('declares a scenario page for each member', () => {
     assert.ok(ids.includes('accessibility'));
   }
 });
+
+test('centres a header on request, drawing its close in a sheet too', () => {
+  assert.match(contract.header.align, /data-align=center/);
+  assert.match(contract.presentation.sheet, /align=center draws the close part/);
+});

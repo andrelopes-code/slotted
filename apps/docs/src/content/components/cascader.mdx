@@ -59,6 +59,12 @@ A branch whose children have not arrived says so through `hasChildren`. Showing 
 
 <Example name="behavior" />
 
+## A sheet on a phone
+
+On a phone, under `(max-width: 480px) and (pointer: coarse)`, the tree opens as a bottom sheet headed by the field's label, with every node and every crumb at least 44 pixels tall. This is the default, `presentation="auto"`: a long list with a search field reads better on the full height of the screen than in a layer under the field. `presentation="popover"` keeps the anchored layer on every screen; an application sets it once for every cascader with `CascaderDefaultsProvider presentation="popover"` in React or `provideCascaderDefaults({ presentation: 'popover' })` in Angular, and `presentation` on one cascader still wins. The sheet draws one level at a time, the `drill` layout, whatever `layout` says for the anchored layer: a press on a branch shows its children, and the back button before the title returns to the level above, named "Back to" that level. The breadcrumb sticks under the header, and the sheet stands at the full height of the screen from the start, so a shorter level leaves it where it is.
+
+With `search`, the search field sits under the title. The tree holds focus as the sheet opens, and the on-screen keyboard rises only when the reader touches the field; a character typed on the tree goes on to the field. A single cascader closes on a choice. A multiple cascader keeps the sheet open through each choice and ends in a footer with Done. Escape clears a query first and then closes; a drag released past the threshold, a press on the scrim, Done and the platform's way back close the sheet, and focus returns to the trigger.
+
 ## Value and its path
 
 The control prints the path of the chosen node, one segment per level, joined by `separator`; the middle segments give way first when the control is narrow. Pass `value` to own the state: React calls `onValueChange(value, request)` and Angular binds `[(value)]`. A controlled value moves only when the new value is passed back, and `request.cancel()` refuses a change; in Angular `valueChangeRequest` emits the same request. `renderValue` in React and `valueTemplate` in Angular replace the segments with a drawing of the consumer's own, which receives the path from the root to the chosen node.

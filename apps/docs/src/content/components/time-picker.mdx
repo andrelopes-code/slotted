@@ -53,7 +53,7 @@ Alt+ArrowDown in the field opens the panel and leaves focus in the segments, so 
 
 ## Placement
 
-`placement` takes `bottom` or `top`, alone or with `-start` or `-end`, and the default is `bottom-start`. It is a preference: when the panel does not fit on that side, the positioner turns it. Open each picker to see where it lands.
+`placement` takes `bottom` or `top`, alone or with `-start` or `-end`, and the default is `bottom-start`. It is a preference: when the panel does not fit on that side, the positioner turns it. Open each picker to see where it lands. Under 480 pixels on a touch screen the panel opens as a modal bottom sheet instead, with `presentation="auto"`, the default. `presentation="popover"` keeps the anchored panel on a phone too, and `TimePickerDefaultsProvider` in React or `provideTimePickerDefaults` in Angular sets it once for the application.
 
 <Example name="placement" wide />
 

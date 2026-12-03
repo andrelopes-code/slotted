@@ -536,18 +536,19 @@ describe('SlDialog', () => {
    * end; `openChangeComplete` says when the entrance and the exit have ended.
    */
   it('reports when the layer is settled open and when it has left', async () => {
-    const frames = () => new Promise((resolve) => setTimeout(resolve, 60));
+    /* Polled, not a fixed wait: a loaded machine ends the travel later. */
+    const settled = (expected: boolean[]) =>
+      vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.componentInstance.settled).toEqual(expected);
+      });
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
-    await frames();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.settled).toEqual([true]);
+    await settled([true]);
 
     fixture.componentInstance.open.set(false);
     fixture.detectChanges();
-    await frames();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.settled).toEqual([true, false]);
+    await settled([true, false]);
   });
 
   /** `afterClosed()` in Angular Material, as an output. */

@@ -55,6 +55,7 @@ import { isRefusedTime, TIME_PICKER_OFFSETS, timeOffsetViews, timePresetViews } 
 import { injectTimePickerDefaults } from './time-picker-defaults';
 import type {
   TimePickerPlacement,
+  TimePickerPresentation,
   TimePickerSize,
   TimePickerVariant,
 } from './time-picker-defaults';
@@ -261,6 +262,8 @@ export class SlTimePicker implements OnInit {
   readonly size = input<TimePickerSize | undefined>(undefined);
   readonly variant = input<TimePickerVariant | undefined>(undefined);
   readonly placement = input<TimePickerPlacement | undefined>(undefined);
+  /** `auto` is a bottom sheet on a phone (`TimePickerPresentation`). Defaults to the provider, then `auto`. */
+  readonly presentation = input<TimePickerPresentation | undefined>(undefined);
   /**
    * Whether the panel keeps a draft until Apply. `false` writes the value on
    * the press that completes the time, and closes. On by default.
@@ -370,6 +373,7 @@ export class SlTimePicker implements OnInit {
     left: () => this.draft.set(this.state.held()),
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
+    presentation: computed(() => this.presentation() ?? this.defaults.presentation),
     requested: (request) => this.openChange.emit(request),
     root: this.element,
     trigger: () => this.trigger()?.nativeElement,

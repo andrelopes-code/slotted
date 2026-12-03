@@ -9,6 +9,9 @@ export type DateTimeRange = DateTimeRangeValue;
 export type DateTimeRangePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type DateTimeRangePickerPresentation = 'auto' | 'popover';
+
 export type DateTimeRangePickerSize = 'sm' | 'md' | 'lg';
 export type DateTimeRangePickerVariant = 'outline' | 'subtle' | 'plain';
 export type DateTimeRangePickerHourCycle = 12 | 24;
@@ -38,6 +41,7 @@ export interface DateTimeRangePickerDefaults {
   lengthLabel: (seconds: number, locale: string | undefined) => string;
   months: number;
   placement: DateTimeRangePickerPlacement;
+  presentation: DateTimeRangePickerPresentation;
   size: DateTimeRangePickerSize;
   step: number;
   timeZone: string | undefined;
@@ -55,6 +59,7 @@ const FALLBACK: DateTimeRangePickerDefaults = {
   lengthLabel: dateTimeRangePickerLengthLabel,
   months: DATETIME_RANGE_PICKER_MONTHS,
   placement: 'bottom-start',
+  presentation: 'auto',
   size: 'md',
   step: DATETIME_RANGE_PICKER_STEP,
   timeZone: undefined,

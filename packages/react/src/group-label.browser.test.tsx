@@ -47,7 +47,7 @@ const families: {
     ui: 'select',
     open: '[data-part="trigger"]',
     tree: () => (
-      <Select>
+      <Select presentation="popover">
         <SelectTrigger aria-label="Pick">
           <SelectValue />
         </SelectTrigger>
@@ -91,7 +91,7 @@ const families: {
     ui: 'multi-select',
     open: 'input',
     tree: () => (
-      <MultiSelect>
+      <MultiSelect presentation="popover">
         <MultiSelectControl aria-label="Pick" />
         <MultiSelectContent aria-label="Pick" style={bounded}>
           {['Alpha', 'Beta'].map((group) => (
@@ -111,7 +111,15 @@ const families: {
     name: 'entity-picker',
     ui: 'entity-picker',
     open: 'input',
-    tree: () => <EntityPicker aria-label="Pick" items={grouped} media="none" openOn="focus" />,
+    tree: () => (
+      <EntityPicker
+        aria-label="Pick"
+        items={grouped}
+        media="none"
+        openOn="focus"
+        presentation="popover"
+      />
+    ),
   },
   {
     name: 'command-palette',
@@ -134,7 +142,7 @@ const families: {
     ui: 'menu',
     open: 'button',
     tree: () => (
-      <Menu>
+      <Menu presentation="popover">
         <MenuTrigger>Pick</MenuTrigger>
         <MenuContent style={bounded}>
           {['Alpha', 'Beta'].map((group) => (
@@ -221,11 +229,17 @@ describe.each(filtered)('the group labels of a $name under a query', ({ open, tr
     const input = document.querySelector<HTMLInputElement>(open)!;
     await userEvent.click(input);
     await userEvent.fill(input, 'Beta');
-    for (let index = 0; index < 5; index += 1) await frame();
-    const alpha = [...document.querySelectorAll<HTMLElement>('[data-part="group"]')].find((group) =>
-      group.textContent.includes('Alpha'),
-    );
+    const alpha = () =>
+      [...document.querySelectorAll<HTMLElement>('[data-part="group"]')].find((group) =>
+        group.textContent.includes('Alpha'),
+      );
 
-    expect(alpha === undefined || !alpha.checkVisibility()).toBe(true);
+    /* A family that searches after a pause keeps its last answer until the next one arrives. */
+    await expect
+      .poll(() => {
+        const group = alpha();
+        return group === undefined || !group.checkVisibility();
+      })
+      .toBe(true);
   });
 });

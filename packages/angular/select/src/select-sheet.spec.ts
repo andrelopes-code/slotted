@@ -117,10 +117,62 @@ describe('the listbox of a select on a phone', () => {
     expect(layer()!.dataset['presentation']).toBe('sheet');
   });
 
+  it('stays anchored with no presentation on a phone: popover is the default', async () => {
+    await open('', true);
+
+    expect(layer()!.dataset['presentation']).toBe('popover');
+  });
+
+  it('heads the sheet with the search field, the list holding focus', async () => {
+    await open('presentation="auto" search', true);
+    const panel = layer()!.querySelector<HTMLElement>('[data-sheet-panel]')!;
+    const field = panel.querySelector<HTMLInputElement>('[data-part="search-input"]')!;
+
+    expect(panel.hasAttribute('data-search')).toBe(true);
+    expect(field.closest('[data-part="header"]')).not.toBeNull();
+    expect(panel.querySelectorAll('[data-part="search-input"]')).toHaveLength(1);
+    expect(document.activeElement).toBe(panel.querySelector('[role="listbox"]'));
+  });
+
+  it('ends a multiple select in Done, which closes on the choices made', async () => {
+    const { fixture, settle } = await open('presentation="auto" multiple', true);
+    const options = layer()!.querySelectorAll<HTMLElement>('[role="option"]');
+
+    options[0]!.click();
+    await settle();
+    options[2]!.click();
+    await settle();
+
+    expect(layer()!.hasAttribute('data-open')).toBe(true);
+    expect(fixture.componentInstance.value()).toEqual(['day', 'month']);
+
+    const done = layer()!.querySelector<HTMLButtonElement>('[data-part="footer"] button')!;
+
+    expect(done.textContent?.trim()).toBe('Done');
+
+    done.click();
+    await settle();
+
+    expect(layer()?.hasAttribute('data-open') ?? false).toBe(false);
+    expect(document.activeElement).toBe(trigger());
+  });
+
+  it('draws no footer for a single choice', async () => {
+    await open('presentation="auto"', true);
+
+    expect(layer()!.dataset['presentation']).toBe('sheet');
+
+    expect(layer()!.querySelector('[data-part="footer"]')).toBeNull();
+  });
+
   it.each([
     ['presentation="auto" on a wide screen', 'presentation="auto"', false],
-    ['presentation="auto" with a search field', 'presentation="auto" search', true],
-    ['no presentation on a phone', '', true],
+    ['presentation="popover" on a phone', 'presentation="popover"', true],
+    [
+      'presentation="popover" with a search field on a phone',
+      'presentation="popover" search',
+      true,
+    ],
     ['no presentation on a wide screen', '', false],
   ])('is the anchored listbox with %s', async (_, attributes, phone) => {
     await open(attributes, phone);

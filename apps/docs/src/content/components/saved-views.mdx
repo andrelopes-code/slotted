@@ -21,6 +21,8 @@ The view in use is modified when `current` differs from it. The two are compared
 
 Save as new view… opens a form above the footer. The name is trimmed. An empty name is refused with `messages.empty`, "Enter a name for the view". A name that another view has, compared without regard to case and including the name of the built-in view, is refused with `messages.duplicate`. The field is invalid and the message joins its description. A valid name creates a view from the current one with a new id and makes it the view in use; the panel stays open and focus goes to the new view. Save, the other footer button, overwrites the view in use with the current one, closes the panel and returns focus to the trigger. Save is disabled on the built-in view and while nothing is modified.
 
+On a phone, under `(max-width: 480px) and (pointer: coarse)`, the views open as a bottom sheet, and Save as new view… and Rename open a second sheet over it, titled "New view" (`messages.newView`) or "Rename" and the name of the view. The name field fills that sheet with the on-screen keyboard under it, and Cancel and the submit stand on its footer. A refused name keeps the second sheet open with its message; Escape, the scrim and a drag down cancel it and leave the sheet of views open.
+
 <Example name="save-as" wide />
 
 ## Rename

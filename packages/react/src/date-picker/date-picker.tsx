@@ -68,6 +68,7 @@ function Picker(props: DatePickerBaseProps) {
     onValueChange,
     open,
     placement: _placement,
+    presentation: _presentation,
     presets = [],
     readOnly: _readOnly,
     ref,
@@ -106,6 +107,7 @@ function Picker(props: DatePickerBaseProps) {
     onOpenChange,
     open,
     placement: config.placement,
+    presentation: config.presentation,
     rootRef,
   });
   /* The lowest view is where a choice is made: the days, or the months. */

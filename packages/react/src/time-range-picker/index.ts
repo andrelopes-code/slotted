@@ -11,6 +11,7 @@ export type {
   TimeRangePickerDefaultsProviderProps,
   TimeRangePickerHandle,
   TimeRangePickerPlacement,
+  TimeRangePickerPresentation,
   TimeRangePickerPosition,
   TimeRangePickerProps,
   TimeRangePickerRootProps,

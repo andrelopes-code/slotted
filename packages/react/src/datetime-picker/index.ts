@@ -9,6 +9,7 @@ export type {
   DateTimePickerHandle,
   DateTimePickerHourCycle,
   DateTimePickerPlacement,
+  DateTimePickerPresentation,
   DateTimePickerProps,
   DateTimePickerRootProps,
   DateTimePickerSize,

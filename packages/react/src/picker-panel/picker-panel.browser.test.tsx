@@ -2,9 +2,10 @@ import { plainDate, plainDateTime, plainTime } from '@slotted/core/date';
 import { render } from '@testing-library/react';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cloneElement } from 'react';
 import type { ReactElement } from 'react';
 
-import { DatePicker } from '../date-picker';
+import { DatePicker, DatePickerDefaultsProvider } from '../date-picker';
 import { DateRangePicker } from '../date-range-picker';
 import { DateTimePicker } from '../datetime-picker';
 import { DateTimeRangePicker } from '../datetime-range-picker';
@@ -62,6 +63,37 @@ describe('the panel of a picker', () => {
 
     expect(surface().offsetWidth).toBeLessThanOrEqual(390);
     expect(document.documentElement.scrollWidth).toBe(390);
+  });
+
+  it.each(PICKERS)(
+    '%s stays anchored on a phone under presentation="popover"',
+    async (_, picker) => {
+      await page.viewport(390, 844);
+      render(
+        cloneElement(picker as ReactElement<{ presentation?: string }>, {
+          presentation: 'popover',
+        }),
+      );
+      const layer = document.querySelector<HTMLElement>(
+        '[data-ui="picker-panel"][data-part="positioner"]',
+      );
+
+      expect(layer?.dataset['presentation']).toBe('popover');
+      expect(document.querySelector('[data-part="content"][aria-modal]')).toBeNull();
+      expect(document.querySelector('[data-part="grip"]')).toBeNull();
+    },
+  );
+
+  it('stays anchored on a phone for every picker under a provider that says popover', async () => {
+    await page.viewport(390, 844);
+    render(
+      <DatePickerDefaultsProvider presentation="popover">
+        <DatePicker defaultOpen />
+      </DatePickerDefaultsProvider>,
+    );
+
+    expect(document.querySelector('[data-presentation="popover"]')).not.toBeNull();
+    expect(document.querySelector('[data-presentation="sheet"]')).toBeNull();
   });
 
   it('draws no footer in a sheet with nothing to say and nothing to press', async () => {

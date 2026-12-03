@@ -55,6 +55,7 @@ export function TimePicker(props: TimePickerProps) {
     open,
     options,
     placement: _placement,
+    presentation: _presentation,
     presets,
     readOnly: _readOnly,
     ref,
@@ -94,6 +95,7 @@ export function TimePicker(props: TimePickerProps) {
     onOpenChange,
     open,
     placement: config.placement,
+    presentation: config.presentation,
     rootRef,
   });
   const rules = { isTimeUnavailable, max, min };

@@ -263,11 +263,13 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
           } @else if (!loading() && optionCount() === 0) {
             <div data-part="empty" data-part-empty="">{{ t('empty') }}</div>
           }
-          @if (loading()) {
+          @if (loading() && optionCount() === 0) {
             <!--
-              The wait, as the shape of the list that is coming: three rows the
-              height of an option, drawn by the skeleton sheet (SL6/CB5). Hidden
-              assistive technology — the status row is the live region.
+              The first answer, as the shape of the list that is coming: three
+              rows the height of an option, drawn by the skeleton sheet (SL6/CB5),
+              and only while no option is on screen. A list already drawn stays as
+              it is while the next answer travels, and the control's ring says so.
+              Hidden from assistive technology: the status row is the live region.
             -->
             <div data-part="placeholder" data-part-placeholder="" aria-hidden="true">
               @for (row of [0, 1, 2]; track row) {

@@ -490,16 +490,16 @@ export function ColorPickerEyedropper() {
   );
 }
 
-/** The row under the channels: the preview, the text, the notation, the eyedropper. */
+/** The row under the channels: the preview, the notation and the eyedropper, then the text on a line of its own. */
 export function ColorPickerRow({ children, ...props }: ColorPickerPartProps) {
   return (
     <div {...withSelectorKey(props, 'part', 'row')}>
       {children ?? (
         <>
           <ColorPickerSwatch />
-          <ColorPickerInput />
           <ColorPickerFormat />
           <ColorPickerEyedropper />
+          <ColorPickerInput />
         </>
       )}
     </div>

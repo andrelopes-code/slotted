@@ -220,6 +220,8 @@ export function attachContentSheet(
 
 /** What `measure` reads, and nothing written. */
 interface Measured {
+  /** The height of the header that sticks to the top of the screen over the content, or 0. */
+  readonly head: number;
   readonly height: number;
   readonly rest: number;
   readonly scrolls: boolean;
@@ -313,6 +315,8 @@ class SheetController implements Sheet {
   private moving = false;
   /** The opening in flight, and how to call it off. */
   private pending: (() => void) | null = null;
+  /** The relayout a resize asked for, on the next frame; cancels it. */
+  private resizing: (() => void) | null = null;
   /** The open state the family last told, under `sync`. */
   private shown = false;
   private refusal: ReturnType<typeof setTimeout> | undefined;
@@ -341,7 +345,7 @@ class SheetController implements Sheet {
     this.listen();
 
     this.observer =
-      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(this.relayout);
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(this.observed);
     this.observer?.observe(layer);
     this.observer?.observe(panel);
     this.watchRows();
@@ -478,6 +482,7 @@ class SheetController implements Sheet {
 
   destroy() {
     this.pending?.();
+    this.resizing?.();
     this.travel?.cancel();
     this.arrived();
     this.observer?.disconnect();
@@ -488,6 +493,7 @@ class SheetController implements Sheet {
     this.unlisten();
     this.markers.remove();
     this.panel.style.removeProperty('--slotted-sheet-height');
+    this.panel.style.removeProperty('--slotted-sheet-head');
     this.layer.style.removeProperty('--slotted-sheet-floor');
     this.layer.style.removeProperty('--slotted-sheet-dim-start');
     this.layer.style.removeProperty('--slotted-sheet-dim-end');
@@ -547,18 +553,53 @@ class SheetController implements Sheet {
     const body = this.options.body?.() ?? null;
     if (body !== null) return contentLength(this.panel, body);
 
-    /* Heights and not positions: a sticky part is drawn away from where it stands. */
+    /**
+     * Heights and not positions: a sticky part is drawn away from where it
+     * stands. In a grid or a flex panel a negative margin takes from the
+     * panel's height: a header that takes the grip's row into its own box
+     * stands that much higher. A positive margin is not read: an `auto` one
+     * reads as the free space it fills.
+     */
+    const style = this.view?.getComputedStyle(this.panel);
+    const laid = /grid|flex/.test(style?.display ?? '');
     let total = 0;
     let parts = 0;
-    for (const child of this.panel.children) {
-      if (!(child instanceof HTMLElement) || child.offsetHeight === 0) continue;
-      total += child.offsetHeight;
+    for (const child of this.parts(this.panel)) {
+      if (child.offsetHeight === 0) continue;
+      total += child.offsetHeight + (laid ? this.margins(child) : 0);
       parts += 1;
     }
 
-    const gap = Number.parseFloat(this.view?.getComputedStyle(this.panel).rowGap ?? '') || 0;
+    /* The grip counts in place of the top padding; the foot's padding, a home indicator's
+       inset in a panel that ends in rows of its own, is the panel's height too. */
+    const gap = Number.parseFloat(style?.rowGap ?? '') || 0;
+    const foot = Number.parseFloat(style?.paddingBottom ?? '') || 0;
 
-    return this.panel.clientTop + total + Math.max(0, parts - 1) * gap;
+    return this.panel.clientTop + total + Math.max(0, parts - 1) * gap + foot;
+  }
+
+  /**
+   * The parts laid out in the panel. A host drawn as `display: contents` — a
+   * binding's element around a part it renders — has no box of its own: its
+   * children stand in the panel in its place.
+   */
+  private *parts(parent: Element): Generator<HTMLElement> {
+    for (const child of parent.children) {
+      if (!(child instanceof HTMLElement)) continue;
+      if (this.view?.getComputedStyle(child).display === 'contents') yield* this.parts(child);
+      else yield child;
+    }
+  }
+
+  /** The negative block margins of a part of the panel. */
+  private margins(part: HTMLElement): number {
+    const style = this.view?.getComputedStyle(part);
+    if (style === undefined) return 0;
+
+    const start = Number.parseFloat(style.marginTop) || 0;
+    const end = Number.parseFloat(style.marginBottom) || 0;
+
+    return Math.min(0, start) + Math.min(0, end);
   }
 
   /** Everything the stops need, read and nothing written. */
@@ -581,7 +622,16 @@ class SheetController implements Sheet {
     const laid = [...new Set(candidates)].filter((stop) => stop > 0).sort((a, b) => a - b);
     if (scrolls && (this.options.expand?.() ?? true) && (laid.at(-1) ?? 0) < 1) laid.push(1);
 
-    return { height, rest, scrolls, stops: laid };
+    return { head: this.head(), height, rest, scrolls, stops: laid };
+  }
+
+  /** The header a family sticks to the top of the panel's scroll, as tall as it is drawn. */
+  private head(): number {
+    const header = this.panel.querySelector<HTMLElement>(
+      ':scope > [data-part="header"], :scope > [data-part="step"], :scope > form > [data-part="header"]',
+    );
+
+    return header?.offsetHeight ?? 0;
   }
 
   /** What the virtual keyboard covers, as the family writes it on the layer (`--slotted-keyboard-inset`). */
@@ -604,12 +654,14 @@ class SheetController implements Sheet {
     const positions = this.closeAndStops().map((stop) => Math.round(stop * this.span));
     const top = Math.round((this.laidStops.at(-1) ?? 1) * this.span);
     const floor = Math.round((this.laidStops[0] ?? 1) * this.span);
-    const signature = `${String(measured.scrolls)} ${String(top)} ${String(floor)} ${positions.join(',')} ${this.dimRange().join(',')}`;
+    const signature = `${String(measured.scrolls)} ${String(top)} ${String(floor)} ${String(measured.head)} ${positions.join(',')} ${this.dimRange().join(',')}`;
     if (signature === this.written) return;
 
     this.written = signature;
     this.layer.toggleAttribute('data-sheet-scrolls', measured.scrolls);
     this.panel.style.setProperty('--slotted-sheet-height', `${String(top)}px`);
+    /* What sticks inside the content — a group's label, a band of chips — sticks under it. */
+    this.panel.style.setProperty('--slotted-sheet-head', `${String(measured.head)}px`);
     this.layer.style.setProperty('--slotted-sheet-floor', `${String(floor)}px`);
     const [dimStart, dimEnd] = this.dimRange();
     this.layer.style.setProperty('--slotted-sheet-dim-start', `${String(dimStart)}px`);
@@ -1064,6 +1116,25 @@ class SheetController implements Sheet {
    * height of its content follows the content. A scroll in flight — an
    * opening, a close, a fling — keeps going.
    */
+  /**
+   * A resize relays the stops on the next frame, once for every part that
+   * resized in this one. Laid out inside the observer's delivery, the panel's
+   * new height resized what it observes again, and every content that grew —
+   * a field's error under it — reported "ResizeObserver loop completed with
+   * undelivered notifications".
+   */
+  private readonly observed = () => {
+    if (this.resizing !== null) return;
+
+    let ran = false;
+    const cancel = this.nextFrame(() => {
+      ran = true;
+      this.resizing = null;
+      this.relayout();
+    });
+    if (!ran) this.resizing = cancel;
+  };
+
   private readonly relayout = () => {
     if (!this.laidOut) return;
 

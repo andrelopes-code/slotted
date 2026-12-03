@@ -72,6 +72,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     onValueChange,
     open,
     placement: _placement,
+    presentation: _presentation,
     position: _position,
     presets = [],
     readOnly: _readOnly,
@@ -119,6 +120,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     onOpenChange,
     open,
     placement: config.placement,
+    presentation: config.presentation,
     rootRef,
   });
   const panel = useRangePanel({

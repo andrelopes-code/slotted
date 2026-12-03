@@ -70,7 +70,12 @@
       "part": "placeholder",
       "ui": "skeleton",
       "stylesheet": "skeleton/skeleton.css",
-      "reason": "The popup waits as three rows the height of an option rather than as one sentence, so the surface a reader is looking at is the shape of the list that is coming. It is hidden from assistive technology: the status row beside it is the live region and already says what is happening (SL6/CB5)."
+      "reason": "The popup waits as three rows the height of an option rather than as one sentence, so the surface a reader is looking at is the shape of the list that is coming. It is drawn only while no option is on screen. A list already drawn stays as it is while the next answer travels, with aria-busy on the listbox. The rows are an option's own: the same columns, inset and minimum height, each bar where a label starts, at three varied widths, so the options land in the boxes that waited for them. They are drawn once the wait passes the medium step of the motion scale, 200 ms; the box is held meanwhile. It is hidden from assistive technology."
+    },
+    "status": {
+      "part": "status",
+      "attribute": "data-loading",
+      "reason": "While the rows of a wait are drawn the status row stays the polite live region that says the loading message, clipped to one pixel: a sentence under the rows was a second indicator of one wait."
     }
   },
   "customValue": {

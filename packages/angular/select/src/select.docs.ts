@@ -119,7 +119,8 @@ const anatomy: AnatomyRow[] = [
     part: 'header',
     element: 'div',
     required: false,
-    purpose: 'The row above the list of the sheet, holding its title.',
+    purpose:
+      'The row above the list of the sheet, holding its title and, under search, the search field.',
   },
   {
     part: 'title',
@@ -156,11 +157,18 @@ const anatomy: AnatomyRow[] = [
       'The listbox inside the dialog when search is set. It scrolls under the fixed search row and defines the option columns in place of the surface.',
   },
   {
+    part: 'footer',
+    element: 'footer, drawn only in the sheet of a multiple select',
+    required: false,
+    purpose:
+      'The foot of the sheet, holding a full-width Done that closes it with the choices as they were made.',
+  },
+  {
     part: 'chosen',
     element: 'div, aria-hidden, drawn in a multiple list from the open on',
     required: false,
     purpose:
-      'Every chosen value of a multiple select, as tags at the top of the list. The control holds one line, so it may show three tags and a count; this band shows them all on one line that scrolls sideways, drawn from the open on so a choice never moves the options. It is aria-hidden and holds no buttons: without search focus never reaches the list, and with search Tab leaves the control, so a remove button here would answer only the pointer. A value is removed from its option or from its tag in the control.',
+      'Every chosen value of a multiple select, as tags at the top of the list. The control holds one line, so it may show three tags and a count; this band shows them all on one line that scrolls sideways, drawn from the open on so a choice never moves the options. It is aria-hidden and holds no buttons: without search focus never reaches the list, and with search Tab leaves the control, so a remove button here would answer only the pointer. A value is removed from its option or from its tag in the control. The edge that has more chips fades them into the band, marked by data-scrollable.',
   },
   {
     part: 'match',
@@ -675,7 +683,7 @@ const api = apiRows([
     "'popover' | 'auto'",
     'popover',
     'sl-select, provideSelectDefaults',
-    'auto draws the listbox in a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, headed by the field’s label, every option at least --slotted-target-min tall, moved as every bottom sheet is and closed by a release past the threshold, its scrim, Escape and the platform’s way back, each by one slide down in the --slotted-sheet-* tokens, with focus given back to the trigger. It commits on a choice and draws no Close. A select with search keeps its anchored list, because the on-screen keyboard covers the bottom of the screen.',
+    "popover, the default, keeps the anchored list on every screen. auto draws the listbox in a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, headed by the field’s label, every option at least --slotted-target-min tall, moved as every bottom sheet is and closed by a release past the threshold, its scrim, Escape and the platform’s way back, each by one slide down in the --slotted-sheet-* tokens, with focus given back to the trigger. A single select commits on a choice and draws no Close; a multiple one ends in a full-width Done. With search the sheet stands at full height, the field under the label, and the keyboard rises on a touch on the field. An application turns the sheet on for every select with provideSelectDefaults({ presentation: 'auto' }).",
   ],
   [
     'fullWidth',
@@ -864,6 +872,7 @@ const composition = apiRows([
 
 const accessibility = [
   'The trigger is a button with role="combobox", aria-haspopup="listbox" and aria-expanded. The list is a listbox with an option for each row.',
+  'A press of the mouse or a key opens the list onto the selected option, or the first. A tap of a finger or a pen highlights no option, since the finger has chosen nothing yet; the chosen option keeps its check, and ArrowDown and ArrowUp start from the first and the last.',
   'DOM focus stays on the trigger. aria-activedescendant names the highlighted option, which also carries data-current; chosen options carry aria-selected and data-selected. The highlight is where the keyboard is; the selection is what was chosen.',
   'A disabled option carries aria-disabled, keeps its place in the list, and is skipped by every movement key, typeahead included.',
   'Inside a field, the trigger carries the field’s control id, so a press on the label focuses it without opening the list. The trigger also takes the label through aria-labelledby, because the name a label gives a button does not reliably reach a button with role="combobox". Outside a field, give sl-select an aria-label, which it forwards to the trigger.',

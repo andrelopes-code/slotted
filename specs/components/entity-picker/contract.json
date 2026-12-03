@@ -66,7 +66,16 @@
     "arrow": "the chevron inside trigger",
     "busy": "the spinner family's ring inside trigger while a search or a resolution is travelling",
     "positioner": "the portalled layer, carrying data-ui=entity-picker so the stylesheet reaches it",
-    "content": "the listbox; aria-multiselectable in multiple; aria-busy while loading; the container the row reflows in",
+    "backdrop": "the scrim over the page while the list is a sheet (presentation=auto on a phone), aria-hidden; a press on it closes the sheet",
+    "content": "the listbox; aria-multiselectable in multiple; aria-busy while loading; the container the row reflows in. In the sheet it is a dialog, aria-modal, named by the title, that holds the grip, the header, the list and the footer",
+    "grip": "the bar at the top of the sheet, aria-hidden; a mouse pulls the sheet by it, a touch moves the sheet anywhere on it",
+    "header": "the row above the list of the sheet, holding the title and the search field; it sticks to the top of the screen over the list",
+    "title": "the heading of the sheet: the label of the control, as a reader hears it",
+    "search": "the search row of the sheet, under the title, a field of its own the height a thumb takes",
+    "search-icon": "the magnifier inside search, aria-hidden",
+    "search-input": "the search field of the sheet, role=combobox, bound to the control's query: aria-controls names the list, aria-autocomplete=list, aria-activedescendant; the arrows move the highlight and Enter takes it. It is not focused as the sheet opens, so the keyboard rises only on a touch on it",
+    "list": "the listbox inside the sheet's dialog, drawn only in the sheet; it holds focus as the sheet opens, carries aria-activedescendant, and scrolls with the sheet as one scroll; a printable key goes on to the search field",
+    "footer": "multiple, in the sheet only: the foot of the sheet, holding a full-width Done that closes it with the choices as they were made",
     "group": "a section (favorites, recent, results) or a group of results, role=group named by its group-label",
     "group-label": "the heading of a group; drawn only when more than one group is showing",
     "item": "one entity, role=option; data-create for the offer to create, data-retry for the offer to search again",
@@ -76,7 +85,10 @@
     "description": "the identifier that disambiguates, one line, ordered by its own first strong character",
     "meta": "a short trailing text: a type, a status",
     "indicator": "the check on a chosen option",
-    "error": "the sentence that says the search failed, above the retry option",
+    "error": "the failure as a state of its own, centered: the error-mark, the error-title that says the search failed and the error-hint that says what to do, above the retry option",
+    "error-mark": "the alert glyph in a disc of the danger tone, hidden from assistive technology",
+    "error-title": "the error message, in the text color",
+    "error-hint": "the errorHint message, muted",
     "empty": "the sentence that says nothing matched",
     "placeholder": "three rows in the shape of an entity row, drawn by the skeleton family while the first page loads; aria-hidden",
     "more": "one skeleton row at the end while the next page loads; aria-hidden",
@@ -171,7 +183,7 @@
   },
   "error": {
     "part": "error",
-    "retry": "an option marked data-retry below the error sentence: ArrowDown reaches it, aria-activedescendant names it, Enter or a press repeats the request",
+    "retry": "an option marked data-retry below the error, drawn as an outlined button centered under it: ArrowDown reaches it, aria-activedescendant names it, Enter or a press repeats the request",
     "previous": "the results of the failed search's predecessor are not shown as if they answered this one",
     "reason": "A button inside a listbox popup is not reachable while focus stays on the input; an option is, through the machinery creation already uses."
   },
@@ -200,13 +212,23 @@
       "reason": "The next page waits as one row after the last, so the rows above it do not move."
     },
     "refresh": {
-      "attribute": "data-loading on content",
-      "reason": "A new query with rows already on screen keeps those rows, dimmed, with aria-busy on the content, and swaps them when the answer arrives. Replacing them with the skeleton on every keystroke is the flicker the loading-states skill names; the skeleton answers only a popup with nothing painted."
+      "attribute": "data-loading on content, or on the list in a sheet",
+      "reason": "A new query with rows already on screen keeps those rows, through the typing pause and while the request travels, dimmed once the indicator is drawn, with aria-busy on the listbox, and swaps them when the answer arrives. Replacing them with the skeleton, or emptying the list, on every keystroke is the flicker the loading-states skill names; the skeleton answers only a list with nothing painted."
     },
     "timing": {
       "delay": 200,
       "minDuration": 400,
       "reason": "An answer inside 200 ms draws no indicator; an indicator once drawn stays 400 ms. searchDelay runs before the request, this delay after it starts."
+    },
+    "status": {
+      "part": "status",
+      "attribute": "data-loading",
+      "reason": "While the rows of the first page or of the next one are drawn the status row stays the polite live region that says the loading message, clipped to one pixel: a sentence under the rows was a second indicator of one wait."
+    },
+    "searchRing": {
+      "part": "search-icon",
+      "ui": "spinner",
+      "reason": "In a sheet, the ring stands in the search field where the glass stood while the answer to a query travels, because the control is behind the scrim. A next page is said by the more row alone."
     }
   },
   "keyboard": [
@@ -347,6 +369,15 @@
     "collisionPadding": 8,
     "anchor": "the control, not the root, so the popup lines up with the text and not with the scope"
   },
+  "presentation": {
+    "values": ["popover", "auto"],
+    "default": "auto",
+    "query": "(max-width: 480px) and (pointer: coarse)",
+    "attribute": "data-presentation on the positioner: popover, or sheet while presentation is auto and the query matches",
+    "sheet": "a bottom sheet over the page: modal, the scroll locked, the page inert under a scrim. The content is a dialog headed by the field's label and a search field of its own, a combobox bound to the control's query; the listbox follows it and holds DOM focus as the sheet opens, so the on-screen keyboard rises only on a touch on the field. The sheet stands at the full height of the screen less the strip of scrim from the open on, so a new answer that shortens the list leaves it where it stands; the panel and its listbox are one scroll with the layer, under the header that sticks, and a group label sticks under it, at --slotted-sheet-head. A list of more than 100 records draws only the rows in sight of the layer's scroll, less the header and the footer. It moves as every bottom sheet does (sheet/sheet.css and attachContentSheet from @slotted/core/extent). A single picker closes on a choice and draws no footer; a multiple picker keeps it open through each choice and ends in a footer holding a full-width Done, the done message. A release past the threshold, a press on the scrim, Escape, Done and the platform's way back close it by one slide down in the exit tokens; a close without a choice puts the chosen name back in the field of a single picker, as a blur does. Focus goes back to the control's field after Escape, Enter on the list or a Done pressed by key; after a touch it goes nowhere, because a field focused under a finger raises the keyboard. Every option is at least --slotted-target-min tall",
+    "tokens": "the sheet's tokens every bottom sheet reads: --slotted-sheet-slide-duration and -easing, --slotted-sheet-exit-duration and -easing, --slotted-sheet-radius, --slotted-sheet-surface, --slotted-sheet-border-color, --slotted-sheet-scrim, --slotted-sheet-scrim-backdrop-filter, --slotted-sheet-grip-color and --slotted-sheet-inline-size",
+    "reason": "A list anchored under a field on a phone is narrower than a thumb's reach of the screen and loses half its rows to the keyboard, beside the select and the multi-select of the same form that rise as sheets"
+  },
   "runtimeProperties": [
     "--slotted-layer-depth",
     "--slotted-positioner-anchor-width",
@@ -405,6 +436,7 @@
     "loop": [true, false],
     "highlightMatch": [true, false],
     "portal": [true, false],
+    "presentation": ["popover", "auto"],
     "fullWidth": [true, false],
     "disabled": [true, false],
     "readOnly": [true, false],
@@ -425,6 +457,7 @@
     "loop": ["prop", "defaults", false],
     "highlightMatch": ["prop", "defaults", true],
     "portal": ["prop", "defaults", true],
+    "presentation": ["prop", "defaults", "auto"],
     "fullWidth": ["prop", "defaults", true],
     "disabled": ["prop", "field", "defaults", false],
     "readOnly": ["prop", "field", "defaults", false],
@@ -447,6 +480,7 @@
       "loop",
       "highlightMatch",
       "portal",
+      "presentation",
       "fullWidth",
       "disabled",
       "readOnly",
@@ -464,8 +498,10 @@
     "complete",
     "count",
     "create",
+    "done",
     "empty",
     "error",
+    "errorHint",
     "favorites",
     "loading",
     "loadingChip",
@@ -478,6 +514,8 @@
     "results",
     "retry",
     "scope",
+    "search",
+    "searchPlaceholder",
     "trigger",
     "unresolved",
     "unresolvedChip"
@@ -542,6 +580,7 @@
         "loop": false,
         "highlightMatch": true,
         "portal": true,
+        "presentation": "auto",
         "fullWidth": true,
         "disabled": false,
         "readOnly": false,
@@ -597,7 +636,16 @@
         "arrow",
         "busy",
         "positioner",
+        "backdrop",
         "content",
+        "grip",
+        "header",
+        "title",
+        "search",
+        "search-icon",
+        "search-input",
+        "list",
+        "footer",
         "group",
         "group-label",
         "item",
@@ -608,6 +656,9 @@
         "meta",
         "indicator",
         "error",
+        "error-mark",
+        "error-title",
+        "error-hint",
         "empty",
         "placeholder",
         "more",

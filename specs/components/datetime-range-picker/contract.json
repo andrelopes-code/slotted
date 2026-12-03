@@ -202,6 +202,7 @@
     "size": ["prop", "field", "defaults", "md"],
     "variant": ["prop", "defaults", "outline"],
     "placement": ["prop", "defaults", "bottom-start"],
+    "presentation": ["prop", "defaults", "auto"],
     "step": ["prop", "defaults", "900"],
     "months": ["prop", "defaults", "2"],
     "locale": ["prop", "slotted", "en-US"],
@@ -287,6 +288,7 @@
         "size": "md",
         "variant": "outline",
         "placement": "bottom-start",
+        "presentation": "auto",
         "confirm": true,
         "step": 900,
         "granularity": "minute",
@@ -370,5 +372,14 @@
     "type": "readonly { label, value | () => value }[]",
     "result": "the two days, the parts they share written once",
     "refused": "disabled"
+  },
+  "presentation": {
+    "values": ["auto", "popover"],
+    "default": "auto",
+    "query": "(max-width: 480px) and (pointer: coarse)",
+    "attribute": "data-presentation on the positioner: sheet while presentation is auto and the query matches, popover otherwise",
+    "sheet": "a modal bottom sheet over a scrim, headed by the field's label, holding the calendars and the clocks and the footer of the panel. It moves as every bottom sheet does (attachContentSheet from @slotted/core/extent), and a release past the threshold, a press on the scrim, Escape and the platform's way back close it with focus given back beside the field",
+    "configuration": "auto by default: a sheet on a phone. An application keeps every picker of the family anchored with presentation popover on its defaults (DateTimeRangePickerDefaultsProvider presentation=\"popover\" in React, provideDateTimeRangePickerDefaults({ presentation: 'popover' }) in Angular), and one picker with its own presentation input",
+    "reason": "A panel of days or of hours anchored to a field on a phone is cut by the screen's edge and its cells fall under the thumb's minimum target; the sheet takes the screen's width"
   }
 }

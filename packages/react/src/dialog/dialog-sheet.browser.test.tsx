@@ -72,6 +72,28 @@ describe('a dialog on a phone', () => {
     );
   });
 
+  it('draws the ✕ of a centred header before the title, and no automatic Close', async () => {
+    const onOpenChange = await open({ align: 'center', footer: false });
+    const header = sheetPanel().querySelector<HTMLElement>('[data-part="header"]')!;
+    const close = header.querySelector<HTMLElement>('[data-part="close"]')!;
+    const title = header.querySelector<HTMLElement>('[data-part="title"]')!;
+    const automatic = sheetPanel().querySelector<HTMLElement>(
+      '[data-part="footer"][data-automatic]',
+    )!;
+    const panel = sheetPanel().getBoundingClientRect();
+    const words = title.getBoundingClientRect();
+
+    expect(getComputedStyle(close).display).not.toBe('none');
+    expect(getComputedStyle(automatic).display).toBe('none');
+    expect(close.getBoundingClientRect().right).toBeLessThanOrEqual(words.left);
+    expect(Math.abs(words.left + words.width / 2 - (panel.left + panel.width / 2))).toBeLessThan(2);
+    expect(close.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+
+    await userEvent.click(close);
+
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+  });
+
   it('stays a dialog under presentation="dialog"', async () => {
     await open({ presentation: 'dialog' });
 
@@ -161,6 +183,7 @@ describe('a dialog on a wide screen', () => {
 });
 
 interface OpenOptions {
+  align?: 'start' | 'center';
   footer?: boolean;
   fullScreen?: DialogFullScreen;
   modal?: boolean;
@@ -171,6 +194,7 @@ interface OpenOptions {
 }
 
 async function open({
+  align = 'start',
   footer = true,
   fullScreen,
   modal = true,
@@ -189,7 +213,7 @@ async function open({
     >
       <DialogTrigger>Rename</DialogTrigger>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader align={align}>
           <DialogTitle>Rename the board</DialogTitle>
           <DialogClose />
         </DialogHeader>

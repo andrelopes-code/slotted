@@ -81,7 +81,7 @@ An option label wraps to two lines and then truncates, with the whole text still
 
 ## Loading options
 
-Set `loading` while options are on their way. The chevron becomes a spinner, the list shows three placeholder rows, and a status row announces the `loading` message. Here the options are requested the first time the list opens, from `onOpenChange` in React and `(openChange)` in Angular.
+Set `loading` while options are on their way. The chevron becomes a spinner. A list with no option yet shows three placeholder rows where the options will stand, from 200 milliseconds into the wait. A list that already has options keeps them, marked busy, and in a sheet the search field's icon becomes the spinner. The `loading` message is announced to screen readers and not printed under the rows. Here the options are requested the first time the list opens, from `onOpenChange` in React and `(openChange)` in Angular.
 
 <Example name="loading" />
 
@@ -108,6 +108,14 @@ The list opens below the control, aligned to its start edge, never narrower than
 Under 120 pixels a multiple select shows a count such as `3 selected` instead of tags; the list still grows past the narrow control, so labels keep their length.
 
 <Example name="narrow" />
+
+## A sheet on a phone
+
+A select stays anchored on every screen by default, `presentation="popover"`: its list is short, and an anchored list keeps the form in sight. `presentation="auto"` opens the list as a bottom sheet on a phone, under `(max-width: 480px) and (pointer: coarse)`, headed by the field's label, with every option at least 44 pixels tall. An application turns the sheet on once for every select with `SelectDefaultsProvider presentation="auto"` in React or `provideSelectDefaults({ presentation: 'auto' })` in Angular, at the root or around one section; `presentation` on one select still wins. The sheet is modal and moves as the bottom sheet of Drawer does: a drag released past the threshold, a press on the scrim, Escape and the platform's way back close it, and focus returns to the control. A long list scrolls with the sheet as one scroll, and a group's label stays under the header as its group scrolls.
+
+A single select closes on a choice and draws no Close. A multiple select stays open through each choice and ends in a full-width Done. With `search`, the sheet stands at the full height of the screen from the start, so a query that shortens the list leaves it where it is; the field sits under the label, and the on-screen keyboard rises when the reader touches the field, not when the sheet opens.
+
+<Example name="phone-sheet" />
 
 ## Defaults for a section
 

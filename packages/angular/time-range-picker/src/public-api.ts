@@ -11,6 +11,7 @@ export type {
   TimeRangePickerDefaults,
   TimeRangePickerHourCycle,
   TimeRangePickerPlacement,
+  TimeRangePickerPresentation,
   TimeRangePickerPosition,
   TimeRangePickerSize,
   TimeRangePickerVariant,

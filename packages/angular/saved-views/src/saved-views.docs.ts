@@ -105,7 +105,7 @@ const anatomy: AnatomyRow[] = [
     element: 'form',
     required: false,
     purpose:
-      'An slField with the name label, an slTextField and the slFieldError, then Cancel and the submit: in the row for a rename, above the footer for Save as new view…',
+      'An slField with the name label, an slTextField and the slFieldError, then Cancel and the submit: in the row for a rename, above the footer for Save as new view…. On a phone, where the views are a bottom sheet, the name is typed in a second sheet over it, an sl-dialog titled New view or Rename with Cancel and the submit on its footer.',
   },
   {
     part: 'footer',

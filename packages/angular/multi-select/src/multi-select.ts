@@ -18,9 +18,12 @@ import { createPortalRoot } from '@slotted/core/portal';
 import type { PortalRootHandle } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
+import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle } from '@slotted/core/presence';
 import { createControllable } from '@slotted/core/state';
+import { controlLabel } from '@slotted/core/text';
 import type { ChangeRequest } from '@slotted/core/state';
 import {
   afterNextRender,
@@ -49,12 +52,15 @@ import {
   type OnInit,
   type TemplateRef,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular/forms';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
+import { SlButton } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlField } from '@slotted/angular/field';
 
+import { SlMultiSelectChosenBand } from './multi-select-chosen-band';
 import { injectMultiSelectDefaults } from './multi-select-defaults';
 import type {
   MultiSelectAlign,
@@ -70,6 +76,7 @@ import type {
   MultiSelectOptionGroup,
   MultiSelectOptionValue,
   MultiSelectOverflow,
+  MultiSelectPresentation,
   MultiSelectRefuseCause,
   MultiSelectSide,
   MultiSelectSize,
@@ -123,7 +130,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
   selector: 'sl-multi-select',
   standalone: true,
   exportAs: 'slMultiSelect',
-  imports: [SlGlyph, SlIcon],
+  imports: [NgTemplateOutlet, SlButton, SlMultiSelectChosenBand, SlGlyph, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   /*
@@ -139,6 +146,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
     '../../../styles/src/tag/tag.css',
     '../../../styles/src/spinner/spinner.css',
     '../../../styles/src/skeleton/skeleton.css',
+    '../../../styles/src/sheet/sheet.css',
   ],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlMultiSelect), multi: true },
@@ -357,6 +365,90 @@ const same = (a: readonly string[], b: readonly string[]) =>
       }
     }
 
+    <!-- The listbox's rows: the anchored popup's surface, or the list of the sheet. -->
+    <ng-template #rows>
+      <!--
+        Every chosen value, whatever the row in the control did with them.
+        It stands from the open on, one line high, so a choice never moves
+        the options. Its chips carry no remove control: focus reaches the
+        listbox and never a control in it, so one would be reachable by
+        pointer and by nothing else.
+      -->
+      <div data-part="chosen" data-part-chosen="">
+        @if (value().length === 0) {
+          <span>{{ t('chosen', { count: 0 }) }}</span>
+        }
+        @for (held of value(); track held) {
+          <span
+            data-ui="tag"
+            data-ui-tag=""
+            data-part="root"
+            data-part-root=""
+            data-size="sm"
+            data-variant="soft"
+          >
+            <span data-part="body" data-part-body="">
+              <span data-part="label" data-part-label="">{{ labelFor(held) ?? held }}</span>
+            </span>
+          </span>
+        }
+      </div>
+      <ng-content />
+      @if (!loading() && offering(); as query) {
+        <div
+          role="option"
+          data-part="item"
+          data-part-item=""
+          data-create
+          aria-selected="false"
+          [attr.data-value]="query"
+          [id]="optionId(query)"
+          [attr.data-current]="highlightedValue() === query ? '' : null"
+          (click)="onCreateClick(query, $event)"
+          (pointerdown)="onOptionPointerDown($event)"
+          (pointerenter)="setHighlighted(query, 'pointer', $event)"
+        >
+          <span data-part="icon" data-part-icon=""></span>
+          <span data-part="label" data-part-label="">{{ t('create', { query: query }) }}</span>
+          <span data-part="indicator" data-part-indicator=""
+            ><span slIcon><svg slGlyph name="plus"></svg></span
+          ></span>
+        </div>
+      } @else if (!loading() && optionCount() === 0) {
+        <div data-part="empty" data-part-empty="">{{ t('empty') }}</div>
+      }
+      <!--
+        The first answer, as the shape of the list that is coming, and only while no option is on
+        screen. A list already drawn stays as it is while the next answer travels, and the ring in
+        the control, or in the sheet's search field, says so.
+      -->
+      @if (loading() && optionCount() === 0) {
+        <div data-part="placeholder" data-part-placeholder="" aria-hidden="true">
+          @for (row of [0, 1, 2]; track row) {
+            <div>
+              <span
+                data-ui="skeleton"
+                data-ui-skeleton=""
+                data-part="root"
+                data-part-root=""
+                data-shape="text"
+                data-loading
+              ></span>
+            </div>
+          }
+        </div>
+      }
+      <div
+        data-part="status"
+        data-part-status=""
+        role="status"
+        aria-live="polite"
+        [attr.data-loading]="loading() ? '' : null"
+      >
+        {{ statusMessage() }}
+      </div>
+    </ng-template>
+
     <ng-template #layer>
       <div
         data-ui="multi-select"
@@ -367,97 +459,102 @@ const same = (a: readonly string[], b: readonly string[]) =>
         [attr.data-size]="resolvedSize()"
         [attr.data-width]="resolvedWidth()"
         [attr.data-open]="isOpen() ? '' : null"
+        [attr.data-presentation]="sheet() ? 'sheet' : 'popover'"
+        [attr.data-sheet]="sheet() ? 'panel' : null"
         [attr.inert]="isOpen() ? null : ''"
       >
-        <div
-          data-part="content"
-          data-part-content=""
-          role="listbox"
-          tabindex="-1"
-          aria-multiselectable="true"
-          [id]="contentId"
-          [attr.aria-label]="ariaLabel() ?? null"
-          [attr.aria-activedescendant]="activeDescendant()"
-          [attr.aria-busy]="loading() ? true : null"
-          [attr.data-loading]="loading() ? '' : null"
-          (keydown)="onListKeyDown($event)"
-        >
-          <!--
-            Every chosen value, whatever the row in the control did with them.
-            It stands from the open on, one line high, so a choice never moves
-            the options. Its chips carry no remove control: focus reaches the
-            listbox and never a control in it, so one would be reachable by
-            pointer and by nothing else.
-          -->
-          <div data-part="chosen" data-part-chosen="">
-            @if (value().length === 0) {
-              <span>{{ t('chosen', { count: 0 }) }}</span>
-            }
-            @for (held of value(); track held) {
-              <span
-                data-ui="tag"
-                data-ui-tag=""
-                data-part="root"
-                data-part-root=""
-                data-size="sm"
-                data-variant="soft"
-              >
-                <span data-part="body" data-part-body="">
-                  <span data-part="label" data-part-label="">{{ labelFor(held) ?? held }}</span>
-                </span>
-              </span>
-            }
-          </div>
-          <ng-content />
-          @if (!loading() && offering(); as query) {
-            <div
-              role="option"
-              data-part="item"
-              data-part-item=""
-              data-create
-              aria-selected="false"
-              [attr.data-value]="query"
-              [id]="optionId(query)"
-              [attr.data-current]="highlightedValue() === query ? '' : null"
-              (click)="onCreateClick(query, $event)"
-              (pointerdown)="onOptionPointerDown($event)"
-              (pointerenter)="setHighlighted(query, 'pointer', $event)"
-            >
-              <span data-part="icon" data-part-icon=""></span>
-              <span data-part="label" data-part-label="">{{ t('create', { query: query }) }}</span>
-              <span data-part="indicator" data-part-indicator=""
-                ><span slIcon><svg slGlyph name="plus"></svg></span
-              ></span>
-            </div>
-          } @else if (!loading() && optionCount() === 0) {
-            <div data-part="empty" data-part-empty="">{{ t('empty') }}</div>
-          }
-          @if (loading()) {
-            <div data-part="placeholder" data-part-placeholder="" aria-hidden="true">
-              @for (row of [0, 1, 2]; track row) {
-                <div>
-                  <span
-                    data-ui="skeleton"
-                    data-ui-skeleton=""
-                    data-part="root"
-                    data-part-root=""
-                    data-shape="text"
-                    data-loading
-                  ></span>
-                </div>
-              }
-            </div>
-          }
+        @if (sheet()) {
+          <div aria-hidden="true" data-part="backdrop" data-part-backdrop=""></div>
           <div
-            data-part="status"
-            data-part-status=""
-            role="status"
-            aria-live="polite"
+            data-part="content"
+            data-part-content=""
+            role="dialog"
+            aria-modal="true"
+            data-search=""
+            data-sheet-panel=""
+            [attr.aria-labelledby]="contentId + '-heading'"
             [attr.data-loading]="loading() ? '' : null"
           >
-            {{ statusMessage() }}
+            <span aria-hidden="true" data-part="grip" data-part-grip=""></span>
+            <div data-part="header" data-part-header="">
+              <div data-part="title" data-part-title="" [id]="contentId + '-heading'">
+                {{ heading() }}
+              </div>
+              <div data-part="search" data-part-search="">
+                <span data-part="search-icon" data-part-search-icon="" aria-hidden="true">
+                  @if (loading()) {
+                    <!-- The answer to the query is travelling: the ring stands where the glass stood. -->
+                    <span data-ui="spinner" data-ui-spinner=""
+                      ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="8.875" />
+                        <circle cx="12" cy="12" r="8.875" pathLength="100" /></svg
+                    ></span>
+                  } @else {
+                    <span slIcon><svg slGlyph name="search"></svg></span>
+                  }
+                </span>
+                <input
+                  type="text"
+                  role="combobox"
+                  data-part="search-input"
+                  data-part-search-input=""
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-expanded="true"
+                  aria-autocomplete="list"
+                  [attr.aria-controls]="contentId"
+                  [attr.aria-activedescendant]="activeDescendant()"
+                  [attr.aria-label]="t('search')"
+                  [placeholder]="t('searchPlaceholder')"
+                  [value]="inputValue()"
+                  (input)="onSheetSearchInput($event)"
+                  (keydown)="onSheetSearchKeyDown($event)"
+                />
+              </div>
+            </div>
+            <div
+              data-part="list"
+              data-part-list=""
+              role="listbox"
+              tabindex="-1"
+              aria-multiselectable="true"
+              [id]="contentId"
+              [attr.aria-activedescendant]="activeDescendant()"
+              [attr.aria-busy]="loading() ? true : null"
+              (keydown)="onListKeyDown($event)"
+            >
+              <ng-container [ngTemplateOutlet]="rows" />
+            </div>
+            <footer data-part="footer" data-part-footer="">
+              <button
+                slButton
+                type="button"
+                fullWidth
+                tone="secondary"
+                variant="outline"
+                (click)="done($event)"
+              >
+                {{ t('done') }}
+              </button>
+            </footer>
           </div>
-        </div>
+        } @else {
+          <div
+            data-part="content"
+            data-part-content=""
+            role="listbox"
+            tabindex="-1"
+            aria-multiselectable="true"
+            [id]="contentId"
+            [attr.aria-label]="ariaLabel() ?? null"
+            [attr.aria-activedescendant]="activeDescendant()"
+            [attr.aria-busy]="loading() ? true : null"
+            [attr.data-loading]="loading() ? '' : null"
+            (keydown)="onListKeyDown($event)"
+          >
+            <ng-container [ngTemplateOutlet]="rows" />
+          </div>
+        }
       </div>
     </ng-template>
   `,
@@ -546,6 +643,8 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   readonly shift = input(undefined, { transform: SlMultiSelect.flag });
   readonly hideWhenDetached = input(undefined, { transform: SlMultiSelect.flag });
   readonly portal = input(undefined, { transform: SlMultiSelect.flag });
+  /** `auto` is a bottom sheet on a phone (`MultiSelectPresentation`). Defaults to the provider, then `auto`. */
+  readonly presentation = input<MultiSelectPresentation | undefined>(undefined);
   readonly fullWidth = input(undefined, { transform: SlMultiSelect.flag });
   readonly disabled = input(undefined, { transform: SlMultiSelect.flag });
   readonly readOnly = input(undefined, { transform: SlMultiSelect.flag });
@@ -598,6 +697,12 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   private ring: ArrowNavigationHandle | null = null;
   private removal: RemovalFocusHandle | null = null;
   private collapse: CollapseHandle | null = null;
+  /** The bottom sheet the layer is on a phone, which outlives the open state by its way out. */
+  private sheetHandle: Sheet | null = null;
+  private sheetPanel: HTMLElement | null = null;
+  /** The sheet gives focus back to the field as its layer goes: a key closed it. */
+  private refocus = false;
+  private readonly phone = signal(false);
   private gate: WidthGateHandle | null = null;
   private disabledByForm = signal<boolean | undefined>(undefined);
 
@@ -618,6 +723,12 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     () => this.chosenOptions() ?? this.defaults.chosenOptions,
   );
   readonly resolvedLoop = computed(() => this.loop() ?? this.defaults.loop);
+  /** The listbox is a bottom sheet: `presentation="auto"`, on a phone. */
+  readonly sheet = computed(
+    () => (this.presentation() ?? this.defaults.presentation) === 'auto' && this.phone(),
+  );
+  /** The words that head the sheet: the label of the control, as a reader hears it. */
+  protected readonly heading = signal('');
   readonly resolvedClearable = computed(() => this.clearable() ?? this.defaults.clearable);
   readonly resolvedFullWidth = computed(() => this.fullWidth() ?? this.defaults.fullWidth);
   readonly resolvedCreatable = computed(() => this.creatable() ?? this.defaults.creatable);
@@ -744,6 +855,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     afterNextRender(() => {
       this.bindRow();
       if (this.resolvedMount() === 'eager' && !this.isOpen()) this.build();
+      destroyRef.onDestroy(watchMedia(SHEET_QUERY, (matches) => this.phone.set(matches)));
     });
 
     /* A value arriving or leaving changes what there is to fit, and which cells
@@ -1140,7 +1252,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
 
   /** Focuses the field after a choice, unless the listbox holds focus: the field would raise the keyboard. */
   focusAfterChoice() {
-    if (this.surfaceNode?.contains(this.host.nativeElement.ownerDocument.activeElement) === true) {
+    if (this.layerNode?.contains(this.host.nativeElement.ownerDocument.activeElement) === true) {
       return;
     }
     this.focus();
@@ -1178,6 +1290,9 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
       return;
     }
 
+    /* A sheet is modal: Tab goes on to its field and its Done. */
+    if (event.key === 'Tab' && this.sheet()) return;
+
     if (event.key === 'Tab') {
       this.focus();
       this.setOpen(false, 'dismiss', event);
@@ -1185,8 +1300,54 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     }
 
     if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      this.focus();
+      if (this.sheet()) this.sheetSearchNode()?.focus({ preventScroll: true });
+      else this.focus();
     }
+  }
+
+  /** The search field of the sheet types into the control's own text. */
+  protected onSheetSearchInput(event: Event) {
+    this.setInputValue((event.target as HTMLInputElement).value, 'keyboard', event);
+  }
+
+  /** The arrows move the highlight and Enter takes it, as in the control's field. */
+  protected onSheetSearchKeyDown(event: KeyboardEvent) {
+    const intents: Partial<Record<string, MoveIntent>> = {
+      ArrowDown: 'next',
+      ArrowUp: 'previous',
+      PageDown: 'pageDown',
+      PageUp: 'pageUp',
+    };
+    const intent = intents[event.key];
+
+    if (intent !== undefined) {
+      event.preventDefault();
+      this.moveHighlight(intent, event);
+      return;
+    }
+
+    if (event.key !== 'Enter') return;
+
+    event.preventDefault();
+    const held = this.highlightedValue();
+    if (held === null || held === this.offering()) {
+      this.commitQuery(event);
+      return;
+    }
+
+    this.toggle(held, 'select', event);
+    this.setInputValue('', 'select', event);
+  }
+
+  /** Done, in the footer of the sheet: the sheet closes on the choices as made. */
+  protected done(event: MouseEvent) {
+    /* A key gives focus back to the field; a touch does not, or the keyboard would rise. */
+    this.refocus = event.detail === 0;
+    this.setOpen(false, 'select', event);
+  }
+
+  private sheetSearchNode(): HTMLInputElement | null {
+    return this.layerNode?.querySelector<HTMLInputElement>("[data-part='search-input']") ?? null;
   }
 
   protected onEditInput(event: Event) {
@@ -1227,10 +1388,10 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   protected onBlur(event: FocusEvent) {
     this.onTouched();
     const next = event.relatedTarget;
-    if (next instanceof Node && this.surfaceNode?.contains(next) === true) return;
+    if (next instanceof Node && this.layerNode?.contains(next) === true) return;
     if (next instanceof Node && this.host.nativeElement.contains(next)) return;
     const began = pressOrigin(this.controlRef().nativeElement.ownerDocument);
-    if (began instanceof Node && this.surfaceNode?.contains(began) === true) return;
+    if (began instanceof Node && this.layerNode?.contains(began) === true) return;
 
     if (this.resolvedCommitOnBlur()) this.commitQuery(event);
     if (this.isOpen()) this.setOpen(false, 'blur', event);
@@ -1493,7 +1654,8 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
 
   private show() {
     this.build();
-    this.position();
+    if (this.sheet()) this.heading.set(controlLabel(this.controlRef().nativeElement));
+    else this.position();
     this.bind();
     this.enter();
   }
@@ -1502,6 +1664,8 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     if (this.view !== null) {
       this.presence?.sync(this.isOpen());
       this.view.detectChanges();
+      /* The sheet and the anchored list are two surfaces: the one drawn now is the one read. */
+      this.surfaceNode = this.layerNode?.querySelector<HTMLElement>("[role='listbox']") ?? null;
       return;
     }
 
@@ -1516,11 +1680,14 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     this.layerNode = this.view.rootNodes.find(
       (node: unknown): node is HTMLElement => node instanceof HTMLElement,
     ) as HTMLElement | null;
-    this.surfaceNode = this.layerNode?.querySelector<HTMLElement>("[data-part='content']") ?? null;
+    this.surfaceNode = this.layerNode?.querySelector<HTMLElement>("[role='listbox']") ?? null;
     if (this.layerNode === null) return;
 
     this.portalRoot.container?.append(this.layerNode);
-    this.presence = createPresence({ present: this.isOpen() });
+    this.presence = createPresence({
+      present: this.isOpen(),
+      onExitComplete: () => this.exited(),
+    });
     this.presence.setNode(this.layerNode);
   }
 
@@ -1551,26 +1718,37 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   private bind() {
     if (this.layerNode === null) return;
 
+    /* The sheet is modal: the page is inert under its scrim, and a press on the scrim is outside. */
+    const sheet = this.sheet();
+    const panel = this.layerNode.querySelector<HTMLElement>('[data-sheet-panel]');
     this.layer = createDismissableLayer(this.layerNode, {
+      back: sheet,
       branches: [this.host.nativeElement],
+      ...(sheet && panel !== null ? { content: panel } : {}),
       escape: this.closeOnEscape() ?? this.defaults.closeOnEscape,
       focusOutside: false,
-      modal: false,
+      modal: sheet,
       outsidePress: this.closeOnOutsidePress() ?? this.defaults.closeOnOutsidePress,
-      scrollLock: false,
+      outsidePressEvent: sheet ? 'click' : 'pointerdown',
+      scrollLock: sheet,
       onDismiss: (request) => {
         /* Escape from a listbox that holds focus returns focus to the field. */
         const active = this.host.nativeElement.ownerDocument.activeElement;
-        if (request.reason === 'escape' && this.layerNode?.contains(active) === true) {
-          this.focus();
-        }
+        const key = request.reason === 'escape' && this.layerNode?.contains(active) === true;
         this.setOpen(
           false,
-          request.reason === 'escape' ? 'escape' : 'outsidePress',
+          request.reason === 'outsidePress' ? 'outsidePress' : 'escape',
           request.source as Event | undefined,
         );
+        /* A sheet gives it back once its layer is gone: focus on an `inert` field is refused. */
+        if (key && sheet) this.refocus = true;
+        else if (key) this.focus();
       },
     });
+
+    /* On a phone the panel moves as every sheet does, one scroll with its list. */
+    if (sheet && panel !== null) this.sheetLayer(this.layerNode, panel).sync(true);
+    else this.dropSheet();
 
     this.observeEnd();
   }
@@ -1596,7 +1774,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     this.recount();
     /* The open a touch asked for: the listbox takes focus, so the keyboard
        does not rise and a hardware key still reaches the list. */
-    if (this.focusList) {
+    if (this.focusList || this.sheet()) {
       this.focusList = false;
       this.surfaceNode?.focus({ preventScroll: true });
     }
@@ -1605,13 +1783,48 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     this.entry = 'none';
   }
 
+  /** A sheet that travels down is taken down once it has gone; anything else goes at once. */
   private hide() {
     this.unbind();
+    this.sheetHandle?.sync(false);
+    if (this.layerNode?.hasAttribute('data-sheet-moving') === true) {
+      this.presence?.sync(false);
+      return;
+    }
+
     if (this.resolvedMount() === 'active') this.teardown();
+  }
+
+  private exited() {
+    if (!this.isOpen() && this.resolvedMount() === 'active') this.teardown();
+  }
+
+  /** The layer is no sheet any longer, or is taken down. */
+  private dropSheet() {
+    this.sheetHandle?.destroy();
+    this.sheetHandle = null;
+    this.sheetPanel = null;
+  }
+
+  /** The sheet on this layer and panel, attached once. */
+  private sheetLayer(layer: HTMLElement, panel: HTMLElement): Sheet {
+    if (this.sheetHandle !== null && this.sheetPanel === panel) return this.sheetHandle;
+
+    this.sheetHandle?.destroy();
+    this.sheetPanel = panel;
+    this.sheetHandle = attachContentSheet(layer, panel, {
+      isOpen: () => untracked(this.isOpen),
+      onClose: () => this.setOpen(false, 'pointer'),
+      onHidden: () => this.presence?.finish(),
+    });
+
+    return this.sheetHandle;
   }
 
   private unbind() {
     this.layer?.destroy();
+    if (this.refocus) this.focus();
+    this.refocus = false;
     this.positioner?.destroy();
     this.observer?.disconnect();
     this.layer = null;
@@ -1620,6 +1833,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   }
 
   private teardown() {
+    this.dropSheet();
     this.unbind();
     this.presence?.destroy();
     this.portalRoot?.release();

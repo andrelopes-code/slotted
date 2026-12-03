@@ -7,6 +7,8 @@ export type CascaderSize = 'sm' | 'md' | 'lg';
 export type CascaderVariant = 'outline' | 'subtle' | 'plain';
 export type CascaderSelectionMode = 'single' | 'multiple';
 export type CascaderExpandOn = 'press' | 'hover';
+/** `auto` draws the tree in a bottom sheet on a phone; `popover` keeps it anchored on every screen. */
+export type CascaderPresentation = 'popover' | 'auto';
 /** A scalar for one choice, a list for many — the shape `tree` and `listbox` settled. */
 export type CascaderValue = string | null | readonly string[];
 
@@ -24,6 +26,7 @@ export interface CascaderDefaults {
   search: boolean;
   clearable: boolean;
   portal: boolean;
+  presentation: CascaderPresentation;
   disabled: boolean;
   readOnly: boolean;
   required: boolean;
@@ -47,6 +50,7 @@ export const CASCADER_FALLBACK: CascaderDefaults = {
   search: false,
   clearable: true,
   portal: true,
+  presentation: 'auto',
   disabled: false,
   readOnly: false,
   required: false,

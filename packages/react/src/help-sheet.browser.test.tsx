@@ -154,7 +154,7 @@ describe('a help note on a phone', () => {
     await vi.waitFor(() => expect(layer()).toBeNull());
   });
 
-  it('keeps a long note under the screen, with its body scrolling', async () => {
+  it('rests a long note under the strip of scrim, its body one scroll with the sheet', async () => {
     render(
       <Popover presentation="auto">
         <PopoverTrigger>Open</PopoverTrigger>
@@ -173,14 +173,16 @@ describe('a help note on a phone', () => {
     );
     await press(document.querySelector('button')!);
     const dialog = layer()!.querySelector<HTMLElement>('[role="dialog"]')!;
-    const body = dialog.querySelector<HTMLElement>('[data-part="body"]')!;
 
     /* Every sheet leaves a strip of scrim four rems tall for the press outside. */
-    expect(dialog.getBoundingClientRect().height).toBeLessThanOrEqual(844 - 64 + 1);
-    expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    expect(dialog.getBoundingClientRect().top).toBeGreaterThanOrEqual(64 - 1);
+    expect(dialog.offsetHeight).toBeGreaterThan(3000);
+    expect(layer()!.hasAttribute('data-sheet-scrolls')).toBe(true);
     expect(dialog.querySelectorAll('[data-part="title"]')).toHaveLength(1);
 
-    await userEvent.click(dialog.querySelector<HTMLElement>('[data-part="close"]')!);
+    await userEvent.click(
+      dialog.querySelector<HTMLElement>('[data-part="footer"] [data-part="close"]')!,
+    );
     await vi.waitFor(() => expect(layer()).toBeNull());
   });
 

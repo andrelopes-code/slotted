@@ -13,6 +13,12 @@ export type CascaderSize = 'sm' | 'md' | 'lg';
 export type CascaderVariant = 'outline' | 'subtle' | 'plain';
 export type CascaderSelectionMode = 'single' | 'multiple';
 export type CascaderExpandOn = 'press' | 'hover';
+/**
+ * `auto`, the default, draws the tree in a bottom sheet on a phone
+ * (`SHEET_QUERY`), one level per screen with a way back, a multiple cascader
+ * ended by Done; `popover` keeps the anchored layer on every screen.
+ */
+export type CascaderPresentation = 'popover' | 'auto';
 /** Which nodes may be committed: the leaves, any node, or the consumer's own rule. */
 export type CascaderSelectable<T> = 'leaf' | 'any' | ((node: T) => boolean);
 
@@ -47,6 +53,7 @@ export interface CascaderDefaults {
   search: boolean;
   clearable: boolean;
   portal: boolean;
+  presentation: CascaderPresentation;
   disabled: boolean;
   readOnly: boolean;
   required: boolean;
@@ -161,6 +168,7 @@ export interface CascaderProps<T = unknown>
   variant?: CascaderVariant | undefined;
   fullWidth?: boolean | undefined;
   portal?: boolean | undefined;
+  presentation?: CascaderPresentation | undefined;
   required?: boolean | undefined;
   invalid?: boolean | undefined;
   separator?: string | undefined;

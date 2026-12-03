@@ -130,6 +130,23 @@ const HEADINGS = [
     selector: '[data-ui-select] > [data-part-content] > [data-part-header] > [data-part-title]',
   },
   {
+    family: 'multi-select',
+    part: 'title',
+    selector:
+      "[data-ui-multi-select][data-presentation='sheet'] [data-part-header] > [data-part-title]",
+  },
+  {
+    family: 'entity-picker',
+    part: 'title',
+    selector:
+      "[data-ui-entity-picker][data-presentation='sheet'] [data-part-header] > [data-part-title]",
+  },
+  {
+    family: 'cascader',
+    part: 'title',
+    selector: "[data-ui-cascader][data-presentation='sheet'] [data-part-bar] > [data-part-title]",
+  },
+  {
     family: 'field-group',
     part: 'legend',
     selector: '[data-ui-field-group] > [data-part-legend] > :is(h1, h2, h3, h4, h5, h6)',
@@ -152,6 +169,7 @@ const NOT_HEADINGS = {
   'chart:tooltip-title': 'names the datum under the pointer',
   'code-block:title': 'is a file name',
   'data-list:title': 'names one item of the list',
+  'entity-picker:error-title': 'is the sentence of a failed search, in the face of the list',
   'event-calendar:event-title': 'names one event',
   'event-calendar:list-day-heading': 'labels one day of the agenda list',
   'media-viewer:heading': 'holds a file name and its position in the bar',

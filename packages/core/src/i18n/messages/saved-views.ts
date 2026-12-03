@@ -18,6 +18,8 @@ export interface SavedViewsMessages {
   readonly label: Message;
   readonly modified: Message;
   readonly name: Message;
+  /** The title of the sheet that names a new view on a phone. */
+  readonly newView: Message;
   readonly rename: Message;
   /** The name of the rename form for one view. */
   readonly renameView: Message<{ name: string }>;
@@ -45,6 +47,7 @@ export const en: SavedViewsMessages = {
   label: 'Views',
   modified: 'Modified',
   name: 'View name',
+  newView: 'New view',
   rename: 'Rename',
   renameView: 'Rename {name}',
   renamed: 'View renamed to {name}',

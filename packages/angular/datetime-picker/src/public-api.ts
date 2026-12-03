@@ -8,6 +8,7 @@ export type {
   DateTimePickerDefaults,
   DateTimePickerHourCycle,
   DateTimePickerPlacement,
+  DateTimePickerPresentation,
   DateTimePickerSize,
   DateTimePickerVariant,
 } from './datetime-picker-defaults';

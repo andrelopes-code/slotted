@@ -117,7 +117,7 @@ Alt+ArrowDown opens the panel from the field and leaves focus in the field, so t
 
 ## Narrow screens
 
-Under 760 pixels, the panel shows the month or the clock, one at a time. The day and the time stay written at the head of each, and a press on a head brings its part; a press on a day moves to the clock. The shortcuts become a strip. Under 480 pixels on a touch screen, the panel opens as a sheet attached to the bottom of the viewport, and the positioner carries `data-presentation="sheet"`.
+Under 760 pixels, the panel shows the month or the clock, one at a time. The day and the time stay written at the head of each, and a press on a head brings its part; a press on a day moves to the clock. The shortcuts become a strip. Under 480 pixels on a touch screen, the panel opens as a sheet attached to the bottom of the viewport, and the positioner carries `data-presentation="sheet"`. The sheet is the default, `presentation="auto"`. `presentation="popover"` keeps the anchored panel on a phone too, and `DateTimePickerDefaultsProvider` in React or `provideDateTimePickerDefaults` in Angular sets it once for the application.
 
 <Example name="narrow" />
 

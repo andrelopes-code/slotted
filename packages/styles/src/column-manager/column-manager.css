@@ -71,7 +71,7 @@
    * the popover's lg measure is the cap around it, and the positioner's room
    * the cap around that.
    */
-  [data-ui-column-manager][data-presentation='popover'] {
+  [data-ui-column-manager]:is([data-presentation='popover'], [data-presentation='auto']) {
     /* The layer sizes to its content, so a percentage here would read a
        width the root itself decides. The positioner's room, less the layer's
        own inset, is the cap a narrow viewport needs. */
@@ -89,6 +89,44 @@
 
   [data-ui-column-manager][data-presentation='inline'] {
     inline-size: 100%;
+  }
+
+  /**
+   * `presentation="auto"` on a phone: the popover's bottom sheet holds the
+   * root, the sheet's width. The rows scroll with the sheet, one scroll, and
+   * the footer sticks to the foot of the screen over them, its actions in
+   * reach wherever the list stands, the home indicator under it.
+   */
+  [data-presentation='sheet'][data-sheet] > [data-part-content] > [data-ui-column-manager] {
+    inline-size: auto;
+  }
+
+  [data-presentation='sheet'][data-sheet]
+    > [data-part-content]
+    > [data-ui-column-manager]
+    > [data-part-list] {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  [data-presentation='sheet'][data-sheet]
+    > [data-part-content]
+    > [data-ui-column-manager]
+    > [data-part-footer] {
+    /* Later than the rows, so drawn over them with no layer of its own. */
+    position: sticky;
+    /* A close slides the panel with a transform sticky positioning ignores (`sheet/sheet.css`). */
+    inset-block-end: calc(0px - var(--slotted-sheet-travel, 0px));
+    padding-block-end: calc(var(--_inset) + env(safe-area-inset-bottom, 0px));
+    background: var(--_sheet-surface);
+  }
+
+  [data-presentation='sheet'][data-sheet]
+    > [data-part-content]
+    > [data-ui-column-manager]
+    > [data-part-footer]
+    > * {
+    min-block-size: var(--slotted-target-comfortable, 44px);
   }
 
   [data-ui-column-manager] > [data-part-header] {

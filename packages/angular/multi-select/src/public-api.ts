@@ -20,6 +20,7 @@ export type {
   MultiSelectOptionGroup,
   MultiSelectOptionValue,
   MultiSelectOverflow,
+  MultiSelectPresentation,
   MultiSelectRefuseCause,
   MultiSelectSide,
   MultiSelectSize,

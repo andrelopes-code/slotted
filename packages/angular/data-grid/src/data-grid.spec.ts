@@ -462,7 +462,12 @@ describe('SlDataGrid', () => {
     const input = panel.querySelector<HTMLInputElement>('[data-part="filter-operand"] input')!;
     type(input, 'au');
     expect(host.queryRequests).toHaveLength(0);
-    [...panel.querySelectorAll<HTMLButtonElement>('button')]
+    /* Clear and Apply are the popover's footer, beside the panel: a sheet draws no Close. */
+    const footer = panel
+      .closest('[data-part="content"]')!
+      .querySelector<HTMLElement>(':scope > [data-part="footer"]')!;
+    expect(footer.querySelector('[data-part="filter-actions"]')).not.toBeNull();
+    [...footer.querySelectorAll<HTMLButtonElement>('button')]
       .find((button) => button.textContent?.trim() === 'Apply')!
       .click();
     await settle();

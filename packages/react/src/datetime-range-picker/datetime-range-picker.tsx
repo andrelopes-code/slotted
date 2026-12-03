@@ -80,6 +80,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
     open,
     options,
     placement: _placement,
+    presentation: _presentation,
     position: _position,
     presets,
     readOnly: _readOnly,
@@ -127,6 +128,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
     onOpenChange,
     open,
     placement: config.placement,
+    presentation: config.presentation,
     rootRef,
   });
   const panel = useDateTimeRangePanel({

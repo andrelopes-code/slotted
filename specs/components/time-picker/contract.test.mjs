@@ -81,3 +81,12 @@ test('dismisses through the one layer stack, as every overlay family does', () =
   assert.equal(contract.layer.modal, false);
   assert.ok(contract.core.includes('@slotted/core/dismissable-layer'));
 });
+
+test('is a bottom sheet on a phone by default, and an application keeps it anchored once', () => {
+  assert.deepEqual(contract.presentation.values, ['auto', 'popover']);
+  assert.equal(contract.presentation.default, 'auto');
+  assert.deepEqual(contract.resolution.presentation, ['prop', 'defaults', 'auto']);
+  assert.equal(contract.members.timePicker.defaults.presentation, 'auto');
+  assert.match(contract.presentation.configuration, /TimePickerDefaultsProvider/);
+  assert.match(contract.presentation.configuration, /provideTimePickerDefaults/);
+});

@@ -24,6 +24,9 @@ export type DateTimePickerHourCycle = DateTimeFieldHourCycle;
 export type DateTimePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type DateTimePickerPresentation = 'auto' | 'popover';
+
 /** What `renderSlot` is handed: one whole time, and the day it is a time of. */
 export interface DateTimePickerSlotState extends ClockSlotState {
   /** The day in the draft, `null` before one is chosen. */
@@ -38,6 +41,7 @@ export interface DateTimePickerDefaults {
   granularity: TimeGranularity;
   hourCycle: DateTimePickerHourCycle | undefined;
   placement: DateTimePickerPlacement;
+  presentation: DateTimePickerPresentation;
   size: DateTimePickerSize;
   /** Seconds between two offered times. */
   step: number;
@@ -132,6 +136,8 @@ export interface DateTimePickerProps extends Omit<
   size?: DateTimePickerSize | undefined;
   variant?: DateTimePickerVariant | undefined;
   placement?: DateTimePickerPlacement | undefined;
+  /** `auto` is a bottom sheet on a phone (`DateTimePickerPresentation`). Defaults to the provider, then `auto`. */
+  presentation?: DateTimePickerPresentation | undefined;
   /**
    * Whether the panel keeps a draft until Apply. `false` writes a whole moment
    * on every press, and closes on the one that completes it. Defaults to `true`.

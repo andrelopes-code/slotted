@@ -9,6 +9,12 @@ export type MultiSelectAlign = 'start' | 'center' | 'end';
 export type MultiSelectWidth = 'anchor' | 'content';
 export type MultiSelectMount = 'active' | 'lazy' | 'eager';
 export type MultiSelectStrategy = 'absolute' | 'fixed';
+/**
+ * `auto`, the default, draws the listbox in a bottom sheet on a phone
+ * (`SHEET_QUERY`), headed by the field's label and a search field, ended by
+ * Done; `popover` keeps the anchored list on every screen.
+ */
+export type MultiSelectPresentation = 'popover' | 'auto';
 
 /** Which gestures open the popup besides the trigger and the arrows. */
 export type MultiSelectOpenOn = 'input' | 'focus' | 'manual';
@@ -107,6 +113,7 @@ export interface MultiSelectDefaults {
   openOn: MultiSelectOpenOn;
   overflow: MultiSelectOverflow;
   portal: boolean;
+  presentation: MultiSelectPresentation;
   readOnly: boolean;
   reorderable: boolean;
   required: boolean;

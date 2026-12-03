@@ -61,6 +61,8 @@ Pass `value` to own the run: `onValueChange` in React and `valueChange` in Angul
 
 <Example name="appearance" />
 
+Under 480 pixels on a touch screen the panel opens as a modal bottom sheet, with `presentation="auto"`, the default. `presentation="popover"` keeps the anchored panel on a phone too, and `DateTimeRangePickerDefaultsProvider` in React or `provideDateTimeRangePickerDefaults` in Angular sets it once for the application.
+
 ## States
 
 `disabled` answers no key and no press. `readOnly` keeps the run readable and refuses changes. `required` marks a value the form needs, and a required picker draws no clear button. `invalid` states the error from the consumer, and a run that fails a rule is invalid without it, as the second picker of the limits shows. A field around the picker supplies the error text.

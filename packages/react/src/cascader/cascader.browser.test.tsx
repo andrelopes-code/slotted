@@ -31,7 +31,7 @@ describe('a cascader far down a page', () => {
     render(
       <div>
         <div style={{ blockSize: 2400 }} />
-        <Cascader aria-label="Place" defaultValue="p9-a" {...hierarchy} />
+        <Cascader aria-label="Place" defaultValue="p9-a" presentation="popover" {...hierarchy} />
         <div style={{ blockSize: 2400 }} />
       </div>,
     );
@@ -64,7 +64,7 @@ describe('an open cascader', () => {
     };
     window.addEventListener('error', listen);
     try {
-      render(<Cascader aria-label="Place" {...hierarchy} />);
+      render(<Cascader aria-label="Place" presentation="popover" {...hierarchy} />);
       await userEvent.click(screen.getByRole('combobox', { name: 'Place' }));
       await new Promise((resolve) => setTimeout(resolve, 500));
 

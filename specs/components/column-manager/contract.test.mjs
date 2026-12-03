@@ -84,10 +84,10 @@ test('models the column state and the layer, each with its reasons', () => {
   assert.match(contract.request.reset, /clear/);
 });
 
-test('offers three presentations and two apply policies, with their defaults', () => {
-  assert.deepEqual(contract.axes.presentation, ['popover', 'drawer', 'inline']);
+test('offers four presentations and two apply policies, with their defaults', () => {
+  assert.deepEqual(contract.axes.presentation, ['auto', 'popover', 'drawer', 'inline']);
   assert.deepEqual(contract.axes.apply, ['live', 'confirm']);
-  assert.deepEqual(member.defaults, { presentation: 'popover', apply: 'live', open: false });
+  assert.deepEqual(member.defaults, { presentation: 'auto', apply: 'live', open: false });
   assert.deepEqual(contract.provides.columnManagerDefaults, ['presentation', 'apply']);
   assert.match(contract.composes.join(' '), /popover/);
   assert.match(contract.composes.join(' '), /drawer/);

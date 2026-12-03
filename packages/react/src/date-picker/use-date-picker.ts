@@ -18,6 +18,7 @@ type ConfigProps = Pick<
   | 'disabled'
   | 'locale'
   | 'placement'
+  | 'presentation'
   | 'readOnly'
   | 'required'
   | 'selectionMode'
@@ -46,6 +47,7 @@ export function useDatePickerConfig(props: ConfigProps) {
     fieldInvalid: field?.invalid,
     locale: props.locale ?? appLocale,
     placement: props.placement ?? defaults.placement,
+    presentation: props.presentation ?? defaults.presentation,
     readOnly,
     required: props.required ?? field?.required,
     selectionMode,

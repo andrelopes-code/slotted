@@ -2,6 +2,7 @@ import '@slotted/styles/entity-picker/entity-picker.css';
 import '@slotted/styles/tag/tag.css';
 import '@slotted/styles/spinner/spinner.css';
 import '@slotted/styles/skeleton/skeleton.css';
+import '@slotted/styles/sheet/sheet.css';
 
 import {
   CREATE_OPTION,
@@ -14,6 +15,7 @@ import {
   localEntitySource,
   offersCreation,
 } from '@slotted/core/entity-picker';
+import { SHEET_QUERY } from '@slotted/core/extent';
 import type {
   Entity,
   EntityCache,
@@ -47,6 +49,7 @@ import type { MutableRefObject } from 'react';
 
 import { useField } from '../field';
 import { useLocale, useMessages } from '../i18n';
+import { useMediaQuery } from '../picker-panel/use-media-query';
 import { useEntityPickerDefaults } from './entity-picker-defaults';
 import { EntityPickerControl } from './entity-picker-control';
 import { EntityPickerPopup } from './entity-picker-popup';
@@ -122,6 +125,8 @@ export interface EntityPickerContextValue {
   setInputNode: (node: HTMLInputElement | null) => void;
   setOpen: (open: boolean, reason: EntityPickerOpenReason, source?: unknown) => void;
   setScope: (scope: string | null, reason: ChangeReason, source?: unknown) => void;
+  /** The list is a bottom sheet: `presentation="auto"`, on a phone. */
+  sheet: boolean;
   setTyped: (text: string, source?: unknown) => void;
   settle: (source?: unknown) => void;
   revert: (source?: unknown) => void;
@@ -227,6 +232,7 @@ export function EntityPicker(props: EntityPickerProps) {
     openOn,
     overflow,
     portal,
+    presentation,
     readOnly,
     recent = EMPTY,
     required,
@@ -699,14 +705,15 @@ export function EntityPicker(props: EntityPickerProps) {
   // ── What the popup shows ───────────────────────────────────────────────
 
   const search = searchState ?? session.state;
-  const results = search.answered || search.status === 'loading' ? search.items : EMPTY;
   const sections = entitySections({
     query,
     scope: currentScope,
     chosen: multiple ? cache.pick(currentIds) : EMPTY,
     favorites,
     recent,
-    results: search.status === 'error' || search.status === 'short' ? search.items : results,
+    /* The last answer stays while the next query waits and travels: a list emptied on each
+       keystroke left the reader in front of nothing, and the answer landed from nowhere. */
+    results: search.items,
     searchedEmpty: resolvedMinQuery === 0,
     labels: {
       chosen: t('chosen'),
@@ -746,6 +753,10 @@ export function EntityPicker(props: EntityPickerProps) {
           { key: RETRY_OPTION, disabled: false },
         ]
       : records;
+
+  const sheet = useMediaQuery(
+    (presentation ?? defaults.presentation) === 'auto' ? SHEET_QUERY : null,
+  );
 
   const context: EntityPickerContextValue = {
     activate,
@@ -796,6 +807,7 @@ export function EntityPicker(props: EntityPickerProps) {
     setInputNode,
     setOpen,
     setScope,
+    sheet,
     setTyped,
     settle,
     side: side ?? defaults.side,

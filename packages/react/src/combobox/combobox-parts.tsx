@@ -794,12 +794,13 @@ export function ComboboxContent({
             {empty ?? combobox.t('empty')}
           </div>
         ) : null}
-        {combobox.loading ? (
+        {combobox.loading && count === 0 ? (
           /*
-            The wait, as the shape of the list that is coming: three rows the
-            height of an option, drawn by `skeleton` (SL6/CB5). Hidden from
-            assistive technology — the status row below is the live region and
-            it already says what is happening.
+            The first answer, as the shape of the list that is coming: three
+            rows the height of an option, drawn by `skeleton` (SL6/CB5), and
+            only while no option is on screen. A list already drawn stays as it
+            is while the next answer travels, and the control's ring says so.
+            Hidden from assistive technology: the status row is the live region.
           */
           <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
             {[0, 1, 2].map((row) => (

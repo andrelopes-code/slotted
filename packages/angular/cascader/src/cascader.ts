@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -27,14 +28,18 @@ import {
 import type { EmbeddedViewRef } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular/forms';
+import { SlButton } from '@slotted/angular/button';
+import { SlField } from '@slotted/angular/field';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
-import { cascaderFit, cascaderMeasure, pathTo } from '@slotted/core/cascader';
+import { cascaderBack, cascaderFit, cascaderMeasure, pathTo } from '@slotted/core/cascader';
 import type { CascaderCheckedStrategy, CascaderLayoutAxis } from '@slotted/core/cascader';
 import { revealWithin } from '@slotted/core/collection';
 import type { TreeCollection } from '@slotted/core/collection';
 import { cascaderMessages, type CascaderMessages, type PartialMessages } from '@slotted/core/i18n';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
+import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
+import type { Sheet } from '@slotted/core/extent';
 import { createWidthGate } from '@slotted/core/measure';
 import type { WidthGateHandle } from '@slotted/core/measure';
 import { createCollapse, leadChipRoom } from '@slotted/core/overflow';
@@ -45,6 +50,7 @@ import type { PortalRootHandle } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
+import { controlLabel } from '@slotted/core/text';
 import { createTypeahead, isPrintable } from '@slotted/core/typeahead';
 import type { TypeaheadHandle } from '@slotted/core/typeahead';
 
@@ -52,6 +58,7 @@ import { SlCascaderBody, SlCascaderNode } from './cascader-body';
 import { injectCascaderDefaults } from './cascader-defaults';
 import type {
   CascaderExpandOn,
+  CascaderPresentation,
   CascaderSelectionMode,
   CascaderSize,
   CascaderValue,
@@ -158,7 +165,9 @@ abstract class CascaderBase<T> {
   private readonly inForceLocale = injectLocale();
   /** The locale the search compares and marks in: the `locale` input, or the language in force. */
   protected readonly resolvedLocale = computed(() => this.locale() ?? this.inForceLocale());
-  protected readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
+  protected readonly resolvedSize = computed(
+    () => this.size() ?? this.fieldSize() ?? this.defaults.size,
+  );
   protected readonly resolvedSeparator = computed(
     () => this.separator() ?? this.defaults.separator,
   );
@@ -185,7 +194,7 @@ abstract class CascaderBase<T> {
     multiple: computed(() => (this.selectionMode() ?? this.defaults.selectionMode) === 'multiple'),
     selectable: computed(() => this.selectable() ?? this.defaults.selectable),
     checkedStrategy: computed(() => this.checkedStrategy() ?? this.defaults.checkedStrategy),
-    layout: computed(() => this.layout() ?? this.defaults.layout),
+    layout: computed(() => (this.drills() ? 'drill' : (this.layout() ?? this.defaults.layout))),
     search: computed(() => this.search() ?? this.defaults.search),
     maxColumns: computed(() => this.maxColumns() ?? this.defaults.maxColumns),
     maxCrumbs: computed(() => this.maxCrumbs() ?? this.defaults.maxCrumbs),
@@ -206,6 +215,16 @@ abstract class CascaderBase<T> {
   });
 
   protected readonly nodeId = (key: string) => `${this.identifier}-node-${encodeURIComponent(key)}`;
+
+  /** The size of the field around the control; the panel stands in no field. */
+  protected fieldSize(): CascaderSize | undefined {
+    return undefined;
+  }
+
+  /** Whether the tree is drawn one level at a time whatever the layout axis says: a sheet's. */
+  protected drills(): boolean {
+    return false;
+  }
 
   private typeaheadHandle: TypeaheadHandle | null = createTypeahead({ timeout: 500 });
 
@@ -263,11 +282,12 @@ abstract class CascaderBase<T> {
   selector: 'sl-cascader',
   standalone: true,
   exportAs: 'slCascader',
-  imports: [NgTemplateOutlet, SlCascaderBody, SlGlyph, SlIcon],
+  imports: [NgTemplateOutlet, SlButton, SlCascaderBody, SlGlyph, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrls: [
     '../../../styles/src/cascader/cascader.css',
+    '../../../styles/src/sheet/sheet.css',
     '../../../styles/src/tag/tag.css',
     '../../../styles/src/skeleton/skeleton.css',
     '../../../styles/src/spinner/spinner.css',
@@ -307,8 +327,10 @@ abstract class CascaderBase<T> {
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="open() ? (engineSearch() ? contentId : treeId) : null"
       [attr.aria-activedescendant]="triggerActiveDescendant()"
+      [id]="field?.ids()?.control ?? null"
       [attr.aria-label]="ariaLabel() ?? null"
-      [attr.aria-labelledby]="ariaLabel() === undefined ? (ariaLabelledBy() ?? null) : null"
+      [attr.aria-labelledby]="labelledBy()"
+      [attr.aria-describedby]="field?.describedBy() ?? null"
       [attr.aria-readonly]="readOnlyState() ? true : null"
       [attr.aria-required]="resolvedRequired() ? true : null"
       [attr.aria-invalid]="resolvedInvalid() ? true : null"
@@ -418,6 +440,48 @@ abstract class CascaderBase<T> {
       }
     }
 
+    <!-- The search row: the anchored surface's first row, or the sheet's field under its title. -->
+    <ng-template #searchRow>
+      <div data-part="search" data-part-search="">
+        <span slIcon><svg slGlyph name="search"></svg></span>
+        <input
+          data-part="search-input"
+          data-part-search-input=""
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="true"
+          [attr.aria-controls]="treeId"
+          [attr.aria-label]="t('search')"
+          [attr.aria-activedescendant]="
+            engine.activeKey === null ? null : nodeId(engine.activeKey!)
+          "
+          [placeholder]="t('searchPlaceholder')"
+          [value]="searchValue()"
+          (input)="onSearchInput($event)"
+          (keydown)="onKey($event, true)"
+        />
+      </div>
+    </ng-template>
+
+    <ng-template #body>
+      <sl-cascader-body
+        [engine]="engine"
+        [nodeId]="nodeId"
+        [treeId]="treeId"
+        [focusable]="sheet()"
+        [label]="ariaLabel()"
+        [labelledBy]="labelledBy() ?? undefined"
+        [separator]="resolvedSeparator()"
+        [expandOn]="resolvedExpandOn()"
+        [hoverDelay]="resolvedHoverDelay()"
+        [nodeTemplate]="nodeTemplate()?.template"
+        [getDescription]="getDescription()"
+        [locale]="resolvedLocale()"
+        (retry)="retry.emit($event)"
+        (treeKeydown)="onKey($event, false)"
+      />
+    </ng-template>
+
     <ng-template #layer>
       <div
         data-ui="cascader"
@@ -427,52 +491,74 @@ abstract class CascaderBase<T> {
         [attr.data-layout]="engine.layout()"
         [attr.data-size]="resolvedSize()"
         [attr.data-selection]="engine.multiple ? 'multiple' : null"
-        [attr.data-open]="open() && positioned() ? '' : null"
+        [attr.data-open]="open() && (positioned() || sheet()) ? '' : null"
+        [attr.data-presentation]="sheet() ? 'sheet' : 'popover'"
+        [attr.data-sheet]="sheet() ? 'panel' : null"
         [attr.inert]="open() ? null : ''"
       >
-        <div
-          data-part="content"
-          data-part-content=""
-          [id]="contentId"
-          [attr.role]="engineSearch() ? 'dialog' : null"
-          [attr.aria-label]="engineSearch() ? (ariaLabel() ?? t('search')) : null"
-        >
-          @if (engineSearch()) {
-            <div data-part="search" data-part-search="">
-              <span slIcon><svg slGlyph name="search"></svg></span>
-              <input
-                data-part="search-input"
-                data-part-search-input=""
-                role="combobox"
-                aria-autocomplete="list"
-                aria-expanded="true"
-                [attr.aria-controls]="treeId"
-                [attr.aria-label]="t('search')"
-                [attr.aria-activedescendant]="
-                  engine.activeKey === null ? null : nodeId(engine.activeKey!)
-                "
-                [placeholder]="t('searchPlaceholder')"
-                [value]="searchValue()"
-                (input)="onSearchInput($event)"
-                (keydown)="onKey($event, true)"
-              />
+        @if (sheet()) {
+          <div aria-hidden="true" data-part="backdrop" data-part-backdrop=""></div>
+          <div
+            data-part="content"
+            data-part-content=""
+            role="dialog"
+            aria-modal="true"
+            data-sheet-panel=""
+            [id]="contentId"
+            [attr.aria-labelledby]="contentId + '-heading'"
+          >
+            <span aria-hidden="true" data-part="grip" data-part-grip=""></span>
+            <div data-part="header" data-part-header="">
+              <div data-part="bar" data-part-bar="">
+                @if (back(); as up) {
+                  <button
+                    type="button"
+                    data-part="back"
+                    data-part-back=""
+                    [attr.aria-label]="up.label"
+                    (click)="engine.goTo(up.key, 'pointer', $event)"
+                  >
+                    <span slIcon directional><svg slGlyph name="chevron-left"></svg></span>
+                  </button>
+                }
+                <div data-part="title" data-part-title="" [id]="contentId + '-heading'">
+                  {{ heading() }}
+                </div>
+              </div>
+              @if (engineSearch()) {
+                <ng-container [ngTemplateOutlet]="searchRow" />
+              }
             </div>
-          }
-          <sl-cascader-body
-            [engine]="engine"
-            [nodeId]="nodeId"
-            [treeId]="treeId"
-            [label]="ariaLabel()"
-            [labelledBy]="ariaLabelledBy()"
-            [separator]="resolvedSeparator()"
-            [expandOn]="resolvedExpandOn()"
-            [hoverDelay]="resolvedHoverDelay()"
-            [nodeTemplate]="nodeTemplate()?.template"
-            [getDescription]="getDescription()"
-            [locale]="resolvedLocale()"
-            (retry)="retry.emit($event)"
-          />
-        </div>
+            <ng-container [ngTemplateOutlet]="body" />
+            @if (engine.multiple) {
+              <footer data-part="footer" data-part-footer="">
+                <button
+                  slButton
+                  type="button"
+                  fullWidth
+                  tone="secondary"
+                  variant="outline"
+                  (click)="setOpen(false, 'select', $event)"
+                >
+                  {{ t('done') }}
+                </button>
+              </footer>
+            }
+          </div>
+        } @else {
+          <div
+            data-part="content"
+            data-part-content=""
+            [id]="contentId"
+            [attr.role]="engineSearch() ? 'dialog' : null"
+            [attr.aria-label]="engineSearch() ? (ariaLabel() ?? t('search')) : null"
+          >
+            @if (engineSearch()) {
+              <ng-container [ngTemplateOutlet]="searchRow" />
+            }
+            <ng-container [ngTemplateOutlet]="body" />
+          </div>
+        }
       </div>
     </ng-template>
   `,
@@ -501,6 +587,8 @@ export class SlCascader<T = unknown>
     transform: (given: boolean | string | undefined) =>
       given === undefined ? undefined : booleanAttribute(given),
   });
+  /** `auto` draws the tree in a bottom sheet on a phone (`CascaderPresentation`). Defaults to the provider, then `auto`. */
+  readonly presentation = input<CascaderPresentation | undefined>(undefined);
   readonly disabled = input(undefined, {
     transform: (given: boolean | string | undefined) =>
       given === undefined ? undefined : booleanAttribute(given),
@@ -522,19 +610,54 @@ export class SlCascader<T = unknown>
   readonly valueTemplate = input<TemplateRef<{ $implicit: readonly T[] }> | undefined>(undefined);
 
   protected readonly contentId = `${this.identifier}-content`;
+  /** The field around the control: its label names the trigger, and its state is the default. */
+  protected readonly field = inject(SlField, { optional: true });
   private readonly disabledByForm = signal(false);
   protected readonly resolvedDisabled = computed(
-    () => this.disabled() ?? (this.disabledByForm() || this.defaults.disabled),
+    () =>
+      this.disabled() ??
+      (this.disabledByForm() || (this.field?.disabled() ?? this.defaults.disabled)),
   );
-  protected readonly readOnlyState = () => this.readOnly() ?? this.defaults.readOnly;
-  protected readonly resolvedRequired = computed(() => this.required() ?? this.defaults.required);
-  protected readonly resolvedInvalid = computed(() => this.invalid() ?? this.defaults.invalid);
+  protected readonly readOnlyState = () =>
+    this.readOnly() ?? this.field?.readOnly() ?? this.defaults.readOnly;
+  protected readonly resolvedRequired = computed(
+    () => this.required() ?? this.field?.required() ?? this.defaults.required,
+  );
+  protected readonly resolvedInvalid = computed(
+    () => this.invalid() ?? this.field?.invalid() ?? this.defaults.invalid,
+  );
+  protected readonly labelledBy = computed(() =>
+    this.ariaLabel() === undefined
+      ? (this.ariaLabelledBy() ?? this.field?.ids().label ?? null)
+      : null,
+  );
   protected readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
   protected readonly resolvedFullWidth = computed(
     () => this.fullWidth() ?? this.defaults.fullWidth,
   );
   protected readonly engineSearch = computed(() => this.search() ?? this.defaults.search);
   protected readonly positioned = signal(false);
+
+  /** The screen is a phone's: `SHEET_QUERY`, read once the component is in a document. */
+  private readonly phone = signal(false);
+  /** The tree is a bottom sheet: `presentation="auto"`, on a phone. */
+  readonly sheet = computed(
+    () => (this.presentation() ?? this.defaults.presentation) === 'auto' && this.phone(),
+  );
+  /** The words that head the sheet: the label of the control, as a reader hears it. */
+  protected readonly heading = signal('');
+  /** One level up, named for a reader, while the sheet shows a level below the roots. */
+  protected readonly back = computed(() => {
+    if (!this.sheet()) return null;
+
+    const view = this.engine.view();
+    const up = view.searching ? null : cascaderBack(view.crumbs);
+    if (up === null) return null;
+
+    const label = up.key === undefined ? this.t('root') : this.engine.labelOf(up.key);
+
+    return { key: up.key, label: this.t('back', { label }) };
+  });
 
   protected readonly triggerActiveDescendant = computed(() =>
     this.open() && !this.engineSearch() && this.activeKey() !== null
@@ -590,14 +713,18 @@ export class SlCascader<T = unknown>
   private positioner: PositionerHandle | null = null;
   private layer: DismissableLayerHandle | null = null;
   private layerNode: HTMLElement | null = null;
+  /** The bottom sheet the layer is on a phone, which outlives the open state by its way out. */
+  private sheetHandle: Sheet | null = null;
+  private sheetPanel: HTMLElement | null = null;
   private onChange: (value: CascaderValue) => void = () => undefined;
   protected onTouched: () => void = () => undefined;
 
   constructor() {
     super();
+    /* A sheet gives focus back once its layer is gone: focus on an `inert` trigger is refused. */
     this.engine.onCommitted = () => {
       this.setOpen(false, 'select');
-      this.triggerRef().nativeElement.focus({ preventScroll: true });
+      if (!this.sheet()) this.focus();
     };
 
     /* The forms API hears every value the family commits. */
@@ -623,9 +750,14 @@ export class SlCascader<T = unknown>
       untracked(() => this.collapse?.refresh());
     });
 
-    inject(DestroyRef).onDestroy(() => {
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => {
       this.collapse?.destroy();
       this.widthGate?.destroy();
+    });
+
+    afterNextRender(() => {
+      destroyRef.onDestroy(watchMedia(SHEET_QUERY, (matches) => this.phone.set(matches)));
     });
 
     let wasOpen = false;
@@ -662,7 +794,8 @@ export class SlCascader<T = unknown>
 
     afterRenderEffect(() => {
       void this.activeKey();
-      this.scrollActive(this.layerNode);
+      /* A sheet scrolls as one with its layer, which the sheet's own travel moves. */
+      this.scrollActive(this.sheet() ? null : this.layerNode);
     });
 
     /* The layout is read from the room the first placement measures, so on
@@ -684,6 +817,15 @@ export class SlCascader<T = unknown>
 
   focus() {
     this.triggerRef().nativeElement.focus({ preventScroll: true });
+  }
+
+  protected override fieldSize(): CascaderSize | undefined {
+    return this.field?.size();
+  }
+
+  /* A sheet draws one level per screen, the drill layout, whatever the anchored layer takes. */
+  protected override drills(): boolean {
+    return this.sheet();
   }
 
   /** Shows the level that holds the value, as opening does. */
@@ -759,7 +901,8 @@ export class SlCascader<T = unknown>
   protected onKey(event: KeyboardEvent, fromSearch: boolean) {
     if (this.resolvedDisabled()) return;
     if (event.key === 'Tab') {
-      if (this.open()) this.setOpen(false, 'blur', event);
+      /* A sheet is modal: Tab goes on to its field, its way back and its Done. */
+      if (this.open() && !this.sheet()) this.setOpen(false, 'blur', event);
       return;
     }
     if (!this.open()) {
@@ -770,6 +913,13 @@ export class SlCascader<T = unknown>
       return;
     }
     if (event.key === 'Escape') return;
+    /* In a sheet the tree holds focus, and a character goes on to the search field. */
+    if (this.sheet() && !fromSearch && this.engineSearch() && isPrintable(event.key, false)) {
+      this.layerNode
+        ?.querySelector<HTMLInputElement>("[data-part='search-input']")
+        ?.focus({ preventScroll: true });
+      return;
+    }
     if (!fromSearch && !this.engineSearch() && this.typeahead(event.key, event)) {
       event.preventDefault();
       return;
@@ -803,6 +953,47 @@ export class SlCascader<T = unknown>
     }
     const node = this.layerNode;
     if (node === null) return;
+
+    if (this.sheet()) this.showSheet(node);
+    else this.showAnchored(node);
+  }
+
+  /** The tree as a bottom sheet over the page, modal, headed by the control's label. */
+  private showSheet(node: HTMLElement) {
+    this.engine.reveal();
+    this.view?.detectChanges();
+    this.heading.set(controlLabel(this.triggerRef().nativeElement));
+
+    const panel = node.querySelector<HTMLElement>('[data-sheet-panel]');
+    this.layer = createDismissableLayer(node, {
+      back: true,
+      branches: [this.host],
+      ...(panel === null ? {} : { content: panel }),
+      escape: true,
+      focusOutside: false,
+      modal: true,
+      outsidePress: true,
+      outsidePressEvent: 'click',
+      scrollLock: true,
+      onDismiss: (request) => {
+        const source = request.source as Event | undefined;
+        if (request.reason === 'escape' && this.engine.query !== '') {
+          this.engine.setQuery('', 'clear', source);
+          return;
+        }
+        this.setOpen(false, request.reason === 'escape' ? 'escape' : 'outsidePress', source);
+      },
+    });
+
+    /* The panel moves as every sheet does, one scroll with its tree. */
+    if (panel !== null) this.sheetLayer(node, panel).sync(true);
+
+    /* The tree holds focus, so the keyboard stays down until a touch on the search field. */
+    node.querySelector<HTMLElement>("[role='tree']")?.focus({ preventScroll: true });
+  }
+
+  private showAnchored(node: HTMLElement) {
+    this.dropSheet();
 
     const surface = node.querySelector<HTMLElement>("[data-part='content']");
     if (surface !== null) {
@@ -863,17 +1054,49 @@ export class SlCascader<T = unknown>
     }
   }
 
+  /** A sheet that travels down is taken down once it has gone; anything else goes at once. */
   private hide() {
+    const sheet = this.sheetHandle !== null;
     this.positioned.set(false);
+    /* The layer first: focus given back to an `inert` trigger is refused. */
     this.layer?.destroy();
     this.positioner?.destroy();
     this.layer = null;
     this.positioner = null;
+    if (sheet) this.focus();
     this.engine.setQuery('', 'clear');
+    this.sheetHandle?.sync(false);
+    if (this.layerNode?.hasAttribute('data-sheet-moving') ?? false) return;
+
     this.teardown();
   }
 
+  /** The layer is no sheet any longer, or is taken down. */
+  private dropSheet() {
+    this.sheetHandle?.destroy();
+    this.sheetHandle = null;
+    this.sheetPanel = null;
+  }
+
+  /** The sheet on this layer and panel, attached once. */
+  private sheetLayer(layer: HTMLElement, panel: HTMLElement): Sheet {
+    if (this.sheetHandle !== null && this.sheetPanel === panel) return this.sheetHandle;
+
+    this.sheetHandle?.destroy();
+    this.sheetPanel = panel;
+    this.sheetHandle = attachContentSheet(layer, panel, {
+      isOpen: () => untracked(this.open),
+      onClose: () => this.setOpen(false, 'pointer'),
+      onHidden: () => {
+        if (!untracked(this.open)) this.teardown();
+      },
+    });
+
+    return this.sheetHandle;
+  }
+
   private teardown() {
+    this.dropSheet();
     this.layer?.destroy();
     this.positioner?.destroy();
     this.portalRoot?.release();

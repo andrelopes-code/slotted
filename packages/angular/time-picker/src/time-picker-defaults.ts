@@ -9,6 +9,9 @@ export type TimePickerVariant = 'outline' | 'subtle' | 'plain';
 export type TimePickerPlacement =
   'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end';
 
+/** `auto` is a bottom sheet on a phone, a touch screen of 480px or less; `popover` stays anchored there too. */
+export type TimePickerPresentation = 'auto' | 'popover';
+
 /**
  * A quarter of an hour, which is the slot a booking flow asks in and the step
  * every surveyed panel defaults to within a factor of two.
@@ -21,6 +24,7 @@ export interface TimePickerDefaults {
   granularity: TimeGranularity;
   hourCycle: TimeFieldHourCycle | undefined;
   placement: TimePickerPlacement;
+  presentation: TimePickerPresentation;
   size: TimePickerSize;
   step: number;
   timeZone: string | undefined;
@@ -32,6 +36,7 @@ const FALLBACK: TimePickerDefaults = {
   granularity: 'minute',
   hourCycle: undefined,
   placement: 'bottom-start',
+  presentation: 'auto',
   size: 'md',
   step: TIME_PICKER_STEP,
   timeZone: undefined,

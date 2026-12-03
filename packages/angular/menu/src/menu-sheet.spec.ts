@@ -126,9 +126,15 @@ describe('a menu on a phone', () => {
     expect(layers()[0]!.dataset['presentation']).toBe('sheet');
   });
 
+  it('stays anchored with no presentation on a phone: popover is the default', async () => {
+    await open('', true);
+
+    expect(layers()[0]!.dataset['presentation']).toBe('popover');
+  });
+
   it.each([
     ['presentation="auto" on a wide screen', 'presentation="auto"', false],
-    ['no presentation on a phone', '', true],
+    ['presentation="popover" on a phone', 'presentation="popover"', true],
     ['no presentation on a wide screen', '', false],
   ])('is the anchored list with %s', async (_, attributes, phone) => {
     await open(attributes, phone);

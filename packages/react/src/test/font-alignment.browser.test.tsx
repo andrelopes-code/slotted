@@ -684,7 +684,8 @@ const CASES: readonly Case[] = [
   [
     'dialog header',
     '[data-part-close] svg',
-    <Dialog defaultOpen>
+    /* The centred dialog: a sheet draws no ✕ beside its title. */
+    <Dialog defaultOpen presentation="dialog">
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{WORD}</DialogTitle>

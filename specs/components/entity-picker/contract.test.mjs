@@ -40,7 +40,16 @@ test('declares every part of the anatomy', () => {
     'arrow',
     'busy',
     'positioner',
+    'backdrop',
     'content',
+    'grip',
+    'header',
+    'title',
+    'search',
+    'search-icon',
+    'search-input',
+    'list',
+    'footer',
     'group',
     'group-label',
     'item',
@@ -51,6 +60,9 @@ test('declares every part of the anatomy', () => {
     'meta',
     'indicator',
     'error',
+    'error-mark',
+    'error-title',
+    'error-hint',
     'empty',
     'placeholder',
     'more',
@@ -315,4 +327,26 @@ test('opens on typing and on a press on the input, and never on a Tab into it', 
   assert.match(contract.opening.press, /pointer/);
   assert.match(contract.opening.press, /never closes/);
   assert.match(contract.opening.press, /manual/);
+});
+
+test('presents the list as a bottom sheet on a phone by default', () => {
+  assert.deepEqual(contract.axes.presentation, ['popover', 'auto']);
+  assert.deepEqual(contract.resolution.presentation, ['prop', 'defaults', 'auto']);
+  assert.equal(member.defaults.presentation, 'auto');
+  assert.equal(contract.presentation.query, '(max-width: 480px) and (pointer: coarse)');
+  for (const message of ['done', 'search', 'searchPlaceholder']) {
+    assert.ok(contract.messages.includes(message), `${message} is not a message`);
+  }
+});
+
+/**
+ * A query emptied the list for its typing pause, a sentence stood under the
+ * rows of a wait, and a failure was one grey line.
+ */
+test('keeps the last answer through a new query, says a wait once, and fails as a state', () => {
+  assert.match(contract.waiting.refresh.reason, /through the typing pause/);
+  assert.equal(contract.waiting.status.attribute, 'data-loading');
+  assert.match(contract.waiting.searchRing.reason, /A next page is said by the more row alone/);
+  assert.ok(contract.messages.includes('errorHint'));
+  assert.match(contract.error.retry, /outlined button centered/);
 });

@@ -17,6 +17,7 @@ import {
   type SavedView,
   type SavedViewsState,
 } from '@slotted/core/grid';
+import { SHEET_QUERY } from '@slotted/core/extent';
 import { savedViewsMessages } from '@slotted/core/i18n';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import type { ChangeRequest } from '@slotted/core/state';
@@ -24,12 +25,13 @@ import { useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import type { FormEvent, MouseEvent as ReactMouseEvent } from 'react';
 
 import { Button } from '../button';
-import { Field, FieldError, FieldLabel } from '../field';
 import { useMessages } from '../i18n';
 import { Glyph, Icon } from '../icon';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../menu';
+import { useMediaQuery } from '../picker-panel/use-media-query';
 import { Popover, PopoverContent, PopoverFooter, PopoverLayer, PopoverTrigger } from '../popover';
-import { TextField } from '../text-field';
+import { SavedViewsNameField } from './saved-views-name-field';
+import { SavedViewsNameSheet } from './saved-views-name-sheet';
 import type {
   SavedViewsAction,
   SavedViewsOpenReason,
@@ -99,12 +101,18 @@ export function SavedViews({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const nameRef = useRef<HTMLDivElement | null>(null);
+  /* The views are a bottom sheet on a phone (`presentation="auto"` below), and a name is typed in a second one. */
+  const sheet = useMediaQuery(SHEET_QUERY);
 
   const active = state.views.find((view) => view.id === state.activeId) ?? null;
   const activeView = active ? parseGridView(active.view, columns) : builtIn;
   const modified = !sameSavedView(current, activeView, columns);
   const activeName = active?.name ?? t('builtIn');
   const panelId = `${base}-panel`;
+  /* A name is typed in the list, or in a sheet of its own on a phone. */
+  const naming = editing !== null && editing.kind !== 'delete' ? editing : null;
+  const inline = sheet && naming !== null ? null : editing;
 
   function announce(text: string) {
     getLiveAnnouncer(rootRef.current?.ownerDocument).announce(text);
@@ -293,6 +301,11 @@ export function SavedViews({
       triggerRef.current?.focus();
       return;
     }
+    if (sheet && naming !== null && focusTarget.part === 'input') {
+      nameRef.current?.querySelector('input')?.focus();
+      return;
+    }
+
     const panel = panelRef.current;
     if (panel === null) return;
     let scope: Element | null = panel;
@@ -324,8 +337,21 @@ export function SavedViews({
     apply: (id: string | null) => apply(id, 'programmatic'),
   }));
 
+  const nameField = (
+    <SavedViewsNameField
+      draft={draft}
+      error={error}
+      onDraft={(value) => {
+        setDraft(value);
+        setError(null);
+      }}
+      t={t}
+    />
+  );
+  const renaming =
+    naming?.kind === 'rename' ? state.views.find((view) => view.id === naming.id) : undefined;
+
   function renderForm(kind: 'create' | 'rename', name?: string) {
-    const invalid = error !== null;
     return (
       <form
         aria-label={kind === 'create' ? t('saveAs') : t('renameView', { name: name ?? '' })}
@@ -334,21 +360,7 @@ export function SavedViews({
         noValidate
         onSubmit={submit}
       >
-        <Field invalid={invalid} size="sm">
-          <FieldLabel>{t('name')}</FieldLabel>
-          <TextField
-            autoComplete="off"
-            onValueChange={(value) => {
-              setDraft(value);
-              setError(null);
-            }}
-            size="sm"
-            value={draft}
-          />
-          {invalid ? (
-            <FieldError>{error === 'empty' ? t('empty') : t('duplicate')}</FieldError>
-          ) : null}
-        </Field>
+        {nameField}
         <div data-buttons="">
           <Button data-cancel="" onClick={cancelEditing} size="sm" tone="secondary" variant="ghost">
             {t('cancel')}
@@ -367,8 +379,7 @@ export function SavedViews({
     const name = view?.name ?? t('builtIn');
     const current = state.activeId === id;
     const isDefault = state.defaultId === id;
-    const edit =
-      editing !== null && editing.kind !== 'create' && editing.id === id ? editing : null;
+    const edit = inline !== null && inline.kind !== 'create' && inline.id === id ? inline : null;
 
     return (
       <li
@@ -537,7 +548,7 @@ export function SavedViews({
                 {renderItem(null)}
                 {state.views.map((view) => renderItem(view))}
               </ul>
-              {editing?.kind === 'create' ? renderForm('create') : null}
+              {inline?.kind === 'create' ? renderForm('create') : null}
             </div>
             {/* The popover's own footer, out of the panel: a sheet ends in these actions, on the
                 footer every sheet has, and draws no "Close" beside them. */}
@@ -568,6 +579,19 @@ export function SavedViews({
           <span data-label="">{t('revert')}</span>
         </button>
       ) : null}
+
+      <SavedViewsNameSheet
+        bodyRef={nameRef}
+        cancel={t('cancel')}
+        field={nameField}
+        onCancel={cancelEditing}
+        onSubmit={submit}
+        open={sheet && naming !== null}
+        submit={naming?.kind === 'rename' ? t('rename') : t('create')}
+        title={
+          naming?.kind === 'rename' ? t('renameView', { name: renaming?.name ?? '' }) : t('newView')
+        }
+      />
     </div>
   );
 }

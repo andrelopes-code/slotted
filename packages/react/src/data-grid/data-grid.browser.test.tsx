@@ -2,7 +2,7 @@ import { emptyQuery } from '@slotted/core/grid';
 import { act, render } from '@testing-library/react';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import { cdp, userEvent } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../button';
@@ -634,3 +634,56 @@ describe('the ink of a row', () => {
 });
 
 const DISABLED_ROW = ['E1'];
+
+/**
+ * A column's filter is a bottom sheet on a phone, as the table's: Clear and
+ * Apply are the popover's footer, so the sheet ends in them and draws no Close
+ * beside them.
+ */
+describe('the filter of a column on a phone', () => {
+  it('is a sheet that ends in Clear and Apply, with no Close', async () => {
+    await page.viewport(393, 852);
+    render(
+      <DataGrid<Entry>
+        aria-label="Entries"
+        columns={COLUMNS}
+        defaultCurrent={{ row: 'header', column: 'payee' }}
+        height={400}
+        rowHeight={40}
+        rowKey="id"
+        rows={ROWS.slice(0, 5)}
+      />,
+    );
+    const header = document.querySelector<HTMLElement>(
+      '[role="columnheader"][data-column="payee"]',
+    )!;
+    header.focus();
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    await userEvent.click(await vi.waitFor(() => menuItem('Filter…')));
+    await expect
+      .poll(() => document.querySelector('[data-presentation="sheet"] [data-part="filter-panel"]'))
+      .toBeTruthy();
+
+    const content = document
+      .querySelector('[data-part="filter-panel"]')!
+      .closest<HTMLElement>('[data-part="content"]')!;
+    const footers = [
+      ...content.querySelectorAll<HTMLElement>(':scope > [data-part="footer"]'),
+    ].filter((footer) => getComputedStyle(footer).display !== 'none');
+
+    expect(footers).toHaveLength(1);
+    expect(footers[0]!.querySelector('[data-part="filter-actions"]')).not.toBeNull();
+    for (const button of footers[0]!.querySelectorAll('button')) {
+      expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    }
+    await page.viewport(412, 915);
+  });
+});
+
+function menuItem(name: string) {
+  const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    (candidate) => candidate.textContent?.trim() === name,
+  );
+  if (item === undefined) throw new Error(`no menu item ${name}`);
+  return item;
+}

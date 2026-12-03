@@ -115,11 +115,70 @@ const anatomy: AnatomyRow[] = [
     purpose: 'The layer, carrying data-ui="entity-picker" so the stylesheet reaches it.',
   },
   {
-    part: 'content',
+    part: 'backdrop',
     element: 'div',
+    required: false,
+    purpose:
+      'The scrim over the page while the list is a sheet (presentation="auto" on a phone), aria-hidden. A press on it closes the sheet.',
+  },
+  {
+    part: 'content',
+    element: 'div with role="listbox", or role="dialog" in the sheet',
     required: true,
     purpose:
-      'role="listbox", aria-multiselectable in multiple, aria-busy while a search travels; data-loading while a new query recedes the rows already shown.',
+      'role="listbox", aria-multiselectable in multiple, aria-busy while a search travels; data-loading while a new query recedes the rows already shown. In the sheet it is a dialog, aria-modal and named by the title, that holds the header, the list and the footer.',
+  },
+  {
+    part: 'grip',
+    element: 'span',
+    required: false,
+    purpose:
+      'The bar at the top of the sheet, aria-hidden. A mouse pulls the sheet by it; a touch moves the sheet anywhere on it.',
+  },
+  {
+    part: 'header',
+    element: 'div',
+    required: false,
+    purpose: 'The row above the list of the sheet, holding its title and its search field.',
+  },
+  {
+    part: 'title',
+    element: 'div',
+    required: false,
+    purpose: 'The heading of the sheet: the label of the control, as a reader hears it.',
+  },
+  {
+    part: 'search',
+    element: 'div, drawn only in the sheet',
+    required: false,
+    purpose: 'The search row of the sheet, under the title.',
+  },
+  {
+    part: 'search-icon',
+    element: 'span, aria-hidden',
+    required: false,
+    purpose: 'The magnifier, a Glyph inside an Icon box.',
+  },
+  {
+    part: 'search-input',
+    element: 'input with role="combobox"',
+    required: false,
+    purpose:
+      'The search field of the sheet, bound to the control’s query. It carries aria-controls naming the list, aria-autocomplete="list" and aria-activedescendant; the arrows move the highlight and Enter takes it. It is not focused as the sheet opens, so the keyboard rises only on a touch on it.',
+  },
+  {
+    part: 'list',
+    element: 'div with role="listbox", drawn only in the sheet',
+    required: false,
+    purpose:
+      'The listbox inside the dialog of the sheet. It holds focus as the sheet opens, scrolls with the sheet as one scroll, and passes a printable key on to the search field.',
+  },
+  {
+    part: 'footer',
+    element: 'footer, drawn only in the sheet of a multiple picker',
+    required: false,
+    purpose:
+      'The foot of the sheet, holding a full-width Done that closes it with the choices as they were made.',
   },
   {
     part: 'group',
@@ -183,7 +242,26 @@ const anatomy: AnatomyRow[] = [
     part: 'error',
     element: 'div',
     required: false,
-    purpose: 'labels.error with the alert mark, above the retry option.',
+    purpose:
+      'The failure, shown as a state of its own: the mark, the title and the hint, centered above the retry option.',
+  },
+  {
+    part: 'error-mark',
+    element: 'span',
+    required: false,
+    purpose: 'The alert glyph in a disc of the danger tone, hidden from assistive technology.',
+  },
+  {
+    part: 'error-title',
+    element: 'span',
+    required: false,
+    purpose: 'The error message: what failed.',
+  },
+  {
+    part: 'error-hint',
+    element: 'span',
+    required: false,
+    purpose: 'The errorHint message: what to do next.',
   },
   {
     part: 'empty',
@@ -354,7 +432,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'error',
     title: 'When the source fails',
-    note: 'The sentence names what failed and the option under it searches again — ArrowDown reaches it and Enter takes it. Chips already chosen stay.',
+    note: 'The failure is a state of its own: a mark, a title that names what failed and a hint, with Try again centered under them. Try again is an option, so ArrowDown reaches it and Enter takes it. Chips already chosen stay.',
     snippet: defineSnippet({
       id: 'entity-picker-react-error',
       language: 'tsx',
@@ -733,6 +811,13 @@ export const REACT_ENTITY_PICKER_DOCS = {
         'true',
         'EntityPicker',
         'false keeps the layer in the DOM of the picker, where the nearest ancestor with overflow clips it. Inside another layer (Popover, Dialog) keep the default: a choice in the portalled list is not an outside press of the parent layer',
+      ],
+      [
+        'presentation',
+        "'popover' | 'auto'",
+        'auto',
+        'EntityPicker',
+        'auto, the default, draws the list in a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, headed by the field’s label and a search field of its own, at the full height of the screen less a strip of scrim, every option at least --slotted-target-min tall, moved as every bottom sheet is. A single picker closes on a choice; a multiple picker stays open and ends in Done. A release past the threshold, the scrim, Escape and the platform’s way back close it, each by one slide down in the --slotted-sheet-* tokens. The list holds focus as it opens, so the keyboard rises on a touch on the field. popover keeps the anchored list on every screen',
       ],
       ['fullWidth', 'boolean', 'true', 'EntityPicker', 'false sizes the root to its content'],
       [

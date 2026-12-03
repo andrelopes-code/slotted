@@ -942,8 +942,7 @@
 
   /**
    * `presentation="auto"` on a phone is the bottom sheet every family presents
-   * (`sheet/sheet.css`), as the sheet of `action-sheet` draws its actions; the
-   * panel is what scrolls. A submenu is a second step of the same sheet: a
+   * (`sheet/sheet.css`), as the sheet of `action-sheet` draws its actions. A submenu is a second step of the same sheet: a
    * layer over the first, at least as tall, whose scrim is clear, since the
    * first already dims the page. What is the menu's own: its scrim's fade, the
    * room its rows leave for the grip and its inset at the foot, and a row never
@@ -960,12 +959,45 @@
     transition: opacity var(--slotted-duration-long) var(--slotted-easing-standard);
   }
 
+  /**
+   * One scroll, the drawer's and the dialog's (`data-sheet='panel'`): the
+   * panel is as tall as its items and scrolls with the layer. A panel that
+   * scrolled on its own kept a touch that began on it: a pull that reached its
+   * top went no further, and the sheet came down only to a second touch. The
+   * home indicator sits under the last row. A second step is at least as tall
+   * as the first (`--_step-floor`), and as tall as the sheet measured it.
+   */
   [data-ui-menu][data-presentation='sheet'] > [data-part-content] {
-    --_sheet-foot: var(--_inset-block);
-
-    min-block-size: var(--_step-floor, 0px);
-    overflow-y: auto;
     padding-block-start: var(--slotted-target-min, 24px);
+    padding-block-end: calc(var(--_inset-block) + env(safe-area-inset-bottom, 0px));
+  }
+
+  [data-ui-menu][data-presentation='sheet'][data-sheet] > [data-part-content][data-sheet-panel] {
+    min-block-size: max(var(--slotted-sheet-height, 0px), var(--_step-floor, 0px));
+  }
+
+  /* The head of a second step sticks to the top of the screen over the items, the grip's row
+     taken into its own box and the grip drawn over it. */
+  [data-ui-menu][data-presentation='sheet'] > [data-part-content] > [data-part-step] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    margin-block-start: calc(0px - var(--slotted-target-min, 24px));
+    padding-block-start: var(--slotted-target-min, 24px);
+    background: var(--_sheet-surface);
+  }
+
+  [data-ui-menu][data-presentation='sheet'][data-sheet]
+    > [data-part-content][data-sheet-panel]
+    > [data-part-grip] {
+    z-index: 2;
+  }
+
+  /* In a sheet the layer is the scroll: a group's label sticks under the head of a second step,
+     on the sheet's ground. */
+  [data-ui-menu][data-presentation='sheet'] [data-part-group-label] {
+    inset-block-start: var(--slotted-sheet-head, 0px);
+    background: var(--_sheet-surface);
   }
 
   [data-ui-menu][data-presentation='sheet'] [data-part-item] {

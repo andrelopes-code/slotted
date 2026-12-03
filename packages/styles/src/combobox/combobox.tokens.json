@@ -78,6 +78,7 @@
   "--slotted-disabled-background",
   "--slotted-disabled-border",
   "--slotted-disabled-foreground",
+  "--slotted-duration-instant",
   "--slotted-duration-medium",
   "--slotted-duration-short",
   "--slotted-easing-enter",

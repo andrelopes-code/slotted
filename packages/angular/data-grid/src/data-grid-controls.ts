@@ -47,7 +47,6 @@ import {
 } from '@angular/core';
 import type { TemplateRef } from '@angular/core';
 
-import { SlButton } from '@slotted/angular/button';
 import { SlCheckbox } from '@slotted/angular/checkbox';
 import { SlDateField } from '@slotted/angular/date-field';
 import { SlDatePicker } from '@slotted/angular/date-picker';
@@ -421,7 +420,6 @@ export class SlDataGridRangeOperand {
   standalone: true,
   imports: [
     NgTemplateOutlet,
-    SlButton,
     SlDataGridOperand,
     SlDataGridRangeOperand,
     SlSegment,
@@ -516,22 +514,6 @@ export class SlDataGridRangeOperand {
           </div>
         </div>
       }
-      <div data-part="filter-actions" data-part-filter-actions="">
-        <button
-          slButton
-          type="button"
-          size="sm"
-          tone="secondary"
-          variant="ghost"
-          [disabled]="!clearable()"
-          (click)="clear()"
-        >
-          {{ t()('filterClear') }}
-        </button>
-        <button slButton type="button" size="sm" (click)="apply('pointer')">
-          {{ t()('filterApply') }}
-        </button>
-      </div>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -577,9 +559,8 @@ export class SlDataGridFilterPanel {
     if (this.kind() === 'set') return [0];
     return isConditionActive(this.kind(), this.conditionAt(0)) ? [0, 1] : [0];
   });
-  protected readonly clearable = computed(
-    () => isFilterActive(this.draft()) || this.committed() !== null,
-  );
+  /** Whether Clear has a filter to remove: the host's footer reads it. */
+  readonly clearable = computed(() => isFilterActive(this.draft()) || this.committed() !== null);
 
   protected conditionAt(index: number): Condition {
     return this.draft().conditions[index] ?? { operator: defaultOperator(this.kind()) as string };
@@ -648,7 +629,8 @@ export class SlDataGridFilterPanel {
   protected rangeAt(index: number) {
     return isRangeOperand(this.kind(), this.conditionAt(index).operator);
   }
-  protected apply(reason: 'pointer' | 'keyboard') {
+  /** Commits the draft: the host's footer calls it. */
+  apply(reason: 'pointer' | 'keyboard') {
     const next = normalizeFilter(this.draft());
     const t = this.t();
     const name = this.column().column.label;
@@ -665,7 +647,8 @@ export class SlDataGridFilterPanel {
       said,
     });
   }
-  protected clear() {
+  /** Removes the column's filter: the host's footer calls it. */
+  clear() {
     this.draft.set(this.blank());
     const t = this.t();
     this.applyRequest.emit({

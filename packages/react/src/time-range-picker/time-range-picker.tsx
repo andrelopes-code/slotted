@@ -67,6 +67,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
     open,
     options,
     placement: _placement,
+    presentation: _presentation,
     position: _position,
     presets,
     readOnly: _readOnly,
@@ -108,6 +109,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
     onOpenChange,
     open,
     placement: config.placement,
+    presentation: config.presentation,
     rootRef,
   });
   const panel = useTimeRangePanel({

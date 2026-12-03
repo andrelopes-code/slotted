@@ -15,7 +15,8 @@ interface AccountsProps {
 function Accounts({ overflow = 'wrap' }: AccountsProps) {
   return (
     <div style={{ inlineSize: 361, padding: 16 }}>
-      <MultiSelect overflow={overflow}>
+      {/* The anchored list a tablet opens under a touch; a phone opens the sheet. */}
+      <MultiSelect overflow={overflow} presentation="popover">
         <MultiSelectControl aria-label="Accounts" />
         <MultiSelectContent>
           {NAMES.map((name) => (

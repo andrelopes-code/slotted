@@ -555,7 +555,7 @@ const api = apiRows([
     "'popover' | 'auto'",
     'popover',
     'sl-menu, provideMenuDefaults',
-    'auto draws the menu as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, as ActionSheet draws its actions, every item at least --slotted-target-min tall, moved as every bottom sheet is and closed by a release past the threshold, its scrim, Escape and the platform’s way back, each by one slide down in the --slotted-sheet-* tokens, with focus given back to the trigger. It commits on a choice and draws no Close. A submenu opens as a second step of the same sheet. A menu on a bar stays anchored.',
+    "popover, the default, keeps the anchored menu on every screen. auto draws the menu as a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, as ActionSheet draws its actions, every item at least --slotted-target-min tall, moved as every bottom sheet is and closed by a release past the threshold, its scrim, Escape and the platform’s way back, each by one slide down in the --slotted-sheet-* tokens, with focus given back to the trigger. It commits on a choice and draws no Close. A submenu opens as a second step of the same sheet. A menu on a bar stays anchored. An application turns the sheet on for every menu with provideMenuDefaults({ presentation: 'auto' }).",
   ],
   [
     'messages',
@@ -755,6 +755,7 @@ const composition = apiRows([
 const accessibility = [
   'An item is a native button, so Enter and Space run it and the pointer behaves as the browser\'s own. role="menuitem" replaces role="button", so a screen reader announces a menu item. A link item is an a that keeps its href and takes the same role.',
   'Menu supplies the keyboard of the WAI-ARIA menu pattern: the arrow keys move and wrap, Home and End reach the ends, letters move by typeahead, the inline-end arrow opens a submenu and the inline-start arrow closes it, Escape closes the menu that holds focus, and Tab closes every menu and moves focus past the trigger.',
+  'A tap of a finger or a pen opens the menu with focus on the surface and no item highlighted; a key or a click of the mouse opens it onto its first item, as the pattern says.',
   'A disabled item stays focusable and carries aria-disabled instead of the native disabled attribute, so a keyboard user can still find a command that is unavailable. A natively disabled button cannot take focus.',
   'A header is not an item and never takes focus, because role="menu" owns only items, groups and separators. The surface references it with aria-describedby, joined to any description you give, so a screen reader announces who the menu belongs to once, as it opens.',
   "The surface is named by its trigger, or by its own aria-label. A checkbox or radio item announces its state through aria-checked, a group is named by its label, and a shortcut is announced through aria-keyshortcuts while the printed keys are hidden, so the item's name stays the command.",

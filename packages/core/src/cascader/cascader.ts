@@ -172,6 +172,18 @@ export function cascaderCrumbs<K>(trail: readonly K[], max = 4): readonly Cascad
   ];
 }
 
+/**
+ * The level one step up from the current one, as the last crumb before it
+ * names it: a fold goes to the deepest level it holds. `null` at the root,
+ * where there is no way back.
+ */
+export function cascaderBack<K>(crumbs: readonly CascaderCrumb<K>[]): { readonly key: K } | null {
+  const parent = crumbs.at(-2);
+  if (parent === undefined) return null;
+
+  return { key: parent.type === 'collapsed' ? parent.target : parent.key };
+}
+
 export interface FlatToTreeOptions<T> {
   getKey: (item: T) => string;
   /** `null` and `undefined` both mean a root. */

@@ -70,7 +70,7 @@
     "reorder": "within the zone, never across: withColumnMoved over the zone's ids in the state's order. A pointer drag through @slotted/core/drag with one vertical container per section; Alt+ArrowUp/Down on the handle is the controller's moveBy, then messages.moved is announced and focus stays on the handle",
     "pin": "the pin menu asks withColumnPinned with the reason the menu reports; a column pinned to the start joins the start zone last and one pinned to the end joins the end zone first, next to the middle, as withColumnPinned writes it",
     "confirm": "under apply=confirm every action edits a draft read from the state when the layer opens; Apply asks once with the reason submit; Cancel, Escape and any close of the layer discard the draft",
-    "presentation": "popover composes the popover family anchored on the trigger at size lg, the root --slotted-column-manager-inline-size wide; drawer composes the drawer family at side end, size sm, with the drawer's resizer named by the title text, so the reader can widen the pane; inline renders the root in place, for a host the application already owns"
+    "presentation": "auto, the default, composes the popover family at presentation auto: anchored on the trigger at size lg, the root --slotted-column-manager-inline-size wide, and under (max-width: 480px) and (pointer: coarse) the popover's bottom sheet, the root the sheet's width, its rows one scroll with the sheet and its footer sticking to the foot of the screen over them, each action at least --slotted-target-comfortable tall; the panel holds focus as the sheet opens, so the on-screen keyboard rises only on a touch on the search field, where the anchored popover opens onto that field. popover is the anchored popover on every screen. drawer composes the drawer family at side end, size sm, with the drawer's resizer named by the title text, so the reader can widen the pane; inline renders the root in place, for a host the application already owns"
   },
   "itemAttributes": {
     "hidden": "data-hidden",
@@ -153,7 +153,7 @@
     }
   },
   "axes": {
-    "presentation": ["popover", "drawer", "inline"],
+    "presentation": ["auto", "popover", "drawer", "inline"],
     "apply": ["live", "confirm"]
   },
   "resolution": "the consumer's explicit prop, then the family's defaults provider, then the fallback",
@@ -194,7 +194,7 @@
     "columnManager": {
       "nativeElement": "div",
       "defaults": {
-        "presentation": "popover",
+        "presentation": "auto",
         "apply": "live",
         "open": false
       },

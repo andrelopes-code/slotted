@@ -8,6 +8,7 @@ export type {
   DatePickerCalendar,
   DatePickerDefaults,
   DatePickerPlacement,
+  DatePickerPresentation,
   DatePickerSize,
   DatePickerVariant,
 } from './date-picker-defaults';

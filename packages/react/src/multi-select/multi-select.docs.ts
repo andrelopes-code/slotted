@@ -107,18 +107,79 @@ const anatomy: AnatomyRow[] = [
       'The layer, portalled to the end of the document. It carries data-ui="multi-select" as well, so the stylesheet reaches the list outside the root.',
   },
   {
+    part: 'backdrop',
+    element: 'div',
+    required: false,
+    purpose:
+      'The scrim over the page while the listbox is a sheet (presentation="auto" on a phone), aria-hidden. A press on it closes the sheet.',
+  },
+  {
     part: 'content',
-    element: 'div with role="listbox" and aria-multiselectable',
+    element: 'div with role="listbox" and aria-multiselectable, or role="dialog" in the sheet',
     required: true,
     purpose:
-      'The list surface. Selection does not follow the highlight: moving through the options chooses nothing, which departs from the combobox pattern on purpose.',
+      'The list surface. Selection does not follow the highlight: moving through the options chooses nothing, which departs from the combobox pattern on purpose. In the sheet it is a dialog that holds the header, the list and the footer.',
+  },
+  {
+    part: 'grip',
+    element: 'span',
+    required: false,
+    purpose:
+      'The bar at the top of the sheet, aria-hidden. A mouse pulls the sheet by it; a touch moves the sheet anywhere on it.',
+  },
+  {
+    part: 'header',
+    element: 'div',
+    required: false,
+    purpose: 'The row above the list of the sheet, holding its title and its search field.',
+  },
+  {
+    part: 'title',
+    element: 'div',
+    required: false,
+    purpose:
+      'The heading of the sheet: the label of the control, as a reader hears it. It names the dialog the sheet is.',
+  },
+  {
+    part: 'search',
+    element: 'div, drawn only in the sheet',
+    required: false,
+    purpose:
+      'The search row of the sheet, under the title. Its text is the control’s own text: a query typed in either filters the same list.',
+  },
+  {
+    part: 'search-icon',
+    element: 'span, aria-hidden',
+    required: false,
+    purpose: 'The magnifier, a Glyph inside an Icon box.',
+  },
+  {
+    part: 'search-input',
+    element: 'input with role="combobox"',
+    required: false,
+    purpose:
+      'The search field of the sheet. It carries aria-controls naming the list, aria-autocomplete="list" and aria-activedescendant; the arrows move the highlight and Enter takes it. It is not focused as the sheet opens, so the keyboard rises only on a touch on it.',
+  },
+  {
+    part: 'list',
+    element: 'div with role="listbox" and aria-multiselectable, drawn only in the sheet',
+    required: false,
+    purpose:
+      'The listbox inside the dialog of the sheet. It holds focus as the sheet opens and scrolls with the sheet as one scroll.',
+  },
+  {
+    part: 'footer',
+    element: 'footer, drawn only in the sheet',
+    required: false,
+    purpose:
+      'The foot of the sheet, holding a full-width Done that closes it with the choices as they were made.',
   },
   {
     part: 'chosen',
     element: 'div',
     required: false,
     purpose:
-      'Every chosen value as a tag, at the top of the list, whatever the row in the control shows. With overflow="collapse", the values the +N tag counts stay readable here.',
+      'Every chosen value as a tag, at the top of the list, whatever the row in the control shows. With overflow="collapse", the values the +N tag counts stay readable here. The edge that has more chips fades them into the band, marked by data-scrollable.',
   },
   {
     part: 'group',
@@ -795,6 +856,13 @@ const api: ApiRow[] = apiRows([
     'true',
     'MultiSelect',
     'Whether the list is portalled to the end of the document.',
+  ],
+  [
+    'presentation',
+    "'popover' | 'auto'",
+    'auto',
+    'MultiSelect',
+    'auto, the default, draws the listbox in a bottom sheet under (max-width: 480px) and (pointer: coarse): modal, headed by the field’s label and a search field of its own, at the full height of the screen less a strip of scrim, every option at least --slotted-target-min tall, moved as every bottom sheet is. A choice keeps it open; Done in its footer, a release past the threshold, its scrim, Escape and the platform’s way back close it, each by one slide down in the --slotted-sheet-* tokens. The list holds focus as it opens, so the keyboard rises on a touch on the field. popover keeps the anchored list on every screen.',
   ],
   [
     'fullWidth',

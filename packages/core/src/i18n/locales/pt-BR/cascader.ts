@@ -4,6 +4,7 @@ export const ptBR: CascaderMessages = {
   back: 'Voltar para {label}',
   breadcrumb: 'Caminho',
   clear: 'Limpar seleção',
+  done: 'Concluído',
   empty: 'Nada aqui',
   failed: 'Não foi possível carregar {label}.',
   loading: 'Carregando…',

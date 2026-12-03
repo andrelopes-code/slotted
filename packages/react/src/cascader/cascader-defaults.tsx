@@ -15,6 +15,7 @@ export const CASCADER_FALLBACK: CascaderDefaults = {
   search: false,
   clearable: true,
   portal: true,
+  presentation: 'auto',
   disabled: false,
   readOnly: false,
   required: false,

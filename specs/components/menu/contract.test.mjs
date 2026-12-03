@@ -147,7 +147,7 @@ test('makes a submenu the same family opened from an item', () => {
 });
 
 test('says where focus goes on open, on select, and on dismissal', () => {
-  assert.equal(contract.focus.onOpen, 'first item');
+  assert.match(contract.focus.onOpen, /^first item/);
   assert.equal(contract.focus.restore, 'trigger');
   assert.equal(contract.focus.contained, false);
   assert.equal(contract.focus.roving, true);
@@ -298,10 +298,15 @@ test('gives an item a meta column of its own, outside typeahead', () => {
   assert.equal(contract.shortcut.part, 'shortcut');
 });
 
-test('draws the phone form of a menu only when asked', () => {
+test('draws the phone form of a menu by default, and the anchored menu when asked', () => {
   assert.deepEqual(contract.presentation.values, ['popover', 'auto']);
   assert.equal(contract.presentation.default, 'popover');
+  assert.match(contract.presentation.configuration, /provideMenuDefaults/);
   assert.equal(contract.presentation.query, '(max-width: 480px) and (pointer: coarse)');
   assert.match(contract.presentation.step, /second step of the same sheet/);
   assert.deepEqual(contract.messages, ['back']);
+});
+
+test('opens on the surface after a touch, with no item highlighted', () => {
+  assert.match(contract.focus.onOpen, /^first item; after a press by a touch or a pen/);
 });

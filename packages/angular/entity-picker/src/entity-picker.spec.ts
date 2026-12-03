@@ -241,8 +241,11 @@ describe('SlEntityPicker', () => {
     input().focus();
     type('ana');
     await settle(fixture);
-    expect(document.querySelector("[data-part='error']")?.textContent?.trim()).toBe(
+    expect(document.querySelector("[data-part='error-title']")?.textContent?.trim()).toBe(
       'Couldn’t load results',
+    );
+    expect(document.querySelector("[data-part='error-hint']")?.textContent?.trim()).toBe(
+      'Check the connection, then try again.',
     );
     const before = asked.length;
     document.querySelector<HTMLElement>('[data-retry]')!.click();

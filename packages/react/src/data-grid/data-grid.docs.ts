@@ -177,7 +177,12 @@ const anatomy: AnatomyRow[] = [
     required: false,
     purpose: 'And / Or between the two conditions of the panel.',
   },
-  { part: 'filter-actions', element: 'div', required: false, purpose: 'Clear and Apply.' },
+  {
+    part: 'filter-actions',
+    element: 'div',
+    required: false,
+    purpose: "Clear and Apply, in the popover's footer: a sheet ends in them and draws no Close.",
+  },
   {
     part: 'body',
     element: 'div[role="rowgroup"]',

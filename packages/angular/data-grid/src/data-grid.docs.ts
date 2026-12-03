@@ -184,7 +184,7 @@ const anatomy: AnatomyRow[] = [
     part: 'filter-actions',
     element: 'div',
     required: false,
-    purpose: 'Clear and Apply at the end of the panel.',
+    purpose: "Clear and Apply, in the popover's footer: a sheet ends in them and draws no Close.",
   },
   {
     part: 'body',
