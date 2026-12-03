@@ -22,6 +22,8 @@ node tools/harness/shoot.mjs <family> \
   --dir <ltr|rtl> \
   --scene <name> \
   --focus <css selector> \
+  --hover <css selector> \
+  --active <css selector> \
   --out <directory>
 ```
 
@@ -92,8 +94,22 @@ The fragment is a third place where the DOM is written, after React and Angular.
 
 ## Visual loop
 
-At minimum capture light at 420, dark at 420, light at 240, high contrast at 420, dense at 420, and RTL at 420. Capture `--focus` for every state a family paints only while focus is on it. Also inspect 720 pixels whenever width affects composition. Read every capture at full size and compare it to the prior iteration.
+A round captures the changed scene in the changed state. The milestone before the visual gate captures the whole matrix once:
 
-Check alignment, spacing rhythm, optical balance, type, contrast, focus treatment, glyph geometry, long content, the narrow-width decision, whether density changes size without changing meaning, and whether the mirrored layout is the same component rather than a rearranged one. Correct the source, rebuild, and recapture every affected combination. Stop only when the picture and live interactions meet `rubric.md`.
+- light, dark and high contrast at 420; light at 240; dense at 420; RTL at 420; 720 when width affects composition;
+- every state the contract declares — hover, focus-visible, active, disabled, loading, checked, selected, open, invalid — in the scene that shows it, in light and in dark, with `--focus`, `--hover` or `--active` for a state that exists only under interaction;
+- the specimen in light, dark and high contrast with `--states` on each interactive part, plus `--motion reduce`, `--forced-colors active`, `--density dense` and `--dir rtl`.
+
+Read every capture at full size. Check alignment, spacing rhythm, optical balance, type, contrast, glyph geometry, long content, the narrow-width decision, whether density changes size without changing meaning, and whether the mirrored layout is the same component rather than a rearranged one. Then judge the states against each other: the focus ring's distance from the border, a hover that reads at a glance without shouting, feedback on press, a disabled state that stays legible, and a transition that serves the eye.
+
+## Review server
+
+The built page inlines every stylesheet, so a static server is enough for the reviewer to open it from another machine:
+
+```bash
+python3 -m http.server 6008 --bind 0.0.0.0 --directory tools/harness/out
+```
+
+The page is `http://<host>:6008/<family>.html`. Without a query it shows the whole matrix; `scheme`, `width` and `scene` narrow it, and `density` and `dir` apply to the whole page. A rebuild is visible on reload.
 
 A blank capture usually means the page's query filter and builder ID pattern disagree. An `ERR_FILE_NOT_FOUND` capture means the shooter did not give Chrome a valid `file:` URL. Resolve either problem before judging the component.

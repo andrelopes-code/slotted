@@ -38,7 +38,7 @@ its picture and its motion: the one whose rendering is the best the survey
 found, captured as a specimen (`harness.md` › Specimen) in light and dark with
 `--states` on its interactive element. Public demonstrations worth trying first:
 ReUI (`https://reui.io/preview/base/<name>`), shadcn/ui, Radix Themes, Geist,
-Primer. Step 8 compares the family's states with that specimen, value by value.
+Primer. The visual loop (`SKILL.md` step 6) compares the family's states with that specimen, value by value.
 
 A surveyed implementation contributes capabilities, ideas and measurements. It
 never contributes the shape of the API: its row records how it exposes a

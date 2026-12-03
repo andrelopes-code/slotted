@@ -30,7 +30,7 @@ Assess every dimension in writing before the human gate. Dimensions 1 through 8 
 
 **Meaning:** Alignment, spacing rhythm, type, and optical balance form a deliberate whole rather than a collection of valid declarations — at rest and in every state the component can be in.
 
-**Verify:** Read every capture at full size in both schemes, including the state captures from step 8. Compare related edges, baselines, gaps, hit areas, glyph weight, and text centering. Then work the detail list: the focus ring's distance from the border and whether it survives on a tinted surface; whether hover is legible at a glance without shouting; whether press gives feedback; whether disabled stays readable rather than merely faded; whether a state change shifts anything by a pixel; whether an icon sits on the same optical line as its label; whether the component holds at 200% browser zoom. Inspect interactive states in the live harness. Work every row of the craft bar against the family's specimen.
+**Verify:** Read every capture at full size in both schemes, including the state captures of the visual loop. Compare related edges, baselines, gaps, hit areas, glyph weight, and text centering. Then work the detail list: the focus ring's distance from the border and whether it survives on a tinted surface; whether hover is legible at a glance without shouting; whether press gives feedback; whether disabled stays readable rather than merely faded; whether a state change shifts anything by a pixel; whether an icon sits on the same optical line as its label; whether the component holds at 200% browser zoom. Inspect interactive states in the live harness. Work every row of the craft bar against the family's specimen.
 
 **Fails when:** An edge sits on a half-pixel without intent; a gap breaks the foundation rhythm; text is optically off-center; focus changes layout; a state is styled but was never looked at; the component looks unfinished despite passing automated checks.
 
@@ -70,7 +70,7 @@ Assess every dimension in writing before the human gate. Dimensions 1 through 8 
 
 ## 9. Capability
 
-**Meaning:** The family holds what a team building a real product needs from it, and every absence is a decision someone can read. Measured against the inventory from step 3, not against the scope paragraph.
+**Meaning:** The family holds what a team building a real product needs from it, and every absence is a decision someone can read. Measured against the capability inventory, not against the scope paragraph.
 
 **Verify:** Put the inventory beside the shipped contract. Every table-stakes row is `adopt`, `adapt`, or a `decline` that names the family owning the capability instead or the composition that replaces it. Check that each mutable value has a controlled and uncontrolled pair, a request carrying a reason, and a row in the state matrix. Check the keyboard table against the sourced pattern, key by key, including the focus destination.
 
@@ -113,7 +113,7 @@ names, and the self-assessment records the number that decides it.
 | Schemes         | High-contrast and `--forced-colors active` specimens read as the same component.                                                                                                                                                                                                                                                                                              |
 | Density and RTL | Dense and rtl specimens keep the anatomy; lengths scale, meaning does not change.                                                                                                                                                                                                                                                                                             |
 | Target size     | Interactive parts meet § Target size of `docs/token-foundation.md`.                                                                                                                                                                                                                                                                                                           |
-| Intent          | Every value in the family stylesheet is a token or a literal whose reason is written beside the rule or in the family's design document. A value with neither is removed or given its reason.                                                                                                                                                                                 |
+| Intent          | Every value in the family stylesheet is a token or a literal whose reason is written beside the rule. A value with neither is removed or given its reason.                                                                                                                                                                                                                    |
 
 A row the family fails is a defect of dimension 2 or 4, fixed before the gate.
 When the failing value belongs to a composed family, the self-assessment names

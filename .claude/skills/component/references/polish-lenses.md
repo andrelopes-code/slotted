@@ -1,7 +1,8 @@
 # Polish lenses
 
-Two installed skills sharpen steps 7 and 8. They are lenses on the stylesheet
-and the specimen, read once per run before step 7, never a second process. When
+Two installed skills sharpen the stylesheet and the visual loop (`SKILL.md`
+step 6). They are lenses on the stylesheet and the specimen, read once per run
+before step 6, never a second process. When
 a file below is absent, the step continues without it; the craft bar in
 `rubric.md` stays the bar.
 
@@ -52,11 +53,11 @@ not a value in the family stylesheet.
   to browser defaults.
 - **Surface habits.** No colored `border-inline-start` above 1px on alerts,
   callouts or list items, no gradient text, no glass as decoration, no
-  zero-blur offset shadow — unless the family's design document records why.
+  zero-blur offset shadow — unless a comment beside the rule records why.
 
 ## How findings are written
 
-Step 8 and the self-assessment write lens findings as one table, Emil's review
+The visual loop and the self-assessment write lens findings as one table, Emil's review
 format:
 
 | Before | After | Why |

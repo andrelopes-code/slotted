@@ -75,8 +75,7 @@ The reviewer's standing complaint about these pages, in their own words: the
 screens are extremely basic, few capabilities are chosen to be shown, and the
 whole point of a story is to see exhaustively what the component offers.
 
-So the bar is coverage, not illustration. Read the capability inventory from
-step 3 and the contract side by side, and count: every axis value, every state,
+So the bar is coverage, not illustration. Read the capability inventory and the contract side by side, and count: every axis value, every state,
 every part a consumer may replace, every prop that changes what is drawn, every
 capability the inventory listed as a differentiator. A capability with no
 demonstration is a capability nobody can find, and the family may as well not
@@ -209,12 +208,14 @@ rule the briefing states for every other shared tool.
 
 ## Before the gate
 
-If a Storybook server is already running, validate in that live scenario first.
-Use React on port 6006 or Angular on port 6007. Do not start Storybook here.
-If neither is running, validate with the harness or the available rendered artifacts.
-Not the story files — the pages. The reference pages are Storybook docs
-entries: `.../iframe.html?viewMode=docs&id=components-<family>--reference`
-renders one on its own, which is what a screenshot can be taken of.
+Read the pages, not the story files, on the servers `SKILL.md` › Pace keeps
+answering: React on port 6006, Angular on port 6007. The reference pages are
+Storybook docs entries: `.../iframe.html?viewMode=docs&id=components-<family>--reference`
+renders one on its own, which is what a screenshot can be taken of. Read every
+story in `viewMode=story` as well, and the page in dense as well as comfortable:
+the two views lay the same scene out under different rules, and a scene that
+holds in one can escape its stage in the other. Open every code drawer before
+judging a snippet.
 
 Look for, and fix:
 
@@ -225,6 +226,3 @@ Look for, and fix:
 - a scene whose stage starts lower than the one beside it;
 - an API table that omits an input the story uses;
 - a code drawer whose snippet no longer matches the demonstration above it.
-
-Hand the page URLs to the reviewer at the gate, and say which widths and
-schemes were read.

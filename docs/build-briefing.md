@@ -36,11 +36,12 @@ export PATH="$(ls -d ~/.nvm/versions/node/v$(cat .node-version)*/bin | tail -1):
 
 ## Storybook
 
-React on <http://localhost:6006>, Angular on <http://localhost:6007>, started by
-the reviewer. A reference page renders on its own at
+React on port 6006, Angular on port 6007, both bound to `0.0.0.0`; the reviewer
+opens them at the host's network address. A run reuses a server that answers and
+starts one that does not (`.claude/skills/component/SKILL.md` › Pace). A
+reference page renders on its own at
 `iframe.html?viewMode=docs&id=components-<family>--reference`, which is what a
-screenshot can be taken of. If a port answers nothing, say so at the gate rather
-than assuming the pages were seen.
+screenshot can be taken of.
 
 The toolbar exposes `scheme` (`light`, `dark`, `high-contrast`), `density`
 (`comfortable`, `compact`, `dense`) and `direction` (`ltr`, `rtl`). The reviewer
@@ -422,8 +423,5 @@ pnpm check:affected
 
 ## The gate
 
-Stop before committing and hand over the harness path and the captures read, the
-reference-page URLs with the widths and schemes they were read at and the output
-of `tools/harness/audit.mjs` on both, the weighing
-from step 3, the self-assessment against the rubric and section 18, and the
-decisions taken on what would otherwise have been left open. Then wait.
+Stop before committing and send the message
+`.claude/skills/component/SKILL.md` › Gate message defines. Then wait.
