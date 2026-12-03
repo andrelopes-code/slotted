@@ -946,6 +946,8 @@
     /* The value spans the last two columns and the delta takes the last one, so the label
        reaches the value and the comparison reaches the delta, each row by its own content. */
     --_areas: 'label value value' 'note note delta';
+    /* Without a delta, the comparison takes the row's width. */
+    --_areas-without-delta: 'label value value' 'note note note';
     --_columns: minmax(0, 1fr) auto max-content;
     --_label-size: var(--slotted-font-size-xl, 1.125rem);
     --_label-ink: var(--slotted-stat-card-color, var(--slotted-text, CanvasText));
@@ -991,6 +993,8 @@
       > :scope:nth-child(1 of [data-attention='warning']),
     [data-variant='group'][data-form='panel']:not(:has(> [data-attention])) > :scope:first-child {
       --_areas: 'label label label' 'value delta trend' 'note note note';
+      /* The value takes the delta's cell too; the label stays on a line of its own. */
+      --_areas-without-delta: 'label label label' 'value value trend' 'note note note';
       --_columns: auto minmax(0, 1fr) 5rem;
       --_label-size: var(--slotted-font-size-lg, 1rem);
       --_label-ink: var(--slotted-stat-card-color-muted, var(--slotted-text-muted, GrayText));
@@ -1013,13 +1017,13 @@
     }
   }
 
-  /* Without a delta, the comparison takes the row's width. */
+  /* Without a delta, a row and the lead each take their own form for it. */
   @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
     [data-variant='group'][data-form='panel']
       > :scope:not(
         :has(> [data-part-body] > [data-part-figure] > [data-part-delta]:not([hidden]))
       ) {
-      --_areas: 'label value value' 'note note note';
+      --_areas: var(--_areas-without-delta);
     }
   }
 

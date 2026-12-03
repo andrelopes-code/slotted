@@ -427,6 +427,44 @@ describe('a group of figures in the compact size class', () => {
     }
   });
 
+  it('keeps the lead without a delta on its own lines: label, value, comparison', async () => {
+    await page.viewport(390, 844);
+    render(
+      <StatCardGroup form="panel" aria-label="Figures">
+        <StatCard>
+          <StatCardHeader>
+            <StatCardLabel>Balance</StatCardLabel>
+          </StatCardHeader>
+          <StatCardFigure>
+            <StatCardValue value={8091.61} />
+            <StatCardComparison>Everything recorded until today</StatCardComparison>
+          </StatCardFigure>
+        </StatCard>
+        <StatCard>
+          <StatCardHeader>
+            <StatCardLabel>In 30 days</StatCardLabel>
+          </StatCardHeader>
+          <StatCardFigure>
+            <StatCardValue value={12801.95} />
+            <StatCardComparison>9 scheduled transactions</StatCardComparison>
+          </StatCardFigure>
+        </StatCard>
+      </StatCardGroup>,
+    );
+    const [lead, row] = document.querySelectorAll<HTMLElement>(
+      '[data-variant="group"] > [data-ui="stat-card"]',
+    );
+    const box = (card: HTMLElement, part: string) =>
+      card.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect();
+
+    expect(box(lead!, 'label').bottom).toBeLessThanOrEqual(box(lead!, 'value').top);
+    expect(box(lead!, 'value').bottom).toBeLessThanOrEqual(box(lead!, 'comparison').top);
+    expect(box(lead!, 'label').width).toBeGreaterThan(0);
+    /* A row without a delta keeps the row's own form: the label beside the value. */
+    expect(box(row!, 'label').top).toBeCloseTo(box(row!, 'value').top, -1);
+    expect(box(row!, 'label').right).toBeLessThanOrEqual(box(row!, 'value').left);
+  });
+
   /* A 38-character note takes the row's width; beside a delta the row leaves it 29. */
   it('fits labels, values and notes of the longest stated length at 320 pixels', async () => {
     await page.viewport(320, 700);
