@@ -4,23 +4,19 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * The beta channel is a directory of tarballs, one per package, that a demo
- * installs by `file:` exactly as it would install a published version. A
- * tarball carries only what `files` or `publishConfig.directory` names, so an
- * `import` the demo can write is an `import` a consumer can write, and a file
- * that leaked out of `src` into the tarball is visible here before a registry
- * ever sees it.
+ * The beta channel is a directory of tarballs, one per package, that
+ * `pnpm eval:agent-docs` installs by `file:` exactly as a consumer installs a
+ * published version. A tarball carries only what `files` or
+ * `publishConfig.directory` names, so a file that leaked out of `src` into the
+ * tarball is visible here before a registry ever sees it.
  *
  * A package is published when its manifest declares a published surface —
  * `files` or `publishConfig.directory`. Tooling that declares neither, such as
  * the Storybook workbench, stays out without a list somebody has to maintain.
  *
- * `--only a,b` packs those packages and leaves the other tarballs in place:
- * the loop a demo runs after one library change, without the whole build.
- * `--pin <package.json>` points that manifest's `file:` specifiers into the
- * registry at the tarballs just packed, so the next install receives them.
+ * `--only a,b` packs those packages and leaves the other tarballs in place.
  */
-export const REGISTRY_DIRECTORY = 'demos/.registry';
+export const REGISTRY_DIRECTORY = '.registry';
 
 export function isPublishable(manifest) {
   return Array.isArray(manifest.files) || typeof manifest.publishConfig?.directory === 'string';
@@ -39,15 +35,6 @@ export function readPackageDirectories(root) {
         ? [directory]
         : readPackageDirectories(directory);
     });
-}
-
-export function pinToRegistry(manifest, index) {
-  for (const [name, specifier] of Object.entries(manifest.dependencies ?? {})) {
-    if (specifier.includes('.registry/') && index[name]) {
-      manifest.dependencies[name] = specifier.replace(/[^/]+\.tgz$/, index[name].tarball);
-    }
-  }
-  return manifest;
 }
 
 function run(command, args, cwd) {
@@ -90,11 +77,4 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
 
   writeFileSync(indexPath, `${JSON.stringify(index, null, 2)}\n`);
-
-  const pinIndex = process.argv.indexOf('--pin');
-  if (pinIndex !== -1) {
-    const manifestPath = join(repositoryRoot, process.argv[pinIndex + 1]);
-    const manifest = pinToRegistry(JSON.parse(readFileSync(manifestPath, 'utf8')), index);
-    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-  }
 }

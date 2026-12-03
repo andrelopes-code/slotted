@@ -83,7 +83,6 @@ Each package README holds its full setup. [docs/styling.md](docs/styling.md) hol
 | `packages/` | The six published packages.                                               |
 | `specs/`    | The public contract of each family and the test that verifies it.         |
 | `apps/`     | The documentation site and the React and Angular Storybooks.              |
-| `demos/`    | Nexora, a reference application that consumes the published packages.     |
 | `tools/`    | Unpublished workspace tooling: agent docs, the visual harness, Storybook. |
 | `docs/`     | Design law, decisions, product context and the build order.               |
 

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -58,20 +58,9 @@ describe('guidelines', () => {
     ).toEqual([]);
   });
 
-  it('every prefix belongs to one topic, and to no demo', () => {
+  it('every prefix belongs to one topic', () => {
     const prefixes = content.topics.map((topic) => topic.prefix);
     expect(prefixes.filter((prefix, index) => prefixes.indexOf(prefix) !== index)).toEqual([]);
-    const demos = join(root, 'demos');
-    const demoPrefixes = readdirSync(demos)
-      .map((demo) => join(demos, demo, 'guidelines'))
-      .filter(existsSync)
-      .flatMap((dir) =>
-        readdirSync(dir).map(
-          (file) => /^prefix:\s*([A-Z]{2})$/m.exec(readFileSync(join(dir, file), 'utf8'))?.[1],
-        ),
-      )
-      .filter((prefix): prefix is string => prefix !== undefined);
-    expect(demoPrefixes.filter((prefix) => prefixes.includes(prefix))).toEqual([]);
   });
 
   it('every id the last release carried is still in a topic, at its level or retired', () => {
@@ -120,11 +109,6 @@ describe('published text', () => {
 });
 
 describe('skills', () => {
-  it('the Nexora instructions carry the Angular snippet as published', () => {
-    const agents = readFileSync(join(root, 'demos/nexora/angular/AGENTS.md'), 'utf8');
-    expect(agents).toContain(renderAgentsSnippet('angular'));
-  });
-
   it('every skill is well formed and cites active rules', () => {
     expect(
       [...content.skills].flatMap(([name, skill]) => skillErrors(name, skill, active)),

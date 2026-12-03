@@ -1,6 +1,6 @@
 # 0002 — Repository layout by content type
 
-Status: accepted, 2026-09-18.
+Status: accepted, 2026-09-18; amended 2026-12-03 (no demo inside the repository, `.registry/` at the root).
 
 ## Context
 
@@ -16,34 +16,31 @@ README.
 
 A top-level directory holds one type of content, and a path names what it is.
 
-| Directory   | Holds                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------- |
-| `packages/` | Published packages only. A theme is `packages/theme-<name>`; its manifest name matches.         |
-| `tools/`    | Workspace packages that are never published: the visual harness, the Storybook workbench.       |
-| `apps/`     | The two Storybook workbenches and the documentation site (`apps/docs`).                         |
-| `demos/`    | Consumer applications, one directory per product: `demos/<product>/{<binding>,backend,domain}`. |
-| `specs/`    | The public contract of each family and the test that verifies it.                               |
-| `scripts/`  | Repository scripts, flat, named by verb (`verify-`, `pack-`, `generate-`).                      |
-| `docs/`     | The law at the root; `decisions/`, `product/`, `process/` and `evals/` below it.                |
+| Directory   | Holds                                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| `packages/` | Published packages only. A theme is `packages/theme-<name>`; its manifest name matches.   |
+| `tools/`    | Workspace packages that are never published: the visual harness, the Storybook workbench. |
+| `apps/`     | The two Storybook workbenches and the documentation site (`apps/docs`).                   |
+| `specs/`    | The public contract of each family and the test that verifies it.                         |
+| `scripts/`  | Repository scripts, flat, named by verb (`verify-`, `pack-`, `generate-`).                |
+| `docs/`     | The law at the root; `decisions/`, `product/`, `process/` and `evals/` below it.          |
 
 Within `docs/`, a file at the root binds every family. `process/` is edited
 every session, and `evals/` receives one report per run of `pnpm eval:agent-docs`.
 Session plans and design notes are local working notes in `docs/history/`, and
 session checkpoints in `.claude/progress/`; git ignores both.
 
-The beta channel tarballs live in `demos/.registry/`, beside the applications
-that install them, and are ignored by git.
+The beta channel tarballs live in `.registry/` at the root and are ignored by
+git.
 
 The repository root keeps `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `LICENSE`
 and tool configuration. Product documents are `docs/product/`.
 
 ## Consequences
 
-- `pnpm-workspace.yaml` lists `apps/*`, `demos/*/*`, `packages/*`, `tools/*`.
+- `pnpm-workspace.yaml` lists `apps/*`, `packages/*`, `tools/*`.
 - `scripts/verify-package-layers.mjs` reads every workspace root, so a tooling
   package placed under `tools/` is still held to the layer rule.
-- A demo installs `@slotted/*` from `../../.registry/`; `pnpm demo:refresh`
-  rewrites the tarballs in place.
 - `angular.json` stays at the root: the Angular CLI locates the workspace file
   by walking up from the directory an `ng` command runs in, and
   `packages/angular` is the only project it declares.

@@ -28,7 +28,6 @@ Public site of the Slotted library: presentation home and official documentation
 
 - The reader switches between framework (React, Angular), scheme, and density, and expects the same page in each combination.
 - The reader copies code from the examples into their own application.
-- A real product demo exists (`demos/nexora`, Angular) and consumes the library as a package.
 
 ## Capabilities and Constraints
 
@@ -47,7 +46,6 @@ Public site of the Slotted library: presentation home and official documentation
 
 - Contracts per family: `specs/components/*/contract.json`.
 - Tokens per family: `packages/styles/src/<family>/<family>.tokens.json`.
-- Nexora demo: `demos/nexora/angular`.
 - Absent and forbidden to invent: testimonials, user companies, download numbers, stars, benchmarks, prices.
 
 ## Product Principles

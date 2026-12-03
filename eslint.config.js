@@ -10,7 +10,6 @@ export default tseslint.config(
       '**/coverage/**',
       '**/dist/**',
       '**/node_modules/**',
-      'demos/nexora/angular/**',
       'pnpm-lock.yaml',
       /* Generated, untracked and large: the harness writes ~1 GB of pages. */
       'tools/harness/out/**',

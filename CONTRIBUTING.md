@@ -69,7 +69,6 @@ not need. That import is gone; the Angular preview never had one. Do not add a
 
 ```
 apps/       docs (the documentation site), storybook-react, storybook-angular
-demos/      nexora/{angular,backend,domain.md}, its own pnpm workspace; .registry/ (beta tarballs, ignored)
 packages/   core, react, angular, styles, theme, themes — the published set
 tools/      harness, storybook-workbench — workspace packages, never published
 specs/      one contract.json and its test per family
@@ -82,34 +81,17 @@ indexes every document.
 
 ## The beta channel
 
-`demos/` holds applications that consume the library as a published
-package: a separate pnpm installation each, no workspace link, every
-`@slotted/*` installed from a tarball in `demos/.registry/`.
-`demos/nexora` is its own pnpm workspace (`angular`, `backend`) with its own
-lockfile, outside the repository's workspace, so a clean clone installs and
-checks the library without any tarball; `pnpm --dir demos/nexora install`
-installs the demo once the tarballs exist. `demos/.registry/` is not committed;
-it is written by:
+`.registry/` holds one tarball per published package and an `index.json`. It
+is not committed. `pnpm eval:agent-docs` installs `@slotted/*` from it.
 
 - `pnpm pack:beta`: builds every package and packs the ones that declare a
   published surface (`files` or `publishConfig.directory`) at their current
   version.
+- `node scripts/pack-beta.mjs --only <names>`: repacks those packages and
+  keeps the other tarballs.
 
-- `pnpm demo:refresh`: the loop after one library change — builds
-  `@slotted/angular`, `@slotted/core`, `@slotted/theme` and `@slotted/themes`,
-  repacks only those four at the current version, points
-  `demos/nexora/angular/package.json` at those tarballs
-  (`pack-beta.mjs --pin`), reinstalls `demos/nexora` and deletes
-  `demos/nexora/angular/.angular/cache`, so `demos/nexora/angular` sees the
-  change on its next `pnpm start` (a running dev server is restarted). The
-  dev server pre-bundles the packages into that cache and would otherwise
-  keep serving the copy it bundled before the refresh.
-- `pnpm demo:nexora`: `demo:refresh` followed by `ng serve` of
-  `demos/nexora/angular`, from the repository root.
-
-A demo names the version it consumes in its own `package.json`; `pnpm
-demo:refresh` is the deliberate step that moves Nexora to the current one. `pnpm test:release` checks
-that the published set and the shared version stay what this section says.
+`pnpm test:release` checks that the published set and the shared version stay
+what this section says.
 
 ## Publishing to npm
 

@@ -7,9 +7,9 @@ export type Assertion =
   | { kind: 'absent'; pattern: string }
   | { kind: 'any'; of: readonly Assertion[] };
 
-/** Lengths the library itself writes as literals (`specs/demo-screen-tokens.test.mjs`). */
+/** Lengths the library itself writes as literals. */
 const ALLOWED_PX = new Set(['0px', '1px', '0.5px']);
-/** A container or media query's own step is a literal in the library as well (same spec). */
+/** A container or media query's own step is a literal in the library as well. */
 const QUERY = /@(container|media)[^{]*\{/g;
 /** A comment paints nothing. */
 const COMMENT = /\/\*[\s\S]*?\*\//g;

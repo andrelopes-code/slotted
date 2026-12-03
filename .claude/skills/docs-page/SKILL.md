@@ -12,7 +12,7 @@ product would ask before reaching for the source — and does it with examples w
 copying.
 
 Product: `apps/docs/PRODUCT.md`.
-Composition rules for product screens: `demos/nexora/guidelines/`.
+Composition rules for product screens: `tools/agent-docs/content/guidelines/`.
 
 ## What a page is made of
 
@@ -70,9 +70,8 @@ one framework only is an unfinished page.
    numbers ("docs/…", "§2.8"); no "the library"/"the family" when the component's name
    reads better; keep every fact. Do not change behavior while editing a docs.ts.
 5. **Package defects.** A capability that does not work, a binding that renders a
-   different DOM, an API that cannot express a reasonable example: triage with the
-   rules of `AGENTS.md` › Demo Feedback Loop (contract decides which binding is wrong),
-   fix in the package with a failing-then-passing test, and add a row to
+   different DOM, an API that cannot express a reasonable example: the contract
+   decides which binding is wrong; fix in the package with a failing-then-passing test, and add a row to
    `apps/docs/LIBRARY-FEEDBACK.md`. Never work around a defect inside an example.
 6. **Verify** (all must pass; report the output):
    - `cd apps/docs && pnpm test:parity` and `node_modules/.bin/astro check`;

@@ -15,8 +15,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const ALLOWED_PATHS = [
   /^packages\/core\/src\/i18n\/locales\/pt-BR(\.ts$|\/)/,
-  // The Nexora seed data has a Brazil region with Brazilian names and cities.
-  /^demos\/nexora\/backend\/backend\/data\/vocabulary-br\.ts$/,
   // The gate itself: its word list and its fixtures.
   /^scripts\/verify-language(\.test)?\.mjs$/,
 ];

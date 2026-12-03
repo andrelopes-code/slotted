@@ -28,7 +28,6 @@
     "**/coverage/**",
     "**/storybook-static/**",
     "apps/docs/**",
-    "tools/agent-docs/**",
-    "demos/nexora/angular/**"
+    "tools/agent-docs/**"
   ]
 }

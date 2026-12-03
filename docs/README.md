@@ -41,11 +41,9 @@ by the `/component` skill. Each subdirectory has its own reading class.
 
 ## Outside `docs/`
 
-| Location                   | Content                                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `specs/components/<f>/`    | Public contract of each family (`contract.json`) and the test that verifies it.                   |
-| `apps/docs/`               | Documentation site: component pages, React and Angular examples.                                  |
-| `packages/*/README.md`     | Installation and use of each package, published on npm with the package.                          |
-| `CHANGELOG.md`             | One entry per published version, written by `pnpm release` (CONTRIBUTING.md › Publishing to npm). |
-| `demos/nexora/domain.md`   | Domain and product specification of the Nexora demo. Normative for the backend.                   |
-| `demos/*/LIBRARY-FEEDBACK` | Ledger of package defects and gaps observed from a demo.                                          |
+| Location                | Content                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `specs/components/<f>/` | Public contract of each family (`contract.json`) and the test that verifies it.                   |
+| `apps/docs/`            | Documentation site: component pages, React and Angular examples.                                  |
+| `packages/*/README.md`  | Installation and use of each package, published on npm with the package.                          |
+| `CHANGELOG.md`          | One entry per published version, written by `pnpm release` (CONTRIBUTING.md › Publishing to npm). |

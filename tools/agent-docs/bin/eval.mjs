@@ -2,7 +2,7 @@
 /**
  * Runs the agent-material evaluation: each case, per binding, with and without
  * the snippet, `runs` times, through `claude -p`, in a fresh copy of a fixture
- * that installs the beta tarballs of `demos/.registry`; a case with a `seed`
+ * that installs the beta tarballs of `.registry`; a case with a `seed`
  * starts from `eval/seeds/<seed>/<binding>/`, copied over `src/`.
  *   pnpm eval:agent-docs --dry-run
  *   pnpm eval:agent-docs --case orders-list --binding react --runs 1 --condition with
@@ -60,7 +60,7 @@ const sessions = bindings.length * cases.length * runs * conditions.length;
 console.log(`${sessions} session(s), model ${config.model}`);
 if (values['dry-run']) process.exit(0);
 
-const registry = JSON.parse(readFileSync(join(root, 'demos/.registry/index.json'), 'utf8'));
+const registry = JSON.parse(readFileSync(join(root, '.registry/index.json'), 'utf8'));
 const PACKAGES = {
   react: ['@slotted/react', '@slotted/core', '@slotted/theme', '@slotted/themes'],
   angular: ['@slotted/angular', '@slotted/core', '@slotted/theme', '@slotted/themes'],
@@ -71,9 +71,7 @@ function template(binding) {
   const dir = join(tmpdir(), `slotted-eval-${binding}`);
   rmSync(dir, { recursive: true, force: true });
   cpSync(join(evalDir, 'fixtures', binding), dir, { recursive: true });
-  const tarballs = PACKAGES[binding].map((name) =>
-    join(root, 'demos/.registry', registry[name].tarball),
-  );
+  const tarballs = PACKAGES[binding].map((name) => join(root, '.registry', registry[name].tarball));
   const install = spawnSync('npm', ['install', '--no-audit', '--no-fund', ...tarballs], {
     cwd: dir,
     stdio: 'inherit',
@@ -130,7 +128,7 @@ const fingerprint = createHash('sha256')
   .update(
     Buffer.concat(
       [...new Set(Object.values(PACKAGES).flat())].map((name) =>
-        readFileSync(join(root, 'demos/.registry', registry[name].tarball)),
+        readFileSync(join(root, '.registry', registry[name].tarball)),
       ),
     ),
   )

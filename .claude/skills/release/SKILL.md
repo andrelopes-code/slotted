@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use when asked to release, publish or ship the Slotted packages to npm, cut a new beta, "release", "publish", "ship a beta", "new version", or to check why a release did not reach npm. Covers `pnpm release`, the Release workflow, verification on the registry and recovery from a failed publish. Not for packing tarballs for a demo (`pnpm pack:beta`, `pnpm demo:refresh`).
+description: Use when asked to release, publish or ship the Slotted packages to npm, cut a new beta, "release", "publish", "ship a beta", "new version", or to check why a release did not reach npm. Covers `pnpm release`, the Release workflow, verification on the registry and recovery from a failed publish. Not for packing local tarballs (`pnpm pack:beta`).
 ---
 
 # Release

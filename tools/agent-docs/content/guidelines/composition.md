@@ -103,7 +103,6 @@ Why: A literal is what makes a screen look adjacent to the product rather than p
 Do: Read `--slotted-space-*` for every gap and inset, `--slotted-text-*` and `--slotted-surface-*` for ink and ground, the typography family's `size` for every word, and the published measures of the family the element stands in — `--slotted-app-shell-row-inset` inside the navigation column, the control heights beside a control. Some values have no token and never will: a measure a column is capped at, a container query's step, an optical nudge of a pixel, the geometry of a shape the screen draws. Write those, in rem where the value scales with the type and in pixels where it does not, and put the reason beside them — the check reads that comment and passes. The escape is for a value the theme does not hold, not for a value it does.
 Don't: Write a hex color, a font size or a gap the theme already holds a token for, and do not read another family's private custom property. A literal with no reason beside it is the defect this rule is about; a reasoned one is a decision the next reader can weigh.
 Seen in: Nexora · Customer 360 and Import customers, every element of the page's own · corrected
-Verified in: specs/demo-screen-tokens.test.mjs, "no screen paints with a literal a token covers"
 Check: Read every stylesheet of the screen, skipping media and container queries, hairlines and any line whose comment gives its reason: no color, type size or gap remains that a theme token covers.
 
 ### CP-06 · A state the family already draws is not drawn again

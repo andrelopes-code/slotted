@@ -1,6 +1,6 @@
 ---
 name: loading-states
-description: Use when building or reviewing anything a person waits in front of — a skeleton, a spinner, a progress bar, a loading overlay, a control's own loading state, or the empty and error states beside them — in a demo under demos/, in a consumer application, or in a family under packages/. Decides which indicator answers which wait and how a skeleton is built from the anatomy it stands in for. Triggers on "skeleton", "loading", "still loading", "loading state", "placeholder", "shimmer", "spinner", "screen flickers", "layout shift", a screenshot of a half-loaded screen.
+description: Use when building or reviewing anything a person waits in front of — a skeleton, a spinner, a progress bar, a loading overlay, a control's own loading state, or the empty and error states beside them — in a consumer application or in a family under packages/. Decides which indicator answers which wait and how a skeleton is built from the anatomy it stands in for. Triggers on "skeleton", "loading", "still loading", "loading state", "placeholder", "shimmer", "spinner", "screen flickers", "layout shift", a screenshot of a half-loaded screen.
 ---
 
 # Loading states

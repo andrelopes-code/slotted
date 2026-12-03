@@ -16,7 +16,7 @@ apps/storybook-angular/documentation.json
 node_modules/
 tools/harness/out/
 *.log
-demos/.registry/
+.registry/
 tmp/
 # Astro writes generated types beside the site.
 .astro/

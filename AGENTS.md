@@ -6,9 +6,9 @@
 
 React and Angular must remain idiomatic to their frameworks. Share specifications and contracts when useful; do not force shared implementation without demonstrated need.
 
-The packages are published on npm as `0.x` betas under the `latest` tag, and every package README states that the public API changes between beta releases without deprecation. Inside this repository the only consumer is `demos/*`, built to exercise the library and surface defects.
+The packages are published on npm as `0.x` betas under the `latest` tag, and every package README states that the public API changes between beta releases without deprecation. No application inside this repository consumes the packages; applications outside it report what they meet as findings.
 
-Backward compatibility is therefore not a constraint, and must not be treated as one. No deprecation aliases, no compatibility shims, no migration layers, no staged renames, no reasoning about "breaking existing users". When a public API is wrong, change it to the correct shape in one pass and update the demo. Compatibility cost never enters a design decision, and never narrows the design space considered.
+Backward compatibility is therefore not a constraint, and must not be treated as one. No deprecation aliases, no compatibility shims, no migration layers, no staged renames, no reasoning about "breaking existing users". When a public API is wrong, change it to the correct shape in one pass and update every caller in the repository. Compatibility cost never enters a design decision, and never narrows the design space considered.
 
 ## Language
 
@@ -48,10 +48,6 @@ Except for `pnpm format`, verification commands must not modify files.
 ## Browser Automation
 
 Do not use Playwright for exploratory browsing, generic UI inspection, broad screenshot collection, or open-ended visual review. Browser automation is allowed only for a named deterministic scenario with explicit assertions and clear failure semantics.
-
-## Demo Feedback Loop
-
-`demos/*` consume the library as published packages (`docs`: `CONTRIBUTING.md` › "The beta channel"). A problem seen in a demo is triaged with the `demo-triage` skill before any change: package defect → fixed in the family with a test, then `pnpm demo:refresh`; demo mistake → fixed in the demo. Both are recorded in `demos/<app>/LIBRARY-FEEDBACK.md`, the ledger the public-API review reads. A package defect is never worked around inside a demo.
 
 ## Findings
 
