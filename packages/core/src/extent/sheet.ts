@@ -308,6 +308,8 @@ class SheetController implements Sheet {
    * opening had nowhere left to go and the sheet appeared at once.
    */
   private entryFrom = 0;
+  /** Whether this layer opened before: one that never did has never been scrolled. */
+  private opened = false;
   /** The stops as positions, last laid out: the markers stand at these less the floor. */
   private marked: number[] = [];
   private idle: ReturnType<typeof setTimeout> | undefined;
@@ -394,13 +396,17 @@ class SheetController implements Sheet {
     this.layer.removeAttribute('data-sheet-ready');
     /* Off before the exit is cut short, and until the travel starts: the scroll lands between stops, and the snap would jump it to one. */
     this.layer.style.scrollSnapType = 'none';
+    const cut = this.travel !== null;
     /* The close cut short before the opening is marked: stopping a travel ends an opening. */
     this.halt();
     this.entering = true;
     this.anchor(false);
     this.read(false);
-    /* Where the opening travels from: out of sight, or where a close was drawing it. */
-    this.entryFrom = this.position();
+    /* Where the opening travels from: out of sight, or where a close was drawing it. A layer
+       that never opened stands at its top, and reading its scroll in the commit that mounted
+       the panel laid the page out once more. */
+    this.entryFrom = this.opened || cut ? this.position() : this.shift;
+    this.opened = true;
 
     const document = this.layer.ownerDocument;
     let measured: Measured | null = null;
