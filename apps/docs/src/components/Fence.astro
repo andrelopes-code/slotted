@@ -1,0 +1,26 @@
+---
+import type { CodeLanguage } from '../lib/highlight';
+import Code from './Code.astro';
+
+/**
+ * A fenced code block of an MDX page, drawn in the frame an example's code
+ * tab uses. Markdown highlighting is off (`astro.config.mjs`), so the fence
+ * arrives as `<code class="language-…">` holding escaped text.
+ */
+const ENTITIES: Record<string, string> = {
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&amp;': '&',
+};
+
+const html = (await Astro.slots.render('default')).trim();
+const match = /^<code class="language-([\w-]+)">([\s\S]*)<\/code>$/.exec(html);
+if (!match) throw new Error(`a fence without a language: ${html.slice(0, 80)}`);
+
+const lang = match[1] as CodeLanguage;
+const code = match[2]!.replace(/&(lt|gt|quot|#39|amp);/g, (entity) => ENTITIES[entity]!).trimEnd();
+---
+
+<Code code={code} lang={lang} />

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 
+import Fence from '../../components/Fence.astro';
 import Docs from '../../layouts/Docs.astro';
 import { sitePath } from '../../lib/site';
 
@@ -27,6 +28,6 @@ const toc = [
   <h1 id="overview">{entry.data.title}</h1>
   <p class="docs-lead">{entry.data.description}</p>
   <div class="docs-prose">
-    <Content />
+    <Content components={{ pre: Fence }} />
   </div>
 </Docs>

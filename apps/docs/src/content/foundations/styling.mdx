@@ -1,0 +1,94 @@
+---
+title: Styling
+description: How the library's CSS sits in the cascade, how application CSS uses the tokens, and how to override a library rule.
+order: 6
+---
+
+## The cascade layer
+
+Every rule the library ships lives in one cascade layer named `slotted`, and none uses `!important`. A cascade layer is a group of rules that the browser compares as one block: a rule in a later layer wins over a rule in an earlier layer, whatever the specificity of either selector.
+
+An application that keeps its own CSS in layers declares their order once, at the top of its global stylesheet, before any import:
+
+```css
+@layer slotted, app;
+```
+
+The statement has to come first because a layer takes its position from the first time its name appears, and every library stylesheet names `slotted` on its first line. Placed after an import, the statement changes nothing.
+
+With Tailwind CSS v4, the same statement names Tailwind's layers after the library's, so a utility class wins over a component rule:
+
+```css
+@layer slotted, theme, base, components, utilities;
+```
+
+An application that writes no layers needs no statement. CSS outside any layer wins over every layer, so its rules already win.
+
+## Using the tokens in application CSS
+
+Application CSS reads the same tokens as the components, so a custom panel follows the scheme, the density and the theme without rules of its own:
+
+```css
+@layer app {
+  .summary-panel {
+    padding: var(--slotted-space-4);
+    border: var(--slotted-border-width-thin) solid var(--slotted-border-subtle);
+    border-radius: var(--slotted-radius-md);
+    background: var(--slotted-surface-raised);
+    color: var(--slotted-text);
+  }
+}
+```
+
+Every token is listed, grouped by what it is for, in the token reference: [React](/react/tokens.md), [Angular](/angular/tokens.md).
+
+## Changing a component's appearance
+
+Use the first option that reaches the change:
+
+1. **A prop or an input.** `size`, `variant` and `tone`, where a family has them, are the supported appearances.
+2. **A token on a scope.** A family reads its values from tokens, so setting a token on an element changes every component inside it:
+
+```css
+.dense-panel {
+  --slotted-space-4: 0.375rem;
+}
+```
+
+3. **A rule in an application layer.** When a declaration has to be replaced rather than retuned, write it in a layer after `slotted`. Specificity is compared only inside a layer, so one class defeats any library selector:
+
+```css
+@layer app {
+  .checkout [data-ui='button'] {
+    border-radius: 0;
+  }
+}
+```
+
+4. **`revert-layer`.** It removes a library declaration and falls back to what an earlier layer or the browser defines:
+
+```css
+@layer app {
+  .plain-card[data-ui='card'] {
+    box-shadow: revert-layer;
+  }
+}
+```
+
+A change meant for the whole application belongs in a theme instead, where it applies in every scheme and density ([Theming](/foundations/theming/)).
+
+## Selecting a component
+
+Every component renders `data-ui` with its family name on its root, and `data-part` with the part name on each part it draws. These attributes are the public hooks for application CSS and for tests:
+
+```css
+[data-ui='data-grid'] [data-part='cell'] {
+  font-variant-numeric: tabular-nums;
+}
+```
+
+Each element also carries a key attribute: `data-part="cell"` comes with `data-part-cell`, and `data-ui="data-grid"` with `data-ui-data-grid`. The library's own stylesheet selects by the keys, because a browser tests a key selector only against the elements that carry that key. In a document with large grids, a rule written with keys recalculates faster: `[data-ui-data-grid] [data-part-cell]`.
+
+## Angular
+
+Angular components inject their stylesheet into the document when they first render, after the application's stylesheets. The layer order still holds, because the theme stylesheet that the application imports first declares it.

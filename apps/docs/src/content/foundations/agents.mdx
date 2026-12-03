@@ -1,0 +1,47 @@
+---
+title: Coding agents
+description: Pointing a coding agent at the documentation of the installed version, so it writes Slotted code from the API it has rather than from memory.
+order: 7
+---
+
+Each binding ships its documentation inside the package: one page per family, the guidelines, the token reference and a set of skills, written for a coding agent and matched to the installed version. An agent reads them only when its instruction file tells it to. The package provides that instruction as a snippet, `AGENTS.snippet.md`.
+
+## What the snippet tells the agent
+
+- To read the documentation index in `node_modules`, then the page of each family it uses, before writing UI.
+- How to import a component, and that the theme stylesheet and the `<html>` attributes from [Setup](/foundations/setup/) are required.
+- To change appearance through props and inputs, and to write application CSS with tokens in a layer after `slotted`.
+- Which skill to read before a task, such as composing a screen or building a loading state.
+
+## React
+
+`@slotted/react` ships the `slotted-agent-docs` command. It writes the snippet into the instruction file, between two markers, and leaves the rest of the file as it is:
+
+```bash
+pnpm exec slotted-agent-docs instructions write --file AGENTS.md
+```
+
+| Situation                                                         | Arguments to add                                     |
+| ----------------------------------------------------------------- | ---------------------------------------------------- |
+| The instruction file sits outside the directory of `node_modules` | `--app-root web`, the directory relative to the file |
+| The application uses its own theme                                | `--theme brand --theme-css @acme/brand/theme.css`    |
+
+The skills are linked, one entry per skill, into the directory the agent reads:
+
+```bash
+pnpm exec slotted-agent-docs skills link --dir .claude/skills
+```
+
+`--mode copy` copies the skills instead of linking them, for an agent that does not follow links.
+
+The snippet and the skills change with each release. Running the two `write` and `link` commands in a `prepare` script keeps them current after every install, and `instructions check` and `skills check`, with the same arguments, exit with code 1 in CI when the files differ from what the commands would write.
+
+## Angular
+
+`@slotted/angular` ships the snippet at `node_modules/@slotted/angular/docs/AGENTS.snippet.md`. Copy its content into the agent's instruction file, and copy it again after an update.
+
+## Where agents look
+
+Instruction files that coding agents read: `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` and `GEMINI.md`. An agent that reads `CLAUDE.md` can include `AGENTS.md` with a line holding `@AGENTS.md`, so one file serves both.
+
+Skill directories that coding agents read: `.agents/skills`, `.claude/skills` and `.github/skills`.

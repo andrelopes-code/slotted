@@ -6,13 +6,15 @@ order: 1
 
 Slotted ships one stylesheet per component family and one binding per framework. Both bindings render the same DOM: the same `data-ui` attributes, the same parts, the same ARIA wiring. The stylesheet selects that DOM, so a component looks and behaves the same in React and in Angular.
 
-## Packages
+## Getting started
 
-| Package            | Contents                                                                  |
-| ------------------ | ------------------------------------------------------------------------- |
-| `@slotted/theme`   | Design tokens and the cascade layer order                                 |
-| `@slotted/themes`  | The default theme: light, dark and high-contrast schemes, three densities |
-| `@slotted/styles`  | One stylesheet per component family                                       |
-| `@slotted/core`    | Framework-independent behavior shared by the bindings                     |
-| `@slotted/react`   | The React binding                                                         |
-| `@slotted/angular` | The Angular binding, one secondary entry point per family                 |
+Read these pages in order. The first two are enough to render a styled component; each later one covers a single concern.
+
+| Page                                       | Covers                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------- |
+| [Installation](/foundations/installation/) | The packages to install, their peer dependencies and what each holds        |
+| [Setup](/foundations/setup/)               | The theme stylesheet, the attributes on `<html>`, the component stylesheets |
+| [Language](/foundations/language/)         | The locale, the translation catalogs and the application's own i18n         |
+| [Theming](/foundations/theming/)           | Scheme, density and corners at runtime, seed colors, a custom theme         |
+| [Styling](/foundations/styling/)           | Cascade layers, tokens in application CSS, overriding a component           |
+| [Coding agents](/foundations/agents/)      | The documentation each package ships for coding agents                      |

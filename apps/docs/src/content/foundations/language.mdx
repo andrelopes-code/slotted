@@ -1,0 +1,123 @@
+---
+title: Language
+description: The locale the components write and format in, the translation catalogs, and how an application plugs in its own i18n.
+order: 4
+---
+
+Components write text of their own: a pagination says "Next page", a date field names its segments, a dialog's close button has a label. They also format numbers, currencies and dates. Both follow one locale, and with no configuration that locale is `en-US`.
+
+## Setting the locale
+
+One provider at the root of the application sets the locale and registers the catalogs. `@slotted/core` ships one catalog besides English, Brazilian Portuguese, as `PT_BR`:
+
+### React
+
+```tsx
+import { SlottedProvider } from '@slotted/react/i18n';
+import { PT_BR } from '@slotted/core/i18n/pt-BR';
+
+createRoot(document.getElementById('root')!).render(
+  <SlottedProvider locale="pt-BR" catalogs={{ 'pt-BR': PT_BR }}>
+    <App />
+  </SlottedProvider>,
+);
+```
+
+### Angular
+
+```ts
+import type { ApplicationConfig } from '@angular/core';
+import { provideSlotted } from '@slotted/angular/i18n';
+import { PT_BR } from '@slotted/core/i18n/pt-BR';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideSlotted({ locale: 'pt-BR', catalogs: { 'pt-BR': PT_BR } })],
+};
+```
+
+`locale` is a BCP 47 tag. It decides two things:
+
+- **Text.** The catalog registered under the locale supplies the words. A tag with no catalog of its own falls back by dropping subtags from the right: `pt-PT` uses the `pt` catalog when one is registered, and otherwise English.
+- **Formatting.** The numbers, currencies and dates a component displays are formatted for the tag as written, with or without a catalog. `de-DE` with no German catalog writes English words and German numbers.
+
+## Changing the locale at runtime
+
+In React, the provider re-renders its subtree when `locale` changes, so the locale lives in state:
+
+```tsx
+const [locale, setLocale] = useState('en-US');
+
+<SlottedProvider locale={locale} catalogs={{ 'pt-BR': PT_BR }}>
+  <App onLocaleChange={setLocale} />
+</SlottedProvider>;
+```
+
+In Angular, `locale` and `catalogs` accept signals. A catalog loaded on demand arrives after bootstrap: set the catalogs first, then the locale, so the components never ask for words that have not arrived.
+
+```ts
+import { signal } from '@angular/core';
+import { provideSlotted } from '@slotted/angular/i18n';
+import type { PartialCatalog } from '@slotted/core/i18n';
+
+const locale = signal('en-US');
+const catalogs = signal<Record<string, PartialCatalog>>({});
+
+provideSlotted({ locale, catalogs });
+
+async function switchToPortuguese() {
+  const { PT_BR } = await import('@slotted/core/i18n/pt-BR');
+  catalogs.set({ 'pt-BR': PT_BR });
+  locale.set('pt-BR');
+}
+```
+
+`provideSlotted` also accepts a factory, `provideSlotted(() => ({ ... }))`. The factory runs in an injection context, so it can `inject` a service that owns the application's locale.
+
+## A region in another locale
+
+A provider inside another gives its subtree its own locale. It keeps the catalogs and the `resolve` of the provider around it, and adds its own:
+
+```tsx
+<SlottedProvider locale="pt-BR" catalogs={{ 'pt-BR': PT_BR }}>
+  <App />
+  <SlottedProvider locale="en-US">
+    <AuditLog />
+  </SlottedProvider>
+</SlottedProvider>
+```
+
+In Angular, the same effect comes from `provideSlotted({ locale: 'en-US' })` in the `providers` of the component that owns the region.
+
+## Changing a few words
+
+A catalog can be partial. Each family is a key, and each message is a key below it. A partial catalog registered for a locale replaces only the messages it names:
+
+```tsx
+<SlottedProvider
+  locale="en-US"
+  catalogs={{ 'en-US': { pagination: { next: 'Forward' } } }}
+>
+```
+
+A placeholder in braces is filled by the component: `'Page {page} of {pages}'`. Plurals use the ICU form, as the shipped catalogs do: `'{count, plural, =0 {No results} other {{count} results}}'`.
+
+To change the words of one instance, a family that writes text takes `messages`, with the same shape as its catalog entry:
+
+```tsx
+<Pagination messages={{ next: 'More rows' }} />
+```
+
+## Using the application's own i18n
+
+An application that already translates with its own library passes `resolve`. Every lookup asks it first, with the message path, the values for the placeholders and the locale. A string answers the lookup; `undefined` lets it continue to the instance's `messages`, the catalogs, and English, in that order:
+
+```tsx
+<SlottedProvider
+  locale={i18n.language}
+  resolve={(path, values, locale) =>
+    i18n.exists('slotted.' + path) ? i18n.t('slotted.' + path, values) : undefined
+  }
+>
+```
+
+The path is the family and the message key joined by a dot: `pagination.next`. In Angular, `resolve` is a field of the object passed to `provideSlotted`.

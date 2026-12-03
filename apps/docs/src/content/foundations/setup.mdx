@@ -1,0 +1,103 @@
+---
+title: Setup
+description: The three things an application writes once, before its first component renders styled - the theme stylesheet, the theme attributes on html, and the component stylesheets.
+order: 3
+---
+
+A component reads every color, space, radius and font from tokens, and the tokens come from a theme. The setup puts a theme on the page and tells it where to apply. It takes three steps in React and two in Angular, and a component rendered without one of them is missing its styles.
+
+## 1. Load the theme stylesheet
+
+Import `@slotted/themes/default.css` once, in the application's global stylesheet:
+
+```css
+@layer slotted, app;
+@import '@slotted/themes/default.css';
+```
+
+The first line orders the cascade layers. Every rule the library ships lives in the `slotted` layer, and the statement puts the application's `app` layer after it, so an application rule wins over a library rule. An application that writes no layers of its own drops the line: CSS outside any layer already wins over every layer. [Styling](/foundations/styling/) covers the layers and overrides in full.
+
+In React, the stylesheet can also be imported from the entry module, as `import '@slotted/themes/default.css';`. In Angular, it goes in the file listed under `styles` in `angular.json`.
+
+## 2. Name the theme on html
+
+The theme stylesheet declares its tokens only below an element that names it, and declares colors only where a scheme is named too. Put both attributes on `<html>`:
+
+```html
+<!doctype html>
+<html lang="en" data-slotted-theme="default" data-slotted-scheme="light">
+  <body>
+    <!-- the application -->
+  </body>
+</html>
+```
+
+| Attribute              | Values                                     | Without it                      |
+| ---------------------- | ------------------------------------------ | ------------------------------- |
+| `data-slotted-theme`   | `default`, or the name of a custom theme   | No token has a value            |
+| `data-slotted-scheme`  | `light`, `dark`, `high-contrast`, `system` | No color token has a value      |
+| `data-slotted-density` | `comfortable`, `compact`, `dense`          | The theme's own spacing applies |
+| `data-slotted-corners` | `square`, `soft`, `standard`, `round`      | The theme's own radii apply     |
+
+`system` follows the reader's operating system: it resolves to `dark` while `prefers-color-scheme: dark` matches, and to `light` otherwise. It needs no script.
+
+On `<html>`, the attributes cover the whole document, the page background included. A menu, a dialog or a tooltip renders at the end of `<body>`, and copies the four attributes from the nearest element around the control that opened it, so an overlay matches the region it came from. To give one region its own scheme or density, see [Theming](/foundations/theming/).
+
+## 3. Load the component stylesheets
+
+### React
+
+The React modules import no CSS, so server rendering and test runners load them without a bundler. The application imports the stylesheet of each family it renders, next to the component:
+
+```tsx
+import '@slotted/react/button/styles.css';
+import { Button } from '@slotted/react/button';
+
+export function Actions() {
+  return <Button>Save</Button>;
+}
+```
+
+`@slotted/react/<family>/styles.css` holds the family and every family it renders inside itself, so a select brings the styles of its popover and its options. A family's page names its import under Installation.
+
+`@slotted/react/styles.css` holds every family in one sheet of 1.5 MB. It suits a prototype; a production build that imports per family ships only the families it renders.
+
+### Angular
+
+Each Angular component carries its own stylesheet and injects it into the document when it first renders, so the application imports no component CSS. A component is imported from its entry point and attached to its native element:
+
+```ts
+import { Component } from '@angular/core';
+import { SlButton } from '@slotted/angular/button';
+
+@Component({
+  selector: 'app-actions',
+  imports: [SlButton],
+  template: '<button slButton>Save</button>',
+})
+export class Actions {}
+```
+
+## Fonts
+
+The default theme sets text in `Geist Variable` and code in `Geist Mono Variable`, and falls back to the system's sans-serif and monospace fonts. The library does not ship the font files. To render the intended faces, load them from the Fontsource packages:
+
+```bash
+pnpm add @fontsource-variable/geist @fontsource-variable/geist-mono
+```
+
+Then import them once, in the application's entry module:
+
+```ts
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+```
+
+## When a component renders unstyled
+
+| What the page shows                                  | Cause                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| Browser-default controls, no layout                  | React: the family's `styles.css` is not imported       |
+| Correct layout, no colors, no spacing                | `data-slotted-theme` is missing on `<html>`            |
+| Correct spacing, no colors                           | `data-slotted-scheme` is missing on `<html>`           |
+| An application rule does not override a library rule | The `@layer` statement is missing or follows an import |

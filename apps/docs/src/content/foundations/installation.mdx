@@ -1,0 +1,36 @@
+---
+title: Installation
+description: The packages an application installs for React or for Angular, and what each one brings.
+order: 2
+---
+
+Slotted is published on npm as a `0.x` beta. Its public API changes between beta releases without deprecation, so install an exact version and update on purpose:
+
+```bash
+pnpm add --save-exact @slotted/react @slotted/core @slotted/theme @slotted/themes
+```
+
+```bash
+pnpm add --save-exact @slotted/angular @slotted/core @slotted/theme @slotted/themes
+```
+
+## Requirements
+
+| Binding            | Peer dependencies                                                   |
+| ------------------ | ------------------------------------------------------------------- |
+| `@slotted/react`   | `react` and `react-dom` `>=19.2.0 <20`                              |
+| `@slotted/angular` | `@angular/core`, `@angular/common`, `@angular/forms` `>=22.1.0 <23` |
+
+`@slotted/core` and `@slotted/theme` are peer dependencies of both bindings. The command above installs them as the application's own dependencies, because the application imports from them directly: the translation catalogs come from `@slotted/core`, and a custom theme is written with `@slotted/theme`.
+
+## What each package holds
+
+| Package            | Holds                                                                    | Imported by the application for                   |
+| ------------------ | ------------------------------------------------------------------------ | ------------------------------------------------- |
+| `@slotted/react`   | The React components, one subpath per family                             | Components, and one stylesheet per family         |
+| `@slotted/angular` | The Angular directives and components, one entry point per family        | Components                                        |
+| `@slotted/themes`  | The default theme, compiled to CSS                                       | `@slotted/themes/default.css`, once               |
+| `@slotted/theme`   | The token contract, the layer order and the functions that build a theme | A custom theme ([Theming](/foundations/theming/)) |
+| `@slotted/core`    | Behavior shared by both bindings, formatting and translation catalogs    | Catalogs ([Language](/foundations/language/))     |
+
+Installing the packages renders nothing on its own. The next page, [Setup](/foundations/setup/), lists the three things an application writes before its first component appears styled.

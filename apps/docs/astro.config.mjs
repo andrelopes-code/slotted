@@ -65,6 +65,8 @@ const workbenchSnippets = fileURLToPath(
 export default defineConfig({
   /* GitHub Pages serves the site at the root of its own domain. */
   site: 'https://slotted.andrelops.com.br',
+  /* A fence in MDX is drawn by the page's `pre` component (`Fence.astro`), not by Shiki. */
+  markdown: { syntaxHighlight: false },
   integrations: [mdx(), react()],
   server: { allowedHosts: ['devserver.local'] },
   devToolbar: { enabled: false },

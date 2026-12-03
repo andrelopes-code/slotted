@@ -1,0 +1,116 @@
+---
+title: Theming
+description: Switching the scheme, density and corners at runtime, giving one region its own, recoloring from seeds, and building a theme of the application's own.
+order: 5
+---
+
+A theme answers four questions independently: which theme (`default` or one of the application's own), which scheme (light, dark, high contrast), which density, and how round the corners are. Each is an attribute that [Setup](/foundations/setup/) places on `<html>`, and each can change at runtime with no rebuild.
+
+## Switching at runtime
+
+Changing an attribute on `<html>` restyles every component at once, overlays included:
+
+```ts
+const root = document.documentElement;
+
+root.dataset.slottedScheme = 'dark'; // light, dark, high-contrast, system
+root.dataset.slottedDensity = 'compact'; // comfortable, compact, dense
+root.dataset.slottedCorners = 'round'; // square, soft, standard, round
+```
+
+A preference the reader chose is stored by the application (for example in `localStorage`) and written to `<html>` before the first paint, from an inline script in the document's head. Written later, the page renders once in the default scheme and then switches.
+
+## One region with its own settings
+
+`ThemeScope` in React and the `slThemeScope` directive in Angular give a subtree its own theme, scheme, density, corners or seeds. They write the same attributes on one element; an overlay opened inside that element carries them to the end of the body.
+
+```tsx
+import { ThemeScope } from '@slotted/react/theme';
+
+<ThemeScope scheme="dark" density="compact">
+  <Sidebar />
+</ThemeScope>;
+```
+
+```angular-html
+<aside slThemeScope scheme="dark" density="compact">
+  <app-sidebar />
+</aside>
+```
+
+`ThemeScope` renders a `div`. Its `render` prop renders another element with the same attributes: `render={(props) => <aside {...props} />}`. The directive attaches to the element it is written on, so it needs no such prop.
+
+## Recoloring from seeds
+
+The theme derives every color from six seed colors: `accent`, `neutral`, `success`, `info`, `warning` and `danger`. The derivation computes each surface, border, text and state color for each scheme, so changing one seed recolors every color derived from it.
+
+A seed set on the element that names the theme applies to the whole document, with no build. This suits a brand color known only at runtime, such as a customer's:
+
+```ts
+document.documentElement.style.setProperty('--slotted-seed-accent', '#e11d48');
+```
+
+For one region, pass `seeds` to `ThemeScope` or `slThemeScope`:
+
+```tsx
+<ThemeScope seeds={{ accent: '#e11d48' }}>
+  <CampaignPanel />
+</ThemeScope>
+```
+
+## A theme of the application's own
+
+A theme is a JavaScript module that the build compiles to CSS. `extendTheme` starts from the default theme and changes what the application names:
+
+```ts
+import { extendTheme } from '@slotted/theme';
+import defaultTheme from '@slotted/themes/default';
+
+export default extendTheme(
+  defaultTheme,
+  {
+    seeds: { accent: '#e11d48', neutral: '#57534e' },
+    components: { '--slotted-text-field-radius': 'var(--slotted-radius-none)' },
+  },
+  { name: 'brand' },
+);
+```
+
+`slotted-build-theme`, a command of `@slotted/theme`, compiles the module to `<name>.css`:
+
+```bash
+pnpm exec slotted-build-theme theme/brand.mjs --out src/theme
+```
+
+The application then imports `src/theme/brand.css` in place of `@slotted/themes/default.css`, and names the theme on `<html>`: `data-slotted-theme="brand"`. Importing both stylesheets lets the reader switch between the two themes through the same attribute.
+
+`defineTheme`, from the same package, writes a theme from nothing rather than from the default.
+
+### Applying a theme without a build
+
+`applyTheme` compiles a theme module in the browser and adds it to the page. It returns a function that removes it:
+
+```ts
+import { applyTheme, extendTheme } from '@slotted/theme';
+import defaultTheme from '@slotted/themes/default';
+
+const remove = applyTheme(
+  extendTheme(defaultTheme, { seeds: { accent: '#e11d48' } }, { name: 'tenant' }),
+);
+```
+
+The theme arrives as a constructed stylesheet, which a Content Security Policy `style-src` without `'unsafe-inline'` allows. In a document without constructed stylesheets, it arrives as a `<style>` element that carries the `nonce` option. The compiler in `@slotted/theme` weighs 177 kB, so a theme known at build time is better compiled with `slotted-build-theme`.
+
+### What a theme can change
+
+A theme reaches a control at three levels, each narrower than the one before it:
+
+| Level          | Field             | Reaches                                                           |
+| -------------- | ----------------- | ----------------------------------------------------------------- |
+| Control tokens | `base`, `schemes` | Every control: spacing, radii, borders, the colors of each scheme |
+| Family tokens  | `components`      | One family, such as `--slotted-text-field-radius`                 |
+| Theme rules    | `rules`           | What no token reaches, as CSS scoped to the theme                 |
+
+The family tokens of each family are listed in the Theming section of its page. Theme rules may select only the public attributes (`data-ui`, `data-part` and the attributes a family writes) and read only tokens. `slotted-build-theme` rejects any other selector and names the file, the line and the selector.
+
+Every heading and title reads `--slotted-font-family-heading`, so a theme gives headings their own typeface by setting that one token.

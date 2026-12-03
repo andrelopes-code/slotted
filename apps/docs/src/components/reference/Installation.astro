@@ -1,5 +1,6 @@
 ---
 import { familyReference } from '../../lib/reference';
+import { sitePath } from '../../lib/site';
 import type { Framework } from '../../runtime/frameworks';
 import Code from '../Code.astro';
 
@@ -34,13 +35,17 @@ function reflow(statement: string): string {
 }
 
 const install =
-  framework === 'react' ? 'pnpm add @slotted/react @slotted/theme @slotted/themes' : 'pnpm add @slotted/angular @slotted/theme @slotted/themes';
+  framework === 'react' ? 'pnpm add @slotted/react @slotted/core @slotted/theme @slotted/themes' : 'pnpm add @slotted/angular @slotted/core @slotted/theme @slotted/themes';
+/* React modules import no CSS, so the page names the family's stylesheet beside its import. */
+const stylesheet = framework === 'react' ? `import '@slotted/react/${family}/styles.css';\n` : '';
 ---
 
 <h2 id="installation">Installation</h2>
 <p>
   The packages are a <code>0.x</code> beta on npm, and their public API changes between beta
-  releases without deprecation. One line installs the binding and the default theme.
+  releases without deprecation. One line installs the binding and the default theme, and
+  <a href={sitePath('/foundations/setup/')}>Setup</a> lists what the application writes once
+  before the first component renders styled.
 </p>
 <Code code={install} lang="bash" />
-{source && <Code code={reflow(source)} lang={framework === 'react' ? 'tsx' : 'ts'} />}
+{source && <Code code={stylesheet + reflow(source)} lang={framework === 'react' ? 'tsx' : 'ts'} />}
