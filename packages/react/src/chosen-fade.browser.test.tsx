@@ -111,6 +111,11 @@ async function chooseAll(fixture: () => ReactElement, trigger: string) {
   render(fixture());
   await press(document.querySelector(trigger)!, 'mouse');
   await vi.waitFor(() => expect(option('Lisbon')).toBeDefined());
+  /* A press while the sheet still rises takes hold of the sheet, not of an option. */
+  for (let index = 0; index < 2; index += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
 
   for (const name of WAREHOUSES) {
     await userEvent.click(option(name));

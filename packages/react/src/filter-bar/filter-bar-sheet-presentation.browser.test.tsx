@@ -118,6 +118,7 @@ describe('the sheet presentation of a compact bar on a coarse pointer', () => {
 
     await userEvent.click(rows()[0]!);
     await expect.poll(() => list()).not.toBeNull();
+    await settle();
     const search = list()!.querySelector('input')!;
 
     expect(document.activeElement).not.toBe(search);
@@ -136,6 +137,7 @@ describe('the sheet presentation of a compact bar on a coarse pointer', () => {
 
     await userEvent.click(rows()[1]!);
     await expect.poll(() => list()).not.toBeNull();
+    await settle();
     for (const label of ['Tag 1', 'Tag 2', 'Tag 3', 'Tag 4', 'Tag 5']) {
       await userEvent.click(option(label));
     }
@@ -212,6 +214,7 @@ describe('the sheet presentation of a compact bar on a coarse pointer', () => {
 async function openSheet(): Promise<void> {
   await userEvent.click(await summary());
   await expect.poll(() => rows()).toHaveLength(3);
+  await settle();
 }
 
 async function summary(): Promise<HTMLElement> {
@@ -268,4 +271,12 @@ function withFace(font: string | null): void {
     if (font === null) root.removeProperty(property);
     else root.setProperty(property, font === 'system-ui' ? font : `'${font}'`);
   }
+}
+
+/** Waits for the sheets to stand still: a press on a sheet still rising takes hold of the sheet. */
+async function settle(): Promise<void> {
+  for (let index = 0; index < 2; index += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
 }

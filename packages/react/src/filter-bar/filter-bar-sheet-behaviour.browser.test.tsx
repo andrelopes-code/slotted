@@ -20,8 +20,10 @@ describe('the sheet presentation', () => {
 
     await userEvent.click(trigger);
     await expect.poll(() => rows()).toHaveLength(3);
+    await settle();
     await userEvent.click(rows()[0]!);
     await expect.poll(() => list()).not.toBeNull();
+    await settle();
     await userEvent.keyboard('{Escape}');
 
     await expect.poll(() => list()).toBeNull();
@@ -31,6 +33,8 @@ describe('the sheet presentation', () => {
     await userEvent.keyboard('{Escape}');
 
     await expect.poll(() => rows()).toHaveLength(0);
+
+    await settle();
     await expect.poll(() => document.activeElement).toBe(trigger);
   });
 
@@ -98,6 +102,7 @@ describe('the sheet presentation', () => {
 
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => rows()).toHaveLength(0);
+    await settle();
     await openList(0);
     await userEvent.click(options()[1]!);
     await expect.poll(() => list()).toBeNull();
@@ -136,6 +141,7 @@ describe('the sheet presentation', () => {
     );
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(3);
+    await settle();
 
     await userEvent.click(part('sheet-clear'));
 
@@ -165,6 +171,7 @@ describe('the sheet presentation', () => {
     await page.viewport(393, 852);
     await userEvent.click(summary());
     await expect.poll(() => document.querySelectorAll('[data-part="sheet-row"]')).toHaveLength(3);
+    await settle();
 
     expect(document.querySelector('[data-part="sheet-locked"]')).not.toBeNull();
     expect(document.querySelectorAll('button[data-part="sheet-row"]')).toHaveLength(0);
@@ -179,6 +186,7 @@ describe('the sheet presentation', () => {
     const { unmount } = render(<FilterBar fields={FIELDS} />);
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(3);
+    await settle();
 
     expect(document.querySelector('[data-part="sheet-more"]')).toBeNull();
 
@@ -191,6 +199,7 @@ describe('the sheet presentation', () => {
     render(<FilterBar fields={FIELDS} />);
     await userEvent.click(summary());
     await expect.poll(() => document.querySelector('[data-part="sheet-more"]')).not.toBeNull();
+    await settle();
     await userEvent.click(part('sheet-more'));
 
     await expect.poll(() => document.querySelector('[data-part="builder"]')).not.toBeNull();
@@ -226,6 +235,7 @@ describe('the sheet presentation', () => {
     render(<FilterBar fields={[field]} onValueChange={onValueChange} presentation="sheet" />);
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(1);
+    await settle();
     await userEvent.click(rows()[0]!);
     await expect.poll(() => document.querySelector('[data-testid="ten"]')).not.toBeNull();
 
@@ -245,6 +255,7 @@ describe('the sheet presentation', () => {
     const { rerender } = render(<FilterBar count={12} fields={FIELDS} presentation="sheet" />);
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(3);
+    await settle();
 
     expect(part('sheet-show').textContent).toBe('Show 12 results');
 
@@ -259,6 +270,7 @@ describe('the sheet presentation', () => {
     render(<FilterBar defaultValue={long} fields={LONG} presentation="sheet" />);
     await userEvent.click(summary());
     await expect.poll(() => rows()).toHaveLength(2);
+    await settle();
 
     for (const row of rows()) {
       const label = row.querySelector<HTMLElement>('[data-part="sheet-label"]')!;
@@ -331,8 +343,10 @@ function StatusBar({ onRetry, status }: StatusBarProps) {
 async function openList(index: number): Promise<void> {
   await userEvent.click(summary());
   await expect.poll(() => rows().length).toBeGreaterThan(index);
+  await settle();
   await userEvent.click(rows()[index]!);
   await expect.poll(() => list()).not.toBeNull();
+  await settle();
 }
 
 function summary(): HTMLElement {
@@ -363,4 +377,12 @@ function options(): HTMLElement[] {
 
 function and(...rules: FilterGroup['rules']): FilterGroup {
   return { join: 'and', rules };
+}
+
+/** Waits for the sheets to stand still: a press on a sheet still rising takes hold of the sheet. */
+async function settle(): Promise<void> {
+  for (let index = 0; index < 2; index += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
 }

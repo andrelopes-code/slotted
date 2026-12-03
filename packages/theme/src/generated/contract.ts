@@ -3675,6 +3675,7 @@ export type ComponentToken =
   | '--slotted-entity-picker-disabled-border-color'
   | '--slotted-entity-picker-disabled-color'
   | '--slotted-entity-picker-error-color'
+  | '--slotted-entity-picker-error-surface'
   | '--slotted-entity-picker-field-basis'
   | '--slotted-entity-picker-field-min'
   | '--slotted-entity-picker-group-label-height'
@@ -5973,6 +5974,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-entity-picker-disabled-border-color",
   "--slotted-entity-picker-disabled-color",
   "--slotted-entity-picker-error-color",
+  "--slotted-entity-picker-error-surface",
   "--slotted-entity-picker-field-basis",
   "--slotted-entity-picker-field-min",
   "--slotted-entity-picker-group-label-height",

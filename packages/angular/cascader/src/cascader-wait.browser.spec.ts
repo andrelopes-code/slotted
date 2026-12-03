@@ -12,7 +12,7 @@ interface Region {
 
 const HUBS: readonly Region[] = [
   { id: 'par', name: 'Paris Nord' },
-  { id: 'lyo', name: 'Lyon Saint-Exupéry' },
+  { id: 'lyo', name: 'Lyon Part-Dieu' },
   { id: 'mrs', name: 'Marseille Fos' },
 ];
 
