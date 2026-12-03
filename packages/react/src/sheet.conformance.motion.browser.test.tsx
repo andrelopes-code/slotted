@@ -258,7 +258,7 @@ describe('a bottom sheet, the same in every family (#258)', () => {
         const released = panel().getBoundingClientRect().top;
         await touch('touchEnd', x, y + by);
         const travel = await firstTravel();
-        const start = panel().getBoundingClientRect().top;
+        const start = topAtTravelStart();
 
         expect(travel).toMatchObject(EXIT);
         expect(Math.abs(start - released)).toBeLessThanOrEqual(box.height * 0.1);
@@ -428,6 +428,25 @@ async function openThenWatchExit(family: Family) {
 }
 
 /** The first travel the panel runs from now, by its timing. */
+/**
+ * The panel's top in the first frame of its travel. A slow runner lets frames
+ * of the travel pass before the test reads it, so the travel is read at time 0
+ * and put back where it was, with no frame between.
+ */
+function topAtTravelStart(): number {
+  const [travel] = panel().getAnimations();
+  if (travel === undefined) return panel().getBoundingClientRect().top;
+
+  const time = travel.currentTime;
+  travel.pause();
+  travel.currentTime = 0;
+  const top = panel().getBoundingClientRect().top;
+  travel.currentTime = time;
+  travel.play();
+
+  return top;
+}
+
 async function firstTravel() {
   for (let index = 0; index < 60; index += 1) {
     const [travel] = panel().getAnimations();
