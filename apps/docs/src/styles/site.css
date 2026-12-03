@@ -279,17 +279,6 @@
     margin-block-end: var(--slotted-space-6);
   }
 
-  .docs-nav-github {
-    color: var(--docs-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .docs-nav-github:hover {
-    color: var(--docs-ink);
-  }
-
   @media (min-width: 40rem) {
     .docs-header-tools {
       gap: 0.625rem;

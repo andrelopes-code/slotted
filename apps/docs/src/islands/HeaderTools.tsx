@@ -15,9 +15,9 @@ import {
 import { Icon } from '@slotted/react/icon';
 
 import type { NavGroup } from '../lib/nav';
-import { GITHUB_URL } from '../lib/site';
 import AppearanceControl from './AppearanceControl';
 import DocsNavTree from './DocsNavTree';
+import GitHubLink from './GitHubLink';
 import FrameworkSwitch from './FrameworkSwitch';
 import SchemeSwitch from './SchemeSwitch';
 
@@ -108,9 +108,7 @@ export default function HeaderTools({ framework, frameworkHrefs, search, nav, pa
                     className="docs-nav-framework"
                   />
                 )}
-                <a className="docs-nav-github" href={GITHUB_URL}>
-                  GitHub
-                </a>
+                <GitHubLink />
               </div>
               <DocsNavTree nav={nav} path={path} />
             </DrawerBody>
