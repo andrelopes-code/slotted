@@ -448,7 +448,16 @@ async function rested() {
     expect(layer().hasAttribute('data-sheet-ready')).toBe(true);
     expect(layer().hasAttribute('data-sheet-moving')).toBe(false);
   });
-  await frames(2);
+  /* Ready is written a frame before the opening travel starts: on a loaded runner a press
+     landed in between, and the rise that followed was read as the exit. */
+  let still = 0;
+  let top = Number.NaN;
+  for (let index = 0; index < 120 && still < 3; index += 1) {
+    await frames(1);
+    const now = panel().getBoundingClientRect().top;
+    still = now === top && panel().getAnimations().length === 0 ? still + 1 : 0;
+    top = now;
+  }
 }
 
 function layer() {

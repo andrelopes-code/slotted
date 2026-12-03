@@ -308,6 +308,9 @@ async function expectCentered(
 ): Promise<void> {
   withFace(font);
   const { container } = render(<div style={{ padding: 16 }}>{node}</div>);
+  /* The capture waits for every face load the render started, and for a frame drawn after. */
+  await document.fonts.ready;
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   const offset = await atPixelRatio(2, async () => {
     const painted = await paint();
