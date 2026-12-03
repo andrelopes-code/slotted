@@ -524,6 +524,7 @@ class SheetController implements Sheet {
     this.layer.addEventListener('wheel', this.steered, { passive: true });
     this.layer.addEventListener('keydown', this.steered);
     if (this.native) this.layer.addEventListener('scrollend', this.settle);
+    this.view?.addEventListener('resize', this.followViewport);
   }
 
   private unlisten() {
@@ -534,6 +535,7 @@ class SheetController implements Sheet {
     this.layer.removeEventListener('touchend', this.touched);
     this.layer.removeEventListener('touchcancel', this.touched);
     this.layer.removeEventListener('scrollend', this.settle);
+    this.view?.removeEventListener('resize', this.followViewport);
   }
 
   private probe(length: string): HTMLElement {
@@ -1128,13 +1130,20 @@ class SheetController implements Sheet {
    * opening, a close, a fling — keeps going.
    */
   /**
-   * A resize relays the stops on the next frame, once for every part that
-   * resized in this one. Laid out inside the observer's delivery, the panel's
-   * new height resized what it observes again, and every content that grew —
-   * a field's error under it — reported "ResizeObserver loop completed with
-   * undelivered notifications".
+   * A resize of the panel's content relays the stops on the next frame, once
+   * for every part that resized in this one. Laid out inside the observer's
+   * delivery, the panel's new height resized what it observes again, and
+   * every content that grew — a field's error under it — reported
+   * "ResizeObserver loop completed with undelivered notifications".
+   *
+   * A resize of the layer itself relays them in this delivery (`followLayer`).
    */
-  private readonly observed = () => {
+  private readonly observed = (entries: readonly ResizeObserverEntry[]) => {
+    if (entries.some((entry) => entry.target === this.layer)) {
+      this.followLayer();
+      return;
+    }
+
     if (this.resizing !== null) return;
 
     let ran = false;
@@ -1144,6 +1153,28 @@ class SheetController implements Sheet {
       this.relayout();
     });
     if (!ran) this.resizing = cancel;
+  };
+
+  /**
+   * The layer resized — a virtual keyboard that resizes the viewport — and the
+   * stops are relaid at once. The panel's place on screen is the layer's
+   * height less the scroll: deferred to the next frame, the panel stood at the
+   * old scroll in the new height for a frame or two, off by the keyboard's
+   * height. The window's `resize` runs before the frame's callbacks, so none
+   * of them reads the panel out of place; the observer's delivery catches a
+   * layer resized by anything else before paint. The layer is the shallowest
+   * box observed, so what the relayout resizes under it is delivered later in
+   * the same frame and reports no loop.
+   */
+  private readonly followLayer = () => {
+    this.resizing?.();
+    this.resizing = null;
+    this.relayout();
+  };
+
+  /* A closed layer drawn with no box has nothing to follow. */
+  private readonly followViewport = () => {
+    if (this.layer.clientHeight > 0) this.followLayer();
   };
 
   private readonly relayout = () => {

@@ -66,6 +66,37 @@ describe('the list of an entity picker on a phone', () => {
     expect(control().getAttribute('aria-expanded')).toBe('true');
   });
 
+  /* A keyboard that resizes the viewport (`interactive-widget=resizes-content`) resized the
+     layer at once, and the panel stood at the old scroll in the new height for two frames. */
+  it('keeps the panel in place through each frame of a viewport the keyboard resizes', async () => {
+    await page.viewport(390, 800);
+    render(<Owners />);
+    await open();
+    const panel = layer()!.querySelector<HTMLElement>('[data-sheet-panel]')!;
+    layer()!.querySelector<HTMLInputElement>('[data-part="search-input"]')!.focus();
+    await settle();
+
+    for (const height of [470, 800]) {
+      const tops: number[] = [];
+      let recording = true;
+      const record = () => {
+        tops.push(panel.getBoundingClientRect().top);
+        if (recording) requestAnimationFrame(record);
+      };
+      requestAnimationFrame(record);
+
+      await page.viewport(390, height);
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      recording = false;
+      await settle();
+      const rest = panel.getBoundingClientRect().top;
+
+      expect(Math.round(rest)).toBe(64);
+      expect(tops.length).toBeGreaterThan(10);
+      for (const top of tops) expect(Math.abs(top - rest), String(height)).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('closes on a choice of a single picker, the field showing the name', async () => {
     const onValueChange = vi.fn();
     render(<Owners onValueChange={onValueChange} />);
