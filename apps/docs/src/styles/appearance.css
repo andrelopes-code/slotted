@@ -13,6 +13,13 @@
     z-index: 39;
     contain: layout;
     pointer-events: none;
+
+    /*
+     * The sheet resolves these on its layer, a child of this box, not on the panel.
+     * The page under the inspector is its preview: a sheet at its top stop does not dim it.
+     */
+    --slotted-sheet-surface: var(--docs-canvas);
+    --slotted-sheet-scrim: transparent;
   }
 
   .docs-appearance {
