@@ -6,10 +6,12 @@ import {
   computed,
   contentChild,
   Directive,
+  effect,
   ElementRef,
   inject,
   input,
   TemplateRef,
+  untracked,
   ViewEncapsulation,
 } from '@angular/core';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
@@ -303,6 +305,7 @@ export class SlTabPanel {
   readonly value = input.required<string>();
 
   private readonly tabs = inject(SlTabs);
+  private readonly host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
 
   /** The deferred content, when the consumer wrote one. */
   protected readonly content = contentChild(SlTabPanelContent, { descendants: false });
@@ -317,6 +320,24 @@ export class SlTabPanel {
     if (this.selected()) return true;
     return mount === 'lazy' && this.tabs.hasSeen(this.value());
   });
+
+  constructor() {
+    /* Every panel of a swipeable family is a surface; only the one on screen is reached. */
+    effect((onCleanup) => {
+      const swipe = this.tabs.swipe();
+      if (swipe === null) return;
+
+      onCleanup(untracked(() => swipe.attach(this.host)));
+    });
+
+    /* The panel a swipe selected enters from the side the swipe left. */
+    effect(() => {
+      const swipe = this.tabs.swipe();
+      if (!this.selected() || swipe === null) return;
+
+      untracked(() => swipe.show(this.host, this.value()));
+    });
+  }
 }
 
 /**

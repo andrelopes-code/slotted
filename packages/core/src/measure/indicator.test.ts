@@ -97,6 +97,38 @@ describe('createIndicator', () => {
     expect(handle.element.hasAttribute('data-moving')).toBe(true);
   });
 
+  /* A swipe drags the mark toward the next tab before the selection moves. */
+  it('measures a mark a gesture moved where it is drawn, then drops the gesture’s transform', async () => {
+    const { list } = row();
+    const handle = createIndicator(list, {
+      orientation: () => 'horizontal',
+      target: () => list.querySelector('[data-selected] > button'),
+    });
+    handles.push(handle);
+    const translations: string[] = [];
+    const boxes = [
+      { left: 150, top: 50, width: 80, height: 2 },
+      { left: 180, top: 50, width: 90, height: 2 },
+    ];
+    handle.element.getBoundingClientRect = () => {
+      translations.push(handle.element.style.translate);
+      return { ...boxes.shift()! } as DOMRect;
+    };
+    handle.element.style.translate = '40px';
+    handle.element.style.scale = '1.3 1';
+    handle.element.style.transformOrigin = '0 0';
+
+    const [first, second] = list.querySelectorAll('[data-part="item"]');
+    first!.removeAttribute('data-selected');
+    second!.setAttribute('data-selected', '');
+    await settled();
+
+    expect(translations).toEqual(['40px', '']);
+    expect(handle.element.style.getPropertyValue('--_indicator-shift')).toBe('-30px 0px');
+    expect(handle.element.style.scale).toBe('');
+    expect(handle.element.style.transformOrigin).toBe('');
+  });
+
   it('places the same target measured again without motion', async () => {
     const { list, a } = row();
     const handle = createIndicator(list, {

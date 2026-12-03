@@ -1,5 +1,6 @@
 import type { ChangeRequest } from '@slotted/core/state';
-import type { ComponentPropsWithRef, HTMLAttributes, ReactNode } from 'react';
+import type { TabsSwipeHandle } from '@slotted/core/tabs';
+import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, RefObject } from 'react';
 
 /** Whether moving focus to a tab also selects it. */
 export type TabsActivation = 'automatic' | 'manual';
@@ -41,7 +42,7 @@ export type TabsActivationDirection = 'forward' | 'backward' | 'none';
 /** Why the selection moved. */
 export type TabsSelectionReason = Extract<
   ChangeRequest<string>['reason'],
-  'pointer' | 'keyboard' | 'remove' | 'programmatic'
+  'pointer' | 'keyboard' | 'remove' | 'programmatic' | 'swipe'
 >;
 
 /** Why a tab was dismissed. */
@@ -71,6 +72,7 @@ export interface TabsDefaults {
   mount: TabsMount;
   orientation: TabsOrientation;
   size: TabsSize;
+  swipeable: boolean;
   variant: TabsVariant;
 }
 
@@ -96,8 +98,11 @@ export interface TabsContextValue {
   orientation: TabsOrientation;
   /** Whether this value has ever been selected, which is what `lazy` reads. */
   seen: (value: string) => boolean;
-  /** Asks for a new selection, carrying the reason and the originating event. */
-  select: (value: string, reason: TabsSelectionReason, source: unknown) => void;
+  /**
+   * Asks for a new selection, carrying the reason and the originating event.
+   * False when the request was cancelled or the value is already selected.
+   */
+  select: (value: string, reason: TabsSelectionReason, source: unknown) => boolean;
   /** Asks for a tab to be dismissed, and moves the selection when it held it. */
   dismiss: (value: string, reason: TabsDismissReason, source: unknown) => void;
   /**
@@ -107,6 +112,8 @@ export interface TabsContextValue {
    * page body — renders from this one.
    */
   shownValue: string | undefined;
+  /** The swipe every panel attaches to, while the family is `swipeable` and horizontal. */
+  swipe: TabsSwipeHandle | null;
   /** The selected tab, which moves in the interaction's own frame. */
   value: string | undefined;
 }
@@ -184,6 +191,18 @@ export interface TabsProps extends Omit<ComponentPropsWithRef<'div'>, 'defaultVa
   render?: ((props: TabsRootProps) => ReactNode) | undefined;
   /** Defaults to the provider, then to `md`. */
   size?: TabsSize | undefined;
+  /**
+   * Whether a horizontal swipe on a panel selects the previous or the next
+   * enabled tab, on a touch screen or with a pen. Defaults to the provider,
+   * then to `false`, and is ignored under `orientation="vertical"`. A gesture
+   * that starts inside `[data-tabs-swipe="off"]` is never taken.
+   */
+  swipeable?: boolean | undefined;
+  /**
+   * One more swipe surface, outside every `TabPanel`: the region a list in a
+   * page header controls through `controls`, rendered elsewhere.
+   */
+  swipeTarget?: RefObject<HTMLElement | null> | undefined;
   /**
    * Defaults to the provider, then to `line`. `none` draws no line at all, for a
    * list standing on one the page already drew.

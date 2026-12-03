@@ -260,6 +260,10 @@
       "types": "./dist/types/steps/index.d.ts",
       "import": "./dist/steps.js"
     },
+    "./tabs": {
+      "types": "./dist/types/tabs/index.d.ts",
+      "import": "./dist/tabs.js"
+    },
     "./tags": {
       "types": "./dist/types/tags/index.d.ts",
       "import": "./dist/tags.js"

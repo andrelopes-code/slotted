@@ -246,6 +246,13 @@ export const CHANGE_REASONS = [
    * family that takes speech.
    */
   'dictation',
+  /**
+   * The reader swiped the content sideways and the selection moved to the
+   * neighbour. It is not `pointer`: nothing was pressed, and the finger may
+   * have ended over a control the swipe did not press. `tabs` is the first
+   * family a swipe on its content moves.
+   */
+  'swipe',
 ];
 
 export const KNOWN_CAPABILITIES = [

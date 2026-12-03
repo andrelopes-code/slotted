@@ -25,6 +25,7 @@ export * from './slider';
 export * from './sparkline';
 export * from './state';
 export * from './steps';
+export * from './tabs';
 export * from './timeline';
 export * from './toast';
 export * from './typeahead';

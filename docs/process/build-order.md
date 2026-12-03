@@ -48,8 +48,8 @@ Guide families delivered inside another: `alert-dialog` in `dialog`;
 `live-announcer`,
 `loading`, `measure`, `number`, `overflow`, `pagination`, `pointer-intent`,
 `portal`, `positioner`, `presence`, `progress`, `slider`, `state`, `steps`,
-`sticky-header`, `tags`, `text` (onda 9), `timeline`, `toast`, `typeahead`,
-`upload`.
+`sticky-header`, `tabs`, `tags`, `text` (onda 9), `timeline`, `toast`,
+`typeahead`, `upload`.
 
 ## Reopenings promised in writing
 

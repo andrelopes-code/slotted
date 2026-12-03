@@ -148,7 +148,8 @@
       "track",
       "fit",
       "mount",
-      "loop"
+      "loop",
+      "swipeable"
     ],
     "toTabs": ["activation", "disabled", "orientation", "size", "value"]
   },
@@ -165,6 +166,28 @@
     "reasons": ["pointer", "keyboard"],
     "movesSelectionWithReason": "remove"
   },
+  "swipe": {
+    "engine": "@slotted/core/tabs",
+    "prop": "swipeable",
+    "orientation": "horizontal",
+    "surfaces": ["every panel", "swipeTarget"],
+    "pointers": ["touch", "pen"],
+    "touchAction": "pan-y pinch-zoom",
+    "lock": {
+      "distance": 10,
+      "angleUnder": 30
+    },
+    "commit": {
+      "share": 0.25,
+      "speed": 0.3,
+      "minimumDistance": 30
+    },
+    "edgeToken": "--slotted-tabs-swipe-edge",
+    "optOut": "data-tabs-swipe=\"off\"",
+    "loops": false,
+    "reason": "swipe",
+    "rationale": "a swipe on the content moves to the adjacent tab, as native tabs do; it leaves a vertical move to the page, the screen's edges to the system's back gesture and horizontal content to itself, and a cancelled request returns the surface to rest."
+  },
   "stateAttributes": {
     "selected": "data-selected",
     "disabled": "data-disabled"
@@ -174,7 +197,7 @@
       "controlled": "value",
       "uncontrolled": "defaultValue",
       "request": "onValueChange",
-      "reasons": ["pointer", "keyboard", "remove", "programmatic"]
+      "reasons": ["pointer", "keyboard", "remove", "programmatic", "swipe"]
     }
   },
   "members": {
@@ -189,6 +212,7 @@
         "fit": "auto",
         "mount": "active",
         "loop": true,
+        "swipeable": false,
         "disabled": false
       },
       "capabilities": [

@@ -1034,6 +1034,24 @@
     }
   }
 
+  /**
+   * A swipe surface: every panel of a `swipeable` family, and the region its
+   * `swipeTarget` names, which can stand outside the family. `createTabsSwipe`
+   * from `@slotted/core/tabs` writes the attribute and reads the three values
+   * once, when a gesture turns horizontal. The page keeps its vertical scroll
+   * and its pinch under the finger; a horizontal move is the family's.
+   * `--slotted-tabs-swipe-edge` is the band at each side of the viewport left
+   * to the system's back gesture, and `--slotted-tabs-swipe-duration` times
+   * the return to rest and the entrance of the selected panel.
+   */
+  [data-swipe-surface] {
+    --_swipe-edge: var(--slotted-tabs-swipe-edge, 24px);
+    --_swipe-duration: var(--slotted-tabs-swipe-duration, var(--slotted-duration-medium));
+    --_swipe-easing: var(--slotted-easing-enter, cubic-bezier(0.2, 0, 0, 1));
+
+    touch-action: pan-y pinch-zoom;
+  }
+
   /* ── The family out of action ─────────────────────────────────────────── */
 
   /**

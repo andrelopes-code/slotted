@@ -4785,6 +4785,8 @@ export type ComponentToken =
   | '--slotted-tabs-marker-size'
   | '--slotted-tabs-scroll-color'
   | '--slotted-tabs-selected-color'
+  | '--slotted-tabs-swipe-duration'
+  | '--slotted-tabs-swipe-edge'
   | '--slotted-tabs-track-color'
   | '--slotted-tag-border-color'
   | '--slotted-tag-border-width'
@@ -7084,6 +7086,8 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-tabs-marker-size",
   "--slotted-tabs-scroll-color",
   "--slotted-tabs-selected-color",
+  "--slotted-tabs-swipe-duration",
+  "--slotted-tabs-swipe-edge",
   "--slotted-tabs-track-color",
   "--slotted-tag-border-color",
   "--slotted-tag-border-width",

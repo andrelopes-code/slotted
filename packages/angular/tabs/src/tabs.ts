@@ -5,6 +5,8 @@ import { createScrollAffordance, NOT_OVERFLOWING } from '@slotted/core/overflow'
 import type { OverflowState, ScrollAffordanceHandle } from '@slotted/core/overflow';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
+import { createTabsSwipe } from '@slotted/core/tabs';
+import type { TabsSwipeHandle } from '@slotted/core/tabs';
 import {
   afterNextRender,
   booleanAttribute,
@@ -12,11 +14,13 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   Injector,
   input,
   output,
   signal,
+  untracked,
   ViewEncapsulation,
 } from '@angular/core';
 import type { OnInit } from '@angular/core';
@@ -48,9 +52,11 @@ export type {
 
 /** Every tab in the list, in the order the DOM holds them. */
 export const TAB_SELECTOR = '[data-part="tab"]';
+/** The marker `createIndicator` appends to the list. */
+const MARKER_SELECTOR = ':scope > [data-part="marker"]';
 
 /** Why the selection moved. */
-export type TabsSelectionReason = 'pointer' | 'keyboard' | 'remove' | 'programmatic';
+export type TabsSelectionReason = 'pointer' | 'keyboard' | 'remove' | 'programmatic' | 'swipe';
 
 /** Why a tab was dismissed. */
 export type TabsDismissReason = 'pointer' | 'keyboard';
@@ -167,6 +173,20 @@ export class SlTabs implements OnInit {
   /** Reaches every tab as the native attribute, which is also what makes the
       browser skip it with the arrow keys. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Whether a horizontal swipe on a panel selects the previous or the next
+   * enabled tab, on a touch screen or with a pen. Ignored under
+   * `orientation="vertical"`. A gesture that starts inside
+   * `[data-tabs-swipe="off"]` is never taken.
+   */
+  readonly swipeable = input<boolean | undefined, boolean | string | undefined>(undefined, {
+    transform: (state) => (state === undefined ? undefined : booleanAttribute(state)),
+  });
+  /**
+   * One more swipe surface, outside every panel: the region a list in a page
+   * header controls through `controls`, rendered elsewhere.
+   */
+  readonly swipeTarget = input<HTMLElement | null | undefined>(undefined);
 
   /** One output for one transition, carrying the reason and the event. */
   readonly valueChange = output<ChangeRequest<string | undefined>>();
@@ -200,6 +220,12 @@ export class SlTabs implements OnInit {
   readonly resolvedFit = computed(() => this.fit() ?? this.defaults.fit);
   readonly resolvedMount = computed(() => this.mount() ?? this.defaults.mount);
   readonly resolvedLoop = computed(() => this.loop() ?? this.defaults.loop);
+  private readonly swipes = computed(
+    () =>
+      (this.swipeable() ?? this.defaults.swipeable) && this.resolvedOrientation() === 'horizontal',
+  );
+  /** The swipe every panel attaches to, while the family is `swipeable` and horizontal. */
+  readonly swipe = signal<TabsSwipeHandle | null>(null);
 
   protected readonly paging = computed(
     () => this.overflow().overflowing && this.resolvedOrientation() === 'horizontal',
@@ -214,6 +240,36 @@ export class SlTabs implements OnInit {
     afterNextRender(() => {
       const list = this.listElement();
       if (list !== null) this.observe(list);
+    });
+
+    /**
+     * The swipe on the panels, created once per list. It reads the tabs, the
+     * value and the marker when a gesture turns horizontal, so a move runs no
+     * change detection until the release asks for the selection.
+     */
+    effect((onCleanup) => {
+      const list = this.listElement();
+      if (!this.swipes() || list === null) return;
+
+      const handle = createTabsSwipe({
+        marker: () => list.querySelector<HTMLElement>(MARKER_SELECTOR),
+        select: (next, event) => this.select(next, 'swipe', event),
+        tabs: () => [...list.querySelectorAll<HTMLElement>(TAB_SELECTOR)],
+        value: () => this.selection(),
+      });
+      this.swipe.set(handle);
+      onCleanup(() => {
+        handle.destroy();
+        this.swipe.set(null);
+      });
+    });
+
+    effect((onCleanup) => {
+      const swipe = this.swipe();
+      const region = this.swipeTarget() ?? null;
+      if (swipe === null || region === null) return;
+
+      onCleanup(untracked(() => swipe.attach(region, 'region')));
     });
   }
 
@@ -260,10 +316,11 @@ export class SlTabs implements OnInit {
 
   /**
    * Asks the family to select one value. The direction is set in the same turn,
-   * so the marker's origin and the selection reach the DOM in one paint.
+   * so the marker's origin and the selection reach the DOM in one paint. False
+   * when the request was cancelled or the value is already selected.
    */
-  select(next: string, reason: TabsSelectionReason, source?: Event) {
-    if (next === this.selection()) return;
+  select(next: string, reason: TabsSelectionReason, source?: Event): boolean {
+    if (next === this.selection()) return false;
 
     let cancelled = false;
     const state = createControllable<string | undefined>({
@@ -275,7 +332,7 @@ export class SlTabs implements OnInit {
       },
     });
     const moved = state.request(next, reason, source);
-    if (cancelled) return;
+    if (cancelled) return false;
 
     const from = this.indexOf(this.selection());
     const to = this.indexOf(next);
@@ -289,6 +346,8 @@ export class SlTabs implements OnInit {
        straight away rather than waiting for a render. */
     if (to !== -1) this.roving?.setActive(to);
     this.revealSelected();
+
+    return true;
   }
 
   /**

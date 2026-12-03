@@ -75,6 +75,8 @@
   "--slotted-tabs-marker-size",
   "--slotted-tabs-scroll-color",
   "--slotted-tabs-selected-color",
+  "--slotted-tabs-swipe-duration",
+  "--slotted-tabs-swipe-edge",
   "--slotted-tabs-track-color",
   "--slotted-target-comfortable",
   "--slotted-target-min",

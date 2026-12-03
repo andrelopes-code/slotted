@@ -64,6 +64,7 @@ export default defineConfig({
         state: resolve(import.meta.dirname, 'src/state/index.ts'),
         'sticky-header': resolve(import.meta.dirname, 'src/sticky-header/index.ts'),
         steps: resolve(import.meta.dirname, 'src/steps/index.ts'),
+        tabs: resolve(import.meta.dirname, 'src/tabs/index.ts'),
         tags: resolve(import.meta.dirname, 'src/tags/index.ts'),
         text: resolve(import.meta.dirname, 'src/text/index.ts'),
         'text-stream': resolve(import.meta.dirname, 'src/text-stream/index.ts'),

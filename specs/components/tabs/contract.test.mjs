@@ -77,8 +77,26 @@ test('declares a state model for the one value a consumer can own', () => {
     controlled: 'value',
     uncontrolled: 'defaultValue',
     request: 'onValueChange',
-    reasons: ['pointer', 'keyboard', 'remove', 'programmatic'],
+    reasons: ['pointer', 'keyboard', 'remove', 'programmatic', 'swipe'],
   });
+});
+
+/**
+ * A swipe on the content is a shortcut beside the tabs, off unless asked for,
+ * and it gives way to the page's scroll, the system's back gesture and any
+ * horizontal content it starts on. The numbers are the engine's constants.
+ */
+test('moves to the adjacent tab under a horizontal swipe, when asked to', () => {
+  assert.equal(member.defaults.swipeable, false);
+  assert.equal(contract.swipe.engine, '@slotted/core/tabs');
+  assert.equal(contract.swipe.orientation, 'horizontal');
+  assert.deepEqual(contract.swipe.pointers, ['touch', 'pen']);
+  assert.equal(contract.swipe.touchAction, 'pan-y pinch-zoom');
+  assert.deepEqual(contract.swipe.lock, { distance: 10, angleUnder: 30 });
+  assert.deepEqual(contract.swipe.commit, { share: 0.25, speed: 0.3, minimumDistance: 30 });
+  assert.equal(contract.swipe.loops, false);
+  assert.equal(contract.swipe.reason, 'swipe');
+  assert.ok(contract.stateModel.selection.reasons.includes(contract.swipe.reason));
 });
 
 /**
@@ -192,6 +210,7 @@ test('hands every tab what the family decides once', () => {
     'fit',
     'mount',
     'loop',
+    'swipeable',
   ]);
   assert.deepEqual(contract.provides.toTabs, [
     'activation',

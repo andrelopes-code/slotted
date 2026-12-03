@@ -7,6 +7,8 @@ import { createScrollAffordance, NOT_OVERFLOWING } from '@slotted/core/overflow'
 import type { OverflowState, ScrollAffordanceHandle } from '@slotted/core/overflow';
 import { createIndicator } from '@slotted/core/measure';
 import { createControllable } from '@slotted/core/state';
+import { createTabsSwipe } from '@slotted/core/tabs';
+import type { TabsSwipeHandle } from '@slotted/core/tabs';
 import {
   createContext,
   useContext,
@@ -34,8 +36,11 @@ import type {
 export const TAB_SELECTOR = '[data-part="tab"]';
 /** The selected tab, the one the marker underlines. */
 const SELECTED_TAB_SELECTOR = ':scope > [data-part="item"][data-selected] > [data-part="tab"]';
+/** The marker `createIndicator` appends to the list. */
+const MARKER_SELECTOR = ':scope > [data-part="marker"]';
 /** A layout effect where there is a document to lay out, an effect on the server. */
-const useIsomorphicLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
+export const useIsomorphicLayoutEffect =
+  typeof document === 'undefined' ? useEffect : useLayoutEffect;
 
 const TabsContext = createContext<TabsContextValue | undefined>(undefined);
 
@@ -117,6 +122,8 @@ export function Tabs({
   render,
   size,
   style,
+  swipeTarget,
+  swipeable,
   track,
   value,
   variant,
@@ -131,6 +138,7 @@ export function Tabs({
   const [list, setList] = useState<HTMLElement | null>(null);
   const [overflow, setOverflow] = useState<OverflowState>(NOT_OVERFLOWING);
   const [direction, setDirection] = useState<TabsActivationDirection>('none');
+  const [swipe, setSwipe] = useState<TabsSwipeHandle | null>(null);
 
   const resolvedActivation = activation ?? defaults.activation;
   const resolvedFit = fit ?? defaults.fit;
@@ -141,6 +149,7 @@ export function Tabs({
   const resolvedTrack = track ?? defaults.track;
   const resolvedVariant = variant ?? defaults.variant;
   const resolvedDisabled = disabled === true;
+  const swipes = (swipeable ?? defaults.swipeable) && resolvedOrientation === 'horizontal';
 
   /**
    * The tab is urgent and the panel is not. Under `mount="active"` selecting a
@@ -168,8 +177,8 @@ export function Tabs({
     return tabElements().findIndex((item) => item.getAttribute('data-value') === candidate);
   }
 
-  function select(next: string, reason: TabsSelectionReason, source: unknown) {
-    if (next === current) return;
+  function select(next: string, reason: TabsSelectionReason, source: unknown): boolean {
+    if (next === current) return false;
 
     let cancelled = false;
     const state = createControllable<string | undefined>({
@@ -182,7 +191,7 @@ export function Tabs({
       },
     });
     const moved = state.request(next, reason, source);
-    if (cancelled) return;
+    if (cancelled) return false;
 
     /**
      * Set in the same event as the value, so the marker's origin and the
@@ -196,6 +205,8 @@ export function Tabs({
 
     seen.current.add(next);
     if (moved) setOwn(next);
+
+    return true;
   }
 
   /**
@@ -278,6 +289,35 @@ export function Tabs({
   }, [list, resolvedLoop, resolvedOrientation]);
 
   /**
+   * The swipe on the panels, created once per list. It reads the tabs, the
+   * value and the marker when a gesture turns horizontal, so a move renders
+   * nothing until the release asks for the selection.
+   */
+  useEffect(() => {
+    if (!swipes || list === null) return undefined;
+
+    const handle = createTabsSwipe({
+      marker: () => list.querySelector<HTMLElement>(MARKER_SELECTOR),
+      select: (next, event) => latest.current.select(next, 'swipe', event),
+      tabs: () => [...list.querySelectorAll<HTMLElement>(TAB_SELECTOR)],
+      value: () => latest.current.value,
+    });
+    setSwipe(handle);
+
+    return () => {
+      handle.destroy();
+      setSwipe(null);
+    };
+  }, [list, swipes]);
+
+  useEffect(() => {
+    const region = swipeTarget?.current ?? null;
+    if (swipe === null || region === null) return undefined;
+
+    return swipe.attach(region, 'region');
+  }, [swipe, swipeTarget]);
+
+  /**
    * The marker the list draws under the selected tab, measured by
    * `createIndicator` before the first paint, so it is in place in the frame
    * that shows the tabs and slides from there on.
@@ -353,6 +393,7 @@ export function Tabs({
     seen: (candidate) => seen.current.has(candidate),
     select,
     shownValue,
+    swipe,
     value: current,
   };
 

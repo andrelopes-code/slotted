@@ -42,8 +42,8 @@ event, and it can be cancelled before anything commits.
 
 The reason vocabulary is closed: `pointer`, `keyboard`, `clear`, `remove`,
 `select`, `dismiss`, `escape`, `outsidePress`, `blur`, `submit`,
-`programmatic`, `timeout`, `scroll`, `resize`, `back`, `dictation`. A family
-declares the subset it can emit.
+`programmatic`, `timeout`, `scroll`, `resize`, `back`, `dictation`, `swipe`. A
+family declares the subset it can emit.
 
 `timeout` says the time the component was given ran out, and it is neither of
 the two words a family without it would reach for: `dismiss` is the reader
@@ -70,6 +70,11 @@ elsewhere, so the gesture reaches the layer and never the page under it;
 the words. It is neither `keyboard`, because no key was pressed, nor
 `programmatic`, because the application asked for nothing; `prompt-composer`
 was the first family to take speech.
+
+`swipe` says the reader swiped the content sideways and the selection moved to
+the neighbour. It is not `pointer`, because nothing was pressed and the finger
+may have ended over a control the swipe did not press; `tabs` was the first
+family a swipe on its content moves.
 
 A boolean cannot say whether a menu closed because Escape was pressed or
 because focus left the layer, and a consumer that has to guess writes the wrong

@@ -353,7 +353,7 @@ const events: EventRow[] = [
   {
     name: 'valueChange',
     payload: 'ChangeRequest<string | undefined>',
-    when: 'Before the selection moves. The request carries the new value, the previous value (undefined while no tab is selected), the reason (pointer, keyboard, remove or programmatic), the originating event, and cancel(), which keeps the current tab.',
+    when: 'Before the selection moves. The request carries the new value, the previous value (undefined while no tab is selected), the reason (pointer, keyboard, remove, programmatic or swipe), the originating event, and cancel(), which keeps the current tab.',
   },
   {
     name: 'tabDismiss',
@@ -443,6 +443,27 @@ export const ANGULAR_TABS_DOCS = {
         'true',
         'slTabs, provideTabsDefaults',
         'Whether the arrow keys wrap past the ends of the list.',
+      ],
+      [
+        'swipeable',
+        'boolean',
+        'false',
+        'slTabs, provideTabsDefaults',
+        'Whether a horizontal swipe on a panel selects the previous or the next enabled tab, with a finger or a pen. The swipe gives way to a vertical scroll, to a start within --slotted-tabs-swipe-edge (24px) of either side of the screen, and to a field, a carousel, a slider or a horizontal scroller it starts on. It commits past a quarter of the width or on a fast flick, does not wrap past the ends, and carries the reason swipe. Ignored under orientation="vertical".',
+      ],
+      [
+        'swipeTarget',
+        'HTMLElement | null',
+        '—',
+        'slTabs',
+        'One more swipe surface outside every slTabPanel: the region a list in a page header controls through controls on slTab, passed as a template reference.',
+      ],
+      [
+        'data-tabs-swipe="off"',
+        'attribute',
+        '—',
+        'any element inside a panel',
+        'A swipe that starts inside this element is never taken, for content with a horizontal gesture of its own, such as a chart.',
       ],
       [
         'disabled',
@@ -546,10 +567,10 @@ export const ANGULAR_TABS_DOCS = {
       ],
       [
         'provideTabsDefaults()',
-        '{ activation, orientation, size, variant, track, fit, mount, loop }',
+        '{ activation, orientation, size, variant, track, fit, mount, loop, swipeable }',
         '—',
         'an injector',
-        'The eight settings an application decides once, in the bootstrap providers, on a route or on a component. A value set on one slTabs still wins.',
+        'The nine settings an application decides once, in the bootstrap providers, on a route or on a component. A value set on one slTabs still wins.',
       ],
       [
         'aria-label, on slTabList',

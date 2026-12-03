@@ -358,7 +358,7 @@ const events: EventRow[] = [
   {
     name: 'onValueChange',
     payload: '(value: string, request: ChangeRequest<string | undefined>)',
-    when: 'Before the selection moves. The request carries the new value, the previous value (undefined while no tab is selected), the reason (pointer, keyboard, remove or programmatic), the originating event, and cancel(), which keeps the current tab.',
+    when: 'Before the selection moves. The request carries the new value, the previous value (undefined while no tab is selected), the reason (pointer, keyboard, remove, programmatic or swipe), the originating event, and cancel(), which keeps the current tab.',
   },
   {
     name: 'onTabDismiss',
@@ -457,6 +457,27 @@ export const REACT_TABS_DOCS = {
         'Whether the arrow keys wrap past the ends of the list.',
       ],
       [
+        'swipeable',
+        'boolean',
+        'false',
+        'Tabs, TabsDefaultsProvider',
+        'Whether a horizontal swipe on a panel selects the previous or the next enabled tab, with a finger or a pen. The swipe gives way to a vertical scroll, to a start within --slotted-tabs-swipe-edge (24px) of either side of the screen, and to a field, a carousel, a slider or a horizontal scroller it starts on. It commits past a quarter of the width or on a fast flick, does not wrap past the ends, and carries the reason swipe. Ignored under orientation="vertical".',
+      ],
+      [
+        'swipeTarget',
+        'RefObject<HTMLElement | null>',
+        '—',
+        'Tabs',
+        'One more swipe surface outside every TabPanel: the region a list in a page header controls through controls= on Tab.',
+      ],
+      [
+        'data-tabs-swipe="off"',
+        'attribute',
+        '—',
+        'any element inside a panel',
+        'A swipe that starts inside this element is never taken, for content with a horizontal gesture of its own, such as a chart.',
+      ],
+      [
         'disabled',
         'boolean',
         'false',
@@ -551,10 +572,10 @@ export const REACT_TABS_DOCS = {
       ],
       [
         'TabsDefaultsProvider',
-        '{ activation, orientation, size, variant, track, fit, mount, loop }',
+        '{ activation, orientation, size, variant, track, fit, mount, loop, swipeable }',
         '—',
         'a subtree',
-        'The eight settings an application decides once. A value set on one Tabs still wins.',
+        'The nine settings an application decides once. A value set on one Tabs still wins.',
       ],
       [
         'aria-label, on TabList',

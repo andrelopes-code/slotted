@@ -101,6 +101,11 @@ export function createIndicator(
     const moving = placed !== null && target !== placed;
     /* Where the mark is drawn now, mid-slide included, before it is moved. */
     const before = moving && !element.hidden ? element.getBoundingClientRect() : null;
+    /* A gesture that dragged the mark toward this target hands it over here:
+       measured where it is drawn, then placed by the position alone. */
+    element.style.removeProperty('translate');
+    element.style.removeProperty('scale');
+    element.style.removeProperty('transform-origin');
     element.removeAttribute('data-moving');
     placed = target;
     start = nextStart;

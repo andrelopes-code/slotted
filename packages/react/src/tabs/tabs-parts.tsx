@@ -1,9 +1,9 @@
 import { keyedProps, selectorKeyProps, withSelectorKey } from '@slotted/core/selector-key';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 
 import { Glyph, Icon } from '../icon';
-import { useTabs } from './tabs';
+import { useIsomorphicLayoutEffect, useTabs } from './tabs';
 import type {
   TabActionsProps,
   TabListProps,
@@ -257,11 +257,36 @@ export function TabPanel({ children, ref, render, value, ...nativeProps }: TabPa
   const tabs = useTabs();
   const { panelId, tabId } = tabs.identify(value);
 
+  const [element, setElement] = useState<HTMLElement | null>(null);
+
   /* The panel on screen is the shown value's, which lags the selected tab
      under `deferPanels` while the selected panel renders; it says so. */
   const shown = tabs.shownValue === value;
   const pending = shown && tabs.value !== tabs.shownValue;
   const present = shown || tabs.mount === 'eager' || (tabs.mount === 'lazy' && tabs.seen(value));
+  const swipe = tabs.swipe;
+
+  const attach = useCallback(
+    (node: HTMLDivElement | null) => {
+      setElement(node);
+      if (typeof ref === 'function') return ref(node);
+      if (ref) ref.current = node;
+      return undefined;
+    },
+    [ref],
+  );
+
+  /* Every panel of a swipeable family is a surface; only the one on screen is reached. */
+  useEffect(() => {
+    if (swipe === null || element === null) return undefined;
+
+    return swipe.attach(element);
+  }, [swipe, element]);
+
+  /* Before the first paint of the panel a swipe selected, so it enters from the side. */
+  useIsomorphicLayoutEffect(() => {
+    if (shown && element !== null) swipe?.show(element, value);
+  }, [shown, element, swipe, value]);
 
   const rootProps: TabPanelRootProps = keyedProps({
     ...nativeProps,
@@ -275,7 +300,11 @@ export function TabPanel({ children, ref, render, value, ...nativeProps }: TabPa
     tabIndex: 0,
   });
 
-  return render === undefined ? <div {...rootProps} ref={ref} /> : render(rootProps);
+  return render === undefined ? (
+    <div {...rootProps} ref={attach} />
+  ) : (
+    render({ ...rootProps, ref: attach } as TabPanelRootProps)
+  );
 }
 
 /**

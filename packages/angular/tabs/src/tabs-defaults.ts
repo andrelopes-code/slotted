@@ -43,6 +43,7 @@ export interface TabsDefaults {
   mount: TabsMount;
   orientation: TabsOrientation;
   size: TabsSize;
+  swipeable: boolean;
   variant: TabsVariant;
 }
 
@@ -53,6 +54,7 @@ const FALLBACK: TabsDefaults = {
   mount: 'active',
   orientation: 'horizontal',
   size: 'md',
+  swipeable: false,
   track: 'line',
   variant: 'line',
 };
