@@ -95,6 +95,21 @@ describe('attachSheet', () => {
     expect(scroll.rest()).toBe(500 / 800);
   });
 
+  it('writes the height of the header it sticks parts under, rounded down', () => {
+    const header = document.createElement('div');
+    header.setAttribute('data-part', 'header');
+    panel.prepend(header);
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 390, 98.9));
+
+    const { scroll } = attach();
+    scroll.layout(0.5);
+
+    const head = Number.parseFloat(panel.style.getPropertyValue('--slotted-sheet-head'));
+
+    expect(head).toBeLessThanOrEqual(98.9);
+    expect(head).toBe(98);
+  });
+
   it('takes the floor away for a close the family asks for, so the sheet can leave', () => {
     const { scroll } = attach({ dismissible: () => false });
     scroll.layout(0.5);

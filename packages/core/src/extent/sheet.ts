@@ -631,13 +631,18 @@ class SheetController implements Sheet {
     return { head: this.head(), height, rest, scrolls, stops: laid };
   }
 
-  /** The header a family sticks to the top of the panel's scroll, as tall as it is drawn. */
+  /**
+   * The header a family sticks to the top of the panel's scroll, as tall as it
+   * is drawn, rounded down: a part stuck under it tucks under its edge. The
+   * rounded `offsetHeight` of a header 98.9 pixels tall left a device pixel's
+   * row between them, and the rows scrolling under showed through it.
+   */
   private head(): number {
     const header = this.panel.querySelector<HTMLElement>(
       ':scope > [data-part="header"], :scope > [data-part="step"], :scope > form > [data-part="header"]',
     );
 
-    return header?.offsetHeight ?? 0;
+    return header === null ? 0 : Math.floor(header.getBoundingClientRect().height);
   }
 
   /** What the virtual keyboard covers, as the family writes it on the layer (`--slotted-keyboard-inset`). */
