@@ -94,7 +94,10 @@ export async function buildDesignSystem({
     fonts: FONTS.map(({ font }) => font),
   });
   write('tokens.json', `${JSON.stringify(tokens, null, 2)}\n`);
-  write('README.md', readFileSync(join(source, 'README.md'), 'utf8'));
+  write(
+    'README.md',
+    `${readFileSync(join(source, 'README.md'), 'utf8')}\n${consumingSection(system.namespace)}`,
+  );
 
   const docsDir = join(root, 'packages/react/dist/docs');
   const families = readdirSync(docsDir)
@@ -149,4 +152,31 @@ export async function buildDesignSystem({
     )}\n`,
   );
   return { files, dropped, withoutPreview, renderErrors: errors };
+}
+
+/**
+ * The book's last section: what a Design canvas copies and loads to draw the
+ * families. The canvas runs React 18 and `@slotted/react` needs React 19.2, so
+ * the system ships no script and the families are drawn as their markup.
+ */
+function consumingSection(namespace: string): string {
+  const fonts = FONTS.map(
+    ({ font }) =>
+      `- \`${font.file}\`: \`@font-face\` named \`${font.family}\`, weight \`${font.weight}\`.`,
+  );
+
+  return [
+    '## Consuming this system',
+    '',
+    `The namespace \`${namespace}\` names no script: a family is drawn as the markup of its preview, styled by the stylesheet of the library.`,
+    '',
+    '- Copy `components/bundle.css` and link it in every artboard. It holds every `--slotted-*` variable in the three schemes and the stylesheet of every family.',
+    '- Copy the two font files and declare each one in the artboard:',
+    ...fonts.map((line) => `  ${line}`),
+    '- Put `data-slotted-theme="default"` and `data-slotted-scheme="light"` (or `dark`, `high-contrast`) on the root element of the artboard. No variable resolves outside that element.',
+    '- Draw a family by copying the markup of its `components/<Family>/preview.html`, with every `data-ui` and `data-part` attribute kept. An axis of its Props table, such as `tone`, `variant` or `size`, is the `data-` attribute of the same name on the root part; set it to a value the table lists.',
+    '- Never restyle a part with CSS. Lay out the screen around the families with the space, color and type variables above.',
+    '- The markup is static. Opening, hover and keyboard behavior belong to the React and Angular packages.',
+    '',
+  ].join('\n');
 }

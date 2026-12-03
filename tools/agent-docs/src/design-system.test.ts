@@ -45,6 +45,23 @@ describe('buildDesignSystem', async () => {
     );
   });
 
+  it('ends the book with what a design canvas loads to draw the families', () => {
+    const book = text('README.md');
+    const consuming = book.slice(book.indexOf('## Consuming this system'));
+
+    expect(book).toContain('\n## Consuming this system\n');
+    for (const path of [
+      'components/bundle.css',
+      'fonts/geist-latin-wght-normal.woff2',
+      'fonts/geist-mono-latin-wght-normal.woff2',
+    ]) {
+      expect(files.has(path), path).toBe(true);
+      expect(consuming).toContain(`\`${path}\``);
+    }
+    expect(consuming).toContain('data-slotted-theme="default"');
+    expect(consuming).toContain('`components/<Family>/preview.html`');
+  });
+
   it('gives every family guidelines, and a preview where an example renders', () => {
     const families = readdirSync(join(root, 'packages/react/dist/docs')).filter((file) =>
       file.endsWith('.json'),
