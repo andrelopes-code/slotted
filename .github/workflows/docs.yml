@@ -1,0 +1,95 @@
+name: Docs
+
+# Publishes the documentation site and both Storybooks of `main` to GitHub
+# Pages without a release: `gh workflow run docs.yml`. A change to the docs
+# reaches the site in minutes instead of waiting for the next version.
+#
+# The site is built from the repository's source, so it may only describe what
+# the latest release ships. The guard refuses a `main` whose packages or
+# contracts changed since the last `v*` tag; their documentation strings
+# (`*.docs.ts`), stories, tests and READMEs may change, because none of them
+# reaches a consumer's install. A refused run goes out with the next release.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  site:
+    name: Build site
+    runs-on: ubuntu-24.04
+    steps:
+      # The whole history and the tags, so the guard finds the last release.
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Refuse a change the latest release does not ship
+        run: |
+          tag=$(git describe --tags --abbrev=0 --match 'v*')
+          changed=$(git diff --name-only "$tag" HEAD -- packages specs \
+            ':(exclude)packages/**/*.docs.ts' \
+            ':(exclude)packages/**/*.stories.ts' \
+            ':(exclude)packages/**/*.stories.tsx' \
+            ':(exclude)packages/**/*.test.ts' \
+            ':(exclude)packages/**/*.test.tsx' \
+            ':(exclude)packages/**/*.test.mjs' \
+            ':(exclude)packages/**/*.spec.ts' \
+            ':(exclude)packages/**/README.md')
+          if [ -n "$changed" ]; then
+            echo "::error::Changed since $tag, not yet on npm; these go out with the next release:"
+            echo "$changed"
+            exit 1
+          fi
+          echo "Nothing in packages/ or specs/ changed since $tag."
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages and documentation
+        run: pnpm build
+
+      - name: Build Storybooks
+        run: pnpm --filter "@slotted/storybook-react" --filter "@slotted/storybook-angular" run build:storybook
+
+      - name: Place the Storybooks inside the site
+        run: |
+          mkdir apps/docs/dist/storybook
+          mv apps/storybook-react/dist apps/docs/dist/storybook/react
+          mv apps/storybook-angular/dist apps/docs/dist/storybook/angular
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/docs/dist
+
+  deploy-site:
+    name: Deploy site
+    needs: site
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

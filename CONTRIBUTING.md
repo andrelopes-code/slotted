@@ -142,9 +142,17 @@ the released commit; only the latest version is served:
 | `https://slotted.andrelops.com.br/storybook/react/`   | React Storybook   |
 | `https://slotted.andrelops.com.br/storybook/angular/` | Angular Storybook |
 
+A change to the documentation alone goes out without a release:
+`gh workflow run docs.yml` builds the site and both Storybooks of `main` and
+replaces them on Pages (`.github/workflows/docs.yml`). It refuses a `main`
+whose `packages/` or `specs/` changed since the last `v*` tag, so the site
+never describes what npm does not ship yet; the documentation strings
+(`*.docs.ts`), stories, tests and READMEs of a package are exempt. A refused
+change goes out with the next release.
+
 The repository's Pages source is "GitHub Actions", and its `github-pages`
-environment accepts deployments from `v*` tags, and its custom domain is
-`slotted.andrelops.com.br`. A link written in `apps/docs` goes through
+environment accepts deployments from `main` and from `v*` tags, and its custom
+domain is `slotted.andrelops.com.br`. A link written in `apps/docs` goes through
 `sitePath` (`apps/docs/src/lib/site.ts`), because Astro prefixes only its
 assets with `base`; the development server answers at `/`, as the site does.
 
