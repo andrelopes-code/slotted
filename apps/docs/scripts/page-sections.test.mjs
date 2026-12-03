@@ -53,14 +53,17 @@ before(async () => {
 after(() => server?.close());
 
 /* One parse per page: the tests of a page run in a row and only read its
-   document, so the last page parsed is the one kept. */
+   document, so the last page parsed is the one kept. No test reads inside a
+   `pre`, and the highlighted code there is two thirds of a page's elements:
+   the blocks are parsed empty. */
 let last = { path: '', document: null };
 
 function page(framework, family) {
   const path = `${dist}${framework}/components/${family}/index.html`;
   if (last.path !== path) {
     last.window?.close();
-    const { window } = new JSDOM(readFileSync(path, 'utf8'));
+    const html = readFileSync(path, 'utf8').replace(/(<pre\b[^>]*>)[\s\S]*?(<\/pre>)/g, '$1$2');
+    const { window } = new JSDOM(html);
     last = { path, window, document: window.document };
   }
 

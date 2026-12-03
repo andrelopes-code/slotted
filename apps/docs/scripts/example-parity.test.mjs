@@ -76,9 +76,13 @@ const ADMITTED_DIFFERENCE = [
   '[data-ui="breadcrumb"] li:has(> [data-part="ellipsis"])',
 ].join(', ');
 
+/* One window for every fragment: a window costs more to set up than most
+   fragments cost to parse. */
+const { document } = new JSDOM().window;
+
 /** The `data-ui` tree of a fragment of markup, one line per element. */
 export function dataUiTree(html) {
-  const { document } = new JSDOM(`<body>${html}</body>`).window;
+  document.body.innerHTML = html;
   const ids = new Map();
   for (const element of document.querySelectorAll('[id]')) {
     if (!ids.has(element.id)) ids.set(element.id, `#${ids.size + 1}`);
