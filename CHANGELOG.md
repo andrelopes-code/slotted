@@ -2,6 +2,22 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.49 — 2026-12-03
+
+- test(sheet): the exit after a release is read from its first frame
+- fix(entity-picker): the keys typed in the task of the text wait for its answer
+- docs(site): the getting-started pages cover installation, setup, language, theming, styling and agents
+- feat(tabs): a horizontal swipe on a panel selects the adjacent tab
+- fix(sheet): the panel keeps its place through a viewport the keyboard resizes
+- fix(entity-picker): the arrows and Enter wait for the answer to the query in the field
+- fix(dismissable-layer): the click of the tap that opened a layer does not close it
+- fix(list-item): the label and the meta line stay together in a row taller than both
+- fix(stat-card): a lead without a delta keeps the lead's layout in the panel form
+- fix(sheet): a stuck group label passes under the sheet's header
+- fix(sheet): --slotted-sheet-head is the header's drawn height, rounded down
+- feat(agent-docs): the design system book ends with how a design canvas consumes it
+- fix(docs): the Customize button's bubbles drift without end in the built site
+
 ## 0.1.0-beta.48 — 2026-12-03
 
 - fix(docs): the navigation drawer shows the GitHub mark, not the word
