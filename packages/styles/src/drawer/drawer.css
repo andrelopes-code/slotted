@@ -1735,7 +1735,8 @@
   [data-ui-drawer][data-sheet='panel'] > [data-part-panel] > [data-part-resizer] {
     position: sticky;
     inset-block-start: 0;
-    z-index: 2;
+    /* The header's layer (`sheet/sheet.css`): what sticks in the content passes under both. */
+    z-index: 3;
   }
 
   [data-ui-drawer][data-sheet='panel']

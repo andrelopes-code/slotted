@@ -368,12 +368,16 @@
    * the middle, as every mobile sheet in the field draws it. A touch on it
    * scrolls the layer like a touch anywhere on the panel; a mouse pulls by it.
    * Out of the panel's rows, so a family's one child is still one.
+   *
+   * The layers inside a panel: a part of the content that sticks — a group's
+   * label, a band of chips — at 1 or 2, the header and the footer at 3, so the
+   * content passes under them, and the grip at 4, over the header.
    */
   [data-ui][data-presentation='sheet'][data-sheet] > [data-sheet-panel] > [data-part-grip] {
     position: absolute;
     inset-block-start: 0;
     inset-inline: 0;
-    z-index: 1;
+    z-index: 4;
     box-sizing: content-box;
     inline-size: var(--slotted-space-11, 3rem);
     block-size: var(--slotted-space-2, 0.25rem);
@@ -460,7 +464,7 @@
     > [data-part-header] {
     position: sticky;
     inset-block-start: 0;
-    z-index: 1;
+    z-index: 3;
   }
 
   /**
@@ -480,7 +484,7 @@
     > [data-part-footer] {
     position: sticky;
     inset-block-end: calc(0px - var(--slotted-sheet-travel, 0px));
-    z-index: 1;
+    z-index: 3;
   }
 
   /* ── A part that scrolls: `data-sheet='body'` ─────────────────────────── */

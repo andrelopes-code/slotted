@@ -981,16 +981,11 @@
   [data-ui-menu][data-presentation='sheet'] > [data-part-content] > [data-part-step] {
     position: sticky;
     inset-block-start: 0;
-    z-index: 1;
+    /* The header's layer in a sheet (`sheet/sheet.css`): a stuck group label passes under it. */
+    z-index: 3;
     margin-block-start: calc(0px - var(--slotted-target-min, 24px));
     padding-block-start: var(--slotted-target-min, 24px);
     background: var(--_sheet-surface);
-  }
-
-  [data-ui-menu][data-presentation='sheet'][data-sheet]
-    > [data-part-content][data-sheet-panel]
-    > [data-part-grip] {
-    z-index: 2;
   }
 
   /* In a sheet the layer is the scroll: a group's label sticks under the head of a second step,

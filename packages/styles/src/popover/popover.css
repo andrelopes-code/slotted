@@ -692,13 +692,6 @@
     background: var(--_sheet-surface);
   }
 
-  /* As specific as the sheet's own grip rule, and one more: that rule sets the layer it is on. */
-  [data-ui-popover][data-presentation='sheet'][data-sheet]
-    > [data-part-content][data-sheet-panel]
-    > [data-part-grip] {
-    z-index: 2;
-  }
-
   /* The footer stands on the panel's own surface over the content that scrolls under it, and the
      home indicator sits under its last row. */
   [data-ui-popover][data-presentation='sheet'] > [data-part-content] > [data-part-footer] {

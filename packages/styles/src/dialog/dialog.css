@@ -1416,19 +1416,13 @@
     > [data-part-header] {
     position: sticky;
     inset-block-start: 0;
-    z-index: 1;
+    /* The header's layer in a sheet (`sheet/sheet.css`): what sticks in the content passes under it. */
+    z-index: 3;
     /* The header's own box takes the grip's row above it, so the title keeps that distance from
        the top of the screen once the header sticks there; the grip is drawn over it. */
     margin-block-start: calc(0px - var(--slotted-target-min, 24px));
     padding-block-start: var(--slotted-target-min, 24px);
     background: var(--_sheet-surface);
-  }
-
-  /* As specific as the sheet's own grip rule, and one more: that rule sets the layer it is on. */
-  [data-ui-dialog][data-presentation='sheet'][data-sheet]
-    > [data-part-viewport][data-sheet-panel]
-    > [data-part-grip] {
-    z-index: 2;
   }
 
   /* The rule under the header is the body's edge, which scrolls away under it: the header draws
@@ -1478,7 +1472,7 @@
     > [data-part-footer] {
     position: sticky;
     inset-block-end: calc(0px - var(--slotted-sheet-travel, 0px));
-    z-index: 1;
+    z-index: 3;
     padding-block-end: calc(var(--_footer-padding-block) + env(safe-area-inset-bottom, 0px));
     background: var(--_sheet-surface);
   }

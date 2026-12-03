@@ -1847,13 +1847,6 @@
     background: var(--_sheet-surface);
   }
 
-  /* As specific as the sheet's own grip rule, and one more: that rule sets the layer it is on. */
-  [data-ui-select][data-presentation='sheet'][data-sheet]
-    > [data-part-content][data-sheet-panel]
-    > [data-part-grip] {
-    z-index: 2;
-  }
-
   /**
    * One scroll, the drawer's and the dialog's (`data-sheet='panel'`): the list
    * is as tall as its options and scrolls with the layer. A list that scrolled

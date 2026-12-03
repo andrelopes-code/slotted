@@ -1177,7 +1177,7 @@
     inset-block-end: calc(0px - var(--slotted-sheet-travel, 0px));
     padding-inline: var(--_pad);
     /* Over what scrolls under it, as every sheet footer is (`sheet.css`). */
-    z-index: 1;
+    z-index: 3;
   }
 
   @media (forced-colors: active) {

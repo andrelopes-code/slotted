@@ -140,6 +140,48 @@ describe('the list of an entity picker on a phone', () => {
     expect(drawn()).toBeLessThan(60);
   });
 
+  it('passes a stuck group label under the header as its group scrolls out', async () => {
+    const items = [
+      ...['Rent', 'Power', 'Water'].map((label) => ({ id: label, label, group: 'Home' })),
+      ...Array.from({ length: 40 }, (_, index) => ({
+        id: `t${String(index + 1)}`,
+        label: `Trip ${String(index + 1)}`,
+        group: 'Travel',
+      })),
+    ];
+    render(
+      <Field>
+        <FieldLabel>Category</FieldLabel>
+        <EntityPicker items={items} searchDelay={0} />
+      </Field>,
+    );
+    await open();
+    const sheet = layer()!;
+    const header = sheet.querySelector('[data-part="header"]')!;
+    const label = [...sheet.querySelectorAll<HTMLElement>('[data-part="group-label"]')].find(
+      (candidate) => candidate.textContent === 'Home',
+    )!;
+    const group = label.parentElement!;
+
+    /* The sheet up to the top of the screen first: the content scrolls under the header there. */
+    sheet.scrollTop += sheet.querySelector('[data-sheet-panel]')!.getBoundingClientRect().top;
+    await settle();
+    sheet.scrollTop +=
+      group.getBoundingClientRect().bottom - (header.getBoundingClientRect().bottom + 10);
+    await settle();
+    const box = label.getBoundingClientRect();
+    const head = header.getBoundingClientRect();
+    const under = document.elementFromPoint(box.left + box.width / 2, box.top + 5);
+
+    /* The scroll lands on a whole pixel, the group's end on a fraction. */
+    const end = group.getBoundingClientRect().bottom - head.bottom;
+
+    expect(end).toBeGreaterThan(8);
+    expect(end).toBeLessThan(12);
+    expect(box.top).toBeLessThan(head.bottom);
+    expect(header.contains(under)).toBe(true);
+  });
+
   it.each([
     ['presentation="popover" on a phone', 'popover', 393],
     ['no presentation on a wide screen', undefined, 1024],
@@ -221,7 +263,13 @@ async function settle() {
   for (let index = 0; index < 5; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  /* A stuck label's shade runs on the scroll's timeline and never finishes: the clock's only. */
+  await Promise.allSettled(
+    document
+      .getAnimations()
+      .filter((animation) => animation.timeline === document.timeline)
+      .map((animation) => animation.finished),
+  );
 }
 
 async function tap(element: HTMLElement) {

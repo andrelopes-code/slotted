@@ -1422,12 +1422,6 @@
     background: var(--_sheet-surface);
   }
 
-  [data-ui-cascader][data-presentation='sheet'][data-sheet]
-    > [data-part-content][data-sheet-panel]
-    > [data-part-grip] {
-    z-index: 3;
-  }
-
   /* The way back stands before the label, the height a thumb takes. */
   [data-ui-cascader][data-presentation='sheet'] [data-part-header] > [data-part-bar] {
     display: flex;
