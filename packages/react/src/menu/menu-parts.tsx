@@ -567,7 +567,7 @@ export function MenuContent({ children, loading, ref, render, ...nativeProps }: 
    */
   useEffect(() => {
     if (layerNode === null || !menu.open || menu.sheet) return;
-    const branches = [menu.triggerNode, parent?.node ?? null].filter(
+    const branches = [menu.triggerNode, parentSurface].filter(
       (branch): branch is HTMLElement => branch !== null,
     );
 
@@ -583,10 +583,16 @@ export function MenuContent({ children, loading, ref, render, ...nativeProps }: 
         latest.current.menu.toggle(false, reason, request.source);
         /* An outside press dismisses the whole stack; Escape takes one layer,
            which is what the pattern asks of it. */
-        if (reason === 'outsidePress') parent?.closeAll('outsidePress', request.source);
+        if (reason === 'outsidePress') {
+          latest.current.menu.parent?.closeAll('outsidePress', request.source);
+        }
       },
     });
     return () => layer.destroy();
+    /* The parent's surface element, not its context value, for the reason the
+       placement gives above: a layer torn down and created again on each render
+       of the parent went to the top of the stack, over its own submenu, and took
+       the Escape meant for the submenu. */
   }, [
     layerNode,
     menu.closeOnEscape,
@@ -594,7 +600,7 @@ export function MenuContent({ children, loading, ref, render, ...nativeProps }: 
     menu.open,
     menu.sheet,
     menu.triggerNode,
-    parent,
+    parentSurface,
   ]);
 
   /** Arrows, `Home` and `End`, with the disabled items kept in the ring. */

@@ -140,10 +140,10 @@ describe('where a submenu lands', () => {
   });
 });
 
-function ThreeLevels() {
+function ThreeLevels({ tick = 0 }: { tick?: number }) {
   return (
     <Menu>
-      <MenuTrigger>Share</MenuTrigger>
+      <MenuTrigger data-tick={tick}>Share</MenuTrigger>
       <MenuContent>
         <MenuItem>Copy link</MenuItem>
         <Menu>
@@ -171,7 +171,7 @@ function ThreeLevels() {
  */
 describe('three levels deep', () => {
   async function openThird() {
-    render(<ThreeLevels />);
+    const view = render(<ThreeLevels />);
     fireEvent.click(screen.getByRole('button', { name: 'Share' }), { detail: 1 });
     await screen.findByRole('menu');
 
@@ -185,7 +185,7 @@ describe('three levels deep', () => {
     fireEvent.keyDown(more, { key: 'ArrowRight' });
     await waitFor(() => expect(screen.getAllByRole('menu')).toHaveLength(3));
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Teams' })).toHaveFocus());
-    return { sendTo, more };
+    return { sendTo, more, view };
   }
 
   it('opens the third level from the keyboard onto its first item', async () => {
@@ -199,6 +199,16 @@ describe('three levels deep', () => {
     await waitFor(() => expect(screen.getAllByRole('menu')).toHaveLength(2));
     await waitFor(() => expect(more).toHaveFocus());
     expect(more).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes only the topmost level on Escape after the levels under it render again', async () => {
+    const { more, view } = await openThird();
+
+    view.rerender(<ThreeLevels tick={1} />);
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Teams' }), { key: 'Escape' });
+
+    await waitFor(() => expect(screen.getAllByRole('menu')).toHaveLength(2));
+    await waitFor(() => expect(more).toHaveFocus());
   });
 
   it('closes the third level on ArrowLeft and leaves the second open', async () => {
