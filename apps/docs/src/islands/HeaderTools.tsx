@@ -14,8 +14,10 @@ import {
 } from '@slotted/react/drawer';
 import { Icon } from '@slotted/react/icon';
 
+import type { NavGroup } from '../lib/nav';
 import { GITHUB_URL } from '../lib/site';
 import AppearanceControl from './AppearanceControl';
+import DocsNavTree from './DocsNavTree';
 import FrameworkSwitch from './FrameworkSwitch';
 import SchemeSwitch from './SchemeSwitch';
 
@@ -34,7 +36,7 @@ interface Props {
   frameworkHrefs: { react: string | null; angular: string | null };
   search: SearchEntry[];
   /** The documentation navigation, shown in a drawer below the wide layout. */
-  nav: { heading: string; links: { label: string; href: string }[] }[];
+  nav: NavGroup[];
   path: string;
 }
 
@@ -110,20 +112,7 @@ export default function HeaderTools({ framework, frameworkHrefs, search, nav, pa
                   GitHub
                 </a>
               </div>
-              {nav.map((group) => (
-                <section key={group.heading} className="docs-nav-group">
-                  <h2 className="docs-nav-heading">{group.heading}</h2>
-                  <ul className="docs-nav-list">
-                    {group.links.map((link) => (
-                      <li key={link.href}>
-                        <a href={link.href} aria-current={path === link.href ? 'page' : undefined}>
-                          {link.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
+              <DocsNavTree nav={nav} path={path} />
             </DrawerBody>
           </DrawerPanel>
         </Drawer>
