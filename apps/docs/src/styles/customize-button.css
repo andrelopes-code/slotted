@@ -95,7 +95,9 @@
     block-size: 6rem;
     border-radius: 50%;
     filter: blur(6px);
-    animation: ease-in-out infinite;
+    /* Longhands: Lightning CSS minifies a shorthand with no name to `animation: none`, one run. */
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
   }
 
   .docs-customize-bubble:nth-child(1) {
