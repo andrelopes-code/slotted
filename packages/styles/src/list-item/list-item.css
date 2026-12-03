@@ -457,6 +457,10 @@
     font-size: var(--_font-size);
     grid-template-areas: 'start body end';
     grid-template-columns: auto minmax(0, 1fr) auto;
+    /* The lines stand together, one block in the middle of a row taller than they are: two
+       tracks stretched to share the height put the label near the top and a meta line near
+       the bottom. */
+    align-content: center;
     align-items: center;
     min-block-size: var(--_min-block);
     min-inline-size: 0;
@@ -502,6 +506,7 @@
    * the lines, which is a count a translated string can change.
    */
   [data-ui-list-item][data-align='start'] > [data-part-content] {
+    align-content: start;
     align-items: start;
   }
 

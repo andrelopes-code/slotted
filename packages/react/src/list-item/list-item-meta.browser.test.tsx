@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import type { CSSProperties } from 'react';
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -10,6 +11,7 @@ import {
   ListItem,
   ListItemActions,
   ListItemBody,
+  ListItemButton,
   ListItemContent,
   ListItemEnd,
   ListItemLabel,
@@ -143,6 +145,52 @@ describe('a list item meta line', () => {
       meta: warning,
       label: text,
     });
+  });
+});
+
+/*
+ * A row with a fixed height taller than its two lines stretched the two
+ * tracks to share the extra height: the label stood near the top and the
+ * meta line near the bottom, eleven pixels apart.
+ */
+describe('a list item meta line in a row taller than its two lines', () => {
+  it('stays under the label, the pair centred in the row', async () => {
+    await page.viewport(390, 844);
+    render(
+      <List
+        aria-label="Plans"
+        variant="framed"
+        size="lg"
+        style={
+          {
+            '--slotted-list-item-min-block-size-lg': '4rem',
+            '--slotted-list-item-padding-block-lg': '0',
+          } as CSSProperties
+        }
+      >
+        <ListItem endPlacement="beside">
+          <ListItemButton>
+            <ListItemBody>
+              <ListItemLabel>Car insurance 2026/2027</ListItemLabel>
+            </ListItemBody>
+            <ListItemEnd>$261.80</ListItemEnd>
+            <ListItemMeta>5 of 10 · $1,309.00 left</ListItemMeta>
+          </ListItemButton>
+        </ListItem>
+      </List>,
+    );
+    const box = (part: string) =>
+      document.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect();
+    const row = document.querySelector('[data-ui="list-item"]')!.getBoundingClientRect();
+    const gap = Number.parseFloat(
+      getComputedStyle(document.querySelector('[data-part="meta"]')!).marginBlockStart,
+    );
+
+    expect(row.height).toBeGreaterThan(box('meta').bottom - box('label').top + 8);
+    expect(Math.abs(box('meta').top - box('label').bottom - gap)).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(box('label').top - row.top - (row.bottom - box('meta').bottom)),
+    ).toBeLessThanOrEqual(1);
   });
 });
 
