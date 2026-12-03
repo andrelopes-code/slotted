@@ -2,6 +2,14 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.48 — 2026-12-03
+
+- fix(docs): the navigation drawer shows the GitHub mark, not the word
+- feat(docs): the appearance inspector opens as a bottom sheet on a phone
+- fix(styles): the tree guide draws one line per level at a fractional scale
+- ci: publish the documentation site without a release, refused while packages or contracts differ from the last tag
+- chore(component): the skill runs in rounds and hands the gate over as links the reviewer opens
+
 ## 0.1.0-beta.47 — 2026-12-03
 
 - fix(scripts): the release and layer checks no longer read the removed demos
