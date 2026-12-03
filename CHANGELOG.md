@@ -2,6 +2,61 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.47 — 2026-12-03
+
+- fix(scripts): the release and layer checks no longer read the removed demos
+- chore: remove the demos and the reui skill, and the references to them
+- test(filter-bar): the Angular sheet specs wait for each sheet to stand still before a press
+- test(react): gesture and travel tests run one file at a time, after the rest of the browser suite
+- test(sheet): a sheet is at rest once its opening travel has ended, and a capture waits for the faces it draws with
+- perf(sheet): the first opening of a sheet reads no scroll, and forces no layout in the commit that mounts it
+- fix(menu): Escape closes only the topmost submenu after its parents render again
+- fix(ci): regenerate the theme sources, wait for each sheet to stand still before a press in its tests, and name a hub in en-US
+- docs(evals): SC-07 meets the thresholds in both bindings
+- feat(sheet): phone sheets for the list families, each presentation configurable
+- feat(docs): the documentation navigation is a tree, one branch per group, the current page's group open
+- feat(toast): a phone toast that follows the hand, and messages that move in one motion
+- build: check:affected runs the tests of the changed families; the whole suite is CI's
+- perf(docs): read each contract once per build and parse each fixture once
+- feat(sheet): phone sheets for dialog, popover and the pickers, on one scroll and a close that never blinks
+- feat(docs): a Copy page split button in the component page header
+- fix(core): a layer opened over a modal is reachable inside a container the modal made inert
+- test(angular): the sheet's behaviour presses a row and an option once each sheet stands still
+- test(filter-bar): the sheet's acceptance reads its faces from disk in both frameworks
+- fix(filter-bar): the sheet's chevron and check at 16px, and the editor on the body's inset
+- chore(demo): move Nexora to the current packages, and inject before await in its guards
+- docs(filter-bar): the sheet presentation, its own screen and its waiting states
+- feat(angular): slFilterBar presentation="sheet", in parity with React
+- feat(react): FilterBar presentation="sheet", one row per field on a phone
+- feat(i18n): the filter bar sheet's words, in en-US and pt-BR
+- feat(styles): the filter bar sheet's rows, options, headings and range
+- feat(core): the filter sheet model, one row per field over a filter group
+- test(react): read an alignment again when its capture holds no ink
+- ci: install Chromium for the Angular job
+- fix(select): the chosen band of a multiple list is one line from the open
+- feat(list-item): a meta line across the row, shared columns and a reserved actions column
+- fix(collapsible): plain sets its panel content on the column's edges
+- fix(angular): a consumer's preventDefault() refuses a family control's click
+- fix(filter-bar): a narrow rule's summary fills the card's header, under its remove control
+- fix(filter-bar): the builder, the rule popover and their footers take the bar's size
+- fix(multi-select): a touch opens the list without the keyboard, and a choice moves no option
+- build(react): the login CSS budget counts the shared bottom sheet
+- feat(drawer): a way back before the title, and the sheet's own footer documented
+- refactor(core): the sheet controller as a class of named steps
+- fix(sheet): a family's open translate no longer carries the scrim away with the panel
+- feat(sheet): one bottom sheet for Drawer, Popover, Menu, Select and the pickers
+- fix(drawer): a bottom sheet released past the threshold leaves in the exit tokens
+- test(react): empty the live announcer after each test
+- fix(docs): keep an example's sticky regions below the docs header
+- ci: run the docs parity beside the site build, install Chromium without apt
+- feat(docs): the appearance inspector chooses how a focused field draws its ring
+- test(docs): parse each built page once in page-sections
+- ci: run check:full as six parallel jobs
+
+### Guidelines
+
+- Added: SC-07
+
 ## 0.1.0-beta.46 — 2026-12-01
 
 - test(drawer): tell the slide tokens from their fallbacks by a margin no busy machine's frames close
