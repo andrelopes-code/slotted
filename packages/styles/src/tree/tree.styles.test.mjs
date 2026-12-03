@@ -204,6 +204,19 @@ test('draws one straight line per level, with nothing shortened', () => {
 });
 
 /**
+ * A box `depth × step` wide ends where the next period of the gradient starts,
+ * and the line of that period begins there. When that edge falls inside a
+ * device pixel — Android's text scale at 115% on a 2.625 screen — Chromium
+ * paints that pixel with it, and every level drew two lines a step apart.
+ */
+test('ends the guide on its last line, with no part of a next period inside it', () => {
+  assert.match(
+    rule(part('guide')),
+    /inline-size:max\(0px,calc\(\(var\(--slotted-tree-depth,0\)\s*-\s*1\)\s*\*\s*var\(--_indent\)\s*\+\s*var\(--_border-width\)\)\)/,
+  );
+});
+
+/**
  * A gap is drawn between two cells even when one is empty, so a tree whose
  * nodes carry no icon opened with a gutter down its start edge. Each optional
  * cell carries its own margin instead, which is `menu`'s rule and `listbox`'s.

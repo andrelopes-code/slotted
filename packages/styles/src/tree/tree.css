@@ -318,8 +318,8 @@
   }
 
   /**
-   * One element, `depth × step` wide, one line per ancestor level, drawn as a
-   * gradient that repeats at the step.
+   * One element, one line per ancestor level, drawn as a gradient that repeats
+   * at the step.
    *
    * ── Where the line sits ──────────────────────────────────────────────
    *
@@ -338,6 +338,13 @@
    * picture read as broken rather than as ended. A straight line through every
    * row is what `VS Code`, Primer and Carbon all draw, and what the reviewer
    * asked for at the visual gate.
+   *
+   * ── Why the box ends on its last line ────────────────────────────────
+   *
+   * At `depth × step` the box ended where the next period starts, and that
+   * period starts with a line. An edge inside a device pixel — a 115% text
+   * scale on a 2.625 screen — had Chromium paint that pixel with it: two lines
+   * a step apart on every level. The box now ends one border after its last line.
    */
   [data-ui-tree] [data-part-guide] {
     background-image: repeating-linear-gradient(
@@ -345,7 +352,10 @@
       var(--_guide-color) 0 var(--_border-width),
       transparent var(--_border-width) var(--_indent)
     );
-    inline-size: calc(var(--slotted-tree-depth, 0) * var(--_indent));
+    inline-size: max(
+      0px,
+      calc((var(--slotted-tree-depth, 0) - 1) * var(--_indent) + var(--_border-width))
+    );
     inset-block: 0;
     inset-inline-start: calc(var(--_inset-inline) + var(--_icon-size) / 2);
     pointer-events: none;
