@@ -5,6 +5,19 @@ import { defineConfig } from 'vitest/config';
 // @ts-expect-error -- build tooling, resolved by Node rather than by the package tsconfig
 import { coreSourceAliases } from '../../scripts/source-aliases.mjs';
 
+/* A new object for each project: Vitest writes the project's name into its instances. */
+const browser = () => ({
+  enabled: true,
+  headless: true,
+  /* A phone's viewport, the page and the test frame the same size, so a point
+     in the test is a point for the input domain. */
+  provider: playwright({
+    contextOptions: { hasTouch: true, viewport: { width: 412, height: 915 } },
+  }),
+  instances: [{ browser: 'chromium' as const }],
+  viewport: { width: 412, height: 915 },
+});
+
 export default defineConfig({
   plugins: [react()],
   /* The suite exercises the source of this package, so it exercises the source
@@ -30,20 +43,25 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.{ts,tsx}'],
-          /* Frame budgets: `vitest.perf.config.ts`. */
-          exclude: ['src/**/*.perf.browser.test.{ts,tsx}'],
+          /* Frame budgets: `vitest.perf.config.ts`. Motion: the project below. */
+          exclude: ['src/**/*.perf.browser.test.{ts,tsx}', 'src/**/*.motion.browser.test.{ts,tsx}'],
           setupFiles: ['./src/test/setup.browser.ts'],
-          browser: {
-            enabled: true,
-            headless: true,
-            /* A phone's viewport, the page and the test frame the same size,
-               so a point in the test is a point for the input domain. */
-            provider: playwright({
-              contextOptions: { hasTouch: true, viewport: { width: 412, height: 915 } },
-            }),
-            instances: [{ browser: 'chromium' }],
-            viewport: { width: 412, height: 915 },
-          },
+          browser: browser(),
+        },
+      },
+      /* A finger's drag, its release velocity and the travel that follows,
+         `*.motion.browser.test.tsx`, read on the clock of the frames: beside
+         other files' work the frames stretched and a release read as slow.
+         One file at a time, after the other projects. */
+      {
+        extends: true,
+        test: {
+          name: 'motion',
+          include: ['src/**/*.motion.browser.test.{ts,tsx}'],
+          setupFiles: ['./src/test/setup.browser.ts'],
+          fileParallelism: false,
+          sequence: { groupOrder: 1 },
+          browser: browser(),
         },
       },
     ],

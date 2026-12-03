@@ -58,7 +58,7 @@ const rows = (tall: boolean) =>
   Array.from({ length: tall ? 40 : 6 }, (_, index) => `Row ${String(index + 1)}`);
 
 /**
- * #258: the twin of `sheet.conformance.browser.test.tsx` in `@slotted/react`.
+ * #258: the twin of `sheet.conformance.motion.browser.test.tsx` in `@slotted/react`.
  * Six families present a bottom sheet on a phone, and each case below must
  * give the same answer for all six, in either binding.
  */
