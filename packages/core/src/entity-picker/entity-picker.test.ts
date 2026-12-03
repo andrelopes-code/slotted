@@ -301,6 +301,15 @@ describe('entityPickerHoldsKeys', () => {
     expect(entityPickerHoldsKeys(state('short', false))).toBe(false);
     expect(entityPickerHoldsKeys(state('idle', false))).toBe(false);
   });
+
+  /* Angular hands the query to the search in an effect, after the keys of the same task. */
+  it('holds the keys while the text in the field has not reached the search', () => {
+    const ready = { status: 'ready', answered: true, query: '' } as EntitySearchState;
+
+    expect(entityPickerHoldsKeys(ready, 'Ride')).toBe(true);
+    expect(entityPickerHoldsKeys({ ...ready, query: 'Ride' }, 'Ride')).toBe(false);
+    expect(entityPickerHoldsKeys(ready)).toBe(false);
+  });
 });
 
 describe('replayEntityPickerKeys', () => {

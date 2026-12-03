@@ -764,7 +764,7 @@ export function EntityPicker(props: EntityPickerProps) {
   const sheet = useMediaQuery(
     (presentation ?? defaults.presentation) === 'auto' ? SHEET_QUERY : null,
   );
-  const holdsKeys = entityPickerHoldsKeys(search);
+  const holdsKeys = entityPickerHoldsKeys(search, currentOpen ? query : undefined);
   const heldKeys = useHeldKeys({
     activate,
     highlighted: currentHighlighted,

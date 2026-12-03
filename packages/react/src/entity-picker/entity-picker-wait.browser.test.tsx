@@ -187,6 +187,32 @@ describe('the keys pressed while a query waits', () => {
     await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
     expect(onValueChange.mock.calls[0]![0]).toBe('ride');
   });
+
+  it('wait for the text typed in the same task as the keys', async () => {
+    const onValueChange = vi.fn();
+    const { answer, source } = heldSource();
+    render(
+      <EntityPicker
+        aria-label="Category"
+        onValueChange={onValueChange}
+        searchDelay={0}
+        source={source}
+      />,
+    );
+    await userEvent.click(control());
+    answer(CATEGORIES);
+    await vi.waitFor(() => expect(labels()).toHaveLength(2));
+
+    typeThenPress(control(), 'Ride', ['ArrowDown', 'Enter']);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    answer([CATEGORIES[1]!]);
+
+    await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+    expect(onValueChange.mock.calls[0]![0]).toBe('ride');
+  });
 });
 
 interface CustomersProps {
@@ -237,6 +263,16 @@ const center = (element: HTMLElement) => {
   const box = element.getBoundingClientRect();
   return box.left + box.width / 2;
 };
+
+/** Text and keys in one task, with no render between them. */
+function typeThenPress(field: HTMLInputElement, text: string, keys: readonly string[]) {
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+  set.call(field, text);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  for (const key of keys) {
+    field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }));
+  }
+}
 
 function search(query: string) {
   const field = layer()!.querySelector<HTMLInputElement>('[data-part="search-input"]')!;

@@ -121,9 +121,13 @@ export interface EntityPickerReplayInput {
 /**
  * Whether the arrows and Enter wait. While a new query waits for its delay
  * and travels, the rows on screen are the previous answer's: a key acted on
- * them chose an option that does not match the text in the field.
+ * them chose an option that does not match the text in the field. `query` is
+ * the text in the field of an open picker: a key pressed before the binding
+ * hands it to the search finds the search still on the previous one.
  */
-export function entityPickerHoldsKeys(search: EntitySearchState): boolean {
+export function entityPickerHoldsKeys(search: EntitySearchState, query?: string): boolean {
+  if (query !== undefined && query !== search.query) return true;
+
   return !search.answered && (search.status === 'waiting' || search.status === 'loading');
 }
 

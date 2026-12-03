@@ -1055,7 +1055,9 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
 
   readonly search = computed<EntitySearchState>(() => this.searchState() ?? this.session.state);
   /** The rows on screen answer an earlier query: the arrows and Enter wait for the answer. */
-  private readonly holdsKeys = computed(() => entityPickerHoldsKeys(this.search()));
+  private readonly holdsKeys = computed(() =>
+    entityPickerHoldsKeys(this.search(), this.isOpen() ? this.query() : undefined),
+  );
   /** The arrows and Enter pressed while `holdsKeys`, played on the answer. */
   private readonly heldKeys: EntityPickerHeldKey[] = [];
 

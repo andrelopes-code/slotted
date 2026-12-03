@@ -208,7 +208,38 @@ describe('the keys pressed while a query waits', () => {
     await expect.poll(() => fixture.componentInstance.chosen.length).toBe(1);
     expect(fixture.componentInstance.chosen).toEqual(['ride']);
   });
+
+  /* The search hears the text in an effect, after the keys of the task that typed it. */
+  it('wait for the text typed in the same task as the keys', async () => {
+    const held = heldSource();
+    const fixture = TestBed.createComponent(Categories);
+    fixture.componentInstance.source.set(held.source);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await userEvent.click(control());
+    held.answer(CATEGORIES);
+    await expect.poll(() => labels().length).toBe(2);
+
+    typeThenPress(control(), 'Ride', ['ArrowDown', 'Enter']);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(fixture.componentInstance.chosen).toEqual([]);
+
+    held.answer([CATEGORIES[1]!]);
+
+    await expect.poll(() => fixture.componentInstance.chosen.length).toBe(1);
+    expect(fixture.componentInstance.chosen).toEqual(['ride']);
+  });
 });
+
+/** Text and keys in one task, with no change detection between them. */
+function typeThenPress(field: HTMLInputElement, text: string, keys: readonly string[]) {
+  field.value = text;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  for (const key of keys) {
+    field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }));
+  }
+}
 
 /** A source that answers when the test says so: each search waits for the next answer. */
 function heldSource() {
