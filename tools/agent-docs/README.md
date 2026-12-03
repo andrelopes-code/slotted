@@ -52,8 +52,7 @@ family from the React docs, the book and the cover from
 
 ## Release
 
-1. Build the bindings: `pnpm --filter @slotted/react build && pnpm --filter @slotted/angular build`.
-2. Pack the betas: `node scripts/pack-beta.mjs --only @slotted/react,@slotted/angular,@slotted/core,@slotted/theme,@slotted/themes`.
-3. When `content/` changed since the last tag: `pnpm eval:agent-docs`, and
+1. Build and pack the betas: `pnpm pack:beta`.
+2. When `content/` changed since the last tag: `pnpm eval:agent-docs`, and
    commit the report it writes in `docs/evals/`.
-4. `pnpm release`.
+3. `pnpm release`.

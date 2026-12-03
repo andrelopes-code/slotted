@@ -13,8 +13,6 @@ import { fileURLToPath } from 'node:url';
  * A package is published when its manifest declares a published surface —
  * `files` or `publishConfig.directory`. Tooling that declares neither, such as
  * the Storybook workbench, stays out without a list somebody has to maintain.
- *
- * `--only a,b` packs those packages and leaves the other tarballs in place.
  */
 export const REGISTRY_DIRECTORY = '.registry';
 
@@ -44,30 +42,18 @@ function run(command, args, cwd) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const repositoryRoot = fileURLToPath(new URL('..', import.meta.url));
   const registry = join(repositoryRoot, REGISTRY_DIRECTORY);
-  const onlyIndex = process.argv.indexOf('--only');
-  const only =
-    onlyIndex === -1 ? null : (process.argv[onlyIndex + 1] ?? '').split(',').filter(Boolean);
 
   const packages = readPackageDirectories(join(repositoryRoot, 'packages'))
     .map((directory) => ({
       directory,
       manifest: JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8')),
     }))
-    .filter(({ manifest }) => isPublishable(manifest))
-    .filter(({ manifest }) => only === null || only.includes(manifest.name));
-  if (only !== null && packages.length !== only.length) {
-    const found = packages.map(({ manifest }) => manifest.name);
-    throw new Error(
-      `--only names a package that is not published: ${only.filter((n) => !found.includes(n)).join(', ')}`,
-    );
-  }
+    .filter(({ manifest }) => isPublishable(manifest));
 
-  if (only === null) rmSync(registry, { recursive: true, force: true });
+  rmSync(registry, { recursive: true, force: true });
   mkdirSync(registry, { recursive: true });
 
-  const indexPath = join(registry, 'index.json');
-  const index =
-    only === null || !existsSync(indexPath) ? {} : JSON.parse(readFileSync(indexPath, 'utf8'));
+  const index = {};
   for (const { directory, manifest } of packages) {
     run('pnpm', ['pack', '--pack-destination', registry], directory);
     index[manifest.name] = { version: manifest.version, tarball: tarballName(manifest) };
@@ -76,5 +62,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
   }
 
-  writeFileSync(indexPath, `${JSON.stringify(index, null, 2)}\n`);
+  writeFileSync(join(registry, 'index.json'), `${JSON.stringify(index, null, 2)}\n`);
 }

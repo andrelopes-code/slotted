@@ -10,7 +10,7 @@
  *     (keeps each session's directory and prints its path)
  *   pnpm eval:agent-docs --jobs 2   (sessions at once; 4 by default)
  *   pnpm eval:agent-docs --fresh    (ignores the journal of an interrupted run)
- * Prerequisite: `node scripts/pack-beta.mjs --only @slotted/react,@slotted/angular,@slotted/core,@slotted/theme,@slotted/themes`.
+ * Prerequisite: `pnpm pack:beta`.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

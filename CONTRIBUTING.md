@@ -87,8 +87,6 @@ is not committed. `pnpm eval:agent-docs` installs `@slotted/*` from it.
 - `pnpm pack:beta`: builds every package and packs the ones that declare a
   published surface (`files` or `publishConfig.directory`) at their current
   version.
-- `node scripts/pack-beta.mjs --only <names>`: repacks those packages and
-  keeps the other tarballs.
 
 `pnpm test:release` checks that the published set and the shared version stay
 what this section says.
