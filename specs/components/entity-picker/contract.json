@@ -76,7 +76,7 @@
     "search-input": "the search field of the sheet, role=combobox, bound to the control's query: aria-controls names the list, aria-autocomplete=list, aria-activedescendant; the arrows move the highlight and Enter takes it. It is not focused as the sheet opens, so the keyboard rises only on a touch on it",
     "list": "the listbox inside the sheet's dialog, drawn only in the sheet; it holds focus as the sheet opens, carries aria-activedescendant, and scrolls with the sheet as one scroll; a printable key goes on to the search field",
     "footer": "multiple, in the sheet only: the foot of the sheet, holding a full-width Done that closes it with the choices as they were made",
-    "group": "a section (favorites, recent, results) or a group of results, role=group named by its group-label",
+    "group": "a section (favorites, recent, results) or a group of results, the parent of its options in every answer, so an option two answers show keeps its node; role=group named by its group-label only when more than one group is showing",
     "group-label": "the heading of a group; drawn only when more than one group is showing",
     "item": "one entity, role=option; data-create for the offer to create, data-retry for the offer to search again",
     "media": "the avatar family, spanning the label and the description",

@@ -215,6 +215,78 @@ describe('the keys pressed while a query waits', () => {
   });
 });
 
+/*
+ * An answer with section headings drew each option inside its section's
+ * group, and one without drew them straight in the listbox. Between the two,
+ * every option took a new parent and was drawn again: a press on an option of
+ * the kept answer landed on a node the next answer removed, and no value was
+ * chosen.
+ */
+describe('an option shown in the kept answer and in the next one', () => {
+  const BANK: Entity = { id: 'bb', label: 'Banco do Brasil', group: 'Mine', avatar: null };
+  const GROUPED: readonly Entity[] = [
+    BANK,
+    ...Array.from({ length: 20 }, (_, index) => ({
+      id: `k${String(index)}`,
+      label: `Bank ${String(index + 1).padStart(2, '0')}`,
+      group: 'Catalogue',
+      avatar: null,
+    })),
+  ];
+  const MANY: readonly Entity[] = [
+    BANK,
+    ...Array.from({ length: 150 }, (_, index) => ({
+      id: `m${String(index)}`,
+      label: `Bank ${String(index + 1).padStart(3, '0')}`,
+      group: 'Mine',
+      avatar: null,
+    })),
+  ];
+
+  beforeEach(async () => {
+    await page.viewport(1024, 800);
+  });
+
+  afterEach(async () => {
+    await page.viewport(412, 915);
+  });
+
+  it.each([
+    ['with headings', 'without', GROUPED, [BANK]],
+    ['without headings', 'with', [BANK], GROUPED],
+    ['drawn by a window', 'drawn whole', MANY, [BANK, MANY[1]!]],
+  ] as const)(
+    'stays the same element from an answer %s to one %s, and a press on it chooses it',
+    async (_from, _to, kept, next) => {
+      const onValueChange = vi.fn();
+      const { answer, source } = heldSource();
+      render(
+        <EntityPicker
+          aria-label="Institution"
+          onValueChange={onValueChange}
+          searchDelay={0}
+          source={source}
+        />,
+      );
+      await userEvent.click(control());
+      answer(kept);
+      await vi.waitFor(() => expect(option('Banco do Brasil')).not.toBeNull());
+
+      await userEvent.keyboard('Banco do Bra');
+      const pressed = option('Banco do Brasil')!;
+      answer(next);
+      await vi.waitFor(() => expect(labels()).toHaveLength(next.length));
+
+      expect(pressed.isConnected).toBe(true);
+
+      await userEvent.click(pressed);
+
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange.mock.calls[0]![0]).toBe('bb');
+    },
+  );
+});
+
 interface CustomersProps {
   readonly items?: readonly Entity[];
   readonly source?: EntitySource;
@@ -258,6 +330,10 @@ const layer = () =>
   document.querySelector<HTMLElement>('[data-ui="entity-picker"][data-part="positioner"]');
 const list = () => layer()!.querySelector<HTMLElement>('[role="listbox"]')!;
 const labels = () => [...list().querySelectorAll('[role="option"] [data-part="label"]')];
+const option = (name: string) =>
+  [...list().querySelectorAll<HTMLElement>('[role="option"]')].find(
+    (node) => node.querySelector('[data-part="label"]')?.textContent === name,
+  ) ?? null;
 const ring = () => layer()!.querySelector('[data-part="search-icon"] [data-ui="spinner"]');
 const center = (element: HTMLElement) => {
   const box = element.getBoundingClientRect();

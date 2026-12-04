@@ -232,6 +232,63 @@ describe('the keys pressed while a query waits', () => {
   });
 });
 
+const BANK: Entity = { id: 'bb', label: 'Banco do Brasil', group: 'Mine', avatar: null };
+const GROUPED: readonly Entity[] = [
+  BANK,
+  ...Array.from({ length: 20 }, (_, index) => ({
+    id: `k${String(index)}`,
+    label: `Bank ${String(index + 1).padStart(2, '0')}`,
+    group: 'Catalogue',
+    avatar: null,
+  })),
+];
+const BANKS: readonly Entity[] = [
+  BANK,
+  ...Array.from({ length: 150 }, (_, index) => ({
+    id: `m${String(index)}`,
+    label: `Bank ${String(index + 1).padStart(3, '0')}`,
+    group: 'Mine',
+    avatar: null,
+  })),
+];
+
+/** The twin of the same describe in `entity-picker-wait.browser.test.tsx`. */
+describe('an option shown in the kept answer and in the next one', () => {
+  beforeEach(async () => {
+    await page.viewport(1024, 800);
+  });
+
+  it.each([
+    ['with headings', 'without', GROUPED, [BANK]],
+    ['without headings', 'with', [BANK], GROUPED],
+    ['drawn by a window', 'drawn whole', BANKS, [BANK, BANKS[1]!]],
+  ] as const)(
+    'stays the same element from an answer %s to one %s, and a press on it chooses it',
+    async (_from, _to, kept, next) => {
+      const held = heldSource();
+      const fixture = TestBed.createComponent(Categories);
+      fixture.componentInstance.source.set(held.source);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await userEvent.click(control());
+      held.answer(kept);
+      await expect.poll(() => option('Banco do Brasil')).not.toBeNull();
+
+      await userEvent.keyboard('Banco do Bra');
+      const pressed = option('Banco do Brasil')!;
+      held.answer(next);
+      await expect.poll(() => labels().length).toBe(next.length);
+
+      expect(pressed.isConnected).toBe(true);
+
+      await userEvent.click(pressed);
+
+      await expect.poll(() => fixture.componentInstance.chosen.length).toBe(1);
+      expect(fixture.componentInstance.chosen).toEqual(['bb']);
+    },
+  );
+});
+
 /** Text and keys in one task, with no change detection between them. */
 function typeThenPress(field: HTMLInputElement, text: string, keys: readonly string[]) {
   field.value = text;
@@ -265,6 +322,10 @@ const layer = () =>
   document.querySelector<HTMLElement>('[data-ui="entity-picker"][data-part="positioner"]');
 const list = () => layer()!.querySelector<HTMLElement>('[role="listbox"]')!;
 const labels = () => [...list().querySelectorAll('[role="option"] [data-part="label"]')];
+const option = (name: string) =>
+  [...list().querySelectorAll<HTMLElement>('[role="option"]')].find(
+    (node) => node.querySelector('[data-part="label"]')?.textContent?.trim() === name,
+  ) ?? null;
 const ring = () => layer()!.querySelector('[data-part="search-icon"] [data-ui="spinner"]');
 const center = (element: HTMLElement) => {
   const box = element.getBoundingClientRect();

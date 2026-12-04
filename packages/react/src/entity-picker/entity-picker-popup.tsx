@@ -549,6 +549,9 @@ export function EntityPickerPopup() {
 
   const { sections, headings } = picker.sections;
   const showRecords = !(failed && search.items.length === 0);
+  /* Every answer draws its options inside a group per section, the windowed one
+     included, so an option shown by two answers keeps its parent and its node. */
+  const windowed = slice !== null && flat !== null && metrics !== undefined;
 
   /* In a sheet the list holds focus and names the highlighted option itself. */
   const sheetList = sheet
@@ -574,44 +577,50 @@ export function EntityPickerPopup() {
       {...(picker.multiple ? { 'aria-multiselectable': true } : {})}
       {...(refreshing ? { 'data-loading': '' } : {})}
     >
-      {showRecords && slice !== null && flat !== null && metrics !== undefined ? (
-        <>
-          <div aria-hidden="true" style={{ blockSize: slice.startOffset, gridColumn: '1 / -1' }} />
-          {flat
-            .slice(slice.startIndex, slice.endIndex)
-            .map((entity, index) => option(entity, slice.startIndex + index))}
-          <div
-            aria-hidden="true"
-            style={{
-              blockSize: slice.totalSize - metrics.offsetOf(slice.endIndex),
-              gridColumn: '1 / -1',
-            }}
-          />
-        </>
-      ) : showRecords ? (
-        sections.map((section) =>
-          headings ? (
+      {showRecords
+        ? sections.map((section) => (
             <div
-              aria-labelledby={`${headingPrefix}${section.key}`}
               data-part="group"
               data-part-group=""
               key={section.key}
-              role="group"
+              {...(headings
+                ? { 'aria-labelledby': `${headingPrefix}${section.key}`, role: 'group' }
+                : {})}
             >
-              <div
-                data-part="group-label"
-                data-part-group-label=""
-                id={`${headingPrefix}${section.key}`}
-              >
-                {section.label}
-              </div>
-              {section.entities.map(option)}
+              {headings ? (
+                <div
+                  data-part="group-label"
+                  data-part-group-label=""
+                  id={`${headingPrefix}${section.key}`}
+                >
+                  {section.label}
+                </div>
+              ) : null}
+              {windowed ? (
+                <div
+                  aria-hidden="true"
+                  key="before"
+                  style={{ blockSize: slice.startOffset, gridColumn: '1 / -1' }}
+                />
+              ) : null}
+              {windowed
+                ? flat
+                    .slice(slice.startIndex, slice.endIndex)
+                    .map((entity, index) => option(entity, slice.startIndex + index))
+                : section.entities.map(option)}
+              {windowed ? (
+                <div
+                  aria-hidden="true"
+                  key="after"
+                  style={{
+                    blockSize: slice.totalSize - metrics.offsetOf(slice.endIndex),
+                    gridColumn: '1 / -1',
+                  }}
+                />
+              ) : null}
             </div>
-          ) : (
-            section.entities.map(option)
-          ),
-        )
-      ) : null}
+          ))
+        : null}
       {firstPage && search.indicator ? (
         <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
           <SkeletonRow />

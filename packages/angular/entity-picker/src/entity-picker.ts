@@ -491,14 +491,16 @@ const OVERSCAN = 6;
     <!-- The listbox's rows: the anchored popup's surface, or the list of the sheet. -->
     <ng-template #rows>
       @if (!(failed() && search().items.length === 0)) {
+        <!-- Every answer draws its options inside a group per section, the windowed one
+             included, so an option shown by two answers keeps its parent and its node. -->
         @for (section of sections().sections; track section.key) {
-          @if (sections().headings) {
-            <div
-              data-part="group"
-              data-part-group=""
-              role="group"
-              [attr.aria-labelledby]="contentId + '-' + section.key"
-            >
+          <div
+            data-part="group"
+            data-part-group=""
+            [attr.role]="sections().headings ? 'group' : null"
+            [attr.aria-labelledby]="sections().headings ? contentId + '-' + section.key : null"
+          >
+            @if (sections().headings) {
               <div
                 data-part="group-label"
                 data-part-group-label=""
@@ -506,39 +508,28 @@ const OVERSCAN = 6;
               >
                 {{ section.label }}
               </div>
-              @for (entity of section.entities; track entity.id) {
-                <ng-container
-                  [ngTemplateOutlet]="row"
-                  [ngTemplateOutletContext]="{ $implicit: entity }"
-                />
-              }
-            </div>
-          } @else if (!windowing()) {
-            @for (entity of section.entities; track entity.id) {
+            }
+            @if (windowing()) {
+              <div
+                aria-hidden="true"
+                style="grid-column: 1 / -1"
+                [style.block-size.px]="spacerBefore()"
+              ></div>
+            }
+            @for (item of sectionRows().get(section.key) ?? []; track item.entity.id) {
               <ng-container
                 [ngTemplateOutlet]="row"
-                [ngTemplateOutletContext]="{ $implicit: entity }"
+                [ngTemplateOutletContext]="{ $implicit: item.entity, position: item.position }"
               />
             }
-          }
-        }
-        @if (windowing()) {
-          <div
-            aria-hidden="true"
-            style="grid-column: 1 / -1"
-            [style.block-size.px]="spacerBefore()"
-          ></div>
-          @for (item of windowEntities(); track item.entity.id) {
-            <ng-container
-              [ngTemplateOutlet]="row"
-              [ngTemplateOutletContext]="{ $implicit: item.entity, position: item.position }"
-            />
-          }
-          <div
-            aria-hidden="true"
-            style="grid-column: 1 / -1"
-            [style.block-size.px]="spacerAfter()"
-          ></div>
+            @if (windowing()) {
+              <div
+                aria-hidden="true"
+                style="grid-column: 1 / -1"
+                [style.block-size.px]="spacerAfter()"
+              ></div>
+            }
+          </div>
         }
       }
       @if (firstPage() && search().indicator) {
@@ -1103,6 +1094,16 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     return flat
       .slice(slice.startIndex, slice.endIndex)
       .map((entity, index) => ({ entity, position: slice.startIndex + index }));
+  });
+  /** The rows each section draws: the window's when the list is windowed, its whole run otherwise. */
+  protected readonly sectionRows = computed(() => {
+    const drawn = this.windowing() ? this.windowEntities() : null;
+    return new Map(
+      this.sections().sections.map((section) => [
+        section.key,
+        drawn ?? section.entities.map((entity) => ({ entity, position: undefined })),
+      ]),
+    );
   });
   protected readonly spacerBefore = computed(() => this.slice()?.startOffset ?? 0);
   protected readonly spacerAfter = computed(() => {

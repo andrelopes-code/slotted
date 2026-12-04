@@ -185,7 +185,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div',
     required: false,
     purpose:
-      'A section — Chosen, Favorites, Recent, Results — or a group of results by entity.group; role="group" named by its label. Drawn only when more than one shows.',
+      'A section — Chosen, Favorites, Recent, Results — or a group of results by entity.group, holding its options in every answer. role="group" named by its label only when more than one shows.',
   },
   {
     part: 'group-label',

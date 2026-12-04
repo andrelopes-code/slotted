@@ -183,7 +183,8 @@ const anatomy: AnatomyRow[] = [
     part: 'group',
     element: 'div',
     required: false,
-    purpose: 'Chosen, Favorites, Recent, Results or a group by entity.group; role="group".',
+    purpose:
+      'Chosen, Favorites, Recent, Results or a group by entity.group, holding its options in every answer; role="group" only when more than one shows.',
   },
   {
     part: 'group-label',
