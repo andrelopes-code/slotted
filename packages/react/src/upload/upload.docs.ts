@@ -25,7 +25,7 @@ export const REACT_UPLOAD_TOKENS = uploadTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Upload, UploadDefaultsProvider } from '@slotted/react';\nimport { createXhrUpload } from '@slotted/core/upload';",
+    "import { Upload, UploadDefaultsProvider } from '@slotted/react/upload';\nimport { createXhrUpload } from '@slotted/core/upload';",
 };
 
 const anatomy: AnatomyRow[] = [

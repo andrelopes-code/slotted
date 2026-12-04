@@ -24,7 +24,7 @@ export const REACT_TAGS_INPUT_TOKENS = tagsInputTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { TagsInput, TagsInputDefaultsProvider } from '@slotted/react';",
+  source: "import { TagsInput, TagsInputDefaultsProvider } from '@slotted/react/tags-input';",
 };
 
 const anatomy: AnatomyRow[] = [

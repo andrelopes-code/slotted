@@ -25,7 +25,7 @@ export const REACT_SPLIT_BUTTON_TOKENS = splitButtonTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  SplitButton,\n  SplitButtonChoices,\n  SplitButtonMenu,\n  SplitButtonMenuTrigger,\n  SplitButtonPrimary,\n} from '@slotted/react';\nimport { MenuContent, MenuItem, MenuRadioItem } from '@slotted/react';",
+    "import {\n  SplitButton,\n  SplitButtonChoices,\n  SplitButtonMenu,\n  SplitButtonMenuTrigger,\n  SplitButtonPrimary,\n} from '@slotted/react/split-button';\nimport { MenuContent, MenuItem, MenuRadioItem } from '@slotted/react/menu';",
 };
 
 const anatomy: AnatomyRow[] = [

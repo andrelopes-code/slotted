@@ -25,7 +25,7 @@ export const REACT_FILTER_BAR_TOKENS = filterBarTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { FilterBar, FilterBarDefaultsProvider } from '@slotted/react';\nimport { createFilterGroupPredicate, createSearchPredicate } from '@slotted/core/filter';",
+    "import { FilterBar, FilterBarDefaultsProvider } from '@slotted/react/filter-bar';\nimport { createFilterGroupPredicate, createSearchPredicate } from '@slotted/core/filter';",
 };
 
 const anatomy: AnatomyRow[] = [

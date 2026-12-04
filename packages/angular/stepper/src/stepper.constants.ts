@@ -1,5 +1,6 @@
 import { InjectionToken, inject } from '@angular/core';
 import type { StepOrientation } from '@slotted/core/steps';
+import { inheritDefaults } from '@slotted/core';
 
 export type StepperOrientation = StepOrientation;
 export type StepperLabelPlacement = 'end' | 'bottom';
@@ -31,7 +32,15 @@ export const STEPPER_DEFAULTS_TOKEN = new InjectionToken<StepperDefaults>(
  * (`provideSlotted`).
  */
 export function provideStepperDefaults(defaults: StepperDefaults) {
-  return { provide: STEPPER_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: STEPPER_DEFAULTS_TOKEN,
+    useFactory: (): StepperDefaults =>
+      inheritDefaults(
+        inject(STEPPER_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectStepperDefaults(): StepperDefaults {

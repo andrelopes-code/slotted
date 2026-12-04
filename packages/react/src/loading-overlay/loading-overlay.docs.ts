@@ -24,7 +24,8 @@ export const REACT_LOADING_OVERLAY_TOKENS = loadingOverlayTokens.map((name) => (
 }));
 
 const imports: ReferenceImport = {
-  source: "import { LoadingOverlay, LoadingOverlayDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { LoadingOverlay, LoadingOverlayDefaultsProvider } from '@slotted/react/loading-overlay';",
 };
 
 const anatomy: AnatomyRow[] = [

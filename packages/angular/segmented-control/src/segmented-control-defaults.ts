@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control and every segment inside it sit at. */
 export type SegmentedControlSize = 'sm' | 'md' | 'lg';
@@ -52,7 +53,12 @@ export const SEGMENTED_CONTROL_DEFAULTS = new InjectionToken<SegmentedControlDef
 export function provideSegmentedControlDefaults(defaults: Partial<SegmentedControlDefaults>) {
   return {
     provide: SEGMENTED_CONTROL_DEFAULTS,
-    useFactory: (): SegmentedControlDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): SegmentedControlDefaults =>
+      inheritDefaults(
+        inject(SEGMENTED_CONTROL_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

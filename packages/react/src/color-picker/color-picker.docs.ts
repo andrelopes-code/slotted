@@ -24,7 +24,8 @@ export const REACT_COLOR_PICKER_TOKENS = colorPickerTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { ColorField, ColorPicker, ColorPickerDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { ColorField, ColorPicker, ColorPickerDefaultsProvider } from '@slotted/react/color-picker';",
 };
 
 const anatomy: AnatomyRow[] = [

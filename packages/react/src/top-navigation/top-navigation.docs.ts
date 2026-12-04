@@ -25,7 +25,7 @@ export const REACT_TOP_NAVIGATION_TOKENS = topNavigationTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { TopNavigation, TopNavigationAccount, TopNavigationAction, TopNavigationActions, TopNavigationBrand, TopNavigationContext, TopNavigationCount, TopNavigationDefaultsProvider, TopNavigationHelp, TopNavigationHome, TopNavigationItem, TopNavigationLink, TopNavigationList, TopNavigationMark, TopNavigationName, TopNavigationNav, TopNavigationNotifications, TopNavigationSearch, TopNavigationTrigger } from '@slotted/react';",
+    "import { TopNavigation, TopNavigationAccount, TopNavigationAction, TopNavigationActions, TopNavigationBrand, TopNavigationContext, TopNavigationCount, TopNavigationDefaultsProvider, TopNavigationHelp, TopNavigationHome, TopNavigationItem, TopNavigationLink, TopNavigationList, TopNavigationMark, TopNavigationName, TopNavigationNav, TopNavigationNotifications, TopNavigationSearch, TopNavigationTrigger } from '@slotted/react/top-navigation';",
 };
 
 const anatomy: AnatomyRow[] = [

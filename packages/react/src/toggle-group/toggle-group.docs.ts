@@ -25,7 +25,7 @@ export const REACT_TOGGLE_GROUP_TOKENS = toggleGroupTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { ToggleGroup, ToggleGroupDefaultsProvider, ToggleGroupItem } from '@slotted/react';",
+    "import { ToggleGroup, ToggleGroupDefaultsProvider, ToggleGroupItem } from '@slotted/react/toggle-group';",
 };
 
 const anatomy: AnatomyRow[] = [

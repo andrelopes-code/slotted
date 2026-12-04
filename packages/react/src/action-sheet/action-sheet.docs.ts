@@ -25,7 +25,7 @@ export const REACT_ACTION_SHEET_TOKENS = actionSheetTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { ActionSheet, ActionSheetCancel, ActionSheetContent, ActionSheetDefaultsProvider, ActionSheetGroup, ActionSheetHeader, ActionSheetItem, ActionSheetList, ActionSheetMessage, ActionSheetSeparator, ActionSheetTitle, ActionSheetTrigger } from '@slotted/react';",
+    "import { ActionSheet, ActionSheetCancel, ActionSheetContent, ActionSheetDefaultsProvider, ActionSheetGroup, ActionSheetHeader, ActionSheetItem, ActionSheetList, ActionSheetMessage, ActionSheetSeparator, ActionSheetTitle, ActionSheetTrigger } from '@slotted/react/action-sheet';",
 };
 
 const anatomy: AnatomyRow[] = [

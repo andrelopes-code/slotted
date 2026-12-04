@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { MarkdownNode, MarkdownUrlKind } from '@slotted/core/markdown';
+import { inheritDefaults } from '@slotted/core';
 
 /** Where a link that leaves the application opens. */
 export type MarkdownExternal = 'new-tab' | 'same-tab';
@@ -26,7 +27,11 @@ export const MARKDOWN_DEFAULTS = new InjectionToken<MarkdownDefaults>('slotted m
  * come from the language in force (`provideSlotted`).
  */
 export function provideMarkdownDefaults(defaults: MarkdownDefaults) {
-  return { provide: MARKDOWN_DEFAULTS, useValue: defaults };
+  return {
+    provide: MARKDOWN_DEFAULTS,
+    useFactory: (): MarkdownDefaults =>
+      inheritDefaults(inject(MARKDOWN_DEFAULTS, { skipSelf: true, optional: true }), {}, defaults),
+  };
 }
 
 export function injectMarkdownDefaults(): MarkdownDefaults {

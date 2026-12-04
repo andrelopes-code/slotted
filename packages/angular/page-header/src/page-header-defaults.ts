@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the title sits at. The snapped title takes the step below it. */
 export type PageHeaderSize = 'sm' | 'md' | 'lg';
@@ -59,7 +60,12 @@ export const PAGE_HEADER_DEFAULTS = new InjectionToken<PageHeaderDefaults>(
 export function providePageHeaderDefaults(defaults: Partial<PageHeaderDefaults>) {
   return {
     provide: PAGE_HEADER_DEFAULTS,
-    useFactory: (): PageHeaderDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): PageHeaderDefaults =>
+      inheritDefaults(
+        inject(PAGE_HEADER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

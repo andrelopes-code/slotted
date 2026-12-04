@@ -1,6 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import { durationLabel } from '@slotted/core/date';
 import type { DateTimeRangeValue, PlainDate, TimeGranularity } from '@slotted/core/date';
+import { inheritDefaults } from '@slotted/core';
 
 /** A run of datetimes, either end of which may be open. */
 export type DateTimeRange = DateTimeRangeValue;
@@ -81,7 +82,12 @@ export const DATETIME_RANGE_PICKER_DEFAULTS = new InjectionToken<DateTimeRangePi
 export function provideDateTimeRangePickerDefaults(defaults: Partial<DateTimeRangePickerDefaults>) {
   return {
     provide: DATETIME_RANGE_PICKER_DEFAULTS,
-    useFactory: (): DateTimeRangePickerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DateTimeRangePickerDefaults =>
+      inheritDefaults(
+        inject(DATETIME_RANGE_PICKER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Which of the six semantic colors the tag speaks in. */
 export type TagTone = 'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger';
@@ -41,12 +42,8 @@ export const TAG_DEFAULTS = new InjectionToken<TagDefaults>('slotted tag default
 export function provideTagDefaults(defaults: Partial<TagDefaults>) {
   return {
     provide: TAG_DEFAULTS,
-    useFactory: (): TagDefaults => ({
-      shape: defaults.shape ?? FALLBACK.shape,
-      size: defaults.size ?? FALLBACK.size,
-      tone: defaults.tone ?? FALLBACK.tone,
-      variant: defaults.variant ?? FALLBACK.variant,
-    }),
+    useFactory: (): TagDefaults =>
+      inheritDefaults(inject(TAG_DEFAULTS, { skipSelf: true, optional: true }), FALLBACK, defaults),
   };
 }
 

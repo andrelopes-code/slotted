@@ -24,7 +24,7 @@ export const REACT_TIME_PICKER_TOKENS = tokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { TimePicker, TimePickerDefaultsProvider } from '@slotted/react';",
+  source: "import { TimePicker, TimePickerDefaultsProvider } from '@slotted/react/time-picker';",
 };
 
 const anatomy: AnatomyRow[] = [

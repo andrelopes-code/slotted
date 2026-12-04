@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The width of the content column: the container's own sizes. */
 export type PageWidth = 'measure' | 'content' | 'wide' | 'full' | 'bleed';
@@ -49,7 +50,12 @@ export const PAGE_DEFAULTS = new InjectionToken<PageDefaults>('slotted page defa
 export function providePageDefaults(defaults: Partial<PageDefaults>) {
   return {
     provide: PAGE_DEFAULTS,
-    useFactory: (): PageDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): PageDefaults =>
+      inheritDefaults(
+        inject(PAGE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

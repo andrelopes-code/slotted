@@ -25,7 +25,7 @@ export const REACT_DRAWER_TOKENS = drawerTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Drawer, DrawerActions, DrawerBack, DrawerBody, DrawerClose, DrawerDefaultsProvider, DrawerDescription, DrawerFooter, DrawerHeader, DrawerPanel, DrawerResizer, DrawerTitle, DrawerTrigger } from '@slotted/react';",
+    "import { Drawer, DrawerActions, DrawerBack, DrawerBody, DrawerClose, DrawerDefaultsProvider, DrawerDescription, DrawerFooter, DrawerHeader, DrawerPanel, DrawerResizer, DrawerTitle, DrawerTrigger } from '@slotted/react/drawer';",
 };
 
 const anatomy: AnatomyRow[] = [

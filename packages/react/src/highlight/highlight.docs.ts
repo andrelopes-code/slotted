@@ -23,7 +23,7 @@ export const REACT_HIGHLIGHT_TOKENS = highlightTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Highlight, HighlightDefaultsProvider } from '@slotted/react';",
+  source: "import { Highlight, HighlightDefaultsProvider } from '@slotted/react/highlight';",
 };
 
 const anatomy: AnatomyRow[] = [

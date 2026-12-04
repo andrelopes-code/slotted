@@ -784,6 +784,37 @@
     min-inline-size: 10rem;
   }
 
+  /* ── Family defaults: one closed row per family, its axes below when opened ── */
+
+  .docs-defaults-family {
+    border-block-end: 1px solid var(--docs-line);
+  }
+
+  .docs-defaults-family > summary {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--slotted-space-4);
+    padding-block: var(--slotted-space-3);
+    font-weight: var(--slotted-font-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .docs-defaults-count {
+    color: var(--slotted-text-muted);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--slotted-font-weight-regular);
+  }
+
+  .docs-defaults-family .docs-table td {
+    white-space: nowrap;
+  }
+
+  .docs-defaults-only {
+    margin-inline-start: var(--slotted-space-2);
+    color: var(--slotted-text-muted);
+  }
+
   .docs-table td {
     font-size: var(--slotted-font-size-sm);
     line-height: var(--slotted-line-height-sm);

@@ -25,7 +25,7 @@ export const REACT_PROMPT_COMPOSER_TOKENS = promptComposerTokens.map((name) => (
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  PromptComposer,\n  PromptComposerAction,\n  PromptComposerAttach,\n  PromptComposerDictate,\n  PromptComposerFooter,\n  PromptComposerHeader,\n  PromptComposerInput,\n  PromptComposerSubmit,\n} from '@slotted/react';",
+    "import {\n  PromptComposer,\n  PromptComposerAction,\n  PromptComposerAttach,\n  PromptComposerDictate,\n  PromptComposerFooter,\n  PromptComposerHeader,\n  PromptComposerInput,\n  PromptComposerSubmit,\n} from '@slotted/react/prompt-composer';",
 };
 
 const anatomy: AnatomyRow[] = [

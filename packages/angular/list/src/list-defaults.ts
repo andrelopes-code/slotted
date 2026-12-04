@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** How the rows are told apart. The vocabulary is `accordion`'s. */
 export type ListVariant = 'plain' | 'ruled' | 'framed' | 'separated';
@@ -70,15 +71,12 @@ export const LIST_DEFAULTS = new InjectionToken<ListDefaults>('slotted list defa
 export function provideListDefaults(defaults: Partial<ListDefaults>) {
   return {
     provide: LIST_DEFAULTS,
-    useFactory: (): ListDefaults => ({
-      actionsColumn: defaults.actionsColumn ?? FALLBACK.actionsColumn,
-      columns: defaults.columns ?? FALLBACK.columns,
-      fill: defaults.fill ?? FALLBACK.fill,
-      inset: defaults.inset ?? FALLBACK.inset,
-      marker: defaults.marker ?? FALLBACK.marker,
-      size: defaults.size ?? FALLBACK.size,
-      variant: defaults.variant ?? FALLBACK.variant,
-    }),
+    useFactory: (): ListDefaults =>
+      inheritDefaults(
+        inject(LIST_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

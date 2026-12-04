@@ -25,7 +25,7 @@ export const REACT_MESSAGE_TOKENS = messageTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Bubble, BubbleCaret, BubbleContent, BubbleMeta, BubbleQuote, BubbleReaction, BubbleReactions, BubbleRetry, BubbleStream, BubbleTyping, Message, MessageActions, MessageActivity, MessageActivityStep, MessageAuthor, MessageAvatar, MessageBody, MessageDefaultsProvider, MessageFooter, MessageGroup, MessageHeader, MessageReceipt, MessageTime, MessageVersions } from '@slotted/react';",
+    "import { Bubble, BubbleCaret, BubbleContent, BubbleMeta, BubbleQuote, BubbleReaction, BubbleReactions, BubbleRetry, BubbleStream, BubbleTyping, Message, MessageActions, MessageActivity, MessageActivityStep, MessageAuthor, MessageAvatar, MessageBody, MessageDefaultsProvider, MessageFooter, MessageGroup, MessageHeader, MessageReceipt, MessageTime, MessageVersions } from '@slotted/react/message';",
 };
 
 const messageAnatomy: AnatomyRow[] = [

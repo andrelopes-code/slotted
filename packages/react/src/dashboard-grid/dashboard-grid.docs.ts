@@ -25,7 +25,7 @@ export const REACT_DASHBOARD_GRID_TOKENS = dashboardGridTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  DashboardGrid,\n  DashboardWidget,\n  DashboardGridDefaultsProvider,\n  usePersistedDashboardLayout,\n} from '@slotted/react';",
+    "import {\n  DashboardGrid,\n  DashboardWidget,\n  DashboardGridDefaultsProvider,\n  usePersistedDashboardLayout,\n} from '@slotted/react/dashboard-grid';",
 };
 
 const anatomy: AnatomyRow[] = [

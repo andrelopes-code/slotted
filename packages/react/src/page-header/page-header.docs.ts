@@ -25,7 +25,7 @@ export const REACT_PAGE_HEADER_TOKENS = pageHeaderTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { PageHeader, PageHeaderTitleArea, PageHeaderNav, PageHeaderBack, PageHeaderBreadcrumbs, PageHeaderTitleRow, PageHeaderVisual, PageHeaderTitle, PageHeaderHeading, PageHeaderMarks, PageHeaderSubheading, PageHeaderActions, PageHeaderNavigation, PageHeaderArea, PageHeaderFigure, PageHeaderContent, PageHeaderDescription, PageHeaderControls, PageHeaderToggle, PageHeaderPin, PageHeaderProgress, PageHeaderTabs, PageHeaderDefaultsProvider } from '@slotted/react';",
+    "import { PageHeader, PageHeaderTitleArea, PageHeaderNav, PageHeaderBack, PageHeaderBreadcrumbs, PageHeaderTitleRow, PageHeaderVisual, PageHeaderTitle, PageHeaderHeading, PageHeaderMarks, PageHeaderSubheading, PageHeaderActions, PageHeaderNavigation, PageHeaderArea, PageHeaderFigure, PageHeaderContent, PageHeaderDescription, PageHeaderControls, PageHeaderToggle, PageHeaderPin, PageHeaderProgress, PageHeaderTabs, PageHeaderDefaultsProvider } from '@slotted/react/page-header';",
 };
 
 const anatomy: AnatomyRow[] = [

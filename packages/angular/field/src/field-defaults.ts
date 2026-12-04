@@ -1,5 +1,6 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import type { FamilyTranslator, FieldMessages } from '@slotted/core/i18n';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the field sits at, matching the control it wraps. */
 export type FieldSize = 'sm' | 'md' | 'lg';
@@ -105,14 +106,12 @@ export const FIELD_DEFAULTS = new InjectionToken<FieldDefaults>('slotted field d
 export function provideFieldDefaults(defaults: Partial<FieldDefaults>) {
   return {
     provide: FIELD_DEFAULTS,
-    useFactory: (): FieldDefaults => ({
-      disabled: defaults.disabled ?? FALLBACK.disabled,
-      helpPresentation: defaults.helpPresentation ?? FALLBACK.helpPresentation,
-      labelPlacement: defaults.labelPlacement ?? FALLBACK.labelPlacement,
-      necessity: defaults.necessity ?? FALLBACK.necessity,
-      readOnly: defaults.readOnly ?? FALLBACK.readOnly,
-      size: defaults.size ?? FALLBACK.size,
-    }),
+    useFactory: (): FieldDefaults =>
+      inheritDefaults(
+        inject(FIELD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

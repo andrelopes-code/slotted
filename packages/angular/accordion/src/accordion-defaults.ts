@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the set and its items sit at. */
 export type AccordionSize = 'sm' | 'md' | 'lg';
@@ -67,7 +68,12 @@ export const ACCORDION_DEFAULTS = new InjectionToken<AccordionDefaults>(
 export function provideAccordionDefaults(defaults: Partial<AccordionDefaults>) {
   return {
     provide: ACCORDION_DEFAULTS,
-    useFactory: (): AccordionDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): AccordionDefaults =>
+      inheritDefaults(
+        inject(ACCORDION_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

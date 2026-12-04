@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The surface's measure and the geometry of its items. */
 export type MenuSize = 'sm' | 'md' | 'lg';
@@ -111,7 +112,12 @@ export const MENU_DEFAULTS = new InjectionToken<MenuDefaults>('slotted menu defa
 export function provideMenuDefaults(defaults: Partial<MenuDefaults>) {
   return {
     provide: MENU_DEFAULTS,
-    useFactory: (): MenuDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): MenuDefaults =>
+      inheritDefaults(
+        inject(MENU_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

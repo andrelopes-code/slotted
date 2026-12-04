@@ -24,7 +24,8 @@ export const REACT_CASCADER_TOKENS = cascaderTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Cascader, CascaderDefaultsProvider, CascaderPanel } from '@slotted/react';",
+  source:
+    "import { Cascader, CascaderDefaultsProvider, CascaderPanel } from '@slotted/react/cascader';",
 };
 
 const row = (part: string, element: string, required: boolean, purpose: string): AnatomyRow => ({

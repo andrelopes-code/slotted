@@ -1,5 +1,6 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { COMPACT_BELOW } from '@slotted/core/measure';
+import { inheritDefaults } from '@slotted/core';
 
 /** The control height step of everything in the bar. */
 export type TopNavigationSize = 'sm' | 'md' | 'lg';
@@ -60,7 +61,12 @@ export const TOP_NAVIGATION_DEFAULTS = new InjectionToken<TopNavigationDefaults>
 export function provideTopNavigationDefaults(defaults: Partial<TopNavigationDefaults>) {
   return {
     provide: TOP_NAVIGATION_DEFAULTS,
-    useFactory: (): TopNavigationDefaults => ({ ...TOP_NAVIGATION_FALLBACK, ...defaults }),
+    useFactory: (): TopNavigationDefaults =>
+      inheritDefaults(
+        inject(TOP_NAVIGATION_DEFAULTS, { skipSelf: true, optional: true }),
+        TOP_NAVIGATION_FALLBACK,
+        defaults,
+      ),
   };
 }
 

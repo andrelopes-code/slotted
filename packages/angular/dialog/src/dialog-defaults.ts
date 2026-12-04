@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * The panel's measure. Five named steps rather than the pixel string Material,
@@ -152,7 +153,12 @@ export const DIALOG_DEFAULTS = new InjectionToken<DialogDefaults>('slotted dialo
 export function provideDialogDefaults(defaults: Partial<DialogDefaults>) {
   return {
     provide: DIALOG_DEFAULTS,
-    useFactory: (): DialogDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DialogDefaults =>
+      inheritDefaults(
+        inject(DIALOG_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

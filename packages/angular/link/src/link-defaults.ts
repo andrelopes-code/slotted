@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type { LinkUnderline, LinkVariant } from './link.constants';
 
@@ -21,7 +22,15 @@ export const LINK_DEFAULTS_TOKEN = new InjectionToken<LinkDefaults>('slotted lin
  * token. Its words come from the language in force (`provideSlotted`).
  */
 export function provideLinkDefaults(defaults: LinkDefaults) {
-  return { provide: LINK_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: LINK_DEFAULTS_TOKEN,
+    useFactory: (): LinkDefaults =>
+      inheritDefaults(
+        inject(LINK_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectLinkDefaults(): LinkDefaults {

@@ -25,7 +25,7 @@ export const REACT_COMBOBOX_TOKENS = comboboxTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Combobox, ComboboxContent, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxSeparator } from '@slotted/react';",
+    "import { Combobox, ComboboxContent, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxSeparator } from '@slotted/react/combobox';",
 };
 
 const anatomy: AnatomyRow[] = [

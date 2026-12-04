@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Whether moving focus to a tab also selects it. */
 export type TabsActivation = 'automatic' | 'manual';
@@ -72,7 +73,12 @@ export const TABS_DEFAULTS = new InjectionToken<TabsDefaults>('slotted tabs defa
 export function provideTabsDefaults(defaults: Partial<TabsDefaults>) {
   return {
     provide: TABS_DEFAULTS,
-    useFactory: (): TabsDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): TabsDefaults =>
+      inheritDefaults(
+        inject(TABS_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

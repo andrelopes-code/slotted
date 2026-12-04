@@ -24,7 +24,7 @@ export const REACT_PROSE_TOKENS = proseTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Prose,\n  ProseAnchor,\n  ProseDefaultsProvider,\n  ProseExclude,\n  ProseFootnotes,\n  ProseLead,\n  ProseScroll,\n} from '@slotted/react';",
+    "import {\n  Prose,\n  ProseAnchor,\n  ProseDefaultsProvider,\n  ProseExclude,\n  ProseFootnotes,\n  ProseLead,\n  ProseScroll,\n} from '@slotted/react/prose';",
 };
 
 const anatomy: AnatomyRow[] = [

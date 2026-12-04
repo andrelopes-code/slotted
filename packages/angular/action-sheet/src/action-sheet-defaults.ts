@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * When the layer exists. `active` builds it on opening and drops it once the
@@ -78,7 +79,12 @@ export const ACTION_SHEET_DEFAULTS = new InjectionToken<ActionSheetDefaults>(
 export function provideActionSheetDefaults(defaults: Partial<ActionSheetDefaults>) {
   return {
     provide: ACTION_SHEET_DEFAULTS,
-    useFactory: (): ActionSheetDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ActionSheetDefaults =>
+      inheritDefaults(
+        inject(ACTION_SHEET_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

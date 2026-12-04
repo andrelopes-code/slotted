@@ -25,7 +25,7 @@ export const REACT_CURRENCY_FIELD_TOKENS = currencyFieldTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { CurrencyField, CurrencyFieldDefaultsProvider, CurrencyFieldScrub } from '@slotted/react';",
+    "import { CurrencyField, CurrencyFieldDefaultsProvider, CurrencyFieldScrub } from '@slotted/react/currency-field';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -8,6 +8,7 @@ export type {
   HighlightRange,
   HighlightRun,
 } from '@slotted/core/highlight';
+import { inheritDefaults } from '@slotted/core';
 
 export type HighlightOccurrences = NonNullable<HighlightMatchOptions['occurrences']>;
 export type HighlightSensitivity = NonNullable<HighlightMatchOptions['sensitivity']>;
@@ -46,11 +47,12 @@ export const HIGHLIGHT_DEFAULTS = new InjectionToken<HighlightDefaults>(
 export function provideHighlightDefaults(defaults: Partial<HighlightDefaults>) {
   return {
     provide: HIGHLIGHT_DEFAULTS,
-    useFactory: (): HighlightDefaults => ({
-      locale: defaults.locale ?? FALLBACK.locale,
-      sensitivity: defaults.sensitivity ?? FALLBACK.sensitivity,
-      occurrences: defaults.occurrences ?? FALLBACK.occurrences,
-    }),
+    useFactory: (): HighlightDefaults =>
+      inheritDefaults(
+        inject(HIGHLIGHT_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

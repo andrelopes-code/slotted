@@ -14,11 +14,15 @@ npm install @slotted/react @slotted/core @slotted/theme @slotted/themes
 
 ## Use
 
-Load one theme and the stylesheet of each family the application renders, then import each component from its subpath:
+Load one theme and the stylesheet of every family once, in the entry module, then import each component from its subpath:
 
 ```tsx
+// main.tsx
 import '@slotted/themes/default.css';
-import '@slotted/react/button/styles.css';
+import '@slotted/react/styles.css';
+```
+
+```tsx
 import { Button } from '@slotted/react/button';
 
 export function Actions() {
@@ -26,7 +30,13 @@ export function Actions() {
 }
 ```
 
-`@slotted/react/<family>/styles.css` holds the family and every family it renders. `@slotted/react/styles.css` holds every family in one sheet, 1.5 MB. The modules import no stylesheet, so server rendering and test runners load them unbundled.
+Name the theme and the scheme on `<html>`; without them no token has a value:
+
+```html
+<html lang="en" data-slotted-theme="default" data-slotted-scheme="light"></html>
+```
+
+The modules import no stylesheet, so server rendering and test runners load them unbundled. `@slotted/react/styles.css` weighs 1.77 MB, 216 KB with gzip. An application that renders a few families imports `@slotted/react/<family>/styles.css` for each one instead; a family's sheet holds the families it renders inside itself.
 
 Every rule the library ships lives in the `slotted` cascade layer. An application that keeps its own CSS in layers declares `@layer slotted, app;` before the first import ([styling](https://github.com/andrelopes-code/slotted/blob/main/docs/styling.md)).
 

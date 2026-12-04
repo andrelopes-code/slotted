@@ -25,7 +25,7 @@ export const REACT_CHECKBOX_GROUP_TOKENS = checkboxGroupTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Checkbox, CheckboxGroup, CheckboxGroupDefaultsProvider } from '@slotted/react';",
+    "import { Checkbox } from '@slotted/react/checkbox';\nimport { CheckboxGroup, CheckboxGroupDefaultsProvider } from '@slotted/react/checkbox-group';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { MenuSize } from '@slotted/angular/menu';
+import { inheritDefaults } from '@slotted/core';
 
 export type MenubarOrientation = 'horizontal' | 'vertical';
 
@@ -33,7 +34,12 @@ export const MENUBAR_DEFAULTS = new InjectionToken<MenubarDefaults>('slotted men
 export function provideMenubarDefaults(defaults: Partial<MenubarDefaults>) {
   return {
     provide: MENUBAR_DEFAULTS,
-    useFactory: (): MenubarDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): MenubarDefaults =>
+      inheritDefaults(
+        inject(MENUBAR_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

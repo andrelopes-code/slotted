@@ -25,7 +25,7 @@ export const REACT_FORM_TOKENS = formTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Form, FormActions, FormAside, FormDefaultsProvider, FormSummary, useFormState } from '@slotted/react';",
+    "import { Form, FormActions, FormAside, FormDefaultsProvider, FormSummary, useFormState } from '@slotted/react/form';",
 };
 
 const anatomy: AnatomyRow[] = [

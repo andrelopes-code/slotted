@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { FullscreenNavigationUI, FullscreenPolicy } from '@slotted/core/fullscreen';
+import { inheritDefaults } from '@slotted/core';
 
 export type FullscreenTriggerSize = 'sm' | 'md' | 'lg';
 
@@ -33,7 +34,12 @@ export const FULLSCREEN_DEFAULTS = new InjectionToken<FullscreenDefaults>(
 export function provideFullscreenDefaults(defaults: Partial<FullscreenDefaults>) {
   return {
     provide: FULLSCREEN_DEFAULTS,
-    useFactory: (): FullscreenDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): FullscreenDefaults =>
+      inheritDefaults(
+        inject(FULLSCREEN_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

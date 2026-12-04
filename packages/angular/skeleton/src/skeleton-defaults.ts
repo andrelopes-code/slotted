@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type { SkeletonAnimation, SkeletonLive } from './skeleton.constants';
 
@@ -32,7 +33,15 @@ export const SKELETON_DEFAULTS_TOKEN = new InjectionToken<SkeletonDefaults>(
  * (`provideSlotted`).
  */
 export function provideSkeletonDefaults(defaults: SkeletonDefaults) {
-  return { provide: SKELETON_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: SKELETON_DEFAULTS_TOKEN,
+    useFactory: (): SkeletonDefaults =>
+      inheritDefaults(
+        inject(SKELETON_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectSkeletonDefaults(): SkeletonDefaults {

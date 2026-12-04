@@ -6,6 +6,7 @@ import type {
   DateTimeFieldSize,
   DateTimeFieldVariant,
 } from '@slotted/angular/datetime-field';
+import { inheritDefaults } from '@slotted/core';
 
 export type DateTimePickerSize = DateTimeFieldSize;
 export type DateTimePickerVariant = DateTimeFieldVariant;
@@ -64,7 +65,12 @@ export const DATE_TIME_PICKER_DEFAULTS = new InjectionToken<DateTimePickerDefaul
 export function provideDateTimePickerDefaults(defaults: Partial<DateTimePickerDefaults>) {
   return {
     provide: DATE_TIME_PICKER_DEFAULTS,
-    useFactory: (): DateTimePickerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DateTimePickerDefaults =>
+      inheritDefaults(
+        inject(DATE_TIME_PICKER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

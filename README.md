@@ -27,7 +27,7 @@ Each release publishes the three sites from the released commit.
 
 | Package                                | Content                                                                             |
 | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`@slotted/react`](packages/react)     | React components, one subpath per family, and `@slotted/react/styles.css`.          |
+| [`@slotted/react`](packages/react)     | React components, one subpath per family, and their stylesheets.                    |
 | [`@slotted/angular`](packages/angular) | Angular components, one secondary entry point per family.                           |
 | [`@slotted/core`](packages/core)       | Framework-independent behavior, formatting and i18n catalogs.                       |
 | [`@slotted/theme`](packages/theme)     | The theme contract, `defineTheme`, `extendTheme` and the `slotted-build-theme` CLI. |
@@ -43,8 +43,12 @@ npm install @slotted/react @slotted/core @slotted/theme @slotted/themes
 ```
 
 ```tsx
+// main.tsx, once: the theme and the stylesheet of every family
 import '@slotted/themes/default.css';
-import '@slotted/react/button/styles.css';
+import '@slotted/react/styles.css';
+```
+
+```tsx
 import { Button } from '@slotted/react/button';
 
 export function Actions() {
@@ -74,7 +78,13 @@ import { SlButton } from '@slotted/angular/button';
 export class Actions {}
 ```
 
-Each package README holds its full setup. [docs/styling.md](docs/styling.md) holds the cascade layer order and the override rules.
+Both bindings read the theme from two attributes on `<html>`:
+
+```html
+<html lang="en" data-slotted-theme="default" data-slotted-scheme="light"></html>
+```
+
+Angular components carry their own stylesheets. [Setup](https://slotted.andrelops.com.br/foundations/setup/) covers the per-family React stylesheets and the cascade layers. Each package README holds its full setup. [docs/styling.md](docs/styling.md) holds the cascade layer order and the override rules.
 
 ## Repository
 

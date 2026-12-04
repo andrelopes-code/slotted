@@ -25,7 +25,7 @@ export const REACT_MESSAGE_SCROLLER_TOKENS = scrollerTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { MessageScroller, MessageScrollerContent, MessageScrollerDefaultsProvider, MessageScrollerItem, MessageScrollerJump, MessageScrollerLoader, MessageScrollerSeparator, MessageScrollerUnread, MessageScrollerViewport, useMessageScroller } from '@slotted/react';",
+    "import { MessageScroller, MessageScrollerContent, MessageScrollerDefaultsProvider, MessageScrollerItem, MessageScrollerJump, MessageScrollerLoader, MessageScrollerSeparator, MessageScrollerUnread, MessageScrollerViewport, useMessageScroller } from '@slotted/react/message-scroller';",
 };
 
 const anatomy: AnatomyRow[] = [

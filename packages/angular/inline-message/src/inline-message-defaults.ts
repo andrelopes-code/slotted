@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Which of the five semantic colors the message speaks in. */
 export type InlineMessageTone = 'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger';
@@ -81,7 +82,7 @@ export const INLINE_MESSAGE_DEFAULTS = new InjectionToken<InlineMessageDefaults>
  * inputs on every field in a form. A message that states any of them itself
  * still wins: an explicit input is never overridden by the token.
  *
- * `prefixes` is merged over the shipped table rather than replacing it, so a
+ * `prefixes` is merged over the table in force rather than replacing it, so a
  * Portuguese application writes the three words it has and inherits the shape.
  */
 export function provideInlineMessageDefaults(
@@ -91,13 +92,13 @@ export function provideInlineMessageDefaults(
 ) {
   return {
     provide: INLINE_MESSAGE_DEFAULTS,
-    useFactory: (): InlineMessageDefaults => ({
-      live: defaults.live ?? FALLBACK.live,
-      mark: defaults.mark ?? FALLBACK.mark,
-      prefixes: { ...FALLBACK.prefixes, ...defaults.prefixes },
-      size: defaults.size ?? FALLBACK.size,
-      tone: defaults.tone ?? FALLBACK.tone,
-    }),
+    useFactory: (): InlineMessageDefaults => {
+      const inherited = inject(INLINE_MESSAGE_DEFAULTS, { skipSelf: true, optional: true });
+      const { prefixes, ...axes } = defaults;
+      const merged = inheritDefaults(inherited, FALLBACK, axes);
+
+      return { ...merged, prefixes: { ...merged.prefixes, ...prefixes } };
+    },
   };
 }
 

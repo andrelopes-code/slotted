@@ -25,7 +25,7 @@ export const REACT_TIMELINE_TOKENS = timelineTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Timeline,\n  TimelineDefaultsProvider,\n  TimelineGroup,\n  TimelineItem,\n  TimelineTime,\n  useTimeline,\n} from '@slotted/react';",
+    "import {\n  Timeline,\n  TimelineDefaultsProvider,\n  TimelineGroup,\n  TimelineItem,\n  TimelineTime,\n  useTimeline,\n} from '@slotted/react/timeline';",
 };
 
 const anatomy: AnatomyRow[] = [

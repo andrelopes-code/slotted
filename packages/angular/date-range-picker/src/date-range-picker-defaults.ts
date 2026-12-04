@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { PlainDate } from '@slotted/core/date';
+import { inheritDefaults } from '@slotted/core';
 
 export type { DateRange } from '@slotted/angular/calendar';
 
@@ -66,7 +67,12 @@ export const DATE_RANGE_PICKER_DEFAULTS = new InjectionToken<DateRangePickerDefa
 export function provideDateRangePickerDefaults(defaults: Partial<DateRangePickerDefaults>) {
   return {
     provide: DATE_RANGE_PICKER_DEFAULTS,
-    useFactory: (): DateRangePickerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DateRangePickerDefaults =>
+      inheritDefaults(
+        inject(DATE_RANGE_PICKER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

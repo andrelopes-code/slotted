@@ -1,6 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type { UploadFile } from '@slotted/core/upload';
+import { inheritDefaults } from '@slotted/core';
 
 export type PromptComposerSize = 'sm' | 'md' | 'lg';
 /**
@@ -59,7 +60,12 @@ export const PROMPT_COMPOSER_DEFAULTS = new InjectionToken<PromptComposerDefault
 export function providePromptComposerDefaults(defaults: Partial<PromptComposerDefaults>) {
   return {
     provide: PROMPT_COMPOSER_DEFAULTS,
-    useFactory: (): PromptComposerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): PromptComposerDefaults =>
+      inheritDefaults(
+        inject(PROMPT_COMPOSER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

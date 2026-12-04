@@ -17,7 +17,7 @@ const source = reference.members[0]?.imports?.source;
 
 const MEASURE = 72;
 function reflow(statement: string): string {
-  const match = /^import\s*\{([\s\S]*?)\}\s*from\s*('[^']+');?\s*$/.exec(statement.trim());
+  const match = /^import\s*\{([^}]*)\}\s*from\s*('[^']+');?\s*$/.exec(statement.trim());
   if (!match) return statement;
   const names = match[1]!.split(',').map((name) => name.trim()).filter(Boolean);
   const tail = `} from ${match[2]};`;
@@ -34,18 +34,34 @@ function reflow(statement: string): string {
   return lines.length === 0 ? `${last} ${tail}` : [...lines, `${last} ${tail}`].join('\n');
 }
 
+/* A source of several statements is reflowed one statement at a time. */
+const reflowAll = (code: string): string => code.split(/\n(?=import\b)/).map(reflow).join('\n');
+
 const install =
   framework === 'react' ? 'pnpm add @slotted/react @slotted/core @slotted/theme @slotted/themes' : 'pnpm add @slotted/angular @slotted/core @slotted/theme @slotted/themes';
-/* React modules import no CSS, so the page names the family's stylesheet beside its import. */
-const stylesheet = framework === 'react' ? `import '@slotted/react/${family}/styles.css';\n` : '';
+const familySheet = `@slotted/react/${family}/styles.css`;
 ---
 
 <h2 id="installation">Installation</h2>
 <p>
   The packages are a <code>0.x</code> beta on npm, and their public API changes between beta
-  releases without deprecation. One line installs the binding and the default theme, and
-  <a href={sitePath('/foundations/setup/')}>Setup</a> lists what the application writes once
-  before the first component renders styled.
+  releases without deprecation. One line installs them.
+  <a href={sitePath('/foundations/setup/')}>Setup</a> covers what the application writes once
+  before the first component renders styled: the theme stylesheet, the attributes on
+  <code>&lt;html&gt;</code> and, in React, the component stylesheet.
 </p>
 <Code code={install} lang="bash" />
-{source && <Code code={stylesheet + reflow(source)} lang={framework === 'react' ? 'tsx' : 'ts'} />}
+{source && <Code code={reflowAll(source)} lang={framework === 'react' ? 'tsx' : 'ts'} />}
+{
+  framework === 'react' && (
+    <p>
+      An application that imports one stylesheet per family, in place of{' '}
+      <code>@slotted/react/styles.css</code>, imports <code>{familySheet}</code> for this family.
+    </p>
+  )
+}
+{
+  framework === 'angular' && (
+    <p>The component carries its own stylesheet; the application imports no component CSS.</p>
+  )
+}

@@ -24,7 +24,7 @@ export const REACT_TEXTAREA_TOKENS = textareaTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Textarea, TextareaDefaultsProvider } from '@slotted/react';",
+  source: "import { Textarea, TextareaDefaultsProvider } from '@slotted/react/textarea';",
 };
 
 const anatomy: AnatomyRow[] = [

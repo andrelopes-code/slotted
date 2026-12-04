@@ -1,5 +1,6 @@
 import { InjectionToken, inject } from '@angular/core';
 import type { CodeHighlighter, CodeMark } from '@slotted/core/code';
+import { inheritDefaults } from '@slotted/core';
 
 export type CodeBlockWrapReason = 'pointer' | 'keyboard' | 'programmatic';
 export type CodeBlockRevealedReason = 'pointer' | 'keyboard' | 'escape' | 'programmatic';
@@ -30,7 +31,15 @@ export const CODE_BLOCK_DEFAULTS_TOKEN = new InjectionToken<CodeBlockDefaults>(
  * language in force (`provideSlotted`).
  */
 export function provideCodeBlockDefaults(defaults: CodeBlockDefaults) {
-  return { provide: CODE_BLOCK_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: CODE_BLOCK_DEFAULTS_TOKEN,
+    useFactory: (): CodeBlockDefaults =>
+      inheritDefaults(
+        inject(CODE_BLOCK_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectCodeBlockDefaults(): CodeBlockDefaults {

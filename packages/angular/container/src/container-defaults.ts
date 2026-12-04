@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * What the column bounds, rather than how big it is. `sm`/`md`/`lg` is this
@@ -50,11 +51,12 @@ export const CONTAINER_DEFAULTS = new InjectionToken<ContainerDefaults>(
 export function provideContainerDefaults(defaults: Partial<ContainerDefaults>) {
   return {
     provide: CONTAINER_DEFAULTS,
-    useFactory: (): ContainerDefaults => ({
-      align: defaults.align ?? FALLBACK.align,
-      inset: defaults.inset ?? FALLBACK.inset,
-      size: defaults.size ?? FALLBACK.size,
-    }),
+    useFactory: (): ContainerDefaults =>
+      inheritDefaults(
+        inject(CONTAINER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

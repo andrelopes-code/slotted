@@ -25,7 +25,7 @@ export const REACT_NAVIGATION_MENU_TOKENS = navigationMenuTokens.map((name) => (
 
 const imports: ReferenceImport = {
   source:
-    "import { NavigationMenu, NavigationMenuContent, NavigationMenuDefaultsProvider, NavigationMenuDescription, NavigationMenuFooter, NavigationMenuGroup, NavigationMenuGroupLabel, NavigationMenuIcon, NavigationMenuItem, NavigationMenuLabel, NavigationMenuLink, NavigationMenuLinks, NavigationMenuList, NavigationMenuTrigger } from '@slotted/react';",
+    "import { NavigationMenu, NavigationMenuContent, NavigationMenuDefaultsProvider, NavigationMenuDescription, NavigationMenuFooter, NavigationMenuGroup, NavigationMenuGroupLabel, NavigationMenuIcon, NavigationMenuItem, NavigationMenuLabel, NavigationMenuLink, NavigationMenuLinks, NavigationMenuList, NavigationMenuTrigger } from '@slotted/react/navigation-menu';",
 };
 
 const anatomy: AnatomyRow[] = [

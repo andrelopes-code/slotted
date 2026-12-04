@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export interface ContextMenuDefaults {
   /** Whether a long press on touch and pen opens the menu. */
@@ -27,7 +28,12 @@ export const CONTEXT_MENU_DEFAULTS = new InjectionToken<ContextMenuDefaults>(
 export function provideContextMenuDefaults(defaults: Partial<ContextMenuDefaults>) {
   return {
     provide: CONTEXT_MENU_DEFAULTS,
-    useFactory: (): ContextMenuDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ContextMenuDefaults =>
+      inheritDefaults(
+        inject(CONTEXT_MENU_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -8,6 +8,7 @@ import type {
   TimelineTimeFormat,
   TimestampValue,
 } from '@slotted/core/timeline';
+import { inheritDefaults } from '@slotted/core';
 
 export type TimelineMode = 'list' | 'feed';
 export type TimelineOrientation = 'vertical' | 'horizontal';
@@ -68,7 +69,15 @@ export const TIMELINE_DEFAULTS_TOKEN = new InjectionToken<TimelineDefaults>(
  * and locale come from the language in force (`provideSlotted`).
  */
 export function provideTimelineDefaults(defaults: TimelineDefaults) {
-  return { provide: TIMELINE_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: TIMELINE_DEFAULTS_TOKEN,
+    useFactory: (): TimelineDefaults =>
+      inheritDefaults(
+        inject(TIMELINE_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectTimelineDefaults(): TimelineDefaults {

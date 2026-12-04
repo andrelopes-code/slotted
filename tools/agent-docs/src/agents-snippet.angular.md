@@ -5,7 +5,7 @@ Paths below are relative to the directory that holds node_modules.
 Before writing or changing UI, read `{{docsDir}}/index.md`, then the file of each family you use. These files match the installed version: prefer them over prior knowledge of the library.
 
 - Import the standalone directives from the family entry point that each file's Import section shows (`@slotted/angular/<family>`), and place each on the native element its selector names: `<button slButton>`.
-- Load `@slotted/themes/default.css` once, in the global stylesheet.
+- Load `@slotted/themes/default.css` once, in the global stylesheet. Each component carries its own stylesheet: import no component CSS.
 - Set `data-slotted-theme="default"` on `<html>`. `data-slotted-scheme` (`light`, `dark`, `high-contrast`) and `data-slotted-density` (`comfortable`, `compact`, `dense`) apply to any element and its descendants.
 - Change a family's appearance through its inputs (`size`, `variant`, `tone` where it has them), not with CSS that targets its parts.
 - Application CSS uses `var(--slotted-*)` tokens for color, spacing and radius, inside a layer declared after the library's: `@layer slotted, app;`.

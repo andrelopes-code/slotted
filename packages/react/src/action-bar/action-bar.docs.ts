@@ -24,7 +24,7 @@ export const REACT_ACTION_BAR_TOKENS = actionBarTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { ActionBar, ActionBarAction, ActionBarActions, ActionBarDefaultsProvider, ActionBarOverflow, ActionBarSeparator, ActionBarStatus } from '@slotted/react';",
+    "import { ActionBar, ActionBarAction, ActionBarActions, ActionBarDefaultsProvider, ActionBarOverflow, ActionBarSeparator, ActionBarStatus } from '@slotted/react/action-bar';",
 };
 
 const anatomy: AnatomyRow[] = [

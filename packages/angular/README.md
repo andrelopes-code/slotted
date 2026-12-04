@@ -21,7 +21,13 @@ Load one theme once in the application's global stylesheet:
 @import '@slotted/themes/default.css';
 ```
 
-Every rule the library ships lives in the `slotted` cascade layer; the `@layer` statement places it before the application's own layer ([styling](https://github.com/andrelopes-code/slotted/blob/main/docs/styling.md)). Each component comes from its secondary entry point and attaches to its native element:
+Every rule the library ships lives in the `slotted` cascade layer; the `@layer` statement places it before the application's own layer, and an application without layers of its own drops it ([styling](https://github.com/andrelopes-code/slotted/blob/main/docs/styling.md)). Name the theme and the scheme on `<html>`; without them no token has a value:
+
+```html
+<html lang="en" data-slotted-theme="default" data-slotted-scheme="light"></html>
+```
+
+Each component carries its own stylesheet, so the application imports no component CSS. A component comes from its secondary entry point and attaches to its native element:
 
 ```ts
 import { Component } from '@angular/core';

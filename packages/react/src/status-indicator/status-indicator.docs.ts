@@ -23,7 +23,8 @@ export const REACT_STATUS_INDICATOR_TOKENS = statusIndicatorTokens.map((name) =>
 }));
 
 const imports: ReferenceImport = {
-  source: "import { StatusIndicator, StatusIndicatorDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { StatusIndicator, StatusIndicatorDefaultsProvider } from '@slotted/react/status-indicator';",
 };
 
 const anatomy: AnatomyRow[] = [

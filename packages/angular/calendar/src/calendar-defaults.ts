@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { PlainDate } from '@slotted/core/date';
+import { inheritDefaults } from '@slotted/core';
 
 /** A run of days, either end of which may still be open while it is drawn. */
 export interface DateRange {
@@ -95,7 +96,12 @@ export const CALENDAR_DEFAULTS = new InjectionToken<CalendarDefaults>('slotted c
 export function provideCalendarDefaults(defaults: Partial<CalendarDefaults>) {
   return {
     provide: CALENDAR_DEFAULTS,
-    useFactory: (): CalendarDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): CalendarDefaults =>
+      inheritDefaults(
+        inject(CALENDAR_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

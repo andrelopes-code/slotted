@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type { ButtonSize, ButtonTone, ButtonVariant } from './button.constants';
 
@@ -35,7 +36,15 @@ export const BUTTON_DEFAULTS_TOKEN = new InjectionToken<ButtonDefaults>('slotted
  * token.
  */
 export function provideButtonDefaults(defaults: ButtonDefaults) {
-  return { provide: BUTTON_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: BUTTON_DEFAULTS_TOKEN,
+    useFactory: (): ButtonDefaults =>
+      inheritDefaults(
+        inject(BUTTON_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectButtonDefaults(): ButtonDefaults {

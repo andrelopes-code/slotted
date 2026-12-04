@@ -1,6 +1,7 @@
 export * from './clipboard';
 export * from './collection';
 export * from './count';
+export * from './defaults';
 export * from './disclosure';
 export * from './dismissable-layer';
 export * from './extent';

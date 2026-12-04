@@ -24,7 +24,7 @@ export const REACT_SWITCH_TOKENS = switchTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Switch, SwitchDefaultsProvider } from '@slotted/react';",
+  source: "import { Switch, SwitchDefaultsProvider } from '@slotted/react/switch';",
 };
 
 const anatomy: AnatomyRow[] = [

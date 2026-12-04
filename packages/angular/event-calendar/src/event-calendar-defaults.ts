@@ -9,6 +9,7 @@ import type {
   EventOccurrence,
   WorkingHours,
 } from '@slotted/core/event-calendar';
+import { inheritDefaults } from '@slotted/core';
 
 export type {
   CalendarEvent,
@@ -111,7 +112,12 @@ export const EVENT_CALENDAR_DEFAULTS = new InjectionToken<EventCalendarDefaults>
 export function provideEventCalendarDefaults(defaults: Partial<EventCalendarDefaults>) {
   return {
     provide: EVENT_CALENDAR_DEFAULTS,
-    useFactory: (): EventCalendarDefaults => ({ ...EVENT_CALENDAR_FALLBACK, ...defaults }),
+    useFactory: (): EventCalendarDefaults =>
+      inheritDefaults(
+        inject(EVENT_CALENDAR_DEFAULTS, { skipSelf: true, optional: true }),
+        EVENT_CALENDAR_FALLBACK,
+        defaults,
+      ),
   };
 }
 

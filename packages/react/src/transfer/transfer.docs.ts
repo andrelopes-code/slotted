@@ -24,7 +24,7 @@ export const REACT_TRANSFER_TOKENS = transferTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Transfer, TransferDefaultsProvider } from '@slotted/react';",
+  source: "import { Transfer, TransferDefaultsProvider } from '@slotted/react/transfer';",
 };
 
 const anatomy: AnatomyRow[] = [

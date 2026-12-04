@@ -8,6 +8,7 @@ import type {
 } from '@slotted/core/toast';
 import { computed, DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import type { Signal, TemplateRef } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Which of the five semantic colors the message speaks in. */
 export type ToastTone = 'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger';
@@ -140,7 +141,12 @@ export const TOAST_DEFAULTS = new InjectionToken<ToastDefaults>('slotted toast d
 export function provideToastDefaults(defaults: Partial<ToastDefaults>) {
   return {
     provide: TOAST_DEFAULTS,
-    useFactory: (): ToastDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ToastDefaults =>
+      inheritDefaults(
+        inject(TOAST_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

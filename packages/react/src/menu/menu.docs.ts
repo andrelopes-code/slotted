@@ -25,7 +25,7 @@ export const REACT_MENU_TOKENS = menuTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Menu, MenuCheckboxItem, MenuContent, MenuEmpty, MenuGroup, MenuHeader, MenuItem, MenuItemDescription, MenuItemLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from '@slotted/react';",
+    "import { Menu, MenuCheckboxItem, MenuContent, MenuEmpty, MenuGroup, MenuHeader, MenuItem, MenuItemDescription, MenuItemLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from '@slotted/react/menu';",
 };
 
 const anatomy: AnatomyRow[] = [

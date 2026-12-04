@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Which way the bar runs. */
 export type ToolbarOrientation = 'horizontal' | 'vertical';
@@ -45,7 +46,12 @@ export const TOOLBAR_DEFAULTS = new InjectionToken<ToolbarDefaults>('slotted too
 export function provideToolbarDefaults(defaults: Partial<ToolbarDefaults>) {
   return {
     provide: TOOLBAR_DEFAULTS,
-    useFactory: (): ToolbarDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ToolbarDefaults =>
+      inheritDefaults(
+        inject(TOOLBAR_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

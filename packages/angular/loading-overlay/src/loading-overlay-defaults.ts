@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type {
   LoadingOverlayLive,
@@ -36,7 +37,15 @@ export const LOADING_OVERLAY_DEFAULTS_TOKEN = new InjectionToken<LoadingOverlayD
  * in force (`provideSlotted`).
  */
 export function provideLoadingOverlayDefaults(defaults: LoadingOverlayDefaults) {
-  return { provide: LOADING_OVERLAY_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: LOADING_OVERLAY_DEFAULTS_TOKEN,
+    useFactory: (): LoadingOverlayDefaults =>
+      inheritDefaults(
+        inject(LOADING_OVERLAY_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectLoadingOverlayDefaults(): LoadingOverlayDefaults {

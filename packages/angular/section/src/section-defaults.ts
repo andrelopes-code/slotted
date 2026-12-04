@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the heading sits at, independent of its rank. */
 export type SectionSize = 'sm' | 'md' | 'lg';
@@ -45,7 +46,12 @@ export const SECTION_DEFAULTS = new InjectionToken<SectionDefaults>('slotted sec
 export function provideSectionDefaults(defaults: Partial<SectionDefaults>) {
   return {
     provide: SECTION_DEFAULTS,
-    useFactory: (): SectionDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): SectionDefaults =>
+      inheritDefaults(
+        inject(SECTION_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

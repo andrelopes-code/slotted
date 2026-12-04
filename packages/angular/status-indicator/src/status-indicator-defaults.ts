@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type {
   StatusIndicatorLive,
@@ -28,7 +29,15 @@ export const STATUS_INDICATOR_DEFAULTS_TOKEN = new InjectionToken<StatusIndicato
  * an explicit input is never overridden by the token.
  */
 export function provideStatusIndicatorDefaults(defaults: StatusIndicatorDefaults) {
-  return { provide: STATUS_INDICATOR_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: STATUS_INDICATOR_DEFAULTS_TOKEN,
+    useFactory: (): StatusIndicatorDefaults =>
+      inheritDefaults(
+        inject(STATUS_INDICATOR_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectStatusIndicatorDefaults(): StatusIndicatorDefaults {

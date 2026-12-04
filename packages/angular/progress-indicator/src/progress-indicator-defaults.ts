@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type { ProgressSize, ProgressTone } from './progress-indicator.constants';
 
@@ -33,7 +34,15 @@ export const PROGRESS_INDICATOR_DEFAULTS_TOKEN = new InjectionToken<ProgressIndi
  * wins: an explicit input is never overridden by the token.
  */
 export function provideProgressIndicatorDefaults(defaults: ProgressIndicatorDefaults) {
-  return { provide: PROGRESS_INDICATOR_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: PROGRESS_INDICATOR_DEFAULTS_TOKEN,
+    useFactory: (): ProgressIndicatorDefaults =>
+      inheritDefaults(
+        inject(PROGRESS_INDICATOR_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectProgressIndicatorDefaults(): ProgressIndicatorDefaults {

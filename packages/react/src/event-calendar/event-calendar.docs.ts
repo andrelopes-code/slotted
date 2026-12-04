@@ -25,7 +25,7 @@ export const REACT_EVENT_CALENDAR_TOKENS = eventCalendarTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { EventCalendar, EventCalendarDefaultsProvider, SlottedProvider } from '@slotted/react';\nimport type { CalendarEvent } from '@slotted/react';\nimport { wallClockIn } from '@slotted/core/date';",
+    "import { EventCalendar, EventCalendarDefaultsProvider } from '@slotted/react/event-calendar';\nimport { SlottedProvider } from '@slotted/react/i18n';\nimport type { CalendarEvent } from '@slotted/react/event-calendar';\nimport { wallClockIn } from '@slotted/core/date';",
 };
 
 /** Shared by both bindings' pages: the parts are the contract's, not a binding's. */

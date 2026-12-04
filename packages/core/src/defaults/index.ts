@@ -1,0 +1,1 @@
+export { inheritDefaults } from './defaults';

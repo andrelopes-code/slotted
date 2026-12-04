@@ -1,10 +1,10 @@
 ---
 title: Setup
-description: The three things an application writes once, before its first component renders styled - the theme stylesheet, the theme attributes on html, and the component stylesheets.
+description: What an application writes once, before its first component renders styled - the theme stylesheet, the theme attributes on html and, in React, the component stylesheet.
 order: 3
 ---
 
-A component reads every color, space, radius and font from tokens, and the tokens come from a theme. The setup puts a theme on the page and tells it where to apply. It takes three steps in React and two in Angular, and a component rendered without one of them is missing its styles.
+A component reads every color, space, radius and font from tokens, and the tokens come from a theme. The setup puts a theme on the page and tells it where to apply. It takes three steps in React; in Angular, step 3 needs no import. A component rendered without one of them is missing its styles.
 
 ## 1. Load the theme stylesheet
 
@@ -47,10 +47,16 @@ On `<html>`, the attributes cover the whole document, the page background includ
 
 ### React
 
-The React modules import no CSS, so server rendering and test runners load them without a bundler. The application imports the stylesheet of each family it renders, next to the component:
+The React modules import no CSS, so server rendering and test runners load them without a bundler. The application imports the stylesheet of every family once, in its entry module:
 
 ```tsx
-import '@slotted/react/button/styles.css';
+// main.tsx
+import '@slotted/react/styles.css';
+```
+
+A component file then imports only the component:
+
+```tsx
 import { Button } from '@slotted/react/button';
 
 export function Actions() {
@@ -58,9 +64,7 @@ export function Actions() {
 }
 ```
 
-`@slotted/react/<family>/styles.css` holds the family and every family it renders inside itself, so a select brings the styles of its popover and its options. A family's page names its import under Installation.
-
-`@slotted/react/styles.css` holds every family in one sheet of 1.5 MB. It suits a prototype; a production build that imports per family ships only the families it renders.
+`@slotted/react/styles.css` weighs 1.77 MB, 216 KB compressed with gzip. An application that renders a few families can import one sheet per family instead, `@slotted/react/<family>/styles.css`, and ships only those families: the button sheet weighs 20 KB, 3.5 KB with gzip. A family's sheet holds the families it renders inside itself, so a select brings the styles of its popover and its options. Every family the application renders then needs its import, and a family without one renders with browser-default styles.
 
 ### Angular
 
@@ -97,7 +101,7 @@ import '@fontsource-variable/geist-mono';
 
 | What the page shows                                  | Cause                                                  |
 | ---------------------------------------------------- | ------------------------------------------------------ |
-| Browser-default controls, no layout                  | React: the family's `styles.css` is not imported       |
+| Browser-default controls, no layout                  | React: no component stylesheet covers the family       |
 | Correct layout, no colors, no spacing                | `data-slotted-theme` is missing on `<html>`            |
 | Correct spacing, no colors                           | `data-slotted-scheme` is missing on `<html>`           |
 | An application rule does not override a library rule | The `@layer` statement is missing or follows an import |

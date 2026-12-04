@@ -10,6 +10,7 @@ export type {
 export type {
   DataGridActivateEvent,
   DataGridCellContext,
+  DataGridColumn,
   DataGridColumnOverflow,
   DataGridColumnStateRequest,
   DataGridDataSource,

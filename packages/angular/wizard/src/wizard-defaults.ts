@@ -8,6 +8,7 @@ import type {
   WizardSnapshot,
   WizardValue,
 } from '@slotted/core/wizard';
+import { inheritDefaults } from '@slotted/core';
 
 export type { StepValues, WizardPersistence, WizardSnapshot, WizardValue };
 
@@ -123,7 +124,12 @@ export const WIZARD_DEFAULTS = new InjectionToken<WizardDefaults>('slotted wizar
 export function provideWizardDefaults(defaults: Partial<WizardDefaults>): Provider {
   return {
     provide: WIZARD_DEFAULTS,
-    useFactory: (): WizardDefaults => ({ ...WIZARD_FALLBACK, ...defaults }),
+    useFactory: (): WizardDefaults =>
+      inheritDefaults(
+        inject(WIZARD_DEFAULTS, { skipSelf: true, optional: true }),
+        WIZARD_FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -23,7 +23,7 @@ export const REACT_LINK_TOKENS = linkTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Link, LinkDefaultsProvider } from '@slotted/react';",
+  source: "import { Link, LinkDefaultsProvider } from '@slotted/react/link';",
 };
 
 const anatomy: AnatomyRow[] = [

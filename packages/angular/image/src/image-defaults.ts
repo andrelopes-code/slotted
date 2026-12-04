@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * How wide and how tall the box is. `intrinsic` is the picture's own size,
@@ -81,16 +82,12 @@ export const IMAGE_DEFAULTS = new InjectionToken<ImageDefaults>('slotted image d
 export function provideImageDefaults(defaults: Partial<ImageDefaults>) {
   return {
     provide: IMAGE_DEFAULTS,
-    useFactory: (): ImageDefaults => ({
-      bordered: defaults.bordered ?? FALLBACK.bordered,
-      decoding: defaults.decoding ?? FALLBACK.decoding,
-      fit: defaults.fit ?? FALLBACK.fit,
-      layout: defaults.layout ?? FALLBACK.layout,
-      loading: defaults.loading ?? FALLBACK.loading,
-      placeholder: defaults.placeholder ?? FALLBACK.placeholder,
-      position: defaults.position ?? FALLBACK.position,
-      radius: defaults.radius ?? FALLBACK.radius,
-    }),
+    useFactory: (): ImageDefaults =>
+      inheritDefaults(
+        inject(IMAGE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

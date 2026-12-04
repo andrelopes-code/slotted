@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Signal } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at, matching the field around it. */
 export type NumberFieldSize = 'sm' | 'md' | 'lg';
@@ -77,7 +78,12 @@ export const NUMBER_FIELD_DEFAULTS = new InjectionToken<NumberFieldDefaults>(
 export function provideNumberFieldDefaults(defaults: Partial<NumberFieldDefaults>) {
   return {
     provide: NUMBER_FIELD_DEFAULTS,
-    useFactory: (): NumberFieldDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): NumberFieldDefaults =>
+      inheritDefaults(
+        inject(NUMBER_FIELD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

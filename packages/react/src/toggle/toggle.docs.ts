@@ -24,7 +24,7 @@ export const REACT_TOGGLE_TOKENS = toggleTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Toggle, ToggleDefaultsProvider } from '@slotted/react';",
+  source: "import { Toggle, ToggleDefaultsProvider } from '@slotted/react/toggle';",
 };
 
 const anatomy: AnatomyRow[] = [

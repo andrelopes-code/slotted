@@ -24,7 +24,7 @@ export const REACT_LIST_ITEM_TOKENS = listItemTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { ListItem, ListItemActions, ListItemBody, ListItemButton, ListItemContent, ListItemDefaultsProvider, ListItemDescription, ListItemEnd, ListItemLabel, ListItemLink, ListItemMeta, ListItemSelect, ListItemStart } from '@slotted/react';",
+    "import { ListItem, ListItemActions, ListItemBody, ListItemButton, ListItemContent, ListItemDefaultsProvider, ListItemDescription, ListItemEnd, ListItemLabel, ListItemLink, ListItemMeta, ListItemSelect, ListItemStart } from '@slotted/react/list-item';",
 };
 
 const anatomy: AnatomyRow[] = [

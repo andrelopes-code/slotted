@@ -31,7 +31,7 @@ export const REACT_KBD_TOKENS = kbdTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Kbd, KbdDefaultsProvider, Shortcut } from '@slotted/react';",
+  source: "import { Kbd, KbdDefaultsProvider, Shortcut } from '@slotted/react/kbd';",
 };
 
 const anatomy: AnatomyRow[] = [

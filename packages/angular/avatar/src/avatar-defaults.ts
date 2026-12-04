@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * Which of the five semantic colors the fallback is painted in. `auto` derives
@@ -65,13 +66,12 @@ export const AVATAR_DEFAULTS = new InjectionToken<AvatarDefaults>('slotted avata
 export function provideAvatarDefaults(defaults: Partial<AvatarDefaults>) {
   return {
     provide: AVATAR_DEFAULTS,
-    useFactory: (): AvatarDefaults => ({
-      locale: defaults.locale ?? FALLBACK.locale,
-      shape: defaults.shape ?? FALLBACK.shape,
-      size: defaults.size ?? FALLBACK.size,
-      tone: defaults.tone ?? FALLBACK.tone,
-      variant: defaults.variant ?? FALLBACK.variant,
-    }),
+    useFactory: (): AvatarDefaults =>
+      inheritDefaults(
+        inject(AVATAR_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -27,7 +27,7 @@ export const REACT_CODE_BLOCK_TOKENS = codeBlockTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { CodeBlock, CodeBlockDefaultsProvider } from '@slotted/react';\nimport { fromPrismTokens, fromShikiTokens } from '@slotted/core/code';",
+    "import { CodeBlock, CodeBlockDefaultsProvider } from '@slotted/react/code-block';\nimport { fromPrismTokens, fromShikiTokens } from '@slotted/core/code';",
 };
 
 const anatomy: AnatomyRow[] = [

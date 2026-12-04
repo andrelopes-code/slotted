@@ -297,10 +297,10 @@ const composition = apiRows([
   ],
   [
     'provideSlottedPortalContainer',
-    '(container: () => Element | null) => Provider',
+    '(container: () => Element | null) => EnvironmentProviders',
     'document.body',
-    'providers',
-    'Names the element every layer renders into, set through setPortalContainer. An application shell with its own stacking context provides it once.',
+    'ApplicationConfig',
+    'Names the element every overlay renders into, set through setPortalContainer at bootstrap and again after the first render. An application shell with its own stacking context provides it once.',
   ],
 ]);
 

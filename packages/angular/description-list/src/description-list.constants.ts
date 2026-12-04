@@ -1,5 +1,6 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { writeToClipboard } from '@slotted/core/clipboard';
+import { inheritDefaults } from '@slotted/core';
 
 /** The term beside its value, or above it. */
 export type DescriptionListLayout = 'row' | 'stack';
@@ -77,7 +78,15 @@ export const DESCRIPTION_LIST_DEFAULTS_TOKEN = new InjectionToken<DescriptionLis
  * (`provideSlotted`).
  */
 export function provideDescriptionListDefaults(defaults: DescriptionListDefaults) {
-  return { provide: DESCRIPTION_LIST_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: DESCRIPTION_LIST_DEFAULTS_TOKEN,
+    useFactory: (): DescriptionListDefaults =>
+      inheritDefaults(
+        inject(DESCRIPTION_LIST_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectDescriptionListDefaults(): DescriptionListDefaults {

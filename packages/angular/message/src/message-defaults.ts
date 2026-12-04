@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { ChangeReason } from '@slotted/core/state';
+import { inheritDefaults } from '@slotted/core';
 
 export type MessageAlign = 'start' | 'end';
 export type MessageLayout = 'bubble' | 'thread';
@@ -48,12 +49,12 @@ export const MESSAGE_DEFAULTS = new InjectionToken<MessageDefaults>('slotted mes
 export function provideMessageDefaults(defaults: Partial<MessageDefaults>) {
   return {
     provide: MESSAGE_DEFAULTS,
-    useFactory: (): MessageDefaults => ({
-      layout: defaults.layout ?? FALLBACK.layout,
-      actionsVisibility: defaults.actionsVisibility ?? FALLBACK.actionsVisibility,
-      variant: defaults.variant ?? FALLBACK.variant,
-      tone: defaults.tone ?? FALLBACK.tone,
-    }),
+    useFactory: (): MessageDefaults =>
+      inheritDefaults(
+        inject(MESSAGE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

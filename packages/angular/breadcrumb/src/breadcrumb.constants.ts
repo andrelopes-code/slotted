@@ -1,5 +1,6 @@
 import { InjectionToken, inject } from '@angular/core';
 import type { TemplateRef } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * What a trail does with crumbs its width cannot hold. `collapse` folds the
@@ -43,7 +44,15 @@ export const BREADCRUMB_DEFAULTS_TOKEN = new InjectionToken<BreadcrumbDefaults>(
  * (`provideSlotted`).
  */
 export function provideBreadcrumbDefaults(defaults: BreadcrumbDefaults) {
-  return { provide: BREADCRUMB_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: BREADCRUMB_DEFAULTS_TOKEN,
+    useFactory: (): BreadcrumbDefaults =>
+      inheritDefaults(
+        inject(BREADCRUMB_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectBreadcrumbDefaults(): BreadcrumbDefaults {

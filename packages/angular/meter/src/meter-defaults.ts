@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type { MeterSize } from './meter.constants';
 
@@ -20,7 +21,15 @@ export const METER_DEFAULTS_TOKEN = new InjectionToken<MeterDefaults>('slotted m
  * overridden by the token.
  */
 export function provideMeterDefaults(defaults: MeterDefaults) {
-  return { provide: METER_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: METER_DEFAULTS_TOKEN,
+    useFactory: (): MeterDefaults =>
+      inheritDefaults(
+        inject(METER_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectMeterDefaults(): MeterDefaults {

@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { TimeGranularity } from '@slotted/core/date';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at, matching the field around it. */
 export type DateTimeFieldSize = 'sm' | 'md' | 'lg';
@@ -62,7 +63,12 @@ export const DATE_TIME_FIELD_DEFAULTS = new InjectionToken<DateTimeFieldDefaults
 export function provideDateTimeFieldDefaults(defaults: Partial<DateTimeFieldDefaults>) {
   return {
     provide: DATE_TIME_FIELD_DEFAULTS,
-    useFactory: (): DateTimeFieldDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DateTimeFieldDefaults =>
+      inheritDefaults(
+        inject(DATE_TIME_FIELD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

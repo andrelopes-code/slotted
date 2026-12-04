@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export type CardOrientation = 'vertical' | 'horizontal';
 
@@ -14,9 +15,11 @@ export interface CardDefaults {
   size: CardSize;
 }
 
+const FALLBACK: CardDefaults = { fill: 'outline', orientation: 'vertical', size: 'md' };
+
 export const CARD_DEFAULTS = new InjectionToken<CardDefaults>('slotted card defaults', {
   providedIn: 'root',
-  factory: () => ({ fill: 'outline', orientation: 'vertical', size: 'md' }),
+  factory: () => FALLBACK,
 });
 
 /**
@@ -27,11 +30,12 @@ export const CARD_DEFAULTS = new InjectionToken<CardDefaults>('slotted card defa
 export function provideCardDefaults(defaults: Partial<CardDefaults>) {
   return {
     provide: CARD_DEFAULTS,
-    useFactory: (): CardDefaults => ({
-      fill: defaults.fill ?? 'outline',
-      orientation: defaults.orientation ?? 'vertical',
-      size: defaults.size ?? 'md',
-    }),
+    useFactory: (): CardDefaults =>
+      inheritDefaults(
+        inject(CARD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

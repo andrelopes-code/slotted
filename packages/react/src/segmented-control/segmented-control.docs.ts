@@ -25,7 +25,7 @@ export const REACT_SEGMENTED_CONTROL_TOKENS = segmentedControlTokens.map((name) 
 
 const imports: ReferenceImport = {
   source:
-    "import { Segment, SegmentedControl, SegmentedControlDefaultsProvider } from '@slotted/react';",
+    "import { Segment, SegmentedControl, SegmentedControlDefaultsProvider } from '@slotted/react/segmented-control';",
 };
 
 const anatomy: AnatomyRow[] = [

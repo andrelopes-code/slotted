@@ -24,7 +24,7 @@ export const REACT_RESULT_STATE_TOKENS = resultStateTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  ResultState,\n  ResultStateActions,\n  ResultStateContent,\n  ResultStateDefaultsProvider,\n  ResultStateDescription,\n  ResultStateFooter,\n  ResultStateTitle,\n} from '@slotted/react';",
+    "import {\n  ResultState,\n  ResultStateActions,\n  ResultStateContent,\n  ResultStateDefaultsProvider,\n  ResultStateDescription,\n  ResultStateFooter,\n  ResultStateTitle,\n} from '@slotted/react/result-state';",
 };
 
 const anatomy: AnatomyRow[] = [

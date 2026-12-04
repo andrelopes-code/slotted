@@ -2,6 +2,7 @@ import { inject, InjectionToken } from '@angular/core';
 import type { Provider } from '@angular/core';
 import type { ClipboardOutcome } from '@slotted/core/clipboard';
 import type { TagsRefuseCause, TagsValidator } from '@slotted/core/tags';
+import { inheritDefaults } from '@slotted/core';
 
 export type TagsInputSize = 'sm' | 'md' | 'lg';
 export type TagsInputVariant = 'outline' | 'subtle' | 'plain';
@@ -82,7 +83,15 @@ export const TAGS_INPUT_DEFAULTS = new InjectionToken<TagsInputDefaults>('TAGS_I
  * force (`provideSlotted`).
  */
 export function provideTagsInputDefaults(defaults: Partial<TagsInputDefaults>): Provider {
-  return { provide: TAGS_INPUT_DEFAULTS, useValue: { ...TAGS_INPUT_FALLBACK, ...defaults } };
+  return {
+    provide: TAGS_INPUT_DEFAULTS,
+    useFactory: (): TagsInputDefaults =>
+      inheritDefaults(
+        inject(TAGS_INPUT_DEFAULTS, { skipSelf: true, optional: true }),
+        TAGS_INPUT_FALLBACK,
+        defaults,
+      ),
+  };
 }
 
 export function injectTagsInputDefaults(): TagsInputDefaults {

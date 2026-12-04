@@ -24,7 +24,7 @@ export const REACT_MENUBAR_TOKENS = menubarTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Menubar, MenubarDefaultsProvider } from '@slotted/react';",
+  source: "import { Menubar, MenubarDefaultsProvider } from '@slotted/react/menubar';",
 };
 
 const anatomy: AnatomyRow[] = [

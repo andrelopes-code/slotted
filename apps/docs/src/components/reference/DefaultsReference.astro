@@ -1,0 +1,75 @@
+---
+import { familyDefaults, type FamilyDefaults } from '../../lib/defaults';
+import { sitePath } from '../../lib/site';
+import Table from './Table.astro';
+
+const families = familyDefaults();
+
+/* The reader, or the token itself for a family that exports no reader. */
+const angularReader = (entry: FamilyDefaults) =>
+  entry.angular.reader ? `${entry.angular.reader}()` : `inject(${entry.angular.token})`;
+---
+
+<div class="docs-defaults">
+  {
+    families.map((entry) => (
+      <details class="docs-defaults-family" id={`defaults-${entry.family}`}>
+        <summary>
+          <span>{entry.title}</span>
+          <span class="docs-defaults-count">{entry.axes.length} axes</span>
+        </summary>
+
+        <Table
+          label={`${entry.title} providers`}
+          columns={['Binding', 'Provider', 'Reader', 'Token', 'Page']}
+        >
+          <tr>
+            <td>React</td>
+            <td>
+              <code>{entry.react.provider ?? '—'}</code>
+            </td>
+            <td>
+              <code>{entry.react.reader ? `${entry.react.reader}()` : '—'}</code>
+            </td>
+            <td>—</td>
+            <td>
+              <a href={sitePath(`/react/components/${entry.family}/`)}>{entry.title}</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Angular</td>
+            <td>
+              <code>{`${entry.angular.provider}()`}</code>
+            </td>
+            <td>
+              <code>{angularReader(entry)}</code>
+            </td>
+            <td>
+              <code>{entry.angular.token}</code>
+            </td>
+            <td>
+              <a href={sitePath(`/angular/components/${entry.family}/`)}>{entry.title}</a>
+            </td>
+          </tr>
+        </Table>
+
+        <Table label={`${entry.title} defaults`} columns={['Axis', 'Type', 'Default']}>
+          {entry.axes.map((axis) => (
+            <tr>
+              <td>
+                <code>{axis.name}</code>
+                {axis.only && <span class="docs-defaults-only">{axis.only} only</span>}
+              </td>
+              <td>
+                <code>{axis.type}</code>
+              </td>
+              <td>
+                <code>{axis.defaultValue}</code>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      </details>
+    ))
+  }
+</div>

@@ -1,6 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import { durationLabel } from '@slotted/core/date';
 import type { TimeGranularity, TimeRangeValue } from '@slotted/core/date';
+import { inheritDefaults } from '@slotted/core';
 
 /** A run of times, either end of which may be open. */
 export type TimeRange = TimeRangeValue;
@@ -69,7 +70,12 @@ export const TIME_RANGE_PICKER_DEFAULTS = new InjectionToken<TimeRangePickerDefa
 export function provideTimeRangePickerDefaults(defaults: Partial<TimeRangePickerDefaults>) {
   return {
     provide: TIME_RANGE_PICKER_DEFAULTS,
-    useFactory: (): TimeRangePickerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): TimeRangePickerDefaults =>
+      inheritDefaults(
+        inject(TIME_RANGE_PICKER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

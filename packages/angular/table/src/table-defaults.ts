@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** How much of a frame the set is given. The vocabulary `description-list` set. */
 export type TableVariant = 'plain' | 'ruled' | 'framed';
@@ -98,7 +99,12 @@ export const TABLE_DEFAULTS = new InjectionToken<TableDefaults>('slotted table d
 export function provideTableDefaults(defaults: Partial<TableDefaults>) {
   return {
     provide: TABLE_DEFAULTS,
-    useFactory: (): TableDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): TableDefaults =>
+      inheritDefaults(
+        inject(TABLE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

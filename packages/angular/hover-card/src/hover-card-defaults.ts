@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export interface HoverCardDefaults {
   /** Milliseconds the pointer rests on the trigger before the card opens. */
@@ -34,7 +35,12 @@ export const HOVER_CARD_DEFAULTS = new InjectionToken<HoverCardDefaults>(
 export function provideHoverCardDefaults(defaults: Partial<HoverCardDefaults>) {
   return {
     provide: HOVER_CARD_DEFAULTS,
-    useFactory: (): HoverCardDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): HoverCardDefaults =>
+      inheritDefaults(
+        inject(HOVER_CARD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

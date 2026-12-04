@@ -1,6 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { TimeGranularity } from '@slotted/core/date';
 import type { TimeFieldHourCycle } from '@slotted/angular/time-field';
+import { inheritDefaults } from '@slotted/core';
 
 export type TimePickerSize = 'sm' | 'md' | 'lg';
 export type TimePickerVariant = 'outline' | 'subtle' | 'plain';
@@ -61,7 +62,12 @@ export const TIME_PICKER_DEFAULTS = new InjectionToken<TimePickerDefaults>(
 export function provideTimePickerDefaults(defaults: Partial<TimePickerDefaults>) {
   return {
     provide: TIME_PICKER_DEFAULTS,
-    useFactory: (): TimePickerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): TimePickerDefaults =>
+      inheritDefaults(
+        inject(TIME_PICKER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

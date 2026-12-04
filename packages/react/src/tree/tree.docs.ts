@@ -25,7 +25,7 @@ export const REACT_TREE_TOKENS = treeTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Tree,\n  TreeDefaultsProvider,\n  TreeDescription,\n  TreeEmpty,\n  TreeGroup,\n  TreeIcon,\n  TreeLabel,\n  TreeMeta,\n  TreeNode,\n} from '@slotted/react';",
+    "import {\n  Tree,\n  TreeDefaultsProvider,\n  TreeDescription,\n  TreeEmpty,\n  TreeGroup,\n  TreeIcon,\n  TreeLabel,\n  TreeMeta,\n  TreeNode,\n} from '@slotted/react/tree';",
 };
 
 const anatomy: AnatomyRow[] = [

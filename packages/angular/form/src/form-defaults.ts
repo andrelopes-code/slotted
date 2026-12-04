@@ -1,6 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type { FormErrorEntry, FormErrors } from '@slotted/core/form';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * When the form checks its own controls. `submit` is the default and
@@ -51,7 +52,12 @@ export const FORM_DEFAULTS = new InjectionToken<FormDefaults>('slotted form defa
 export function provideFormDefaults(defaults: Partial<FormDefaults>) {
   return {
     provide: FORM_DEFAULTS,
-    useFactory: (): FormDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): FormDefaults =>
+      inheritDefaults(
+        inject(FORM_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

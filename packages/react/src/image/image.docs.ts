@@ -24,7 +24,7 @@ export const REACT_IMAGE_TOKENS = imageTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Image, ImageDefaultsProvider } from '@slotted/react';",
+  source: "import { Image, ImageDefaultsProvider } from '@slotted/react/image';",
 };
 
 const anatomy: AnatomyRow[] = [

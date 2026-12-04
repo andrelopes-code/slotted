@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Signal } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at, matching the field around it. */
 export type TextFieldSize = 'sm' | 'md' | 'lg';
@@ -50,7 +51,12 @@ export const TEXT_FIELD_DEFAULTS = new InjectionToken<TextFieldDefaults>(
 export function provideTextFieldDefaults(defaults: Partial<TextFieldDefaults>) {
   return {
     provide: TEXT_FIELD_DEFAULTS,
-    useFactory: (): TextFieldDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): TextFieldDefaults =>
+      inheritDefaults(
+        inject(TEXT_FIELD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

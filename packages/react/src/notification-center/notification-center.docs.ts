@@ -25,7 +25,7 @@ export const REACT_NOTIFICATION_CENTER_TOKENS = notificationCenterTokens.map((na
 
 const imports: ReferenceImport = {
   source:
-    "import { NotificationCenter, NotificationCenterDefaultsProvider } from '@slotted/react';",
+    "import { NotificationCenter, NotificationCenterDefaultsProvider } from '@slotted/react/notification-center';",
 };
 
 const anatomy: AnatomyRow[] = [

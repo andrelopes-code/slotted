@@ -24,7 +24,7 @@ export const REACT_CHECKBOX_TOKENS = checkboxTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Checkbox, CheckboxDefaultsProvider } from '@slotted/react';",
+  source: "import { Checkbox, CheckboxDefaultsProvider } from '@slotted/react/checkbox';",
 };
 
 const anatomy: AnatomyRow[] = [

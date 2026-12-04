@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at, matching the field around it. */
 export type DateFieldSize = 'sm' | 'md' | 'lg';
@@ -63,7 +64,12 @@ export const DATE_FIELD_DEFAULTS = new InjectionToken<DateFieldDefaults>(
 export function provideDateFieldDefaults(defaults: Partial<DateFieldDefaults>) {
   return {
     provide: DATE_FIELD_DEFAULTS,
-    useFactory: (): DateFieldDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DateFieldDefaults =>
+      inheritDefaults(
+        inject(DATE_FIELD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

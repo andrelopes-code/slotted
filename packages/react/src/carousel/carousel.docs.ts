@@ -25,7 +25,7 @@ export const REACT_CAROUSEL_TOKENS = carouselTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Carousel,\n  CarouselAutoplay,\n  CarouselControls,\n  CarouselCounter,\n  CarouselIndicator,\n  CarouselIndicators,\n  CarouselNext,\n  CarouselPrevious,\n  CarouselSlide,\n  CarouselViewport,\n} from '@slotted/react';",
+    "import {\n  Carousel,\n  CarouselAutoplay,\n  CarouselControls,\n  CarouselCounter,\n  CarouselIndicator,\n  CarouselIndicators,\n  CarouselNext,\n  CarouselPrevious,\n  CarouselSlide,\n  CarouselViewport,\n} from '@slotted/react/carousel';",
 };
 
 const anatomy: AnatomyRow[] = [

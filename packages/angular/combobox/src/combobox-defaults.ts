@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Provider } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export type ComboboxSize = 'sm' | 'md' | 'lg';
 export type ComboboxVariant = 'outline' | 'subtle' | 'plain';
@@ -135,7 +136,15 @@ export const COMBOBOX_DEFAULTS = new InjectionToken<ComboboxDefaults>('COMBOBOX_
  * force (`provideSlotted`).
  */
 export function provideComboboxDefaults(defaults: Partial<ComboboxDefaults>): Provider {
-  return { provide: COMBOBOX_DEFAULTS, useValue: { ...COMBOBOX_FALLBACK, ...defaults } };
+  return {
+    provide: COMBOBOX_DEFAULTS,
+    useFactory: (): ComboboxDefaults =>
+      inheritDefaults(
+        inject(COMBOBOX_DEFAULTS, { skipSelf: true, optional: true }),
+        COMBOBOX_FALLBACK,
+        defaults,
+      ),
+  };
 }
 
 export function injectComboboxDefaults(): ComboboxDefaults {

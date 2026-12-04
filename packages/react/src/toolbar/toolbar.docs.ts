@@ -24,7 +24,7 @@ export const REACT_TOOLBAR_TOKENS = toolbarTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Toolbar, ToolbarDefaultsProvider, ToolbarGroup, ToolbarItem, ToolbarOverflow, ToolbarSeparator, ToolbarSpacer } from '@slotted/react';",
+    "import { Toolbar, ToolbarDefaultsProvider, ToolbarGroup, ToolbarItem, ToolbarOverflow, ToolbarSeparator, ToolbarSpacer } from '@slotted/react/toolbar';",
 };
 
 const anatomy: AnatomyRow[] = [

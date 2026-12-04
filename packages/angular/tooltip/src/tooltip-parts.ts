@@ -26,7 +26,6 @@ import {
 import type { EmbeddedViewRef } from '@angular/core';
 
 import { SlTooltip } from './tooltip';
-import { SLOTTED_PORTAL_CONTAINER } from './tooltip-defaults';
 
 /**
  * The element the hint is about.
@@ -219,11 +218,6 @@ export class SlTooltipLayer {
   });
 
   constructor() {
-    /* Injected for its side effect: the factory of
-       `provideSlottedPortalContainer` names the document's portal container,
-       and runs only when something asks for its token — before the first layer
-       asks `createPortalRoot` for a container. */
-    inject(SLOTTED_PORTAL_CONTAINER, { optional: true });
     effect(() => this.presence.sync(this.tooltip.isOpen()));
     effect(() => (this.mounted() ? this.build() : this.teardown()));
     effect(() => this.place());

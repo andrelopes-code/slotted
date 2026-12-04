@@ -25,7 +25,7 @@ export const REACT_SIDE_NAVIGATION_TOKENS = sideNavigationTokens.map((name) => (
 
 const imports: ReferenceImport = {
   source:
-    "import { SideNavigation, SideNavigationActions, SideNavigationCount, SideNavigationDefaultsProvider, SideNavigationDescription, SideNavigationDivider, SideNavigationEnd, SideNavigationGroup, SideNavigationIcon, SideNavigationItem, SideNavigationLabel, SideNavigationLink, SideNavigationList, SideNavigationSection, SideNavigationSectionLabel, SideNavigationSkeleton, SideNavigationTrigger } from '@slotted/react';",
+    "import { SideNavigation, SideNavigationActions, SideNavigationCount, SideNavigationDefaultsProvider, SideNavigationDescription, SideNavigationDivider, SideNavigationEnd, SideNavigationGroup, SideNavigationIcon, SideNavigationItem, SideNavigationLabel, SideNavigationLink, SideNavigationList, SideNavigationSection, SideNavigationSectionLabel, SideNavigationSkeleton, SideNavigationTrigger } from '@slotted/react/side-navigation';",
 };
 
 const anatomy: AnatomyRow[] = [

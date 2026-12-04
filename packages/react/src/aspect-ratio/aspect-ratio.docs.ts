@@ -24,7 +24,7 @@ export const REACT_ASPECT_RATIO_TOKENS = aspectRatioTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { AspectRatio } from '@slotted/react';",
+  source: "import { AspectRatio } from '@slotted/react/aspect-ratio';",
 };
 
 const anatomy: AnatomyRow[] = [

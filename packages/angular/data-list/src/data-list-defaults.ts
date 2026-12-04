@@ -2,6 +2,7 @@ import { inject, InjectionToken } from '@angular/core';
 import { DEFAULT_DATA_LIST_FIELDS } from '@slotted/core/data-list';
 import type { GridQuery, GridQueryChange } from '@slotted/core/grid';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
+import { inheritDefaults } from '@slotted/core';
 
 export type DataListVariant = 'plain' | 'ruled' | 'framed';
 export type DataListSize = 'sm' | 'md' | 'lg';
@@ -71,10 +72,12 @@ export const DATA_LIST_DEFAULTS = new InjectionToken<DataListDefaults>(
 export function provideDataListDefaults(defaults: Partial<DataListDefaults>) {
   return {
     provide: DATA_LIST_DEFAULTS,
-    useFactory: (): DataListDefaults => ({
-      ...FALLBACK,
-      ...Object.fromEntries(Object.entries(defaults).filter(([, value]) => value !== undefined)),
-    }),
+    useFactory: (): DataListDefaults =>
+      inheritDefaults(
+        inject(DATA_LIST_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

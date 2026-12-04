@@ -1,8 +1,16 @@
 import { setPortalContainer } from '@slotted/core/portal';
 import type { FollowPointer } from '@slotted/core/positioner';
 import type { ChangeRequest } from '@slotted/core/state';
-import { inject, Injectable, InjectionToken } from '@angular/core';
-import type { Provider } from '@angular/core';
+import {
+  afterNextRender,
+  inject,
+  Injectable,
+  InjectionToken,
+  Injector,
+  makeEnvironmentProviders,
+  provideEnvironmentInitializer,
+} from '@angular/core';
+import type { EnvironmentProviders, Provider } from '@angular/core';
 
 /**
  * How the hint is painted. `inverse` is a surface opposite to the page, which
@@ -179,25 +187,26 @@ export function injectTooltipDefaults(): TooltipDefaults {
 }
 
 /**
- * Whether `provideSlottedPortalContainer` named a container in this injector.
- * A factory runs only when something injects its token, so `slTooltipLayer`
- * injects this one before it builds a layer.
- */
-export const SLOTTED_PORTAL_CONTAINER = new InjectionToken<boolean>('slotted portal container');
-
-/**
  * Where every layer is rendered, for the whole application. It calls
  * `setPortalContainer` from `@slotted/core/portal`, which is per document, so
  * an application shell that builds its own stacking context names it once.
+ * The element is read at bootstrap, for one written in `index.html`, and again
+ * after the first render, for one the application's own template draws.
  */
-export function provideSlottedPortalContainer(container: () => Element | null): Provider {
-  return {
-    provide: SLOTTED_PORTAL_CONTAINER,
-    useFactory: () => {
-      setPortalContainer(container());
-      return true;
-    },
-  };
+export function provideSlottedPortalContainer(
+  container: () => Element | null,
+): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    provideEnvironmentInitializer(() => {
+      const name = (): void => {
+        const element = container();
+        if (element) setPortalContainer(element);
+      };
+
+      name();
+      afterNextRender(name, { injector: inject(Injector) });
+    }),
+  ]);
 }
 
 /**

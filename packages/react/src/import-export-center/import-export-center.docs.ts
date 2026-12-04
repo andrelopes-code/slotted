@@ -25,7 +25,7 @@ export const REACT_IMPORT_EXPORT_CENTER_TOKENS = importExportCenterTokens.map((n
 
 const imports: ReferenceImport = {
   source:
-    "import { ImportExportCenter, ImportExportCenterDefaultsProvider, useJobToasts } from '@slotted/react';",
+    "import { ImportExportCenter, ImportExportCenterDefaultsProvider, useJobToasts } from '@slotted/react/import-export-center';",
 };
 
 type AnatomyTuple = readonly [string, string, boolean, string];

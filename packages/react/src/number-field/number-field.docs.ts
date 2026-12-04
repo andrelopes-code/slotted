@@ -25,7 +25,7 @@ export const REACT_NUMBER_FIELD_TOKENS = numberFieldTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { NumberField, NumberFieldDefaultsProvider, NumberFieldScrub } from '@slotted/react';",
+    "import { NumberField, NumberFieldDefaultsProvider, NumberFieldScrub } from '@slotted/react/number-field';",
 };
 
 const anatomy: AnatomyRow[] = [

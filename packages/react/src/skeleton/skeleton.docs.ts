@@ -25,7 +25,7 @@ export const REACT_SKELETON_TOKENS = skeletonTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Skeleton, SkeletonText, SkeletonRegion, SkeletonDefaultsProvider } from '@slotted/react';",
+    "import { Skeleton, SkeletonText, SkeletonRegion, SkeletonDefaultsProvider } from '@slotted/react/skeleton';",
 };
 
 const anatomy: AnatomyRow[] = [

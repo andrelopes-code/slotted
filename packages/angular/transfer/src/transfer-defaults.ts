@@ -1,6 +1,7 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import type { TransferDirection, TransferSide } from '@slotted/core/transfer';
+import { inheritDefaults } from '@slotted/core';
 
 export type { TransferDirection, TransferSide };
 
@@ -80,7 +81,12 @@ export const TRANSFER_DEFAULTS = new InjectionToken<TransferDefaults>('slotted t
 export function provideTransferDefaults(defaults: Partial<TransferDefaults>) {
   return {
     provide: TRANSFER_DEFAULTS,
-    useFactory: (): TransferDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): TransferDefaults =>
+      inheritDefaults(
+        inject(TRANSFER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

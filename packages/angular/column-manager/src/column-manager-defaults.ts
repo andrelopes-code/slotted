@@ -1,6 +1,7 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import type { GridColumnState, GridColumnStateChange } from '@slotted/core/grid';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * Where the panel stands: `auto`, a popover on the trigger and a bottom sheet
@@ -53,7 +54,12 @@ export const COLUMN_MANAGER_DEFAULTS = new InjectionToken<ColumnManagerDefaults>
 export function provideColumnManagerDefaults(defaults: Partial<ColumnManagerDefaults>) {
   return {
     provide: COLUMN_MANAGER_DEFAULTS,
-    useFactory: (): ColumnManagerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ColumnManagerDefaults =>
+      inheritDefaults(
+        inject(COLUMN_MANAGER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -25,7 +25,7 @@ export const REACT_MEDIA_VIEWER_TOKENS = mediaViewerTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { MediaViewer, MediaViewerActions, MediaViewerBar, MediaViewerCaption, MediaViewerClose, MediaViewerDefaultsProvider, MediaViewerDownload, MediaViewerHeading, MediaViewerNext, MediaViewerPosition, MediaViewerPrevious, MediaViewerStage, MediaViewerThumbnails, MediaViewerTitle, MediaViewerZoom } from '@slotted/react';",
+    "import { MediaViewer, MediaViewerActions, MediaViewerBar, MediaViewerCaption, MediaViewerClose, MediaViewerDefaultsProvider, MediaViewerDownload, MediaViewerHeading, MediaViewerNext, MediaViewerPosition, MediaViewerPrevious, MediaViewerStage, MediaViewerThumbnails, MediaViewerTitle, MediaViewerZoom } from '@slotted/react/media-viewer';",
 };
 
 const anatomy: AnatomyRow[] = [

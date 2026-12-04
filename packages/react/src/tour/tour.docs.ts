@@ -24,7 +24,7 @@ export const REACT_TOUR_TOKENS = tourTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Tour, TourDefaultsProvider, useTour } from '@slotted/react';",
+  source: "import { Tour, TourDefaultsProvider, useTour } from '@slotted/react/tour';",
 };
 
 const anatomy: AnatomyRow[] = [

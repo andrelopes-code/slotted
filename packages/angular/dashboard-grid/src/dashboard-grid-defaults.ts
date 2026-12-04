@@ -12,6 +12,7 @@ export type {
   DashboardLayoutChange,
   DashboardLayoutItem,
 } from '@slotted/core/dashboard-grid';
+import { inheritDefaults } from '@slotted/core';
 
 /** What the medium and compact classes flow: the expanded layout's order, or the children's. */
 export type DashboardNarrowOrder = 'layout' | 'children';
@@ -67,7 +68,12 @@ export const DASHBOARD_GRID_DEFAULTS = new InjectionToken<DashboardGridDefaults>
 export function provideDashboardGridDefaults(defaults: Partial<DashboardGridDefaults>) {
   return {
     provide: DASHBOARD_GRID_DEFAULTS,
-    useFactory: (): DashboardGridDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DashboardGridDefaults =>
+      inheritDefaults(
+        inject(DASHBOARD_GRID_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

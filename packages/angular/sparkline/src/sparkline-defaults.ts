@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type { SparklineCurve } from './sparkline.constants';
 
@@ -26,7 +27,15 @@ export const SPARKLINE_DEFAULTS_TOKEN = new InjectionToken<SparklineDefaults>(
  * wins: an explicit input is never overridden by the token.
  */
 export function provideSparklineDefaults(defaults: SparklineDefaults) {
-  return { provide: SPARKLINE_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: SPARKLINE_DEFAULTS_TOKEN,
+    useFactory: (): SparklineDefaults =>
+      inheritDefaults(
+        inject(SPARKLINE_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectSparklineDefaults(): SparklineDefaults {

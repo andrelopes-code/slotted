@@ -24,7 +24,7 @@ export const REACT_PAGE_TOKENS = pageTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Page, PageBody, PageFooter, PageDefaultsProvider } from '@slotted/react';",
+  source: "import { Page, PageBody, PageFooter, PageDefaultsProvider } from '@slotted/react/page';",
 };
 
 const anatomy: AnatomyRow[] = [

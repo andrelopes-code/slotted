@@ -25,7 +25,7 @@ export const REACT_WIZARD_TOKENS = wizardTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Wizard, WizardStep, WizardComplete, WizardEdit, useWizardStep } from '@slotted/react';",
+    "import { Wizard, WizardStep, WizardComplete, WizardEdit, useWizardStep } from '@slotted/react/wizard';",
 };
 
 const anatomy: AnatomyRow[] = [

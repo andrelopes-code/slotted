@@ -25,7 +25,7 @@ export const REACT_STAT_CARD_TOKENS = statCardTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  StatCard,\n  StatCardHeader,\n  StatCardLabel,\n  StatCardStatus,\n  StatCardAction,\n  StatCardFigure,\n  StatCardValue,\n  StatCardUnit,\n  StatCardDelta,\n  StatCardComparison,\n  StatCardPeriod,\n  StatCardTrend,\n  StatCardMessage,\n  StatCardDefaultsProvider,\n} from '@slotted/react';",
+    "import {\n  StatCard,\n  StatCardHeader,\n  StatCardLabel,\n  StatCardStatus,\n  StatCardAction,\n  StatCardFigure,\n  StatCardValue,\n  StatCardUnit,\n  StatCardDelta,\n  StatCardComparison,\n  StatCardPeriod,\n  StatCardTrend,\n  StatCardMessage,\n  StatCardDefaultsProvider,\n} from '@slotted/react/stat-card';",
 };
 
 const anatomy: AnatomyRow[] = [
@@ -471,7 +471,7 @@ export const REACT_STAT_CARD_DOCS = {
     ],
   },
   statDelta: {
-    imports: { source: "import { StatDelta } from '@slotted/react';" },
+    imports: { source: "import { StatDelta } from '@slotted/react/stat-card';" },
     anatomy: [
       {
         part: 'root',
@@ -571,7 +571,7 @@ export const REACT_STAT_CARD_DOCS = {
     ],
   },
   statCardGroup: {
-    imports: { source: "import { StatCardGroup } from '@slotted/react';" },
+    imports: { source: "import { StatCardGroup } from '@slotted/react/stat-card';" },
     anatomy: [
       {
         part: 'root',

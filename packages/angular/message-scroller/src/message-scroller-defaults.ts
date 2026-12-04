@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { MessageScrollerPosition } from '@slotted/core/message-scroller';
+import { inheritDefaults } from '@slotted/core';
 
 export interface MessageScrollerDefaults {
   follow: boolean;
@@ -29,12 +30,12 @@ export const MESSAGE_SCROLLER_DEFAULTS = new InjectionToken<MessageScrollerDefau
 export function provideMessageScrollerDefaults(defaults: Partial<MessageScrollerDefaults>) {
   return {
     provide: MESSAGE_SCROLLER_DEFAULTS,
-    useFactory: (): MessageScrollerDefaults => ({
-      follow: defaults.follow ?? FALLBACK.follow,
-      defaultPosition: defaults.defaultPosition ?? FALLBACK.defaultPosition,
-      peek: defaults.peek ?? FALLBACK.peek,
-      scrollMargin: defaults.scrollMargin ?? FALLBACK.scrollMargin,
-    }),
+    useFactory: (): MessageScrollerDefaults =>
+      inheritDefaults(
+        inject(MESSAGE_SCROLLER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

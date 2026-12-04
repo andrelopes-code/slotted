@@ -25,7 +25,7 @@ export const REACT_DATA_LIST_TOKENS = dataListTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { DataList, DataListDefaultsProvider } from '@slotted/react';\nimport type { GridColumn, GridQuery } from '@slotted/core/grid';",
+    "import { DataList, DataListDefaultsProvider } from '@slotted/react/data-list';\nimport type { GridColumn, GridQuery } from '@slotted/core/grid';",
 };
 
 export const DATA_LIST_ANATOMY: AnatomyRow[] = [

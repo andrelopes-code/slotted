@@ -1,4 +1,5 @@
 import { InjectionToken, inject } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export type PaginationPageReason = 'pointer' | 'keyboard' | 'programmatic';
 export type PaginationPageSizeReason = 'select' | 'programmatic';
@@ -27,7 +28,15 @@ export const PAGINATION_DEFAULTS_TOKEN = new InjectionToken<PaginationDefaults>(
  * token. Its words come from the language in force (`provideSlotted`).
  */
 export function providePaginationDefaults(defaults: PaginationDefaults) {
-  return { provide: PAGINATION_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: PAGINATION_DEFAULTS_TOKEN,
+    useFactory: (): PaginationDefaults =>
+      inheritDefaults(
+        inject(PAGINATION_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectPaginationDefaults(): PaginationDefaults {

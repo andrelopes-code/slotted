@@ -1,6 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type { CurrencyAffix, CurrencyUnit } from '@slotted/core/currency';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at, matching the field around it. */
 export type CurrencyFieldSize = 'sm' | 'md' | 'lg';
@@ -118,7 +119,12 @@ export const CURRENCY_FIELD_DEFAULTS = new InjectionToken<CurrencyFieldDefaults>
 export function provideCurrencyFieldDefaults(defaults: Partial<CurrencyFieldDefaults>) {
   return {
     provide: CURRENCY_FIELD_DEFAULTS,
-    useFactory: (): CurrencyFieldDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): CurrencyFieldDefaults =>
+      inheritDefaults(
+        inject(CURRENCY_FIELD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

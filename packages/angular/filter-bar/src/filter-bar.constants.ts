@@ -6,6 +6,7 @@ import type {
   FilterKind,
   FilterOperator,
 } from '@slotted/core/filter';
+import { inheritDefaults } from '@slotted/core';
 
 export type FilterBarApply = 'live' | 'manual';
 export type FilterBarSize = 'sm' | 'md' | 'lg';
@@ -139,7 +140,15 @@ export const FILTER_BAR_DEFAULTS_TOKEN = new InjectionToken<FilterBarDefaults>(
  * (`provideSlotted`).
  */
 export function provideFilterBarDefaults(defaults: FilterBarDefaults) {
-  return { provide: FILTER_BAR_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: FILTER_BAR_DEFAULTS_TOKEN,
+    useFactory: (): FilterBarDefaults =>
+      inheritDefaults(
+        inject(FILTER_BAR_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectFilterBarDefaults(): FilterBarDefaults {

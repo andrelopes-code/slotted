@@ -24,7 +24,8 @@ export const REACT_TIME_RANGE_PICKER_TOKENS = tokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { TimeRangePicker, TimeRangePickerDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { TimeRangePicker, TimeRangePickerDefaultsProvider } from '@slotted/react/time-range-picker';",
 };
 
 const anatomy: AnatomyRow[] = [

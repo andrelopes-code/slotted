@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { ButtonSize, ButtonTone, ButtonVariant } from '@slotted/angular/button';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * What a split button paints itself as here, before it states anything of
@@ -24,7 +25,15 @@ export const SPLIT_BUTTON_DEFAULTS = new InjectionToken<SplitButtonDefaults>(
  * itself still wins.
  */
 export function provideSplitButtonDefaults(defaults: SplitButtonDefaults) {
-  return { provide: SPLIT_BUTTON_DEFAULTS, useValue: defaults };
+  return {
+    provide: SPLIT_BUTTON_DEFAULTS,
+    useFactory: (): SplitButtonDefaults =>
+      inheritDefaults(
+        inject(SPLIT_BUTTON_DEFAULTS, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectSplitButtonDefaults(): SplitButtonDefaults {

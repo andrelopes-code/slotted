@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { ColorFormat } from '@slotted/core/color';
+import { inheritDefaults } from '@slotted/core';
 
 export type { ColorFormat };
 export type ColorPickerSize = 'sm' | 'md' | 'lg';
@@ -28,7 +29,12 @@ export const COLOR_PICKER_DEFAULTS = new InjectionToken<ColorPickerDefaults>(
 export function provideColorPickerDefaults(defaults: Partial<ColorPickerDefaults>) {
   return {
     provide: COLOR_PICKER_DEFAULTS,
-    useFactory: (): ColorPickerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ColorPickerDefaults =>
+      inheritDefaults(
+        inject(COLOR_PICKER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

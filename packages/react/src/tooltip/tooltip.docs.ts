@@ -25,7 +25,7 @@ export const REACT_TOOLTIP_TOKENS = tooltipTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Tooltip,\n  TooltipArrow,\n  TooltipContent,\n  TooltipDefaultsProvider,\n  TooltipLayer,\n  TooltipTrigger,\n} from '@slotted/react';",
+    "import {\n  Tooltip,\n  TooltipArrow,\n  TooltipContent,\n  TooltipDefaultsProvider,\n  TooltipLayer,\n  TooltipTrigger,\n} from '@slotted/react/tooltip';",
 };
 
 const anatomy: AnatomyRow[] = [

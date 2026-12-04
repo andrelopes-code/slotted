@@ -25,7 +25,7 @@ export const REACT_LISTBOX_TOKENS = listboxTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Listbox,\n  ListboxDefaultsProvider,\n  ListboxDescription,\n  ListboxEmpty,\n  ListboxGroup,\n  ListboxIcon,\n  ListboxIndicator,\n  ListboxLabel,\n  ListboxLoader,\n  ListboxMeta,\n  ListboxOption,\n} from '@slotted/react';",
+    "import {\n  Listbox,\n  ListboxDefaultsProvider,\n  ListboxDescription,\n  ListboxEmpty,\n  ListboxGroup,\n  ListboxIcon,\n  ListboxIndicator,\n  ListboxLabel,\n  ListboxLoader,\n  ListboxMeta,\n  ListboxOption,\n} from '@slotted/react/listbox';",
 };
 
 const anatomy: AnatomyRow[] = [

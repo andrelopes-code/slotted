@@ -25,7 +25,7 @@ export const REACT_DESCRIPTION_LIST_TOKENS = descriptionListTokens.map((name) =>
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  DescriptionList,\n  DescriptionListAction,\n  DescriptionListDefaultsProvider,\n  DescriptionListDescription,\n  DescriptionListHint,\n  DescriptionListItem,\n  DescriptionListTerm,\n} from '@slotted/react';",
+    "import {\n  DescriptionList,\n  DescriptionListAction,\n  DescriptionListDefaultsProvider,\n  DescriptionListDescription,\n  DescriptionListHint,\n  DescriptionListItem,\n  DescriptionListTerm,\n} from '@slotted/react/description-list';",
 };
 
 const anatomy: AnatomyRow[] = [

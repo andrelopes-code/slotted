@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at. */
 export type ToggleSize = 'sm' | 'md' | 'lg';
@@ -34,7 +35,12 @@ export const TOGGLE_DEFAULTS = new InjectionToken<ToggleDefaults>('slotted toggl
 export function provideToggleDefaults(defaults: Partial<ToggleDefaults>) {
   return {
     provide: TOGGLE_DEFAULTS,
-    useFactory: (): ToggleDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ToggleDefaults =>
+      inheritDefaults(
+        inject(TOGGLE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

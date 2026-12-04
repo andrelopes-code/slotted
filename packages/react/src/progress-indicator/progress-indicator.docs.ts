@@ -25,7 +25,7 @@ export const REACT_PROGRESS_INDICATOR_TOKENS = progressTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { ProgressBar, ProgressCircle, Loader, ProgressIndicatorDefaultsProvider } from '@slotted/react';",
+    "import { ProgressBar, ProgressCircle, Loader, ProgressIndicatorDefaultsProvider } from '@slotted/react/progress-indicator';",
 };
 
 const anatomy: AnatomyRow[] = [

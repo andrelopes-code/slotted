@@ -1,0 +1,260 @@
+---
+title: Configuration
+description: Every setting an application states once for the library — language, family defaults, portal container, theme — where each is set, how it is read back, and which value wins.
+order: 7
+---
+
+import DefaultsReference from '../../components/reference/DefaultsReference.astro';
+
+An application states a setting once, in a provider, and every component rendered below that provider follows it. A provider is a component in React and a function placed in `providers` in Angular.
+
+| Setting                                  | React                               | Angular                             | Section                                 |
+| ---------------------------------------- | ----------------------------------- | ----------------------------------- | --------------------------------------- |
+| Locale, catalogs, the application's i18n | `SlottedProvider`                   | `provideSlotted()`                  | [Language provider](#language-provider) |
+| Size, variant and behavior of a family   | `<Family>DefaultsProvider`          | `provide<Family>Defaults()`         | [Family defaults](#family-defaults)     |
+| Where overlays render                    | `setPortalContainer()`, `container` | `provideSlottedPortalContainer()`   | [Portal container](#portal-container)   |
+| Theme, scheme, density, corners, seeds   | `<html>` attributes, `ThemeScope`   | `<html>` attributes, `slThemeScope` | [Theming](/foundations/theming/)        |
+
+## Which value wins
+
+A component resolves each setting from the closest source that states it:
+
+1. The prop or input on the instance.
+2. The nearest provider above the instance that names the setting.
+3. Each enclosing provider, from the nearest outward.
+4. The family's fallback, listed under [Every family's defaults](#every-familys-defaults).
+
+A provider changes only the settings it names. A setting it leaves out, or passes as `undefined`, comes from the provider above it. In this tree, Export is small and outlined, and Save is outlined at the button's own size:
+
+### React
+
+```tsx
+import { Button, ButtonDefaultsProvider } from '@slotted/react/button';
+
+<ButtonDefaultsProvider variant="outline">
+  <div role="toolbar" aria-label="Report">
+    <ButtonDefaultsProvider size="sm">
+      <Button>Export</Button>
+    </ButtonDefaultsProvider>
+  </div>
+  <Button>Save</Button>
+</ButtonDefaultsProvider>;
+```
+
+### Angular
+
+```ts
+// app.config.ts
+export const appConfig: ApplicationConfig = {
+  providers: [provideButtonDefaults({ variant: 'outline' })],
+};
+
+// report-toolbar.ts
+@Component({
+  selector: 'app-report-toolbar',
+  imports: [SlButton],
+  providers: [provideButtonDefaults({ size: 'sm' })],
+  template: `<div role="toolbar" aria-label="Report"><button slButton>Export</button></div>`,
+})
+export class ReportToolbar {}
+```
+
+## Language provider
+
+`SlottedProvider` in React and `provideSlotted` in Angular take the same three settings. Each one left out comes from the enclosing provider; at the root, the locale is `en-US` and the words are English. [Language](/foundations/language/) covers the locale, the catalogs and `resolve` in prose.
+
+| Setting    | Type                                                         | Effect                                                           |
+| ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `locale`   | `string`; in Angular also `Signal<string>`                   | BCP 47 tag for the words and for every formatted number and date |
+| `catalogs` | `Record<string, PartialCatalog>`; in Angular also a `Signal` | Messages by locale, laid over the enclosing provider's catalogs  |
+| `resolve`  | `(path, slots, locale) => string \| undefined`               | The application's own i18n, asked before any catalog             |
+
+A message is looked up in this order: `resolve`, the instance's `messages`, the catalog of the locale, the catalog of the locale without its last subtag, English.
+
+### React
+
+`children` is the subtree that speaks the locale.
+
+```tsx
+import { SlottedProvider } from '@slotted/react/i18n';
+import { PT_BR } from '@slotted/core/i18n/pt-BR';
+
+<SlottedProvider
+  locale="pt-BR"
+  catalogs={{
+    'pt-BR': PT_BR,
+    'en-US': { pagination: { next: 'Forward' } },
+  }}
+  resolve={(path, slots, locale) =>
+    i18n.exists(`slotted.${path}`, { lng: locale }) ? i18n.t(`slotted.${path}`, slots) : undefined
+  }
+>
+  <App />
+</SlottedProvider>;
+```
+
+### Angular
+
+`provideSlotted` takes the settings as an object, or as a factory that returns them. The factory runs in an injection context, so it reads a service with `inject`. A `locale` or `catalogs` passed as a signal changes the language in place.
+
+```ts
+import { inject, type ApplicationConfig } from '@angular/core';
+import { provideSlotted } from '@slotted/angular/i18n';
+import { PT_BR } from '@slotted/core/i18n/pt-BR';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideSlotted(() => {
+      const session = inject(SessionLanguage);
+
+      return {
+        locale: session.locale,
+        catalogs: { 'pt-BR': PT_BR },
+        resolve: (path, slots, locale) => session.translate(`slotted.${path}`, slots, locale),
+      };
+    }),
+  ],
+};
+```
+
+`SessionLanguage` stands for a service of the application: `locale` is a `Signal<string>`, and `translate` returns a string or `undefined`.
+
+## Reading the language in force
+
+A component the application writes itself reads the same locale and words as the library's components:
+
+| React                            | Angular                             | Returns                                                         |
+| -------------------------------- | ----------------------------------- | --------------------------------------------------------------- |
+| `useLocale()`                    | `injectLocale()`                    | The locale; a `Signal<string>` in Angular                       |
+| `useTranslator()`                | `injectTranslator()`                | The translator; a `Signal` of it in Angular                     |
+| `useMessages(family, override?)` | `injectMessages(family, override?)` | A function `t(key, slots?)` for one family's words              |
+| —                                | `inject(SL_I18N)`                   | `locale`, `catalogs`, `resolve` and `translator`, each a signal |
+
+A translator holds `locale`, the locale requested; `messageLocale`, the locale of the catalog the words come from; and `family(definition, override?)`, which returns the same `t` as `useMessages`. A family's definition is imported from `@slotted/core/i18n`, as `paginationMessages`.
+
+### React
+
+```tsx
+import { paginationMessages } from '@slotted/core/i18n';
+import { useLocale, useMessages } from '@slotted/react/i18n';
+
+function ResultCount({ count, page }: { count: number; page: number }) {
+  const locale = useLocale();
+  const t = useMessages(paginationMessages, { next: 'More results' });
+
+  return (
+    <p>
+      {new Intl.NumberFormat(locale).format(count)} · {t('page', { page })} · {t('next')}
+    </p>
+  );
+}
+```
+
+### Angular
+
+```ts
+import { Component, computed, input } from '@angular/core';
+import { injectLocale, injectMessages } from '@slotted/angular/i18n';
+import { paginationMessages } from '@slotted/core/i18n';
+
+@Component({
+  selector: 'app-result-count',
+  template: `<p>{{ total() }} · {{ t('page', { page: page() }) }} · {{ t('next') }}</p>`,
+})
+export class ResultCount {
+  readonly count = input.required<number>();
+  readonly page = input.required<number>();
+
+  protected readonly t = injectMessages(paginationMessages);
+  private readonly locale = injectLocale();
+
+  protected readonly total = computed(() =>
+    new Intl.NumberFormat(this.locale()).format(this.count()),
+  );
+}
+```
+
+## Family defaults
+
+Every family with settings an application repeats exports one provider, one reader and, in Angular, one injection token. Select shows the pattern; every family follows it under its own name:
+
+| Purpose | React                                | Angular                                 |
+| ------- | ------------------------------------ | --------------------------------------- |
+| Set     | `<SelectDefaultsProvider size="sm">` | `provideSelectDefaults({ size: 'sm' })` |
+| Read    | `useSelectDefaults()`                | `injectSelectDefaults()`                |
+| Token   | —                                    | `SELECT_DEFAULTS`                       |
+
+The provider and the reader are imported from the family's entry point: `@slotted/react/select`, `@slotted/angular/select`.
+
+In Angular, a provider is placed in one of three injectors, and it applies to every component created below it:
+
+- `ApplicationConfig.providers`: the whole application.
+- A route's `providers`: every component the route renders.
+- A component's `providers`: that component's view and everything projected into it.
+
+A wrapper the application writes reads the defaults in force to draw itself the same way:
+
+### React
+
+```tsx
+import { Button, useButtonDefaults } from '@slotted/react/button';
+
+function ToolbarAction(props: { label: string; onPress: () => void }) {
+  const { size = 'md' } = useButtonDefaults();
+
+  return (
+    <Button size={size} variant="ghost" onClick={props.onPress}>
+      {props.label}
+    </Button>
+  );
+}
+```
+
+### Angular
+
+```ts
+import { Component, input, output } from '@angular/core';
+import { injectButtonDefaults, SlButton } from '@slotted/angular/button';
+
+@Component({
+  selector: 'app-toolbar-action',
+  imports: [SlButton],
+  template: `<button slButton [size]="size" variant="ghost" (click)="press.emit()">
+    {{ label() }}
+  </button>`,
+})
+export class ToolbarAction {
+  readonly label = input.required<string>();
+  readonly press = output();
+
+  protected readonly size = injectButtonDefaults().size ?? 'md';
+}
+```
+
+## Portal container
+
+Overlays render outside the component that opens them, in one shared root at the end of `<body>`. `setPortalContainer` from `@slotted/core/portal` moves that root into another element, for every overlay of the document. An application shell with its own stacking context calls it once, before the first overlay opens:
+
+```ts
+import { setPortalContainer } from '@slotted/core/portal';
+
+setPortalContainer(document.getElementById('overlays'));
+```
+
+`setPortalContainer(null)` restores the end of `<body>`. In React, the `container` prop of `SelectDefaultsProvider`, `ComboboxDefaultsProvider`, `MultiSelectDefaultsProvider`, `MenuDefaultsProvider`, `PopoverDefaultsProvider`, `TooltipDefaultsProvider` and `TourDefaultsProvider` makes the same call while the provider is mounted, and restores the end of `<body>` when it unmounts.
+
+In Angular, `provideSlottedPortalContainer` from `@slotted/angular/tooltip` makes the call from `ApplicationConfig.providers`. It reads the element at bootstrap, for one written in `index.html`, and again after the first render, for one the application's template draws:
+
+```ts
+export const appConfig: ApplicationConfig = {
+  providers: [provideSlottedPortalContainer(() => document.getElementById('overlays'))],
+};
+```
+
+An [App shell](/react/components/app-shell/) names its own overlay layer and needs no call.
+
+## Every family's defaults
+
+Each row is a setting the family's provider accepts, with the value a component uses when no provider and no prop states it. `—` marks a setting with no single fallback: each member of the family uses its own, listed in the API table of the family's page. A setting marked _React only_ or _Angular only_ is accepted by one binding.
+
+<DefaultsReference />

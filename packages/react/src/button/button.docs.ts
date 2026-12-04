@@ -19,7 +19,7 @@ export const REACT_BUTTON_TOKENS = buttonTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Button,\n  ButtonDefaultsProvider,\n  ButtonLink,\n  IconButton,\n  ToggleButton,\n} from '@slotted/react';",
+    "import {\n  Button,\n  ButtonDefaultsProvider,\n  ButtonLink,\n  IconButton,\n  ToggleButton,\n} from '@slotted/react/button';",
 };
 
 const TONE = 'accent | secondary | neutral | info | success | warning | danger';

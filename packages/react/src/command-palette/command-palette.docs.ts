@@ -25,7 +25,7 @@ export const REACT_COMMAND_PALETTE_TOKENS = commandPaletteTokens.map((name) => (
 
 const imports: ReferenceImport = {
   source:
-    "import { CommandPalette, CommandPaletteDefaultsProvider, CommandPaletteTrigger } from '@slotted/react';",
+    "import { CommandPalette, CommandPaletteDefaultsProvider, CommandPaletteTrigger } from '@slotted/react/command-palette';",
 };
 
 const anatomy: AnatomyRow[] = [

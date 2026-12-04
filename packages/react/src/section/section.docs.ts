@@ -28,7 +28,7 @@ export const REACT_SECTION_TOKENS = sectionTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Section, SectionHeader, SectionTitle, SectionEyebrow, SectionHeading, SectionTags, SectionDescription, SectionActions, SectionBody, SectionBleed, SectionDefaultsProvider } from '@slotted/react';",
+    "import { Section, SectionHeader, SectionTitle, SectionEyebrow, SectionHeading, SectionTags, SectionDescription, SectionActions, SectionBody, SectionBleed, SectionDefaultsProvider } from '@slotted/react/section';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -25,7 +25,7 @@ export const REACT_DATA_GRID_TOKENS = dataGridTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { DataGrid, DataGridDefaultsProvider, type DataGridColumn } from '@slotted/react';\nimport type { GridColumn, GridQuery, GridColumnState } from '@slotted/core/grid';\nimport { applyQuery, emptyQuery, toGridParams, fromGridParams } from '@slotted/core/grid';",
+    "import { DataGrid, DataGridDefaultsProvider, type DataGridColumn } from '@slotted/react/data-grid';\nimport type { GridColumn, GridQuery, GridColumnState } from '@slotted/core/grid';\nimport { applyQuery, emptyQuery, toGridParams, fromGridParams } from '@slotted/core/grid';",
 };
 
 const anatomy: AnatomyRow[] = [

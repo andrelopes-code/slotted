@@ -24,7 +24,7 @@ export const REACT_OTP_INPUT_TOKENS = otpInputTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { OtpInput, OtpInputDefaultsProvider } from '@slotted/react';",
+  source: "import { OtpInput, OtpInputDefaultsProvider } from '@slotted/react/otp-input';",
 };
 
 const anatomy: AnatomyRow[] = [

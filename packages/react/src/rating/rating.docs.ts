@@ -24,7 +24,8 @@ export const REACT_RATING_TOKENS = ratingTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Rating, RatingDisplay, RatingProvider, RatingSummary } from '@slotted/react';",
+  source:
+    "import { Rating, RatingDisplay, RatingProvider, RatingSummary } from '@slotted/react/rating';",
 };
 
 /**

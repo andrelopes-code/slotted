@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Provider } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export type MultiSelectSize = 'sm' | 'md' | 'lg';
 export type MultiSelectVariant = 'outline' | 'subtle' | 'plain';
@@ -175,7 +176,15 @@ export const MULTI_SELECT_DEFAULTS = new InjectionToken<MultiSelectDefaults>(
  * force (`provideSlotted`).
  */
 export function provideMultiSelectDefaults(defaults: Partial<MultiSelectDefaults>): Provider {
-  return { provide: MULTI_SELECT_DEFAULTS, useValue: { ...MULTI_SELECT_FALLBACK, ...defaults } };
+  return {
+    provide: MULTI_SELECT_DEFAULTS,
+    useFactory: (): MultiSelectDefaults =>
+      inheritDefaults(
+        inject(MULTI_SELECT_DEFAULTS, { skipSelf: true, optional: true }),
+        MULTI_SELECT_FALLBACK,
+        defaults,
+      ),
+  };
 }
 
 export function injectMultiSelectDefaults(): MultiSelectDefaults {

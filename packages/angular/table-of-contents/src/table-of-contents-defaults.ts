@@ -1,6 +1,7 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 
 import { DEFAULT_LEVELS } from '@slotted/core/outline';
+import { inheritDefaults } from '@slotted/core';
 
 /** The row height step, on the control scale. */
 export type TableOfContentsSize = 'sm' | 'md' | 'lg';
@@ -69,7 +70,12 @@ export const TABLE_OF_CONTENTS_DEFAULTS = new InjectionToken<TableOfContentsDefa
 export function provideTableOfContentsDefaults(defaults: Partial<TableOfContentsDefaults>) {
   return {
     provide: TABLE_OF_CONTENTS_DEFAULTS,
-    useFactory: (): TableOfContentsDefaults => ({ ...TABLE_OF_CONTENTS_FALLBACK, ...defaults }),
+    useFactory: (): TableOfContentsDefaults =>
+      inheritDefaults(
+        inject(TABLE_OF_CONTENTS_DEFAULTS, { skipSelf: true, optional: true }),
+        TABLE_OF_CONTENTS_FALLBACK,
+        defaults,
+      ),
   };
 }
 

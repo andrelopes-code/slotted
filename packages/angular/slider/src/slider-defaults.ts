@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at, matching the field around it. */
 export type SliderSize = 'sm' | 'md' | 'lg';
@@ -53,7 +54,12 @@ export const SLIDER_DEFAULTS = new InjectionToken<SliderDefaults>('slotted slide
 export function provideSliderDefaults(defaults: Partial<SliderDefaults>) {
   return {
     provide: SLIDER_DEFAULTS,
-    useFactory: (): SliderDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): SliderDefaults =>
+      inheritDefaults(
+        inject(SLIDER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

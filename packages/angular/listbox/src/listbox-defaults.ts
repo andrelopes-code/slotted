@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the listbox and every option inside it sit at. */
 export type ListboxSize = 'sm' | 'md' | 'lg';
@@ -99,7 +100,12 @@ export const LISTBOX_DEFAULTS = new InjectionToken<ListboxDefaults>('slotted lis
 export function provideListboxDefaults(defaults: Partial<ListboxDefaults>) {
   return {
     provide: LISTBOX_DEFAULTS,
-    useFactory: (): ListboxDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ListboxDefaults =>
+      inheritDefaults(
+        inject(LISTBOX_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

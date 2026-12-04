@@ -25,7 +25,7 @@ export const REACT_SAVED_VIEWS_TOKENS = savedViewsTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { SavedViews, usePersistedSavedViews } from '@slotted/react';\nimport type { GridView, SavedViewsState } from '@slotted/core/grid';",
+    "import { SavedViews, usePersistedSavedViews } from '@slotted/react/saved-views';\nimport type { GridView, SavedViewsState } from '@slotted/core/grid';",
 };
 
 const anatomy: AnatomyRow[] = [

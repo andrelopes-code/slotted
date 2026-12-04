@@ -24,7 +24,8 @@ export const REACT_DATE_RANGE_PICKER_TOKENS = tokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { DateRangePicker, DateRangePickerDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { DateRangePicker, DateRangePickerDefaultsProvider } from '@slotted/react/date-range-picker';",
 };
 
 const anatomy: AnatomyRow[] = [

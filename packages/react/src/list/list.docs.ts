@@ -23,7 +23,8 @@ export const REACT_LIST_TOKENS = listTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { List, ListDefaultsProvider, ListEmpty, ListSection } from '@slotted/react';",
+  source:
+    "import { List, ListDefaultsProvider, ListEmpty, ListSection } from '@slotted/react/list';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 import type {
   StatCardFill,
@@ -31,7 +32,15 @@ export const STAT_CARD_DEFAULTS_TOKEN = new InjectionToken<StatCardDefaults>(
  * come from the language in force (`provideSlotted`).
  */
 export function provideStatCardDefaults(defaults: StatCardDefaults) {
-  return { provide: STAT_CARD_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: STAT_CARD_DEFAULTS_TOKEN,
+    useFactory: (): StatCardDefaults =>
+      inheritDefaults(
+        inject(STAT_CARD_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectStatCardDefaults(): StatCardDefaults {

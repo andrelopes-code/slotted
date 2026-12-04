@@ -25,7 +25,7 @@ export const REACT_COLUMN_MANAGER_TOKENS = columnManagerTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { ColumnManager, ColumnManagerTrigger, ColumnManagerRoot, ColumnManagerProvider } from '@slotted/react';",
+    "import { ColumnManager, ColumnManagerTrigger, ColumnManagerRoot, ColumnManagerProvider } from '@slotted/react/column-manager';",
 };
 
 const anatomy: AnatomyRow[] = [

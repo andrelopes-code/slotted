@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The control step of a trigger and of a top-level link. */
 export type NavigationMenuSize = 'sm' | 'md' | 'lg';
@@ -48,7 +49,12 @@ export const NAVIGATION_MENU_DEFAULTS = new InjectionToken<NavigationMenuDefault
 export function provideNavigationMenuDefaults(defaults: Partial<NavigationMenuDefaults>) {
   return {
     provide: NAVIGATION_MENU_DEFAULTS,
-    useFactory: (): NavigationMenuDefaults => ({ ...NAVIGATION_MENU_FALLBACK, ...defaults }),
+    useFactory: (): NavigationMenuDefaults =>
+      inheritDefaults(
+        inject(NAVIGATION_MENU_DEFAULTS, { skipSelf: true, optional: true }),
+        NAVIGATION_MENU_FALLBACK,
+        defaults,
+      ),
   };
 }
 

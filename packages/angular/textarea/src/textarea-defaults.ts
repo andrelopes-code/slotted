@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at, matching the field around it. */
 export type TextareaSize = 'sm' | 'md' | 'lg';
@@ -41,7 +42,12 @@ export const TEXTAREA_DEFAULTS = new InjectionToken<TextareaDefaults>('slotted t
 export function provideTextareaDefaults(defaults: Partial<TextareaDefaults>) {
   return {
     provide: TEXTAREA_DEFAULTS,
-    useFactory: (): TextareaDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): TextareaDefaults =>
+      inheritDefaults(
+        inject(TEXTAREA_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -24,7 +24,7 @@ export const REACT_FIELD_GROUP_TOKENS = fieldGroupTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  FieldGroup,\n  FieldGroupContent,\n  FieldGroupDescription,\n  FieldGroupError,\n  FieldGroupLegend,\n} from '@slotted/react';",
+    "import {\n  FieldGroup,\n  FieldGroupContent,\n  FieldGroupDescription,\n  FieldGroupError,\n  FieldGroupLegend,\n} from '@slotted/react/field-group';",
 };
 
 const anatomy: AnatomyRow[] = [

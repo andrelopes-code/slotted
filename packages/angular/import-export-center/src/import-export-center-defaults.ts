@@ -1,5 +1,6 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import type { JobFileRole } from '@slotted/core/import-export-center';
+import { inheritDefaults } from '@slotted/core';
 
 export type ImportExportCenterSize = 'sm' | 'md';
 
@@ -76,7 +77,12 @@ export const IMPORT_EXPORT_CENTER_DEFAULTS = new InjectionToken<ImportExportCent
 export function provideImportExportCenterDefaults(defaults: Partial<ImportExportCenterDefaults>) {
   return {
     provide: IMPORT_EXPORT_CENTER_DEFAULTS,
-    useFactory: (): ImportExportCenterDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ImportExportCenterDefaults =>
+      inheritDefaults(
+        inject(IMPORT_EXPORT_CENTER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

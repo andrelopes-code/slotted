@@ -25,7 +25,7 @@ export const REACT_POPOVER_TOKENS = popoverTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Popover,\n  PopoverActions,\n  PopoverAnchor,\n  PopoverArrow,\n  PopoverBody,\n  PopoverClose,\n  PopoverContent,\n  PopoverDefaultsProvider,\n  PopoverDescription,\n  PopoverFooter,\n  PopoverHeader,\n  PopoverLayer,\n  PopoverTitle,\n  PopoverTrigger,\n} from '@slotted/react';",
+    "import {\n  Popover,\n  PopoverActions,\n  PopoverAnchor,\n  PopoverArrow,\n  PopoverBody,\n  PopoverClose,\n  PopoverContent,\n  PopoverDefaultsProvider,\n  PopoverDescription,\n  PopoverFooter,\n  PopoverHeader,\n  PopoverLayer,\n  PopoverTitle,\n  PopoverTrigger,\n} from '@slotted/react/popover';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -25,7 +25,7 @@ export const REACT_SELECT_TOKENS = selectTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Select, SelectContent, SelectGroup, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@slotted/react';",
+    "import { Select, SelectContent, SelectGroup, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@slotted/react/select';",
 };
 
 const anatomy: AnatomyRow[] = [

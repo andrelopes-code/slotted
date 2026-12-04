@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * What the region is reporting. Seven values rather than one component per
@@ -70,13 +71,12 @@ export const RESULT_STATE_DEFAULTS = new InjectionToken<ResultStateDefaults>(
 export function provideResultStateDefaults(defaults: Partial<ResultStateDefaults>) {
   return {
     provide: RESULT_STATE_DEFAULTS,
-    useFactory: (): ResultStateDefaults => ({
-      align: defaults.align ?? FALLBACK.align,
-      illustration: defaults.illustration ?? FALLBACK.illustration,
-      live: defaults.live ?? FALLBACK.live,
-      reach: defaults.reach ?? FALLBACK.reach,
-      status: defaults.status ?? FALLBACK.status,
-    }),
+    useFactory: (): ResultStateDefaults =>
+      inheritDefaults(
+        inject(RESULT_STATE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

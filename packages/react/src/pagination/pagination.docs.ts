@@ -25,7 +25,7 @@ export const REACT_PAGINATION_TOKENS = paginationTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Pagination,\n  PaginationDefaultsProvider,\n  PaginationFirst,\n  PaginationItems,\n  PaginationLast,\n  PaginationNext,\n  PaginationPageSize,\n  PaginationPrevious,\n  PaginationStatus,\n  usePagination,\n} from '@slotted/react';",
+    "import {\n  Pagination,\n  PaginationDefaultsProvider,\n  PaginationFirst,\n  PaginationItems,\n  PaginationLast,\n  PaginationNext,\n  PaginationPageSize,\n  PaginationPrevious,\n  PaginationStatus,\n  usePagination,\n} from '@slotted/react/pagination';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Which axes scroll. Logical, so a vertical writing mode needs no second vocabulary. */
 export type ScrollAreaAxis = 'block' | 'inline' | 'both';
@@ -61,7 +62,12 @@ export const SCROLL_AREA_DEFAULTS = new InjectionToken<ScrollAreaDefaults>(
 export function provideScrollAreaDefaults(defaults: Partial<ScrollAreaDefaults>) {
   return {
     provide: SCROLL_AREA_DEFAULTS,
-    useFactory: (): ScrollAreaDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ScrollAreaDefaults =>
+      inheritDefaults(
+        inject(SCROLL_AREA_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

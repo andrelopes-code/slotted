@@ -24,7 +24,8 @@ export const REACT_RADIO_GROUP_TOKENS = radioGroupTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Radio, RadioGroup, RadioGroupDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { Radio, RadioGroup, RadioGroupDefaultsProvider } from '@slotted/react/radio-group';",
 };
 
 const anatomy: AnatomyRow[] = [

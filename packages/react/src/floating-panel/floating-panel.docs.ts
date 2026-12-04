@@ -24,7 +24,7 @@ export const REACT_FLOATING_PANEL_TOKENS = floatingPanelTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  FloatingPanel,\n  FloatingPanelBody,\n  FloatingPanelClose,\n  FloatingPanelHandle,\n  FloatingPanelTitle,\n} from '@slotted/react';",
+    "import {\n  FloatingPanel,\n  FloatingPanelBody,\n  FloatingPanelClose,\n  FloatingPanelHandle,\n  FloatingPanelTitle,\n} from '@slotted/react/floating-panel';",
 };
 
 const anatomy: AnatomyRow[] = [

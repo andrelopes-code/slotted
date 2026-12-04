@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Provider } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export type SelectSize = 'sm' | 'md' | 'lg';
 export type SelectVariant = 'outline' | 'subtle' | 'plain';
@@ -146,7 +147,15 @@ export const SELECT_DEFAULTS = new InjectionToken<SelectDefaults>('SELECT_DEFAUL
  * Its words come from the language in force (`provideSlotted`).
  */
 export function provideSelectDefaults(defaults: Partial<SelectDefaults>): Provider {
-  return { provide: SELECT_DEFAULTS, useValue: { ...SELECT_FALLBACK, ...defaults } };
+  return {
+    provide: SELECT_DEFAULTS,
+    useFactory: (): SelectDefaults =>
+      inheritDefaults(
+        inject(SELECT_DEFAULTS, { skipSelf: true, optional: true }),
+        SELECT_FALLBACK,
+        defaults,
+      ),
+  };
 }
 
 export function injectSelectDefaults(): SelectDefaults {

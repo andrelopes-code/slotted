@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * Which way the bar's own line runs.
@@ -70,7 +71,12 @@ export const SPLITTER_DEFAULTS = new InjectionToken<SplitterDefaults>('slotted s
 export function provideSplitterDefaults(defaults: Partial<SplitterDefaults>) {
   return {
     provide: SPLITTER_DEFAULTS,
-    useFactory: (): SplitterDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): SplitterDefaults =>
+      inheritDefaults(
+        inject(SPLITTER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

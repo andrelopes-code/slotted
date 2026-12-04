@@ -25,7 +25,7 @@ export const REACT_ALERT_TOKENS = alertTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Alert,\n  AlertActions,\n  AlertContent,\n  AlertDefaultsProvider,\n  AlertDescription,\n  AlertTitle,\n} from '@slotted/react';",
+    "import {\n  Alert,\n  AlertActions,\n  AlertContent,\n  AlertDefaultsProvider,\n  AlertDescription,\n  AlertTitle,\n} from '@slotted/react/alert';",
 };
 
 const anatomy: AnatomyRow[] = [

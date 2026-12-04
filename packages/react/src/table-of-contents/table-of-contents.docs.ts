@@ -25,7 +25,7 @@ export const REACT_TABLE_OF_CONTENTS_TOKENS = tableOfContentsTokens.map((name) =
 
 const imports: ReferenceImport = {
   source:
-    "import { TableOfContents, TableOfContentsItem, TableOfContentsLink, TableOfContentsGroup, TableOfContentsDefaultsProvider } from '@slotted/react';",
+    "import { TableOfContents, TableOfContentsItem, TableOfContentsLink, TableOfContentsGroup, TableOfContentsDefaultsProvider } from '@slotted/react/table-of-contents';",
 };
 
 const anatomy: AnatomyRow[] = [

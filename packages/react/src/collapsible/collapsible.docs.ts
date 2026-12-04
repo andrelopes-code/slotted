@@ -25,7 +25,7 @@ export const REACT_COLLAPSIBLE_TOKENS = collapsibleTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Collapsible, CollapsibleActions, CollapsibleDefaultsProvider, CollapsibleHeader, CollapsibleMore, CollapsiblePanel, CollapsibleTrigger } from '@slotted/react';",
+    "import { Collapsible, CollapsibleActions, CollapsibleDefaultsProvider, CollapsibleHeader, CollapsibleMore, CollapsiblePanel, CollapsibleTrigger } from '@slotted/react/collapsible';",
 };
 
 const anatomy: AnatomyRow[] = [

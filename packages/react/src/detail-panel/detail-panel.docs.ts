@@ -25,7 +25,7 @@ export const REACT_DETAIL_PANEL_TOKENS = detailPanelTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { DetailPanel, DetailPanelBody, DetailPanelSection, DetailPanelTabs, DetailPanelDefaultsProvider } from '@slotted/react';",
+    "import { DetailPanel, DetailPanelBody, DetailPanelSection, DetailPanelTabs, DetailPanelDefaultsProvider } from '@slotted/react/detail-panel';",
 };
 
 const anatomy: AnatomyRow[] = [

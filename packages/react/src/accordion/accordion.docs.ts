@@ -25,7 +25,7 @@ export const REACT_ACCORDION_TOKENS = accordionTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Accordion, AccordionDefaultsProvider, Collapsible, CollapsibleHeader, CollapsiblePanel, CollapsibleTrigger } from '@slotted/react';",
+    "import { Accordion, AccordionDefaultsProvider } from '@slotted/react/accordion';\nimport { Collapsible, CollapsibleHeader, CollapsiblePanel, CollapsibleTrigger } from '@slotted/react/collapsible';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * Which region reaches the corner of the screen. `banner` spans the full width
@@ -146,7 +147,12 @@ export const APP_SHELL_DEFAULTS = new InjectionToken<AppShellDefaults>(
 export function provideAppShellDefaults(defaults: Partial<AppShellDefaults>) {
   return {
     provide: APP_SHELL_DEFAULTS,
-    useFactory: (): AppShellDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): AppShellDefaults =>
+      inheritDefaults(
+        inject(APP_SHELL_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

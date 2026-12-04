@@ -25,7 +25,7 @@ export const REACT_FULLSCREEN_TOKENS = fullscreenTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Fullscreen, FullscreenContent, FullscreenTrigger, FullscreenDefaultsProvider, useFullscreen } from '@slotted/react';",
+    "import { Fullscreen, FullscreenContent, FullscreenTrigger, FullscreenDefaultsProvider, useFullscreen } from '@slotted/react/fullscreen';",
 };
 
 const anatomy: AnatomyRow[] = [

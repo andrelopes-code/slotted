@@ -2,6 +2,7 @@ import { inject, InjectionToken } from '@angular/core';
 import type { GlyphName } from '@slotted/core/glyph';
 import type { ChangeReason } from '@slotted/core/state';
 import type { FileKind } from '@slotted/core/upload';
+import { inheritDefaults } from '@slotted/core';
 
 export type AttachmentSize = 'sm' | 'md' | 'lg';
 export type AttachmentOrientation = 'horizontal' | 'vertical';
@@ -54,11 +55,12 @@ export const ATTACHMENT_DEFAULTS = new InjectionToken<AttachmentDefaults>(
 export function provideAttachmentDefaults(defaults: Partial<AttachmentDefaults>) {
   return {
     provide: ATTACHMENT_DEFAULTS,
-    useFactory: (): AttachmentDefaults => ({
-      layout: defaults.layout ?? FALLBACK.layout,
-      orientation: defaults.orientation ?? FALLBACK.orientation,
-      size: defaults.size ?? FALLBACK.size,
-    }),
+    useFactory: (): AttachmentDefaults =>
+      inheritDefaults(
+        inject(ATTACHMENT_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Whether the bar paints a ground and a rule of its own. */
 export type ActionBarVariant = 'plain' | 'raised';
@@ -58,7 +59,12 @@ export const ACTION_BAR_DEFAULTS = new InjectionToken<ActionBarDefaults>(
 export function provideActionBarDefaults(defaults: Partial<ActionBarDefaults>) {
   return {
     provide: ACTION_BAR_DEFAULTS,
-    useFactory: (): ActionBarDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ActionBarDefaults =>
+      inheritDefaults(
+        inject(ACTION_BAR_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { ChartGrid } from '@slotted/core/chart';
+import { inheritDefaults } from '@slotted/core';
 
 export type ChartSize = 'sm' | 'md' | 'lg';
 export type ChartVariant = 'plain' | 'card';
@@ -46,7 +47,15 @@ export const CHART_DEFAULTS_TOKEN = new InjectionToken<ChartDefaults>('slotted c
  * force (`provideSlotted`).
  */
 export function provideChartDefaults(defaults: ChartDefaults) {
-  return { provide: CHART_DEFAULTS_TOKEN, useValue: defaults };
+  return {
+    provide: CHART_DEFAULTS_TOKEN,
+    useFactory: (): ChartDefaults =>
+      inheritDefaults(
+        inject(CHART_DEFAULTS_TOKEN, { skipSelf: true, optional: true }),
+        {},
+        defaults,
+      ),
+  };
 }
 
 export function injectChartDefaults(): ChartDefaults {

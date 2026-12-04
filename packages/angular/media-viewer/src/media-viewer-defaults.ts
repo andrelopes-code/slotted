@@ -2,6 +2,7 @@ import { inject, InjectionToken } from '@angular/core';
 import type { MediaViewerMessages, PartialMessages } from '@slotted/core/i18n';
 import type { MediaKind, Rotation } from '@slotted/core/media-viewer';
 import type { ChangeRequest } from '@slotted/core/state';
+import { inheritDefaults } from '@slotted/core';
 
 export type { MediaKind, Rotation };
 
@@ -43,7 +44,12 @@ export const MEDIA_VIEWER_DEFAULTS = new InjectionToken<MediaViewerDefaults>(
 export function provideMediaViewerDefaults(defaults: Partial<MediaViewerDefaults>) {
   return {
     provide: MEDIA_VIEWER_DEFAULTS,
-    useFactory: (): MediaViewerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): MediaViewerDefaults =>
+      inheritDefaults(
+        inject(MEDIA_VIEWER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

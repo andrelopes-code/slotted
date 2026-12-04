@@ -1,6 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type { OtpSelection, OtpType } from '@slotted/core/otp';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the control sits at, matching the field around it. */
 export type OtpInputSize = 'sm' | 'md' | 'lg';
@@ -48,7 +49,12 @@ export const OTP_INPUT_DEFAULTS = new InjectionToken<OtpInputDefaults>(
 export function provideOtpInputDefaults(defaults: Partial<OtpInputDefaults>) {
   return {
     provide: OTP_INPUT_DEFAULTS,
-    useFactory: (): OtpInputDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): OtpInputDefaults =>
+      inheritDefaults(
+        inject(OTP_INPUT_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -1,5 +1,6 @@
 import type { ExtentSide } from '@slotted/core/extent';
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * Whether the drawer is a layer over the page or a box beside it.
@@ -121,7 +122,12 @@ export const DRAWER_DEFAULTS = new InjectionToken<DrawerDefaults>('slotted drawe
 export function provideDrawerDefaults(defaults: Partial<DrawerDefaults>) {
   return {
     provide: DRAWER_DEFAULTS,
-    useFactory: (): DrawerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DrawerDefaults =>
+      inheritDefaults(
+        inject(DRAWER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

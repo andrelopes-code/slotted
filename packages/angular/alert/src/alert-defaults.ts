@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The semantic color of the message. */
 export type AlertTone = 'accent' | 'secondary' | 'info' | 'success' | 'warning' | 'danger';
@@ -55,12 +56,12 @@ export const ALERT_DEFAULTS = new InjectionToken<AlertDefaults>('slotted alert d
 export function provideAlertDefaults(defaults: Partial<AlertDefaults>) {
   return {
     provide: ALERT_DEFAULTS,
-    useFactory: (): AlertDefaults => ({
-      live: defaults.live ?? FALLBACK.live,
-      reach: defaults.reach ?? FALLBACK.reach,
-      tone: defaults.tone ?? FALLBACK.tone,
-      variant: defaults.variant ?? FALLBACK.variant,
-    }),
+    useFactory: (): AlertDefaults =>
+      inheritDefaults(
+        inject(ALERT_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

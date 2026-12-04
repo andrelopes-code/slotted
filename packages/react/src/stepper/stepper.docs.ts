@@ -25,7 +25,7 @@ export const REACT_STEPPER_TOKENS = stepperTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Stepper,\n  StepperDefaultsProvider,\n  StepperList,\n  StepperPanel,\n  StepperStep,\n  useStepper,\n} from '@slotted/react';",
+    "import {\n  Stepper,\n  StepperDefaultsProvider,\n  StepperList,\n  StepperPanel,\n  StepperStep,\n  useStepper,\n} from '@slotted/react/stepper';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the group and every item inside it sit at. */
 export type ToggleGroupSize = 'sm' | 'md' | 'lg';
@@ -47,7 +48,12 @@ export const TOGGLE_GROUP_DEFAULTS = new InjectionToken<ToggleGroupDefaults>(
 export function provideToggleGroupDefaults(defaults: Partial<ToggleGroupDefaults>) {
   return {
     provide: TOGGLE_GROUP_DEFAULTS,
-    useFactory: (): ToggleGroupDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): ToggleGroupDefaults =>
+      inheritDefaults(
+        inject(TOGGLE_GROUP_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

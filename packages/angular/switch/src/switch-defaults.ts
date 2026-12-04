@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The step the control sits at, matching the field around it. */
 export type SwitchSize = 'sm' | 'md' | 'lg';
@@ -73,7 +74,12 @@ export const SWITCH_DEFAULTS = new InjectionToken<SwitchDefaults>('slotted switc
 export function provideSwitchDefaults(defaults: Partial<SwitchDefaults>) {
   return {
     provide: SWITCH_DEFAULTS,
-    useFactory: (): SwitchDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): SwitchDefaults =>
+      inheritDefaults(
+        inject(SWITCH_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

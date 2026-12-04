@@ -12,6 +12,7 @@ export type {
   CarouselSlidesPerMove,
   CarouselTransition,
 } from '@slotted/core/carousel';
+import { inheritDefaults } from '@slotted/core';
 
 /** Where previous and next stand when they are children of the root. */
 export type CarouselArrows = 'inset' | 'outside';
@@ -61,7 +62,12 @@ export const CAROUSEL_DEFAULTS = new InjectionToken<CarouselDefaults>('slotted c
 export function provideCarouselDefaults(defaults: Partial<CarouselDefaults>) {
   return {
     provide: CAROUSEL_DEFAULTS,
-    useFactory: (): CarouselDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): CarouselDefaults =>
+      inheritDefaults(
+        inject(CAROUSEL_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

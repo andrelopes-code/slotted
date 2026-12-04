@@ -13,6 +13,7 @@ import type {
 } from '@slotted/core/grid';
 import type { ChangeRequest } from '@slotted/core/state';
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export type DataGridVariant = 'plain' | 'ruled' | 'framed';
 export type DataGridStickyTo = 'scroll' | 'page';
@@ -219,7 +220,12 @@ export const DATA_GRID_DEFAULTS = new InjectionToken<DataGridDefaults>(
 export function provideDataGridDefaults(defaults: Partial<DataGridDefaults>) {
   return {
     provide: DATA_GRID_DEFAULTS,
-    useFactory: (): DataGridDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DataGridDefaults =>
+      inheritDefaults(
+        inject(DATA_GRID_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

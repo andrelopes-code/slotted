@@ -25,12 +25,12 @@ export const REACT_DIALOG_TOKENS = dialogTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Dialog, DialogBody, DialogClose, DialogContent, DialogDefaultsProvider, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@slotted/react';",
+    "import { Dialog, DialogBody, DialogClose, DialogContent, DialogDefaultsProvider, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@slotted/react/dialog';",
 };
 
 const alertImports: ReferenceImport = {
   source:
-    "import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogIcon, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@slotted/react';",
+    "import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogIcon, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@slotted/react/dialog';",
 };
 
 const sharedAnatomy: AnatomyRow[] = [

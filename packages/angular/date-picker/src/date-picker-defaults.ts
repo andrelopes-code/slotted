@@ -1,5 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { PlainDate } from '@slotted/core/date';
+import { inheritDefaults } from '@slotted/core';
 
 /** Where the surface opens, before the positioner has read the room. */
 export type DatePickerPlacement =
@@ -50,7 +51,12 @@ export const DATE_PICKER_DEFAULTS = new InjectionToken<DatePickerDefaults>(
 export function provideDatePickerDefaults(defaults: Partial<DatePickerDefaults>) {
   return {
     provide: DATE_PICKER_DEFAULTS,
-    useFactory: (): DatePickerDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DatePickerDefaults =>
+      inheritDefaults(
+        inject(DATE_PICKER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

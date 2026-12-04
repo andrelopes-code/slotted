@@ -25,7 +25,7 @@ export const REACT_TABS_TOKENS = tabsTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Tab, TabActions, TabList, TabPanel, Tabs, TabsDefaultsProvider } from '@slotted/react';",
+    "import { Tab, TabActions, TabList, TabPanel, Tabs, TabsDefaultsProvider } from '@slotted/react/tabs';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -25,7 +25,7 @@ export const REACT_BREADCRUMB_TOKENS = breadcrumbTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Breadcrumb,\n  BreadcrumbDefaultsProvider,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbTrigger,\n} from '@slotted/react';",
+    "import {\n  Breadcrumb,\n  BreadcrumbDefaultsProvider,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbTrigger,\n} from '@slotted/react/breadcrumb';",
 };
 
 const anatomy: AnatomyRow[] = [

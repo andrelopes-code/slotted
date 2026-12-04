@@ -25,7 +25,7 @@ export const REACT_TOAST_TOKENS = toastTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Toast,\n  ToastActions,\n  ToastClose,\n  ToastContent,\n  ToastDefaultsProvider,\n  ToastDescription,\n  ToastRegion,\n  ToastTitle,\n  toast,\n} from '@slotted/react';",
+    "import {\n  Toast,\n  ToastActions,\n  ToastClose,\n  ToastContent,\n  ToastDefaultsProvider,\n  ToastDescription,\n  ToastRegion,\n  ToastTitle,\n  toast,\n} from '@slotted/react/toast';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -1,9 +1,9 @@
-import { Component, PLATFORM_ID, signal } from '@angular/core';
+import { Component, EnvironmentInjector, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setPortalContainer } from '@slotted/core/portal';
+import { getPortalContainer, setPortalContainer } from '@slotted/core/portal';
 import type { PositionerOptions } from '@slotted/core/positioner';
 
 const { positioned, noted } = vi.hoisted(() => ({
@@ -381,11 +381,40 @@ describe('provideTooltipDefaults', () => {
   });
 });
 
-/**
- * The provider names the element every layer renders into. Nothing else asks
- * for it, so the tooltip does: a provider no one reads never runs.
- */
+/** The provider names the element every overlay renders into, tooltip or not. */
 describe('provideSlottedPortalContainer', () => {
+  it('names the container at bootstrap, before any tooltip renders', async () => {
+    const outlet = document.createElement('div');
+    document.body.append(outlet);
+
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      providers: [provideSlottedPortalContainer(() => outlet)],
+    }).compileComponents();
+    TestBed.inject(EnvironmentInjector);
+
+    expect(getPortalContainer()).toBe(outlet);
+
+    setPortalContainer(null);
+    outlet.remove();
+  });
+
+  it('names an element the first render draws', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [Shell],
+      providers: [provideSlottedPortalContainer(() => document.getElementById('shell-overlays'))],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Shell);
+    await settle(fixture);
+
+    expect(getPortalContainer()?.id).toBe('shell-overlays');
+
+    fixture.destroy();
+    setPortalContainer(null);
+  });
+
   it('renders the layer into the element it names', async () => {
     const outlet = document.createElement('div');
     outlet.id = 'overlays';
@@ -477,3 +506,9 @@ describe('followPointer', () => {
     fixture.destroy();
   });
 });
+
+@Component({
+  standalone: true,
+  template: `<div id="shell-overlays"></div>`,
+})
+class Shell {}

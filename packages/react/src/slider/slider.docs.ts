@@ -24,7 +24,7 @@ export const REACT_SLIDER_TOKENS = sliderTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Slider, SliderDefaultsProvider } from '@slotted/react';",
+  source: "import { Slider, SliderDefaultsProvider } from '@slotted/react/slider';",
 };
 
 const anatomy: AnatomyRow[] = [

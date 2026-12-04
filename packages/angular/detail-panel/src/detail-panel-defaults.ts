@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Every section in the flow with a heading each, or a strip with one section shown. */
 export type DetailPanelLayout = 'stacked' | 'tabs';
@@ -56,7 +57,12 @@ export const DETAIL_PANEL_DEFAULTS = new InjectionToken<DetailPanelDefaults>(
 export function provideDetailPanelDefaults(defaults: Partial<DetailPanelDefaults>) {
   return {
     provide: DETAIL_PANEL_DEFAULTS,
-    useFactory: (): DetailPanelDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): DetailPanelDefaults =>
+      inheritDefaults(
+        inject(DETAIL_PANEL_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

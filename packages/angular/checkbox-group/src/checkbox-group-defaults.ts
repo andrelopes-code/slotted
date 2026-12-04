@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the group and every box inside it sit at. */
 export type CheckboxGroupSize = 'sm' | 'md' | 'lg';
@@ -44,7 +45,12 @@ export const CHECKBOX_GROUP_DEFAULTS = new InjectionToken<CheckboxGroupDefaults>
 export function provideCheckboxGroupDefaults(defaults: Partial<CheckboxGroupDefaults>) {
   return {
     provide: CHECKBOX_GROUP_DEFAULTS,
-    useFactory: (): CheckboxGroupDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): CheckboxGroupDefaults =>
+      inheritDefaults(
+        inject(CHECKBOX_GROUP_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The row height step. `md` reads the geometry `app-shell` publishes. */
 export type SideNavigationSize = 'sm' | 'md' | 'lg';
@@ -70,7 +71,12 @@ export const SIDE_NAVIGATION_DEFAULTS = new InjectionToken<SideNavigationDefault
 export function provideSideNavigationDefaults(defaults: Partial<SideNavigationDefaults>) {
   return {
     provide: SIDE_NAVIGATION_DEFAULTS,
-    useFactory: (): SideNavigationDefaults => ({ ...SIDE_NAVIGATION_FALLBACK, ...defaults }),
+    useFactory: (): SideNavigationDefaults =>
+      inheritDefaults(
+        inject(SIDE_NAVIGATION_DEFAULTS, { skipSelf: true, optional: true }),
+        SIDE_NAVIGATION_FALLBACK,
+        defaults,
+      ),
   };
 }
 

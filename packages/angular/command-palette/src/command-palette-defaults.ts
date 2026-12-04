@@ -3,6 +3,7 @@ import type { Provider, TemplateRef } from '@angular/core';
 
 import type { CommandItem } from '@slotted/core/commands';
 import type { DialogDismissPolicy } from '@slotted/angular/dialog';
+import { inheritDefaults } from '@slotted/core';
 
 export type { CommandGroup, CommandRanker } from '@slotted/core/commands';
 
@@ -106,7 +107,12 @@ export const COMMAND_PALETTE_DEFAULTS = new InjectionToken<CommandPaletteDefault
 export function provideCommandPaletteDefaults(defaults: Partial<CommandPaletteDefaults>): Provider {
   return {
     provide: COMMAND_PALETTE_DEFAULTS,
-    useValue: { ...COMMAND_PALETTE_FALLBACK, ...defaults },
+    useFactory: (): CommandPaletteDefaults =>
+      inheritDefaults(
+        inject(COMMAND_PALETTE_DEFAULTS, { skipSelf: true, optional: true }),
+        COMMAND_PALETTE_FALLBACK,
+        defaults,
+      ),
   };
 }
 

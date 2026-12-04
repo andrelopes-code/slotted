@@ -29,7 +29,7 @@ export const REACT_MARKDOWN_TOKENS = markdownTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Markdown, MarkdownDefaultsProvider } from '@slotted/react';\nimport { completeMarkdown, fromMarkedTokens, prepareMarkdown } from '@slotted/core/markdown';",
+    "import { Markdown, MarkdownDefaultsProvider } from '@slotted/react/markdown';\nimport { completeMarkdown, fromMarkedTokens, prepareMarkdown } from '@slotted/core/markdown';",
 };
 
 const anatomy: AnatomyRow[] = [

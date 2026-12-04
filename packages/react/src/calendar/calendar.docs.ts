@@ -24,7 +24,7 @@ export const REACT_CALENDAR_TOKENS = calendarTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Calendar, CalendarDefaultsProvider } from '@slotted/react';",
+  source: "import { Calendar, CalendarDefaultsProvider } from '@slotted/react/calendar';",
 };
 
 const anatomy: AnatomyRow[] = [

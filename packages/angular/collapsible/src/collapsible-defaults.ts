@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the header and its panel sit at. */
 export type CollapsibleSize = 'sm' | 'md' | 'lg';
@@ -77,7 +78,12 @@ export const COLLAPSIBLE_DEFAULTS = new InjectionToken<CollapsibleDefaults>(
 export function provideCollapsibleDefaults(defaults: Partial<CollapsibleDefaults>) {
   return {
     provide: COLLAPSIBLE_DEFAULTS,
-    useFactory: (): CollapsibleDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): CollapsibleDefaults =>
+      inheritDefaults(
+        inject(COLLAPSIBLE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -1,6 +1,7 @@
 import { formatBytes, formatDuration } from '@slotted/core/upload';
 import type { DuplicatePolicy, UploadAdapterLike } from '@slotted/core/upload';
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** Which of the three shapes the consolidation names is drawn. */
 export type UploadVariant = 'dropzone' | 'button' | 'field';
@@ -89,7 +90,12 @@ export type UploadDefaultsInput = Partial<UploadDefaults>;
 export function provideUploadDefaults(defaults: UploadDefaultsInput) {
   return {
     provide: UPLOAD_DEFAULTS,
-    useFactory: (): UploadDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): UploadDefaults =>
+      inheritDefaults(
+        inject(UPLOAD_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /**
  * The type-scale step the body text takes. Named for the scale's own steps, as
@@ -48,10 +49,12 @@ export const PROSE_DEFAULTS = new InjectionToken<ProseDefaults>('slotted prose d
 export function provideProseDefaults(defaults: Partial<ProseDefaults>) {
   return {
     provide: PROSE_DEFAULTS,
-    useFactory: (): ProseDefaults => ({
-      flow: defaults.flow ?? FALLBACK.flow,
-      size: defaults.size ?? FALLBACK.size,
-    }),
+    useFactory: (): ProseDefaults =>
+      inheritDefaults(
+        inject(PROSE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

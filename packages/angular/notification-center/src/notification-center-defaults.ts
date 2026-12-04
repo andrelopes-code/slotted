@@ -1,5 +1,6 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import type { TimestampValue } from '@slotted/core/timeline';
+import { inheritDefaults } from '@slotted/core';
 
 /** The popover's step and the page's. */
 export type NotificationCenterSize = 'sm' | 'md';
@@ -123,7 +124,12 @@ export const NOTIFICATION_CENTER_DEFAULTS = new InjectionToken<NotificationCente
 export function provideNotificationCenterDefaults(defaults: Partial<NotificationCenterDefaults>) {
   return {
     provide: NOTIFICATION_CENTER_DEFAULTS,
-    useFactory: (): NotificationCenterDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): NotificationCenterDefaults =>
+      inheritDefaults(
+        inject(NOTIFICATION_CENTER_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

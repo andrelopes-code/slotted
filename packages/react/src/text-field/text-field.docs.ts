@@ -24,7 +24,8 @@ export const REACT_TEXT_FIELD_TOKENS = textFieldTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { TextField, TextFieldAction, TextFieldDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { TextField, TextFieldAction, TextFieldDefaultsProvider } from '@slotted/react/text-field';",
 };
 
 const anatomy: AnatomyRow[] = [

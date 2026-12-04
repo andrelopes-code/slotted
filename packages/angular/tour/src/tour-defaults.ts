@@ -3,6 +3,7 @@ import type { TourMissing, TourOutcome, TourTarget } from '@slotted/core/tour';
 import type { ChangeRequest } from '@slotted/core/state';
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import type { Provider, TemplateRef } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 export type { TourMissing, TourOutcome, TourTarget };
 
@@ -145,7 +146,12 @@ export const TOUR_DEFAULTS = new InjectionToken<TourDefaults>('slotted tour defa
 export function provideTourDefaults(defaults: Partial<TourDefaults>): Provider {
   return {
     provide: TOUR_DEFAULTS,
-    useFactory: (): TourDefaults => ({ ...TOUR_FALLBACK, ...defaults }),
+    useFactory: (): TourDefaults =>
+      inheritDefaults(
+        inject(TOUR_DEFAULTS, { skipSelf: true, optional: true }),
+        TOUR_FALLBACK,
+        defaults,
+      ),
   };
 }
 

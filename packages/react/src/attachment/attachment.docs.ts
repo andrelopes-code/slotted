@@ -25,7 +25,7 @@ export const REACT_ATTACHMENT_TOKENS = attachmentTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { Attachment, AttachmentAction, AttachmentActions, AttachmentBody, AttachmentDefaultsProvider, AttachmentDetail, AttachmentFilename, AttachmentGroup, AttachmentLink, AttachmentMessage, AttachmentPreview, AttachmentProgress, AttachmentRemove, AttachmentTrigger } from '@slotted/react';",
+    "import { Attachment, AttachmentAction, AttachmentActions, AttachmentBody, AttachmentDefaultsProvider, AttachmentDetail, AttachmentFilename, AttachmentGroup, AttachmentLink, AttachmentMessage, AttachmentPreview, AttachmentProgress, AttachmentRemove, AttachmentTrigger } from '@slotted/react/attachment';",
 };
 
 const anatomy: AnatomyRow[] = [

@@ -24,7 +24,8 @@ export const REACT_DATETIME_FIELD_TOKENS = dateTimeFieldTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { DateTimeField, DateTimeFieldDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { DateTimeField, DateTimeFieldDefaultsProvider } from '@slotted/react/datetime-field';",
 };
 
 const anatomy: AnatomyRow[] = [

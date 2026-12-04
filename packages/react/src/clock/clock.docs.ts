@@ -23,7 +23,7 @@ export const REACT_CLOCK_TOKENS = clockTokens.map((name) => ({
   purpose: 'Theme-owned Clock decision',
 }));
 
-const imports: ReferenceImport = { source: "import { Clock } from '@slotted/react';" };
+const imports: ReferenceImport = { source: "import { Clock } from '@slotted/react/clock';" };
 
 const anatomy: AnatomyRow[] = [
   {

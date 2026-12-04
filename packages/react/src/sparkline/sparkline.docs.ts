@@ -25,7 +25,7 @@ export const REACT_SPARKLINE_TOKENS = sparklineTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Sparkline, SparklineDefaultsProvider } from '@slotted/react';",
+  source: "import { Sparkline, SparklineDefaultsProvider } from '@slotted/react/sparkline';",
 };
 
 const anatomy: AnatomyRow[] = [

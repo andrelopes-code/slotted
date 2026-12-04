@@ -25,7 +25,7 @@ export const REACT_FIELD_TOKENS = fieldTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  Field,\n  FieldAction,\n  FieldControl,\n  FieldCounter,\n  FieldDefaultsProvider,\n  FieldDescription,\n  FieldError,\n  FieldHeader,\n  FieldHelp,\n  FieldIndicator,\n  FieldLabel,\n} from '@slotted/react';",
+    "import {\n  Field,\n  FieldAction,\n  FieldControl,\n  FieldCounter,\n  FieldDefaultsProvider,\n  FieldDescription,\n  FieldError,\n  FieldHeader,\n  FieldHelp,\n  FieldIndicator,\n  FieldLabel,\n} from '@slotted/react/field';",
 };
 
 const anatomy: AnatomyRow[] = [

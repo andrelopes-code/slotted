@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 
 import type { KbdPlatform, KbdPlatformInput } from '@slotted/core/keys';
 import { resolvePlatform } from '@slotted/core/keys';
+import { inheritDefaults } from '@slotted/core';
 
 export type { KbdPlatform, KbdPlatformInput } from '@slotted/core/keys';
 
@@ -60,14 +61,8 @@ export const KBD_DEFAULTS = new InjectionToken<KbdDefaults>('slotted kbd default
 export function provideKbdDefaults(defaults: Partial<KbdDefaults>) {
   return {
     provide: KBD_DEFAULTS,
-    useFactory: (): KbdDefaults => ({
-      platform: defaults.platform ?? FALLBACK.platform,
-      size: defaults.size ?? FALLBACK.size,
-      variant: defaults.variant ?? FALLBACK.variant,
-      separator: defaults.separator ?? FALLBACK.separator,
-      legends: defaults.legends ?? FALLBACK.legends,
-      names: defaults.names ?? FALLBACK.names,
-    }),
+    useFactory: (): KbdDefaults =>
+      inheritDefaults(inject(KBD_DEFAULTS, { skipSelf: true, optional: true }), FALLBACK, defaults),
   };
 }
 

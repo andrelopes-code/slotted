@@ -23,7 +23,7 @@ export const REACT_METER_TOKENS = meterTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { Meter, MeterDefaultsProvider } from '@slotted/react';",
+  source: "import { Meter, MeterDefaultsProvider } from '@slotted/react/meter';",
 };
 
 const anatomy: AnatomyRow[] = [

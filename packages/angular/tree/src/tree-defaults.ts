@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the tree and every row inside it sit at. */
 export type TreeSize = 'sm' | 'md' | 'lg';
@@ -118,7 +119,12 @@ export const TREE_DEFAULTS = new InjectionToken<TreeDefaults>('slotted tree defa
 export function provideTreeDefaults(defaults: Partial<TreeDefaults>) {
   return {
     provide: TREE_DEFAULTS,
-    useFactory: (): TreeDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): TreeDefaults =>
+      inheritDefaults(
+        inject(TREE_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

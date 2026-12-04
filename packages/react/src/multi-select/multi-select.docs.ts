@@ -25,7 +25,7 @@ export const REACT_MULTI_SELECT_TOKENS = multiSelectTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { MultiSelect, MultiSelectContent, MultiSelectControl, MultiSelectGroup, MultiSelectItem, MultiSelectSeparator } from '@slotted/react';",
+    "import { MultiSelect, MultiSelectContent, MultiSelectControl, MultiSelectGroup, MultiSelectItem, MultiSelectSeparator } from '@slotted/react/multi-select';",
 };
 
 const anatomy: AnatomyRow[] = [

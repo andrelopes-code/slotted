@@ -24,7 +24,8 @@ export const REACT_TIME_FIELD_TOKENS = timeFieldTokens.map((name) => ({
 }));
 
 const imports: ReferenceImport = {
-  source: "import { SlottedProvider, TimeField, TimeFieldDefaultsProvider } from '@slotted/react';",
+  source:
+    "import { SlottedProvider } from '@slotted/react/i18n';\nimport { TimeField, TimeFieldDefaultsProvider } from '@slotted/react/time-field';",
 };
 
 const anatomy: AnatomyRow[] = [

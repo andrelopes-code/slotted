@@ -1,6 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { Provider } from '@angular/core';
 import type { CascaderCheckedStrategy, CascaderLayoutAxis } from '@slotted/core/cascader';
+import { inheritDefaults } from '@slotted/core';
 
 export type { CascaderCheckedStrategy, CascaderLayoutAxis };
 export type CascaderSize = 'sm' | 'md' | 'lg';
@@ -71,7 +72,15 @@ export const CASCADER_DEFAULTS = new InjectionToken<CascaderDefaults>('CASCADER_
  * language in force (`provideSlotted`).
  */
 export function provideCascaderDefaults(defaults: Partial<CascaderDefaults>): Provider {
-  return { provide: CASCADER_DEFAULTS, useValue: { ...CASCADER_FALLBACK, ...defaults } };
+  return {
+    provide: CASCADER_DEFAULTS,
+    useFactory: (): CascaderDefaults =>
+      inheritDefaults(
+        inject(CASCADER_DEFAULTS, { skipSelf: true, optional: true }),
+        CASCADER_FALLBACK,
+        defaults,
+      ),
+  };
 }
 
 export function injectCascaderDefaults(): CascaderDefaults {

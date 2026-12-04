@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The type step the group and every item inside it sit at. */
 export type RadioGroupSize = 'sm' | 'md' | 'lg';
@@ -48,7 +49,12 @@ export const RADIO_GROUP_DEFAULTS = new InjectionToken<RadioGroupDefaults>(
 export function provideRadioGroupDefaults(defaults: Partial<RadioGroupDefaults>) {
   return {
     provide: RADIO_GROUP_DEFAULTS,
-    useFactory: (): RadioGroupDefaults => ({ ...FALLBACK, ...defaults }),
+    useFactory: (): RadioGroupDefaults =>
+      inheritDefaults(
+        inject(RADIO_GROUP_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

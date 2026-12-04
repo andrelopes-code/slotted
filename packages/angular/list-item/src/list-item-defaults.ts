@@ -1,4 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
+import { inheritDefaults } from '@slotted/core';
 
 /** The five the theme carries. `secondary` is the library's neutral. */
 export type ListItemTone = 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
@@ -57,14 +58,12 @@ export const LIST_ITEM_DEFAULTS = new InjectionToken<ListItemDefaults>(
 export function provideListItemDefaults(defaults: Partial<ListItemDefaults>) {
   return {
     provide: LIST_ITEM_DEFAULTS,
-    useFactory: (): ListItemDefaults => ({
-      align: defaults.align ?? FALLBACK.align,
-      endPlacement: defaults.endPlacement ?? FALLBACK.endPlacement,
-      inset: defaults.inset ?? FALLBACK.inset,
-      size: defaults.size ?? FALLBACK.size,
-      tone: defaults.tone ?? FALLBACK.tone,
-      truncate: defaults.truncate ?? FALLBACK.truncate,
-    }),
+    useFactory: (): ListItemDefaults =>
+      inheritDefaults(
+        inject(LIST_ITEM_DEFAULTS, { skipSelf: true, optional: true }),
+        FALLBACK,
+        defaults,
+      ),
   };
 }
 

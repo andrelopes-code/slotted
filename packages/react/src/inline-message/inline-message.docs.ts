@@ -24,7 +24,7 @@ export const REACT_INLINE_MESSAGE_TOKENS = inlineMessageTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import {\n  InlineMessage,\n  InlineMessageActions,\n  InlineMessageDefaultsProvider,\n} from '@slotted/react';",
+    "import {\n  InlineMessage,\n  InlineMessageActions,\n  InlineMessageDefaultsProvider,\n} from '@slotted/react/inline-message';",
 };
 
 const anatomy: AnatomyRow[] = [
