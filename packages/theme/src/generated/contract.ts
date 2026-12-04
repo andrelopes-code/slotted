@@ -4600,6 +4600,9 @@ export type ComponentToken =
   | '--slotted-stat-card-delta-font-size'
   | '--slotted-stat-card-delta-font-size-lg'
   | '--slotted-stat-card-delta-font-size-sm'
+  | '--slotted-stat-card-group-row-unit-color'
+  | '--slotted-stat-card-group-row-unit-font-size'
+  | '--slotted-stat-card-group-row-unit-font-weight'
   | '--slotted-stat-card-indicator-size'
   | '--slotted-stat-card-indicator-size-lg'
   | '--slotted-stat-card-label-font-size'
@@ -6901,6 +6904,9 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-stat-card-delta-font-size",
   "--slotted-stat-card-delta-font-size-lg",
   "--slotted-stat-card-delta-font-size-sm",
+  "--slotted-stat-card-group-row-unit-color",
+  "--slotted-stat-card-group-row-unit-font-size",
+  "--slotted-stat-card-group-row-unit-font-weight",
   "--slotted-stat-card-indicator-size",
   "--slotted-stat-card-indicator-size-lg",
   "--slotted-stat-card-label-font-size",

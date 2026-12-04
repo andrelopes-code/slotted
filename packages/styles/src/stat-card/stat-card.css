@@ -955,6 +955,15 @@
     --_value-line: var(--slotted-line-height-2xl, 1.4);
     --_prose-size: var(--slotted-font-size-md, 0.875rem);
     --_delta-size: var(--slotted-font-size-md, 0.875rem);
+    /* The unit of a row's value is split from the figure as the lead's is: at
+       the delta's size, muted. A theme that sets the three tokens to the
+       value's type draws a row's amount whole, symbol and cents included. */
+    --_unit-size: var(--slotted-stat-card-group-row-unit-font-size, var(--_delta-size));
+    --_unit-weight: var(
+      --slotted-stat-card-group-row-unit-font-weight,
+      var(--slotted-font-weight-medium, 500)
+    );
+    --_unit-ink: var(--slotted-stat-card-group-row-unit-color, var(--_ink-muted));
     --_value-justify: end;
     --_value-skeleton: 6rem;
 
@@ -1001,6 +1010,8 @@
       --_value-size: var(--slotted-font-size-4xl, 2rem);
       --_value-line: var(--slotted-line-height-4xl, 1.2);
       --_unit-size: var(--slotted-font-size-xl, 1.125rem);
+      --_unit-weight: var(--slotted-font-weight-medium, 500);
+      --_unit-ink: var(--_ink-muted);
       --_trend-display: block;
       --_value-justify: start;
       --_value-skeleton: 8rem;
@@ -1077,7 +1088,9 @@
       > [data-part-figure]
       > [data-part-value]
       > [data-part-unit] {
-      font-size: var(--_unit-size, var(--_delta-size));
+      color: var(--_unit-ink);
+      font-size: var(--_unit-size);
+      font-weight: var(--_unit-weight);
     }
 
     [data-variant='group'][data-form='panel']

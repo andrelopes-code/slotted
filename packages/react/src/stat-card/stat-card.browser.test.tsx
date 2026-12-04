@@ -15,6 +15,7 @@ import {
   StatCardLabel,
   StatCardMessage,
   StatCardTrend,
+  StatCardUnit,
 } from './stat-card-parts';
 import { StatCardValue } from './stat-card-value';
 import { StatDelta } from './stat-delta';
@@ -463,6 +464,61 @@ describe('a group of figures in the compact size class', () => {
     /* A row without a delta keeps the row's own form: the label beside the value. */
     expect(box(row!, 'label').top).toBeCloseTo(box(row!, 'value').top, -1);
     expect(box(row!, 'label').right).toBeLessThanOrEqual(box(row!, 'value').left);
+  });
+
+  /* A row's unit is drawn at the delta's size, muted, unless a theme sets the row's tokens. */
+  it('draws a row value whole when the row unit tokens name the value’s type', async () => {
+    await page.viewport(390, 844);
+    const whole = {
+      '--slotted-stat-card-group-row-unit-font-size': 'var(--slotted-font-size-2xl, 1.25rem)',
+      '--slotted-stat-card-group-row-unit-font-weight': '600',
+      '--slotted-stat-card-group-row-unit-color': 'rgb(1, 2, 3)',
+    } as CSSProperties;
+    render(
+      <div style={whole}>
+        <StatCardGroup form="panel" aria-label="Figures">
+          <StatCard size="sm">
+            <StatCardHeader>
+              <StatCardLabel>Balance</StatCardLabel>
+            </StatCardHeader>
+            <StatCardFigure>
+              <StatCardValue>
+                <StatCardUnit>$</StatCardUnit>8,091<StatCardUnit>.61</StatCardUnit>
+              </StatCardValue>
+            </StatCardFigure>
+          </StatCard>
+          <StatCard size="sm">
+            <StatCardHeader>
+              <StatCardLabel>Due</StatCardLabel>
+            </StatCardHeader>
+            <StatCardFigure>
+              <StatCardValue>
+                <StatCardUnit>$</StatCardUnit>2,099<StatCardUnit>.32</StatCardUnit>
+              </StatCardValue>
+              <StatCardComparison>Next due on 12/10</StatCardComparison>
+            </StatCardFigure>
+          </StatCard>
+        </StatCardGroup>
+      </div>,
+    );
+    const [lead, row] = document.querySelectorAll<HTMLElement>(
+      '[data-variant="group"] > [data-ui="stat-card"]',
+    );
+    const style = (card: HTMLElement, part: string) =>
+      [...card.querySelectorAll(`[data-part="${part}"]`)].map((node) => getComputedStyle(node));
+    const [rowValue] = style(row!, 'value');
+    const [leadValue] = style(lead!, 'value');
+
+    for (const unit of style(row!, 'unit')) {
+      expect(unit.fontSize).toBe(rowValue!.fontSize);
+      expect(unit.fontWeight).toBe('600');
+      expect(unit.color).toBe('rgb(1, 2, 3)');
+    }
+    /* The lead keeps its split form. */
+    for (const unit of style(lead!, 'unit')) {
+      expect(parseFloat(unit.fontSize)).toBeLessThan(parseFloat(leadValue!.fontSize));
+      expect(unit.color).not.toBe('rgb(1, 2, 3)');
+    }
   });
 
   /* A 38-character note takes the row's width; beside a delta the row leaves it 29. */
