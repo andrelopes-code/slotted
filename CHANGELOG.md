@@ -2,6 +2,13 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.50 — 2026-12-04
+
+- fix(entity-picker): an option two answers show keeps its node
+- feat(stat-card): tokens set the unit of a panel row's value
+- fix(data-grid): a revealed column menu stands on the header's ground
+- fix: nested defaults inherit in Angular, and the docs teach one stylesheet import
+
 ## 0.1.0-beta.49 — 2026-12-03
 
 - test(sheet): the exit after a release is read from its first frame
