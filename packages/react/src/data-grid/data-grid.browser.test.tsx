@@ -400,7 +400,59 @@ describe('DataGrid numeric column header', () => {
 
     expect(Math.abs(header - cell)).toBeLessThanOrEqual(1);
   });
+
+  /**
+   * The column menu of an end-aligned header stands over the label's start.
+   * Revealed by the header's hover, it kept a transparent ground, and its
+   * ellipsis was drawn into the letters under it.
+   */
+  it.each(['ruled', 'plain'] as const)(
+    'reveals its column menu on the header’s ground in the %s variant',
+    async (variant) => {
+      const { container } = render(
+        <DataGrid<Entry>
+          aria-label="Entries"
+          columns={[
+            {
+              id: 'amount',
+              label: 'Amount received this month',
+              accessor: 'amount',
+              kind: 'number',
+              numeric: true,
+              width: 120,
+            },
+          ]}
+          rowKey="id"
+          rows={ROWS.slice(0, 3)}
+          variant={variant}
+          virtualize={false}
+        />,
+      );
+      await frame();
+      const header = container.querySelector<HTMLElement>('[role="columnheader"]')!;
+      const menu = header.querySelector<HTMLElement>('[data-part="column-menu"]')!;
+      const label = header.querySelector<HTMLElement>('span')!;
+
+      await userEvent.hover(label, { position: { x: label.offsetWidth - 4, y: 4 } });
+      await new Promise((resolve) => setTimeout(resolve, 400));
+
+      expect(getComputedStyle(menu).opacity).toBe('1');
+      expect(getComputedStyle(menu).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+      expect(getComputedStyle(menu).backgroundColor).toBe(groundBehind(header));
+    },
+  );
 });
+
+/** The color an element shows: its own background, or the first opaque one of its ancestors. */
+function groundBehind(element: HTMLElement): string {
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    const color = getComputedStyle(node).backgroundColor;
+
+    if (color !== 'rgba(0, 0, 0, 0)') return color;
+  }
+
+  return 'rgba(0, 0, 0, 0)';
+}
 
 /**
  * A grid without a height grows to its rows and an ancestor scrolls. Its own

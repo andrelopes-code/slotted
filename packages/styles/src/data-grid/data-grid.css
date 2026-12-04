@@ -380,8 +380,11 @@
     > [data-part-head]
     > [role='row']
     > [data-part-selection] {
+    /* The ground the header shows, read by the column menu that stands over
+       its name. */
+    --_head-ground: var(--_head-surface);
     align-items: center;
-    background-color: var(--_head-surface);
+    background-color: var(--_head-ground);
     box-sizing: border-box;
     color: var(--_text);
     display: flex;
@@ -401,6 +404,7 @@
 
   [data-ui-data-grid][data-variant='plain']
     :is([data-part-column-header], [data-part-column-group]) {
+    --_head-ground: var(--_surface);
     background-color: transparent;
   }
 
@@ -459,7 +463,8 @@
   }
 
   [data-ui-data-grid] [data-part-column-header][data-sortable]:not([data-disabled]):hover {
-    background-color: var(--_head-surface-hover);
+    --_head-ground: var(--_head-surface-hover);
+    background-color: var(--_head-ground);
   }
 
   /**
@@ -585,7 +590,11 @@
       opacity var(--_transition);
   }
 
+  /* Opaque on the header's ground: over an end-aligned name, a transparent
+     menu drew its ellipsis into the letters under it. Its own hover ground,
+     more specific, still applies. */
   [data-ui-data-grid] [data-part-column-menu] {
+    background-color: var(--_head-ground);
     opacity: 0;
   }
 
@@ -907,7 +916,8 @@
   }
 
   [data-ui-data-grid] [data-part-column-header][data-drop-target] {
-    background-color: var(--_head-surface-hover);
+    --_head-ground: var(--_head-surface-hover);
+    background-color: var(--_head-ground);
   }
 
   [data-ui-data-grid] [data-part-drop-indicator] {
