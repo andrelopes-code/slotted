@@ -1,0 +1,100 @@
+---
+title: Tab bar
+description: The three to five destinations of an application, at the bottom of a phone, within reach of the thumb.
+---
+
+<Example name="basic" page />
+
+<Installation />
+
+## Where it stands
+
+The bar is for a phone. It is a navigation landmark with a list of links, one per destination, and it is written last inside what scrolls. It holds at the bottom edge while there is content under it and lands on its own place at the end, so the content needs no padding. The ground reaches the edge of the glass, and the destinations stand above the home indicator. `value` names the current destination and moves on a press: React reports it through `onValueChange`, and Angular binds `[(value)]`.
+
+`position="fixed"` holds the bar at the bottom of the viewport wherever it is written. `position="static"` makes it a row of a layout of your own.
+
+<Example name="basic" page />
+
+## More than five
+
+Write the first four destinations in the bar and the others inside `TabBarMore`, or `slTabBarMore` in Angular. It draws a last item that opens them in a bottom sheet, and it is drawn current while the current destination is one of them. A press on a destination closes the sheet. Which destinations stay in the bar is written in the code, so no width moves one of them.
+
+The sheet stands outside the bar, so a custom property written on the bar does not reach it. `panelProps` in React and `panelClass` in Angular give the sheet a class of its own.
+
+<Example name="more" page />
+
+## Badges
+
+A badge stands on the shoulder of the icon and takes every prop of `Badge`. A count grows away from the icon, and `shape="dot"` says that there is news without saying how much. It arrives after the first paint and moves nothing. Write the unit as visually hidden content: the name of the link then reads "Messages 4 unread". The last item takes a badge for what waits behind it.
+
+<Example name="badges" page />
+
+## Sizes
+
+`sm`, `md` and `lg` draw a bar of 52, 60 and 68 pixels, with an icon of 18, 20 and 24.
+
+<Example name="sizes" />
+
+## A filled icon for the current destination
+
+Two pieces of artwork inside the icon, one with `data-when="rest"` and the other with `data-when="current"`, draw the outline at rest and the filled icon while the destination is current. The stylesheet shows one of them, so a server render is already right.
+
+<Example name="icons" />
+
+## A floating capsule
+
+`variant="floating"` draws the bar as a capsule clear of the edges. The content dissolves into the ground of the page before it reaches the edge, and the space on both sides of the capsule still answers a press. On a page with a ground of its own, set `--slotted-tab-bar-edge-color` to that ground. `material` lets the content through, blurred, as it passes under the bar, in both variants.
+
+<Example name="floating" page />
+
+## Out of the way while reading
+
+With `hideOnScroll` the bar leaves after 16 pixels of scroll down and is back after 16 pixels up. It is whole at the end of the content, when focus moves into it, and when the current destination moves. The way in is a spring and the way out is shorter; `--slotted-tab-bar-enter-duration`, `--slotted-tab-bar-enter-easing`, `--slotted-tab-bar-exit-duration` and `--slotted-tab-bar-exit-easing` set both. Leave it off where people move between destinations often. In this example a second press on Activity goes back to the top.
+
+<Example name="hide-on-scroll" page />
+
+## With the keyboard open
+
+While the virtual keyboard is on screen the bar leaves the layout, so the field keeps the room and the bar never rides up on the keys. It comes back once the keyboard closes. This needs no prop. A page shorter than the screen is a column of its height, and the bar ends that column at the bottom edge.
+
+<Example name="keyboard" page />
+
+## In an application shell
+
+Written as the last child of `AppShell`, the bar takes the last row of a phone, under what scrolls. From 600 pixels the shell shows its navigation column and the bar gives way to it. Both read the same `value`. The preview answers its own width: where it is wide enough for the column, the bar is not drawn.
+
+<Example name="shell" page />
+
+## From 600 pixels
+
+The bar answers its own width. From 600 pixels the label stands beside the icon, the pill covers both, and the destinations gather in the middle: the bar of a tablet, or of a phone on its side. It is then 37, 41 or 47 pixels tall, by its size. Open this page in a window wider than 900 pixels to see it here.
+
+<Example name="wide" wide />
+
+## With a router
+
+The bar reads `aria-current` from the link, so a router that marks its own link needs no `value`. In React, `render` hands the props of the link to the router's own. In Angular, `routerLink` and `routerLinkActive` stand on the `slTabBarLink`, with `ariaCurrentWhenActive="page"`. The preview has no router, so each framework's example stands in for one.
+
+<Example name="routed" page />
+
+## A destination that cannot be opened
+
+`disabled` refuses the press and keeps the destination focusable and read. Prefer to open it and say there why it is empty; the state is for a session that has lost its connection.
+
+<Example name="states" />
+
+## The product's own look
+
+Every color, measure and motion of the bar is a custom property, listed under Theming. The pill grows with the icon, and the bar with the pill and the label, so one measure changed keeps the content in the middle.
+
+<Example name="custom" />
+
+## Setting it once
+
+`TabBarDefaultsProvider` in React and `provideTabBarDefaults` in Angular set `size`, `variant`, `position`, `material` and `hideOnScroll` for every bar under them. A bar that states one of them keeps its own.
+
+<Example name="defaults" />
+
+## Something above the bar
+
+While it covers anything, the bar publishes its height as `--slotted-tab-bar-block-size` on what scrolls, or on the document. A floating button or a toast stands above it with `inset-block-end: calc(var(--slotted-tab-bar-block-size, 0px) + 1rem)`, and what the browser scrolls into view stops above the bar.

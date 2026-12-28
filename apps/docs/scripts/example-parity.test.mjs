@@ -67,13 +67,18 @@ const ONLY = process.env.PARITY_ONLY ?? '';
  * document; neither draws it. A folded breadcrumb's ellipsis item is drawn by
  * React in its first render; `slBreadcrumbList` is the consumer's `ol` and
  * inserts the item after the first render in the browser, so the server markup
- * holds none. The item is left out; every crumb is compared.
+ * holds none. The item is left out; every crumb is compared. A closed drawer
+ * with `mount="eager"` — the sheet of a tab bar's last item — is drawn by
+ * React's `createPortal` in the browser and by `sl-drawer` in its host, inert,
+ * until the browser moves it. An `aria-controls` that names what was left out
+ * reads `#-` in both trees.
  */
 const ADMITTED_DIFFERENCE = [
   '[data-ui="toast"][data-attach="portal"]',
   '[data-ui="loading-overlay"][data-scope="page"]',
   '[data-ui="floating-panel"][hidden]',
   '[data-ui="breadcrumb"] li:has(> [data-part="ellipsis"])',
+  '[data-ui="drawer"][data-mode="overlay"]:not([data-open])',
 ].join(', ');
 
 /* One window for every fragment: a window costs more to set up than most
@@ -83,13 +88,13 @@ const { document } = new JSDOM().window;
 /** The `data-ui` tree of a fragment of markup, one line per element. */
 export function dataUiTree(html) {
   document.body.innerHTML = html;
+  for (const element of document.querySelectorAll(ADMITTED_DIFFERENCE)) element.remove();
   const ids = new Map();
   for (const element of document.querySelectorAll('[id]')) {
     if (!ids.has(element.id)) ids.set(element.id, `#${ids.size + 1}`);
   }
   const lines = [];
   const walk = (element, depth) => {
-    if (element.matches(ADMITTED_DIFFERENCE)) return;
     let childDepth = depth;
     if (element.hasAttribute('data-ui') || (PARTS && element.hasAttribute('data-part'))) {
       const attributes = [...element.attributes]
@@ -97,7 +102,7 @@ export function dataUiTree(html) {
         .map((attribute) => {
           const value = attribute.value
             .split(/\s+/)
-            .map((token) => ids.get(token) ?? token)
+            .map((token) => ids.get(token) ?? (attribute.name === 'aria-controls' ? '#-' : token))
             .join(' ');
           return `${attribute.name}="${value}"`;
         })
