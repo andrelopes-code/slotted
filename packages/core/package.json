@@ -304,6 +304,10 @@
       "types": "./dist/types/tab-bar/index.d.ts",
       "import": "./dist/tab-bar.js"
     },
+    "./swipe": {
+      "types": "./dist/types/swipe/index.d.ts",
+      "import": "./dist/swipe.js"
+    },
     "./tabs": {
       "types": "./dist/types/tabs/index.d.ts",
       "import": "./dist/tabs.js"

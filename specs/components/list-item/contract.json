@@ -4,7 +4,7 @@
   "ui": "list-item",
   "catalog": {
     "group": "Data display",
-    "summary": "Row with media, text, metadata and actions."
+    "summary": "Row with media, text, actions and swipe actions."
   },
   "pattern": null,
   "patternAbsent": {
@@ -50,9 +50,52 @@
     "reason": "The leading checkbox of a row selected for a bulk command is interactive content too. Inside a content part that is a link or a button it would nest inside `a` or `button`, so a link row takes its checkbox in a select part before the box, in the leading column's chooser square."
   },
   "nesting": {
-    "tree": "root > [marker] [select] content (div, button or a) > [start] body > label, description; [end] inside content; select before content and actions beside content, inside root",
+    "tree": "root > [marker] [select] content (div, button or a) > [start] body > label, description; [end] inside content; select before content and actions beside content, inside root; [swipe] > swipe-action, one per side, after them",
     "endOrActions": "end takes metadata, inside the box and part of its name; actions takes controls, beside the box",
     "check": "in development, body, label and description outside a content part, and a content part inside a body, call console.error once per part, naming the expected parent. React reads a context the content part sets and Angular its injector, so the check holds under render; a production build drops it"
+  },
+  "swipe": {
+    "part": "swipe",
+    "actionPart": "swipe-action",
+    "sibling": "content",
+    "sides": ["start", "end"],
+    "source": [
+      "Taiga UI swipe-actions",
+      "UISwipeActionsConfiguration",
+      "Ionic ion-item-sliding",
+      "react-swipeable-list",
+      "Gmail for Android"
+    ],
+    "pointers": ["touch", "pen"],
+    "pointersReason": "A mouse that drags a row selects its text, and a trackpad's horizontal move is the browser's history. The menu of the row is the way there.",
+    "alternative": "the same actions in a menu button in `actions`, visible at every width and with every pointer. In development a row that holds a swipe and no `actions` calls console.error once. WCAG 2.2 SC 2.5.7 asks for a way without a drag",
+    "closed": "the strip is inert and outside the row's box: nothing of it is focusable, read or pressed until it is open",
+    "activation": "a swipe action is a native button and its click is the one handler: a press on it, and a full swipe, which clicks the outermost action of the side, reach the same function. An action closes the strip",
+    "outermost": "the last action of the end side, the first of the start side",
+    "fullSwipe": "off unless stated. Past 60% of the row, and never less than 48 pixels past the strip, the outermost action covers the others, and a release there runs it. A fast release short of it opens the strip: an action never runs by speed alone",
+    "removes": "the action takes the row out of its list. The row leaves in the direction of the swipe, its height closes, and then the click reaches the handler, so the rows below never jump. A row still in the document two frames later comes back",
+    "gesture": {
+      "axis": "decided once after 10 pixels, horizontal under 45 degrees; touch-action is pan-y pinch-zoom, so every other move is the page's scroll. A finger that drifts down in the middle of a swipe is kept from the page's scroll and from its pull to refresh",
+      "yields": "a field, a slider, a carousel, a horizontal scroller that can still scroll that way, a second finger, a zoomed page, and a move to the right that starts within 24 pixels of the left edge, which is the browser's way back",
+      "claims": "a swipe the row takes is not also a swipe of the tabs around it",
+      "side": "a move toward a side with no strip is not the row's. A finger that comes back past the start goes on to the strip of the other side, unless the one it closes was open",
+      "release": "past half of the strip, or faster than 0.3 pixels a millisecond, in the direction of the release"
+    },
+    "closesOn": [
+      "a press on the row",
+      "a press outside it",
+      "a scroll that moves the row more than 10 pixels",
+      "Escape",
+      "an action",
+      "a change of the window's width"
+    ],
+    "surface": "an action is a tile at its full size from the first pixel, with the same air on every side, and it keeps one distance from the content. The rule over the row and the one under it fade as far as the finger has pulled, and a removed row gives the second one back",
+    "motion": "the row's content and each action move by translate alone, in step, and nothing scales. A release starts before the application hears of it and goes on at the speed of the finger, on a spring built from it, unless a theme states the easing. Under reduced motion the theme's durations collapse",
+    "declined": {
+      "mouseDrag": "react-swipeable-list and Ionic answer a mouse. A pointer that can hover has the menu one press away",
+      "haptics": "the Vibration API is absent from Safari, and no family here vibrates",
+      "threshold": "react-swipeable-list takes the distance, the start slop and a maximum as props. Each is a decision of the gesture, and every row of a product answers alike"
+    }
   },
   "labelPart": {
     "part": "label",
@@ -118,8 +161,23 @@
       "effect": "activates a button row; scrolls the page on a link row and a static one",
       "focus": "stays on the control",
       "source": "platform"
+    },
+    {
+      "key": "Escape",
+      "effect": "closes an open swipe strip; does nothing on a closed one, and the key goes on to the page",
+      "focus": "the content of the row, when it was in the strip",
+      "source": "ios"
     }
   ],
+  "stateModel": {
+    "open": {
+      "controlled": "open",
+      "uncontrolled": "defaultOpen",
+      "request": "onOpenChange",
+      "reasons": ["swipe", "select", "outsidePress", "escape", "scroll", "resize", "programmatic"],
+      "on": "swipe"
+    }
+  },
   "escapeBound": false,
   "rovingTabindex": false,
   "declined": {
@@ -172,7 +230,7 @@
         "disabled": false,
         "loading": false
       },
-      "capabilities": ["appearance", "size", "disabled", "loading", "wiring"],
+      "capabilities": ["appearance", "size", "disabled", "loading", "open", "wiring"],
       "states": [
         "default",
         "hover",
@@ -194,7 +252,9 @@
         "description",
         "end",
         "meta",
-        "actions"
+        "actions",
+        "swipe",
+        "swipe-action"
       ]
     }
   },
@@ -210,7 +270,13 @@
       "reflow",
       "content",
       "composition",
-      "keyboard"
+      "keyboard",
+      "swipe",
+      "swipe-full",
+      "swipe-open",
+      "swipe-cards",
+      "swipe-states",
+      "swipe-custom"
     ]
   }
 }

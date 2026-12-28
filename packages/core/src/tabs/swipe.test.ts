@@ -1,13 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  createTabsSwipe,
-  tabsSwipeAxis,
-  tabsSwipeCommits,
-  tabsSwipeNeighbour,
-  tabsSwipeOffset,
-  tabsSwipeSpeed,
-} from './swipe';
+import { createTabsSwipe, tabsSwipeCommits, tabsSwipeNeighbour, tabsSwipeOffset } from './swipe';
 import type { TabsSwipeHandle } from './swipe';
 
 const handles: TabsSwipeHandle[] = [];
@@ -168,13 +161,6 @@ describe('createTabsSwipe', () => {
 });
 
 describe('the arithmetic of a swipe', () => {
-  it('decides its axis after ten pixels, horizontal under thirty degrees', () => {
-    expect(tabsSwipeAxis(6, 6)).toBe('pending');
-    expect(tabsSwipeAxis(-12, 4)).toBe('horizontal');
-    expect(tabsSwipeAxis(12, 8)).toBe('vertical');
-    expect(tabsSwipeAxis(10, 10)).toBe('vertical');
-  });
-
   it('follows the finger up to the width, and resists past the ends', () => {
     expect(tabsSwipeOffset(-120, 360, true)).toBe(-120);
     expect(tabsSwipeOffset(-500, 360, true)).toBe(-360);
@@ -189,18 +175,6 @@ describe('the arithmetic of a swipe', () => {
     expect(tabsSwipeCommits(-50, -0.1, 360)).toBe(false);
     expect(tabsSwipeCommits(-29, -2, 360)).toBe(false);
     expect(tabsSwipeCommits(-50, 0.5, 360)).toBe(false);
-  });
-
-  it('measures the speed over the last hundred milliseconds', () => {
-    const samples = [
-      { time: 0, x: 300 },
-      { time: 100, x: 280 },
-      { time: 150, x: 260 },
-      { time: 200, x: 230 },
-    ];
-
-    expect(tabsSwipeSpeed(samples, 200)).toBe(-0.5);
-    expect(tabsSwipeSpeed(samples, 400)).toBe(0);
   });
 
   it('finds the next enabled tab either way, with no wrapping', () => {

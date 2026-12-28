@@ -1,4 +1,13 @@
 import { parseDuration } from '../dashboard-grid/flip';
+import {
+  holdTouch,
+  swallowNextClick,
+  swipeAxis,
+  swipeClaimed,
+  swipeHeld,
+  swipeSpeed,
+} from '../swipe/gesture';
+import type { SwipeAxis, SwipeSample } from '../swipe/gesture';
 
 /**
  * A horizontal swipe on the content of a tabs family selects the tab beside
@@ -8,8 +17,8 @@ import { parseDuration } from '../dashboard-grid/flip';
  * gives way to everything else a finger does on the same content. Only a touch
  * or a pen starts one: a trackpad's horizontal swipe is the browser's history.
  * A second finger cancels it, and a zoomed page pans instead. The gesture
- * decides its axis once, after `TABS_SWIPE_LOCK_DISTANCE` pixels, and takes the
- * pointer only under `TABS_SWIPE_LOCK_ANGLE` degrees from the horizontal; the
+ * decides its axis once, after `SWIPE_LOCK_DISTANCE` pixels, and takes the
+ * pointer only under `SWIPE_LOCK_ANGLE` degrees from the horizontal; the
  * surface's `touch-action: pan-y pinch-zoom` leaves every other move to the
  * page's scroll. A start within `--slotted-tabs-swipe-edge` of either side of
  * the viewport belongs to the system's back gesture, and a start inside a
@@ -24,10 +33,6 @@ import { parseDuration } from '../dashboard-grid/flip';
  * past the threshold changes the selection all the same.
  */
 
-/** Pixels a pointer moves before the gesture decides its axis. */
-export const TABS_SWIPE_LOCK_DISTANCE = 10;
-/** Degrees from the horizontal axis under which a move is a swipe. */
-export const TABS_SWIPE_LOCK_ANGLE = 30;
 /** The share of the surface's width past which a release selects. */
 export const TABS_SWIPE_COMMIT_SHARE = 0.25;
 /** Pixels a millisecond a shorter release must still move to select. */
@@ -37,8 +42,6 @@ export const TABS_SWIPE_COMMIT_DISTANCE = 30;
 /** The attribute every surface carries; the stylesheet gives it its `touch-action`. */
 export const TABS_SWIPE_SURFACE_ATTRIBUTE = 'data-swipe-surface';
 
-/** Milliseconds of moves the release speed is measured over. */
-const SPEED_WINDOW = 100;
 /** How much of the finger's travel a surface follows past the first or the last tab. */
 const RESISTANCE = 1 / 3;
 /** The share of the width that pull never passes. */
@@ -46,29 +49,8 @@ const RESISTANCE_LIMIT = 0.15;
 const DEFAULT_EDGE = 24;
 const DEFAULT_DURATION = 240;
 const DEFAULT_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
-/** Content that owns a horizontal move made on it. */
-const HELD_SELECTOR = [
-  'input',
-  'textarea',
-  'select',
-  '[contenteditable]:not([contenteditable="false"])',
-  '[data-ui="carousel"]',
-  '[data-ui="slider"]',
-  '[data-tabs-swipe="off"]',
-].join(', ');
-
-/** Which way a move goes once it has travelled far enough to say. */
-export type TabsSwipeAxis = 'pending' | 'horizontal' | 'vertical';
-
 /** What a region surface is: a panel leaves the screen on a selection, a region stays. */
 export type TabsSwipeSurfaceKind = 'panel' | 'region';
-
-export interface TabsSwipeSample {
-  /** The event's time stamp, in milliseconds. */
-  readonly time: number;
-  /** The pointer's horizontal position, in pixels. */
-  readonly x: number;
-}
 
 export interface TabsSwipeOptions {
   /** The tabs, in the order the DOM holds them. Read when a gesture decides its axis. */
@@ -103,8 +85,8 @@ interface Gesture {
   readonly target: EventTarget | null;
   readonly startX: number;
   readonly startY: number;
-  readonly samples: TabsSwipeSample[];
-  axis: TabsSwipeAxis;
+  readonly samples: SwipeSample[];
+  axis: SwipeAxis;
   width: number;
   motion: boolean;
   duration: number;
@@ -235,8 +217,9 @@ export function createTabsSwipe(options: TabsSwipeOptions): TabsSwipeHandle {
 
     const dx = event.clientX - current.startX;
     if (current.axis === 'pending') {
-      current.axis = tabsSwipeAxis(dx, event.clientY - current.startY);
-      if (current.axis === 'horizontal' && !lock(current, dx)) current.axis = 'vertical';
+      current.axis = swipeAxis(dx, event.clientY - current.startY);
+      if (current.axis === 'horizontal' && (swipeClaimed(event) || !lock(current, dx)))
+        current.axis = 'vertical';
     }
     if (current.axis !== 'horizontal') return;
 
@@ -253,7 +236,7 @@ export function createTabsSwipe(options: TabsSwipeOptions): TabsSwipeHandle {
     const style = view.getComputedStyle(element);
     const edge = cssPixels(style.getPropertyValue('--_swipe-edge'), element, style) ?? DEFAULT_EDGE;
     if (current.startX < edge || current.startX > view.innerWidth - edge) return false;
-    if (tabsSwipeHeld(current.target, element, dx)) return false;
+    if (swipeHeld(current.target, element, dx)) return false;
 
     const width = element.getBoundingClientRect().width;
     if (width <= 0) return false;
@@ -337,7 +320,7 @@ export function createTabsSwipe(options: TabsSwipeOptions): TabsSwipeHandle {
       current.samples.push({ time: event.timeStamp, x: event.clientX });
     }
     const dx = event.clientX - current.startX;
-    const speed = tabsSwipeSpeed(current.samples, event.timeStamp);
+    const speed = swipeSpeed(current.samples, event.timeStamp);
     const neighbour = dx < 0 ? current.toLeft : current.toRight;
     const value = neighbour?.getAttribute('data-value') ?? null;
 
@@ -458,14 +441,6 @@ export function createTabsSwipe(options: TabsSwipeOptions): TabsSwipeHandle {
   return { attach, show, destroy };
 }
 
-/** The axis a move has taken, once it has gone `TABS_SWIPE_LOCK_DISTANCE` pixels. */
-export function tabsSwipeAxis(dx: number, dy: number): TabsSwipeAxis {
-  if (Math.hypot(dx, dy) < TABS_SWIPE_LOCK_DISTANCE) return 'pending';
-  const angle = (Math.atan2(Math.abs(dy), Math.abs(dx)) * 180) / Math.PI;
-
-  return angle < TABS_SWIPE_LOCK_ANGLE ? 'horizontal' : 'vertical';
-}
-
 /**
  * Where the surface stands for a finger `dx` pixels from its start: with the
  * finger while there is a tab that way, and behind it past the last one.
@@ -488,16 +463,6 @@ export function tabsSwipeCommits(dx: number, speed: number, width: number): bool
   );
 }
 
-/** Pixels a millisecond over the last `SPEED_WINDOW` milliseconds before `now`. */
-export function tabsSwipeSpeed(samples: readonly TabsSwipeSample[], now: number): number {
-  const recent = samples.filter((sample) => now - sample.time <= SPEED_WINDOW);
-  const first = recent[0];
-  const last = recent.at(-1);
-  if (first === undefined || last === undefined || last.time <= first.time) return 0;
-
-  return (last.x - first.x) / (last.time - first.time);
-}
-
 /** The first enabled tab `step` places from the selected one, with no wrapping. */
 export function tabsSwipeNeighbour(
   tabs: readonly HTMLElement[],
@@ -513,47 +478,6 @@ export function tabsSwipeNeighbour(
   }
 
   return null;
-}
-
-/**
- * Whether content between the pressed element and the surface owns a
- * horizontal move: a field, a carousel, a slider, an opt-out, or a scroller
- * that can still scroll the way the finger goes.
- */
-export function tabsSwipeHeld(
-  target: EventTarget | null,
-  surface: HTMLElement,
-  dx: number,
-): boolean {
-  if (!(target instanceof Element)) return false;
-
-  const held = target.closest(HELD_SELECTOR);
-  if (held !== null && surface.contains(held)) return true;
-
-  for (
-    let node: Element | null = target;
-    node !== null && node !== surface;
-    node = node.parentElement
-  ) {
-    if (scrollsToward(node, dx)) return true;
-  }
-
-  return false;
-}
-
-/** A finger moving left brings the content's right side into view. */
-function scrollsToward(element: Element, dx: number): boolean {
-  const range = element.scrollWidth - element.clientWidth;
-  if (range <= 0) return false;
-
-  const style = element.ownerDocument.defaultView?.getComputedStyle(element);
-  if (style === undefined || !/^(auto|scroll|overlay)$/.test(style.overflowX)) return false;
-
-  const rtl = style.direction === 'rtl';
-  const least = rtl ? -range : 0;
-  const most = rtl ? 0 : range;
-
-  return dx < 0 ? element.scrollLeft < most - 1 : element.scrollLeft > least + 1;
 }
 
 /** A length a theme may write in `px` or `rem`, in pixels; null when it is neither. */
@@ -594,31 +518,4 @@ function clearMarker(element: HTMLElement) {
   element.style.removeProperty('translate');
   element.style.removeProperty('scale');
   element.style.removeProperty('transform-origin');
-}
-
-/** A horizontal swipe the family took is not also a scroll. */
-function holdTouch(event: TouchEvent) {
-  if (event.cancelable) event.preventDefault();
-}
-
-/**
- * The click a swipe's release can produce lands on whatever was under the
- * finger. The next one made by a pointer is swallowed; the next press ends
- * the wait, and a click from the keyboard reports no detail and passes.
- */
-function swallowNextClick(doc: Document): () => void {
-  const swallow = (event: MouseEvent) => {
-    if (event.detail === 0) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    release();
-  };
-  const release = () => {
-    doc.removeEventListener('click', swallow, true);
-    doc.removeEventListener('pointerdown', release, true);
-  };
-  doc.addEventListener('click', swallow, true);
-  doc.addEventListener('pointerdown', release, true);
-
-  return release;
 }

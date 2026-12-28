@@ -42,7 +42,28 @@ test('is one row whose regions are parts rather than families', () => {
     'end',
     'meta',
     'actions',
+    'swipe',
+    'swipe-action',
   ]);
+});
+
+/**
+ * A drag is a shortcut on a touch screen. WCAG 2.2 SC 2.5.7 asks for a way without one, and a
+ * reader with a keyboard, a mouse or a screen reader has no other.
+ */
+test('never makes the swipe the only way to an action', () => {
+  assert.match(contract.swipe.alternative, /`actions`/);
+  assert.match(contract.swipe.alternative, /every width/);
+  assert.match(contract.swipe.closed, /inert/);
+  assert.deepEqual(contract.swipe.pointers, ['touch', 'pen']);
+});
+
+test('has one handler per swipe action, whichever way it is reached', () => {
+  assert.match(contract.swipe.activation, /click/);
+  assert.deepEqual(contract.swipe.sides, ['start', 'end']);
+  assert.equal(contract.stateModel.open.on, 'swipe');
+  for (const reason of ['swipe', 'select', 'outsidePress', 'escape', 'scroll'])
+    assert.ok(contract.stateModel.open.reasons.includes(reason), reason);
 });
 
 /**
@@ -194,16 +215,19 @@ test('declares what it can refuse, and no value it cannot hold', () => {
     'size',
     'disabled',
     'loading',
+    'open',
     'wiring',
   ]);
   assert.ok(!contract.members.listItem.capabilities.includes('content'));
   for (const capability of MUTABLE_CAPABILITIES) {
+    /* The one value it holds is the swipe's: which strip of actions is out. */
+    if (capability === 'open') continue;
     assert.ok(
       !contract.members.listItem.capabilities.includes(capability),
       `list-item claims the mutable capability ${capability}`,
     );
   }
-  assert.ok(!('stateModel' in contract));
+  assert.deepEqual(Object.keys(contract.stateModel), ['open']);
 });
 
 /** A row inherits from its set, and its own prop still wins. */
@@ -237,5 +261,11 @@ test('names one reference page, covering the three content elements', () => {
     'content',
     'composition',
     'keyboard',
+    'swipe',
+    'swipe-full',
+    'swipe-open',
+    'swipe-cards',
+    'swipe-states',
+    'swipe-custom',
   ]);
 });
