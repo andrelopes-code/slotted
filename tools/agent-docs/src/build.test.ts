@@ -4,11 +4,14 @@ import { join, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildDocs } from './build.ts';
+import { buildDocs, type BuildResult } from './build.ts';
 import { loadContent } from './content.ts';
+import { loadFoundations } from './foundations.ts';
 import { nonEnglishProse, nonEnglishSnippets } from './language-report.ts';
 import { loadFamilies } from './load.ts';
 import { THEME_SCOPE } from './skills.ts';
+import { PACKAGE_DIR, readSurface } from './surface.ts';
+import type { Binding } from './types.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const contracts = readdirSync(join(root, 'specs/components'), { withFileTypes: true })
@@ -24,6 +27,16 @@ describe('loadFamilies', () => {
     expect(Object.keys(field.docs)).toContain('field');
     expect(field.tokens).toContain('--slotted-field-label-inline-size');
     expect(field.examples.map((example) => example.id)).toContain('basic');
+  });
+
+  it('reads what the public page says about the family and about each example', async () => {
+    const families = await loadFamilies('react', root);
+    const select = families.find((family) => family.contract.family === 'select')!;
+
+    expect(select.page?.description).toMatch(/opens a list of options/);
+    expect(select.examples.find((example) => example.id === 'search')?.text?.title).toBe(
+      'Searching long lists',
+    );
   });
 
   it('a family without a tokens file loads with no tokens', async () => {
@@ -74,6 +87,22 @@ describe('nonEnglishSnippets', () => {
 });
 
 describe('nonEnglishProse', () => {
+  it('reads the text of the public page too', () => {
+    const base = family('Sets the fields.');
+    // language: pt-BR
+    const text = 'Os campos filtráveis, um por chave do registo';
+    // language: en-US
+    const page = { description: text, sections: [{ title: 'Usage', text }] };
+    const example = { id: 'a', fileName: 'a.tsx', language: 'tsx' as const, source: '' };
+    const examples = [{ ...example, text: { title: 'A', note: text } }];
+
+    expect(nonEnglishProse([{ ...base, page, examples }]).map((entry) => entry.location)).toEqual([
+      'page description',
+      'page section Usage',
+      'example a note',
+    ]);
+  });
+
   const family = (description: string) => ({
     binding: 'react' as const,
     contract: {
@@ -123,10 +152,8 @@ describe('nonEnglishProse', () => {
 
 describe('buildDocs', () => {
   it('writes one Markdown and one JSON file per contract, the index and the snippet, identically twice', async () => {
-    const a = mkdtempSync(join(tmpdir(), 'docs-'));
-    const b = mkdtempSync(join(tmpdir(), 'docs-'));
-    const result = await buildDocs({ binding: 'react', root, out: a });
-    await buildDocs({ binding: 'react', root, out: b });
+    const { out: a, result } = await docsOf('react');
+    const { out: b } = await freshDocs('react');
 
     // The directories (guidelines/, skills/) have their own test below.
     const files = readdirSync(a, { withFileTypes: true })
@@ -151,24 +178,67 @@ describe('buildDocs', () => {
       expect(readFileSync(join(b, file), 'utf8'), file).toBe(readFileSync(join(a, file), 'utf8'));
     }
   });
+  it.each(['react', 'angular'] as const)(
+    'names every export of every %s family on its page',
+    async (binding) => {
+      const { out } = await docsOf(binding);
+      const surface = readSurface(PACKAGE_DIR(root, binding));
+
+      const missing = contracts.flatMap((family) => {
+        const page = ['', '.props', '.events', '.anatomy', '.exports']
+          .map((part) => join(out, `${family}${part}.md`))
+          .filter((path) => existsSync(path))
+          .map((path) => readFileSync(path, 'utf8'))
+          .join('\n');
+
+        return surface
+          .get(`@slotted/${binding}/${family}`)!
+          .filter(({ name }) => !page.includes(name))
+          .map(({ name }) => `${family}: ${name}`);
+      });
+
+      expect(missing).toEqual([]);
+    },
+  );
+  it('names the utilities, the foundations and the choosing guide in the index and the snippet', async () => {
+    const { out } = await docsOf('react');
+    const [index, snippet] = ['index.md', 'AGENTS.snippet.md'].map((file) =>
+      readFileSync(join(out, file), 'utf8'),
+    );
+
+    for (const file of [
+      'utilities/index.md',
+      'utilities/core-date.md',
+      'foundations/setup.md',
+      'guidelines/choosing.md',
+    ])
+      expect(existsSync(join(out, file)), file).toBe(true);
+    for (const path of ['utilities/index.md', 'guidelines/choosing.md']) {
+      expect(index).toContain(`./${path}`);
+      expect(snippet).toContain(`/${path}`);
+    }
+    for (const { name } of loadFoundations(root, 'react'))
+      expect(index).toContain(`./foundations/${name}.md`);
+  });
   it('tells a React agent that a router link is drawn only through a family render prop', async () => {
-    const out = mkdtempSync(join(tmpdir(), 'docs-'));
-    await buildDocs({ binding: 'react', root, out });
+    const { out } = await docsOf('react');
 
     expect(readFileSync(join(out, 'AGENTS.snippet.md'), 'utf8')).toContain(
       "A router's link is never drawn on its own, only as what a family's `render` returns: `Link` for a link.",
     );
   });
   it('writes the guidelines and the skills, identically twice, the same text in both bindings but the package', async () => {
-    const react = mkdtempSync(join(tmpdir(), 'docs-'));
-    const again = mkdtempSync(join(tmpdir(), 'docs-'));
-    const angular = mkdtempSync(join(tmpdir(), 'docs-'));
-    await buildDocs({ binding: 'react', root, out: react });
-    await buildDocs({ binding: 'react', root, out: again });
-    await buildDocs({ binding: 'angular', root, out: angular });
+    const { out: react } = await docsOf('react');
+    const { out: again } = await freshDocs('react');
+    const { out: angular } = await docsOf('angular');
 
     const content = loadContent(root);
-    const guidelines = ['README.md', 'index.md', ...content.topics.map((topic) => topic.file)];
+    const guidelines = [
+      'README.md',
+      'choosing.md',
+      'index.md',
+      ...content.topics.map((topic) => topic.file),
+    ];
     expect(readdirSync(join(react, 'guidelines')).sort()).toEqual([...guidelines].sort());
     const skills = [
       'skills/index.md',
@@ -219,6 +289,22 @@ describe('the reference docs of every family', () => {
     },
   );
 });
+
+/** One build of each binding, shared by the tests that only read it. */
+const built = new Map<Binding, ReturnType<typeof freshDocs>>();
+
+function docsOf(binding: Binding): ReturnType<typeof freshDocs> {
+  const docs = built.get(binding) ?? freshDocs(binding);
+  built.set(binding, docs);
+
+  return docs;
+}
+
+async function freshDocs(binding: Binding): Promise<{ out: string; result: BuildResult }> {
+  const out = mkdtempSync(join(tmpdir(), 'docs-'));
+
+  return { out, result: await buildDocs({ binding, root, out }) };
+}
 
 /** A shell other families are built on has a contract and no reference. */
 function isInternal(family: string): boolean {

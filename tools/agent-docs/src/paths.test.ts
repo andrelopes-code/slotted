@@ -11,12 +11,13 @@ const root = resolve(import.meta.dirname, '../../..');
 
 /**
  * A path the text names: a code span ending in `.md` with a directory in it.
- * A span holding `<…>` is a pattern the reader fills (`<family>.md`), not a path.
+ * A span holding `<…>` is a pattern the reader fills (`<family>.md`), not a path,
+ * and one under a dot directory (`.github/…`) is a file of the application.
  */
 function pathsIn(text: string): string[] {
   return [...text.matchAll(/`([^`\s]+\.md)`/g)]
     .map(([, path]) => path!)
-    .filter((path) => path.includes('/') && !path.includes('<'));
+    .filter((path) => path.includes('/') && !path.includes('<') && !/^\.\w/.test(path));
 }
 
 /** Every Markdown file under `dir`, relative to it. */

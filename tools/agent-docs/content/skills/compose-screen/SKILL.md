@@ -51,7 +51,8 @@ topics.
 
 ## 4. Read each family before writing beside it
 
-For each family the screen uses, read `{{docsDir}}/<family>.md` — its anatomy,
+When two families fit a part of the screen, `{{docsDir}}/guidelines/choosing.md`
+says which. For each family the screen uses, read `{{docsDir}}/<family>.md` — its anatomy,
 its slots, its axes (CP-01). When the family names a slot for an element, the
 element stands in that slot.
 

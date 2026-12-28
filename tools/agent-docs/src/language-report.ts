@@ -136,6 +136,13 @@ function proseOf(family: Omit<FamilyInput, 'verdicts'>): [string, string][] {
       for (const snippet of docs.snippets ?? [])
         entries.push([`${member} example ${snippet.id} title`, snippet.label]);
   }
+  if (family.page !== undefined) {
+    entries.push(['page description', family.page.description]);
+    for (const section of family.page.sections)
+      entries.push([`page section ${section.title}`, section.text]);
+  }
+  for (const example of family.examples)
+    if (example.text !== undefined) entries.push([`example ${example.id} note`, example.text.note]);
   return entries;
 }
 

@@ -4,6 +4,7 @@ import { basename, extname, join } from 'node:path';
 import type { ReferenceDocs } from '@slotted/storybook-workbench';
 import { runnerImport } from 'vite';
 
+import { loadSitePage, type SitePage } from './site-pages.ts';
 import type { Binding, ContractInput, FamilyInput, SiteExample } from './types.ts';
 
 const DOCS_GLOB: Readonly<Record<Binding, string>> = {
@@ -70,18 +71,29 @@ function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, 'utf8')) as T;
 }
 
-function siteExamples(root: string, binding: Binding, family: string): SiteExample[] {
+function siteExamples(
+  root: string,
+  binding: Binding,
+  family: string,
+  page: SitePage | undefined,
+): SiteExample[] {
   const dir = join(root, 'apps/docs/examples', binding, family);
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((file) => /\.(tsx|ts)$/.test(file))
     .sort()
-    .map((file) => ({
-      id: basename(file, extname(file)),
-      fileName: file,
-      language: EXAMPLE_LANGUAGE[binding],
-      source: readFileSync(join(dir, file), 'utf8'),
-    }));
+    .map((file) => {
+      const id = basename(file, extname(file));
+      const text = page?.examples.get(id);
+
+      return {
+        id,
+        fileName: file,
+        language: EXAMPLE_LANGUAGE[binding],
+        source: readFileSync(join(dir, file), 'utf8'),
+        ...(text === undefined ? {} : { text }),
+      };
+    });
 }
 
 export async function loadFamilies(
@@ -109,13 +121,15 @@ export async function loadFamilies(
     const docs = docsByFamily.get(family);
     if (docs === undefined)
       throw new Error(`${family} has a contract and no ${binding} reference module`);
+    const page = loadSitePage(root, family);
     const tokensPath = join(root, 'packages/styles/src', family, `${family}.tokens.json`);
     return {
       binding,
       contract,
       docs,
       tokens: existsSync(tokensPath) ? readJson<string[]>(tokensPath) : [],
-      examples: siteExamples(root, binding, family),
+      examples: siteExamples(root, binding, family, page),
+      ...(page === undefined ? {} : { page }),
     };
   });
 }

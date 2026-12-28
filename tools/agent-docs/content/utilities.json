@@ -1,0 +1,150 @@
+{
+  "groups": [
+    {
+      "title": "Language and theme",
+      "modules": {
+        "@slotted/react/i18n": "Sets the locale and the catalogs of a subtree, and reads the locale and the words in force.",
+        "@slotted/angular/i18n": "Sets the locale and the catalogs of an application or a component, and reads the locale and the words in force.",
+        "@slotted/core/i18n": "The messages of each family, the shape of a catalog, and the translator behind both bindings.",
+        "@slotted/core/i18n/pt-BR": "The Brazilian Portuguese catalog, as `PT_BR`.",
+        "@slotted/react/theme": "Gives one region its own theme, scheme, density, corners or seeds.",
+        "@slotted/angular/theme": "Gives one region its own theme, scheme, density, corners or seeds."
+      }
+    },
+    {
+      "title": "Format a value",
+      "modules": {
+        "@slotted/core/currency": "Writes and reads money in a currency and a locale, in major or minor units.",
+        "@slotted/core/number": "Writes a number or a signed change in a locale, and snaps a number to a step.",
+        "@slotted/core/count": "Writes a count with a ceiling, such as `99+`, and plays one count up to another.",
+        "@slotted/core/timeline": "Writes a timestamp, absolute or relative to now, in a locale and a time zone.",
+        "@slotted/core/timer": "Starts, pauses and reads a countdown or a stopwatch, and writes it as digits or words.",
+        "@slotted/core/upload": "Writes a file size and a duration, names the kind of a file, and runs an upload with progress.",
+        "@slotted/core/identity": "Joins names in a locale, takes the initials of a name, and gives a name a constant tone.",
+        "@slotted/core/text": "Cuts a long text in its middle, and splits a text into the characters a reader sees.",
+        "@slotted/core/rating": "Writes a rating and a share, and summarizes a set of ratings.",
+        "@slotted/core/sparkline": "`linearScale` places marks on one axis; the other functions lay out and describe a sparkline."
+      }
+    },
+    {
+      "title": "Dates",
+      "modules": {
+        "@slotted/core/date": "Dates and times with no time zone: parse, compare, add, format, and the ranges, presets and week numbers of the date families.",
+        "@slotted/core/recurrence": "Reads and writes an RRULE, and lists the dates it gives in a range."
+      }
+    },
+    {
+      "title": "Collections and queries",
+      "modules": {
+        "@slotted/core/grid": "The columns, the query and the data source of `data-grid`: filter, sort, group, aggregate and page rows, in memory or on a server.",
+        "@slotted/core/filter": "The filter that `filter-bar`, `table` and `data-grid` share: build it, describe it in words, serialize it and match a record.",
+        "@slotted/core/collection": "Filters and ranks options by a typed text in a locale, and windows a long list.",
+        "@slotted/core/highlight": "Finds the spans of a text that a query matched, ignoring case and accents.",
+        "@slotted/core/pagination": "Counts pages, keeps a page number in range and gives the range a page covers.",
+        "@slotted/core/data-list": "The records of `data-list` as sections, its sort in words and the text of a field.",
+        "@slotted/core/transfer": "Moves and reorders the keys of two lists.",
+        "@slotted/core/outline": "Collects the headings of an element as a tree, with an id for each."
+      }
+    },
+    {
+      "title": "Text a person types",
+      "modules": {
+        "@slotted/core/mask": "Masks an input as it is typed, with presets for cards, IBAN and Brazilian documents, and checks CPF, CNPJ and IBAN.",
+        "@slotted/core/phone": "Countries, masks and validity of phone numbers, and their E.164 form.",
+        "@slotted/core/otp": "Cleans a one-time code and says which box the caret is in.",
+        "@slotted/core/tags": "Splits, judges and joins the values of a tags input.",
+        "@slotted/core/mentions": "Reads, writes and filters mentions in a textarea.",
+        "@slotted/core/form": "Collects, merges and orders field errors, says which fields changed, and guards leaving a form with changes.",
+        "@slotted/core/wizard": "Moves between the steps of a form, and stores and restores a draft.",
+        "@slotted/core/dictation": "Turns speech into text where the browser supports it.",
+        "@slotted/core/files": "Checks files against an `accept` list and splits a selection into kept and refused."
+      }
+    },
+    {
+      "title": "Content",
+      "modules": {
+        "@slotted/core/markdown": "Parses Markdown for `markdown`, closes a text that is still arriving and refuses unsafe addresses.",
+        "@slotted/core/code": "Turns the tokens of Prism or Shiki into the lines `code-block` draws.",
+        "@slotted/core/text-stream": "Splits a text that arrives in pieces into settled and new words.",
+        "@slotted/core/chart-echarts": "Loads the chart engine before the first chart mounts.",
+        "@slotted/core/glyph": "The names and the paths of the glyphs `icon` draws.",
+        "@slotted/core/color": "Parses, converts and formats a color, and measures the contrast of two."
+      }
+    },
+    {
+      "title": "Keyboard, focus and clipboard",
+      "modules": {
+        "@slotted/react/roving-focus": "One tab stop over a list or a grid the application draws itself, moved by the arrow keys.",
+        "@slotted/core/focus": "The same without React: arrow keys over a list, a grid or a radio group, and a focus trap.",
+        "@slotted/core/keys": "Reads a shortcut such as `Mod+K` and matches it against a keyboard event, per platform.",
+        "@slotted/core/commands": "Ranks commands by a typed text and keeps the recent ones.",
+        "@slotted/core/typeahead": "Collects the letters typed over a list into one search.",
+        "@slotted/core/clipboard": "Writes a text to the clipboard and says whether it got there."
+      }
+    },
+    {
+      "title": "Behavior of an element of your own",
+      "modules": {
+        "@slotted/core/positioner": "Places a floating element beside an anchor and keeps it in the viewport.",
+        "@slotted/core/portal": "Sets where every overlay of the application renders.",
+        "@slotted/core/dismissable-layer": "Closes a layer on Escape or on a press outside, and locks the page's scroll.",
+        "@slotted/core/presence": "Keeps an element in the document until its exit animation ends.",
+        "@slotted/core/live-announcer": "Says a message to a screen reader.",
+        "@slotted/core/drag": "Drags items between containers by pointer, touch or keyboard.",
+        "@slotted/core/scroll-spy": "Says which section of a page is current as it scrolls.",
+        "@slotted/core/scroll-direction": "Says when a page starts to scroll up or down.",
+        "@slotted/core/sticky-header": "Says when a sticky element is stuck.",
+        "@slotted/core/overflow": "Says what fits in a row, collapses the rest and marks which edges still scroll.",
+        "@slotted/core/measure": "Clamps and rounds numbers, names a size class, and follows an element's width or the on-screen keyboard.",
+        "@slotted/core/ticker": "Calls a function once at an instant, with one timer for the page.",
+        "@slotted/core/tree-branches": "Draws the branch lines of rows that carry a level.",
+        "@slotted/core/loading": "Delays a loading indicator, holds it for a minimum time and varies placeholder widths."
+      }
+    },
+    {
+      "title": "The logic of one family",
+      "modules": {
+        "@slotted/core/chart": "The series, the scales and the spoken summary of `chart`.",
+        "@slotted/core/event-calendar": "The occurrences and the layout of `event-calendar`.",
+        "@slotted/core/entity-picker": "The search, the cache and the names of the records of `entity-picker`.",
+        "@slotted/core/cascader": "The columns, the search and the selection of `cascader`.",
+        "@slotted/core/dashboard-grid": "The layout of `dashboard-grid`: move, resize, serialize and parse it.",
+        "@slotted/core/import-export-center": "The jobs of `import-export-center`: their outcome, their controls and their time left.",
+        "@slotted/core/toast": "The store behind `toast`, for a queue outside a component.",
+        "@slotted/core/tour": "The steps and the targets of `tour`.",
+        "@slotted/core/tracker": "The blocks of `tracker`: group them, name them and take the worst status.",
+        "@slotted/core/session-timeout": "The session watch of `session-timeout`, for a warning the application draws.",
+        "@slotted/core/fullscreen": "Enters and leaves full screen, and says whether the browser allows it.",
+        "@slotted/core/media-viewer": "The kind of a file and the zoom of `media-viewer`.",
+        "@slotted/core/meter": "The ratio, the tone and the spoken value of `meter`.",
+        "@slotted/core/progress": "The ratio and the spoken value of `progress-indicator`.",
+        "@slotted/core/steps": "The status of a step and whether a reader may go to it, for `stepper`.",
+        "@slotted/core/carousel": "The pages and the rotation of `carousel`.",
+        "@slotted/core/tabs": "The swipe between the panels of `tabs`.",
+        "@slotted/core/swipe": "The swipe that pulls the actions of a `list-item` out.",
+        "@slotted/core/tab-bar": "The current mark of `tab-bar`.",
+        "@slotted/core/slider": "The values, the thumbs and the fractions of `slider`.",
+        "@slotted/core/scroll-wheel": "The options and the settling of `scroll-wheel`.",
+        "@slotted/core/rolling-number": "The digits and the direction of `rolling-number`.",
+        "@slotted/core/message-scroller": "The scrolling of `message-scroller`.",
+        "@slotted/core/navigation-menu": "The hover intent and the panel geometry of `navigation-menu`.",
+        "@slotted/core/floating-panel": "The place of `floating-panel` in the viewport.",
+        "@slotted/core/inline-edit": "The editor of `inline-edit`: its focus, its save and its cancel.",
+        "@slotted/core/sensitive": "The mosaic of `sensitive`.",
+        "@slotted/core/disclosure": "The open values of `accordion`."
+      }
+    },
+    {
+      "title": "Machinery of the components",
+      "modules": {
+        "@slotted/react/press-selection": "The press and drag selection the list families share.",
+        "@slotted/angular/picker-panel": "The panel the date and time pickers draw.",
+        "@slotted/core/state": "A value that is controlled or uncontrolled, and the reason it changed.",
+        "@slotted/core/selector-key": "The attributes a component writes for its stylesheet.",
+        "@slotted/core/caret-rect": "The place of the caret in a textarea.",
+        "@slotted/core/pointer-intent": "Whether a pointer is heading to a submenu.",
+        "@slotted/core/extent": "The stops and the drag of a bottom sheet and of a resizable pane."
+      }
+    }
+  ]
+}

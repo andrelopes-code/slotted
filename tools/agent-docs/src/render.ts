@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import type { ReferenceDocs } from '@slotted/storybook-workbench';
 
 import type { Content } from './content.ts';
+import { EXPORTS_TEXT, unlistedExports, unlistedProps } from './exports.ts';
+import type { Foundation } from './foundations.ts';
 import { cell, code, fence, table } from './markdown.ts';
 import { renderContent, type Skill } from './skills.ts';
 import {
@@ -23,11 +25,14 @@ export const FIXED_TEXT = {
   sections: [
     'Import',
     'Minimal example',
+    'Usage',
     'Anatomy',
     'Props',
     'Events',
+    EXPORTS_TEXT.props,
     'Axes and defaults',
     'Rules',
+    EXPORTS_TEXT.exports,
     'Tokens',
     'Examples',
   ],
@@ -37,6 +42,7 @@ export const FIXED_TEXT = {
     props: ['Name', 'Type', 'Default', 'Applies to', 'Description'],
     events: ['Name', 'Payload', 'When'],
     axes: ['Axis', 'Values', 'Default'],
+    unlistedProps: EXPORTS_TEXT.header,
   },
   required: { true: 'yes', false: 'no' },
   none: '—',
@@ -103,8 +109,8 @@ function blocks(input: FamilyInput): Block[] {
         result.push({
           id: entry.id,
           key: `site:${replacement.id}`,
-          title: entry.title,
-          note: entry.note,
+          title: replacement.text?.title ?? entry.title,
+          note: joinedNote(replacement.text?.note, entry.note),
           language: replacement.language,
           source: replacement.source,
           verdict: verdict(`site:${replacement.id}`),
@@ -128,14 +134,21 @@ function blocks(input: FamilyInput): Block[] {
     result.push({
       id: example.id,
       key: `site:${example.id}`,
-      title: example.fileName,
-      note: null,
+      title: example.text?.title ?? example.fileName,
+      note: example.text?.note ?? null,
       language: example.language,
       source: example.source,
       verdict: verdict(`site:${example.id}`),
     });
   }
   return result;
+}
+
+/** The page of the site says what to see; the note of the scene says what the family does. */
+function joinedNote(page: string | undefined, scene: string | null): string | null {
+  const notes = new Set([page, scene].filter((note) => note !== undefined && note !== null));
+
+  return notes.size === 0 ? null : [...notes].join('\n\n');
 }
 
 function minimal(all: readonly Block[]): Block | undefined {
@@ -225,6 +238,24 @@ function header(input: FamilyInput): string[] {
   ];
 }
 
+/** What the family is for, on its own page only: a linked file repeats the one-line header. */
+function descriptionLines(input: FamilyInput): string[] {
+  const { description = '' } = input.page ?? {};
+
+  return description === '' ? [] : [description, ''];
+}
+
+function usageSection(input: FamilyInput): string[] {
+  const { sections = [] } = input.page ?? {};
+  if (sections.length === 0) return [];
+
+  return [
+    '## Usage',
+    '',
+    ...sections.flatMap((section) => [`### ${section.title}`, '', section.text, '']),
+  ];
+}
+
 function examplesBody(examples: readonly Block[]): string[] {
   return examples.flatMap((block) => [
     `### ${block.title}`,
@@ -245,10 +276,11 @@ function sectionOf(title: string, lines: string[]): Section {
 
 /**
  * The sections that move to a linked file, in this order, until the page fits
- * its budget: the examples first, then the reference tables, largest kind first.
+ * its budget: the examples first, then the exports no table names, then the reference
+ * tables, largest kind first.
  * Nothing is truncated.
  */
-const SPILL_ORDER = ['Examples', 'Props', 'Events', 'Anatomy'] as const;
+const SPILL_ORDER = ['Examples', EXPORTS_TEXT.exports, 'Props', 'Events', 'Anatomy'] as const;
 
 function finish(lines: readonly string[]): string {
   return `${lines.join('\n').trimEnd()}\n`;
@@ -277,6 +309,7 @@ export function renderFamily(input: FamilyInput): RenderedFamily {
       title: 'Minimal example',
       lines: first === undefined ? [] : ['## Minimal example', ...blockLines(first), ''],
     },
+    { title: 'Usage', lines: usageSection(input) },
     sectionOf(
       'Anatomy',
       perMember(input, 'Anatomy', (docs) =>
@@ -331,6 +364,7 @@ export function renderFamily(input: FamilyInput): RenderedFamily {
             ),
       ),
     ),
+    { title: EXPORTS_TEXT.props, lines: unlistedProps(input) },
     { title: 'Axes and defaults', lines: axesSection(input) },
     {
       title: 'Rules',
@@ -341,6 +375,7 @@ export function renderFamily(input: FamilyInput): RenderedFamily {
       title: section.title,
       lines: [`## ${section.title}`, '', ...section.items.map((item) => `- ${cell(item)}`), ''],
     })),
+    { title: EXPORTS_TEXT.exports, lines: unlistedExports(input) },
     {
       title: 'Tokens',
       lines: input.tokens.length === 0 ? [] : ['## Tokens', '', codeList(input.tokens), ''],
@@ -356,14 +391,21 @@ export function renderFamily(input: FamilyInput): RenderedFamily {
   ].filter((section) => section.lines.length > 0);
 
   const files: { path: string; content: string }[] = [];
-  const page = () => [...header(input), ...sections.flatMap((section) => section.lines)];
+  const page = () => [
+    ...header(input),
+    ...descriptionLines(input),
+    ...sections.flatMap((section) => section.lines),
+  ];
   for (const title of SPILL_ORDER) {
     if (size(page()) <= BUDGETS.family) break;
     const section = sections.find((candidate) => candidate.title === title);
     if (section === undefined) continue;
-    const linked = `${family}.${title.toLowerCase()}.md`;
+    const linked = `${family}.${title.split(' ').at(-1)!.toLowerCase()}.md`;
     files.push({ path: linked, content: finish([...header(input), ...section.lines]) });
     section.lines = [`## ${title}`, '', `See [${linked}](./${linked}).`, ''];
+    /* The page is what an agent reads first: an example it does not name is not looked for. */
+    if (title === 'Examples')
+      section.lines.push(...examples.map((block) => `- ${block.title}`), '');
   }
   if (size(page()) > BUDGETS.family) {
     throw new BudgetError(
@@ -403,11 +445,12 @@ export function renderIndex(
   inputs: readonly FamilyInput[],
   binding: Binding,
   content: Content,
+  foundations: readonly Foundation[],
 ): string {
   const lines = [
     `# Slotted for ${FIXED_TEXT.bindingTitle[binding]}`,
     '',
-    'Each family is documented in `./<family>.md`.',
+    'Each family is documented in `./<family>.md`. Two families fit the task: `./guidelines/choosing.md`.',
     '',
   ];
   for (const group of GROUPS) {
@@ -422,6 +465,14 @@ export function renderIndex(
     );
   }
   lines.push(
+    '## Utilities',
+    '',
+    'Formatting, dates, queries, masks, focus and the language and theme of a region, by task: `./utilities/index.md`. Read it before writing a helper.',
+    '',
+    '## Foundations',
+    '',
+    ...foundations.map(({ name, description }) => `- \`./foundations/${name}.md\`: ${description}`),
+    '',
     '## Tokens',
     '',
     'What each theme token is for, with its default value: `./tokens.md`.',
@@ -482,6 +533,7 @@ export function renderFamilyJson(input: FamilyInput): Record<string, unknown> {
     ui: input.contract.ui,
     binding: input.binding,
     catalog: input.contract.catalog,
+    description: input.page?.description ?? '',
     axes: input.contract.axes ?? {},
     members: input.contract.members,
     docs: Object.fromEntries(
@@ -497,6 +549,7 @@ export function renderFamilyJson(input: FamilyInput): Record<string, unknown> {
         },
       ]),
     ),
+    exports: input.exports ?? [],
     tokens: input.tokens,
     examples: blocks(input).map(({ id, title, note, language, source, verdict }) => ({
       id,

@@ -27,6 +27,7 @@ const active = new Set(
 const published = [
   ...content.topics.map((topic) => [topic.file, renderTopic(topic)] as const),
   ['README.md', content.readme] as const,
+  ['choosing.md', content.choosing] as const,
   ['tokens.md', renderTokens(loadTokenSource(root))] as const,
   [
     'design-system/README.md',
@@ -36,13 +37,19 @@ const published = [
 ];
 /** What the source may name besides the library: placeholders, docs paths that exist, topic files. */
 const families = [...catalog.names].filter(([, kind]) => kind === 'family').map(([name]) => name);
-const guidelineFiles = ['index.md', 'README.md', ...content.topics.map((topic) => topic.file)];
+const guidelineFiles = [
+  'index.md',
+  'README.md',
+  'choosing.md',
+  ...content.topics.map((topic) => topic.file),
+];
 const local = new Set([
   '{{docsDir}}',
   '{{package}}',
   '{{docsDir}}/<family>.md',
   '{{docsDir}}/index.md',
   '{{docsDir}}/skills/index.md',
+  '{{docsDir}}/utilities/index.md',
   'tokens.md',
   '{{docsDir}}/tokens.md',
   ...families.map((family) => `{{docsDir}}/${family}.md`),

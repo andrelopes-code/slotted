@@ -136,11 +136,11 @@ export interface ChartModel {
 const SLOTS: readonly ChartSlot[] = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /**
- * Slots are assigned in order and never cycled
- * (`docs/token-foundation.md`, Data). A slot a series names is taken out of
- * the sequence before the others are assigned, so naming slot 1 on the third
- * series does not paint the first series the same color. A tone takes no
- * slot, because it says what a series means rather than which one it is.
+ * Gives each series its color: slots are assigned in order and never cycled.
+ * A slot a series names is taken out of the sequence before the others are
+ * assigned, so naming slot 1 on the third series does not paint the first
+ * series the same color. A tone takes no slot, because it says what a series
+ * means rather than which one it is.
  */
 export function assignColors(
   requests: readonly {

@@ -80,6 +80,21 @@ export function agentGuideline(binding: AgentBinding, page: string): string {
   return readFileSync(resolve(docsDir(binding), 'guidelines', `${page}.md`), 'utf8');
 }
 
+/** The pages of the modules that are no component: `utilities/*.md`, the index among them. */
+export function agentUtilities(binding: AgentBinding): string[] {
+  const dir = resolve(docsDir(binding), 'utilities');
+  return existsSync(dir)
+    ? readdirSync(dir)
+        .filter((file) => file.endsWith('.md'))
+        .map((file) => file.slice(0, -'.md'.length))
+        .sort()
+    : [];
+}
+
+export function agentUtility(binding: AgentBinding, page: string): string {
+  return readFileSync(resolve(docsDir(binding), 'utilities', `${page}.md`), 'utf8');
+}
+
 /** The product skills a binding ships: `skills/<name>/SKILL.md`. */
 export function agentSkills(binding: AgentBinding): string[] {
   const dir = resolve(docsDir(binding), 'skills');

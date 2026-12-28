@@ -1,3 +1,4 @@
+import { EXPORTS_TEXT } from './exports.ts';
 import { FIXED_TEXT } from './render.ts';
 import type { FamilyInput } from './types.ts';
 
@@ -56,6 +57,22 @@ function fragments(text: string): string[] {
   return spans.length > 0 ? spans.map((match) => match[2]!) : [text];
 }
 
+/** The code spans of a generated line and the text around them, when it has a known form. */
+function listed(line: string): string[] | undefined {
+  const names = new RegExp(`^(?:${EXPORTS_TEXT.undescribed}|${EXPORTS_TEXT.types}): (.+)\\.$`);
+  const shared = /^Props of \[([a-z0-9-]+)\]\(\.\/\1\.md\) on (`[^`]+`): (.+)\.$/;
+  const exported = /^- (`[^`]+`)(?:, selector (`[^`]+`))? — (.+)$/;
+
+  return (names.exec(line) ?? shared.exec(line) ?? exported.exec(line))
+    ?.slice(1)
+    .filter((part) => part !== undefined);
+}
+
+/** A cell that joins several values with commas: the components a prop applies to. */
+function joined(text: string, strings: TraceStrings): boolean {
+  return text.split(', ').every((part) => strings.values.has(part));
+}
+
 function traceable(text: string, strings: TraceStrings): boolean {
   return fragments(text).every((fragment) => strings.values.has(normalize(fragment)));
 }
@@ -85,6 +102,9 @@ export function untraceableLines(content: string, strings: TraceStrings): string
       /^See \[([a-z0-9-]+)\.(examples|props|events|anatomy)\.md\]\(\.\/\1\.\2\.md\)\.$/.exec(line);
 
     let ok: boolean;
+    const parts = listed(line);
+    if (parts?.every((part) => traceable(part, strings))) continue;
+
     if (heading !== null) ok = traceable(heading[1]!, strings);
     else if (lead !== null) ok = traceable(lead[1]!, strings) && traceable(lead[2]!, strings);
     else if (angular !== null)
@@ -96,7 +116,9 @@ export function untraceableLines(content: string, strings: TraceStrings): string
         .slice(2, -2)
         .split(/ (?<!\\)\| /)
         .map((value) => value.replace(/\\\|/g, '|'));
-      ok = cells.every((value) => FIXED_CELLS.has(value) || traceable(value, strings));
+      ok = cells.every(
+        (value) => FIXED_CELLS.has(value) || traceable(value, strings) || joined(value, strings),
+      );
     } else ok = traceable(line, strings);
 
     if (!ok) failures.push(line);

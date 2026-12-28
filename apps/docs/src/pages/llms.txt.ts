@@ -24,6 +24,8 @@ export const GET: APIRoute = async () => {
         `${link(family, `/${binding}/components/${family}.md`)}: ${agentSummary(binding, family)}`,
       );
     }
+    lines.push('', `## ${AGENT_BINDING_LABELS[binding]} utilities`, '');
+    lines.push(link('index', `/${binding}/utilities/index.md`));
     lines.push('', `## ${AGENT_BINDING_LABELS[binding]} tokens`, '');
     lines.push(link('tokens', `/${binding}/tokens.md`));
     lines.push('', `## ${AGENT_BINDING_LABELS[binding]} guidelines`, '');

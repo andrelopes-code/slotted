@@ -18,7 +18,13 @@ import { parseSkill } from './skills.ts';
 import { BUDGETS, GROUPS } from './types.ts';
 
 const main = (input = fieldInput) => renderFamily(input).files[0]!.content;
-const NO_CONTENT = { readme: '', topics: [], topicSources: new Map(), skills: new Map() };
+const NO_CONTENT = {
+  readme: '',
+  choosing: '',
+  topics: [],
+  topicSources: new Map(),
+  skills: new Map(),
+};
 
 describe('renderFamily', () => {
   it('writes the fixed sections in order and omits those without data', () => {
@@ -86,6 +92,146 @@ describe('renderFamily', () => {
     expect(content).toContain(fieldInput.examples[0]!.source);
     expect(content).not.toContain('<Field required>…</Field>;');
     expect(content).toContain('### Saying which answers are required');
+  });
+
+  it('titles a site example with the section of its page, not with its scene or its file name', () => {
+    const [necessity] = fieldInput.examples;
+    const text = { title: 'Required fields', note: 'An asterisk marks the label.' };
+    const shown = {
+      ...fieldInput,
+      examples: [
+        { ...necessity!, text },
+        {
+          ...necessity!,
+          id: 'help',
+          fileName: 'help.tsx',
+          text: { title: 'Help', note: 'A hint.' },
+        },
+      ],
+    };
+    const content = main(shown);
+
+    expect(content).toContain(
+      '### Required fields\n\nAn asterisk marks the label.\n\nThe asterisk is the convention.\n',
+    );
+    expect(content).not.toContain('### Saying which answers are required');
+    expect(content).toContain('### Help\n\nA hint.\n');
+    expect(content).not.toContain('help.tsx');
+    expect(untraceableLines(content, collectStrings(shown))).toEqual([]);
+  });
+
+  it('opens with what the family is for, and keeps the sections of its page that show no example', () => {
+    const described = {
+      ...fieldInput,
+      page: {
+        description: 'One labelled control of a form, with its help and its error.',
+        sections: [{ title: 'Field or field group', text: 'A field holds one control.' }],
+      },
+    };
+    const content = main(described);
+
+    expect(content.split('## Import')[0]).toContain(described.page.description);
+    expect(content).toContain(
+      '## Usage\n\n### Field or field group\n\nA field holds one control.\n\n## Anatomy',
+    );
+    expect(untraceableLines(content, collectStrings(described))).toEqual([]);
+  });
+
+  it('lists every export and prop its tables leave out, and none that they name', () => {
+    const hook = { isType: false, props: [] };
+    const exported = {
+      ...fieldInput,
+      exports: [
+        {
+          ...hook,
+          name: 'Field',
+          signature: 'Field',
+          summary: 'The field.',
+          props: [
+            { name: 'size', type: 'FieldSize', summary: 'Documented above.' },
+            { name: 'span', type: "'one' | 'two'", summary: 'How many columns it takes.' },
+          ],
+        },
+        {
+          ...hook,
+          name: 'FieldNote',
+          signature: 'FieldNote',
+          selector: '[slFieldNote]',
+          summary: 'A line under the control.',
+          props: [
+            { name: 'span', type: "'one' | 'two'", summary: 'How many columns it takes.' },
+            { name: 'live', type: 'boolean', summary: '', from: 'inline-message' },
+            { name: 'tone', type: 'Tone', summary: '', from: 'inline-message' },
+          ],
+        },
+        { ...hook, name: 'useField', signature: 'useField(): FieldState', summary: 'Its state.' },
+        { ...hook, name: 'FIELD_GAP', signature: 'FIELD_GAP = 4', summary: '' },
+        { ...hook, name: 'FieldSize', signature: 'FieldSize', summary: '', isType: true },
+      ],
+    };
+    const content = main(exported);
+
+    expect(content).toContain(
+      [
+        '## Other props',
+        '',
+        '| Name | Type | Applies to | Description |',
+        '| --- | --- | --- | --- |',
+        "| `span` | `'one' \\| 'two'` | Field, FieldNote | How many columns it takes. |",
+        '',
+        'Props of [inline-message](./inline-message.md) on `FieldNote`: `live`, `tone`.',
+        '',
+      ].join('\n'),
+    );
+    expect(content).toContain(
+      [
+        '## Other exports',
+        '',
+        '- `FieldNote`, selector `[slFieldNote]` — A line under the control.',
+        '- `useField(): FieldState` — Its state.',
+        '',
+        'Exported without a description: `FIELD_GAP`.',
+        '',
+        'Types: `FieldSize`.',
+      ].join('\n'),
+    );
+    expect(untraceableLines(content, collectStrings(exported))).toEqual([]);
+  });
+
+  it('moves the exports out of a page that exceeds its budget, before its props', () => {
+    const exports = Array.from({ length: 400 }, (_, i) => ({
+      name: `useField${i}`,
+      signature: `useField${i}(): FieldState`,
+      summary: 'A hook of the field, with a sentence that takes room on the page.',
+      isType: false,
+      props: [],
+    }));
+    const { files } = renderFamily({ ...fieldInput, exports });
+
+    expect(files.map(({ path }) => path)).toContain('field.exports.md');
+    expect(files.map(({ path }) => path)).not.toContain('field.props.md');
+    expect(files[0]!.content).toContain('See [field.exports.md](./field.exports.md).');
+  });
+
+  it('writes the exports and the description to the JSON', () => {
+    const exports = [
+      { name: 'Field', signature: 'Field', summary: 'It.', isType: false, props: [] },
+    ];
+    const page = { description: 'One control and its label.', sections: [] };
+
+    expect(renderFamilyJson({ ...fieldInput, exports, page })).toMatchObject({
+      description: 'One control and its label.',
+      exports,
+    });
+  });
+
+  it('lists the titles of the examples it moves to a linked file', () => {
+    const content = main(longExamplesInput);
+
+    expect(content).toContain(
+      'See [field.examples.md](./field.examples.md).\n\n- Scene 1\n- Scene 2\n',
+    );
+    expect(untraceableLines(content, collectStrings(longExamplesInput))).toEqual([]);
   });
 
   it('does not repeat the minimal example among the examples', () => {
@@ -189,18 +335,28 @@ describe('renderFamily', () => {
 
 describe('renderIndex', () => {
   it('groups families in the shelf order and lists one line each', () => {
-    const index = renderIndex([fieldInput, legacyInput], 'react', NO_CONTENT);
+    const index = renderIndex([fieldInput, legacyInput], 'react', NO_CONTENT, [
+      { name: 'setup', title: 'Setup', description: 'What to write once.', content: '' },
+    ]);
     expect(index).toBe(
       [
         '# Slotted for React',
         '',
-        'Each family is documented in `./<family>.md`.',
+        'Each family is documented in `./<family>.md`. Two families fit the task: `./guidelines/choosing.md`.',
         '',
         '## Forms',
         '- field: Label, control, help and error for one input.',
         '',
         '## Layout',
         '- legacy: A family with an old page.',
+        '',
+        '## Utilities',
+        '',
+        'Formatting, dates, queries, masks, focus and the language and theme of a region, by task: `./utilities/index.md`. Read it before writing a helper.',
+        '',
+        '## Foundations',
+        '',
+        '- `./foundations/setup.md`: What to write once.',
         '',
         '## Tokens',
         '',
@@ -215,7 +371,7 @@ describe('renderIndex', () => {
       ...fieldInput,
       contract: { ...fieldInput.contract, family: `family-${i}` },
     }));
-    expect(() => renderIndex(many, 'react', NO_CONTENT)).toThrow(BudgetError);
+    expect(() => renderIndex(many, 'react', NO_CONTENT, [])).toThrow(BudgetError);
   });
 
   it('points at the guidelines index and lists each skill when the content has them', () => {
@@ -233,11 +389,16 @@ describe('renderIndex', () => {
       intro: '',
       rules: [],
     };
-    const index = renderIndex([fieldInput], 'react', {
-      ...NO_CONTENT,
-      topics: [topic],
-      skills: new Map([['waiting-states', skill]]),
-    });
+    const index = renderIndex(
+      [fieldInput],
+      'react',
+      {
+        ...NO_CONTENT,
+        topics: [topic],
+        skills: new Map([['waiting-states', skill]]),
+      },
+      [],
+    );
     expect(index).toContain(
       '## Guidelines\n\nRules for composing screens from these families: `./guidelines/index.md`.',
     );

@@ -42,7 +42,7 @@ test('every family has a Markdown and a JSON route per binding', () => {
 test('a section moved out of a family page is served beside it', () => {
   for (const binding of ['react', 'angular']) {
     for (const file of readdirSync(packageDocs[binding]).filter((name) =>
-      /^[a-z0-9-]+\.(examples|props|events|anatomy)\.md$/.test(name),
+      /^[a-z0-9-]+\.(examples|exports|props|events|anatomy)\.md$/.test(name),
     )) {
       assert.ok(existsSync(`${dist}${binding}/components/${file}`), `${binding}/${file}`);
     }
@@ -80,6 +80,16 @@ test('every guideline page and skill is served per binding, as the package ships
   }
 });
 
+test('every utilities page is served per binding, as the package ships it', () => {
+  for (const binding of ['react', 'angular'])
+    for (const file of readdirSync(`${packageDocs[binding]}utilities`))
+      assert.equal(
+        readFileSync(`${dist}${binding}/utilities/${file}`, 'utf8'),
+        readFileSync(`${packageDocs[binding]}utilities/${file}`, 'utf8'),
+        `${binding}/utilities/${file}`,
+      );
+});
+
 test('skills/index.md is served per binding, as the package ships it', () => {
   for (const binding of ['react', 'angular'])
     assert.equal(
@@ -105,7 +115,7 @@ test('llms.txt links only routes that exist, every family, guideline page, skill
   for (const href of hrefs) assert.ok(existsSync(builtFile(href)), href);
   const expected = ['react', 'angular'].reduce(
     (sum, binding) =>
-      sum + families.length + guidelinePages(binding).length + skillNames(binding).length + 2,
+      sum + families.length + guidelinePages(binding).length + skillNames(binding).length + 3,
     0,
   );
   assert.equal(hrefs.length, expected);

@@ -15,10 +15,13 @@ built from the same theme as the families beside it.
    element.
 2. Read `{{docsDir}}/<family>.md` for each: its anatomy, its slots, its axes.
    When a family draws the element, or names a slot that holds it, the family
-   is used (CP-01).
+   is used (CP-01). `{{docsDir}}/guidelines/choosing.md` sets near families
+   side by side.
 3. When a family draws a part of the element — a toggle, a popup, a list, a
    tooltip — that part is the family, and only the rest is written.
-4. Write, in a comment above the element, the families read and what each
+4. Read `{{docsDir}}/utilities/index.md`. The keyboard, the position, the
+   formatting or the drag the element needs is imported when a module has it.
+5. Write, in a comment above the element, the families read and what each
    lacks.
 
 ## 2. What is free and what is fixed

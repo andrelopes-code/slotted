@@ -1,0 +1,111 @@
+import { resolve } from 'node:path';
+
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import { loadFamilies } from './load.ts';
+import { PACKAGE_DIR, readSurface, type Surface } from './surface.ts';
+import type { Binding } from './types.ts';
+import { loadUtilities, renderUtilities, utilitySurface } from './utilities.ts';
+
+const root = resolve(import.meta.dirname, '../../..');
+
+describe('renderUtilities', () => {
+  const surface: Surface = new Map([
+    [
+      '@slotted/core/count',
+      [
+        {
+          name: 'formatCount',
+          signature: 'formatCount(count: number): string',
+          summary: 'Writes a count.',
+          isType: false,
+          props: [],
+        },
+        { name: 'LIMIT', signature: 'LIMIT = 99', summary: '', isType: false, props: [] },
+        { name: 'CountOptions', signature: 'CountOptions', summary: '', isType: true, props: [] },
+      ],
+    ],
+  ]);
+  const catalog = {
+    groups: [
+      {
+        title: 'Format a value',
+        modules: { '@slotted/core/count': 'Writes a count.', '@slotted/angular/i18n': 'Words.' },
+      },
+      { title: 'Theme', modules: { '@slotted/angular/theme': 'Themes a region.' } },
+    ],
+  };
+  const files = renderUtilities(catalog, surface);
+
+  it('writes one page per module, with each export and how it is called', () => {
+    expect(files.get('core-count.md')).toBe(
+      [
+        '<!-- index: ./index.md -->',
+        '# @slotted/core/count',
+        '',
+        'Writes a count.',
+        '',
+        '```ts',
+        "import { formatCount } from '@slotted/core/count';",
+        '```',
+        '',
+        '- `formatCount(count: number): string` — Writes a count.',
+        '- `LIMIT = 99`',
+        '',
+        'Types: `CountOptions`.',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('indexes the modules the binding has, by task, and no group without one', () => {
+    const index = files.get('index.md')!;
+
+    expect(index).toContain(
+      '## Format a value\n\n- [@slotted/core/count](./core-count.md): Writes a count.\n',
+    );
+    expect(index).not.toContain('angular');
+    expect(index).not.toContain('Theme');
+  });
+});
+
+describe.each(['react', 'angular'] as const)('the utilities of %s', (binding) => {
+  let surface: Surface;
+
+  beforeAll(async () => {
+    surface = await surfaceOf(binding);
+  }, 60_000);
+
+  it('are the modules the packages export, each with its purpose', () => {
+    const listed = loadUtilities(root)
+      .groups.flatMap(({ modules }) => Object.keys(modules))
+      .filter((specifier) => /^@slotted\/core\//.test(specifier) || specifier.includes(binding));
+
+    expect(listed.sort()).toEqual([...surface.keys()].sort());
+  });
+
+  it('name every export of their module', () => {
+    const files = renderUtilities(loadUtilities(root), surface);
+    const pages = [...surface].map(([specifier, exports]) => {
+      const page =
+        files.get(`${specifier.slice('@slotted/'.length).replaceAll('/', '-')}.md`) ?? '';
+
+      return exports.filter(({ name }) => !page.includes(name)).map(({ name }) => name);
+    });
+
+    expect(pages.flat()).toEqual([]);
+  });
+});
+
+async function surfaceOf(binding: Binding): Promise<Surface> {
+  const families = (await loadFamilies(binding, root)).map(({ contract }) => contract.family);
+
+  return utilitySurface(
+    new Map([
+      ...readSurface(PACKAGE_DIR(root, 'core')),
+      ...readSurface(PACKAGE_DIR(root, binding)),
+    ]),
+    binding,
+    families,
+  );
+}

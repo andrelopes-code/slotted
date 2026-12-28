@@ -17,12 +17,21 @@ material published with it: guidelines, product skills and the token page.
 | New theme token               | `packages/theme/src/contract.json`: the token and its group                                                                                                                                                                | `pnpm --filter @slotted/theme test`, then the line above | no                        |
 | Design system book or cover   | `content/design-system/README.md`, `content/design-system/cover.html`                                                                                                                                                      | same                                                     | no                        |
 | Snippet                       | `agents-snippet.react.md`, `agents-snippet.angular.md`                                                                                                                                                                     | `pnpm --filter @slotted/agent-docs verify`               | yes                       |
+| New export, prop or input     | a JSDoc comment on its declaration, first sentence first: the family page prints it when no table names it; the tables themselves in the family's `*.docs.ts`                                                              | `pnpm --filter @slotted/agent-docs verify`               | no                        |
+| New module without a page     | `content/utilities.json`: the specifier under its task, with one sentence of purpose                                                                                                                                       | same                                                     | no                        |
+| New site example              | a section of `apps/docs/src/content/components/<family>.mdx` with its `<Example>`: the heading and the paragraph become the example's title and note                                                                       | same                                                     | no                        |
+| New family                    | a row of `content/guidelines/choosing.md` when another family is near it                                                                                                                                                   | same                                                     | yes                       |
+| Foundation page               | `apps/docs/src/content/foundations/<page>.mdx`; Markdown and links only, a section headed `React` or `Angular` goes to that package alone                                                                                  | same                                                     | no                        |
 | `slotted-agent-docs` command  | `cli/slotted-agent-docs.mjs`; Node built-ins only, published as written                                                                                                                                                    | `pnpm --filter @slotted/agent-docs verify`               | no                        |
 
 ## Generated, never edited
 
 - `guidelines/index.md` of each binding, from the topics.
 - `skills/index.md` of each binding, from the skills' descriptions.
+- `Other props` and `Other exports` of each family page, and every page of
+  `utilities/`, from the declarations the packages publish.
+- `Usage` of each family page, the titles and notes of its examples, and
+  `foundations/`, from the MDX of `apps/docs`.
 - `tokens.md`, from the groups of `packages/theme/src/contract.json` and the
   values of `packages/themes/src/default/values.json`.
 - The reference catalog the content test resolves names against, from the

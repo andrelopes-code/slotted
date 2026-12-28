@@ -1,5 +1,8 @@
 import type { ReferenceDocs } from '@slotted/storybook-workbench';
 
+import type { SiteExampleText, SitePage } from './site-pages.ts';
+import type { PackageExport } from './surface.ts';
+
 export type Binding = 'react' | 'angular';
 export type BlockVerdict = 'example' | 'excerpt';
 
@@ -38,6 +41,8 @@ export interface SiteExample {
   fileName: string;
   language: 'tsx' | 'ts';
   source: string;
+  /** The heading and the paragraph the public page shows it under. */
+  text?: SiteExampleText;
 }
 
 export interface FamilyInput {
@@ -47,6 +52,10 @@ export interface FamilyInput {
   docs: Readonly<Record<string, ReferenceDocs>>;
   tokens: readonly string[];
   examples: readonly SiteExample[];
+  /** What the public page of the family says besides its examples. */
+  page?: Pick<SitePage, 'description' | 'sections'>;
+  /** What the built package publishes under the family's subpath. */
+  exports?: readonly PackageExport[];
   /** Key: a snippet id, or `site:<id>` for a site example. Absent means excerpt. */
   verdicts: ReadonlyMap<string, BlockVerdict>;
 }
@@ -60,7 +69,7 @@ export interface RenderedFamily {
   files: readonly RenderedFile[];
 }
 
-export const BUDGETS = { index: 8192, family: 24576, snippet: 2048 } as const;
+export const BUDGETS = { index: 10240, family: 24576, snippet: 2560 } as const;
 
 export const DOCS_DIR: Readonly<Record<Binding, string>> = {
   react: 'node_modules/@slotted/react/dist/docs',
