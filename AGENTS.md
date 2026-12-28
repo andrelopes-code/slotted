@@ -59,6 +59,10 @@ An application built with Slotted reports what it meets as a GitHub issue labell
 - The commit that fixes a finding carries `Fixes #<n>` in its body, so the push to `main` closes the issue. A finding refused, or already answered by the published API, is closed with a comment that says why.
 - The consumer removes its workaround when it installs a release that contains the closing commit.
 
+## Agent Surface
+
+Most consumers write Slotted code through a coding agent that reads the documentation shipped in the package, and a capability that documentation does not name is not used. A change that adds, renames or removes an export, a prop, an input, a module, a token or an example is finished with the `agent-surface` skill: the shipped page names it and says what it is for.
+
 ## Loading States
 
 Anything a person waits in front of — a skeleton, a spinner, a progress bar, an overlay, a control's own `loading`, and the empty and error states beside them — is built with the `loading-states` skill. It decides which indicator answers which wait, and it holds one rule above the rest: a skeleton is the anatomy of the content it stands in for, and the loaded screen and the loading screen occupy the same boxes.
