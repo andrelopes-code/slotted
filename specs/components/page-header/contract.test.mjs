@@ -48,6 +48,7 @@ test('declares the whole anatomy the field ships, as parts', () => {
     'subheading',
     'actions',
     'navigation',
+    'search',
     'notice',
     'notice-label',
     'notice-value',
@@ -292,6 +293,21 @@ test('declares material, off by default, which reads the theme tokens while stuc
   assert.match(contract.material.true, /--slotted-material-backdrop/);
 });
 
+/** Below 600 pixels an elastic header holds, and slides away while the reader scrolls down. */
+test('declares elastic, off by default, with the search row that stays with the title', () => {
+  assert.deepEqual(contract.axes.elastic, [false, true]);
+  assert.deepEqual(contract.resolution.elastic, ['prop', 'defaults', false]);
+  assert.equal(member.defaults.elastic, false);
+  assert.equal(contract.elastic.fact, 'data-elastic');
+  assert.match(contract.elastic.true, /--slotted-page-header-shift/);
+  assert.match(contract.elastic.true, /@slotted\/core\/scroll-direction/);
+  assert.match(contract.compact.meaning, /elastic/);
+  assert.match(contract.elastic.true, /at every width/);
+  assert.match(contract.measurement, /--slotted-page-header-scroll-padding/);
+  assert.ok(member.parts.includes('search'));
+  assert.match(contract.anatomy.search, /title area/);
+});
+
 test('lets an application set its defaults once', () => {
   assert.deepEqual(contract.provides.pageHeaderDefaults, [
     'size',
@@ -299,6 +315,7 @@ test('lets an application set its defaults once', () => {
     'collapse',
     'variant',
     'material',
+    'elastic',
   ]);
   assert.deepEqual(contract.messages, [
     'collapse',

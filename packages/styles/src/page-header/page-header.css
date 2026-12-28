@@ -1,3 +1,11 @@
+/* Registered so it has a transition: the title's step follows the scroll, and no frame jumps when
+   the engine moves the scroll itself. Inherited, because the root carries it and the title reads it. */
+@property --slotted-page-header-title-step {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer slotted.components {
   /**
    * The shell of a screen's top: a title area that never leaves, a header
@@ -42,6 +50,13 @@
     --_ground: var(--_surface);
     /* How far below the scroller's edge the chrome holds; `floating` sets it. */
     --_sticky-inset: 0px;
+    /**
+     * A scroller holds what sticks at its padding edge: a header in a padded
+     * pane stopped that far below the pane's edge and the content showed
+     * through the gap. The engine publishes the padding and every offset
+     * gives it back, so the chrome sticks flush with the edge.
+     */
+    --_scroll-padding: var(--slotted-page-header-scroll-padding, 0px);
     --_rule: var(--slotted-page-header-border, var(--slotted-border-subtle, ButtonBorder));
     --_text: var(--slotted-text, CanvasText);
     --_muted: var(--slotted-text-muted, GrayText);
@@ -92,7 +107,9 @@
     container-type: inline-size;
     font-family: var(--slotted-font-family-sans, ui-sans-serif, system-ui, sans-serif);
     inline-size: 100%;
-    inset-block-start: calc(var(--_sticky-inset) - var(--slotted-page-header-collapse, 0px));
+    inset-block-start: calc(
+      var(--_sticky-inset) - var(--slotted-page-header-collapse, 0px) - var(--_scroll-padding)
+    );
     min-inline-size: 0;
     /**
      * Scroll anchoring would move the scroll position to keep the content
@@ -104,11 +121,20 @@
     /**
      * The offset moves only when a reveal begins or ends, so the transition
      * is the slide of the header area under the title and never a fight with
-     * the scroll, during which the offset is constant.
+     * the scroll, during which the offset is constant. The slide comes first:
+     * the engine leaves it alone in the list for the frame of a hidden fold.
      */
     transition:
+      translate var(--slotted-page-header-slide-duration, var(--_duration)) var(--_easing),
       inset-block-start var(--_duration) var(--_easing),
       var(--_ground-transition);
+    /**
+     * An elastic header slides up by what `@slotted/core/sticky-header`
+     * writes while the reader scrolls down. A translate, so the slide moves on
+     * the compositor and lays nothing out; the engine turns the transition off
+     * while the slide follows the finger and gives it back to settle.
+     */
+    translate: 0 calc(-1 * var(--slotted-page-header-shift, 0px));
     /**
      * Above every other sticky thing on the page — a section's header, a
      * table's column header, a pinned corner — so what a short section pushes
@@ -173,7 +199,7 @@
   [data-ui-page-header][data-revealed],
   [data-ui-page-header][data-collapse='manual'],
   [data-ui-page-header]:has([data-part-pin][data-pressed]) {
-    inset-block-start: var(--_sticky-inset);
+    inset-block-start: calc(var(--_sticky-inset) - var(--_scroll-padding));
   }
 
   /* ── Variant ─────────────────────────────────────────────────────────── */
@@ -196,8 +222,8 @@
    * and stuck it slides to an inset below the scroller's edge with a shadow,
    * as a thing lying on the content and not a strip across it. The inset is
    * the stuck state's alone: a header flush with its scroller's edge at rest
-   * sat an inset down over the content under it. The title area paints its
-   * own ground, so its top corners follow the root's, and it slides with it.
+   * sat an inset down over the content under it. The title area's top corners
+   * follow the root's, and it slides with it.
    */
   [data-ui-page-header][data-variant='floating'] {
     --_radius: var(--slotted-page-header-radius, var(--slotted-radius-lg, 8px));
@@ -209,9 +235,7 @@
   [data-ui-page-header][data-variant='floating'] > * > [data-part-title-area] {
     border-start-end-radius: calc(var(--_radius) - var(--_rule-size));
     border-start-start-radius: calc(var(--_radius) - var(--_rule-size));
-    transition:
-      inset-block-start var(--_duration) var(--_easing),
-      var(--_ground-transition);
+    transition: inset-block-start var(--_duration) var(--_easing);
   }
   [data-ui-page-header][data-variant='floating'][data-stuck] {
     --_sticky-inset: var(--slotted-page-header-inset, var(--slotted-space-4, 0.5rem));
@@ -226,15 +250,46 @@
    * scroll. `relative` and not `static`, so the root keeps the stacking the
    * pill straddling its edge relies on, at an offset of nought. The binding
    * writes the attribute from the frame's width, so a header in a narrow pane
-   * of a wide frame still sticks inside the pane.
+   * of a wide frame still sticks inside the pane. An elastic header holds
+   * instead, and slides away while the reader scrolls down.
    */
-  [data-ui-page-header][data-compact] {
+  [data-ui-page-header][data-compact]:not([data-elastic]) {
     inset-block-start: 0;
     position: relative;
   }
-  [data-ui-page-header][data-compact] > * > [data-part-title-area] {
+  [data-ui-page-header][data-compact]:not([data-elastic]) > * > [data-part-title-area] {
     inset-block-start: 0;
     position: relative;
+  }
+
+  /**
+   * Elastic, the title stands at its own size at rest — the large title — and
+   * steps down to the snapped size with the scroll, so the bar that holds is a
+   * bar. `@slotted/core/sticky-header` writes how far it has gone. The size
+   * follows the finger and the line keeps its height, so nothing under the
+   * title moves for it, and folding the area changes no size at all.
+   */
+  [data-ui-page-header][data-elastic] {
+    --_open-size: var(--_heading-size);
+    --_open-line: calc(var(--_heading-size) * var(--_heading-line-height));
+  }
+  [data-ui-page-header][data-elastic] > * > [data-part-title-area] {
+    --_heading-size: calc(
+      var(--_open-size) + (var(--_snapped-heading-size) - var(--_open-size)) *
+        var(--slotted-page-header-title-step, 0)
+    );
+
+    transition:
+      inset-block-start var(--_duration) var(--_easing),
+      --slotted-page-header-title-step var(--slotted-duration-short) linear;
+  }
+  /* The title area keeps the height it has at rest, which the engine publishes: a header
+     shorter by the step had scroll anchoring pull a slow scroll back to the top. Parts that
+     swap when the header snaps change the height by their own choice. */
+  [data-ui-page-header][data-elastic] > * > [data-part-title-area]:not(:has([data-when])),
+  [data-ui-page-header][data-elastic][data-expanded] > * > [data-part-title-area] {
+    box-sizing: border-box;
+    min-block-size: var(--slotted-page-header-rest-size, auto);
   }
 
   /* ── The title area ──────────────────────────────────────────────────── */
@@ -244,29 +299,38 @@
    * renders to align its rows to the page's measure, and it is not named,
    * because a family does not select another family's identity.
    */
+  /**
+   * The title area paints no ground: the root's is the header's one ground,
+   * under the title, the area and the tabs alike. A second ground with alpha
+   * on the title doubled the root's, and the title read a shade apart from
+   * the tabs. What the title used to hide — the area sliding under it — is
+   * clipped at the title's edge instead (see the header area).
+   */
   [data-ui-page-header] > * > [data-part-title-area] {
-    background-color: var(--_ground);
     display: flex;
     flex-direction: column;
     gap: var(--slotted-space-3, 0.375rem);
-    inset-block-start: var(--_sticky-inset);
+    inset-block-start: calc(var(--_sticky-inset) - var(--_scroll-padding));
     overflow-anchor: none;
     padding-block: var(--_padding-block) var(--slotted-space-4, 0.5rem);
     position: sticky;
-    transition: var(--_ground-transition);
     z-index: 2;
   }
 
   /**
-   * The title area paints the ground only where something passes under it:
-   * the header area, which it covers while it collapses. Without one, the
-   * root's ground is the one layer under the title, so a ground with alpha is
-   * composited once — painted on both, 0.5 read as 0.75. With a header area
-   * the title keeps its own ground, because a title that let the area show
-   * through would print the area's words under its own.
+   * The search row stays with the title: one field the width of the title
+   * area, under the title row, so filtering the page never needs the reader
+   * to scroll back to the top.
    */
-  [data-ui-page-header]:not(:has(> * > [data-part-header-area])) > * > [data-part-title-area] {
-    background-color: transparent;
+  [data-ui-page-header] > * > [data-part-title-area] > [data-part-search] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  /* The field draws a frame of its own: at the text's step it stood closer to the header's
+     edge than the title does to the top, so the two ends take one padding. */
+  [data-ui-page-header] > * > [data-part-title-area]:has(> [data-part-search]) {
+    padding-block-end: var(--_padding-block);
   }
 
   /**
@@ -449,6 +513,9 @@
   [data-ui-page-header]:not([data-expanded]) > * > [data-part-title-area] > [data-part-title-row] {
     --_line: calc(var(--_snapped-heading-size) * var(--_snapped-heading-line-height));
   }
+  [data-ui-page-header][data-elastic] > * > [data-part-title-area] > [data-part-title-row] {
+    --_line: var(--_open-line);
+  }
   /* An avatar's height is a token of its size; any other visual is read as no taller than a control. */
   [data-ui-page-header]
     > *
@@ -576,7 +643,15 @@
       text-box: trim-both cap alphabetic;
     }
   }
-  [data-ui-page-header]:not([data-expanded])
+  [data-ui-page-header][data-elastic]
+    > *
+    > [data-part-title-area]
+    > [data-part-title-row]
+    > [data-part-title]
+    > [data-part-heading] {
+    line-height: var(--_open-line);
+  }
+  [data-ui-page-header]:not([data-expanded]):not([data-elastic])
     > *
     > [data-part-title-area]
     > [data-part-title-row]
@@ -644,7 +719,7 @@
     text-wrap: pretty;
   }
   /* Snapped, the bar has one line to give it. */
-  [data-ui-page-header]:not([data-expanded])
+  [data-ui-page-header]:not([data-expanded]):not([data-elastic])
     > *
     > [data-part-title-area]
     > [data-part-title-row]
@@ -851,7 +926,9 @@
   /**
    * A grid with one row, so that collapsing by the control is a track going
    * to 0fr — the content's own height at every frame, nothing measured — as
-   * collapsible does. Figure and content share the row.
+   * collapsible does. Figure and content share the row. The room under them
+   * is the area's own and folds with the track: on the columns it went in one
+   * frame, and the header stepped by it before it began to move.
    */
   [data-ui-page-header] > * > [data-part-header-area] {
     display: grid;
@@ -859,15 +936,27 @@
     grid-template-rows: 1fr;
     min-inline-size: 0;
     overflow-anchor: none;
+    padding-block-end: var(--_padding-block);
     transition:
       grid-template-rows var(--_duration) var(--_easing),
+      padding-block-end var(--_duration) var(--_easing),
       opacity var(--_duration) var(--_easing);
+    /**
+     * The part the title area covers while the area slides under it, as
+     * `@slotted/core/sticky-header` measures it: never drawn, so the area's
+     * words do not show through a ground with alpha. `none` while nothing is
+     * covered, so a ring or a shadow drawn past the area is whole.
+     */
+    clip-path: var(--slotted-page-header-area-clip, none);
   }
   [data-ui-page-header] > * > [data-part-header-area]:not(:has([data-part-figure])) {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Clipped until the area is open whole: let go at once, the words ran over the tabs under them
+     while the track was still growing. */
   [data-ui-page-header] > * > [data-part-header-area] > * {
     min-block-size: 0;
+    transition: overflow 0s var(--_duration) allow-discrete;
   }
 
   /**
@@ -879,17 +968,18 @@
   [data-ui-page-header]:not([data-expanded]):not([data-scrolled]) > * > [data-part-header-area] {
     grid-template-rows: 0fr;
     opacity: 0;
+    padding-block-end: 0;
   }
   [data-ui-page-header]:not([data-expanded]):not([data-scrolled])
     > *
     > [data-part-header-area]
     > * {
     overflow: clip;
+    transition: none;
   }
 
   [data-ui-page-header] > * > [data-part-header-area] > [data-part-figure] {
     display: flex;
-    padding-block-end: var(--_padding-block);
     padding-inline-end: var(--slotted-space-6, 1rem);
   }
 
@@ -898,7 +988,6 @@
     flex-direction: column;
     gap: var(--_gap);
     min-inline-size: 0;
-    padding-block-end: var(--_padding-block);
   }
 
   [data-ui-page-header]
@@ -918,29 +1007,12 @@
     text-wrap: pretty;
   }
 
-  /* The half pill the header area's columns keep clear of the edge; see the
-     title area's reservation above. After the columns' own rules, so it wins. */
-  [data-ui-page-header]:has([data-part-controls] > *)
-    > *
-    > [data-part-header-area]
-    > [data-part-figure],
-  [data-ui-page-header]:has([data-part-controls] > *)
-    > *
-    > [data-part-header-area]
-    > [data-part-content] {
+  /* The half pill the header area keeps clear of the edge; see the title area's reservation
+     above. Collapsed by the control it goes with the content, and the pill straddles the title
+     area's own reservation. */
+  [data-ui-page-header][data-expanded]:has([data-part-controls] > *) > * > [data-part-header-area],
+  [data-ui-page-header][data-scrolled]:has([data-part-controls] > *) > * > [data-part-header-area] {
     padding-block-end: calc(var(--_padding-block) + var(--_control-size) / 2);
-  }
-
-  /**
-   * Collapsed by the control the track is 0fr, and the half pill the columns
-   * reserved would keep the area 27 pixels tall: the reservation goes with
-   * the content, and the pill straddles the title area's own reservation.
-   */
-  [data-ui-page-header]:not([data-expanded]):not([data-scrolled])
-    > *
-    > [data-part-header-area]
-    > * {
-    padding-block: 0;
   }
 
   /* ── The controls, on the chrome's edge ──────────────────────────────── */

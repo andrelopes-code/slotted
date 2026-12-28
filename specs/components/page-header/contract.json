@@ -25,6 +25,7 @@
     "subheading": "one line under the heading, in the muted text, part of what stays visible. Expanded it takes two lines at most, and one below 600 pixels, with the full text in the title attribute",
     "actions": "the slot a toolbar sits in, pushed to the end of the title row. Below 600 pixels loose actions stay on the title row, at the end, and never wrap onto a line of their own; an action that does not fit belongs in an overflow menu. Holding a toolbar with overflow=menu, it stays on the title row at every width — below 600 pixels under a rich title (a visual, a subheading or marks) it takes a row of its own under the title, across the row: its width is what the title leaves, never its own content, so it follows the row in both directions; it gives way before the title does, never below its menu's trigger and the toolbar's inset, and the toolbar fills it, stands its controls at the end and folds what does not fit. Overflow is the toolbar's. A toolbar without a frame gives its block inset back to the row, so it stands a control tall, the height the title reserves",
     "navigation": "the previous and next record, after the actions at the far end of the title row, which is where sap.f puts navigationActions. Below 600 pixels it is one more column at its own width",
+    "search": "a row under the title row for a search field the reader filters the page with. It is part of the title area, so it holds while the header area collapses and leaves with the title when an elastic header slides away",
     "notice": "what waits on the record — a difference to resolve, an overdue item, a closed record to reopen — under the title row across the title area, in its gap, and only while it waits: a button by default, the consumer's own link through render or the directive, the comfortable target tall, the tone's surface and text with its subtle hover, the radius-lg corners, the focus ring. Below 600 pixels it stays drawn where the marks are not",
     "notice-label": "the label at the notice's start, one line, cut with an ellipsis before the value",
     "notice-value": "the figure at the notice's end, in tabular figures and the semibold weight, never cut; a chevron that points along the reading direction follows it",
@@ -43,14 +44,14 @@
     "title-area": "0",
     "pinnedRoot": "0",
     "revealedRoot": "0",
-    "transition": "the root's offset transitions with --slotted-duration-medium, so a reveal slides the area in under the title and the scroll that ends it slides the area back out. The offset is constant during an ordinary scroll, so the transition never fights the scroll",
+    "transition": "the root's offset transitions with --slotted-duration-medium, so a reveal slides the area in under the title and the scroll that ends it slides the area back out, also while an elastic header follows the scroll: only the slide's own duration is nought there (--slotted-page-header-slide-duration). The offset is constant during an ordinary scroll, so the transition never fights the scroll",
     "reason": "Sirius makes the host display: contents so the title area can stick against the page column. This family keeps the root's box: the root itself sticks with an offset the size of the header area, so the first H pixels leave the scrollport and the title area, stuck at 0 inside the root, stays at the top with the header area passing under it. Pinned or re-opened in place, the offset is 0 and the whole root stays. Four situations, one variable"
   },
   "snapDetection": {
     "observed": "header-area",
     "root": "the nearest scroll container, or the viewport",
     "threshold": 0,
-    "rootMargin": "the observer's top edge moves down by what stands above the header area inside the root, plus one pixel",
+    "rootMargin": "the observer's top edge moves down by what stands above the header area inside the root, plus one pixel. While a scroll holds the area collapsed it stays at what stood there open: the title steps down as the area collapses and uncovers a strip of it, which read as the area coming back and opened and shut it again on a slow scroll",
     "rootMarginReason": "stuck at -H the area's bottom edge lands exactly under the title, inside the scrollport and covered; an observer over the whole scrollport never reported it out, and the header never snapped in a browser while every fake said it did. Rebuilt whenever the title changes height; a rebuilt observer's first report repeats the fact it knew and never asks the area to collapse again",
     "fact": "data-scrolled",
     "contained": "inside a page with data-fill, the binding passes the page's body as contained to @slotted/core/sticky-header: the body's principal scroller scrolling down past 16 pixels asks expanded to move to false with the reason scroll, and the same scroller back at its top asks it back to true. A collapse by the toggle or the application is not undone. A header with no header area is never collapsed by a contained scroll: collapsed, it would hide nothing, and the title stepping down would resize every pane under it. A scroller is principal when it is not a form control — input, select, textarea or contenteditable — and its client block size is at least half the body's (PRINCIPAL_SCROLL_FRACTION, 0.5): the rows of a list that fills the body pass, a textarea and a short scroll area beside the list do not, because what the reader types into or glances at is not the content the header heads. Resolved on every scroll, so a page that turns fill on or off, or a pane a splitter resizes, is followed",
@@ -69,13 +70,13 @@
   "compact": {
     "fact": "data-compact",
     "width": "600px",
-    "meaning": "the root is narrower than COMPACT_BELOW from @slotted/core/measure. The header is not sticky: the root and the title area are position relative at an offset of 0, in the flow, and scroll away with the page. The engine observes no scroll — no collapse, no reveal, no contained snap, no fold compensation — writes --slotted-page-sticky-top as 0px, and asks an area a scroll had shut to open with the reason scroll, because in the flow nothing would scroll it back. An area the toggle or the application shut stays shut. The toggle still opens and folds the area in place",
+    "meaning": "the root is narrower than COMPACT_BELOW from @slotted/core/measure. The header is not sticky: the root and the title area are position relative at an offset of 0, in the flow, and scroll away with the page. The engine observes no scroll — no collapse, no reveal, no contained snap, no fold compensation — writes --slotted-page-sticky-top as 0px, and asks an area a scroll had shut to open with the reason scroll, because in the flow nothing would scroll it back. An area the toggle or the application shut stays shut. The toggle still opens and folds the area in place. An elastic header (see elastic) holds instead: the root stays sticky, the engine collapses, reveals and publishes the sticky offset as it does wider, and the pin stays hidden",
     "reason": "on a phone a record's header and tabs held 266 of 667 pixels, 40 per cent of the screen, for the whole scroll with nothing to condense. sap.f drops the snap on phones for the same reason. The binding writes the fact from the root's own width, measured by the engine that already reads it for data-tall, because a container query cannot select the container it measures and the root is the element that sticks"
   },
   "revealed": {
     "state": "revealed",
     "attribute": "data-revealed",
-    "meaning": "the header area is shown whole, in place, under the title area, although the scroll position has passed it: the toggle expanded it while scrolled, or the pin let go of it while scrolled. The root's sticky offset is 0 while revealed, and the offset transitions, so the area slides in under the title and slides back out",
+    "meaning": "the header area is shown whole, in place, under the title area, although the scroll position has passed it: the toggle expanded it while scrolled, or the pin let go of it while scrolled. The root's sticky offset is 0 while revealed, and the offset transitions, so the area slides in under the title and slides back out. An area folded at rest and opened with the page scrolled takes its room in the flow back first, at once and under the title, with the scroll moved by as much in the same frame, and then opens by the same slide. An area folded while part of it is under the title folds with its transition, and the scroll gives back the covered part in proportion. Scroll anchoring is off on the scroller for the length of either",
     "ends": "on the next scroll of more than two pixels, which asks expanded to move to false with the reason scroll; or when the pin takes hold, which makes the reveal moot",
     "reason": "sap.f keeps a header expanded in the title area until the scroll position reaches the top; Sirius re-snaps on the next scroll. The second is taken: a header the reader opened while reading a row is a header they want out of the way once they read on, and the top of a long page is a long way up. The vocabulary already had the word — a value the component was holding back and is now showing whole, in the place it already occupied — and it is a state here and not a capability, because nothing about it is the consumer's to own"
   },
@@ -94,7 +95,7 @@
       "value": "the height of the chrome that stays: title area plus tabs, plus the header area while pinned or re-opened in place; 0px below the compact size class, where nothing stays"
     }
   },
-  "measurement": "two ResizeObservers, one on the header area and one on the chrome, coalesced into a single requestAnimationFrame and written only when the value changed. Writing a custom property on the scroll container invalidates its whole subtree, and doing it per frame during the collapse transition is what Sirius measured as a frame-rate drop",
+  "measurement": "two ResizeObservers, one on the header area and one on the chrome, coalesced into a single requestAnimationFrame and written only when the value changed. Writing a custom property on the scroll container invalidates its whole subtree, and doing it per frame during the collapse transition is what Sirius measured as a frame-rate drop. An elastic header never writes it as it slides: what sticks under the chrome is moved on the elements that stick. The scroller's block-start padding is published on the root as --slotted-page-header-scroll-padding and every sticky offset subtracts it, because a scroller holds what sticks at its padding edge: a header in a padded pane stopped that far below the pane's edge and content scrolled through the gap above it. --slotted-page-sticky-top is measured from the same padding edge",
   "when": {
     "attribute": "data-when",
     "values": ["expanded", "snapped"],
@@ -222,6 +223,7 @@
   "axes": {
     "variant": ["band", "plain", "floating"],
     "material": [false, true],
+    "elastic": [false, true],
     "size": ["sm", "md", "lg"],
     "level": ["1", "2", "3"],
     "collapse": ["scroll", "manual"]
@@ -238,6 +240,12 @@
     "default": false,
     "reason": "the theme defines a material for a bar that floats over scrolling content, opaque under prefers-reduced-transparency and forced colors; a header is the bar that does. The choice is per application or per screen, not per theme, so it is a prop and a default rather than a token the theme writes"
   },
+  "elastic": {
+    "fact": "data-elastic",
+    "true": "at every width the stuck header steps aside on the way down, and below 600 pixels the root holds rather than scrolling away. At rest the heading stands at its own size step, the large title of a phone; over the first 48 pixels of scroll it shrinks to the snapped step, following the scroll through --slotted-page-header-title-step, in a line that keeps its height, and folding the header area changes no size. The title area keeps the height it had at rest (--slotted-page-header-rest-size), because a header shorter by the step had scroll anchoring pull a slow scroll back to the top. The heading keeps its two lines in every state. While the reader scrolls down the stuck header slides up pixel for pixel by --slotted-page-header-shift, a translate the engine writes from @slotted/core/scroll-direction, until it is out of the scrollport whole, and any scroll up slides it back. It never slides further than the scroll has gone since it began to hold. Left half-way when the scroll rests for 150 milliseconds, it settles on the nearer end with --slotted-duration-medium, and out only once the room it takes in the flow has left the scrollport, so no empty band stands over the content. Focus moving into the header brings it back whole, a focus the reader sees (:focus-visible) holds it, and the scroll top brings it back. While the header is anywhere but whole, everything that sticks under the chrome in the same scroller is moved to the edge by its own inline top, less what the chrome covers, and --slotted-page-sticky-top keeps its value, so what sticks waits under the header and no gap opens between them. The property is inherited, so writing it on each turn of the scroll recalculates every element of the page",
+    "default": false,
+    "reason": "a phone's header either took 40 per cent of the screen for the whole scroll or scrolled away and left no title, back or search to reach; the browser's own bar, iOS and Material's enterAlways answer both by stepping aside on the way down and returning on the way up. The slide follows the finger rather than playing an animation because a direction is what CSS scroll timelines cannot read; a translate keeps it on the compositor. tab-bar and fab read the same scroller through the same module, so the three turn on the same event"
+  },
   "collapse": {
     "scroll": "the header area collapses when it scrolls out of the scrollport and expands when it scrolls back in, each with the reason scroll; the toggle and the pin work as well",
     "manual": "scrolling never moves expanded; only the toggle, the pin and the application do. sap.f.preserveHeaderStateOnScroll",
@@ -248,10 +256,11 @@
     "level": ["prop", "defaults", "1"],
     "collapse": ["prop", "defaults", "scroll"],
     "variant": ["prop", "defaults", "band"],
-    "material": ["prop", "defaults", false]
+    "material": ["prop", "defaults", false],
+    "elastic": ["prop", "defaults", false]
   },
   "provides": {
-    "pageHeaderDefaults": ["size", "level", "collapse", "variant", "material"]
+    "pageHeaderDefaults": ["size", "level", "collapse", "variant", "material", "elastic"]
   },
   "stateAttributes": {
     "expanded": "data-expanded",
@@ -283,6 +292,7 @@
         "collapse": "scroll",
         "variant": "band",
         "material": false,
+        "elastic": false,
         "expanded": true,
         "pinned": false,
         "loading": false
@@ -312,6 +322,7 @@
         "subheading",
         "actions",
         "navigation",
+        "search",
         "notice",
         "notice-label",
         "notice-value",

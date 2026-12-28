@@ -1580,6 +1580,62 @@
 </section>
 
 <!--
+  Elastic on a phone, at rest: the large title, an action and the search row
+  that stays with the title. The slide itself is the engine's and is checked
+  in the browser; this scene holds the geometry it slides.
+-->
+<section data-scene="search">
+  <header
+    data-ui="page-header"
+    data-ui-page-header=""
+    data-part="root"
+    data-part-root=""
+    data-size="lg"
+    data-level="1"
+    data-collapse="scroll"
+    data-variant="band"
+    data-compact
+    data-elastic
+    data-expanded
+  >
+    <div
+      data-ui="container"
+      data-ui-container=""
+      data-part="root"
+      data-part-root=""
+      data-size="content"
+      data-inset="6"
+    >
+      <div data-part="title-area" data-part-title-area="">
+        <div data-part="title-row" data-part-title-row="">
+          <div data-part="title" data-part-title="">
+            <h1 data-part="heading" data-part-heading="">Shipments</h1>
+          </div>
+        </div>
+        <div data-part="search" data-part-search="">
+          <div
+            data-ui="text-field"
+            data-ui-text-field=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="outline"
+          >
+            <input
+              data-part="input"
+              data-part-input=""
+              type="search"
+              aria-label="Search shipments"
+              placeholder="Search shipments"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+</section>
+
+<!--
   A toolbar that folds, live. The script below runs `createCollapse` on this
   scene's bar with the options the bindings pass, so the bar measures the room
   the row gives it and folds what does not fit. `tools/harness/scenarios/page-header-fold.mjs`

@@ -76,21 +76,29 @@ test('sticks the root with a negative offset and the title area at the inset', (
   assert.match(root, /position:sticky/);
   assert.match(
     root,
-    /inset-block-start:calc\(var\(--_sticky-inset\) - var\(--slotted-page-header-collapse,0px\)\)/,
+    /inset-block-start:calc\(var\(--_sticky-inset\) - var\(--slotted-page-header-collapse,0px\) - var\(--_scroll-padding\)\)/,
   );
   assert.match(root, /overflow-anchor:none/);
   const titleArea = rule(`${ui}>*>[data-part-title-area]`);
   assert.match(titleArea, /position:sticky/);
-  assert.match(titleArea, /inset-block-start:var\(--_sticky-inset\)/);
+  assert.match(
+    titleArea,
+    /inset-block-start:calc\(var\(--_sticky-inset\) - var\(--_scroll-padding\)\)/,
+  );
+  /* A padded scroller holds what sticks at its padding edge: every offset gives it back. */
+  assert.match(root, /--_scroll-padding:var\(--slotted-page-header-scroll-padding,0px\)/);
   assert.match(titleArea, /z-index:2/);
   /* Revealed, manual, or pinned: the root's offset is the inset and the whole header stays. */
   const held = rule(
     `${ui}[data-revealed],${ui}[data-collapse='manual'],${ui}:has([data-part-pin][data-pressed])`,
   );
-  assert.match(held, /inset-block-start:var\(--_sticky-inset\)/);
+  assert.match(held, /inset-block-start:calc\(var\(--_sticky-inset\) - var\(--_scroll-padding\)\)/);
   /* Compact, the root and the title area are in the flow at nought, whatever the inset. */
-  assert.match(rule(`${ui}[data-compact]`), /inset-block-start:0/);
-  assert.match(rule(`${ui}[data-compact]>*>[data-part-title-area]`), /inset-block-start:0/);
+  assert.match(rule(`${ui}[data-compact]:not([data-elastic])`), /inset-block-start:0/);
+  assert.match(
+    rule(`${ui}[data-compact]:not([data-elastic])>*>[data-part-title-area]`),
+    /inset-block-start:0/,
+  );
 });
 
 /**
@@ -108,7 +116,11 @@ test('sticks the root with a negative offset and the title area at the inset', (
 test('reads its sticky inset under a name the container does not declare', () => {
   const container = readFileSync(new URL('../container/container.css', import.meta.url), 'utf8');
   assert.doesNotMatch(container, /--_sticky-inset\s*:/);
-  assert.match(rule(`${ui}>*>[data-part-title-area]`), /inset-block-start:var\(--_sticky-inset\)/);
+  assert.doesNotMatch(container, /--_scroll-padding\s*:/);
+  assert.match(
+    rule(`${ui}>*>[data-part-title-area]`),
+    /inset-block-start:calc\(var\(--_sticky-inset\) - var\(--_scroll-padding\)\)/,
+  );
 });
 
 test('paints the three variants', () => {
@@ -267,7 +279,7 @@ test('clamps the heading at two lines expanded and one line snapped', () => {
   assert.doesNotMatch(heading, /transition/);
   assert.match(heading, /font-size:var\(--_heading-size\)/);
   const snapped = rule(
-    `${ui}:not([data-expanded])>*>[data-part-title-area]>[data-part-title-row]>[data-part-title]>[data-part-heading]`,
+    `${ui}:not([data-expanded]):not([data-elastic])>*>[data-part-title-area]>[data-part-title-row]>[data-part-title]>[data-part-heading]`,
   );
   assert.match(snapped, /white-space:nowrap/);
   assert.match(snapped, /text-overflow:ellipsis/);
@@ -330,13 +342,22 @@ test('bounds the subheading and the description', () => {
   assert.match(description, /-webkit-line-clamp:3/);
 });
 
-/** Collapsed by the control, the area is at zero: the columns give up the half pill they reserved. */
-test('leaves no band under the title when the control collapses the area', () => {
-  const columns = normalized
-    .split(`${ui}:not([data-expanded]):not([data-scrolled])>*>[data-part-header-area]>*{`)
-    .slice(1)
-    .map((segment) => segment.split('}')[0]);
-  assert.ok(columns.some((segment) => /padding-block:0/.test(segment)));
+/**
+ * The room under the content is the area's, on the same transition as the
+ * track. On the columns it went to nought in one frame, and the header stepped
+ * by it, 26 pixels with a pill, before it began to move.
+ */
+test('folds the room under the content with the track, and clips the words until it is open', () => {
+  const area = `${ui}>*>[data-part-header-area]`;
+  assert.match(rule(area), /padding-block-end:var\(--_padding-block\)/);
+  assert.match(rule(area), /padding-block-end var\(--_duration\) var\(--_easing\)/);
+  assert.match(
+    rule(`${ui}:not([data-expanded]):not([data-scrolled])>*>[data-part-header-area]`),
+    /padding-block-end:0/,
+  );
+  assert.doesNotMatch(rule(`${area}>[data-part-content]`), /padding-block/);
+  assert.doesNotMatch(rule(`${area}>[data-part-figure]`), /padding-block/);
+  assert.match(rule(`${area}>*`), /transition:overflow 0s var\(--_duration\) allow-discrete/);
 });
 
 /** One way back at a time: beside breadcrumbs the arrow yields; below 600 pixels it returns. */
@@ -388,10 +409,45 @@ test('hides the pin on a tall header and on a phone', () => {
  * the pill relies on, at an offset of nought.
  */
 test('takes the root and the title area out of sticky below the compact size class', () => {
-  const root = rule(`${ui}[data-compact]`);
+  const root = rule(`${ui}[data-compact]:not([data-elastic])`);
   assert.match(root, /position:relative/);
   assert.match(root, /inset-block-start:0/);
-  assert.match(rule(`${ui}[data-compact]>*>[data-part-title-area]`), /position:relative/);
+  assert.match(
+    rule(`${ui}[data-compact]:not([data-elastic])>*>[data-part-title-area]`),
+    /position:relative/,
+  );
+});
+
+/**
+ * Elastic, a phone holds the header: it slides by the translate the engine
+ * writes, with the medium duration once it settles, and the title steps down
+ * with the scroll in a line that keeps its height, so nothing jumps for it.
+ */
+test('slides an elastic header by the shift, and steps its title down with the scroll', () => {
+  const root = rule(ui);
+  assert.match(root, /translate:0 calc\(-1 \* var\(--slotted-page-header-shift,0px\)\)/);
+  assert.match(
+    root,
+    /transition:translate var\(--slotted-page-header-slide-duration,var\(--_duration\)\) var\(--_easing\),inset-block-start var\(--_duration\)/,
+  );
+  /* Registered, so it has a transition for the frames in which the engine moves the scroll. */
+  assert.match(normalized, /@property --slotted-page-header-title-step\{syntax:'<number>';/);
+  assert.match(
+    rule(`${ui}[data-elastic]>*>[data-part-title-area]`),
+    /--_heading-size:calc\(var\(--_open-size\)\+\(var\(--_snapped-heading-size\) - var\(--_open-size\)\) \* var\(--slotted-page-header-title-step,0\)\)/,
+  );
+  assert.match(
+    rule(
+      `${ui}[data-elastic]>*>[data-part-title-area]:not(:has([data-when])),${ui}[data-elastic][data-expanded]>*>[data-part-title-area]`,
+    ),
+    /min-block-size:var\(--slotted-page-header-rest-size,auto\)/,
+  );
+  assert.match(
+    rule(
+      `${ui}[data-elastic]>*>[data-part-title-area]>[data-part-title-row]>[data-part-title]>[data-part-heading]`,
+    ),
+    /line-height:var\(--_open-line\)/,
+  );
 });
 
 /**
@@ -610,17 +666,20 @@ test('measures a title beside a folding toolbar by its widest line, not its part
 });
 
 /**
- * A ground with alpha is composited once: the root paints it, and the title
- * area paints it only over a header area it has to cover. Stuck, the root
+ * A ground with alpha is composited once: the root paints it and the title
+ * area paints none, so the title and the tabs are one shade. The area that
+ * slides under the title is clipped at the title's edge rather than covered,
+ * so its words never show through a ground with alpha. Stuck, the root
  * takes the theme's backdrop filter, and gives it up for a reader who asked
  * for less transparency and under forced colors. The composited alpha and the
  * computed filter are read in Chrome by `tools/harness/scenarios/page-header-glass.mjs`.
  */
-test('paints one ground under a title with nothing to cover, and filters the backdrop while stuck', () => {
+test('paints one ground, clips the area under the title, and filters the backdrop while stuck', () => {
   const flat = declarations.replace(/\s+/g, ' ');
+  assert.doesNotMatch(rule(`${ui}>*>[data-part-title-area]`), /background/);
   assert.match(
-    flat,
-    /\[data-ui-page-header\]:not\(:has\(> \* > \[data-part-header-area\]\)\) > \* > \[data-part-title-area\] \{ background-color: transparent; \}/,
+    rule(`${ui}>*>[data-part-header-area]`),
+    /clip-path:var\(--slotted-page-header-area-clip,none\)/,
   );
   assert.match(
     flat,
@@ -631,4 +690,11 @@ test('paints one ground under a title with nothing to cover, and filters the bac
     /@media \(prefers-reduced-transparency: reduce\), \(forced-colors: active\) \{ \[data-ui-page-header\]\[data-stuck\] \{ -webkit-backdrop-filter: none; backdrop-filter: none; \} \}/,
   );
   assert.match(fragment, /data-scene="glass"/);
+});
+
+test('gives a framed search row the same padding at both ends of the title area', () => {
+  assert.match(
+    rule(`${ui}>*>[data-part-title-area]:has(>[data-part-search])`),
+    /padding-block-end:var\(--_padding-block\)/,
+  );
 });
