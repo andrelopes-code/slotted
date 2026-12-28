@@ -150,10 +150,17 @@ export function createConceal(options: ConcealOptions): ConcealHandle {
   function write(next: number) {
     shift = next;
     if (next === 0) root.style.removeProperty(SHIFT_PROPERTY);
-    else root.style.setProperty(SHIFT_PROPERTY, `${next}px`);
+    else root.style.setProperty(SHIFT_PROPERTY, `${onPixel(next)}px`);
 
     concealed = next > 0 && next >= options.extent();
     options.onMoved();
+  }
+
+  /** The nearest whole pixel of the screen: between two of them the words are drawn blurred. */
+  function onPixel(length: number) {
+    const density = view.devicePixelRatio || 1;
+
+    return Math.round(length * density) / density;
   }
 
   function onFocusIn() {

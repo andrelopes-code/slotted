@@ -58,6 +58,22 @@ describe('createConceal', () => {
     handle.destroy();
   });
 
+  /** Between two pixels of the screen the words of the header are drawn blurred. */
+  it('stands on a whole pixel of the screen, and loses none of the scroll to it', () => {
+    vi.stubGlobal('devicePixelRatio', 2.625);
+    const handle = conceal();
+
+    for (let step = 1; step <= 30; step += 1) {
+      scrollTo(step * 1.3);
+      const drawn = Number.parseFloat(shift()) * 2.625;
+      expect(Math.abs(drawn - Math.round(drawn))).toBeLessThan(0.001);
+    }
+
+    expect(Math.abs(Number.parseFloat(shift()) - 39)).toBeLessThanOrEqual(0.5 / 2.625 + 0.001);
+    handle.destroy();
+    vi.unstubAllGlobals();
+  });
+
   it('does not slide a header that has not stuck yet', () => {
     stuck = false;
     const handle = conceal();
