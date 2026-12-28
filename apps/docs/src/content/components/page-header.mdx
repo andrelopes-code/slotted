@@ -63,12 +63,22 @@ A toolbar with `overflow="menu"` keeps the actions on the title row at every wid
 
 ## Setting it once
 
-`PageHeaderDefaultsProvider` in React and `providePageHeaderDefaults` in Angular set `size`, `level`, `collapse`, `variant` and `material` for every header under them. A header that states one of them keeps its own. `material` gives the header the theme's translucent surface once content passes under it, in every variant.
+`PageHeaderDefaultsProvider` in React and `providePageHeaderDefaults` in Angular set `size`, `level`, `collapse`, `variant`, `material` and `elastic` for every header under them. A header that states one of them keeps its own. `material` gives the header the theme's translucent surface once content passes under it, in every variant.
 
 <Example name="defaults" wide />
 
 ## Below 600 pixels
 
-The header answers its own width, not the window's. Below 600 pixels it is no longer sticky and scrolls away with the page, and the scroll no longer collapses the area. The breadcrumbs go and the way back stays. The visual, the title and the actions share one row; the heading and the subheading keep one line each, and the marks are not drawn. The figure takes a row above the content. Loose actions and the record navigation stay at the row's end and never wrap; a labelled action that does not fit belongs in the overflow menu. What waits on the record is a `PageHeaderNotice` in React and an `slPageHeaderNotice` in Angular: a target under the title row, across the title area, in a tone, with its label at the start and its value at the end, drawn only while something waits and kept at every width. The preview draws a realistic header and one with extreme content. This preview is a column narrower than 600 pixels.
+The header answers its own width, not the window's. Below 600 pixels it is no longer sticky and scrolls away with the page, and the scroll no longer collapses the area, unless the header is `elastic`. The breadcrumbs go and the way back stays. The visual, the title and the actions share one row; the heading and the subheading keep one line each, and the marks are not drawn. The figure takes a row above the content. Loose actions and the record navigation stay at the row's end and never wrap; a labelled action that does not fit belongs in the overflow menu. What waits on the record is a `PageHeaderNotice` in React and an `slPageHeaderNotice` in Angular: a target under the title row, across the title area, in a tone, with its label at the start and its value at the end, drawn only while something waits and kept at every width. The preview draws a realistic header and one with extreme content. This preview is a column narrower than 600 pixels.
 
 <Example name="narrow" />
+
+## A header that steps aside
+
+With `elastic` the stuck header slides out of the way while the reader scrolls down, pixel for pixel, and comes back on the first scroll up, as the bar of a phone's browser does. Below 600 pixels it holds its place instead of leaving with the page, so the title and the search are one short scroll away at any depth. The title stands at its full size at rest and shrinks to the snapped size over the first 48 pixels of scroll. A header left half-way settles on the nearer end when the scroll rests, and keyboard focus moving into it brings it back whole. The search part is a row under the title that stays with it. Scroll the list down, then up.
+
+<Example name="elastic" page />
+
+The header area collapses first and the title and tabs leave after it, together. The toggle still opens the area in place, and a pinned header never slides. What sticks under the header, such as a section's or a table's own header, waits at the edge while the header is away and stands under it again when it returns. Put the header directly in the page or in the element that scrolls, outside any padding, so its ground reaches the edges.
+
+<Example name="elastic-record" page />
