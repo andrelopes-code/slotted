@@ -1,0 +1,1679 @@
+<!--
+  The third place this family's DOM is written, after React and Angular. Every
+  scene below is what the bindings emit for the matching example in
+  apps/docs/examples/<framework>/tab-bar/, in the flow, because a sticky bar
+  has nothing to hold over here. Re-read against both when either changes.
+-->
+<!-- Four destinations, the second current. -->
+<section data-scene="default">
+  <nav
+    aria-label="Northwind"
+    data-part="root"
+    data-position="static"
+    data-size="md"
+    data-ui="tab-bar"
+    data-variant="band"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#deliveries" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="calendar"
+              >
+                <g transform="translate(0 -1)">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                  ></path>
+                  <path d="M3 10h18"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Deliveries</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+</section>
+
+<!-- The last item closed, with a dot; counts of one and three figures, and a dot of its own. -->
+<section data-scene="more">
+  <nav
+    aria-label="Northwind"
+    data-part="root"
+    data-position="static"
+    data-size="md"
+    data-ui="tab-bar"
+    data-variant="band"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#messages" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Messages</span>
+          <span data-part="badge" data-part-badge=""
+            ><span
+              data-one-figure=""
+              data-part="root"
+              data-shape="pill"
+              data-size="sm"
+              data-tone="danger"
+              data-ui="badge"
+              data-variant="solid"
+              data-part-root=""
+              data-ui-badge=""
+              ><span data-part="label" data-part-label=""
+                >4<span
+                  data-part="root"
+                  data-ui="visually-hidden"
+                  data-part-root=""
+                  data-ui-visually-hidden=""
+                  >unread</span
+                ></span
+              ></span
+            ></span
+          ></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="file-text"
+              >
+                <g>
+                  <path
+                    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                  ></path>
+                  <path d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+                  <path d="M10 9H8"></path>
+                  <path d="M16 13H8"></path>
+                  <path d="M16 17H8"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span>
+          <span data-part="badge" data-part-badge=""
+            ><span
+              data-part="root"
+              data-shape="pill"
+              data-size="sm"
+              data-tone="danger"
+              data-ui="badge"
+              data-variant="solid"
+              data-part-root=""
+              data-ui-badge=""
+              ><span data-part="label" data-part-label=""
+                >99+<span
+                  data-part="root"
+                  data-ui="visually-hidden"
+                  data-part-root=""
+                  data-ui-visually-hidden=""
+                  >to pack</span
+                ></span
+              ></span
+            ></span
+          ></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span>
+          <span data-part="badge" data-part-badge=""
+            ><span
+              data-part="root"
+              data-shape="dot"
+              data-size="sm"
+              data-tone="danger"
+              data-ui="badge"
+              data-variant="solid"
+              data-part-root=""
+              data-ui-badge=""
+              ><span data-part="label" data-part-label=""
+                ><span
+                  data-part="root"
+                  data-ui="visually-hidden"
+                  data-part-root=""
+                  data-ui-visually-hidden=""
+                  >New alerts</span
+                ></span
+              ></span
+            ></span
+          ></a
+        >
+      </li>
+      <li data-part="more" data-part-more="">
+        <button
+          aria-expanded="false"
+          aria-haspopup="dialog"
+          data-part="link"
+          type="button"
+          data-part-link=""
+        >
+          <span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="ellipsis"
+              >
+                <g>
+                  <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
+                  <path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
+                  <path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">More</span>
+          <span data-part="badge" data-part-badge=""
+            ><span
+              data-part="root"
+              data-shape="dot"
+              data-size="sm"
+              data-tone="danger"
+              data-ui="badge"
+              data-variant="solid"
+              data-part-root=""
+              data-ui-badge=""
+              ><span data-part="label" data-part-label=""
+                ><span
+                  data-part="root"
+                  data-ui="visually-hidden"
+                  data-part-root=""
+                  data-ui-visually-hidden=""
+                  >New reports</span
+                ></span
+              ></span
+            ></span
+          >
+        </button>
+      </li>
+    </ul>
+  </nav>
+</section>
+
+<!-- The rows of the sheet the last item opens, drawn without the sheet. -->
+<section data-scene="sheet">
+  <ul
+    data-ui="tab-bar"
+    data-ui-tab-bar=""
+    data-part="more-list"
+    data-part-more-list=""
+    data-size="md"
+  >
+    <li data-part="item" data-part-item="" value="reports">
+      <a data-part="link" data-part-link="" href="#reports"
+        ><span aria-hidden="true" data-part="icon" data-part-icon=""
+          ><span
+            data-ui="icon"
+            data-ui-icon=""
+            data-part="root"
+            data-part-root=""
+            aria-hidden="true"
+            ><svg
+              aria-hidden="true"
+              focusable="false"
+              data-part="glyph"
+              data-part-glyph=""
+              name="file-spreadsheet"
+              data-glyph="file-spreadsheet"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <g>
+                <path
+                  d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                ></path>
+                <path d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+                <path d="M8 13h2"></path>
+                <path d="M14 13h2"></path>
+                <path d="M8 17h2"></path>
+                <path d="M14 17h2"></path>
+              </g></svg></span></span
+        ><span data-part="label" data-part-label="">Reports</span
+        ><span data-part="badge" data-part-badge="">
+          <span
+            data-ui="badge"
+            data-ui-badge=""
+            data-part="root"
+            data-part-root=""
+            data-tone="danger"
+            data-variant="solid"
+            data-size="sm"
+            data-shape="pill"
+            data-one-figure=""
+            ><span data-part="label" data-part-label=""
+              >2<span
+                data-ui="visually-hidden"
+                data-ui-visually-hidden=""
+                data-part="root"
+                data-part-root=""
+                >new</span
+              ></span
+            ></span
+          ></span
+        ></a
+      >
+    </li>
+    <li data-part="item" data-part-item="" value="schedule">
+      <a data-part="link" data-part-link="" href="#schedule"
+        ><span aria-hidden="true" data-part="icon" data-part-icon=""
+          ><span
+            data-ui="icon"
+            data-ui-icon=""
+            data-part="root"
+            data-part-root=""
+            aria-hidden="true"
+            ><svg
+              aria-hidden="true"
+              focusable="false"
+              data-part="glyph"
+              data-part-glyph=""
+              name="calendar"
+              data-glyph="calendar"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <g transform="translate(0 -1)">
+                <path d="M8 2v4"></path>
+                <path d="M16 2v4"></path>
+                <path
+                  d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                ></path>
+                <path d="M3 10h18"></path>
+              </g></svg></span></span
+        ><span data-part="label" data-part-label="">Delivery schedule</span></a
+      >
+    </li>
+  </ul>
+</section>
+
+<!-- The three sizes. -->
+<section data-scene="sizes">
+  <nav
+    aria-label="Size sm"
+    data-part="root"
+    data-position="static"
+    data-size="sm"
+    data-ui="tab-bar"
+    data-variant="band"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#deliveries" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="calendar"
+              >
+                <g transform="translate(0 -1)">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                  ></path>
+                  <path d="M3 10h18"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Deliveries</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+  <nav
+    aria-label="Size md"
+    data-part="root"
+    data-position="static"
+    data-size="md"
+    data-ui="tab-bar"
+    data-variant="band"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#deliveries" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="calendar"
+              >
+                <g transform="translate(0 -1)">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                  ></path>
+                  <path d="M3 10h18"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Deliveries</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+  <nav
+    aria-label="Size lg"
+    data-part="root"
+    data-position="static"
+    data-size="lg"
+    data-ui="tab-bar"
+    data-variant="band"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#deliveries" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="calendar"
+              >
+                <g transform="translate(0 -1)">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                  ></path>
+                  <path d="M3 10h18"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Deliveries</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+</section>
+
+<!-- The outline at rest and the filled artwork of the current destination. -->
+<section data-scene="icons">
+  <nav
+    aria-label="Marketplace"
+    data-part="root"
+    data-position="static"
+    data-size="md"
+    data-ui="tab-bar"
+    data-variant="band"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#home" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              data-when="rest"
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"></path></svg></span
+            ><span
+              data-when="current"
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"
+                ></path></svg></span></span
+          ><span data-part="label" data-part-label="">Home</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#saved" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              data-when="rest"
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"></path></svg></span
+            ><span
+              data-when="current"
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"
+                ></path></svg></span></span
+          ><span data-part="label" data-part-label="">Saved</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#messages" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              data-when="rest"
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+                ></path></svg></span
+            ><span
+              data-when="current"
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+                ></path></svg></span></span
+          ><span data-part="label" data-part-label="">Messages</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#account" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              data-when="rest"
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0z"
+                ></path></svg></span
+            ><span
+              data-when="current"
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0z"
+                ></path></svg></span></span
+          ><span data-part="label" data-part-label="">Account</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+</section>
+
+<!-- A destination that cannot be opened. -->
+<section data-scene="states">
+  <nav
+    aria-label="Offline"
+    data-part="root"
+    data-position="static"
+    data-size="md"
+    data-ui="tab-bar"
+    data-variant="band"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-disabled="true" data-disabled="" data-part="link" href="#messages" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="cloud-off"
+              >
+                <g>
+                  <path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"></path>
+                  <path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"></path>
+                  <path d="m2 2 20 20"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Messages</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+</section>
+
+<!-- The capsule, in the flow and over the ground of the page. -->
+<section data-scene="floating">
+  <nav
+    aria-label="Northwind"
+    data-part="root"
+    data-position="static"
+    data-size="lg"
+    data-ui="tab-bar"
+    data-variant="floating"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#deliveries" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="calendar"
+              >
+                <g transform="translate(0 -1)">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                  ></path>
+                  <path d="M3 10h18"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Deliveries</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+  <nav
+    aria-label="Northwind"
+    data-material=""
+    data-part="root"
+    data-position="static"
+    data-size="md"
+    data-ui="tab-bar"
+    data-variant="floating"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#deliveries" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="calendar"
+              >
+                <g transform="translate(0 -1)">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                  ></path>
+                  <path d="M3 10h18"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Deliveries</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+</section>
+
+<!-- Measures and colors of the application’s own. -->
+<section data-scene="custom">
+  <nav
+    style="
+      --slotted-tab-bar-background: var(--slotted-surface-inverse);
+      --slotted-tab-bar-border-color: transparent;
+      --slotted-tab-bar-color: color-mix(in oklab, var(--slotted-text-inverse) 70%, transparent);
+      --slotted-tab-bar-hover-color: var(--slotted-text-inverse);
+      --slotted-tab-bar-hover-background: color-mix(
+        in oklab,
+        var(--slotted-text-inverse) 12%,
+        transparent
+      );
+      --slotted-tab-bar-current-color: var(--slotted-text-inverse);
+      --slotted-tab-bar-current-background: color-mix(
+        in oklab,
+        var(--slotted-text-inverse) 20%,
+        transparent
+      );
+      --slotted-tab-bar-indicator-radius: var(--slotted-radius-md);
+      --slotted-tab-bar-icon-size: 24px;
+      --slotted-tab-bar-min-block-size: 76px;
+    "
+    aria-label="Northwind"
+    data-part="root"
+    data-position="static"
+    data-size="md"
+    data-ui="tab-bar"
+    data-variant="band"
+    data-part-root=""
+    data-ui-tab-bar=""
+  >
+    <ul data-part="list" data-part-list="">
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#overview" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="trending-up"
+              >
+                <g>
+                  <path d="M16 7h6v6"></path>
+                  <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Overview</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a aria-current="page" data-current="" data-part="link" href="#orders" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="inbox"
+              >
+                <g>
+                  <path d="M22 12L16 12L14 15L10 15L8 12L2 12"></path>
+                  <path
+                    d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Orders</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#deliveries" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="calendar"
+              >
+                <g transform="translate(0 -1)">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                  ></path>
+                  <path d="M3 10h18"></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Deliveries</span></a
+        >
+      </li>
+      <li data-part="item" data-part-item="">
+        <a data-part="link" href="#alerts" data-part-link=""
+          ><span aria-hidden="true" data-part="icon" data-part-icon=""
+            ><span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="bell"
+              >
+                <g transform="translate(-0.001 0)">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+                  <path
+                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                  ></path>
+                </g></svg></span></span
+          ><span data-part="label" data-part-label="">Alerts</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+</section>

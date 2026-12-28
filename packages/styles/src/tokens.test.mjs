@@ -108,6 +108,8 @@ test('names every runtime prefix once, where a family can find the reason', () =
     '--slotted-page-header-title-step',
     '--slotted-page-sticky-top',
     '--slotted-page-sticky-bottom',
+    '--slotted-tab-bar-block-size',
+    '--slotted-tab-bar-shift',
     '--slotted-section-header-size',
     '--slotted-tree-depth',
     '--slotted-tree-rails',

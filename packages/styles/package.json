@@ -263,6 +263,8 @@
     "./table/tokens.json": "./src/table/table.tokens.json",
     "./table-of-contents/table-of-contents.css": "./src/table-of-contents/table-of-contents.css",
     "./table-of-contents/tokens.json": "./src/table-of-contents/table-of-contents.tokens.json",
+    "./tab-bar/tab-bar.css": "./src/tab-bar/tab-bar.css",
+    "./tab-bar/tokens.json": "./src/tab-bar/tab-bar.tokens.json",
     "./tabs/tabs.css": "./src/tabs/tabs.css",
     "./tabs/tokens.json": "./src/tabs/tabs.tokens.json",
     "./tag/tag.css": "./src/tag/tag.css",

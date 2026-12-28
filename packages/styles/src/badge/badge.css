@@ -69,7 +69,7 @@
      * that accompanies text is the height of that text, it can never outgrow
      * it, and it answers density without a third scale saying how.
      */
-    --_dot-size: var(--_font-size);
+    --_dot-size: var(--slotted-badge-dot-size, var(--_font-size));
 
     --_line-height: var(--slotted-line-height-xs, 1.4);
     --_edge-width: var(--slotted-badge-border-width, var(--slotted-border-width-thin, 1px));

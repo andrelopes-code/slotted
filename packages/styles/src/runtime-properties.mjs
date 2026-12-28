@@ -83,6 +83,12 @@ export const RUNTIME_PROPERTY_PREFIXES = [
   '--slotted-page-sticky-top',
   '--slotted-page-sticky-bottom',
   /**
+   * `tab-bar` — the height the bar covers at the bottom of its scroller, and
+   * how far it goes to leave it. Both are written by `packages/core/src/tab-bar`.
+   */
+  '--slotted-tab-bar-block-size',
+  '--slotted-tab-bar-shift',
+  /**
    * `section` — the measured height of a sticky section's header, written on
    * the section's root so the body can republish `--slotted-page-sticky-top`
    * as page plus header for everything under it.

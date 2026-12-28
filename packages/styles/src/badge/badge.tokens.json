@@ -3,6 +3,7 @@
   "--slotted-badge-anchor-offset-y",
   "--slotted-badge-border-width",
   "--slotted-badge-dot-border-color",
+  "--slotted-badge-dot-size",
   "--slotted-badge-font-family",
   "--slotted-badge-font-weight",
   "--slotted-badge-radius",

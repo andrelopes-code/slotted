@@ -519,7 +519,8 @@ test('separates by a tone that recalibrates the controls standing on it', () => 
  * declared again on every region, where a `var()` reads the region's scope.
  */
 test('re-reads the seam color in each region', () => {
-  const region = rule('[data-ui-app-shell] > [data-part] {').body;
+  /* The regions alone: a component that is a direct child keeps its own private names. */
+  const region = rule('[data-ui-app-shell] > [data-part]:where(:not([data-ui])) {').body;
   assert.match(region, /--_rule:\s*var\(--slotted-app-shell-border-color,/);
   assert.match(region, /--_seam:\s*var\(--_rule-width\) solid var\(--_rule\)/);
 });
@@ -740,4 +741,19 @@ test('draws a skip link nowhere until it is focused', () => {
   const { body } = rule('[data-ui-app-shell] > [data-part-skip] > a:not(:focus-visible) {');
   assert.match(body, /opacity: 0;/);
   assert.match(body, /pointer-events: none;/);
+});
+
+/** The bar is the navigation of a phone and the column that of the rest: never both, never neither. */
+test('gives the row of the footer to a tab bar below 600 pixels and removes it above', () => {
+  assert.match(
+    rule('[data-ui-app-shell] > [data-ui-tab-bar][data-part-root] {').body,
+    /grid-area:\s*4 \/ 1 \/ 5 \/ -1/,
+  );
+
+  const wide = css.slice(css.indexOf('@container slotted-app-shell (inline-size >= 600px)'));
+
+  assert.match(
+    wide,
+    /\[data-ui-app-shell\] \[data-ui-tab-bar\]\[data-part-root\] \{\s*display:\s*none/,
+  );
 });

@@ -77,6 +77,7 @@ const TRIMMED = [
   'status-indicator',
   'stepper',
   'switch',
+  'tab-bar',
   'tabs',
   'time-field',
   'timeline',

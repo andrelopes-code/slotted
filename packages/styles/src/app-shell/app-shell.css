@@ -927,6 +927,33 @@
   }
 
   /**
+   * `tab-bar`, the narrow shell's navigation: below 600 pixels, where the
+   * column becomes a layer, the bar takes the row of the footer, under the
+   * content that scrolls. From 600 up it leaves, wherever it stands in the
+   * shell; that rule is with the other width rules, at the end.
+   */
+  [data-ui-app-shell] > [data-ui-tab-bar][data-part-root] {
+    grid-area: 4 / 1 / 5 / -1;
+  }
+  [data-ui-app-shell][data-scroll='content'] > [data-ui-tab-bar][data-part-root] {
+    position: static;
+  }
+
+  /**
+   * The document scrolls the whole frame, and a sticky element moves inside
+   * its grid area: the bar spans every row to hold at the bottom of the
+   * screen, and the row it would have had keeps its height for the end of the
+   * content.
+   */
+  [data-ui-app-shell][data-scroll='document'] > [data-ui-tab-bar][data-part-root] {
+    align-self: end;
+    grid-row: 1 / -1;
+  }
+  [data-ui-app-shell][data-scroll='document']:has(> [data-ui-tab-bar][data-part-root]) {
+    grid-template-rows: auto minmax(0, 1fr) auto var(--slotted-tab-bar-block-size, auto);
+  }
+
+  /**
    * The application's portal root. `display: contents` leaves no box at all,
    * so a layer put here is laid out by its own rules and the grid never sees
    * it. What it is a containing block for is the shell rather than the
@@ -1374,8 +1401,10 @@
    * resolves where the region stands: a color written there recolors the
    * seams the region and its parts draw, and `transparent` removes them. The
    * tone rules below state the same two declarations at a higher specificity.
+   * A component that is a child of its own, as `tab-bar` is, is no region: its
+   * private names are its own, and this one took the width of its rule.
    */
-  [data-ui-app-shell] > [data-part] {
+  [data-ui-app-shell] > [data-part]:where(:not([data-ui])) {
     --_rule: var(--slotted-app-shell-border-color, var(--slotted-border-subtle, ButtonBorder));
     --_seam: var(--_rule-width) solid var(--_rule);
   }
@@ -1970,6 +1999,11 @@
    * rather than of mode, so the width answers it and the width alone.
    */
   @container slotted-app-shell (inline-size >= 600px) {
+    /* The column is back, and the destinations are never offered twice. */
+    [data-ui-app-shell] [data-ui-tab-bar][data-part-root] {
+      display: none;
+    }
+
     [data-ui-app-shell]:not([data-nav-mode]) > [data-part-nav] {
       inline-size: calc(
         var(--_rail-size) + 2 * (var(--_nav-inset) + var(--_row-ring-inset)) + var(--_nav-edges)

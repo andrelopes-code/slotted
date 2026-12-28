@@ -3002,6 +3002,7 @@ export type ComponentToken =
   | '--slotted-badge-anchor-offset-y'
   | '--slotted-badge-border-width'
   | '--slotted-badge-dot-border-color'
+  | '--slotted-badge-dot-size'
   | '--slotted-badge-font-family'
   | '--slotted-badge-font-weight'
   | '--slotted-badge-radius'
@@ -4773,6 +4774,33 @@ export type ComponentToken =
   | '--slotted-switch-thumb-shadow'
   | '--slotted-switch-track-background'
   | '--slotted-switch-track-inline-size'
+  | '--slotted-tab-bar-active-background'
+  | '--slotted-tab-bar-background'
+  | '--slotted-tab-bar-border-color'
+  | '--slotted-tab-bar-color'
+  | '--slotted-tab-bar-current-background'
+  | '--slotted-tab-bar-current-color'
+  | '--slotted-tab-bar-current-edge'
+  | '--slotted-tab-bar-dot-size'
+  | '--slotted-tab-bar-edge-color'
+  | '--slotted-tab-bar-enter-duration'
+  | '--slotted-tab-bar-enter-easing'
+  | '--slotted-tab-bar-exit-duration'
+  | '--slotted-tab-bar-exit-easing'
+  | '--slotted-tab-bar-font-size'
+  | '--slotted-tab-bar-font-weight'
+  | '--slotted-tab-bar-gap'
+  | '--slotted-tab-bar-hover-background'
+  | '--slotted-tab-bar-hover-color'
+  | '--slotted-tab-bar-icon-size'
+  | '--slotted-tab-bar-indicator-block-size'
+  | '--slotted-tab-bar-indicator-inline-size'
+  | '--slotted-tab-bar-indicator-radius'
+  | '--slotted-tab-bar-inset'
+  | '--slotted-tab-bar-max-inline-size'
+  | '--slotted-tab-bar-min-block-size'
+  | '--slotted-tab-bar-radius'
+  | '--slotted-tab-bar-shadow'
   | '--slotted-table-border-color'
   | '--slotted-table-border-color-strong'
   | '--slotted-table-border-width'
@@ -5392,6 +5420,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-badge-anchor-offset-y",
   "--slotted-badge-border-width",
   "--slotted-badge-dot-border-color",
+  "--slotted-badge-dot-size",
   "--slotted-badge-font-family",
   "--slotted-badge-font-weight",
   "--slotted-badge-radius",
@@ -7163,6 +7192,33 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-switch-thumb-shadow",
   "--slotted-switch-track-background",
   "--slotted-switch-track-inline-size",
+  "--slotted-tab-bar-active-background",
+  "--slotted-tab-bar-background",
+  "--slotted-tab-bar-border-color",
+  "--slotted-tab-bar-color",
+  "--slotted-tab-bar-current-background",
+  "--slotted-tab-bar-current-color",
+  "--slotted-tab-bar-current-edge",
+  "--slotted-tab-bar-dot-size",
+  "--slotted-tab-bar-edge-color",
+  "--slotted-tab-bar-enter-duration",
+  "--slotted-tab-bar-enter-easing",
+  "--slotted-tab-bar-exit-duration",
+  "--slotted-tab-bar-exit-easing",
+  "--slotted-tab-bar-font-size",
+  "--slotted-tab-bar-font-weight",
+  "--slotted-tab-bar-gap",
+  "--slotted-tab-bar-hover-background",
+  "--slotted-tab-bar-hover-color",
+  "--slotted-tab-bar-icon-size",
+  "--slotted-tab-bar-indicator-block-size",
+  "--slotted-tab-bar-indicator-inline-size",
+  "--slotted-tab-bar-indicator-radius",
+  "--slotted-tab-bar-inset",
+  "--slotted-tab-bar-max-inline-size",
+  "--slotted-tab-bar-min-block-size",
+  "--slotted-tab-bar-radius",
+  "--slotted-tab-bar-shadow",
   "--slotted-table-border-color",
   "--slotted-table-border-color-strong",
   "--slotted-table-border-width",

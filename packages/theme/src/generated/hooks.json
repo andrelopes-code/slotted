@@ -1660,6 +1660,17 @@
       "thumb",
       "track"
     ],
+    "tab-bar": [
+      "badge",
+      "icon",
+      "item",
+      "label",
+      "link",
+      "list",
+      "more",
+      "more-list",
+      "root"
+    ],
     "table": [
       "body",
       "caption",
@@ -2094,6 +2105,7 @@
     "data-columns",
     "data-compact",
     "data-complete",
+    "data-concealed",
     "data-condense",
     "data-connector",
     "data-contained",
@@ -2194,6 +2206,7 @@
     "data-joined",
     "data-justify",
     "data-key",
+    "data-keyboard",
     "data-kind",
     "data-label",
     "data-label-hidden",
@@ -2428,6 +2441,7 @@
     "data-week-numbers",
     "data-weekend",
     "data-weight",
+    "data-when",
     "data-widest",
     "data-width",
     "data-wrap",

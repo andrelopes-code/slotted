@@ -35,6 +35,14 @@ const DECORATIVE = new Map([
     'result-state/media',
     'the illustration: an aria-hidden drawing around one glyph, never text — a tile settled in from 0.96 and a stack drawn sheared and narrowed at rest',
   ],
+  [
+    'tab-bar/link::before',
+    'the pill behind the icon of the current destination: a pseudo-element with no content, opened from its middle',
+  ],
+  [
+    'tab-bar/icon',
+    'the mark of a destination: an aria-hidden box around one glyph, never text, settled to 0.92 under the press',
+  ],
   ['slider/thumb', 'the thumb: an empty control the press grows under the finger'],
   [
     'tabs/marker',
