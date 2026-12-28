@@ -92,7 +92,7 @@ const KEYLESS = new Set([
 ]);
 
 /** Whether focus is where the virtual keyboard comes up; with no document to ask, it may be. */
-function typing(doc: Document | undefined): boolean {
+export function typing(doc: Document | undefined): boolean {
   if (doc === undefined) return true;
 
   const active = doc.activeElement as HTMLElement | null;

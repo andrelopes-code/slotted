@@ -4,7 +4,7 @@
   "ui": "sensitive",
   "catalog": {
     "group": "Data display",
-    "summary": "A value covered by a mosaic until the reader reveals it."
+    "summary": "A value covered by a mosaic until revealed."
   },
   "axes": {
     "reveal": ["toggle", "hold", "none"]

@@ -149,7 +149,7 @@
       "reason": "Mantine takes transitionDuration and transitionTimingFunction per instance. The motion scale is the answer and it is the only one that collapses under prefers-reduced-motion; a number stated here would sit outside the query that collapses it"
     },
     "bottomNavigation": {
-      "reason": "Vaadin's navbar touch-optimized slot, one source only. docs/component-features.md §7 names Navigation Rail / Bottom Navigation as a Specialized family of its own, and the shell gives it the footer region to sit in"
+      "reason": "A family of its own, tab-bar. Written as a direct child of the shell it takes the footer's row below 600 pixels, where the column becomes a layer, and leaves from 600 up, so the shell has no part and no prop for it"
     },
     "session": {
       "reason": "Session, tenant and permissions are content the consumer projects into the banner and the navigation, not capabilities. docs/component-features.md §15 asks that authentication not be coupled to the design system, and the requirement is met by having no prop on the subject"

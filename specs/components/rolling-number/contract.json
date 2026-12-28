@@ -4,7 +4,7 @@
   "ui": "rolling-number",
   "catalog": {
     "group": "Data display",
-    "summary": "A number whose changed digits roll to the new value."
+    "summary": "A number whose changed digits roll."
   },
   "axes": {
     "trend": ["auto", "up", "down"]

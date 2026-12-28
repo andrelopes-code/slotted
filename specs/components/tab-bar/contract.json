@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 5,
+  "family": "tab-bar",
+  "ui": "tab-bar",
+  "catalog": {
+    "group": "Navigation",
+    "summary": "A phone app's destinations, at the bottom."
+  },
+  "pattern": "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/",
+  "patternStatus": "No APG pattern names a bottom bar of destinations. It is a navigation landmark holding a list of links, as side-navigation and top-navigation are; the sheet under more follows the Dialog (Modal) pattern through drawer",
+  "name": "tab-bar is the name Apple, Ionic and Taiga use, and the shorter one. Material calls the same thing a navigation bar, and docs/component-features.md section 7 bottom navigation",
+  "composes": ["badge", "drawer", "icon"],
+  "element": {
+    "root": "nav",
+    "list": "ul",
+    "item": "li",
+    "link": "a | button",
+    "icon": "span",
+    "label": "span",
+    "badge": "span",
+    "more": "li",
+    "more-list": "ul",
+    "reason": "Each destination is a page with an address, so it is a link: it opens in a new tab, it is copied, and it works before the script arrives. A button is drawn where the application routes in state and gives no href. Ionic writes role=tablist and role=tab; a tab controls a panel of the same page and answers the arrow keys, and neither is true of a destination"
+  },
+  "anatomy": {
+    "root": "the landmark, named by messages.navigation when the application writes no aria-label. It holds at the bottom edge, paints the ground and the safe area under it, and is the query container of the family",
+    "list": "the destinations, in equal columns. React writes it; in Angular it is the application's own ul, because the parser closes an li written directly in an li. In the floating variant it is the capsule and paints the ground instead of the root",
+    "item": "one destination, whose value the root's current value is compared with",
+    "link": "the whole column, so the target is as wide as the column and as tall as the bar",
+    "icon": "the mark, in the box the pill of the current destination is drawn behind",
+    "label": "one or two words on one line, cut with an ellipsis. It never leaves: docs/component-features.md section 7 asks for a persistent label, and an icon alone is read by nobody who has not learned it",
+    "badge": "a badge on the corner of the icon in the bar, and at the end of the row in the sheet. It stands after the label in the DOM, so the accessible name of the link reads label, count, unit",
+    "more": "the last item of the bar, whose link is a button that opens the sheet",
+    "more-list": "the destinations of the sheet, one row each"
+  },
+  "container": {
+    "name": "slotted-tab-bar",
+    "at": 600,
+    "effect": "the icon stands beside the label, the items take the width of their content and stand in the middle of the bar, and the pill covers both. A phone on its side and a tablet read the same way on iOS and in Material's flexible navigation bar. The stylesheet decides, so a server render is right at every width"
+  },
+  "position": {
+    "sticky": "the default: the bar is the last element of what scrolls, holds at its bottom edge while there is content under it, and lands on its own place at the end of the content. The content needs no padding and the bar no measurement. margin-block-start: auto takes it to the bottom of a column taller than its content",
+    "fixed": "the bar holds at the bottom of the viewport wherever it stands in the document. The content reserves the height through --slotted-tab-bar-block-size",
+    "static": "a row of the layout: an application frame whose content scrolls above it",
+    "reason": "Every surveyed implementation leaves the position to the application, and each one's documentation then repeats the same fixed wrapper and the same bottom padding"
+  },
+  "floatingEdge": "what scrolls under the capsule dissolves into --slotted-tab-bar-edge-color, the ground of the page, before the edge of the screen",
+  "material": "the ground is --slotted-surface-material over --slotted-material-backdrop, made denser with --slotted-surface because words stand on it, so the content still reads through as it passes. Opaque under reduced transparency and in forced colors, by the theme",
+  "hideOnScroll": {
+    "rule": "the bar answers the way the scroll goes and not each pixel of it: 16 pixels down and it leaves, 16 pixels up and it is back. The root carries data-concealed and --slotted-tab-bar-shift, two writes a gesture, and the transition between them is the compositor's",
+    "motion": "position and opacity alone, and no scale, so the words are never drawn between two sizes. In: --slotted-tab-bar-enter-duration and -easing, the spring of the motion scale. Out: --slotted-tab-bar-exit-duration and -easing, the long step on the standard curve. In a band the destinations fade and sink further than the ground; the capsule moves whole, because half faded it lets the words under it through",
+    "end": "at the end of the content the bar is whole, because its place in the flow is there and an empty band would stand in it. Closer to the end than three of its heights it does not leave",
+    "focus": "focus moving into the bar brings it back, and a focus the reader sees holds it",
+    "static": "ignored: a row of the layout would leave an empty row",
+    "default": false,
+    "reason": "Apple asks that the bar stay visible as people move between sections, and lets it minimize where the content is the point; Material and Flutter offer the same as an option. page-header follows the finger instead: it moves with the content, and a bar at the bottom moves against it, where every tremor of the hand shows"
+  },
+  "keyboardOpen": {
+    "rule": "while the virtual keyboard is on screen the root carries data-keyboard=open and is display: none, so a field keeps the room and the bar never rides up on the keys. It says closed afterwards, and the bar comes in from below",
+    "detection": "@slotted/core/measure compares the visible height with the tallest the layout has been at this width, so a page under interactive-widget=resizes-content and one under resizes-visual give one answer. Only with a coarse pointer, and only once a field that types has focus",
+    "reason": "Ionic hides its bar the same way, through the native keyboard events of a Capacitor shell; on the web only visualViewport says it"
+  },
+  "published": {
+    "--slotted-tab-bar-block-size": "the height the bar covers at the bottom of its scroller, safe area included, written on that scroller, or on the document element when the page itself scrolls. A floating button, a toast or a sticky footer stands above the bar by reading it. Absent while the bar covers nothing: static, or away under the keyboard. The scroller's scroll-padding-block-end reads it too, unless the application wrote one, so focus never lands under the bar (WCAG 2.4.11)",
+    "--slotted-tab-bar-shift": "how far the bar goes to leave its scroller, on the root while it is away"
+  },
+  "current": {
+    "attribute": "aria-current",
+    "aria": "aria-current",
+    "value": "page",
+    "precedence": ["item", "value"],
+    "precedenceReason": "An item with an explicit current, or an aria-current a router wrote on its own link, wins over the root's value. The stylesheet reads aria-current itself, so a router's link drawn through render needs no prop",
+    "painted": "a pill of --slotted-tone-accent-surface behind the icon, with the icon and the label in --slotted-tone-accent-text: the pair side-navigation and top-navigation paint. The pill opens from its middle as Material's does, so nothing is measured and no marker has to travel. It is as large as the icon and a share of air, or as --slotted-tab-bar-indicator-block-size and --slotted-tab-bar-indicator-inline-size say, and the bar grows with it"
+  },
+  "more": {
+    "use": "TabBarMore holds the destinations past the fourth, written inside it. It is the last item of the bar, and its items are rows of a bottom sheet",
+    "current": "while the current destination is one of its own, more is drawn current, so the reader still sees where they are. It reads aria-current in its list, whoever wrote it",
+    "panel": "the sheet stands outside the bar, so a variable written on the bar does not reach it: panelProps in React and panelClass in Angular put a class on its panel, and in Angular the list of the sheet is the application's own ul",
+    "mount": "the sheet is in the document from the start, inert, so the reading above works before the first press",
+    "closes": "a press on a destination closes the sheet with the reason select; Escape, a press outside, the platform's way back and a pull down are drawer's",
+    "badge": "a badge of its own, for what waits behind it",
+    "reason": "Written rather than measured: which four destinations stay is a decision about the product, the server renders it, and no width moves a destination while the reader is reaching for it. iOS folds by width and its guidelines ask that it be avoided"
+  },
+  "disabled": "aria-disabled=true, the press refused, the href kept. Apple asks that a destination not be disabled but opened to say why it is empty; the state exists for a session that lost its connection",
+  "keyboard": [
+    {
+      "key": "Tab",
+      "effect": "moves to the next destination. Every one is in the page tab sequence, and a bar that had slid out comes back",
+      "focus": "the next destination, then more",
+      "source": "platform"
+    },
+    {
+      "key": "Shift+Tab",
+      "effect": "moves to the previous destination",
+      "focus": "the previous destination",
+      "source": "platform"
+    },
+    {
+      "key": "Enter",
+      "effect": "follows a link and asks value to move with the reason keyboard; opens the sheet from more",
+      "focus": "unchanged on a link; the sheet from more",
+      "source": "platform"
+    },
+    {
+      "key": "Space",
+      "effect": "opens the sheet from more; scrolls the page on a link, as it does on every link",
+      "focus": "the sheet from more",
+      "source": "platform"
+    },
+    {
+      "key": "Escape",
+      "effect": "closes the sheet with the reason escape",
+      "focus": "more",
+      "source": "pattern"
+    }
+  ],
+  "messages": ["more", "navigation"],
+  "when": {
+    "attribute": "data-when",
+    "values": ["current", "rest"],
+    "scope": "icon",
+    "reason": "iOS and Material draw the current destination with the filled artwork of its icon. One attribute on two glyphs of the icon part shows each in one state only, the vocabulary page-header's data-when already has"
+  },
+  "declined": {
+    "labelBehavior": {
+      "reason": "MUI's showLabels and Flutter's labelBehavior hide the labels of the other destinations. docs/component-features.md asks for a persistent label, and Material 3 dropped the behavior from its own guidance"
+    },
+    "centerAction": {
+      "deferTo": "fab",
+      "reason": "A raised button in the middle of the bar is an action among destinations. Apple's guidelines and docs/component-features.md both refuse contextual actions in the bar, and the floating button stands above it by --slotted-tab-bar-block-size"
+    },
+    "automaticOverflow": {
+      "reason": "iOS moves the last tabs into More when they do not fit. It needs a measurement before the first paint, and it takes from the product the choice of which destination hides; slice(0, 4) and slice(4) are the two lines that write it"
+    },
+    "skeleton": {
+      "reason": "Taiga draws a skeleton per destination while the list is empty. The destinations are the frame of the application and are known before any data; the badge is what arrives later, and it stands outside the flow so nothing moves"
+    },
+    "accessory": {
+      "reason": "Apple's bottom accessory holds a mini player over the bar. A sticky element with inset-block-end: var(--slotted-tab-bar-block-size) stands in the same place"
+    },
+    "searchTab": {
+      "reason": "Apple detaches a search tab at the trailing end of the bar. Search is a destination like the others here, and its page opens with the field"
+    },
+    "reselect": {
+      "reason": "Ionic and iOS go back to the top on a press on the current destination. The item takes a native onClick, and the application compares the value it already holds: two lines, shown in the scroll example"
+    }
+  },
+  "axes": {
+    "size": ["sm", "md", "lg"],
+    "variant": ["band", "floating"],
+    "position": ["sticky", "fixed", "static"],
+    "material": [false, true],
+    "hideOnScroll": [false, true]
+  },
+  "resolution": {
+    "size": ["prop", "defaults", "md"],
+    "variant": ["prop", "defaults", "band"],
+    "position": ["prop", "defaults", "sticky"],
+    "material": ["prop", "defaults", false],
+    "hideOnScroll": ["prop", "defaults", false]
+  },
+  "provides": {
+    "tabBarDefaults": ["size", "variant", "position", "material", "hideOnScroll"]
+  },
+  "stateModel": {
+    "current": {
+      "controlled": "value",
+      "uncontrolled": "defaultValue",
+      "request": "onValueChange",
+      "reasons": ["pointer", "keyboard", "programmatic"]
+    },
+    "open": {
+      "controlled": "open",
+      "uncontrolled": "defaultOpen",
+      "request": "onOpenChange",
+      "reasons": [
+        "pointer",
+        "keyboard",
+        "select",
+        "dismiss",
+        "escape",
+        "outsidePress",
+        "back",
+        "programmatic"
+      ],
+      "on": "the link of more"
+    }
+  },
+  "stateAttributes": {
+    "current": "data-current",
+    "open": "data-open",
+    "disabled": "data-disabled"
+  },
+  "dataAttributes": {
+    "data-concealed": "the reader is scrolling down, and the bar has left",
+    "data-keyboard": "open while the virtual keyboard is on screen and the bar is away, closed once it has been"
+  },
+  "members": {
+    "tabBar": {
+      "nativeElement": "nav",
+      "defaults": {
+        "size": "md",
+        "variant": "band",
+        "position": "sticky",
+        "material": false,
+        "hideOnScroll": false
+      },
+      "capabilities": [
+        "current",
+        "open",
+        "appearance",
+        "size",
+        "placement",
+        "content",
+        "disabled",
+        "wiring"
+      ],
+      "states": ["default", "hover", "active", "focus-visible", "current", "open", "disabled"],
+      "parts": ["root", "list", "item", "link", "icon", "label", "badge", "more", "more-list"]
+    }
+  },
+  "scenarios": {
+    "tabBar": [
+      "basic",
+      "more",
+      "badges",
+      "keyboard",
+      "hide-on-scroll",
+      "floating",
+      "sizes",
+      "icons",
+      "wide",
+      "shell",
+      "routed",
+      "states",
+      "custom",
+      "defaults"
+    ]
+  }
+}

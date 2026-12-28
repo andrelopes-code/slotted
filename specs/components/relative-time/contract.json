@@ -4,7 +4,7 @@
   "ui": "relative-time",
   "catalog": {
     "group": "Data display",
-    "summary": "An instant written relative to now, kept current."
+    "summary": "An instant relative to now, kept current."
   },
   "axes": {
     "format": ["long", "short", "narrow"],

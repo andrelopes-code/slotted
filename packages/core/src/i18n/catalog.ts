@@ -79,6 +79,7 @@ import * as statCardModule from './messages/stat-card';
 import * as statusIndicatorModule from './messages/status-indicator';
 import * as stepperModule from './messages/stepper';
 import * as switchModule from './messages/switch';
+import * as tabBarModule from './messages/tab-bar';
 import * as tableModule from './messages/table';
 import * as tableOfContentsModule from './messages/table-of-contents';
 import * as tagModule from './messages/tag';
@@ -174,6 +175,7 @@ export type { StatCardMessages } from './messages/stat-card';
 export type { StatusIndicatorMessages } from './messages/status-indicator';
 export type { StepperMessages } from './messages/stepper';
 export type { SwitchMessages } from './messages/switch';
+export type { TabBarMessages } from './messages/tab-bar';
 export type { TableMessages } from './messages/table';
 export type { TableOfContentsMessages } from './messages/table-of-contents';
 export type { TagMessages } from './messages/tag';
@@ -269,6 +271,7 @@ export { statCardMessages } from './messages/stat-card';
 export { statusIndicatorMessages } from './messages/status-indicator';
 export { stepperMessages } from './messages/stepper';
 export { switchMessages } from './messages/switch';
+export { tabBarMessages } from './messages/tab-bar';
 export { tableMessages } from './messages/table';
 export { tableOfContentsMessages } from './messages/table-of-contents';
 export { tagMessages } from './messages/tag';
@@ -366,6 +369,7 @@ export interface SlottedMessages {
   readonly statusIndicator: statusIndicatorModule.StatusIndicatorMessages;
   readonly stepper: stepperModule.StepperMessages;
   readonly switch: switchModule.SwitchMessages;
+  readonly tabBar: tabBarModule.TabBarMessages;
   readonly table: tableModule.TableMessages;
   readonly tableOfContents: tableOfContentsModule.TableOfContentsMessages;
   readonly tag: tagModule.TagMessages;
@@ -464,6 +468,7 @@ export const EN_US: SlottedMessages = {
   statusIndicator: statusIndicatorModule.en,
   stepper: stepperModule.en,
   switch: switchModule.en,
+  tabBar: tabBarModule.en,
   table: tableModule.en,
   tableOfContents: tableOfContentsModule.en,
   tag: tagModule.en,

@@ -81,6 +81,7 @@ import { ptBR as statCard } from './pt-BR/stat-card';
 import { ptBR as statusIndicator } from './pt-BR/status-indicator';
 import { ptBR as stepper } from './pt-BR/stepper';
 import { ptBR as switch_ } from './pt-BR/switch';
+import { ptBR as tabBar } from './pt-BR/tab-bar';
 import { ptBR as table } from './pt-BR/table';
 import { ptBR as tableOfContents } from './pt-BR/table-of-contents';
 import { ptBR as tag } from './pt-BR/tag';
@@ -177,6 +178,7 @@ export const PT_BR: SlottedMessages = {
   statusIndicator,
   stepper,
   switch: switch_,
+  tabBar,
   table,
   tableOfContents,
   tag,

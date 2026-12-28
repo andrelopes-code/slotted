@@ -6,6 +6,7 @@ export type { WidthGateHandle, WidthGateOptions } from './width-gate';
 export { createRoomGate } from './room-gate';
 export type { RoomGateHandle, RoomGateOptions } from './room-gate';
 export { observeKeyboardInset } from './keyboard-inset';
+export { observeKeyboard } from './keyboard-open';
 export { createIndicator } from './indicator';
 export type { IndicatorHandle, IndicatorOptions, IndicatorOrientation } from './indicator';
 export { afterLayout } from './after-layout';

@@ -4,7 +4,7 @@
   "ui": "scroll-wheel",
   "catalog": {
     "group": "Forms",
-    "summary": "Columns that scroll and snap to the chosen option."
+    "summary": "Columns that snap to the chosen option."
   },
   "axes": {
     "size": ["sm", "md", "lg"]

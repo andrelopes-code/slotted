@@ -300,6 +300,10 @@
       "types": "./dist/types/steps/index.d.ts",
       "import": "./dist/steps.js"
     },
+    "./tab-bar": {
+      "types": "./dist/types/tab-bar/index.d.ts",
+      "import": "./dist/tab-bar.js"
+    },
     "./tabs": {
       "types": "./dist/types/tabs/index.d.ts",
       "import": "./dist/tabs.js"
