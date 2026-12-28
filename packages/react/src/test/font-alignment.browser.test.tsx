@@ -144,6 +144,7 @@ import {
 import { StatusIndicator } from '../status-indicator';
 import { Stepper, StepperList, StepperStep } from '../stepper';
 import { Switch } from '../switch';
+import { TabBar, TabBarBadge, TabBarIcon, TabBarItem, TabBarLabel, TabBarMore } from '../tab-bar';
 import { Tab, TabList, Tabs } from '../tabs';
 import { Tag, TagToggle } from '../tag';
 import { TextField } from '../text-field';
@@ -344,6 +345,50 @@ const CASES: readonly Case[] = [
         </SideNavigationItem>
       </SideNavigationList>
     </SideNavigation>,
+  ],
+  [
+    'tab-bar on one line',
+    '[data-part-icon] svg',
+    <div style={{ inlineSize: 640 }}>
+      <TabBar aria-label="Probe" position="static">
+        <TabBarItem href="#a" value="a">
+          <TabBarIcon>
+            <Icon>
+              <Glyph name="plus" />
+            </Icon>
+          </TabBarIcon>
+          <TabBarLabel>{WORD}</TabBarLabel>
+        </TabBarItem>
+      </TabBar>
+    </div>,
+  ],
+  [
+    'tab-bar badge on one line',
+    '[data-ui-badge]',
+    <div style={{ inlineSize: 640 }}>
+      <TabBar aria-label="Probe" position="static">
+        <TabBarItem href="#a" value="a">
+          <TabBarLabel>{WORD}</TabBarLabel>
+          <TabBarBadge count={4} />
+        </TabBarItem>
+      </TabBar>
+    </div>,
+  ],
+  [
+    'tab-bar sheet row',
+    '[data-part-more-list] [data-part-icon] svg',
+    <TabBar aria-label="Probe" position="static">
+      <TabBarMore defaultOpen>
+        <TabBarItem href="#a" value="a">
+          <TabBarIcon>
+            <Icon>
+              <Glyph name="plus" />
+            </Icon>
+          </TabBarIcon>
+          <TabBarLabel>{WORD}</TabBarLabel>
+        </TabBarItem>
+      </TabBarMore>
+    </TabBar>,
   ],
   [
     'tree',

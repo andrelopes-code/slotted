@@ -113,6 +113,7 @@ export * from './stepper';
 export * from './switch';
 export * from './table';
 export * from './table-of-contents';
+export * from './tab-bar';
 export * from './tabs';
 export * from './tag';
 export * from './tags-input';
