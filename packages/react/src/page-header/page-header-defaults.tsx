@@ -4,6 +4,7 @@ import type { PageHeaderDefaults, PageHeaderDefaultsProviderProps } from './page
 
 const FALLBACK: PageHeaderDefaults = {
   collapse: 'scroll',
+  elastic: false,
   level: '1',
   material: false,
   size: 'md',
@@ -19,7 +20,7 @@ export function usePageHeaderDefaults(): PageHeaderDefaults {
 
 /**
  * An application decides once how its page headers behave — the size, the
- * rank, whether a scroll collapses the area, whether the chrome is a material — rather than repeating them on
+ * rank, whether a scroll collapses the area, whether a phone holds the header, whether the chrome is a material — rather than repeating them on
  * every screen. A header that states any of them itself still wins. Its words
  * come from the language in force (`SlottedProvider`).
  */
@@ -33,6 +34,7 @@ export function PageHeaderDefaultsProvider({
     <PageHeaderDefaultsContext.Provider
       value={{
         collapse: defaults.collapse ?? inherited.collapse,
+        elastic: defaults.elastic ?? inherited.elastic,
         level: defaults.level ?? inherited.level,
         material: defaults.material ?? inherited.material,
         size: defaults.size ?? inherited.size,

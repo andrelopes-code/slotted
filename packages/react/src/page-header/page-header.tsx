@@ -85,6 +85,7 @@ export function PageHeader({
   collapse,
   defaultExpanded,
   defaultPinned,
+  elastic,
   expanded,
   level,
   loading,
@@ -105,6 +106,7 @@ export function PageHeader({
   const baseId = useId();
 
   const resolvedCollapse = collapse ?? defaults.collapse;
+  const resolvedElastic = elastic ?? defaults.elastic;
   const resolvedLevel = level ?? defaults.level;
   const resolvedMaterial = material ?? defaults.material;
   const resolvedSize = size ?? defaults.size;
@@ -135,6 +137,8 @@ export function PageHeader({
     expanded: currentExpanded,
     pinned: currentPinned,
   };
+  const latestElastic = useRef(resolvedElastic);
+  latestElastic.current = resolvedElastic;
 
   const callbacks = useRef({ onExpandedChange, onPinnedChange });
   callbacks.current = { onExpandedChange, onPinnedChange };
@@ -261,6 +265,7 @@ export function PageHeader({
       onStuck: setStuck,
       onPinRequest: (next) => requestPinned(next, 'programmatic', undefined),
       contained: () => filledBody(root),
+      elastic: () => latestElastic.current,
     });
     engine.current = handle;
     return () => {
@@ -309,6 +314,7 @@ export function PageHeader({
     ...(scrolled ? { 'data-scrolled': '' } : {}),
     ...(tall ? { 'data-tall': '' } : {}),
     ...(compact ? { 'data-compact': '' } : {}),
+    ...(resolvedElastic ? { 'data-elastic': '' } : {}),
     'data-size': resolvedSize,
     ...(stuck ? { 'data-stuck': '' } : {}),
     'data-ui': 'page-header',

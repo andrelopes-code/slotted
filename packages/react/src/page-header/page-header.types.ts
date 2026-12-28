@@ -51,6 +51,8 @@ export type PageHeaderChangeRequest = ChangeRequest<boolean>;
 /** What an application sets once for every page header under it. */
 export interface PageHeaderDefaults {
   collapse: PageHeaderCollapse;
+  /** The header slides away while the reader scrolls down, and holds below 600 pixels. */
+  elastic: boolean;
   level: PageHeaderLevel;
   /** Stuck, the chrome is the theme's material: a translucent ground over a blurred backdrop. */
   material: boolean;
@@ -102,6 +104,7 @@ export interface PageHeaderContextValue {
 export interface PageHeaderRootProps extends HTMLAttributes<HTMLElement> {
   'data-collapse': PageHeaderCollapse;
   'data-compact'?: '' | undefined;
+  'data-elastic'?: '' | undefined;
   'data-expanded'?: '' | undefined;
   'data-level': PageHeaderLevel;
   'data-loading'?: '' | undefined;
@@ -160,6 +163,16 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithRef<'header'>, '
   defaultExpanded?: boolean | undefined;
   /** The value an uncontrolled pin starts from, read once. */
   defaultPinned?: boolean | undefined;
+  /**
+   * The stuck header slides up out of the scrollport while the reader scrolls
+   * down and comes back the moment they scroll up; focus moving into it
+   * brings it back. The title stands at its own size at rest and shrinks to
+   * the snapped size with the first pixels of scroll. Below 600 pixels the
+   * header holds instead of scrolling away with the page, and its area
+   * collapses by scroll as it does wider. Defaults to the provider, then
+   * `false`.
+   */
+  elastic?: boolean | undefined;
   /** Present means the consumer owns the header area's state, for the life of the component. */
   expanded?: boolean | undefined;
   /** Defaults to the provider, then `1`. */

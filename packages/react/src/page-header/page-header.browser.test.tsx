@@ -184,7 +184,7 @@ describe('a material header', () => {
 /**
  * A plain header takes its ground back once content passes under it, and the
  * ground changes over the family's duration rather than in one frame. The
- * title area paints the same ground over a header area, so it moves with it.
+ * title area paints none: the root's is the header's one ground.
  */
 describe('the ground of a plain header', () => {
   /* The theme's motion tokens, which the test document does not load. */
@@ -192,7 +192,7 @@ describe('the ground of a plain header', () => {
     document.documentElement.removeAttribute('style');
   });
 
-  it('transitions on the root and on the title area', () => {
+  it('transitions on the root, and the title area paints none', () => {
     document.documentElement.style.setProperty('--slotted-duration-medium', '200ms');
     document.documentElement.style.setProperty('--slotted-easing-standard', 'linear');
     render(
@@ -205,7 +205,7 @@ describe('the ground of a plain header', () => {
     const root = document.querySelector('[data-ui="page-header"]') as HTMLElement;
     const title = root.querySelector('[data-part="title-area"]') as HTMLElement;
     expect(getComputedStyle(root).transitionProperty).toContain('background-color');
-    expect(getComputedStyle(title).transitionProperty).toContain('background-color');
+    expect(getComputedStyle(title).backgroundColor).toBe('rgba(0, 0, 0, 0)');
   });
 });
 

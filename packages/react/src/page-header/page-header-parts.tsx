@@ -82,6 +82,12 @@ export const PageHeaderTitleArea = part('title-area', 'PageHeaderTitleArea');
 export const PageHeaderNav = part('nav', 'PageHeaderNav');
 /** The slot a Breadcrumb sits in. Hidden below 600 pixels, where the way back says where the reader came from. */
 export const PageHeaderBreadcrumbs = part('breadcrumbs', 'PageHeaderBreadcrumbs');
+/**
+ * A row under the title row for a search field that stays with the title:
+ * it is part of the strip that never leaves, so it holds while the header
+ * area collapses.
+ */
+export const PageHeaderSearch = part('search', 'PageHeaderSearch');
 /** Visual, title, actions and navigation, on one row that wraps. */
 export const PageHeaderTitleRow = part('title-row', 'PageHeaderTitleRow');
 /** The mark before the heading: an Avatar, an Icon, an image. */

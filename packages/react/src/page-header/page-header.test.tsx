@@ -22,6 +22,7 @@ import {
   PageHeaderMarks,
   PageHeaderNav,
   PageHeaderNavigation,
+  PageHeaderSearch,
   PageHeaderPin,
   PageHeaderProgress,
   PageHeaderSubheading,
@@ -105,6 +106,9 @@ function Full({
             <button type="button">Seguinte</button>
           </PageHeaderNavigation>
         </PageHeaderTitleRow>
+        <PageHeaderSearch>
+          <input aria-label="Search orders" type="search" />
+        </PageHeaderSearch>
         <PageHeaderNotice value="1,234.56">Difference to resolve</PageHeaderNotice>
       </PageHeaderTitleArea>
       <PageHeaderArea>
@@ -449,11 +453,19 @@ describe('PageHeader', () => {
 
   it('takes its defaults from the provider, and its own props over them', () => {
     render(
-      <PageHeaderDefaultsProvider collapse="manual" level="2" material size="lg" variant="floating">
+      <PageHeaderDefaultsProvider
+        collapse="manual"
+        elastic
+        level="2"
+        material
+        size="lg"
+        variant="floating"
+      >
         <Full messages={{ collapse: 'Close' }} size="sm" />
       </PageHeaderDefaultsProvider>,
     );
     expect(root()).toHaveAttribute('data-collapse', 'manual');
+    expect(root()).toHaveAttribute('data-elastic', '');
     expect(root()).toHaveAttribute('data-level', '2');
     expect(root()).toHaveAttribute('data-size', 'sm');
     expect(root()).toHaveAttribute('data-variant', 'floating');

@@ -24,6 +24,7 @@ import { Section, SectionBody, SectionHeader, SectionHeading, SectionTitle } fro
 import { Stack } from '../stack';
 import { Tab, TabList, Tabs } from '../tabs';
 import { Tag } from '../tag';
+import { TextField } from '../text-field';
 import { Text } from '../typography';
 import { PageHeader } from './page-header';
 import { PageHeaderDefaultsProvider } from './page-header-defaults';
@@ -39,6 +40,7 @@ import {
   PageHeaderNav,
   PageHeaderNavigation,
   PageHeaderPin,
+  PageHeaderSearch,
   PageHeaderSubheading,
   PageHeaderProgress,
   PageHeaderTabs,
@@ -119,6 +121,27 @@ export const Anatomy: Story = {
         note="The nav row — the way back is written too, and yields to the breadcrumbs beside it; narrow the stage below 600 pixels and it returns — the title row with visual — the supplier’s mark as an image here, the kind of record as an icon on the other screens, initials where nothing else exists — heading, mark, subheading, actions and record navigation, the area with the description and the facts, the pill on the edge, and the tabs. Scroll the screen to see which of them stay."
       >
         <OrderScreen header={{ figure: true, visual: 'image' }} />
+      </Scene>
+      <Scene
+        label="The search row, on an elastic header"
+        note="A row under the title row that stays with the title. Elastic, the header slides away while the screen scrolls down and comes back on the way up; below 600 pixels it holds rather than scrolling away."
+      >
+        <PageHeader elastic material>
+          <PageHeaderTitleArea>
+            <PageHeaderTitleRow>
+              <PageHeaderTitle>
+                <PageHeaderHeading>Shipments</PageHeaderHeading>
+              </PageHeaderTitle>
+            </PageHeaderTitleRow>
+            <PageHeaderSearch>
+              <TextField
+                aria-label="Search shipments"
+                placeholder="Search shipments"
+                type="search"
+              />
+            </PageHeaderSearch>
+          </PageHeaderTitleArea>
+        </PageHeader>
       </Scene>
     </Grid>
   ),

@@ -15,6 +15,7 @@ export {
   PageHeaderNavigation,
   PageHeaderPin,
   PageHeaderProgress,
+  PageHeaderSearch,
   PageHeaderSubheading,
   PageHeaderTabs,
   PageHeaderTitle,
