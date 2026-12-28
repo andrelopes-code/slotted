@@ -133,6 +133,9 @@ export class SlDetailPanelSection {
           get collapse() {
             return inherited.collapse;
           },
+          get elastic() {
+            return inherited.elastic;
+          },
           get level() {
             return panel.resolvedLevel();
           },

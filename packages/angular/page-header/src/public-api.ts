@@ -29,6 +29,7 @@ export {
   SlPageHeaderNavigation,
   SlPageHeaderPin,
   SlPageHeaderProgress,
+  SlPageHeaderSearch,
   SlPageHeaderSubheading,
   SlPageHeaderTabs,
   SlPageHeaderTitle,

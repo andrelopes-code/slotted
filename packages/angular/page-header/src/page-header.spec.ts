@@ -23,6 +23,7 @@ import {
   SlPageHeaderMarks,
   SlPageHeaderNav,
   SlPageHeaderNavigation,
+  SlPageHeaderSearch,
   SlPageHeaderPin,
   SlPageHeaderSubheading,
   SlPageHeaderTabs,
@@ -79,6 +80,7 @@ const PARTS = [
   SlPageHeaderSubheading,
   SlPageHeaderActions,
   SlPageHeaderNavigation,
+  SlPageHeaderSearch,
   SlPageHeaderArea,
   SlPageHeaderFigure,
   SlPageHeaderContent,
@@ -124,6 +126,7 @@ const PARTS = [
           <div slPageHeaderActions><button type="button">Approve</button></div>
           <div slPageHeaderNavigation><button type="button">Seguinte</button></div>
         </div>
+        <div slPageHeaderSearch><input aria-label="Search orders" type="search" /></div>
       </div>
       <div slPageHeaderArea>
         <div slPageHeaderFigure>photo</div>
@@ -202,6 +205,7 @@ describe('SlPageHeader', () => {
       'subheading',
       'actions',
       'navigation',
+      'search',
       'header-area',
       'figure',
       'content',
@@ -565,6 +569,7 @@ describe('SlPageHeader defaults', () => {
     providers: [
       providePageHeaderDefaults({
         collapse: 'manual',
+        elastic: true,
         level: '2',
         material: true,
         size: 'lg',
@@ -584,6 +589,7 @@ describe('SlPageHeader defaults', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement.querySelector('[data-ui="page-header"]') as HTMLElement;
     expect(root.getAttribute('data-collapse')).toBe('manual');
+    expect(root.getAttribute('data-elastic')).toBe('');
     expect(root.getAttribute('data-level')).toBe('2');
     expect(root.getAttribute('data-size')).toBe('sm');
     expect(root.getAttribute('data-variant')).toBe('floating');

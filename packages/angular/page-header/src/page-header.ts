@@ -97,6 +97,7 @@ const optionalBoolean = (given: boolean | string | undefined) =>
     '[attr.data-scrolled]': "scrolled() ? '' : null",
     '[attr.data-tall]': "tall() ? '' : null",
     '[attr.data-compact]': "compact() ? '' : null",
+    '[attr.data-elastic]': "resolvedElastic() ? '' : null",
     '[attr.data-stuck]': "stuck() ? '' : null",
     '[attr.data-loading]': "loading() ? '' : null",
     '[attr.data-material]': "resolvedMaterial() ? '' : null",
@@ -112,6 +113,16 @@ export class SlPageHeader {
   readonly size = input<PageHeaderSize | undefined>(undefined);
   readonly level = input<PageHeaderLevel | undefined>(undefined);
   readonly collapse = input<PageHeaderCollapse | undefined>(undefined);
+  /**
+   * The stuck header slides up out of the scrollport while the reader scrolls
+   * down and comes back the moment they scroll up; focus moving into it
+   * brings it back. The title stands at its own size at rest and shrinks to
+   * the snapped size with the first pixels of scroll. Below 600 pixels the
+   * header holds instead of scrolling away with the page, and its area
+   * collapses by scroll as it does wider. Defaults to the provider, then
+   * `false`.
+   */
+  readonly elastic = input(undefined, { transform: optionalBoolean });
   /**
    * Stuck, the chrome is the theme's material — `--slotted-surface-material`
    * behind `--slotted-material-backdrop` — in every variant; at rest each
@@ -142,6 +153,7 @@ export class SlPageHeader {
   private readonly generated = inject(SlPageHeaderIdFactory).next();
 
   readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
+  readonly resolvedElastic = computed(() => this.elastic() ?? this.defaults.elastic);
   readonly resolvedMaterial = computed(() => this.material() ?? this.defaults.material);
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
   readonly resolvedLevel = computed(() => this.level() ?? this.defaults.level);
@@ -156,7 +168,10 @@ export class SlPageHeader {
   readonly scrolled = signal(false);
   /** The header is too much of the screen to hold; the pin is hidden and a held header let go. */
   readonly tall = signal(false);
-  /** The frame is narrower than the compact size class — a phone; the header is in the flow and nothing condenses it. */
+  /**
+   * The frame is narrower than the compact size class — a phone; the header is
+   * in the flow and nothing condenses it, unless it is `elastic`.
+   */
   readonly compact = signal(false);
   /** Whether the area is shown whole in place although the scroll has passed it. */
   readonly revealed = signal(false);
@@ -217,15 +232,17 @@ export class SlPageHeader {
           onCompact: (next) => this.compact.set(next),
           onPinRequest: (next) => this.requestPinned(next, 'programmatic'),
           contained: () => this.filledBody(),
+          elastic: () => this.resolvedElastic(),
         });
       };
       attach();
       destroyRef.onDestroy(() => this.engine?.destroy());
     });
 
-    /* The axis rebuilds the engine, because it decides which observers exist. */
+    /* Both axes decide which observers exist, so the engine measures again. */
     effect(() => {
       this.resolvedCollapse();
+      this.resolvedElastic();
       untracked(() => this.engine?.refresh());
     });
   }

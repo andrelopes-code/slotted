@@ -71,6 +71,18 @@ export class SlPageHeaderBack {}
 })
 export class SlPageHeaderBreadcrumbs {}
 
+/**
+ * A row under the title row for a search field that stays with the title:
+ * it is part of the strip that never leaves, so it holds while the header
+ * area collapses.
+ */
+@Directive({
+  selector: '[slPageHeaderSearch]',
+  standalone: true,
+  host: { 'data-part': 'search', 'data-part-search': '' },
+})
+export class SlPageHeaderSearch {}
+
 /** Visual, title, actions and navigation, on one row that wraps. */
 @Directive({
   selector: '[slPageHeaderTitleRow]',

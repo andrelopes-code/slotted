@@ -31,6 +31,8 @@ export type PageHeaderPinnedReason = 'pointer' | 'keyboard' | 'programmatic';
 
 export interface PageHeaderDefaults {
   collapse: PageHeaderCollapse;
+  /** The header slides away while the reader scrolls down, and holds below 600 pixels. */
+  elastic: boolean;
   level: PageHeaderLevel;
   /** Stuck, the chrome is the theme's material: a translucent ground over a blurred backdrop. */
   material: boolean;
@@ -40,6 +42,7 @@ export interface PageHeaderDefaults {
 
 const FALLBACK: PageHeaderDefaults = {
   collapse: 'scroll',
+  elastic: false,
   level: '1',
   material: false,
   size: 'md',
@@ -53,8 +56,8 @@ export const PAGE_HEADER_DEFAULTS = new InjectionToken<PageHeaderDefaults>(
 
 /**
  * An application decides once how its page headers behave — the size, the
- * rank, whether a scroll collapses the area, whether the chrome is a material — rather than repeating them on
- * every screen. A header that states any of them itself still wins. Its words
+ * rank, whether a scroll collapses the area, whether a phone holds the header,
+ * whether the chrome is a material — rather than repeating them on every screen. A header that states any of them itself still wins. Its words
  * come from the language in force (`provideSlotted`).
  */
 export function providePageHeaderDefaults(defaults: Partial<PageHeaderDefaults>) {

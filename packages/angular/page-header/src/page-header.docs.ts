@@ -25,7 +25,7 @@ export const ANGULAR_PAGE_HEADER_TOKENS = pageHeaderTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { SlPageHeader, SlPageHeaderTitleArea, SlPageHeaderNav, SlPageHeaderBack, SlPageHeaderBreadcrumbs, SlPageHeaderTitleRow, SlPageHeaderVisual, SlPageHeaderTitle, SlPageHeaderHeading, SlPageHeaderMarks, SlPageHeaderSubheading, SlPageHeaderActions, SlPageHeaderNavigation, SlPageHeaderArea, SlPageHeaderFigure, SlPageHeaderContent, SlPageHeaderDescription, SlPageHeaderControls, SlPageHeaderToggle, SlPageHeaderPin, SlPageHeaderProgress, SlPageHeaderTabs, providePageHeaderDefaults } from '@slotted/angular/page-header';",
+    "import { SlPageHeader, SlPageHeaderTitleArea, SlPageHeaderNav, SlPageHeaderBack, SlPageHeaderBreadcrumbs, SlPageHeaderTitleRow, SlPageHeaderVisual, SlPageHeaderTitle, SlPageHeaderHeading, SlPageHeaderMarks, SlPageHeaderSubheading, SlPageHeaderActions, SlPageHeaderNavigation, SlPageHeaderSearch, SlPageHeaderArea, SlPageHeaderFigure, SlPageHeaderContent, SlPageHeaderDescription, SlPageHeaderControls, SlPageHeaderToggle, SlPageHeaderPin, SlPageHeaderProgress, SlPageHeaderTabs, providePageHeaderDefaults } from '@slotted/angular/page-header';",
   selector:
     '[slPageHeader], [slPageHeaderTitleArea], [slPageHeaderNav], [slPageHeaderBack], [slPageHeaderBreadcrumbs], [slPageHeaderTitleRow], [slPageHeaderVisual], [slPageHeaderTitle], [slPageHeaderHeading], [slPageHeaderMarks], [slPageHeaderSubheading], [slPageHeaderActions], [slPageHeaderNavigation], [slPageHeaderArea], [slPageHeaderFigure], [slPageHeaderContent], [slPageHeaderDescription], [slPageHeaderControls], button[slPageHeaderToggle], button[slPageHeaderPin], [slPageHeaderProgress], [slPageHeaderTabs]',
   exportAs:
@@ -123,6 +123,13 @@ const anatomy: AnatomyRow[] = [
     required: false,
     purpose:
       'The previous and next record, after the actions at the far end of the row, set apart by a rule. Below 600 pixels it is one more column at the row’s end.',
+  },
+  {
+    part: 'search',
+    element: 'the element carrying slPageHeaderSearch',
+    required: false,
+    purpose:
+      'A row under the title row for the field the reader filters the page with. It belongs to the title area, so it holds while the header area collapses and leaves with the title when an elastic header slides away.',
   },
   {
     part: 'notice',
@@ -451,7 +458,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'defaults',
     title: 'Setting it once, and reaching past it',
-    note: 'providePageHeaderDefaults carries size, level, collapse, variant and material for every header under it; the heading directive sits on the consumer’s own input while the header keeps the rank; the instance moves the area with the reason programmatic.',
+    note: 'providePageHeaderDefaults carries size, level, collapse, variant, material and elastic for every header under it; the heading directive sits on the consumer’s own input while the header keeps the rank; the instance moves the area with the reason programmatic.',
     snippet: defineSnippet({
       id: 'page-header-angular-defaults',
       language: 'ts',
@@ -552,6 +559,13 @@ export const ANGULAR_PAGE_HEADER_DOCS = {
         'Once content passes under the chrome (data-stuck), its ground is the theme’s --slotted-surface-material and its backdrop filter --slotted-material-backdrop, in every variant; at rest each variant keeps its ground. --slotted-page-header-background and --slotted-page-header-backdrop-filter still win. The theme makes both opaque under prefers-reduced-transparency and forced colors.',
       ],
       [
+        'elastic',
+        'boolean',
+        'false',
+        'slPageHeader, providePageHeaderDefaults',
+        'The stuck header slides up out of the scrollport while the reader scrolls down, pixel for pixel by --slotted-page-header-shift, and comes back the moment they scroll up; left half-way it settles on the nearer end, and focus moving into it brings it back whole. The title stands at its own size at rest and shrinks to the snapped size over the first 48 pixels of scroll. Below 600 pixels the header holds instead of scrolling away with the page.',
+      ],
+      [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
@@ -618,10 +632,10 @@ export const ANGULAR_PAGE_HEADER_DOCS = {
       ],
       [
         'providePageHeaderDefaults()',
-        '{ size, level, collapse, variant, material }',
+        '{ size, level, collapse, variant, material, elastic }',
         '—',
         'an injector',
-        'The decisions an application takes once: size, level, collapse, variant and material. A header that states any of them itself still wins.',
+        'The decisions an application takes once: size, level, collapse, variant, material and elastic. A header that states any of them itself still wins.',
       ],
       [
         'slPage around it',

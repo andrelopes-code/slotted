@@ -44,6 +44,7 @@ import {
 import { SlTab, SlTabList, SlTabs } from '@slotted/angular/tabs';
 import { SlTag, SlTagBody } from '@slotted/angular/tag';
 import { SlToolbar, SlToolbarItem, SlToolbarOverflow } from '@slotted/angular/toolbar';
+import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
 import { SlText } from '@slotted/angular/typography';
 import { Component, input, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -67,6 +68,7 @@ import {
   SlPageHeaderNavigation,
   SlPageHeaderPin,
   SlPageHeaderProgress,
+  SlPageHeaderSearch,
   SlPageHeaderSubheading,
   SlPageHeaderTabs,
   SlPageHeaderTitle,
@@ -736,6 +738,7 @@ const meta: Meta<PageHeaderStoryArgs> = {
         SlPageHeaderSubheading,
         SlPageHeaderActions,
         SlPageHeaderNavigation,
+        SlPageHeaderSearch,
         SlPageHeaderArea,
         SlPageHeaderFigure,
         SlPageHeaderContent,
@@ -789,6 +792,8 @@ const meta: Meta<PageHeaderStoryArgs> = {
         SlTableCell,
         SlStack,
         SlText,
+        SlTextField,
+        SlTextFieldInput,
         RecordsDemo,
         LoadingDemo,
         ProgressDemo,
@@ -846,7 +851,23 @@ export const Anatomy: Story = {
         'Every part, at rest',
         'The nav row — the way back is written too, and yields to the breadcrumbs beside it; narrow the stage below 600 pixels and it returns — the title row with visual — the supplier’s mark as an image here, the kind of record as an icon on the other screens, initials where nothing else exists — heading, mark, subheading, actions and record navigation, the area with the description and the facts, the pill on the edge, and the tabs. Scroll the screen to see which of them stay.',
         screen(HEADER('', { figure: true, visual: 'image' })),
-      ),
+      ) +
+        scene(
+          'The search row, on an elastic header',
+          'A row under the title row that stays with the title. Elastic, the header slides away while the screen scrolls down and comes back on the way up; below 600 pixels it holds rather than scrolling away.',
+          `<header slPageHeader elastic material>
+          <div slPageHeaderTitleArea>
+            <div slPageHeaderTitleRow>
+              <div slPageHeaderTitle><h1 slPageHeaderHeading>Shipments</h1></div>
+            </div>
+            <div slPageHeaderSearch>
+              <div slTextField>
+                <input slTextFieldInput aria-label="Search shipments" placeholder="Search shipments" type="search" />
+              </div>
+            </div>
+          </div>
+        </header>`,
+        ),
     ),
   }),
 };
