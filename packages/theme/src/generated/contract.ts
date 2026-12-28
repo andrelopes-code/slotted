@@ -3935,6 +3935,18 @@ export type ComponentToken =
   | '--slotted-list-item-padding-inline-lg'
   | '--slotted-list-item-padding-inline-sm'
   | '--slotted-list-item-radius'
+  | '--slotted-list-item-swipe-action-background'
+  | '--slotted-list-item-swipe-action-background-active'
+  | '--slotted-list-item-swipe-action-color'
+  | '--slotted-list-item-swipe-action-font-size'
+  | '--slotted-list-item-swipe-action-font-weight'
+  | '--slotted-list-item-swipe-action-gap'
+  | '--slotted-list-item-swipe-action-icon-size'
+  | '--slotted-list-item-swipe-action-inline-size'
+  | '--slotted-list-item-swipe-action-radius'
+  | '--slotted-list-item-swipe-duration'
+  | '--slotted-list-item-swipe-easing'
+  | '--slotted-list-item-swipe-gap'
   | '--slotted-list-padding-inline'
   | '--slotted-list-padding-inline-lg'
   | '--slotted-list-padding-inline-sm'
@@ -6353,6 +6365,18 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-list-item-padding-inline-lg",
   "--slotted-list-item-padding-inline-sm",
   "--slotted-list-item-radius",
+  "--slotted-list-item-swipe-action-background",
+  "--slotted-list-item-swipe-action-background-active",
+  "--slotted-list-item-swipe-action-color",
+  "--slotted-list-item-swipe-action-font-size",
+  "--slotted-list-item-swipe-action-font-weight",
+  "--slotted-list-item-swipe-action-gap",
+  "--slotted-list-item-swipe-action-icon-size",
+  "--slotted-list-item-swipe-action-inline-size",
+  "--slotted-list-item-swipe-action-radius",
+  "--slotted-list-item-swipe-duration",
+  "--slotted-list-item-swipe-easing",
+  "--slotted-list-item-swipe-gap",
   "--slotted-list-padding-inline",
   "--slotted-list-padding-inline-lg",
   "--slotted-list-padding-inline-sm",

@@ -988,7 +988,9 @@
       "meta",
       "root",
       "select",
-      "start"
+      "start",
+      "swipe",
+      "swipe-action"
     ],
     "listbox": [
       "canvas",
@@ -2054,6 +2056,7 @@
     "data-animation",
     "data-appearance",
     "data-apply",
+    "data-armed",
     "data-arrivals",
     "data-arrows",
     "data-aside",

@@ -874,17 +874,18 @@
    * The wash waits for a pointer that hovers: a touch screen leaves the last
    * tapped element in `:hover` until something else is touched, and the row
    * kept the wash after the tap and read as selected. Press stays the feedback
-   * of a finger.
+   * of a finger, until it drags the row: a row with its actions out answers a
+   * press by closing them.
    */
   @media (hover: hover) {
-    [data-ui-list-item]:not([data-disabled]):not([data-loading]):has(
+    [data-ui-list-item]:not([data-disabled]):not([data-loading]):not([data-swipe]):has(
         > :is(a, button)[data-part-content]:not(:disabled):hover
       ) {
       --_fill: var(--_hover);
     }
   }
 
-  [data-ui-list-item]:not([data-disabled]):not([data-loading]):has(
+  [data-ui-list-item]:not([data-disabled]):not([data-loading]):not([data-swipe]):has(
       > :is(a, button)[data-part-content]:not(:disabled):active
     ) {
     --_fill: var(--_active);
@@ -1221,12 +1222,337 @@
   }
 
   [data-ui-list-item][data-fill='inset'][data-variant='ruled']:not(:first-child)::after {
+    --_rule-shadow: inherit;
+
     box-shadow: var(--_rule-shadow);
+    transition: box-shadow var(--slotted-control-transition-duration, var(--slotted-duration-short))
+      var(--slotted-control-transition-easing, var(--slotted-easing-standard));
     content: '';
     inset-block: 0;
     inset-inline: var(--_pad-inline);
     pointer-events: none;
     position: absolute;
+  }
+
+  /* The rounded fill of a hover or a press stands on its own, as the one of a selected row
+     does. The rule under the row is the next row's, and its ends ran on past the two round
+     corners; the one over it was covered. Both go while the fill is there, at its pace. */
+  @media (hover: hover) {
+    [data-ui-list-item][data-fill='inset'][data-variant='ruled']:not(
+        [data-disabled],
+        [data-loading],
+        [data-swipe]
+      ):has(> :is(a, button)[data-part-content]:not(:disabled):hover),
+    [data-ui-list-item][data-fill='inset'][data-variant='ruled']:not(
+        [data-disabled],
+        [data-loading],
+        [data-swipe]
+      ):has(> :is(a, button)[data-part-content]:not(:disabled):hover)
+      + [data-ui-list-item] {
+      --_rule: transparent;
+    }
+  }
+
+  [data-ui-list-item][data-fill='inset'][data-variant='ruled']:not(
+      [data-disabled],
+      [data-loading],
+      [data-swipe]
+    ):has(> :is(a, button)[data-part-content]:not(:disabled):active),
+  [data-ui-list-item][data-fill='inset'][data-variant='ruled']:not(
+      [data-disabled],
+      [data-loading],
+      [data-swipe]
+    ):has(> :is(a, button)[data-part-content]:not(:disabled):active)
+    + [data-ui-list-item] {
+    --_rule: transparent;
+  }
+
+  /**
+   * ── The swipe ──────────────────────────────────────────────────────────
+   *
+   * A strip of actions stands over an edge of the row and is out of sight until
+   * a finger pulls the row's content away from it. The row keeps its ground and
+   * its frame where they are and clips what leaves it.
+   *
+   * An action is a tile with the same air on every side, not a block that fills
+   * the row. A solid block met the rule above it, which it covered, and the rule
+   * below it, which the next row draws: a grey line ran on under a round corner.
+   * The tile touches neither, and the two rules fade as far as the finger has
+   * pulled, so an open row stands free between its neighbours.
+   *
+   * The engine writes where every part stands on the part itself, and plays the
+   * release (`packages/core/src/swipe`). This sheet draws the tiles and says how
+   * long the release takes.
+   */
+  [data-ui-list-item]:has(> [data-part-swipe]) {
+    /* The actions stand one over the other, and none of them over the page. */
+    isolation: isolate;
+    overflow: clip;
+    position: relative;
+    /* A vertical move is the page's scroll and two fingers are its zoom. */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* The rule is as faint as the finger made it, on this frame and not a transition later. */
+  [data-ui-list-item][data-swipe]:not([data-variant='separated']),
+  [data-ui-list-item][data-swipe] + [data-ui-list-item]:not([data-variant='separated']) {
+    --_rule: color-mix(
+      in srgb,
+      var(--slotted-list-item-border-color, var(--slotted-border-subtle, ButtonBorder))
+        calc(
+          min(
+              var(--slotted-list-item-swipe-rule, 1),
+              var(--slotted-list-item-swipe-rule-above, 1)
+            ) *
+            100%
+        ),
+      transparent
+    );
+
+    transition: background-color
+      var(--slotted-control-transition-duration, var(--slotted-duration-short))
+      var(--slotted-control-transition-easing, var(--slotted-easing-standard));
+  }
+
+  [data-ui-list-item][data-swipe]::after,
+  [data-ui-list-item][data-swipe] + [data-ui-list-item]::after {
+    transition: none;
+  }
+
+  /* A flex column measures every row again for each pixel one of them closes: 7 milliseconds
+     a frame for twelve rows, against 1.5 in a grid. The gap of a separated list closes with
+     the row, and only a flex column lets a margin take it back. */
+  [data-ui-list][data-part-root]:not([data-variant='separated'], [data-columns='shared']):has(
+      > [data-ui-list-item] > [data-part-swipe]
+    ),
+  [data-ui-list]:not([data-variant='separated'], [data-columns='shared'])
+    [data-part-section-list]:has(> [data-ui-list-item] > [data-part-swipe]) {
+    align-content: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A part that starts to move becomes the containing block of what is in it, and the whole
+     list was laid out again for it, on the first pixel of the finger. It is one from the start. */
+  [data-ui-list-item]:has(> [data-part-swipe]) > :not([data-part-swipe]) {
+    translate: 0 0;
+  }
+
+  /* Its own layer from the first pixel to the last, so no frame paints the words again. */
+  [data-ui-list-item][data-swipe] > :not([data-part-swipe]),
+  [data-ui-list-item][data-swipe] > [data-part-swipe] > [data-part-swipe-action] {
+    will-change: translate;
+  }
+
+  [data-ui-list-item][data-swipe][data-marker='number']::before {
+    translate: var(--slotted-list-item-swipe-x, 0) 0;
+  }
+
+  [data-ui-list-item] > [data-part-swipe] {
+    --_swipe-duration: var(--slotted-list-item-swipe-duration, var(--slotted-duration-spring));
+    /* `spring` goes on at the speed of the finger. A theme may state any easing instead. */
+    --_swipe-easing: var(--slotted-list-item-swipe-easing, spring);
+    --_swipe-gap: var(--slotted-list-item-swipe-gap, var(--slotted-space-2, 0.25rem));
+    --_swipe-radius: var(--slotted-list-item-swipe-action-radius, var(--slotted-radius-md, 6px));
+
+    border-radius: var(--_swipe-radius);
+    display: flex;
+    gap: var(--_swipe-gap);
+    inset: var(--_swipe-gap);
+    justify-content: flex-end;
+    /* The tiles slide in through this box, so the corners they enter by are round from the
+       first pixel, and so is the end of the outermost one when it takes the whole row. */
+    overflow: clip;
+    pointer-events: none;
+    position: absolute;
+    visibility: hidden;
+    /* Over the rule of a row whose fill is inset, which is drawn after its parts. */
+    z-index: 1;
+  }
+
+  [data-ui-list-item] > [data-part-swipe][data-side='start'] {
+    justify-content: flex-start;
+  }
+
+  /* The tiles end where the content of the row does, and not where its fill ends. */
+  [data-ui-list-item][data-fill='inset']:is([data-variant='plain'], [data-variant='ruled'])
+    > [data-part-swipe] {
+    inset-inline: var(--_pad-inline);
+  }
+
+  [data-ui-list-item][data-swipe='start'] > [data-part-swipe][data-side='start'],
+  [data-ui-list-item][data-swipe='end'] > [data-part-swipe][data-side='end'] {
+    visibility: visible;
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action] {
+    /* The neutral solid is the ground of a current row, and an action on it had
+       no edge. The muted ink as a ground stands apart from every row and next
+       to the other tones, and reads as well under the surface as over it. */
+    --_swipe-solid: var(--slotted-text-muted, ButtonFace);
+    --_swipe-dark: var(--slotted-text, ButtonFace);
+    /* Half of the way to the active step. A button takes that step on a small ground; across
+       a whole row it turned a green into a near black. */
+    --_swipe-pressed: color-mix(in oklab, var(--_swipe-solid), var(--_swipe-dark) 45%);
+    --_swipe-ink: var(--slotted-surface, ButtonText);
+    --_swipe-ground: var(--slotted-list-item-swipe-action-background, var(--_swipe-solid));
+
+    align-items: center;
+    appearance: none;
+    background-color: var(--_swipe-ground);
+    border: 0;
+    border-radius: var(--_swipe-radius);
+    box-sizing: border-box;
+    color: var(--slotted-list-item-swipe-action-color, var(--_swipe-ink));
+    cursor: pointer;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    font-family: inherit;
+    font-size: var(
+      --slotted-list-item-swipe-action-font-size,
+      var(--slotted-font-size-xs, 0.75rem)
+    );
+    font-weight: var(
+      --slotted-list-item-swipe-action-font-weight,
+      var(--slotted-font-weight-medium, 500)
+    );
+    /* One width for every action, so a strip is a row of equal targets whatever its words. */
+    inline-size: var(--slotted-list-item-swipe-action-inline-size, 5rem);
+    justify-content: center;
+    line-height: var(--slotted-line-height-sm, 1.45);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--slotted-space-2, 0.25rem);
+    pointer-events: auto;
+    position: relative;
+    text-align: center;
+    transition:
+      background-color var(--slotted-duration-short) var(--slotted-easing-standard, ease),
+      opacity var(--slotted-duration-short) var(--slotted-easing-standard, ease);
+    white-space: nowrap;
+  }
+
+  /* The air around a tile answers for it: the target is as tall as the row. */
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action]::after {
+    content: '';
+    inset: calc(var(--_swipe-gap) * -1);
+    position: absolute;
+  }
+
+  /* The ground of the outermost tile, and of an armed one, goes on under the end of the box. */
+  [data-ui-list-item]
+    > [data-part-swipe][data-side='end']
+    > :is([data-part-swipe-action]:last-child, [data-armed])::before,
+  [data-ui-list-item]
+    > [data-part-swipe][data-side='start']
+    > :is([data-part-swipe-action]:first-child, [data-armed])::before {
+    background-color: inherit;
+    border-radius: inherit;
+    content: '';
+    inline-size: 100cqi;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+  }
+
+  [data-ui-list-item]
+    > [data-part-swipe][data-side='start']
+    > :is([data-part-swipe-action]:first-child, [data-armed])::before {
+    inset-inline: auto 0;
+  }
+
+  /* An armed action takes the strip, and the others make way for it. */
+  [data-ui-list-item] > [data-part-swipe][data-armed] > [data-part-swipe-action]:not([data-armed]) {
+    opacity: 0;
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action][data-armed] {
+    z-index: 1;
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action] > :is(svg, [data-ui-icon]) {
+    --_swipe-icon: var(--slotted-list-item-swipe-action-icon-size, 1.25rem);
+
+    block-size: var(--_swipe-icon);
+    display: flex;
+    flex: none;
+    font-size: var(--_swipe-icon);
+    inline-size: var(--_swipe-icon);
+    margin-block-end: var(--slotted-list-item-swipe-action-gap, 0);
+    margin-inline: auto;
+  }
+
+  /**
+   * The icon and the capitals under it stand in the middle of the action as one
+   * figure: without the trim, the room a face keeps under its baseline lifted
+   * the two by 3 pixels. The word is a text node of the action, so the action is
+   * the block that takes the trim, at its end alone, and the leading over the
+   * word is the air between it and the icon. An action with an icon alone has
+   * no line to trim.
+   */
+  @supports (text-box: trim-end cap alphabetic) {
+    [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action] {
+      align-content: center;
+      display: block;
+      line-height: 1.75;
+      text-box: trim-end cap alphabetic;
+    }
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action][data-tone='accent'] {
+    --_swipe-solid: var(--slotted-tone-accent-solid, ButtonFace);
+    --_swipe-dark: var(--slotted-tone-accent-solid-active, ButtonFace);
+    --_swipe-ink: var(--slotted-tone-accent-on-solid, ButtonText);
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action][data-tone='success'] {
+    --_swipe-solid: var(--slotted-tone-success-solid, ButtonFace);
+    --_swipe-dark: var(--slotted-tone-success-solid-active, ButtonFace);
+    --_swipe-ink: var(--slotted-tone-success-on-solid, ButtonText);
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action][data-tone='info'] {
+    --_swipe-solid: var(--slotted-tone-info-solid, ButtonFace);
+    --_swipe-dark: var(--slotted-tone-info-solid-active, ButtonFace);
+    --_swipe-ink: var(--slotted-tone-info-on-solid, ButtonText);
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action][data-tone='warning'] {
+    --_swipe-solid: var(--slotted-tone-warning-solid, ButtonFace);
+    --_swipe-dark: var(--slotted-tone-warning-solid-active, ButtonFace);
+    --_swipe-ink: var(--slotted-tone-warning-on-solid, ButtonText);
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action][data-tone='danger'] {
+    --_swipe-solid: var(--slotted-tone-danger-solid, ButtonFace);
+    --_swipe-dark: var(--slotted-tone-danger-solid-active, ButtonFace);
+    --_swipe-ink: var(--slotted-tone-danger-on-solid, ButtonText);
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action]:not(:disabled):active,
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action][data-armed] {
+    --_swipe-ground: var(
+      --slotted-list-item-swipe-action-background-active,
+      var(--slotted-list-item-swipe-action-background, var(--_swipe-pressed))
+    );
+  }
+
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action]:disabled {
+    --_swipe-ground: var(--slotted-disabled-background, ButtonFace);
+    --_swipe-ink: var(--slotted-disabled-foreground, GrayText);
+
+    cursor: default;
+  }
+
+  /* Two bands, the ring and the ink of the action inside it: the ring alone
+     disappears on an accent ground. */
+  [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action]:focus-visible {
+    box-shadow: inset 0 0 0 calc(var(--slotted-focus-ring-width, 2px) * 2) currentColor;
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: calc(var(--slotted-focus-ring-width, 2px) * -1);
   }
 
   /**
@@ -1247,8 +1573,18 @@
       background-color: Highlight;
     }
 
-    [data-ui-list-item][data-selected] > [data-part-content] {
+    /* The system draws a plate behind a word it forces, and the ink of a selected
+       row is the plate's own color. */
+    [data-ui-list-item][data-selected] > [data-part-content],
+    [data-ui-list-item][data-selected]
+      > [data-part-content]
+      > [data-part-body]
+      > :is([data-part-label], [data-part-description]),
+    [data-ui-list-item][data-selected]
+      > [data-part-content]
+      > :is([data-part-meta], [data-part-end]) {
       color: HighlightText;
+      forced-color-adjust: none;
     }
 
     /**
@@ -1260,5 +1596,54 @@
       outline: var(--slotted-border-width-thin, 1px) solid Highlight;
       outline-offset: calc(-1 * var(--slotted-border-width-thin, 1px));
     }
+
+    /* Every action is the system's button, whatever its tone, so an edge tells two
+       apart, and the pair of a selection says which one a release runs. */
+    [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action] {
+      background-color: ButtonFace;
+      color: ButtonText;
+      forced-color-adjust: none;
+      outline: var(--slotted-border-width-thin, 1px) solid ButtonBorder;
+      outline-offset: calc(-1 * var(--slotted-border-width-thin, 1px));
+    }
+
+    [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action]:not(:disabled):active,
+    [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action][data-armed] {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action]:disabled {
+      color: GrayText;
+      outline-color: GrayText;
+    }
+
+    [data-ui-list-item] > [data-part-swipe] > [data-part-swipe-action]:focus-visible {
+      outline: var(--slotted-focus-ring-width, 2px) solid Highlight;
+    }
   }
+}
+
+/* Outside the cascade layer: `@property` is a registration, not a rule a layer holds. None
+   is inherited, so a rule that fades with a finger restyles its row and nothing in it. */
+@property --slotted-list-item-swipe-rule {
+  inherits: false;
+  initial-value: 1;
+  syntax: '<number>';
+}
+
+@property --slotted-list-item-swipe-rule-above {
+  inherits: false;
+  initial-value: 1;
+  syntax: '<number>';
+}
+
+@property --_rule {
+  inherits: false;
+  syntax: '*';
+}
+
+@property --_rule-shadow {
+  inherits: false;
+  syntax: '*';
 }

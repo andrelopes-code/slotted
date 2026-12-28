@@ -89,6 +89,13 @@ export const RUNTIME_PROPERTY_PREFIXES = [
   '--slotted-tab-bar-block-size',
   '--slotted-tab-bar-shift',
   /**
+   * `list-item` — how far a swipe took the content, for the number of a numbered
+   * row, and what is left of the rules around it. Written by `packages/core/src/swipe`.
+   */
+  '--slotted-list-item-swipe-rule',
+  '--slotted-list-item-swipe-rule-above',
+  '--slotted-list-item-swipe-x',
+  /**
    * `section` — the measured height of a sticky section's header, written on
    * the section's root so the body can republish `--slotted-page-sticky-top`
    * as page plus header for everything under it.
