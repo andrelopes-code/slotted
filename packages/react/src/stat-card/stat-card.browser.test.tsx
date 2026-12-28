@@ -57,6 +57,29 @@ describe('a part of a stat card that its status hides', () => {
     }
   });
 
+  it.each([
+    ['empty', 'none'],
+    ['error', 'none'],
+    ['ready', 'block'],
+  ] as const)('gives the trend of a panel lead under %s display %s', (status, display) => {
+    const { container } = render(
+      <StatCardGroup form="panel" aria-label="Figures">
+        <StatCard status={status}>
+          <StatCardFigure>
+            <StatCardValue />
+          </StatCardFigure>
+          <StatCardTrend>
+            <div />
+          </StatCardTrend>
+        </StatCard>
+      </StatCardGroup>,
+    );
+    const trend = container.querySelector<HTMLElement>('[data-part="trend"]')!;
+
+    expect(trend.hidden).toBe(status !== 'ready');
+    expect(getComputedStyle(trend).display).toBe(display);
+  });
+
   it('hides the message of a ready value', () => {
     const { container } = render(
       <StatCard status="ready">

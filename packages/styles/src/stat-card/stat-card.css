@@ -1136,7 +1136,10 @@
       white-space: nowrap;
     }
 
-    [data-variant='group'][data-form='panel'] > :scope > [data-part-body] > [data-part-trend] {
+    [data-variant='group'][data-form='panel']
+      > :scope
+      > [data-part-body]
+      > [data-part-trend]:not([hidden]) {
       display: var(--_trend-display, none);
       grid-area: trend;
     }
@@ -1177,7 +1180,8 @@
    * under `hidden`. The family's own display rule on that part is an author
    * rule and beats the user agent's `[hidden] { display: none }`, so the
    * family restates it for every part it draws. Last in the file, so it wins
-   * a tie of specificity with any display rule above it.
+   * a tie of specificity with any display rule above it; a more specific one,
+   * as the panel's on the trend, leaves out the hidden part itself.
    */
   @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
     :scope [data-part][hidden] {
