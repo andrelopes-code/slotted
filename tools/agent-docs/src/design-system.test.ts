@@ -4,7 +4,7 @@ import { join, relative, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildDesignSystem } from './design-system.ts';
+import { buildDesignSystem, bundle } from './design-system.ts';
 
 /** Reads the React build: run after `pnpm --filter @slotted/react build`. */
 const root = resolve(import.meta.dirname, '../../..');
@@ -95,5 +95,19 @@ describe('buildDesignSystem', async () => {
     const second = tree(join(again, 'project'));
     expect([...second.keys()].sort()).toEqual([...files.keys()].sort());
     for (const [path, bytes] of files) expect(second.get(path)!.equals(bytes), path).toBe(true);
+  });
+});
+
+describe('the bundle of the design system', () => {
+  it('leaves out the fallback of a variable the theme always holds, and no other', () => {
+    const css = bundle(
+      '[data-slotted-theme="default"] {\n    --slotted-space-1: 2px;\n}\n',
+      'a{gap:var(--slotted-space-1,.125rem);color:var(--slotted-text,CanvasText);margin:var(--slotted-tag-gap,var(--slotted-space-1,2px))}',
+    );
+
+    expect(css).toContain('gap:var(--slotted-space-1);');
+    expect(css).toContain('color:var(--slotted-text,CanvasText);');
+    expect(css).toContain('margin:var(--slotted-tag-gap,var(--slotted-space-1))');
+    expect(css).toContain('\n--slotted-space-1: 2px;');
   });
 });

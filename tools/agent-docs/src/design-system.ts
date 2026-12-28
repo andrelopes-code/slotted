@@ -114,11 +114,10 @@ export async function buildDesignSystem({
     const html = markup.get(docs.family);
     if (html !== undefined) write(`components/${name}/preview.html`, previewHtml(html, docs.group));
   }
-  const css = [
-    /* The theme ships indented, and the type caps the sheet at 2 MiB. */
-    readFileSync(join(root, 'packages/themes/dist/default.css'), 'utf8').replace(/\n\s+/g, '\n'),
+  const css = bundle(
+    readFileSync(join(root, 'packages/themes/dist/default.css'), 'utf8'),
     readFileSync(join(root, 'packages/react/dist/styles.css'), 'utf8'),
-  ].join('\n');
+  );
   if (/<\/style/i.test(css)) throw new Error('components/bundle.css holds "</style"');
   write('components/bundle.css', css);
   write('components/Cover/preview.html', readFileSync(join(source, 'cover.html'), 'utf8'));
@@ -153,6 +152,23 @@ export async function buildDesignSystem({
     )}\n`,
   );
   return { files, dropped, withoutPreview, renderErrors: errors };
+}
+
+/**
+ * The theme and the stylesheet of every family in one sheet, which the type caps
+ * at 2 MiB. The theme ships indented, and a family states a fallback for a page
+ * without a theme: neither has a use here, where the two are always together.
+ */
+export function bundle(theme: string, styles: string): string {
+  const always = /\[data-slotted-theme="default"\] \{([^}]*)\}/.exec(theme)?.[1] ?? '';
+  const named = new Set(always.match(/--slotted-[\w-]+(?=:)/g));
+
+  return [
+    theme.replace(/\n\s+/g, '\n'),
+    styles.replace(/var\((--slotted-[\w-]+),[^()]*\)/g, (whole, name: string) =>
+      named.has(name) ? `var(${name})` : whole,
+    ),
+  ].join('\n');
 }
 
 /**
