@@ -32,6 +32,7 @@ import type {
   MentionsState,
   RowShape,
 } from '@slotted/core/mentions';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 
@@ -118,7 +119,7 @@ const PLACEHOLDERS = [
               [attr.data-disabled]="item.disabled ? '' : null"
               (click)="select(index)"
               (pointerdown)="$event.preventDefault()"
-              (pointermove)="setActive(index)"
+              (pointermove)="setActive(index, $event)"
             >
               @if (itemTemplate(); as custom) {
                 <ng-container
@@ -288,8 +289,8 @@ export class SlMentions implements ControlValueAccessor {
     this.controller?.select(index);
   }
 
-  protected setActive(index: number) {
-    this.controller?.setActive(index);
+  protected setActive(index: number, event: Event) {
+    if (!isPointerAtRest(event)) this.controller?.setActive(index);
   }
 
   protected retry() {

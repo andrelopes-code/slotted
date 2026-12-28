@@ -72,7 +72,7 @@ export function MultiSelectItem({
   const refused = multiSelect.full && !selected;
   const inert = disabled || refused;
 
-  const onPointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+  const light = (event: PointerEvent<HTMLDivElement>) => {
     if (inert) return;
     multiSelect.setHighlighted(value, 'pointer', event.nativeEvent);
   };
@@ -114,7 +114,12 @@ export function MultiSelectItem({
       id={nativeProps.id ?? multiSelect.optionId(value)}
       onClick={onClick}
       onPointerDown={onPointerDown}
-      onPointerEnter={onPointerEnter}
+      onPointerEnter={light}
+      /* The row a scroll brought under a resting mouse was entered before the mouse moved. */
+      onPointerMove={(event) => {
+        nativeProps.onPointerMove?.(event);
+        light(event);
+      }}
       ref={(element: HTMLDivElement | null) => {
         setNode(element);
         if (typeof ref === 'function') ref(element);

@@ -41,6 +41,7 @@ import {
 import { canonicalKey, isEditableTarget, matchesShortcut, parseShortcut } from '@slotted/core/keys';
 import type { KbdPlatform } from '@slotted/core/keys';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { hostSelectorKey } from '@slotted/core/selector-key';
 import { createControllable } from '@slotted/core/state';
 import { markStuckWithin } from '@slotted/core/sticky-header';
@@ -745,7 +746,7 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
   private pointerHighlight: string | null = null;
 
   setHighlighted(next: string | null, reason: CommandPaletteHighlightReason, source?: Event) {
-    if (next === this.highlightedId()) return;
+    if (next === this.highlightedId() || isPointerAtRest(source)) return;
     this.pointerHighlight = reason === 'pointer' ? next : null;
     const state = createControllable<string | null>({
       initial: this.highlightedId(),

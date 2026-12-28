@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { cdp, page } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { animationsEnd } from '../../src/test-animations';
 import { SlSelect } from './select';
 import { SlSelectItem } from './select-items';
 
@@ -63,7 +64,7 @@ describe('the chosen band of a multiple select on a phone', () => {
     for (let index = 0; index < 5; index += 1) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
     }
-    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+    await animationsEnd();
     const tops: number[] = [];
 
     for (const name of WAREHOUSES.slice(0, 5)) {

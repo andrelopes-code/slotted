@@ -132,6 +132,20 @@ describe('createLiveAnnouncer', () => {
     announcer.destroy();
   });
 
+  /** The region is empty by then: the same words are about something that happened now. */
+  it('says a message again once the region was emptied', () => {
+    const announcer = createLiveAnnouncer();
+
+    announcer.announce('saved');
+    vi.advanceTimersByTime(ANNOUNCE_GAP + DEFAULT_CLEAR_AFTER);
+    expect(said()).toBe('');
+    announcer.announce('saved');
+    vi.advanceTimersByTime(ANNOUNCE_GAP);
+
+    expect(said()).toBe('saved');
+    announcer.destroy();
+  });
+
   /** "5", then "6", then "5" is three announcements, not two. */
   it('says a message again once something else was said between', () => {
     const announcer = createLiveAnnouncer();

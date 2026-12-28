@@ -3,6 +3,7 @@ import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Field, FieldLabel } from '../field';
+import { animationsEnd } from '../test/animations';
 import { Select } from './select';
 import { SelectDefaultsProvider } from './select-defaults';
 import { SelectGroup, SelectItem } from './select-items';
@@ -47,7 +48,7 @@ async function open() {
   for (let index = 0; index < 5; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }
 
 /**
@@ -269,7 +270,7 @@ describe('the sheet of a select with search or many choices', () => {
     await vi.waitFor(() =>
       expect(panel.querySelectorAll('[role="option"]:not([hidden])')).toHaveLength(1),
     );
-    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+    await animationsEnd();
 
     /* One row left, and the sheet stands where it stood, down to the foot of the screen. */
     expect(Math.abs(panel.getBoundingClientRect().top - top)).toBeLessThanOrEqual(1);

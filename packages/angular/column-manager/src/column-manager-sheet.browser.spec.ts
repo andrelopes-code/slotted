@@ -5,6 +5,7 @@ import type { GridColumn } from '@slotted/core/grid';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { animationsEnd } from '../../src/test-animations';
 import { SlColumnManager, SlColumnManagerTrigger } from './column-manager';
 import type { ColumnManagerPresentation } from './column-manager-defaults';
 
@@ -94,5 +95,5 @@ async function open() {
   for (let index = 0; index < 5; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }

@@ -5,6 +5,7 @@ import type { GridView, SavedViewsState } from '@slotted/core/grid';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { animationsEnd } from '../../src/test-animations';
 import { SlSavedViews } from './saved-views';
 
 const BUILT_IN: GridView = emptyGridView();
@@ -105,5 +106,5 @@ async function openViews() {
   await userEvent.click(trigger());
   await expect.poll(() => views()?.dataset['presentation']).toBe('sheet');
   await expect.poll(() => views().hasAttribute('data-open')).toBe(true);
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { cdp, page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { animationsEnd } from '../../src/test-animations';
 import { SlDialog } from './dialog';
 import { SlDialogBody, SlDialogClose, SlDialogHeader, SlDialogTitle } from './dialog-parts';
 
@@ -77,5 +78,5 @@ async function open(align: 'start' | 'center') {
   await expect
     .poll(() => document.querySelector('[data-ui="dialog"][data-presentation="sheet"][data-open]'))
     .not.toBeNull();
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }

@@ -1,6 +1,6 @@
 import { pressedByTouch } from '@slotted/core/focus';
 import { writeSelectorKey } from '@slotted/core/selector-key';
-import { createPointerIntent } from '@slotted/core/pointer-intent';
+import { createPointerIntent, isPointerAtRest } from '@slotted/core/pointer-intent';
 import type { PointerIntentHandle } from '@slotted/core/pointer-intent';
 import { computed, DestroyRef, Directive, effect, ElementRef, inject, input } from '@angular/core';
 
@@ -32,8 +32,9 @@ import { SlMenuItem } from './menu-items';
     '[attr.aria-disabled]': 'menu().resolvedDisabled() ? true : null',
     '(click)': 'onClick($event)',
     '(keydown)': 'onKeyDown($event)',
-    '(pointerenter)': 'onPointerEnter($event)',
+    '(pointerenter)': 'onHover($event)',
     '(pointerleave)': 'onPointerLeave($event)',
+    '(pointermove)': 'onHover($event)',
   },
 })
 export class SlMenuTrigger {
@@ -50,6 +51,8 @@ export class SlMenuTrigger {
   protected readonly onBar = this.parent === null && this.bar !== null;
 
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /* Set by the first movement on the item: a scroll brings it under a resting mouse too. */
+  private hovered = false;
   private intent: PointerIntentHandle | null = null;
 
   private readonly isSubmenu = computed(() => this.parent !== null);
@@ -148,13 +151,15 @@ export class SlMenuTrigger {
    * one open: moving the pointer along a closed bar opens nothing, and along an
    * open one switches menus.
    */
-  protected onPointerEnter(event: Event) {
+  protected onHover(event: Event) {
     const menu = this.menu();
     /* A step of a sheet opens on a press; a finger has no hover to wait for. */
-    if (menu.resolvedDisabled() || menu.sheet()) return;
-    this.cancelPending();
+    if (menu.resolvedDisabled() || menu.sheet() || isPointerAtRest(event)) return;
 
     if (this.isSubmenu()) {
+      if (this.hovered) return;
+      this.hovered = true;
+      this.cancelPending();
       if (!menu.resolvedOpenOnHover() || menu.isOpen()) return;
       this.timer = setTimeout(
         () => this.openWith('first', 'pointer', event),
@@ -176,6 +181,7 @@ export class SlMenuTrigger {
    * three items it has no interest in.
    */
   protected onPointerLeave(event: Event) {
+    this.hovered = false;
     if (this.timer !== undefined) {
       clearTimeout(this.timer);
       this.timer = undefined;

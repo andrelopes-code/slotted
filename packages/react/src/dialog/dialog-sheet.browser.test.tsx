@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { animationsEnd } from '../test/animations';
 import {
   Dialog,
   DialogBody,
@@ -234,7 +235,7 @@ async function open({
   await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
   await expect.poll(() => layer().hasAttribute('data-open')).toBe(true);
   for (let index = 0; index < 5; index += 1) await frame();
-  await Promise.all(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
   onOpenChange.mockClear();
 
   return onOpenChange;

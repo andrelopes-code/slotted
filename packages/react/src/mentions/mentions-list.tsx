@@ -2,6 +2,7 @@ import { caretRect } from '@slotted/core/caret-rect';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { FULL_ROW, keepInView, rowShape } from '@slotted/core/mentions';
 import type { MentionItem, MentionsHandle, MentionsState, RowShape } from '@slotted/core/mentions';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
@@ -131,7 +132,9 @@ export function MentionsList<T extends MentionItem>(props: MentionsListProps<T>)
             role="option"
             onClick={() => handle.current?.select(index)}
             onPointerDown={(event) => event.preventDefault()}
-            onPointerMove={() => handle.current?.setActive(index)}
+            onPointerMove={(event) => {
+              if (!isPointerAtRest(event.nativeEvent)) handle.current?.setActive(index);
+            }}
           >
             {renderItem === undefined ? (
               <MentionsRow item={item} query={state.query} />

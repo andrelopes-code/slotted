@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
+import { animationsEnd } from '../test/animations';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from './index';
 
 /* The submenu's inset above its first item is taken off along the alignment. A fixed direction
@@ -72,5 +73,5 @@ async function settle() {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
-  await Promise.all(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }

@@ -3,6 +3,7 @@ import type { ChangeRequest } from '@slotted/core/state';
 import { keysMessages } from '@slotted/core/i18n';
 import type { KbdPlatform, KeysTranslator } from '@slotted/core/keys';
 import { canonicalKey, parseShortcut, resolvePlatform, resolveShortcut } from '@slotted/core/keys';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -111,7 +112,7 @@ export interface MenuSelectEvent {
     '[attr.data-tone]': 'tone() ?? null',
     '(click)': 'onClick($event)',
     '(keydown)': 'onKeyDown($event)',
-    '(pointermove)': 'onPointerMove()',
+    '(pointermove)': 'onPointerMove($event)',
   },
   template: `
     @if (role !== 'menuitem') {
@@ -229,8 +230,8 @@ export class SlMenuItem {
    * highlighted whichever device is driving — and is what lets the stylesheet
    * paint the highlight on `:focus` rather than splitting it in two.
    */
-  protected onPointerMove() {
-    if (this.element.ownerDocument.activeElement === this.element) return;
+  protected onPointerMove(event: Event) {
+    if (this.element.ownerDocument.activeElement === this.element || isPointerAtRest(event)) return;
     this.element.focus({ preventScroll: true });
   }
 

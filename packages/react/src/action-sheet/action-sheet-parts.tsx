@@ -1,6 +1,7 @@
 import { keyedProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createRovingTabindex } from '@slotted/core/focus';
 import type { RovingTabindexHandle } from '@slotted/core/focus';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createTypeahead, isPrintable } from '@slotted/core/typeahead';
 import type { TypeaheadHandle } from '@slotted/core/typeahead';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -386,12 +387,12 @@ export function ActionSheetItem({
      * touch that is about to scroll the list would light rows at random.
      */
     onPointerMove: compose(onPointerMove, (event: PointerEvent<HTMLButtonElement>) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || isPointerAtRest(event.nativeEvent)) return;
       const item = event.currentTarget;
       if (item.ownerDocument.activeElement !== item) item.focus({ preventScroll: true });
     }) as ActionSheetItemRootProps['onPointerMove'],
     onPointerLeave: compose(onPointerLeave, (event: PointerEvent<HTMLButtonElement>) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || isPointerAtRest(event.nativeEvent)) return;
       const item = event.currentTarget;
       if (item.ownerDocument.activeElement === item)
         sheet.nodes.panel?.focus({ preventScroll: true });

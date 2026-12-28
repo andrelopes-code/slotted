@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from './select';
+import { animationsEnd } from './test/animations';
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
@@ -168,7 +169,7 @@ describe.each(families)('the group labels of a $name', ({ ui, open, content: hol
     await userEvent.click(document.querySelector<HTMLElement>(open)!);
     for (let index = 0; index < 10; index += 1) await frame();
     /* A popup that scales in measures its rows off their place until it lands. */
-    await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    await animationsEnd();
     const content = document.querySelector<HTMLElement>(
       holder ?? `[data-ui="${ui}"][data-part="content"], [data-ui="${ui}"] [data-part="content"]`,
     )!;

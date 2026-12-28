@@ -34,6 +34,7 @@ import {
   type FamilyTranslator,
 } from '@slotted/core/i18n';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason } from '@slotted/core/state';
 import {
@@ -481,7 +482,7 @@ export function EntityPicker(props: EntityPickerProps) {
   const setHighlighted = useCallback(
     (next: string | null, reason: EntityPickerHighlightReason, source?: unknown) => {
       const state = latest.current;
-      if (next === state.currentHighlighted) return;
+      if (next === state.currentHighlighted || isPointerAtRest(source)) return;
       const controllable = createControllable<string | null>({
         controlled: state.props.highlightedValue,
         initial: state.currentHighlighted,

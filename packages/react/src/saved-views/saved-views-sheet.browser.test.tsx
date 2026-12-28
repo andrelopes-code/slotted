@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { animationsEnd } from '../test/animations';
 import { SavedViews } from './saved-views';
 
 /**
@@ -124,5 +125,5 @@ async function openViews() {
   await userEvent.click(trigger());
   await vi.waitFor(() => expect(views().dataset['presentation']).toBe('sheet'));
   await vi.waitFor(() => expect(views().hasAttribute('data-open')).toBe(true));
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }

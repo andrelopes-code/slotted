@@ -72,7 +72,9 @@ export class SlComboboxItemIcon {}
     '[attr.data-current]': "current() ? '' : null",
     '(click)': 'onClick($event)',
     '(pointerdown)': 'onPointerDown($event)',
-    '(pointerenter)': 'onPointerEnter($event)',
+    '(pointerenter)': 'light($event)',
+    /* The row a scroll brought under a resting mouse was entered before the mouse moved. */
+    '(pointermove)': 'light($event)',
   },
   template: `
     <ng-content select="[slComboboxItemIcon]" />
@@ -156,7 +158,7 @@ export class SlComboboxItem {
     inject(DestroyRef).onDestroy(() => this.combobox.collectionChanged());
   }
 
-  protected onPointerEnter(event: PointerEvent) {
+  protected light(event: PointerEvent) {
     if (this.disabled()) return;
     this.combobox.setHighlighted(this.value(), 'pointer', event);
   }

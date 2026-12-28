@@ -2,8 +2,9 @@ import { withSelectorKey } from '@slotted/core/selector-key';
 import { revealWithin } from '@slotted/core/collection';
 import type { CascaderColumnView, CascaderCrumb, CascaderNodeView } from '@slotted/core/cascader';
 import { matchRanges } from '@slotted/core/highlight';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { useEffect, useRef } from 'react';
-import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
+import type { CSSProperties, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 
 import { Button } from '../button';
 import { Highlight } from '../highlight';
@@ -50,6 +51,8 @@ export function CascaderSurfaceBody<T>({
   const { t, view } = state;
   const hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(hover.current), []);
+  /* Set by the first movement on a node: a scroll brings one under a resting mouse too. */
+  const hovered = useRef<string | undefined>(undefined);
 
   const labelOf = (key: string | undefined) =>
     key === undefined ? t('root') : (state.collection.nodeFor(key)?.label ?? key);
@@ -93,7 +96,11 @@ export function CascaderSurfaceBody<T>({
     state.choose(node.key, reason, event.nativeEvent);
   };
 
-  const onPointerEnter = (node: CascaderNodeView) => {
+  const onPointerMove = (node: CascaderNodeView, event: PointerEvent) => {
+    if (isPointerAtRest(event.nativeEvent)) return;
+    if (!node.current) state.setActive(node.key, 'pointer', event.nativeEvent);
+    if (hovered.current === node.key) return;
+    hovered.current = node.key;
     clearTimeout(hover.current);
     if (expandOn !== 'hover' || !node.branch || node.disabled || state.layout === 'tree') return;
     if (view.searching) return;
@@ -154,11 +161,11 @@ export function CascaderSurfaceBody<T>({
         id={state.nodeId(node.key)}
         key={node.key}
         onClick={(event) => onNodeClick(node, event)}
-        onPointerEnter={() => onPointerEnter(node)}
-        onPointerLeave={() => clearTimeout(hover.current)}
-        onPointerMove={(event) => {
-          if (!node.current) state.setActive(node.key, 'pointer', event.nativeEvent);
+        onPointerLeave={() => {
+          hovered.current = undefined;
+          clearTimeout(hover.current);
         }}
+        onPointerMove={(event) => onPointerMove(node, event)}
         role="treeitem"
         style={style}
       >

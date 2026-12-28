@@ -15,6 +15,7 @@ import { SlHighlight } from '@slotted/angular/highlight';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { CascaderCrumb, CascaderNodeView } from '@slotted/core/cascader';
 import { matchRanges } from '@slotted/core/highlight';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 
 import type { CascaderEngine } from './cascader-engine';
 
@@ -200,7 +201,6 @@ export class SlCascaderNode<T = unknown> {
         "
         (click)="onNodeClick(node, $event)"
         (pointermove)="onPointerMove(node, $event)"
-        (pointerenter)="onPointerEnter(node)"
         (pointerleave)="cancelHover()"
       >
         @if (engine().multiple) {
@@ -269,6 +269,8 @@ export class SlCascaderBody<T> {
   readonly treeKeydown = output<KeyboardEvent>();
 
   private hover: ReturnType<typeof setTimeout> | undefined;
+  /* Set by the first movement on a node: a scroll brings one under a resting mouse too. */
+  private hovered: string | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.hover));
@@ -324,12 +326,12 @@ export class SlCascaderBody<T> {
   }
 
   protected onPointerMove(node: CascaderNodeView, event: PointerEvent) {
-    if (!node.current) this.engine().setActive(node.key, 'pointer', event);
-  }
-
-  protected onPointerEnter(node: CascaderNodeView) {
-    this.cancelHover();
+    if (isPointerAtRest(event)) return;
     const engine = this.engine();
+    if (!node.current) engine.setActive(node.key, 'pointer', event);
+    if (this.hovered === node.key) return;
+    this.cancelHover();
+    this.hovered = node.key;
     if (this.expandOn() !== 'hover' || !node.branch || node.disabled) return;
     if (engine.layout() === 'tree' || engine.view().searching) return;
     /* Hover shows a level after a rest and never commits. */
@@ -337,6 +339,7 @@ export class SlCascaderBody<T> {
   }
 
   protected cancelHover() {
+    this.hovered = undefined;
     clearTimeout(this.hover);
   }
 

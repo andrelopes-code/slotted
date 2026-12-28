@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Dialog, DialogBody, DialogContent, DialogTitle } from '../dialog';
 import { Drawer, DrawerBody, DrawerPanel } from '../drawer';
+import { animationsEnd } from '../test/animations';
 import type { ToastAttach } from './index';
 import { createToaster, ToasterProvider, ToastRegion } from './index';
 
@@ -178,12 +179,7 @@ const page = () => screen.getByText(/^Page of/);
 /** The entries of the drawer and of the message are over. */
 async function settled(): Promise<void> {
   await frames(2);
-  await Promise.all(
-    document
-      .getAnimations()
-      .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
-      .map((animation) => animation.finished.catch(() => undefined)),
-  );
+  await animationsEnd();
 }
 
 async function frames(count: number): Promise<void> {

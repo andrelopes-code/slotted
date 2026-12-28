@@ -165,6 +165,7 @@ import { Transfer } from '../transfer';
 import { Tree, TreeNode } from '../tree';
 import { Wizard, WizardStep } from '../wizard';
 import { Heading, Text } from '../typography';
+import { animationsEnd } from './animations';
 import { atPixelRatio, inkSpan, paint } from './ink';
 
 /**
@@ -1311,12 +1312,7 @@ describe.each(CASES)('the text of a %s beside its mark', (...entry) => {
 
     /* A toast, a menu and a dialog enter with a motion; the rest is still. */
     await expect.poll(() => container.querySelector(mark)).not.toBeNull();
-    await Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
-        .map((animation) => animation.finished),
-    );
+    await animationsEnd();
 
     const offset = await atPixelRatio(2, () =>
       measured(async () => {

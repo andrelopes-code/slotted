@@ -20,6 +20,7 @@ import { createPositioner } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
 import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
 import type { Sheet } from '@slotted/core/extent';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle } from '@slotted/core/presence';
 import { createControllable } from '@slotted/core/state';
@@ -407,6 +408,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
           (click)="onCreateClick(query, $event)"
           (pointerdown)="onOptionPointerDown($event)"
           (pointerenter)="setHighlighted(query, 'pointer', $event)"
+          (pointermove)="setHighlighted(query, 'pointer', $event)"
         >
           <span data-part="icon" data-part-icon=""></span>
           <span data-part="label" data-part-label=""
@@ -986,7 +988,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
     reason: MultiSelectHighlightReason,
     source?: Event,
   ) {
-    if (next === this.highlightedValue()) return;
+    if (next === this.highlightedValue() || isPointerAtRest(source)) return;
     const state = createControllable<MultiSelectOptionValue | null>({
       initial: this.highlightedValue(),
       onRequest: (request) => this.highlightedValueChangeRequest.emit(request),

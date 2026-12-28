@@ -2,6 +2,7 @@ import { keyedProps, withSelectorKey } from '@slotted/core/selector-key';
 import { keysMessages } from '@slotted/core/i18n';
 import type { KbdPlatform, KeysTranslator } from '@slotted/core/keys';
 import { canonicalKey, parseShortcut, resolveShortcut } from '@slotted/core/keys';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createControllable } from '@slotted/core/state';
 import {
   Children,
@@ -13,7 +14,7 @@ import {
   useId,
   useState,
 } from 'react';
-import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react';
 
 import { useMessages } from '../i18n';
 import { Glyph, Icon } from '../icon';
@@ -262,15 +263,15 @@ function Item({
    * item highlighted whichever device is driving — and what lets the stylesheet
    * paint the highlight on `:focus` instead of splitting it in two.
    */
-  const onPointerMove = (event: { currentTarget: HTMLElement }) => {
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     const item = event.currentTarget;
-    if (item.ownerDocument.activeElement === item) return;
+    if (item.ownerDocument.activeElement === item || isPointerAtRest(event.nativeEvent)) return;
     item.focus({ preventScroll: true });
   };
 
-  const onPointerLeave = (event: { currentTarget: HTMLElement }) => {
+  const onPointerLeave = (event: PointerEvent<HTMLElement>) => {
     const item = event.currentTarget;
-    if (item.ownerDocument.activeElement !== item) return;
+    if (item.ownerDocument.activeElement !== item || isPointerAtRest(event.nativeEvent)) return;
     /* Focus goes back to the surface rather than out of the layer: an item that
        kept focus after the pointer left it would leave two items highlighted
        the moment the reader pressed an arrow. */

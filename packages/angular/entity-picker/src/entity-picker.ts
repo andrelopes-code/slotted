@@ -82,6 +82,7 @@ import {
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { createCollapse } from '@slotted/core/overflow';
 import type { CollapseHandle } from '@slotted/core/overflow';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createPortalRoot } from '@slotted/core/portal';
 import type { PortalRootHandle } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
@@ -610,6 +611,7 @@ const OVERSCAN = 6;
           [attr.data-loading]="creating() ? '' : null"
           (pointerdown)="keepFocus($event)"
           (pointerenter)="setHighlighted(CREATE, 'pointer', $event)"
+          (pointermove)="setHighlighted(CREATE, 'pointer', $event)"
           (click)="activate(CREATE, 'pointer', $event)"
         >
           <span data-part="media" data-part-media="" aria-hidden="true"
@@ -637,6 +639,7 @@ const OVERSCAN = 6;
           [attr.data-current]="highlightedValue() === RETRY ? '' : null"
           (pointerdown)="keepFocus($event)"
           (pointerenter)="setHighlighted(RETRY, 'pointer', $event)"
+          (pointermove)="setHighlighted(RETRY, 'pointer', $event)"
           (click)="activate(RETRY, 'pointer', $event)"
         >
           <span data-part="media" data-part-media="" aria-hidden="true"
@@ -782,7 +785,8 @@ const OVERSCAN = 6;
         [attr.data-current]="highlightedValue() === entity.id ? '' : null"
         [attr.data-disabled]="isDisabled(entity) ? '' : null"
         (pointerdown)="keepFocus($event)"
-        (pointerenter)="onRowEnter(entity, $event)"
+        (pointerenter)="lightRow(entity, $event)"
+        (pointermove)="lightRow(entity, $event)"
         (click)="onRowClick(entity, $event)"
       >
         @if (resolvedMedia() === 'avatar' && entity.avatar !== null) {
@@ -1479,7 +1483,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   }
 
   setHighlighted(next: string | null, reason: EntityPickerHighlightReason, source?: Event) {
-    if (next === this.highlightedValue()) return;
+    if (next === this.highlightedValue() || isPointerAtRest(source)) return;
     const state = createControllable<string | null>({
       initial: this.highlightedValue(),
       onRequest: (request) => this.highlightedValueChangeRequest.emit(request),
@@ -2007,7 +2011,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     this.setScope(next, reason, request.source as Event | undefined);
   }
 
-  protected onRowEnter(entity: Entity, event: PointerEvent) {
+  protected lightRow(entity: Entity, event: PointerEvent) {
     if (this.isDisabled(entity)) return;
     this.setHighlighted(entity.id, 'pointer', event);
   }

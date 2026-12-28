@@ -11,6 +11,7 @@ import {
   MultiSelectItem,
 } from './multi-select';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
+import { animationsEnd } from './test/animations';
 import { press } from './test/press';
 
 const WAREHOUSES = [
@@ -115,7 +116,7 @@ async function chooseAll(fixture: () => ReactElement, trigger: string) {
   for (let index = 0; index < 2; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 
   for (const name of WAREHOUSES) {
     await userEvent.click(option(name));
@@ -123,7 +124,7 @@ async function chooseAll(fixture: () => ReactElement, trigger: string) {
 
   const band = document.querySelector<HTMLElement>('[data-part="chosen"]')!;
   await vi.waitFor(() => expect(band.dataset['scrollable']).toBe('end'));
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 
   return band;
 }

@@ -16,6 +16,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from './popover';
+import { animationsEnd } from './test/animations';
 import { paintedGripRadii } from './test/grip';
 
 const NOTE = 'What the figure says. Its formula. An example.';
@@ -83,7 +84,7 @@ const control = (part: string) =>
 
 async function settle() {
   for (let index = 0; index < 5; index += 1) await frame();
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }
 
 async function press(element: HTMLElement) {

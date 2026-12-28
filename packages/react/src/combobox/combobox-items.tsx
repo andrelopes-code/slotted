@@ -70,7 +70,7 @@ export function ComboboxItem({
   const selected = combobox.value === value;
   const current = combobox.highlighted === value;
 
-  const onPointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+  const light = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
     combobox.setHighlighted(value, 'pointer', event.nativeEvent);
   };
@@ -112,7 +112,12 @@ export function ComboboxItem({
       id={nativeProps.id ?? combobox.optionId(value)}
       onClick={onClick}
       onPointerDown={onPointerDown}
-      onPointerEnter={onPointerEnter}
+      onPointerEnter={light}
+      /* The row a scroll brought under a resting mouse was entered before the mouse moved. */
+      onPointerMove={(event) => {
+        nativeProps.onPointerMove?.(event);
+        light(event);
+      }}
       ref={(element: HTMLDivElement | null) => {
         setNode(element);
         if (typeof ref === 'function') ref(element);

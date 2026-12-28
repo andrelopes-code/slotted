@@ -16,6 +16,7 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceHandle } from '@slotted/core/presence';
 import { attachContentSheet, SHEET_QUERY, watchMedia } from '@slotted/core/extent';
 import type { Sheet } from '@slotted/core/extent';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
 import { controlLabel } from '@slotted/core/text';
@@ -1040,7 +1041,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
   }
 
   setHighlighted(next: SelectOptionValue | null, reason: SelectHighlightReason, source?: Event) {
-    if (next === this.highlightedValue()) return;
+    if (next === this.highlightedValue() || isPointerAtRest(source)) return;
 
     const state = createControllable<SelectOptionValue | null>({
       initial: this.highlightedValue(),

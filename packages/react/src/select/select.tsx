@@ -4,6 +4,7 @@ import '@slotted/styles/sheet/sheet.css';
 import { createFilter, revealWithin } from '@slotted/core/collection';
 import { SHEET_QUERY } from '@slotted/core/extent';
 import { selectMessages, type FamilyTranslator, type SelectMessages } from '@slotted/core/i18n';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createControllable } from '@slotted/core/state';
 import {
   createContext,
@@ -428,7 +429,7 @@ export function Select({
   const setHighlighted = useCallback(
     (next: SelectOptionValue | null, reason: SelectHighlightReason, source?: unknown) => {
       const state = latest.current;
-      if (next === state.currentHighlighted) return;
+      if (next === state.currentHighlighted || isPointerAtRest(source)) return;
 
       const controllable = createControllable<SelectOptionValue | null>({
         controlled: state.highlightedValue,

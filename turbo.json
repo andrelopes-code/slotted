@@ -80,7 +80,8 @@
         "@slotted/core#build",
         "@slotted/theme#build",
         "@slotted/themes#build",
-        "@slotted/react#build"
+        "@slotted/react#build",
+        "@slotted/angular#build"
       ],
       "outputs": ["coverage/**"]
     },

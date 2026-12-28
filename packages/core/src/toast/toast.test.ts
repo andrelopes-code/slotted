@@ -191,6 +191,25 @@ describe('the clock', () => {
 });
 
 describe('the announcement', () => {
+  /** Two messages, two things that happened: archiving a second row said nothing. */
+  it('says a message whose words are those of the one before it', () => {
+    const handle = createToastStore<Payload>();
+    const nodes = () =>
+      [...document.querySelectorAll('[data-slotted-live-announcer] [aria-live="polite"] > *')].map(
+        (node) => node.textContent,
+      );
+    handle.show({ announcement: 'Archived', data: { title: 'Archived' } });
+    vi.advanceTimersByTime(200);
+    const first = nodes();
+
+    handle.show({ announcement: 'Archived', data: { title: 'Archived' } });
+    vi.advanceTimersByTime(200);
+
+    /* The words move to the other node, the change a screen reader reads. */
+    expect(first.join('')).toBe('Archived');
+    expect(nodes()).toEqual([...first].reverse());
+  });
+
   it('says a message once, at the level it declares', () => {
     const { handle, spoken } = store();
     handle.show({ announcement: 'Draft saved', data: { title: 'Draft saved' } });

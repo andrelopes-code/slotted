@@ -195,7 +195,7 @@ describe('a bottom sheet, the same in every family (#258)', () => {
 
         await act(host);
 
-        expect(await firstTravel()).toMatchObject(EXIT);
+        expect(await exit.travel()).toMatchObject(EXIT);
         expect(await exit.lastTop()).toBeGreaterThanOrEqual(window.innerHeight - 1);
       },
     );
@@ -207,7 +207,7 @@ describe('a bottom sheet, the same in every family (#258)', () => {
 
         panel().querySelector<HTMLElement>('[data-part="close"]')!.click();
 
-        expect(await firstTravel()).toMatchObject(EXIT);
+        expect(await exit.travel()).toMatchObject(EXIT);
         expect(await exit.lastTop()).toBeGreaterThanOrEqual(window.innerHeight - 1);
       },
     );
@@ -350,6 +350,7 @@ async function openThenWatchExit(family: Family) {
   const layerNode = layer()!;
   const opacities: string[] = [];
   let travels = 0;
+  let travel: ReturnType<typeof timingOf> | null = null;
   let removedTop: number | null = null;
   const leaving = () => {
     if (removedTop !== null) return;
@@ -370,7 +371,9 @@ async function openThenWatchExit(family: Family) {
   const tick = () => {
     if (!watching || !watched.isConnected) return;
     opacities.push(getComputedStyle(watched).opacity);
-    travels += watched.getAnimations().length > 0 ? 1 : 0;
+    const [running] = watched.getAnimations();
+    travels += running === undefined ? 0 : 1;
+    if (running !== undefined) travel ??= timingOf(running);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -385,12 +388,17 @@ async function openThenWatchExit(family: Family) {
     },
     opacities: () => opacities,
     travels: () => travels,
+    /** Seen by the frame it ran in: a press takes longer to return than the exit lasts. */
+    travel: async () => {
+      await vi.waitFor(() => expect(travel).not.toBeNull(), { timeout: 3000 });
+
+      return travel!;
+    },
   };
 
   return { exit, host };
 }
 
-/** The first travel the panel runs from now, by its timing. */
 /**
  * The panel's top in the first frame of its travel. A slow runner lets frames
  * of the travel pass before the test reads it, so the travel is read at time 0
@@ -410,18 +418,24 @@ function topAtTravelStart(): number {
   return top;
 }
 
+/** The first travel the panel runs from now, by its timing. */
 async function firstTravel() {
   for (let index = 0; index < 60; index += 1) {
     const [travel] = layer() === null ? [] : panel().getAnimations();
     if (travel !== undefined) {
-      const { duration, easing } = travel.effect!.getComputedTiming();
-      return { duration, easing };
+      return timingOf(travel);
     }
 
     await frames(1);
   }
 
   return null;
+}
+
+function timingOf(travel: Animation) {
+  const { duration, easing } = travel.effect!.getComputedTiming();
+
+  return { duration, easing };
 }
 
 /** The sheet has risen to its rest: laid out, and no travel in flight. */

@@ -21,6 +21,7 @@ import {
   type MultiSelectMessages,
 } from '@slotted/core/i18n';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createControllable } from '@slotted/core/state';
 import {
   createContext,
@@ -389,7 +390,7 @@ export function MultiSelect({
   const setHighlighted = useCallback(
     (next: MultiSelectOptionValue | null, reason: MultiSelectHighlightReason, source?: unknown) => {
       const state = latest.current;
-      if (next === state.currentHighlighted) return;
+      if (next === state.currentHighlighted || isPointerAtRest(source)) return;
 
       const controllable = createControllable<MultiSelectOptionValue | null>({
         controlled: state.highlightedValue,

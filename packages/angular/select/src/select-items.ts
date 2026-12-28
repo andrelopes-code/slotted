@@ -58,7 +58,9 @@ import type { SelectOptionValue } from './select-defaults';
     '[attr.data-current]': "current() ? '' : null",
     '(click)': 'onClick($event)',
     '(pointerdown)': 'onPointerDown($event)',
-    '(pointerenter)': 'onPointerEnter($event)',
+    '(pointerenter)': 'light($event)',
+    /* The row a scroll brought under a resting mouse was entered before the mouse moved. */
+    '(pointermove)': 'light($event)',
   },
   template: `
     @if (icon(); as glyph) {
@@ -177,7 +179,7 @@ export class SlSelectItem {
     inject(DestroyRef).onDestroy(() => this.select.recount());
   }
 
-  protected onPointerEnter(event: PointerEvent) {
+  protected light(event: PointerEvent) {
     if (this.disabled()) return;
     this.select.setHighlighted(this.value(), 'pointer', event);
   }

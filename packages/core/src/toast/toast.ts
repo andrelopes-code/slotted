@@ -231,10 +231,11 @@ export function createToastStore<Data = unknown>(
   if (options.onRequest) requested.add(options.onRequest);
 
   const doc = options.document ?? (globalThis as { document?: Document }).document;
+  /* `repeat`: each message is said once, by its id, whatever the one before it said. */
   const announce =
     options.announce ??
     ((message: string, politeness: ToastPriority) =>
-      getLiveAnnouncer(doc).announce(message, { politeness }));
+      getLiveAnnouncer(doc).announce(message, { politeness, repeat: true }));
 
   const listeners = new Set<() => void>();
   const clocks = new Map<string, Clock>();

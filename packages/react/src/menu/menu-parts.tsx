@@ -2,7 +2,7 @@ import { revealWithin } from '@slotted/core/collection';
 import { keyedProps, selectorKeyProps, withSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import { createArrowNavigation, pressedByTouch, tabbables } from '@slotted/core/focus';
-import { createPointerIntent } from '@slotted/core/pointer-intent';
+import { createPointerIntent, isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createPortalRoot } from '@slotted/core/portal';
 import { createPositioner, submenuOffsets } from '@slotted/core/positioner';
 import type { PositionerHandle } from '@slotted/core/positioner';
@@ -145,6 +145,8 @@ export function MenuTrigger({
 
   const [node, setNode] = useState<HTMLElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /* Set by the first movement on the item: a scroll brings it under a resting mouse too. */
+  const hovered = useRef(false);
   const intent = useRef<{ destroy: () => void } | null>(null);
 
   const latest = useRef({ menu, node });
@@ -223,12 +225,14 @@ export function MenuTrigger({
    * along an open one switches menus, which is the behavior that separates a
    * menubar from a row of buttons.
    */
-  const onPointerEnter = (event: PointerEvent<HTMLElement>) => {
+  const hover = (event: PointerEvent<HTMLElement>) => {
     /* A step of a sheet opens on a press; a finger has no hover to wait for. */
-    if (menu.disabled || menu.sheet) return;
-    cancelPending();
+    if (menu.disabled || menu.sheet || isPointerAtRest(event.nativeEvent)) return;
 
     if (parent !== null) {
+      if (hovered.current) return;
+      hovered.current = true;
+      cancelPending();
       parent.setOpenItem(node);
       if (!menu.openOnHover || menu.open) return;
       timer.current = setTimeout(
@@ -250,6 +254,7 @@ export function MenuTrigger({
    * three items it has no interest in.
    */
   const onPointerLeave = (event: PointerEvent<HTMLElement>) => {
+    hovered.current = false;
     if (timer.current !== undefined) {
       clearTimeout(timer.current);
       timer.current = undefined;
@@ -320,8 +325,9 @@ export function MenuTrigger({
         : {}),
     onClick: compose(nativeProps.onClick, onClick),
     onKeyDown: compose(nativeProps.onKeyDown, onKeyDown),
-    onPointerEnter: compose(nativeProps.onPointerEnter, onPointerEnter),
+    onPointerEnter: compose(nativeProps.onPointerEnter, hover),
     onPointerLeave: compose(nativeProps.onPointerLeave, onPointerLeave),
+    onPointerMove: compose(nativeProps.onPointerMove, hover),
   };
 
   if (render !== undefined) return render({ ...rootProps, ref: setTriggerNode });

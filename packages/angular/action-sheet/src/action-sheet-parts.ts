@@ -1,5 +1,6 @@
 import { createRovingTabindex } from '@slotted/core/focus';
 import type { RovingTabindexHandle } from '@slotted/core/focus';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { hostSelectorKey } from '@slotted/core/selector-key';
 import { createTypeahead, isPrintable } from '@slotted/core/typeahead';
 import {
@@ -395,14 +396,14 @@ export class SlActionSheetItem implements AfterViewInit {
    * that is about to scroll the list would light rows at random.
    */
   protected onPointerMove(event: Event) {
-    if ((event as PointerEvent).pointerType === 'touch') return;
+    if ((event as PointerEvent).pointerType === 'touch' || isPointerAtRest(event)) return;
     if (this.element.ownerDocument.activeElement !== this.element) {
       this.element.focus({ preventScroll: true });
     }
   }
 
   protected onPointerLeave(event: Event) {
-    if ((event as PointerEvent).pointerType === 'touch') return;
+    if ((event as PointerEvent).pointerType === 'touch' || isPointerAtRest(event)) return;
     if (this.element.ownerDocument.activeElement !== this.element) return;
     this.element.closest<HTMLElement>("[data-part='panel']")?.focus({ preventScroll: true });
   }

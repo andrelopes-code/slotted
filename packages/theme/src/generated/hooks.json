@@ -219,6 +219,7 @@
       "status",
       "summary",
       "tags",
+      "text",
       "title",
       "trigger",
       "value",
@@ -392,6 +393,7 @@
       "root",
       "separator",
       "status",
+      "text",
       "trigger"
     ],
     "command-palette": [
@@ -1173,6 +1175,7 @@
       "search-input",
       "separator",
       "status",
+      "text",
       "title",
       "trigger"
     ],
@@ -1213,6 +1216,7 @@
       "more",
       "read-toggle",
       "root",
+      "text",
       "time",
       "title",
       "views",
@@ -1531,6 +1535,7 @@
       "status",
       "summary",
       "tags",
+      "text",
       "title",
       "trigger",
       "value"

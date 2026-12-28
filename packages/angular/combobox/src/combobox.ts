@@ -3,6 +3,7 @@ import type { Filter, MoveIntent } from '@slotted/core/collection';
 import { createDismissableLayer, pressOrigin } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
 import { comboboxMessages, type ComboboxMessages, type PartialMessages } from '@slotted/core/i18n';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createPortalRoot } from '@slotted/core/portal';
 import type { PortalRootHandle } from '@slotted/core/portal';
 import { createPositioner } from '@slotted/core/positioner';
@@ -257,6 +258,7 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
               (click)="onCreateClick(query, $event)"
               (pointerdown)="onOptionPointerDown($event)"
               (pointerenter)="setHighlighted(query, 'pointer', $event)"
+              (pointermove)="setHighlighted(query, 'pointer', $event)"
             >
               <span data-part="label" data-part-label=""
                 ><span data-part="text" data-part-text="">{{
@@ -638,7 +640,7 @@ export class SlCombobox implements ControlValueAccessor, OnInit, Validator {
     reason: ComboboxHighlightReason,
     source?: Event,
   ) {
-    if (next === this.highlightedValue()) return;
+    if (next === this.highlightedValue() || isPointerAtRest(source)) return;
     const state = createControllable<ComboboxOptionValue | null>({
       initial: this.highlightedValue(),
       onRequest: (request) => this.highlightedValueChangeRequest.emit(request),

@@ -10,6 +10,7 @@ import type { CommandRanker, CommandSection } from '@slotted/core/commands';
 import { canonicalKey, isEditableTarget, matchesShortcut, parseShortcut } from '@slotted/core/keys';
 import type { KbdPlatform } from '@slotted/core/keys';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createPortalRoot } from '@slotted/core/portal';
 import { markStuckWithin } from '@slotted/core/sticky-header';
 import { createControllable } from '@slotted/core/state';
@@ -237,7 +238,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
   const setHighlighted = useCallback(
     (next: string | null, reason: CommandPaletteHighlightReason, source?: unknown) => {
       const state = latest.current;
-      if (next === state.currentHighlighted) return;
+      if (next === state.currentHighlighted || isPointerAtRest(source)) return;
       pointerHighlight.current = reason === 'pointer' ? next : null;
       const controllable = createControllable<string | null>({
         controlled: state.highlightedId,

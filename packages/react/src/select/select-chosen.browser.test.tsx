@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { animationsEnd } from '../test/animations';
 import { press } from '../test/press';
 import { Select } from './select';
 import { SelectItem } from './select-items';
@@ -60,7 +61,7 @@ describe('the chosen band of a multiple select on a phone', () => {
     for (let index = 0; index < 5; index += 1) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
     }
-    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+    await animationsEnd();
     const tops: number[] = [];
 
     for (const name of WAREHOUSES.slice(0, 5)) {
@@ -82,7 +83,7 @@ describe('the chosen band of a multiple select on a phone', () => {
     for (let index = 0; index < 5; index += 1) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
     }
-    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+    await animationsEnd();
     const band = document.querySelector<HTMLElement>('[data-part="chosen"]')!;
     const fade = (side: '::before' | '::after') => getComputedStyle(band, side).content;
     const tops = () => [...band.children].map((chip) => chip.getBoundingClientRect().left);

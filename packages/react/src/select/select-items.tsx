@@ -92,7 +92,7 @@ export function SelectItem({
   const selected = select.selection.includes(value);
   const current = select.highlighted === value;
 
-  const onPointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+  const light = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
     select.setHighlighted(value, 'pointer', event.nativeEvent);
   };
@@ -147,7 +147,12 @@ export function SelectItem({
       {...(current ? { 'data-current': '' } : {})}
       onClick={onClick}
       onPointerDown={onPointerDown}
-      onPointerEnter={onPointerEnter}
+      onPointerEnter={light}
+      /* The row a scroll brought under a resting mouse was entered before the mouse moved. */
+      onPointerMove={(event) => {
+        nativeProps.onPointerMove?.(event);
+        light(event);
+      }}
       ref={(element: HTMLDivElement | null) => {
         node.current = element;
         if (typeof ref === 'function') ref(element);

@@ -102,21 +102,18 @@ describe('stageStep', () => {
   /** Opening is the scrim and the card together, as a dialog opens: no wait for the light. */
   it('opens without waiting for the cutout to light, and rests it once it has', async () => {
     const run = recorder();
-    const started = performance.now();
-    let entered = 0;
-    await stageStep({
+    const opening = stageStep({
       root: root('60ms', '10ms'),
       from: undefined,
       to: target('a'),
       scroll: false,
       signal: new AbortController().signal,
       spot: run.spot,
-      card: (phase) => {
-        entered = performance.now() - started;
-        run.card(phase);
-      },
+      card: run.card,
     });
-    expect(entered).toBeLessThan(30);
+
+    expect(run.log).toEqual(['spot a light', 'card enter']);
+    await opening;
     expect(run.log).toEqual(['spot a light', 'card enter', 'spot a rest']);
   });
 

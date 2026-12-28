@@ -14,6 +14,7 @@ import {
   PopoverTrigger,
 } from '../popover';
 import { Tour } from '../tour';
+import { animationsEnd } from './animations';
 import { atPixelRatio, paint } from './ink';
 
 afterEach(() => document.body.replaceChildren());
@@ -83,7 +84,7 @@ describe.each<[string, ReactNode]>([
     const body = document
       .querySelector<HTMLElement>('[data-ui="checkbox"]')!
       .closest<HTMLElement>('[data-part="body"]')!;
-    await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    await animationsEnd();
 
     const strongest = await atPixelRatio(2, async () => shadeAtEdges(body, await paint()));
 

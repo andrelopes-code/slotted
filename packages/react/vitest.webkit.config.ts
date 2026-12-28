@@ -7,8 +7,9 @@ import { coreSourceAliases } from '../../scripts/source-aliases.mjs';
 
 /**
  * The tests whose answer differs between the engines, which run in Chromium too:
- * the order in which the listeners of a window hear a `popstate`, and the
- * clamped texts, whose box WebKit never trims. A configuration of its own, so a
+ * the order in which the listeners of a window hear a `popstate`, the events of
+ * a scroll under a resting mouse, and the clamped texts, whose box WebKit never
+ * trims. A configuration of its own, so a
  * run of the other suites asks for no second browser: Playwright's WebKit needs
  * system libraries (`playwright install --with-deps webkit`).
  */
@@ -19,6 +20,7 @@ export default defineConfig({
   test: {
     include: [
       'src/drawer/drawer-navigation.browser.test.tsx',
+      'src/keys-under-pointer.browser.test.tsx',
       'src/test/clamped-text.browser.test.tsx',
     ],
     setupFiles: ['./src/test/setup.browser.ts'],

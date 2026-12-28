@@ -62,7 +62,9 @@ import type { MultiSelectOptionValue } from './multi-select-defaults';
     '[attr.data-current]': "current() ? '' : null",
     '(click)': 'onClick($event)',
     '(pointerdown)': 'onPointerDown($event)',
-    '(pointerenter)': 'onPointerEnter($event)',
+    '(pointerenter)': 'light($event)',
+    /* The row a scroll brought under a resting mouse was entered before the mouse moved. */
+    '(pointermove)': 'light($event)',
   },
   template: `
     @if (icon(); as glyph) {
@@ -151,7 +153,7 @@ export class SlMultiSelectItem {
     inject(DestroyRef).onDestroy(() => this.multiSelect.collectionChanged());
   }
 
-  protected onPointerEnter(event: PointerEvent) {
+  protected light(event: PointerEvent) {
     if (this.inert()) return;
     this.multiSelect.setHighlighted(this.value(), 'pointer', event);
   }

@@ -781,6 +781,9 @@ export function ComboboxContent({
             onPointerEnter={(event) =>
               combobox.setHighlighted(combobox.query, 'pointer', event.nativeEvent)
             }
+            onPointerMove={(event) =>
+              combobox.setHighlighted(combobox.query, 'pointer', event.nativeEvent)
+            }
             role="option"
             {...(combobox.highlighted === combobox.query ? { 'data-current': '' } : {})}
           >

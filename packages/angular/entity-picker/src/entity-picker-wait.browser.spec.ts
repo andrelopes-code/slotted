@@ -5,6 +5,7 @@ import type { Entity, EntitySource } from '@slotted/core/entity-picker';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { animationsEnd } from '../../src/test-animations';
 import { SlEntityPicker } from './entity-picker';
 
 const MANY: readonly Entity[] = Array.from({ length: 400 }, (_, index) => ({
@@ -347,7 +348,7 @@ async function open(source?: EntitySource) {
 
   await tap(control());
   await expect.poll(() => layer()?.hasAttribute('data-open') ?? false).toBe(true);
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
   for (let index = 0; index < 3; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }

@@ -3,6 +3,7 @@ import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Field, FieldLabel } from '../field';
+import { animationsEnd } from '../test/animations';
 import { EntityPicker } from './entity-picker';
 import type { Entity, EntitySource } from './entity-picker.types';
 
@@ -368,7 +369,7 @@ async function open() {
   await cdp().send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
   await cdp().send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await vi.waitFor(() => expect(layer()?.hasAttribute('data-open')).toBe(true));
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
   for (let index = 0; index < 3; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }

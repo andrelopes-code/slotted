@@ -1002,6 +1002,9 @@ export function MultiSelectContent({
           onPointerEnter={(event) =>
             multiSelect.setHighlighted(multiSelect.query, 'pointer', event.nativeEvent)
           }
+          onPointerMove={(event) =>
+            multiSelect.setHighlighted(multiSelect.query, 'pointer', event.nativeEvent)
+          }
           role="option"
           aria-selected={false}
           {...(multiSelect.highlighted === multiSelect.query ? { 'data-current': '' } : {})}

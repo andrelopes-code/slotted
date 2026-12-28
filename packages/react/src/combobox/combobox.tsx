@@ -2,6 +2,7 @@ import '@slotted/styles/combobox/combobox.css';
 
 import { createFilter, revealWithin } from '@slotted/core/collection';
 import { comboboxMessages, type ComboboxMessages, type FamilyTranslator } from '@slotted/core/i18n';
+import { isPointerAtRest } from '@slotted/core/pointer-intent';
 import { createControllable } from '@slotted/core/state';
 import {
   createContext,
@@ -366,7 +367,7 @@ export function Combobox({
   const setHighlighted = useCallback(
     (next: ComboboxOptionValue | null, reason: ComboboxHighlightReason, source?: unknown) => {
       const state = latest.current;
-      if (next === state.currentHighlighted) return;
+      if (next === state.currentHighlighted || isPointerAtRest(source)) return;
 
       const controllable = createControllable<ComboboxOptionValue | null>({
         controlled: state.highlightedValue,

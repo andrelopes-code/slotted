@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { animationsEnd } from '../test/animations';
 import { TextField } from '../text-field';
 import { Field } from './field';
 import { FieldDefaultsProvider } from './field-defaults';
@@ -30,7 +31,7 @@ async function settle() {
   for (let index = 0; index < 5; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }
 
 /**

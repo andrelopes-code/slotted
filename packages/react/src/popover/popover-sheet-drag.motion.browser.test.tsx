@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { animationsEnd } from '../test/animations';
 import {
   Popover,
   PopoverBody,
@@ -137,7 +138,7 @@ async function open(rows: number) {
   await userEvent.click(screen.getByRole('button', { name: 'Period' }));
   await expect.poll(() => document.querySelector('[data-presentation="sheet"]')).toBeTruthy();
   for (let index = 0; index < 5; index += 1) await frame();
-  await Promise.all(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
   onOpenChange.mockClear();
 
   return onOpenChange;

@@ -486,6 +486,9 @@ export function EntityPickerPopup() {
         onPointerEnter={(event) => {
           if (!disabled) picker.setHighlighted(key, 'pointer', event.nativeEvent);
         }}
+        onPointerMove={(event) => {
+          if (!disabled) picker.setHighlighted(key, 'pointer', event.nativeEvent);
+        }}
         role="option"
         {...(position === undefined
           ? {}
@@ -523,6 +526,7 @@ export function EntityPickerPopup() {
       onClick={onPress}
       onPointerDown={keepFocus}
       onPointerEnter={(event) => picker.setHighlighted(key, 'pointer', event.nativeEvent)}
+      onPointerMove={(event) => picker.setHighlighted(key, 'pointer', event.nativeEvent)}
       role="option"
       {...(key === CREATE_OPTION ? { 'data-create': '' } : { 'data-retry': '' })}
       {...(picker.highlighted === key ? { 'data-current': '' } : {})}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { cdp, commands, page, userEvent } from 'vitest/browser';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { animationsEnd } from '../test/animations';
 import { FilterBar } from './index';
 import type { FilterBarField, FilterBarOption } from './index';
 
@@ -278,5 +279,5 @@ async function settle(): Promise<void> {
   for (let index = 0; index < 2; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }

@@ -5,6 +5,7 @@ import type { FilterDescriptor, FilterGroup } from '@slotted/core/filter';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { animationsEnd } from '../../src/test-animations';
 import { SlFilterBar, SlFilterBarSheetEditor } from './filter-bar';
 import type { FilterBarApply, FilterBarField, FilterBarPresentation } from './filter-bar.constants';
 
@@ -404,5 +405,5 @@ async function settle(): Promise<void> {
   for (let index = 0; index < 2; index += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  await animationsEnd();
 }

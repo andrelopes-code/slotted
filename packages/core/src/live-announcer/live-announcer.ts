@@ -167,6 +167,8 @@ export function createLiveAnnouncer(doc?: Document): LiveAnnouncerHandle {
 
   function empty(channel: Channel) {
     for (const node of channel.nodes) node.textContent = '';
+    /* Nothing is left to repeat: the same words again are about something new. */
+    if (channel.queue.length === 0) channel.last = '';
     if (channel.clearing !== null) clearTimeout(channel.clearing);
     channel.clearing = null;
   }
@@ -191,7 +193,6 @@ export function createLiveAnnouncer(doc?: Document): LiveAnnouncerHandle {
       for (const level of levels) {
         const channel = channels[level];
         channel.queue.length = 0;
-        channel.last = '';
         if (channel.flushing !== null) clearTimeout(channel.flushing);
         channel.flushing = null;
         empty(channel);
