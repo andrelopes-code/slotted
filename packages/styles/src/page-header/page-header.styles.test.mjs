@@ -357,7 +357,10 @@ test('folds the room under the content with the track, and clips the words until
   );
   assert.doesNotMatch(rule(`${area}>[data-part-content]`), /padding-block/);
   assert.doesNotMatch(rule(`${area}>[data-part-figure]`), /padding-block/);
-  assert.match(rule(`${area}>*`), /transition:overflow 0s var\(--_duration\) allow-discrete/);
+  assert.match(
+    rule(`${area}>*`),
+    /transition:overflow var\(--slotted-duration-instant\) var\(--_duration\) allow-discrete/,
+  );
 });
 
 /** One way back at a time: beside breadcrumbs the arrow yields; below 600 pixels it returns. */

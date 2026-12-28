@@ -17,6 +17,7 @@
   "--slotted-control-padding-inline-sm",
   "--slotted-control-radius",
   "--slotted-disabled-foreground",
+  "--slotted-duration-instant",
   "--slotted-duration-medium",
   "--slotted-duration-short",
   "--slotted-easing-standard",

@@ -956,7 +956,7 @@
      while the track was still growing. */
   [data-ui-page-header] > * > [data-part-header-area] > * {
     min-block-size: 0;
-    transition: overflow 0s var(--_duration) allow-discrete;
+    transition: overflow var(--slotted-duration-instant) var(--_duration) allow-discrete;
   }
 
   /**
