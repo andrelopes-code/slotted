@@ -264,6 +264,10 @@
       "types": "./dist/types/recurrence/index.d.ts",
       "import": "./dist/recurrence.js"
     },
+    "./scroll-direction": {
+      "types": "./dist/types/scroll-direction/index.d.ts",
+      "import": "./dist/scroll-direction.js"
+    },
     "./scroll-spy": {
       "types": "./dist/types/scroll-spy/index.d.ts",
       "import": "./dist/scroll-spy.js"

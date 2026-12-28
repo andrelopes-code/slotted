@@ -65,6 +65,7 @@ export default defineConfig({
         rating: resolve(import.meta.dirname, 'src/rating/index.ts'),
         pagination: resolve(import.meta.dirname, 'src/pagination/index.ts'),
         recurrence: resolve(import.meta.dirname, 'src/recurrence/index.ts'),
+        'scroll-direction': resolve(import.meta.dirname, 'src/scroll-direction/index.ts'),
         'scroll-spy': resolve(import.meta.dirname, 'src/scroll-spy/index.ts'),
         sensitive: resolve(import.meta.dirname, 'src/sensitive/index.ts'),
         'session-timeout': resolve(import.meta.dirname, 'src/session-timeout/index.ts'),
