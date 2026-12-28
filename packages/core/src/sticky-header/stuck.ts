@@ -1,4 +1,4 @@
-import { findScrollParent } from './sticky-header';
+import { findScrollParent } from './scroll-parent';
 
 const px = (value: string) => Number.parseFloat(value) || 0;
 

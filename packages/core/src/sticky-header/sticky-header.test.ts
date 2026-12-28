@@ -2,13 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { COMPACT_BELOW } from '../measure';
 import {
+  AREA_CLIP_PROPERTY,
   COLLAPSE_PROPERTY,
   CONTAINED_COLLAPSE_AT,
   createStickyHeader,
-  findScrollParent,
   PRINCIPAL_SCROLL_FRACTION,
+  REST_SIZE_PROPERTY,
+  SCROLL_PADDING_PROPERTY,
   STICKY_TOP_PROPERTY,
+  TITLE_DISTANCE,
+  TITLE_STEP_PROPERTY,
 } from './sticky-header';
+import { SCROLL_IDLE, SHIFT_PROPERTY } from './conceal';
+import { findScrollParent } from './scroll-parent';
 import type { StickyHeaderHandle, StickyHeaderState } from './sticky-header';
 
 /**
@@ -59,6 +65,38 @@ class FakeResizeObserver {
 function sized(element: HTMLElement, height: number) {
   Object.defineProperty(element, 'offsetHeight', { configurable: true, value: height });
   return element;
+}
+
+/** Read before any test spies on it. */
+const computedStyle = window.getComputedStyle.bind(window);
+
+/** What the stylesheet does with the slide: a translate, which the root's box reports. */
+function drawSlide(root: HTMLElement, scroller: HTMLElement) {
+  const slid = () => Number.parseFloat(root.style.getPropertyValue(SHIFT_PROPERTY)) || 0;
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => {
+    const style = computedStyle(element);
+    if (element === root) Object.defineProperty(style, 'translate', { value: `0px ${-slid()}px` });
+
+    return style;
+  });
+  vi.spyOn(root, 'getBoundingClientRect').mockImplementation(() => {
+    const top = (root.style.position === 'static' ? -scroller.scrollTop : 0) - slid();
+
+    return { top, bottom: top + 60 } as DOMRect;
+  });
+}
+
+/**
+ * The root as the first thing in its scroller: at the edge while it holds, and
+ * where the scroll took it while it does not or is measured in the flow.
+ */
+function standAtTop(root: HTMLElement, scroller: HTMLElement, holds = true) {
+  vi.spyOn(scroller, 'getBoundingClientRect').mockImplementation(() => ({ top: 0 }) as DOMRect);
+  vi.spyOn(root, 'getBoundingClientRect').mockImplementation(() => {
+    const flows = !holds || root.style.position === 'static';
+
+    return { top: flows ? -scroller.scrollTop : 0, bottom: 0 } as DOMRect;
+  });
 }
 
 function scene({
@@ -189,6 +227,41 @@ describe('createStickyHeader', () => {
     handle.destroy();
     expect(root.style.getPropertyValue(COLLAPSE_PROPERTY)).toBe('');
     expect(scroller.style.getPropertyValue(STICKY_TOP_PROPERTY)).toBe('');
+  });
+
+  /**
+   * The title steps down as the scroll collapses the area, and uncovers a
+   * strip of it. Read as the area coming back, the strip opened it, grew the
+   * title and shut it again: a slow drag opened and shut the area 29 times.
+   */
+  it('holds an area the scroll collapsed to the height the title had open', () => {
+    const { area, root, scroller, handle, state } = scene();
+    let top = 84;
+    vi.spyOn(root, 'getBoundingClientRect').mockImplementation(() => ({ top: 0 }) as DOMRect);
+    vi.spyOn(area, 'getBoundingClientRect').mockImplementation(() => ({ top }) as DOMRect);
+    const margin = () => FakeIntersectionObserver.instances.at(-1)?.rootMargin;
+    const resize = () => FakeResizeObserver.instances.at(-1)?.fire();
+    resize();
+    scroller.scrollTop = 300;
+    FakeIntersectionObserver.instances.at(-1)?.report(false);
+    expect(state.expanded).toBe(false);
+
+    top = 60;
+    resize();
+
+    expect(margin()).toBe('-85px 0px 0px 0px');
+
+    /* A small area still reports itself in once the page is back at the top. */
+    sized(area, 20);
+    resize();
+
+    expect(margin()).toBe('-79px 0px 0px 0px');
+
+    state.expanded = true;
+    handle.expandedChanged(true, 'scroll');
+
+    expect(margin()).toBe('-61px 0px 0px 0px');
+    handle.destroy();
   });
 
   it('observes the area against the scroller rather than the viewport', () => {
@@ -445,16 +518,73 @@ describe('createStickyHeader', () => {
     handle.destroy();
   });
 
-  it('opens a folded header in place while it is stuck', () => {
-    const { handle, onRevealed, root, scroller, state } = scene();
+  /**
+   * Folded at rest and opened with the page scrolled, the area grew in the
+   * flow above the reader, scroll anchoring moved the scroll for it on every
+   * frame, and the header slid away for a scroll the reader never made. It
+   * takes its room back at once instead, under the title, and opens as an area
+   * the scroll went past does.
+   */
+  it('gives a folded area its room back under the title before it opens in place', () => {
+    const { area, handle, onRevealed, onScrolled, root, scroller, state } = scene();
+    standAtTop(root, scroller);
     state.expanded = false;
     handle.expandedChanged(false, 'control');
+    sized(area, 0);
     scroller.scrollTop = 300;
-    vi.spyOn(root, 'getBoundingClientRect').mockImplementation(() => ({ top: 0 }) as DOMRect);
-    vi.spyOn(scroller, 'getBoundingClientRect').mockImplementation(() => ({ top: 0 }) as DOMRect);
+
     state.expanded = true;
     handle.expandedChanged(true, 'control');
+    expect(onRevealed).not.toHaveBeenCalled();
+    expect(onScrolled).toHaveBeenLastCalledWith(true);
+    expect(area.style.transitionProperty).toBe('none');
+    expect(scroller.style.overflowAnchor).toBe('none');
+
+    sized(area, 120);
+    FakeResizeObserver.instances.at(-1)?.fire();
+    expect(scroller.scrollTop).toBe(420);
+    expect(root.style.getPropertyValue(COLLAPSE_PROPERTY)).toBe('120px');
     expect(onRevealed).toHaveBeenLastCalledWith(true);
+    expect(area.style.transitionProperty).toBe('');
+    expect(root.style.transitionProperty).toBe('');
+    expect(scroller.style.overflowAnchor).toBe('');
+    handle.destroy();
+  });
+
+  /**
+   * A quarter of the area is under the title: a quarter of what the fold takes
+   * is given back to the scroll, so the part in sight folds at one pace. Given
+   * back whole, all of it went in one frame.
+   */
+  it('folds an area half under the title in proportion, and opens it back the same way', () => {
+    const { area, handle, onScrolled, root, scroller, state } = scene();
+    const io = () => FakeIntersectionObserver.instances.at(-1) as FakeIntersectionObserver;
+    const sizes = FakeResizeObserver.instances.at(-1) as FakeResizeObserver;
+    const fold = (height: number) => {
+      sized(area, height);
+      sizes.fire();
+
+      return scroller.scrollTop;
+    };
+    standAtTop(root, scroller, false);
+    scroller.scrollTop = 30;
+    state.expanded = false;
+    handle.expandedChanged(false, 'control');
+    expect(area.style.transitionProperty).toBe('');
+
+    expect([fold(80), fold(40)]).toEqual([20, 10]);
+    /* The last pixels are under the title: a report of them drew the area whole again for a frame. */
+    io().report(false);
+    expect(onScrolled).not.toHaveBeenCalled();
+
+    state.expanded = true;
+    handle.expandedChanged(true, 'control');
+    expect([fold(80), fold(120)]).toEqual([20, 30]);
+
+    state.expanded = false;
+    handle.expandedChanged(false, 'control');
+    expect(fold(0)).toBe(0);
+    expect(scroller.style.overflowAnchor).toBe('');
     handle.destroy();
   });
 
@@ -936,13 +1066,69 @@ describe('createStickyHeader', () => {
   });
 
   /**
+   * A scroller with padding holds what sticks at its padding edge, so a
+   * header at an offset of 0 stopped that far below the scroller's edge and
+   * the content passed through the gap above it. The padding is published,
+   * the stylesheet subtracts it, and the offset for what sticks under the
+   * chrome is measured from the same padding edge.
+   */
+  /**
+   * The area slides under the title area as the page scrolls. A title area
+   * that painted a ground of its own to hide it doubled the root's ground
+   * wherever both had alpha, and the title read a shade apart from the tabs.
+   * The part the title covers is clipped instead, so one ground serves all.
+   */
+  it('clips the part of the area the title area covers, and nothing once it is clear', () => {
+    const { area, handle, scroller, title } = scene();
+    const tops = { title: 0, area: 60 };
+    vi.spyOn(title, 'getBoundingClientRect').mockImplementation(
+      () => ({ top: tops.title, bottom: tops.title + 60 }) as DOMRect,
+    );
+    vi.spyOn(area, 'getBoundingClientRect').mockImplementation(
+      () => ({ top: tops.area, bottom: tops.area + 120 }) as DOMRect,
+    );
+
+    tops.area = 20;
+    scroller.scrollTop = 40;
+    scroller.dispatchEvent(new Event('scroll'));
+
+    expect(area.style.getPropertyValue(AREA_CLIP_PROPERTY)).toBe('inset(40px -100vmax -100vmax)');
+
+    tops.area = -100;
+    scroller.scrollTop = 200;
+    scroller.dispatchEvent(new Event('scroll'));
+
+    expect(area.style.getPropertyValue(AREA_CLIP_PROPERTY)).toBe('inset(120px -100vmax -100vmax)');
+
+    tops.area = 60;
+    scroller.scrollTop = 0;
+    scroller.dispatchEvent(new Event('scroll'));
+
+    expect(area.style.getPropertyValue(AREA_CLIP_PROPERTY)).toBe('');
+    handle.destroy();
+  });
+
+  it('sticks flush with the edge of a scroller that has padding', () => {
+    const { handle, root, scroller, title } = scene();
+    scroller.style.paddingTop = '32px';
+    /* What the stylesheet does with the published padding. */
+    title.style.top = '-32px';
+
+    handle.refresh();
+
+    expect(root.style.getPropertyValue(SCROLL_PADDING_PROPERTY)).toBe('32px');
+    expect(scroller.style.getPropertyValue(STICKY_TOP_PROPERTY)).toBe('68px');
+    handle.destroy();
+  });
+
+  /**
    * Below the compact size class nothing sticks: the root is in the flow and
    * scrolls away with the page, so there is nothing to collapse, reveal or
    * stop under. On a phone a record's header and tabs took 40 per cent of
    * the screen for the whole scroll with nothing to condense.
    */
   describe('compact', () => {
-    function compactScene(width: number, contained = false) {
+    function compactScene(width: number, contained = false, elastic?: boolean) {
       const built = scene(contained ? { contained: (body) => body } : {});
       const observersBefore = FakeIntersectionObserver.instances.length;
       const onCompact = vi.fn();
@@ -963,6 +1149,7 @@ describe('createStickyHeader', () => {
         onScrollRequest,
         onCompact,
         ...(contained ? { contained: () => built.list.parentElement as HTMLElement } : {}),
+        ...(elastic === undefined ? {} : { elastic: () => elastic }),
       });
       const resize = () => (FakeResizeObserver.instances.at(-1) as FakeResizeObserver).fire();
       resize();
@@ -1054,6 +1241,182 @@ describe('createStickyHeader', () => {
       resize();
       expect(onScrollRequest).not.toHaveBeenCalled();
       expect(state.expanded).toBe(false);
+      handle.destroy();
+    });
+
+    /**
+     * Elastic, a phone holds the header: the area collapses by scroll as it
+     * does wider, and the stuck header slides out while the reader scrolls
+     * down, so the 40 per cent it took comes back to the content.
+     */
+    it('holds an elastic header below the width: observes the area and publishes the offset', () => {
+      const { handle, observers, onCompact, scroller } = compactScene(390, false, true);
+
+      expect(handle.compact()).toBe(true);
+      expect(onCompact).toHaveBeenLastCalledWith(true);
+      expect(observers()).toBe(1);
+      expect(scroller.style.getPropertyValue(STICKY_TOP_PROPERTY)).toBe('60px');
+      handle.destroy();
+    });
+
+    it('slides an elastic header out on the way down, with what sticks under it at the edge', () => {
+      const { handle, root, scroller } = compactScene(390, false, true);
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 5000 });
+      drawSlide(root, scroller);
+      const section = document.createElement('div');
+      section.style.cssText = 'position: sticky; top: 60px';
+      scroller.append(section);
+      const published = vi.spyOn(scroller.style, 'setProperty');
+
+      for (const top of [20, 40, 80]) {
+        scroller.scrollTop = top;
+        scroller.dispatchEvent(new Event('scroll'));
+
+        expect(section.style.top).toBe('0px');
+      }
+
+      expect(root.style.getPropertyValue(SHIFT_PROPERTY)).toBe('60px');
+      expect(handle.concealed()).toBe(true);
+      expect(handle.stuck()).toBe(true);
+
+      scroller.scrollTop = 20;
+      scroller.dispatchEvent(new Event('scroll'));
+
+      expect(root.style.getPropertyValue(SHIFT_PROPERTY)).toBe('');
+      expect(section.style.top).toBe('60px');
+      /* The inherited property is what recalculates the whole page: a slide never writes it. */
+      expect(published).not.toHaveBeenCalled();
+      expect(scroller.style.getPropertyValue(STICKY_TOP_PROPERTY)).toBe('60px');
+      handle.destroy();
+    });
+
+    it('takes in a section that arrived while the header was away, once the scroll rests', () => {
+      vi.useFakeTimers();
+      const { handle, root, scroller } = compactScene(390, false, true);
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 5000 });
+      drawSlide(root, scroller);
+      scroller.scrollTop = 200;
+      scroller.dispatchEvent(new Event('scroll'));
+      const section = document.createElement('div');
+      section.style.cssText = 'position: sticky; top: 60px';
+      scroller.append(section);
+
+      vi.advanceTimersByTime(SCROLL_IDLE);
+
+      expect(section.style.top).toBe('0px');
+
+      handle.destroy();
+
+      expect(section.style.top).toBe('60px');
+      vi.useRealTimers();
+    });
+
+    /**
+     * The title follows the scroll down to its smaller size, and the header
+     * keeps its height: shorter, scroll anchoring pulled the scroll back to 0
+     * and a slow drag never left the top.
+     */
+    it('steps the title down with the scroll, at the height the title area has at rest', () => {
+      const { handle, resize, root, scroller, title } = compactScene(1024, false, true);
+      const step = () => root.style.getPropertyValue(TITLE_STEP_PROPERTY);
+      const rest = () => root.style.getPropertyValue(REST_SIZE_PROPERTY);
+      const scrollTo = (top: number) => {
+        scroller.scrollTop = top;
+        scroller.dispatchEvent(new Event('scroll'));
+      };
+      /* As laid out: a title that stepped down takes less, unless it is held. */
+      let whole = 60.5;
+      vi.spyOn(title, 'getBoundingClientRect').mockImplementation(
+        () => ({ top: 0, bottom: 0, height: step() === '' ? whole : 40 }) as DOMRect,
+      );
+      resize();
+      expect([step(), rest()]).toEqual(['', '']);
+
+      scrollTo(TITLE_DISTANCE / 4);
+      expect([step(), rest()]).toEqual(['0.250', '60.5px']);
+
+      scrollTo(TITLE_DISTANCE * 3);
+      expect([step(), rest()]).toEqual(['1.000', '60.5px']);
+
+      /* Another width wraps the title anew. */
+      whole = 84;
+      Object.defineProperty(root, 'clientWidth', { configurable: true, value: 700 });
+      resize();
+      expect([step(), rest()]).toEqual(['1.000', '84px']);
+
+      scrollTo(0);
+      expect([step(), rest()]).toEqual(['', '']);
+
+      scrollTo(TITLE_DISTANCE);
+      handle.destroy();
+      expect([step(), rest()]).toEqual(['', '']);
+    });
+
+    /** The scroll the engine makes for the area's room is not one the reader made. */
+    it('stays whole while a folded area takes its room back', () => {
+      const { area, handle, onRevealed, resize, root, scroller, state } = compactScene(
+        390,
+        false,
+        true,
+      );
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 5000 });
+      drawSlide(root, scroller);
+      state.expanded = false;
+      sized(area, 0);
+      resize();
+      scroller.scrollTop = 300;
+      scroller.dispatchEvent(new Event('scroll'));
+      scroller.scrollTop = 200;
+      scroller.dispatchEvent(new Event('scroll'));
+      expect(root.style.getPropertyValue(SHIFT_PROPERTY)).toBe('');
+
+      state.expanded = true;
+      handle.expandedChanged(true, 'control');
+      sized(area, 120);
+      resize();
+      scroller.dispatchEvent(new Event('scroll'));
+
+      expect(scroller.scrollTop).toBe(320);
+      expect(root.style.getPropertyValue(SHIFT_PROPERTY)).toBe('');
+      expect(onRevealed).toHaveBeenLastCalledWith(true);
+      handle.destroy();
+    });
+
+    it('leaves the title of a header that is not elastic alone', () => {
+      const { handle, root, scroller } = compactScene(1024);
+
+      scroller.scrollTop = TITLE_DISTANCE;
+      scroller.dispatchEvent(new Event('scroll'));
+
+      expect(root.style.getPropertyValue(TITLE_STEP_PROPERTY)).toBe('');
+      handle.destroy();
+    });
+
+    it('brings a header pinned while it was out back whole', () => {
+      const { handle, root, scroller, state } = compactScene(1024, false, true);
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 5000 });
+      drawSlide(root, scroller);
+      scroller.scrollTop = 200;
+      scroller.dispatchEvent(new Event('scroll'));
+      expect(handle.concealed()).toBe(true);
+
+      state.pinned = true;
+      handle.pinnedChanged(true);
+
+      expect(root.style.getPropertyValue(SHIFT_PROPERTY)).toBe('');
+      expect(handle.concealed()).toBe(false);
+      handle.destroy();
+    });
+
+    it('does not slide a compact header that is not elastic', () => {
+      const { handle, root, scroller } = compactScene(390, false, false);
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 5000 });
+
+      scroller.scrollTop = 80;
+      scroller.dispatchEvent(new Event('scroll'));
+
+      expect(root.style.getPropertyValue(SHIFT_PROPERTY)).toBe('');
+      expect(handle.concealed()).toBe(false);
       handle.destroy();
     });
   });

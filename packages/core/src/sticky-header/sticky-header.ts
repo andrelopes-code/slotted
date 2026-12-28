@@ -32,6 +32,9 @@
  */
 
 import { COMPACT_BELOW } from '../measure';
+import { createConceal, slideOf } from './conceal';
+import { createFollowers } from './followers';
+import { findScrollParent } from './scroll-parent';
 
 export type StickyHeaderCollapse = 'scroll' | 'manual';
 
@@ -86,6 +89,13 @@ export interface StickyHeaderOptions {
    * the header has no area, a contained scroll never collapses it.
    */
   contained?: () => HTMLElement | null;
+  /**
+   * Below the compact size class the header holds rather than scrolling
+   * away: the area collapses by scroll as it does wider, and the stuck header
+   * slides up out of the scrollport while the reader scrolls down and back in
+   * when they scroll up (`./conceal`). Read whenever a decision is taken.
+   */
+  elastic?: () => boolean;
 }
 
 export interface StickyHeaderHandle {
@@ -101,6 +111,8 @@ export interface StickyHeaderHandle {
   tall: () => boolean;
   /** Whether the frame is narrower than the compact size class; see `onCompact`. */
   compact: () => boolean;
+  /** Whether an elastic header has slid out of the scrollport whole. */
+  concealed: () => boolean;
   /**
    * `expanded` moved. `by` says who moved it: the toggle (`control`), the pin
    * (`pin`), the application (`programmatic`) or this module (`scroll`).
@@ -117,8 +129,39 @@ export interface StickyHeaderHandle {
 
 /** The custom property the root reads for its negative sticky offset. */
 export const COLLAPSE_PROPERTY = '--slotted-page-header-collapse';
+/**
+ * The custom property the area reads as its `clip-path`: an inset that cuts
+ * away the part the title area covers, so the title needs no ground of its own
+ * to hide the area sliding under it and the header keeps the root's one ground
+ * everywhere. Absent while nothing is covered, and open on the other three
+ * sides, so a focus ring or a shadow the content draws past the area stays whole.
+ */
+export const AREA_CLIP_PROPERTY = '--slotted-page-header-area-clip';
 /** The custom property the scroller carries for everything that sticks under the chrome. */
 export const STICKY_TOP_PROPERTY = '--slotted-page-sticky-top';
+/**
+ * The custom property the root reads for its scroller's block-start padding.
+ * A scroller holds what sticks at its padding edge, so a header at an offset
+ * of 0 stopped that far below the scroller's edge and content showed above
+ * it; the stylesheet subtracts this to stick flush with the edge.
+ */
+export const SCROLL_PADDING_PROPERTY = '--slotted-page-header-scroll-padding';
+/**
+ * The custom property an elastic header's title reads for how far it has
+ * stepped down: 0 at rest, absent, to 1 once the page has scrolled by
+ * `TITLE_DISTANCE`. The size follows the scroll, so no frame jumps.
+ */
+export const TITLE_STEP_PROPERTY = '--slotted-page-header-title-step';
+/** The scroll an elastic title takes to step down from its size at rest, in pixels. */
+export const TITLE_DISTANCE = 48;
+/**
+ * The custom property an elastic header's title area reads for the height it
+ * has at rest, and keeps while the page is scrolled. A header that grew
+ * shorter as its title stepped down had scroll anchoring take the same pixels
+ * off the scroll, which near the top put it back at 0 and grew the title
+ * again: a slow drag never left the top.
+ */
+export const REST_SIZE_PROPERTY = '--slotted-page-header-rest-size';
 
 /**
  * A reveal ends on the next scroll of more than this many pixels. Two, because
@@ -157,20 +200,20 @@ const FORM_CONTROL = 'input, select, textarea, [contenteditable]:not([contentedi
  */
 export const TALL_AREA_FRACTION = 0.6;
 
-/**
- * The nearest ancestor that scrolls along the block axis, or `null` for the
- * viewport. `overflow-y: overlay` is the legacy WebKit spelling of `auto`.
- */
-export function findScrollParent(element: HTMLElement): HTMLElement | null {
-  const view = element.ownerDocument.defaultView;
-  if (view === null) return null;
-  let node = element.parentElement;
-  while (node !== null && node !== element.ownerDocument.body) {
-    const overflow = view.getComputedStyle(node).overflowY;
-    if (overflow === 'auto' || overflow === 'scroll' || overflow === 'overlay') return node;
-    node = node.parentElement;
-  }
-  return null;
+/** The area changing height in the flow under a scrolled page. */
+interface Folding {
+  /** The area's height as last compensated. */
+  from: number;
+  /** The area is under the title: the change is instant and compensated whole. */
+  hidden: boolean;
+  /** The area opens in place once it has its room back. */
+  reveals: boolean;
+  /** The scroll position at which the root's top edge meets the edge it holds at. */
+  start: number;
+  /** The scroller's inline `overflow-anchor`, given back when the change is over. */
+  anchor: string;
+  /** Ends a change that never lands: the binding kept the area as it was. */
+  timer: ReturnType<typeof setTimeout>;
 }
 
 const height = (element: HTMLElement | null | undefined) => element?.offsetHeight ?? 0;
@@ -208,13 +251,14 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
    */
   let revealedAt = 0;
   /**
-   * A fold the engine armed while the page was scrolled. The area's track
-   * going to `0fr` takes its height out of the flow above the reader, and
-   * everything under it would jump up by that much — the jump the stylesheet
-   * warns about. So the fold is instant, and as it lands the scroll position
-   * moves up by what was lost, before paint, and nothing on screen moves.
+   * The area changing height in the flow while the page is scrolled. That
+   * takes room from above the reader, or puts it there, and everything under
+   * it would jump by as much. The scroll position moves with every step of
+   * the change instead, before paint; see `landFold`.
    */
-  let folding: { from: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  let folding: Folding | null = null;
+  /** The scroller's block-start padding as last published. */
+  let measuredPadding = 0;
   /** The area's height as last published, before any fold under way. */
   let measuredArea = 0;
   /** Who collapsed the area last, which decides whether a return scroll re-opens it. */
@@ -231,10 +275,19 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
   /** Read when the engine starts: reading it forces a layout. */
   let lastTop = 0;
   let frame = 0;
+  /** What the chrome covers below the sticky edge while it is whole in the scrollport. */
+  let covered = 0;
+  /** Whether an elastic header is anywhere but whole, with what sticks under it at the edge. */
+  let away = false;
+  /** The root's width when the title area's height at rest was last read; another wraps it anew. */
+  let restWidth = -1;
   /** The fact last reported through `onStuck`. */
   let stuckChrome = false;
+  /** Whether the clip is following a transition frame by frame. */
+  let following = false;
   let stuckFrame = 0;
   let destroyed = false;
+  const followers = createFollowers(root, scroller);
   /**
    * Whether the first measurement was taken. Nothing is measured while the
    * binding mounts: reading a box there forced a synchronous layout of the
@@ -247,6 +300,8 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
   let intersections: IntersectionObserver | undefined;
   /** The margin the observer was built with, so a change in the title re-builds it. */
   let observedAbove = -1;
+  /** What stood above the area while it was last open. */
+  let openAbove = 0;
 
   /**
    * What stands between the root's top edge and the area: the title area, and
@@ -266,8 +321,39 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     );
   }
 
+  /**
+   * How far down the observer's top edge moves. An area the scroll collapsed
+   * is held to the height the title had open: the title steps down as the
+   * area collapses and uncovers a strip of it, and the strip, read as the area
+   * coming back, opened it, grew the title and shut it again. Never so far
+   * that a small area could not report itself in at the top.
+   */
+  function observerInset() {
+    const above = aboveArea();
+    const { expanded } = options.state();
+    if (expanded) openAbove = above;
+    if (expanded || collapsedBy !== 'scroll') return above;
+
+    return Math.max(above, Math.min(openAbove, above + height(options.area()) - 2));
+  }
+
   function scrollTop() {
     return scroller?.scrollTop ?? view?.scrollY ?? 0;
+  }
+
+  /**
+   * The scroller's block-start padding, as last measured: the viewport has
+   * none that sticky reads. Measured with the sizes rather than on every
+   * scroll, because a style read per scroll event is a style recalculation.
+   */
+  function scrollPadding() {
+    return measuredPadding;
+  }
+
+  function measurePadding() {
+    if (scroller === null) return;
+
+    measuredPadding = Number.parseFloat(view?.getComputedStyle(scroller).paddingTop ?? '') || 0;
   }
 
   function scrollportHeight() {
@@ -276,8 +362,11 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
 
   /** The edge things stick against: the scroller's padding box, or the viewport's top. */
   function stickyEdge() {
-    /* A bordered scroller holds what sticks `clientTop` pixels below its border box. */
-    return scroller ? scroller.getBoundingClientRect().top + scroller.clientTop : 0;
+    /* A bordered scroller holds what sticks `clientTop` pixels below its border box, and its
+       padding more below that: offsets are read from there. */
+    return scroller
+      ? scroller.getBoundingClientRect().top + scroller.clientTop + scrollPadding()
+      : 0;
   }
 
   /** An element's resolved `top`: the offset it sticks at, below the edge. */
@@ -286,8 +375,9 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
   }
 
   function stuck() {
-    if (compact || !started) return false;
-    const rootTop = root.getBoundingClientRect().top;
+    if (flowing() || !started) return false;
+    /* The slide of an elastic header is a translate, which the box reports. */
+    const rootTop = root.getBoundingClientRect().top + slideOf(root);
     return Math.abs(rootTop - stickyEdge() - offset(root)) < 1 && scrollTop() > 0;
   }
 
@@ -298,20 +388,118 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
    */
   function chromeStuck() {
     const title = options.chrome()[0];
-    if (compact || title === undefined || scrollTop() <= 0) return false;
+    if (flowing() || title === undefined || scrollTop() <= 0) return false;
     return (
-      stuck() || Math.abs(title.getBoundingClientRect().top - stickyEdge() - offset(title)) < 1
+      stuck() ||
+      Math.abs(title.getBoundingClientRect().top + slideOf(root) - stickyEdge() - offset(title)) < 1
     );
   }
 
   function measureStuck() {
     if (destroyed) return;
+    stepTitle();
+    clipArea();
+    publishTop();
     const next = chromeStuck();
     if (next === stuckChrome) return;
     stuckChrome = next;
     options.onStuck?.(next);
     /* A floating header takes its inset once stuck: the sticky top moves with it. */
     schedule();
+  }
+
+  /**
+   * Steps an elastic title down with the scroll, and holds its area at the
+   * height it has at rest. That height is read with both properties absent,
+   * as the page leaves the top and again when the width changes. A contained
+   * scroll moves no page to follow, so its collapse is the whole step.
+   */
+  function stepTitle() {
+    const title = options.chrome()[0];
+    const step = collapsedByContained ? 1 : Math.min(Math.max(scrollTop() / TITLE_DISTANCE, 0), 1);
+    if (title === undefined || step === 0 || !elastic()) {
+      restWidth = -1;
+      root.style.removeProperty(TITLE_STEP_PROPERTY);
+      root.style.removeProperty(REST_SIZE_PROPERTY);
+
+      return;
+    }
+
+    const width = root.clientWidth;
+    if (width !== restWidth) {
+      restWidth = width;
+      /* The step has a transition, which would hold the size it had. */
+      title.style.transitionProperty = 'none';
+      root.style.removeProperty(TITLE_STEP_PROPERTY);
+      root.style.removeProperty(REST_SIZE_PROPERTY);
+      root.style.setProperty(REST_SIZE_PROPERTY, `${title.getBoundingClientRect().height}px`);
+      title.style.removeProperty('transition-property');
+    }
+
+    const next = step.toFixed(3);
+    if (root.style.getPropertyValue(TITLE_STEP_PROPERTY) !== next) {
+      root.style.setProperty(TITLE_STEP_PROPERTY, next);
+    }
+  }
+
+  /** Clips the part of the area the title area covers; see `AREA_CLIP_PROPERTY`. */
+  function clipArea() {
+    const area = options.area();
+    const title = options.chrome()[0];
+    if (area === null || title === undefined) return;
+
+    const box = area.getBoundingClientRect();
+    const under = title.getBoundingClientRect().bottom - box.top;
+    const clip = Math.round(Math.min(Math.max(under, 0), box.bottom - box.top));
+    if (clip === 0) area.style.removeProperty(AREA_CLIP_PROPERTY);
+    else area.style.setProperty(AREA_CLIP_PROPERTY, `inset(${clip}px -100vmax -100vmax)`);
+  }
+
+  /**
+   * Publishes the offset for what sticks under the chrome. While an elastic
+   * header is anywhere but whole the property keeps its value and what sticks
+   * is moved to the edge itself; see `./followers`. Held at the whole height,
+   * a section's header stood apart from the chrome with content passing
+   * through the gap.
+   */
+  function publishTop() {
+    const top = flowing() ? 0 : covered;
+    if (target.style.getPropertyValue(STICKY_TOP_PROPERTY) !== `${top}px`) {
+      target.style.setProperty(STICKY_TOP_PROPERTY, `${top}px`);
+    }
+
+    const next = !flowing() && slideOf(root) > 0;
+    if (next === away) return;
+
+    away = next;
+    if (away) followers.lift(covered);
+    else followers.restore();
+  }
+
+  /**
+   * A reveal, a fold, a floating inset or a settling slide moves the header
+   * with a transition and no scroll: the clip and the sticky offset follow it
+   * frame by frame while any transition inside the root runs. An animation
+   * does not count: a spinner in the header would keep this running for good.
+   */
+  function followTransition() {
+    if (following || view === null) return;
+
+    following = true;
+    const step = () => {
+      if (destroyed) return;
+
+      clipArea();
+      publishTop();
+      const animations = root.getAnimations?.({ subtree: true }) ?? [];
+      if (animations.some((animation) => 'transitionProperty' in animation)) {
+        view.requestAnimationFrame(step);
+        return;
+      }
+
+      following = false;
+    };
+    view.requestAnimationFrame(step);
   }
 
   function scheduleStuck() {
@@ -339,55 +527,104 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     return typeof performance === 'undefined' ? Date.now() : performance.now();
   }
 
+  /** Moves the scroll for the engine's own reasons: the reader scrolled nothing. */
   function setScrollTop(next: number) {
+    const before = scrollTop();
     if (scroller !== null) scroller.scrollTop = next;
     else view?.scrollTo({ top: next });
-    lastTop = next;
+    lastTop = scrollTop();
+    conceal?.moved(lastTop - before);
   }
 
-  function armFold() {
+  /**
+   * Follows the area as it folds or unfolds in the flow. `hidden`, the area is
+   * under the title and the reader sees none of it: the change is instant. An
+   * area in sight keeps its transition.
+   */
+  function armFold(hidden: boolean, reveals = false) {
     const area = options.area();
     if (area === null || scrollTop() <= 0) return;
-    if (folding !== null) clearTimeout(folding.timer);
+
     /* What the flow will lose: the height last published, because once the
        transition is cancelled the area measures as already folded. */
-    const from = Math.max(measuredArea, height(area));
+    const from = hidden && !reveals ? Math.max(measuredArea, height(area)) : height(area);
+    const passed = stickyEdge() - flowTop() - slideOf(root);
+    releaseFold();
+    folding = {
+      from,
+      hidden,
+      reveals,
+      start: scrollTop() - passed,
+      anchor: target.style.overflowAnchor,
+      timer: setTimeout(releaseFold, FOLD_TIMEOUT),
+    };
+    /* The browser's own scroll anchoring would compensate the change a second time. */
+    target.style.overflowAnchor = 'none';
+    if (!hidden) return;
+
     /* `transition-property: none` rather than a zero duration: a transition
        that a forced layout already started keeps its own duration, and only
        a property it no longer matches cancels it. The root's offset is
        cancelled with it and the collapse offset goes to nothing in the same
-       step, so the root does not set off for the old offset and slide back. */
+       step, so the root does not set off for the old offset and slide back.
+       A slide on its way to settling goes on. */
     area.style.transitionProperty = 'none';
-    root.style.transitionProperty = 'none';
-    root.style.setProperty(COLLAPSE_PROPERTY, '0px');
-    folding = {
-      from,
-      /* A fold that never lands — the binding kept the area — gives the transition back. */
-      timer: setTimeout(() => releaseFold(), FOLD_TIMEOUT),
-    };
+    root.style.transitionProperty = 'translate';
+    if (!reveals) root.style.setProperty(COLLAPSE_PROPERTY, '0px');
   }
 
   function releaseFold() {
     if (folding === null) return;
-    clearTimeout(folding.timer);
+
+    const { anchor, hidden, timer } = folding;
     folding = null;
-    options.area()?.style.removeProperty('transition-property');
-    root.style.removeProperty('transition-property');
+    clearTimeout(timer);
+    target.style.overflowAnchor = anchor;
+    if (hidden) {
+      options.area()?.style.removeProperty('transition-property');
+      root.style.removeProperty('transition-property');
+    } else if (!destroyed) {
+      /* The reports of the fold's own geometry were dropped: the observer says where it ended. */
+      observeArea();
+    }
   }
 
-  /** Runs in the size observer's callback: after layout and before paint. */
+  /**
+   * Runs in the size observer's callback: after layout and before paint.
+   * Whatever the flow lost since the last frame the scroll gives back, and
+   * what it gained the scroll takes. An area half under the title gives back
+   * the half that is covered, so the half in sight folds at the same pace.
+   */
   function landFold() {
     if (folding === null) return;
+
+    const { from, hidden, reveals, start } = folding;
     const current = height(options.area());
-    const lost = folding.from - current;
-    /* Whatever the flow lost this frame, the scroll gives back — every frame,
-       so a fold that still transitions somewhere compensates step by step,
-       and the fold is over once the area is at nothing. */
-    if (lost > 0) {
-      setScrollTop(Math.max(0, scrollTop() - lost));
+    if (current !== from) {
+      const passed = scrollTop() - start;
+      const share = hidden ? 1 : Math.min(1, Math.max(0, passed) / Math.max(from, 1));
+      setScrollTop(Math.max(0, scrollTop() + (current - from) * share));
       folding.from = current;
+      clearTimeout(folding.timer);
+      folding.timer = setTimeout(releaseFold, FOLD_TIMEOUT);
     }
-    if (current === 0) releaseFold();
+
+    if (reveals) landReveal(current);
+    else if (current === 0) releaseFold();
+  }
+
+  /**
+   * The area unfolded under the title, with the root moved up by its height:
+   * nothing on screen has changed. From there it opens in place as an area
+   * the scroll went past does, by the slide of the root alone.
+   */
+  function landReveal(area: number) {
+    measuredArea = area;
+    root.style.setProperty(COLLAPSE_PROPERTY, `${area}px`);
+    /* The offset is computed with the transition off, and slides from there. */
+    offset(root);
+    releaseFold();
+    if (options.state().expanded) openInPlace();
   }
 
   /**
@@ -405,7 +642,10 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     const chrome = options.chrome().reduce((sum, part) => sum + height(part), 0);
     /* A floating header holds its title area an inset below the edge. */
     const title = options.chrome()[0];
-    const inset = title === undefined ? 0 : offset(title);
+    /* The stylesheet takes the scroller's padding off every offset; the inset is what is left. */
+    measurePadding();
+    const padding = scrollPadding();
+    const inset = title === undefined ? 0 : offset(title) + padding;
     /* The compact class is a phone's, read from the frame: a header narrower
        than the class in a wider frame — a pane beside a list — still sticks
        inside the scroller it stands in. */
@@ -414,8 +654,12 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     if (narrow !== compact) setCompact(narrow);
     const held = pinned || revealed || collapse === 'manual';
     /* Compact, nothing of the header stays at the top for anything to stop under. */
-    const stays = compact ? 0 : inset + chrome + (held ? area : 0);
-    target.style.setProperty(STICKY_TOP_PROPERTY, `${stays}px`);
+    /* What sticks under the chrome is held from the same padding edge the root is. */
+    root.style.setProperty(SCROLL_PADDING_PROPERTY, `${padding}px`);
+    covered = inset + chrome + (held ? area : 0) - padding;
+    /* Pinned, or no longer elastic, while it was out: nothing else would bring it back. */
+    if (pinned || !elastic()) conceal?.show();
+    publishTop();
     /* Too much of the screen to hold: on a phone, pinned, the header took
        nearly the whole height and left nothing to read. */
     const next = chrome + area > scrollportHeight() * TALL_AREA_FRACTION || narrow;
@@ -425,7 +669,7 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     }
     if (tall && pinned) options.onPinRequest?.(false);
     /* The title grew or shrank: the observer's margin is stale. */
-    if (aboveArea() !== observedAbove) observeArea();
+    if (observerInset() !== observedAbove) observeArea();
     measureStuck();
   }
 
@@ -438,7 +682,7 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
   function setCompact(next: boolean) {
     compact = next;
     options.onCompact?.(next);
-    if (next) {
+    if (next && !elastic()) {
       releaseFold();
       settling = false;
       setRevealed(false);
@@ -453,6 +697,44 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     observeArea();
   }
 
+  function elastic() {
+    return options.elastic?.() ?? false;
+  }
+
+  /** Compact and not elastic: the root is in the flow and scrolls away with the page. */
+  function flowing() {
+    return compact && !elastic();
+  }
+
+  /** From the scroller's edge to the lowest row the root draws, the pill that hangs below it included. */
+  function extent() {
+    let bottom = root.getBoundingClientRect().bottom;
+    for (const row of root.querySelectorAll(':scope > * > *')) {
+      bottom = Math.max(bottom, row.getBoundingClientRect().bottom);
+    }
+
+    return Math.max(0, Math.ceil(bottom + slideOf(root) - stickyEdge() + scrollPadding()));
+  }
+
+  /**
+   * How far the scroll has gone since the root began to hold. Where a sticky
+   * box would stand in the flow is not readable while it holds, so the root is
+   * made static for the one measurement, with no frame painted in between.
+   */
+  function travel() {
+    return Math.max(0, root.getBoundingClientRect().top - flowTop());
+  }
+
+  /** Where the root's top edge would stand in the flow. */
+  function flowTop() {
+    const { position } = root.style;
+    root.style.position = 'static';
+    const { top } = root.getBoundingClientRect();
+    root.style.position = position;
+
+    return top;
+  }
+
   function schedule() {
     if (frame !== 0 || view === null) return;
     frame = view.requestAnimationFrame(() => {
@@ -460,6 +742,23 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
       publish();
     });
   }
+
+  const conceal =
+    options.elastic === undefined
+      ? undefined
+      : createConceal({
+          root,
+          scroller,
+          enabled: () => elastic() && !options.state().pinned,
+          stuck,
+          extent,
+          travel,
+          onMoved: scheduleStuck,
+          /* A list that grew while the header was away brought sections of its own. */
+          onRest: () => {
+            if (away) followers.lift(covered);
+          },
+        });
 
   /* ── Sizes ─────────────────────────────────────────────────────────────── */
 
@@ -497,10 +796,11 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
    */
   function onIntersection(entries: IntersectionObserverEntry[]) {
     const entry = entries[entries.length - 1];
-    if (entry === undefined || destroyed || compact) return;
+    if (entry === undefined || destroyed || flowing()) return;
     const { collapse, expanded, pinned } = options.state();
     if (collapse === 'manual') return;
-    if (revealed) return;
+    /* The last pixels of an area folding in sight are under the title, and read as scrolled past. */
+    if (revealed || folding !== null) return;
     /* An area the control folded to nothing has no box to report on, and an
        area cannot have been scrolled past while nothing is scrolled. */
     if (entry.boundingClientRect?.height === 0) return;
@@ -514,7 +814,7 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     if (!out && wasScrolled && !expanded && collapsedBy !== 'scroll') {
       /* The control folded it while scrolled and the reader is back: the
          area folds here rather than re-opening, with the scroll compensated. */
-      armFold();
+      armFold(true);
     }
     setScrolled(out);
     if (out) {
@@ -540,8 +840,8 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     observedAbove = -1;
     const area = options.area();
     if (area === null || typeof IntersectionObserver === 'undefined') return;
-    if (options.state().collapse === 'manual' || compact) return;
-    observedAbove = aboveArea();
+    if (options.state().collapse === 'manual' || flowing()) return;
+    observedAbove = observerInset();
     intersections = new IntersectionObserver(onIntersection, {
       root: scroller,
       rootMargin: `-${observedAbove + 1}px 0px 0px 0px`,
@@ -592,14 +892,14 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     if (delta <= REVEAL_SCROLL_THRESHOLD) return;
     if (now() - revealedAt < REVEAL_SETTLE_WINDOW && delta <= ANCHOR_CORRECTION) return;
     setRevealed(false);
-    if (scrolled) settling = true;
-    else armFold(); /* Revealed from a fold: it folds again, compensated. */
+    settling = true;
     collapsedBy = 'scroll';
     options.onScrollRequest(false);
   }
   scrollSource?.addEventListener('scroll', onScroll, { passive: true });
   /* A floating title area slides to its inset: the offset is read once it lands. */
   root.addEventListener('transitionend', schedule);
+  root.addEventListener('transitionrun', followTransition);
   /* The viewport as scroller has no box to observe; its size arrives as a resize. */
   if (scroller === null) view?.addEventListener('resize', schedule);
 
@@ -614,7 +914,7 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     const top = element.scrollTop;
     const previous = containedTops.get(element) ?? 0;
     containedTops.set(element, top);
-    if (top === previous || compact) return;
+    if (top === previous || flowing()) return;
     const { collapse, expanded, pinned } = options.state();
     if (collapse !== 'scroll' || pinned) return;
     if (!principal(element, contained)) return;
@@ -652,7 +952,7 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     /* Opened by anything, or shut by someone other than a scroll: a contained
        return no longer has a collapse of its own to undo. */
     if (expanded || by !== 'scroll') collapsedByContained = false;
-    if (compact) {
+    if (flowing()) {
       /* In the flow the area opens and folds where it stands: nothing to
          reveal, and no scroll to compensate, because the reader is looking
          at the toggle that moved it. */
@@ -662,28 +962,46 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
       return;
     }
     if (expanded) {
-      const { pinned } = options.state();
-      /* Scrolled past the area, or stuck with the area folded: open in place. */
-      if (by !== 'scroll' && !pinned && (scrolled || stuck())) {
-        const area = height(options.area());
-        if (area > scrollportHeight() * TALL_AREA_FRACTION) {
-          /* Too tall to hold under the title: go to the top instead. */
-          if (scroller !== null) scroller.scrollTo({ top: 0 });
-          else view?.scrollTo({ top: 0 });
-        } else {
-          setRevealed(true);
-        }
-      }
+      if (by !== 'scroll') openInPlace();
       if (by !== 'scroll' && !scrolled) collapsedBy = null;
       if (by === 'scroll') collapsedBy = null;
     } else {
-      if (revealed && scrolled) settling = true;
-      else if (!scrolled) armFold();
+      if (revealed) settling = true;
+      else if (!scrolled) armFold(false);
       setRevealed(false);
       if (by !== 'scroll') collapsedBy = 'control';
     }
     lastTop = scrollTop();
     schedule();
+  }
+
+  /** Opens an area the reader has scrolled past, or folded and scrolled away from. */
+  function openInPlace() {
+    if (options.state().pinned) {
+      armFold(false);
+      return;
+    }
+
+    if (scrolled || options.area() === null) {
+      if (height(options.area()) <= scrollportHeight() * TALL_AREA_FRACTION) {
+        setRevealed(true);
+        return;
+      }
+
+      /* Too tall to hold under the title: go to the top instead. */
+      if (scroller !== null) scroller.scrollTo({ top: 0 });
+      else view?.scrollTo({ top: 0 });
+      return;
+    }
+
+    if (!stuck()) {
+      armFold(false);
+      return;
+    }
+
+    /* Folded in the flow: it takes its room back under the title first. */
+    armFold(true, true);
+    setScrolled(true);
   }
 
   function pinnedChanged(pinned: boolean) {
@@ -712,13 +1030,20 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     if (frame !== 0) view?.cancelAnimationFrame(frame);
     if (stuckFrame !== 0) view?.cancelAnimationFrame(stuckFrame);
     releaseFold();
+    conceal?.destroy();
+    followers.restore();
     sizes?.disconnect();
     intersections?.disconnect();
     scrollSource?.removeEventListener('scroll', onScroll);
     root.removeEventListener('transitionend', schedule);
+    root.removeEventListener('transitionrun', followTransition);
+    options.area()?.style.removeProperty(AREA_CLIP_PROPERTY);
     if (scroller === null) view?.removeEventListener('resize', schedule);
     doc.removeEventListener('scroll', onContainedScroll, { capture: true });
     root.style.removeProperty(COLLAPSE_PROPERTY);
+    root.style.removeProperty(SCROLL_PADDING_PROPERTY);
+    root.style.removeProperty(REST_SIZE_PROPERTY);
+    root.style.removeProperty(TITLE_STEP_PROPERTY);
     target.style.removeProperty(STICKY_TOP_PROPERTY);
   }
 
@@ -729,6 +1054,7 @@ export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHa
     stuck,
     tall: () => tall,
     compact: () => compact,
+    concealed: () => conceal?.concealed() ?? false,
     expandedChanged,
     pinnedChanged,
     refresh,
