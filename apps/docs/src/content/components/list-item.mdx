@@ -1,6 +1,6 @@
 ---
 title: List Item
-description: One row of a list, with a leading visual, a title, lines of detail, trailing metadata and independent actions.
+description: One row of a list, with a leading visual, a title, lines of detail, trailing metadata, independent actions and swipe actions.
 ---
 
 <Example name="basic" />
@@ -22,6 +22,44 @@ The box is the element a reader reads, hovers, focuses and, for two of the three
 `ListItemActions` is a sibling of the box, never its child, because interactive content may not nest inside a link or a button. The row then holds two independent targets: the link, and the controls beside it. A row that navigates and also pauses a carrier needs this arrangement. Here `disabled` is set on the row of a paused carrier. The box refuses the activation and the Resume button stays operable, because a control in the actions part is the page's own to disable.
 
 <Example name="actions" />
+
+## Swipe actions
+
+`ListItemSwipe` holds the actions a finger pulls out from an edge of the row, and `ListItemSwipeAction` is one of them. Write one strip per `side`: `start` for what keeps the row in the list, `end` for what takes it out. The row follows the finger, and past half of the strip a release opens it. A press on the row, a press outside it, a scroll and Escape close it, and one row is open at a time. Set `removes` on an action that takes the row out: the row leaves and its height closes before the handler runs, so the rows below never jump.
+
+A swipe answers a finger and a pen, never a mouse or the keyboard. Offer the same actions in a menu in `ListItemActions`, always visible, and an undo for what is removed. In Angular the parts are `slListItemSwipe`, on a `div`, and `slListItemSwipeAction`, on a `button`. Open this page on a phone, or turn on touch emulation in the browser's developer tools, to swipe the rows.
+
+<Example name="swipe" page />
+
+## A full swipe
+
+With `fullSwipe`, a swipe past 60% of the row runs the outermost action of that side: the last one of `end`, the first one of `start`. The action darkens at the point where a release runs it, and coming back before the release cancels it. A fast flick opens the strip and never runs an action. Use it where one answer per side is the everyday one, such as approving and declining a request, and keep the undo.
+
+<Example name="swipe-full" page />
+
+## Opening a row from the page
+
+`open` and `onOpenChange` in React, or `[(open)]` in Angular, hand the state of a strip to the page, which can then show once where the actions are. `onOpenChange` receives the reason in its second argument, and `openChangeRequest` carries it in Angular: `swipe`, `select`, `outsidePress`, `escape`, `scroll`, `resize` or `programmatic`. Calling `cancel()` on the request keeps the row as it was. Press the button to open the first row.
+
+<Example name="swipe-open" />
+
+## Swipe actions in cards
+
+In a `separated` list each row has a frame of its own, and the actions keep its corners. In a strip with two actions and `fullSwipe`, the outer action covers the inner one on the way. A `disabled` action keeps its place and refuses its press.
+
+<Example name="swipe-cards" />
+
+## Rows that do not answer a swipe
+
+A `disabled` or `loading` row does not answer a swipe. A selected row and a current one do, and keep their ground under the finger.
+
+<Example name="swipe-states" />
+
+## The look of a swipe
+
+Custom properties on the list, or on one action, change the size of an action, its icon, its air, its corners, its colors, and the duration and the easing of the release. An action without a word needs an `aria-label`. The list below has narrow, soft actions and a release with no spring. The Theming section names every property.
+
+<Example name="swipe-custom" />
 
 ## Selecting a row
 
