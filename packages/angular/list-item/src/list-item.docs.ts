@@ -3,6 +3,7 @@ import { defineSnippet } from '@slotted/storybook-workbench';
 import type {
   AnatomyRow,
   ApiRow,
+  EventRow,
   ReferenceImport,
   ReferenceSceneMeta,
 } from '@slotted/storybook-workbench';
@@ -22,13 +23,26 @@ export const ANGULAR_LIST_ITEM_TOKENS = listItemTokens.map((name) => ({
   purpose: 'Theme-owned List Item decision',
 }));
 
+const events: EventRow[] = [
+  {
+    name: 'openChange',
+    payload: 'boolean',
+    when: 'The write-back half of [(open)] on slListItemSwipe, once the strip has opened or closed.',
+  },
+  {
+    name: 'openChangeRequest',
+    payload: 'ListItemSwipeRequest',
+    when: 'Before the strip opens or closes, with the reason: swipe, select, outsidePress, escape, scroll, resize or programmatic. cancel() refuses the move, and the row goes back.',
+  },
+];
+
 const imports: ReferenceImport = {
   source:
-    "import { SlListItem, SlListItemActions, SlListItemBody, SlListItemContent, SlListItemDescription, SlListItemEnd, SlListItemLabel, SlListItemMeta, SlListItemSelect, SlListItemStart } from '@slotted/angular/list-item';",
+    "import { SlListItem, SlListItemActions, SlListItemBody, SlListItemContent, SlListItemDescription, SlListItemEnd, SlListItemLabel, SlListItemMeta, SlListItemSelect, SlListItemStart, SlListItemSwipe, SlListItemSwipeAction } from '@slotted/angular/list-item';",
   selector:
-    'li[slListItem], [slListItemContent], [slListItemStart], [slListItemBody], [slListItemLabel], [slListItemDescription], [slListItemEnd], [slListItemActions], [slListItemSelect]',
+    'li[slListItem], [slListItemContent], [slListItemStart], [slListItemBody], [slListItemLabel], [slListItemDescription], [slListItemEnd], [slListItemActions], [slListItemSelect], div[slListItemSwipe], button[slListItemSwipeAction]',
   exportAs:
-    'slListItem, slListItemContent, slListItemStart, slListItemBody, slListItemLabel, slListItemDescription, slListItemEnd, slListItemActions, slListItemSelect',
+    'slListItem, slListItemContent, slListItemStart, slListItemBody, slListItemLabel, slListItemDescription, slListItemEnd, slListItemActions, slListItemSelect, slListItemSwipe, slListItemSwipeAction',
 };
 
 const anatomy: AnatomyRow[] = [
@@ -117,6 +131,22 @@ const anatomy: AnatomyRow[] = [
     required: false,
     purpose:
       'Independent targets, and a sibling of the box rather than its child: interactive content may not nest inside an a or a button. A step of space stands above and below the control, so a row of one line is taller than its text where a control needs it. Under actionsColumn="reserve" on the list, a row without actions ends in an empty, aria-hidden actions part with data-reserved, as wide as a default control and the end inset; --slotted-list-item-actions-inline-size, when set, is the width of every actions part.',
+  },
+  {
+    part: 'swipe',
+    parent: 'root',
+    element: 'div',
+    required: false,
+    purpose:
+      'The actions a finger pulls out from one edge, one strip per side, after the other parts. Carries data-side. A closed strip is inert: nothing in it takes focus or is read.',
+  },
+  {
+    part: 'swipe-action',
+    parent: 'swipe',
+    element: 'button',
+    required: false,
+    purpose:
+      'One action of the strip: an icon, a word, or both. (click) is its one handler, for a press and for a full swipe. Carries data-tone, and data-removes when it takes the row out of its list.',
   },
 ];
 
@@ -308,12 +338,108 @@ const scenes: ReferenceSceneMeta[] = [
 </li>`,
     }),
   },
+  {
+    id: 'swipe',
+    title: 'Actions under the row',
+    note: 'Pull a row to either side with a finger or a pen. Past half of the strip a release opens it; a press on the row, a press outside, a scroll and Escape close it. The menu of the row holds the same actions for a mouse, a keyboard and a screen reader.',
+    snippet: defineSnippet({
+      id: 'list-item-angular-swipe',
+      language: 'angular',
+      label: 'One strip per side',
+      source: `<li slListItem>
+  <button slListItemContent type="button" (click)="open()">{{ message.subject }}</button>
+  <div slListItemActions><app-message-menu /></div>
+  <div slListItemSwipe side="start">
+    <button slListItemSwipeAction tone="accent" (click)="markRead()">Read</button>
+  </div>
+  <div slListItemSwipe side="end">
+    <button slListItemSwipeAction removes tone="danger" (click)="remove()">Delete</button>
+  </div>
+</li>`,
+    }),
+  },
+  {
+    id: 'swipe-full',
+    title: 'A full swipe',
+    note: 'With fullSwipe, a swipe past 60% of the row runs the outermost action, which covers the others and darkens there. Coming back before the release cancels it, and a fast flick opens the strip without running anything.',
+    snippet: defineSnippet({
+      id: 'list-item-angular-swipe-full',
+      language: 'angular',
+      label: 'A swipe across the row answers',
+      source: `<div slListItemSwipe fullSwipe side="start">
+  <button slListItemSwipeAction removes tone="success" (click)="approve()">Approve</button>
+</div>`,
+    }),
+  },
+  {
+    id: 'swipe-open',
+    title: 'Opened by the application',
+    note: 'The state may belong to the page, so a first visit can show where the actions are. Every change states its reason, and a refused one takes the row back.',
+    snippet: defineSnippet({
+      id: 'list-item-angular-swipe-open',
+      language: 'angular',
+      label: 'The state and its reason',
+      source: `<div slListItemSwipe [(open)]="opened" (openChangeRequest)="track($event.reason)"></div>`,
+    }),
+  },
+  {
+    id: 'swipe-cards',
+    title: 'Rows with a frame of their own',
+    note: 'In a separated list the actions keep the corners and the edge of the card they come from under.',
+    snippet: defineSnippet({
+      id: 'list-item-angular-swipe-cards',
+      language: 'angular',
+      label: 'A card with a strip',
+      source: `<ul slList variant="separated">
+  <li slListItem>
+    <div slListItemContent>{{ stop.customer }}</div>
+    <div slListItemActions><app-stop-menu /></div>
+    <div slListItemSwipe>
+      <button slListItemSwipeAction tone="success" (click)="deliver()">Delivered</button>
+    </div>
+  </li>
+</ul>`,
+    }),
+  },
+  {
+    id: 'swipe-states',
+    title: 'Rows and actions that refuse',
+    note: 'A disabled or loading row does not answer a swipe. A disabled action keeps its place in the strip and refuses its press.',
+    snippet: defineSnippet({
+      id: 'list-item-angular-swipe-states',
+      language: 'angular',
+      label: 'One action that refuses',
+      source: `<div slListItemSwipe>
+  <button slListItemSwipeAction (click)="copy()">Copy</button>
+  <button slListItemSwipeAction tone="danger" [disabled]="report.shared" (click)="remove()">
+    Delete
+  </button>
+</div>`,
+    }),
+  },
+  {
+    id: 'swipe-custom',
+    title: 'A look of your own',
+    note: 'The size of an action, its icon, its air, its colors, the duration and the easing are custom properties, on the list or on one action.',
+    snippet: defineSnippet({
+      id: 'list-item-swipe-custom',
+      language: 'css',
+      label: 'Narrow actions and a quicker release',
+      source: `.lanes {
+  --slotted-list-item-swipe-action-inline-size: 4rem;
+  --slotted-list-item-swipe-action-icon-size: 1.5rem;
+  --slotted-list-item-swipe-duration: 320ms;
+  --slotted-list-item-swipe-easing: var(--slotted-easing-emphasized);
+}`,
+    }),
+  },
 ];
 
 export const ANGULAR_LIST_ITEM_DOCS = {
   listItem: {
     imports,
     anatomy,
+    events,
     scenes,
     api: apiRows([
       [
@@ -401,6 +527,41 @@ export const ANGULAR_LIST_ITEM_DOCS = {
         'What is painted in the marker column. Falls back to the list, then to none.',
       ],
       [
+        'side',
+        "'start' | 'end'",
+        'end',
+        'slListItemSwipe',
+        'The edge the actions come from. A row takes one strip per side, and both mirror in a right-to-left page.',
+      ],
+      [
+        'fullSwipe',
+        'boolean',
+        'false',
+        'slListItemSwipe',
+        'A swipe past 60% of the row runs the outermost action. A fast flick opens the strip and runs nothing.',
+      ],
+      [
+        'open',
+        'model<boolean>',
+        'false',
+        'slListItemSwipe',
+        'Whether the strip is open. Two-way, so a template may bind it with [(open)].',
+      ],
+      [
+        'tone',
+        "'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'danger'",
+        'secondary',
+        'slListItemSwipeAction',
+        'The color of the action.',
+      ],
+      [
+        'removes',
+        'boolean',
+        'false',
+        'slListItemSwipeAction',
+        'For an action that takes the row out of its list: the row leaves and its height closes before (click) is called, so the rows below never jump.',
+      ],
+      [
         'position / setSize',
         'number',
         '—',
@@ -416,7 +577,7 @@ export const ANGULAR_LIST_ITEM_DOCS = {
       ],
       [
         'exportAs',
-        'slListItem | slListItemContent | slListItemStart | slListItemBody | slListItemLabel | slListItemDescription | slListItemEnd | slListItemActions',
+        'slListItem | slListItemContent | slListItemStart | slListItemBody | slListItemLabel | slListItemDescription | slListItemEnd | slListItemActions | slListItemSwipe | slListItemSwipeAction',
         '—',
         'every directive',
         'Reaches the instance from a template.',
@@ -442,6 +603,9 @@ export const ANGULAR_LIST_ITEM_DOCS = {
       'The focus ring is drawn inside the row rather than around it, because a row runs the full width of its set: an outward ring on the first row of a framed list is drawn under the frame.',
       'Selection is said with a fill and an edge together, because every tone surface is the page\u2019s own white in the high-contrast scheme.',
       'The title isolates its own direction and breaks a single unbroken token rather than pushing the metadata out of the row.',
+      'A swipe is a shortcut and never the only way: WCAG 2.2 asks for a way without a drag, so the row offers the same actions in slListItemActions, in a menu for example. In development a row with a swipe and no slListItemActions says so once in the console.',
+      'A closed strip is inert, so its buttons are outside the tab sequence and are not read. An open one holds native buttons, and Escape closes it.',
+      'A mouse does not swipe: a drag over a row selects its text, and the menu is one press away.',
     ],
     snippets: [
       defineSnippet({

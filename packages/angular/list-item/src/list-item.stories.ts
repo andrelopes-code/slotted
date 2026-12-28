@@ -1,9 +1,11 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
 import type { ReferenceScene } from '@slotted/storybook-workbench';
 import { SlBadge } from '@slotted/angular/badge';
-import { SlButton } from '@slotted/angular/button';
+import { SlButton, SlIconButton } from '@slotted/angular/button';
 import { SlCheckbox } from '@slotted/angular/checkbox';
+import { SlGlyph } from '@slotted/angular/icon';
 import { SlList } from '@slotted/angular/list';
+import { SlMenu, SlMenuItem, SlMenuTrigger } from '@slotted/angular/menu';
 import { SlSkeleton } from '@slotted/angular/skeleton';
 import { SlText } from '@slotted/angular/typography';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -20,6 +22,7 @@ import {
   SlListItemLabel,
   SlListItemStart,
 } from './list-item-parts';
+import { SlListItemSwipe, SlListItemSwipeAction } from './list-item-swipe';
 import { ANGULAR_LIST_ITEM_DOCS, ANGULAR_LIST_ITEM_TOKENS } from './list-item.docs';
 
 interface ListItemStoryArgs {
@@ -38,6 +41,8 @@ const IMPORTS = [
   SlBadge,
   SlButton,
   SlCheckbox,
+  SlGlyph,
+  SlIconButton,
   SlList,
   SlListItem,
   SlListItemActions,
@@ -47,6 +52,11 @@ const IMPORTS = [
   SlListItemEnd,
   SlListItemLabel,
   SlListItemStart,
+  SlListItemSwipe,
+  SlListItemSwipeAction,
+  SlMenu,
+  SlMenuItem,
+  SlMenuTrigger,
   SlSkeleton,
   SlText,
 ];
@@ -64,6 +74,12 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     content: Content,
     composition: Composition,
     keyboard: Keyboard,
+    swipe: Swipe,
+    'swipe-full': SwipeFull,
+    'swipe-open': SwipeOpen,
+    'swipe-cards': SwipeCards,
+    'swipe-states': SwipeStates,
+    'swipe-custom': SwipeCustom,
   }) as never;
 
 const meta: Meta<ListItemStoryArgs> = {
@@ -107,6 +123,88 @@ const button = (label: string, attrs = '') => `
           <span slListItemBody><span slListItemLabel>${label}</span></span>
         </button>
       </li>`;
+
+/* Narrow actions, larger icons and a quicker release with no spring. */
+const SWIPE_LOOK = {
+  '--slotted-list-item-swipe-action-icon-size': '1.5rem',
+  '--slotted-list-item-swipe-action-inline-size': '4rem',
+  '--slotted-list-item-swipe-duration': '320ms',
+  '--slotted-list-item-swipe-easing': 'var(--slotted-easing-emphasized)',
+};
+
+interface SwipeRow {
+  id: string;
+  name: string;
+  note: string;
+  /** Attributes of the row. */
+  row?: string;
+  /** Attributes of its two strips. */
+  swipe?: string;
+  /** Attributes of the strip that deletes, before the ones of both. */
+  end?: string;
+  /** Attributes of the two ways to delete it. */
+  remove?: string;
+}
+
+const MESSAGES: SwipeRow[] = [
+  { id: 'a', name: 'Dock 4 is clear', note: 'Maria Chen, 09:42' },
+  { id: 'b', name: 'Invoice SO-10483', note: 'Contoso Foods, 09:18' },
+  { id: 'c', name: 'Two cartons short', note: 'Tomás Rivera, 08:55' },
+];
+
+/** What the rows of one scene keep: which are pinned and which are gone. */
+const swipeProps = () => ({
+  gone: {} as Record<string, boolean>,
+  look: SWIPE_LOOK,
+  opened: false,
+  pinned: {} as Record<string, boolean>,
+});
+
+/** A row with the same two actions in its menu and under a swipe from either side. */
+const swipeRow = ({ end = '', id, name, note, remove = '', row = '', swipe = '' }: SwipeRow) => `
+  @if (!gone['${id}']) {
+    <li slListItem truncate ${row}>
+      <div slListItemContent>
+        <div slListItemBody>
+          <span slListItemLabel>${name}</span>
+          <span slListItemDescription>{{ pinned['${id}'] ? 'Pinned · ' : '' }}${note}</span>
+        </div>
+      </div>
+      <div slListItemActions>
+        <button
+          slIconButton
+          size="sm"
+          type="button"
+          variant="ghost"
+          aria-label="Actions for ${name}"
+          [slMenuTriggerFor]="actions"
+        >
+          <svg slGlyph name="ellipsis"></svg>
+        </button>
+        <sl-menu #actions align="end">
+          <button slMenuItem (select)="pinned['${id}'] = !pinned['${id}']">
+            {{ pinned['${id}'] ? 'Unpin' : 'Pin' }}
+          </button>
+          <button slMenuItem tone="danger" ${remove} (select)="gone['${id}'] = true">Delete</button>
+        </sl-menu>
+      </div>
+      <div slListItemSwipe side="start" ${swipe}>
+        <button slListItemSwipeAction tone="info" (click)="pinned['${id}'] = !pinned['${id}']">
+          <svg slGlyph [name]="pinned['${id}'] ? 'pin-off' : 'pin'"></svg>
+          {{ pinned['${id}'] ? 'Unpin' : 'Pin' }}
+        </button>
+      </div>
+      <div slListItemSwipe side="end" ${end} ${swipe}>
+        <button slListItemSwipeAction removes tone="danger" ${remove} (click)="gone['${id}'] = true">
+          <svg slGlyph name="trash"></svg>
+          Delete
+        </button>
+      </div>
+    </li>
+  }`;
+
+const swipeRows = (rows: SwipeRow[], shared: Partial<SwipeRow> = {}) =>
+  rows.map((row) => swipeRow({ ...row, ...shared })).join('');
 
 export const Playground: Story = {
   args: {
@@ -608,5 +706,103 @@ ${scene(
   ),
 )}
 </div>`,
+  }),
+};
+
+export const Swipe: Story = {
+  parameters: scenario('swipe'),
+  render: () => ({
+    props: swipeProps(),
+    template: scene(
+      'Pull a row to either side',
+      'A finger or a pen pulls the actions out; a mouse and the keyboard reach the same two in the menu. One row is open at a time.',
+      set('Messages', swipeRows(MESSAGES)),
+    ),
+  }),
+};
+
+export const SwipeFull: Story = {
+  parameters: scenario('swipe-full'),
+  render: () => ({
+    props: swipeProps(),
+    template: scene(
+      'Swipe across the whole row',
+      'Past 60% of the row the action darkens, and a release there runs it. Coming back before the release cancels it.',
+      set('Requests', swipeRows(MESSAGES, { swipe: 'fullSwipe' })),
+    ),
+  }),
+};
+
+export const SwipeOpen: Story = {
+  parameters: scenario('swipe-open'),
+  render: () => ({
+    props: swipeProps(),
+    template: scene(
+      'Opened from a button',
+      'The page owns the state of the first row, so it can show where the actions are.',
+      `<div class="slotted-demo-grid">
+        <button slButton type="button" variant="outline" (click)="opened = true">
+          Show the actions
+        </button>
+        ${set(
+          'Visits',
+          swipeRow({
+            end: '[(open)]="opened"',
+            id: 'a',
+            name: 'Contoso Foods',
+            note: 'Monday, 09:00 to 11:00',
+          }) + swipeRow({ id: 'b', name: 'Fabrikam Supply', note: 'Monday, 13:00 to 15:00' }),
+        )}
+      </div>`,
+    ),
+  }),
+};
+
+export const SwipeCards: Story = {
+  parameters: scenario('swipe-cards'),
+  render: () => ({
+    props: swipeProps(),
+    template: scene(
+      'Rows with a frame of their own',
+      'In a separated list the actions keep the corners of the card.',
+      `<ul slList variant="separated" aria-label="Stops">${swipeRows(MESSAGES)}</ul>`,
+    ),
+  }),
+};
+
+export const SwipeStates: Story = {
+  parameters: scenario('swipe-states'),
+  render: () => ({
+    props: swipeProps(),
+    template: scene(
+      'Rows and actions that refuse',
+      'A disabled or loading row does not answer a swipe; a disabled action keeps its place and refuses its press.',
+      set(
+        'Reports',
+        swipeRows([
+          { id: 'a', name: 'Orders of the week', note: 'Selected', row: 'selected' },
+          {
+            id: 'b',
+            name: 'Returns',
+            note: 'Shared, so it cannot be deleted',
+            remove: '[disabled]="true"',
+          },
+          { id: 'c', name: 'Margins', note: 'Exporting', row: 'loading' },
+          { id: 'd', name: 'Payroll', note: 'No access', row: 'disabled' },
+        ]),
+      ),
+    ),
+  }),
+};
+
+export const SwipeCustom: Story = {
+  parameters: scenario('swipe-custom'),
+  render: () => ({
+    props: swipeProps(),
+    template: scene(
+      'A look of your own',
+      'Narrow actions with larger icons, and a quicker release with no spring, from four custom properties on the list.',
+      `<ul slList variant="ruled" aria-label="Lanes" [style]="look">${swipeRows(MESSAGES)}</ul>`,
+    ),
   }),
 };

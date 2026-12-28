@@ -23,3 +23,9 @@ export {
   SlListItemSelect,
   SlListItemStart,
 } from './list-item-parts';
+export { SlListItemSwipe, SlListItemSwipeAction } from './list-item-swipe';
+export type {
+  ListItemSwipeReason,
+  ListItemSwipeRequest,
+  ListItemSwipeSide,
+} from './list-item-swipe';
