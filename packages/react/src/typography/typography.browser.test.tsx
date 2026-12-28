@@ -1,9 +1,11 @@
 import { render } from '@testing-library/react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Button } from '../button';
 import { Inline } from '../inline';
+import { Stack } from '../stack';
+import { Table, TableBody, TableContent, TableRow, TableRowHeader } from '../table';
 import { inkSpan, paint } from '../test/ink';
 import { Heading, Text } from './index';
 
@@ -157,6 +159,72 @@ describe('a text cut to one line', () => {
     expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
     expect(ink.top).toBeLessThan(box.top - 4);
     expect(ink.bottom).toBeGreaterThan(box.bottom + 4);
+  });
+});
+
+/** `white-space` is inherited, and a clamp draws its ellipsis only where one more line would start. */
+describe('truncate under an ancestor that does not wrap', () => {
+  const LONG = 'A name that is longer than the two lines of the narrow box that holds all of it';
+  const PLACES: readonly [name: string, place: (text: ReactElement) => ReactElement][] = [
+    ['an element', (text) => <div style={{ inlineSize: 160, whiteSpace: 'nowrap' }}>{text}</div>],
+    [
+      'a truncated cell',
+      (text) => (
+        <Table columns={1} layout="fixed" style={{ inlineSize: 192 }}>
+          <TableContent>
+            <TableBody>
+              <TableRow>
+                <TableRowHeader text="truncate">
+                  <Stack gap={0}>{text}</Stack>
+                </TableRowHeader>
+              </TableRow>
+            </TableBody>
+          </TableContent>
+        </Table>
+      ),
+    ],
+  ];
+
+  const drawn = (container: Element) => {
+    const text = container.querySelector<HTMLElement>('[data-ui="typography"]')!;
+    const { lineHeight, overflowX, textOverflow, whiteSpace } = getComputedStyle(text);
+
+    return {
+      lines: Math.round(text.getBoundingClientRect().height / parseFloat(lineHeight)),
+      overflowX,
+      overflows: text.scrollWidth > text.clientWidth,
+      textOverflow,
+      whiteSpace,
+    };
+  };
+
+  it.each(PLACES)('ends one line in an ellipsis, in %s', (_, place) => {
+    const { container } = render(place(<Text truncate>{LONG}</Text>));
+
+    expect(drawn(container)).toMatchObject({
+      lines: 1,
+      overflowX: 'clip',
+      overflows: true,
+      textOverflow: 'ellipsis',
+    });
+  });
+
+  it.each(PLACES)('wraps to the lines it keeps, in %s', (_, place) => {
+    const { container } = render(place(<Text truncate={2}>{LONG}</Text>));
+
+    expect(drawn(container)).toMatchObject({ lines: 2, overflows: false, whiteSpace: 'normal' });
+  });
+
+  it('keeps a wrap the text asks for', () => {
+    const { container } = render(
+      PLACES[0]![1](
+        <Text truncate={2} wrap="nowrap">
+          {LONG}
+        </Text>,
+      ),
+    );
+
+    expect(drawn(container)).toMatchObject({ lines: 1, whiteSpace: 'nowrap' });
   });
 });
 

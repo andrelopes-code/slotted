@@ -227,6 +227,13 @@
     overflow: hidden;
   }
 
+  /* Inherited from a cell or a bar, `nowrap` leaves one line for the clamp, which then draws no
+     ellipsis: it draws one where the next line would start. The wrap alone comes back: the line
+     breaks an ancestor preserves stay, and a text that states its own `wrap` keeps it. */
+  [data-ui-typography][data-truncate]:not([data-truncate='1'], [data-wrap]) {
+    text-wrap: wrap;
+  }
+
   /**
    * `textBox`: the half-leading taken off the start, the end or both edges of
    * the box. `text-box-trim` does not inherit, so it is set on the root, and
