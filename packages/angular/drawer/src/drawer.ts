@@ -477,7 +477,7 @@ export class SlDrawer implements OnInit {
       const node = this.layerRef()?.nativeElement ?? null;
       this.presence.setNode(node);
 
-      if (node === null || this.resolvedMode() === 'inline') {
+      if (node === null || !this.browser || this.resolvedMode() === 'inline') {
         this.releasePortal();
         return;
       }

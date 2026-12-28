@@ -999,6 +999,26 @@ class OpenInline {}
  * and the application's error handler logged one error per drawer.
  */
 describe('SlDrawer on the server', () => {
+  /* The portal is the browser's: on the server the closed panel stays in its host, inert. */
+  it('leaves an eager overlay drawer in its host', () => {
+    @Component({
+      imports: [SlDrawer],
+      template: '<sl-drawer mount="eager" side="bottom">Rows</sl-drawer>',
+    })
+    class Eager {}
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+
+    const fixture = TestBed.createComponent(Eager);
+    fixture.detectChanges();
+    TestBed.tick();
+
+    const layer = (fixture.nativeElement as HTMLElement).querySelector('[data-part="root"]');
+    expect(layer?.hasAttribute('inert')).toBe(true);
+    expect(document.querySelector('[data-slotted-portal]')).toBeNull();
+  });
+
   it('measures nothing while it renders an open inline drawer', () => {
     TestBed.configureTestingModule({
       imports: [OpenInline],
