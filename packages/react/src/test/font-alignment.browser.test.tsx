@@ -63,12 +63,16 @@ import { Inline } from '../inline';
 import { InlineMessage } from '../inline-message';
 import { Link } from '../link';
 import { LoadingOverlay } from '../loading-overlay';
+import { List } from '../list';
 import {
   ListItem,
+  ListItemActions,
   ListItemBody,
   ListItemContent,
   ListItemLabel,
   ListItemStart,
+  ListItemSwipe,
+  ListItemSwipeAction,
 } from '../list-item';
 import { Listbox, ListboxIndicator, ListboxLabel, ListboxOption } from '../listbox';
 import { MediaViewer, MediaViewerStage, MediaViewerZoom } from '../media-viewer';
@@ -1543,6 +1547,60 @@ describe('a timer with a ring inside a sentence', () => {
 
     expect(Math.abs(baseline), `baseline ${baseline.toFixed(2)}`).toBeLessThanOrEqual(1.05);
     expect(Math.abs(centre), `ring ${centre.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+  });
+});
+
+/**
+ * A swipe action stacks its icon over its word, so the two are read as one
+ * figure: the air over the icon and the air under the capitals are equal, and
+ * one middle runs through both.
+ */
+describe('the icon and the word of a swipe action', () => {
+  it.each(FONTS)('stand in the middle of the action in %s', async (font) => {
+    withFace(font);
+    const { container } = render(
+      <div style={{ padding: 16, inlineSize: 360 }}>
+        <List variant="ruled">
+          <ListItem size="lg">
+            <ListItemContent>Row</ListItemContent>
+            <ListItemActions>More</ListItemActions>
+            <ListItemSwipe defaultOpen>
+              <ListItemSwipeAction>
+                <Glyph name="trash" />
+                {WORD}
+              </ListItemSwipeAction>
+              <ListItemSwipeAction aria-label="Pin">
+                <Icon>
+                  <Glyph name="pin" />
+                </Icon>
+              </ListItemSwipeAction>
+            </ListItemSwipe>
+          </ListItem>
+        </List>
+      </div>,
+    );
+    await animationsEnd();
+
+    const [block, inline, alone] = await atPixelRatio(2, async () => {
+      const painted = await paint();
+      const box = (selector: string) => container.querySelector(selector)!.getBoundingClientRect();
+      const pin = box('[data-part="swipe-action"]:last-child');
+      const mark = box('[data-part="swipe-action"]:last-child svg');
+      const action = box('[data-part="swipe-action"]');
+      const icon = box('[data-part="swipe-action"] svg');
+      const word = wordBox(container);
+      const air = [icon.top - action.top, action.bottom - inkSpan(painted, word).bottom];
+
+      return [
+        air[0]! - air[1]!,
+        icon.left + icon.right - (word.left + word.right),
+        mark.top + mark.bottom - (pin.top + pin.bottom),
+      ];
+    });
+
+    expect(Math.abs(block), `air ${block.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+    expect(Math.abs(inline / 2), `middle ${inline.toFixed(2)}`).toBeLessThanOrEqual(0.55);
+    expect(Math.abs(alone / 2), `icon alone ${alone.toFixed(2)}`).toBeLessThanOrEqual(0.55);
   });
 });
 

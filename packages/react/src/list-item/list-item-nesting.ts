@@ -16,9 +16,7 @@ const warned = new Set<string>();
  */
 export function useNestingCheck(part: string, misplaced: boolean, message: string): void {
   useEffect(() => {
-    if (!isDevelopment || !misplaced || warned.has(part)) return;
-    warned.add(part);
-    console.error(message);
+    if (misplaced) warnOnce(part, message);
   }, [part, misplaced, message]);
 }
 
@@ -38,4 +36,20 @@ export function useOutsideBody(part: string): void {
     inBody,
     `${part} must not be inside ListItemBody; ListItemBody goes inside ${part}`,
   );
+}
+
+/** A swipe is a shortcut to what the row's actions offer to every pointer and to the keyboard. */
+export function checkSwipeAlternative(row: HTMLElement): void {
+  if (row.querySelector(':scope > [data-part="actions"]:not([data-reserved])') !== null) return;
+
+  warnOnce(
+    'ListItemSwipe',
+    'ListItemSwipe needs the same actions in ListItemActions, in a menu for example: a mouse, a keyboard and a screen reader cannot swipe',
+  );
+}
+
+function warnOnce(part: string, message: string): void {
+  if (!isDevelopment || warned.has(part)) return;
+  warned.add(part);
+  console.error(message);
 }

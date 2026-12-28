@@ -2,13 +2,16 @@ import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-wo
 import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Folder, Trash2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { Badge } from '../badge';
-import { Button } from '../button';
+import { Button, IconButton } from '../button';
 import { Checkbox } from '../checkbox';
-import { Icon } from '../icon';
+import { Glyph, Icon } from '../icon';
 import { List } from '../list';
+import type { ListVariant } from '../list';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '../menu';
 import { Skeleton } from '../skeleton';
 import { Text } from '../typography';
 import { ListItem } from './list-item';
@@ -22,6 +25,8 @@ import {
   ListItemLabel,
   ListItemStart,
 } from './list-item-parts';
+import { ListItemSwipe, ListItemSwipeAction } from './list-item-swipe';
+import type { ListItemProps } from './list-item.types';
 import { REACT_LIST_ITEM_DOCS, REACT_LIST_ITEM_TOKENS } from './list-item.docs';
 
 const FolderGlyph = () => <Folder aria-hidden="true" focusable="false" />;
@@ -40,11 +45,120 @@ const Scene = ({ children, label, note }: { children: ReactNode; label: string; 
   </section>
 );
 
-const Set = ({ children, label }: { children: ReactNode; label: string }) => (
-  <List aria-label={label} variant="ruled">
+interface SetProps {
+  children: ReactNode;
+  label: string;
+  look?: CSSProperties;
+  variant?: ListVariant;
+}
+
+const Set = ({ children, label, look, variant = 'ruled' }: SetProps) => (
+  <List aria-label={label} style={look} variant={variant}>
     {children}
   </List>
 );
+
+/* Narrow actions, larger icons and a quicker release with no spring. */
+const SWIPE_LOOK = {
+  '--slotted-list-item-swipe-action-icon-size': '1.5rem',
+  '--slotted-list-item-swipe-action-inline-size': '4rem',
+  '--slotted-list-item-swipe-duration': '320ms',
+  '--slotted-list-item-swipe-easing': 'var(--slotted-easing-emphasized)',
+} as CSSProperties;
+
+interface SwipeRowProps extends ListItemProps {
+  fullSwipe?: boolean;
+  /** Whether the row refuses its Delete. */
+  locked?: boolean;
+  name: string;
+  note: string;
+  onOpenChange?: (open: boolean) => void;
+  open?: boolean;
+}
+
+/** A row with the same two actions in its menu and under a swipe from either side. */
+const SwipeRow = ({
+  fullSwipe = false,
+  locked = false,
+  name,
+  note,
+  onOpenChange,
+  open,
+  ...row
+}: SwipeRowProps) => {
+  const [pinned, setPinned] = useState(false);
+  const [gone, setGone] = useState(false);
+
+  const pin = pinned ? 'Unpin' : 'Pin';
+
+  if (gone) return null;
+
+  return (
+    <ListItem truncate {...row}>
+      <ListItemContent>
+        <ListItemBody>
+          <ListItemLabel>{name}</ListItemLabel>
+          <ListItemDescription>{pinned ? `Pinned · ${note}` : note}</ListItemDescription>
+        </ListItemBody>
+      </ListItemContent>
+
+      <ListItemActions>
+        <Menu align="end">
+          <MenuTrigger
+            render={(props) => (
+              <IconButton {...props} aria-label={`Actions for ${name}`} size="sm" variant="ghost">
+                <Glyph name="ellipsis" />
+              </IconButton>
+            )}
+          />
+          <MenuContent>
+            <MenuItem onSelect={() => setPinned(!pinned)}>{pin}</MenuItem>
+            <MenuItem disabled={locked} onSelect={() => setGone(true)} tone="danger">
+              Delete
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+      </ListItemActions>
+
+      <ListItemSwipe fullSwipe={fullSwipe} side="start">
+        <ListItemSwipeAction onClick={() => setPinned(!pinned)} tone="info">
+          <Glyph name={pinned ? 'pin-off' : 'pin'} />
+          {pin}
+        </ListItemSwipeAction>
+      </ListItemSwipe>
+
+      <ListItemSwipe fullSwipe={fullSwipe} onOpenChange={onOpenChange} open={open} side="end">
+        <ListItemSwipeAction disabled={locked} onClick={() => setGone(true)} removes tone="danger">
+          <Glyph name="trash" />
+          Delete
+        </ListItemSwipeAction>
+      </ListItemSwipe>
+    </ListItem>
+  );
+};
+
+/** The strip of the first row, opened by a button of the page. */
+const OpenedByThePage = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="slotted-demo-grid">
+      <Button onClick={() => setOpen(true)} variant="outline">
+        Show the actions
+      </Button>
+
+      <Set label="Visits">
+        <SwipeRow
+          name="Contoso Foods"
+          note="Monday, 09:00 to 11:00"
+          onOpenChange={setOpen}
+          open={open}
+        />
+        <SwipeRow name="Fabrikam Supply" note="Monday, 13:00 to 15:00" />
+      </Set>
+    </div>
+  );
+};
 
 const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_LIST_ITEM_DOCS.listItem.scenes, {
@@ -59,6 +173,12 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     content: Content,
     composition: Composition,
     keyboard: Keyboard,
+    swipe: Swipe,
+    'swipe-full': SwipeFull,
+    'swipe-open': SwipeOpen,
+    'swipe-cards': SwipeCards,
+    'swipe-states': SwipeStates,
+    'swipe-custom': SwipeCustom,
   }) as never;
 
 const meta = {
@@ -704,5 +824,98 @@ export const Keyboard: Story = {
         </Set>
       </Scene>
     </div>
+  ),
+};
+
+export const Swipe: Story = {
+  parameters: scenario('swipe'),
+  render: () => (
+    <Scene
+      label="Pull a row to either side"
+      note="A finger or a pen pulls the actions out; a mouse and the keyboard reach the same two in the menu. One row is open at a time."
+    >
+      <Set label="Messages">
+        <SwipeRow name="Dock 4 is clear" note="Maria Chen, 09:42" />
+        <SwipeRow name="Invoice SO-10483" note="Contoso Foods, 09:18" />
+        <SwipeRow name="Two cartons short" note="Tomás Rivera, 08:55" />
+      </Set>
+    </Scene>
+  ),
+};
+
+export const SwipeFull: Story = {
+  parameters: scenario('swipe-full'),
+  render: () => (
+    <Scene
+      label="Swipe across the whole row"
+      note="Past 60% of the row the action darkens, and a release there runs it. Coming back before the release cancels it."
+    >
+      <Set label="Requests">
+        <SwipeRow fullSwipe name="Dock 4 is clear" note="Maria Chen, 09:42" />
+        <SwipeRow fullSwipe name="Invoice SO-10483" note="Contoso Foods, 09:18" />
+        <SwipeRow fullSwipe name="Two cartons short" note="Tomás Rivera, 08:55" />
+      </Set>
+    </Scene>
+  ),
+};
+
+export const SwipeOpen: Story = {
+  parameters: scenario('swipe-open'),
+  render: () => (
+    <Scene
+      label="Opened from a button"
+      note="The page owns the state of the first row, so it can show where the actions are."
+    >
+      <OpenedByThePage />
+    </Scene>
+  ),
+};
+
+export const SwipeCards: Story = {
+  parameters: scenario('swipe-cards'),
+  render: () => (
+    <Scene
+      label="Rows with a frame of their own"
+      note="In a separated list the actions keep the corners of the card."
+    >
+      <Set label="Stops" variant="separated">
+        <SwipeRow name="Dock 4 is clear" note="Maria Chen, 09:42" />
+        <SwipeRow name="Invoice SO-10483" note="Contoso Foods, 09:18" />
+        <SwipeRow name="Two cartons short" note="Tomás Rivera, 08:55" />
+      </Set>
+    </Scene>
+  ),
+};
+
+export const SwipeStates: Story = {
+  parameters: scenario('swipe-states'),
+  render: () => (
+    <Scene
+      label="Rows and actions that refuse"
+      note="A disabled or loading row does not answer a swipe; a disabled action keeps its place and refuses its press."
+    >
+      <Set label="Reports">
+        <SwipeRow name="Orders of the week" note="Selected" selected />
+        <SwipeRow locked name="Returns" note="Shared, so it cannot be deleted" />
+        <SwipeRow loading name="Margins" note="Exporting" />
+        <SwipeRow disabled name="Payroll" note="No access" />
+      </Set>
+    </Scene>
+  ),
+};
+
+export const SwipeCustom: Story = {
+  parameters: scenario('swipe-custom'),
+  render: () => (
+    <Scene
+      label="A look of your own"
+      note="Narrow actions with larger icons, and a quicker release with no spring, from four custom properties on the list."
+    >
+      <Set label="Lanes" look={SWIPE_LOOK}>
+        <SwipeRow name="Dock 4 is clear" note="Maria Chen, 09:42" />
+        <SwipeRow name="Invoice SO-10483" note="Contoso Foods, 09:18" />
+        <SwipeRow name="Two cartons short" note="Tomás Rivera, 08:55" />
+      </Set>
+    </Scene>
   ),
 };

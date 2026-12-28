@@ -1,4 +1,6 @@
 import type { DefinedProps } from '@slotted/core/selector-key';
+import type { ChangeRequest } from '@slotted/core/state';
+import type { SwipeSide } from '@slotted/core/swipe';
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -176,4 +178,38 @@ export interface ListItemRegionRootProps extends HTMLAttributes<HTMLElement> {
 
 export interface ListItemRegionProps extends ComponentPropsWithRef<'div'> {
   render?: ((props: ListItemRegionRootProps) => ReactNode) | undefined;
+}
+
+/** The edge of the row the swipe actions come from. */
+export type ListItemSwipeSide = SwipeSide;
+
+/** Why a strip of swipe actions opened or closed. */
+export type ListItemSwipeReason = Extract<
+  ChangeRequest<unknown>['reason'],
+  'swipe' | 'select' | 'outsidePress' | 'escape' | 'scroll' | 'resize' | 'programmatic'
+>;
+
+/** What `onOpenChange` receives: the reason, the event, and `cancel()` to refuse the move. */
+export type ListItemSwipeRequest = Omit<ChangeRequest<boolean>, 'reason'> & {
+  readonly reason: ListItemSwipeReason;
+};
+
+export interface ListItemSwipeProps extends ComponentPropsWithRef<'div'> {
+  /** Whether the strip starts open. */
+  defaultOpen?: boolean | undefined;
+  /** Whether a swipe across the row runs the outermost action. */
+  fullSwipe?: boolean | undefined;
+  /** Whether the strip is open. The consumer holds the state when it is given. */
+  open?: boolean | undefined;
+  /** The edge the actions come from. */
+  side?: ListItemSwipeSide | undefined;
+  /** Before the strip opens or closes. `request.cancel()` takes the row back. */
+  onOpenChange?: ((open: boolean, request: ListItemSwipeRequest) => void) | undefined;
+}
+
+export interface ListItemSwipeActionProps extends ComponentPropsWithRef<'button'> {
+  /** The action takes the row out of its list: the row leaves before `onClick` is called. */
+  removes?: boolean | undefined;
+  /** The color of the action. */
+  tone?: ListItemTone | undefined;
 }

@@ -11,6 +11,7 @@ export {
   ListItemSelect,
   ListItemStart,
 } from './list-item-parts';
+export { ListItemSwipe, ListItemSwipeAction } from './list-item-swipe';
 export type {
   ListItemAlign,
   ListItemEndPlacement,
@@ -29,5 +30,10 @@ export type {
   ListItemRegionRootProps,
   ListItemRootProps,
   ListItemSize,
+  ListItemSwipeActionProps,
+  ListItemSwipeProps,
+  ListItemSwipeReason,
+  ListItemSwipeRequest,
+  ListItemSwipeSide,
   ListItemTone,
 } from './list-item.types';

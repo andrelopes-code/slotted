@@ -24,7 +24,7 @@ export const REACT_LIST_ITEM_TOKENS = listItemTokens.map((name) => ({
 
 const imports: ReferenceImport = {
   source:
-    "import { ListItem, ListItemActions, ListItemBody, ListItemButton, ListItemContent, ListItemDefaultsProvider, ListItemDescription, ListItemEnd, ListItemLabel, ListItemLink, ListItemMeta, ListItemSelect, ListItemStart } from '@slotted/react/list-item';",
+    "import { ListItem, ListItemActions, ListItemBody, ListItemButton, ListItemContent, ListItemDefaultsProvider, ListItemDescription, ListItemEnd, ListItemLabel, ListItemLink, ListItemMeta, ListItemSelect, ListItemStart, ListItemSwipe, ListItemSwipeAction } from '@slotted/react/list-item';",
 };
 
 const anatomy: AnatomyRow[] = [
@@ -113,6 +113,22 @@ const anatomy: AnatomyRow[] = [
     required: false,
     purpose:
       'Independent targets, and a sibling of the box rather than its child: interactive content may not nest inside an a or a button. A step of space stands above and below the control, so a row of one line is taller than its text where a control needs it. Under actionsColumn="reserve" on the list, a row without actions ends in an empty, aria-hidden actions part with data-reserved, as wide as a default control and the end inset; --slotted-list-item-actions-inline-size, when set, is the width of every actions part.',
+  },
+  {
+    part: 'swipe',
+    parent: 'root',
+    element: 'div',
+    required: false,
+    purpose:
+      'The actions a finger pulls out from one edge, one strip per side, after the other parts. Carries data-side. A closed strip is inert: nothing in it takes focus or is read.',
+  },
+  {
+    part: 'swipe-action',
+    parent: 'swipe',
+    element: 'button',
+    required: false,
+    purpose:
+      'One action of the strip: an icon, a word, or both. onClick is its one handler, for a press and for a full swipe. Carries data-tone, and data-removes when it takes the row out of its list.',
   },
 ];
 
@@ -314,6 +330,111 @@ const scenes: ReferenceSceneMeta[] = [
 </ListItem>;`,
     }),
   },
+  {
+    id: 'swipe',
+    title: 'Actions under the row',
+    note: 'Pull a row to either side with a finger or a pen. Past half of the strip a release opens it; a press on the row, a press outside, a scroll and Escape close it. The menu of the row holds the same actions for a mouse, a keyboard and a screen reader.',
+    snippet: defineSnippet({
+      id: 'list-item-react-swipe',
+      language: 'tsx',
+      label: 'One strip per side',
+      source: `<ListItem>
+  <ListItemButton onClick={open}>{message.subject}</ListItemButton>
+  <ListItemActions>{menu}</ListItemActions>
+  <ListItemSwipe side="start">
+    <ListItemSwipeAction tone="accent" onClick={markRead}>
+      Read
+    </ListItemSwipeAction>
+  </ListItemSwipe>
+  <ListItemSwipe side="end">
+    <ListItemSwipeAction removes tone="danger" onClick={remove}>
+      Delete
+    </ListItemSwipeAction>
+  </ListItemSwipe>
+</ListItem>;`,
+    }),
+  },
+  {
+    id: 'swipe-full',
+    title: 'A full swipe',
+    note: 'With fullSwipe, a swipe past 60% of the row runs the outermost action, which covers the others and darkens there. Coming back before the release cancels it, and a fast flick opens the strip without running anything.',
+    snippet: defineSnippet({
+      id: 'list-item-react-swipe-full',
+      language: 'tsx',
+      label: 'A swipe across the row answers',
+      source: `<ListItemSwipe fullSwipe side="start">
+  <ListItemSwipeAction removes tone="success" onClick={approve}>
+    Approve
+  </ListItemSwipeAction>
+</ListItemSwipe>;`,
+    }),
+  },
+  {
+    id: 'swipe-open',
+    title: 'Opened by the application',
+    note: 'The state may belong to the page, so a first visit can show where the actions are. Every change states its reason, and a refused one takes the row back.',
+    snippet: defineSnippet({
+      id: 'list-item-react-swipe-open',
+      language: 'tsx',
+      label: 'The state and its reason',
+      source: `<ListItemSwipe
+  open={open === order.id}
+  onOpenChange={(next, request) => {
+    setOpen(next ? order.id : null);
+    track(request.reason);
+  }}
+/>;`,
+    }),
+  },
+  {
+    id: 'swipe-cards',
+    title: 'Rows with a frame of their own',
+    note: 'In a separated list the actions keep the corners and the edge of the card they come from under.',
+    snippet: defineSnippet({
+      id: 'list-item-react-swipe-cards',
+      language: 'tsx',
+      label: 'A card with a strip',
+      source: `<List variant="separated">
+  <ListItem>
+    <ListItemContent>{stop.customer}</ListItemContent>
+    <ListItemActions>{menu}</ListItemActions>
+    <ListItemSwipe>{actions}</ListItemSwipe>
+  </ListItem>
+</List>;`,
+    }),
+  },
+  {
+    id: 'swipe-states',
+    title: 'Rows and actions that refuse',
+    note: 'A disabled or loading row does not answer a swipe. A disabled action keeps its place in the strip and refuses its press.',
+    snippet: defineSnippet({
+      id: 'list-item-react-swipe-states',
+      language: 'tsx',
+      label: 'One action that refuses',
+      source: `<ListItemSwipe>
+  <ListItemSwipeAction onClick={copy}>Copy</ListItemSwipeAction>
+  <ListItemSwipeAction disabled={report.shared} tone="danger" onClick={remove}>
+    Delete
+  </ListItemSwipeAction>
+</ListItemSwipe>;`,
+    }),
+  },
+  {
+    id: 'swipe-custom',
+    title: 'A look of your own',
+    note: 'The size of an action, its icon, its air, its colors, the duration and the easing are custom properties, on the list or on one action.',
+    snippet: defineSnippet({
+      id: 'list-item-swipe-custom',
+      language: 'css',
+      label: 'Narrow actions and a quicker release',
+      source: `.lanes {
+  --slotted-list-item-swipe-action-inline-size: 4rem;
+  --slotted-list-item-swipe-action-icon-size: 1.5rem;
+  --slotted-list-item-swipe-duration: 320ms;
+  --slotted-list-item-swipe-easing: var(--slotted-easing-emphasized);
+}`,
+    }),
+  },
 ];
 
 export const REACT_LIST_ITEM_DOCS = {
@@ -428,6 +549,49 @@ export const REACT_LIST_ITEM_DOCS = {
         'The button\u2019s own type, so a row inside a form can submit it.',
       ],
       [
+        'side',
+        "'start' | 'end'",
+        'end',
+        'ListItemSwipe',
+        'The edge the actions come from. A row takes one strip per side, and both mirror in a right-to-left page.',
+      ],
+      [
+        'fullSwipe',
+        'boolean',
+        'false',
+        'ListItemSwipe',
+        'A swipe past 60% of the row runs the outermost action. A fast flick opens the strip and runs nothing.',
+      ],
+      [
+        'open',
+        'boolean',
+        '—',
+        'ListItemSwipe',
+        'Whether the strip is open, owned by the application.',
+      ],
+      ['defaultOpen', 'boolean', 'false', 'ListItemSwipe', 'Opens the strip on the first render.'],
+      [
+        'onOpenChange',
+        '(open, request) => void',
+        '—',
+        'ListItemSwipe',
+        'Called before the strip opens or closes, with the reason: swipe, select, outsidePress, escape, scroll, resize or programmatic. request.cancel() refuses the move, and the row goes back.',
+      ],
+      [
+        'tone',
+        "'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'danger'",
+        'secondary',
+        'ListItemSwipeAction',
+        'The color of the action.',
+      ],
+      [
+        'removes',
+        'boolean',
+        'false',
+        'ListItemSwipeAction',
+        'For an action that takes the row out of its list: the row leaves and its height closes before onClick is called, so the rows below never jump.',
+      ],
+      [
         'render',
         '(props) => ReactNode',
         '—',
@@ -462,6 +626,9 @@ export const REACT_LIST_ITEM_DOCS = {
       'The focus ring is drawn inside the row rather than around it, because a row runs the full width of its set: an outward ring on the first row of a framed list is drawn under the frame, and on the last row it is drawn outside the page.',
       'Selection is said with a fill and an edge together. Every tone surface is the page\u2019s own white in the high-contrast scheme, so a selection said with a fill alone is a selection that scheme cannot show.',
       'The title isolates its own direction, so a title in another script does not reorder the row around it, and breaks a single unbroken token rather than pushing the metadata out of the row.',
+      'A swipe is a shortcut and never the only way: WCAG 2.2 asks for a way without a drag, so the row offers the same actions in ListItemActions, in a menu for example. In development a row with a swipe and no ListItemActions says so once in the console.',
+      'A closed strip is inert, so its buttons are outside the tab sequence and are not read. An open one holds native buttons, and Escape closes it.',
+      'A mouse does not swipe: a drag over a row selects its text, and the menu is one press away.',
     ],
     snippets: [
       defineSnippet({

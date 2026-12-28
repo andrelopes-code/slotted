@@ -281,8 +281,8 @@ describe('ListItem', () => {
     expect(screen.getByTestId('number').querySelector('[data-part="marker"]')).toBeNull();
   });
 
-  it('declares no state model, and the contract agrees', () => {
-    expect('stateModel' in contract).toBe(false);
+  it('holds one state, which strip of actions is out', () => {
+    expect(Object.keys(contract.stateModel)).toEqual(['open']);
     expect(contract.roleFacts.deprecated).toContain('aria-disabled');
   });
 });
