@@ -12,6 +12,11 @@ triggers:
     command palette,
     magnifier,
     mobile,
+    phone app,
+    bottom bar,
+    bottom navigation,
+    tab-bar,
+    destinations,
     narrow,
     overlay,
     drawer,
@@ -25,7 +30,17 @@ triggers:
     notification-center,
     brand,
   ]
-families: [app-shell, top-navigation, command-palette, popover, drawer, dialog, notification-center]
+families:
+  [
+    app-shell,
+    top-navigation,
+    command-palette,
+    popover,
+    drawer,
+    dialog,
+    notification-center,
+    tab-bar,
+  ]
 ---
 
 # Shell composition
@@ -114,3 +129,13 @@ Do: Put the row of actions in `footer`, also when the rest of the panel is the c
 Don't: Draw a row of buttons at the end of `body` or of a consumer region, or add a Close button of the consumer's own beside the one the sheet draws.
 Seen in: docs · the data grid's column filter and the table filter as sheets, Close under Apply and Clear · corrected
 Check: At 390px with a coarse pointer, open each popover: the sheet ends in exactly one footer, and it holds the panel's actions or the single Close.
+
+### SC-08 · A phone's destinations are a tab bar
+
+Level: SHOULD
+Applies to: an application used on a phone whose person moves among three to five places all day
+Rule: Those places stand in one `tab-bar` at the bottom of the window, each a link with an icon and one word, and the last item opens the rest of the navigation when there are more than five.
+Why: A navigation behind a menu button hides where the application goes and costs two presses for each change of place, at the corner a thumb reaches last.
+Do: Give the bar the same destinations and the same words as the navigation of the wide layout, mark the one the person is on, and draw it below the width where the navigation column leaves. Put the count of what waits on its item.
+Don't: Put an action that opens no place among the destinations, show the bar beside the navigation column, hold more than five items, or build a fixed bar of the screen's own: the family reserves its height for the page and for what floats over it.
+Check: At 390 pixels every destination is one press away, the current one is marked in the accessibility tree, and the last row of the page ends above the bar. At the wide layout the bar is absent.

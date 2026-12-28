@@ -24,11 +24,34 @@ triggers:
     truncate,
     phone,
     narrow,
+    swipe,
+    swipe actions,
+    gesture,
+    touch,
+    inbox,
+    triage,
+    archive,
+    list-item,
     badge,
     tag,
   ]
 families:
-  [data-grid, table, filter-bar, action-bar, pagination, page, page-header, link, badge, tag]
+  [
+    data-grid,
+    table,
+    filter-bar,
+    action-bar,
+    pagination,
+    page,
+    page-header,
+    link,
+    badge,
+    tag,
+    list,
+    list-item,
+    menu,
+    toast,
+  ]
 ---
 
 # List pages
@@ -226,3 +249,13 @@ Do: Keep the `actions` column at its default pin, write `pinned: 'start'` on a r
 Don't: Unpin the actions column, or pin a column the reader did not ask to keep in view.
 Seen in: a consumer application · Categories, Payees and Rules grids, row menus out of reach on narrow frames · corrected
 Check: In a frame narrower than the grid's columns, scrolled to the end, every row's actions cell is in view, and so is the row header when it is the first column.
+
+### LP-18 · A swipe repeats the row's menu
+
+Level: SHOULD
+Applies to: a `list` of `list-item` rows that a person works through on a touch screen, one after the other, with the same one to three actions: an inbox, approvals, tasks, notifications, stops of a route
+Rule: Each row carries its most frequent actions in the `swipe` part of `list-item`, one to three a side, and the same actions stand in the menu of its `actions` part at every width.
+Why: A menu costs two presses for every row of a queue, and a gesture is seen by nobody until it is tried, answers no mouse and no keyboard, and fails WCAG 2.2 SC 2.5.7 when it is the only way.
+Do: Put what takes the row away at the end side and what marks it at the start side, each a `swipe-action` with an icon over one word. State on the action that it removes the row, so the row leaves and its height closes before the data changes, and answer it with a `toast` that offers Undo. Turn the full swipe on only when the outermost action can be undone.
+Don't: Write a drag of the screen's own over a row, hide the row's menu on a phone because the swipe exists, delete for good on a full swipe, put a swipe on a row whose own content scrolls sideways, or add a swipe to a list nobody works through.
+Check: On a touch screen a pull to each side of a row shows its actions and a scroll of the page closes them; with a mouse and with the keyboard alone the row's menu runs every one of them; what an action removed comes back from the toast.

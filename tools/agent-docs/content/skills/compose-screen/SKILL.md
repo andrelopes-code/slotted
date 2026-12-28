@@ -81,6 +81,10 @@ element stands in that slot.
   useDeferredValue or startTransition) (CP-09). A list longer than a hundred
   rows is a `data-grid`, which windows its rows where it has a height of its
   own and is served in pages below 600 pixels (LP-12, LP-14). Its columns, its disabled keys and a function row key are module constants or memoized: a new one on a render of the screen renders every mounted row again. Its renderers, its messages and its tree may be written inline.
+- Rows a person works through on a touch screen — messages, approvals, tasks —
+  carry their quick actions in the `swipe` part of `list-item`, and the same
+  actions in the row's menu (LP-18). A phone application's three to five places
+  stand in a `tab-bar` (SC-08).
 - An element of the screen's own made `position: sticky` stops under the
   page's chrome: its offset starts at `--slotted-page-sticky-top`, and its
   height cap subtracts it (LA-06). An offset from the scroller's edge alone
