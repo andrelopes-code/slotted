@@ -40,6 +40,13 @@ body:
     validations:
       required: true
   - type: textarea
+    id: tried
+    attributes:
+      label: Tried with the published API
+      description: The code written with the current parts, props, tokens or CSS, and the exact point where it fails. For a bug, the workaround in use, or "none".
+    validations:
+      required: true
+  - type: textarea
     id: proposal
     attributes:
       label: Reproduction or proposal

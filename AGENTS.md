@@ -54,7 +54,8 @@ Do not use Playwright for exploratory browsing, generic UI inspection, broad scr
 An application built with Slotted reports what it meets as a GitHub issue labelled `finding`, with an `area:*` label and the form in `.github/ISSUE_TEMPLATE/finding.yml`. Each issue stands alone: it names no application and carries its own reproduction and `Acceptance` line.
 
 - Read the queue with `gh issue list --label finding --state open`, and one finding with `gh issue view <n>`.
-- A fix starts with the test the `Acceptance` line names, failing before the change.
+- No design or fix starts on an issue without a verdict of the `triage` skill, whoever opened it and however complete its proposal is. The verdict decides whether the problem belongs to the package and which is the smallest general answer; `accepted` marks an issue whose verdict the user approved.
+- A fix starts with the test the verdict's `Acceptance` line names, failing before the change. That line replaces the one in the issue.
 - The commit that fixes a finding carries `Fixes #<n>` in its body, so the push to `main` closes the issue. A finding refused, or already answered by the published API, is closed with a comment that says why.
 - The consumer removes its workaround when it installs a release that contains the closing commit.
 
