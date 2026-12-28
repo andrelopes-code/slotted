@@ -68,6 +68,18 @@ export const RUNTIME_PROPERTY_PREFIXES = [
    * be, measured.
    */
   '--slotted-page-header-collapse',
+  /**
+   * An elastic header adds what the scroll moves: how far it has slid out and
+   * how long that takes, how much of its area is clipped while it folds, how
+   * far the title has stepped down, the height the title area had at rest and
+   * the padding of the scroller it sticks in.
+   */
+  '--slotted-page-header-area-clip',
+  '--slotted-page-header-rest-size',
+  '--slotted-page-header-scroll-padding',
+  '--slotted-page-header-shift',
+  '--slotted-page-header-slide-duration',
+  '--slotted-page-header-title-step',
   '--slotted-page-sticky-top',
   '--slotted-page-sticky-bottom',
   /**
