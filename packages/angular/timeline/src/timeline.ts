@@ -12,7 +12,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -673,7 +672,7 @@ export class SlTimelineGroupList {
     'data-part': 'item',
     'data-part-item': '',
     '[attr.role]': 'timeline.feed() ? "article" : null',
-    '[attr.tabindex]': 'timeline.feed() ? (ownTabindex ?? "0") : null',
+    '[attr.tabindex]': 'timeline.feed() ? (ownTabindex() ?? "0") : null',
     '[attr.aria-posinset]': 'timeline.feed() ? index() + 1 : null',
     '[attr.aria-setsize]': 'timeline.feed() ? setSize() : null',
     '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (timeline.feed() ? labelledBy() : null)',
@@ -693,7 +692,7 @@ export class SlTimelineItem {
   protected readonly writtenDescribedBy = injectWritten('aria-describedby');
   protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly timeline = inject(SlTimeline);
-  readonly ownTabindex = inject(new HostAttributeToken('tabindex'), { optional: true });
+  readonly ownTabindex = injectWritten('tabindex');
 
   readonly title = input<string | undefined>(undefined);
   readonly description = input<string | undefined>(undefined);

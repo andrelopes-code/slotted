@@ -1,11 +1,5 @@
-import {
-  booleanAttribute,
-  computed,
-  Directive,
-  HostAttributeToken,
-  inject,
-  input,
-} from '@angular/core';
+import { booleanAttribute, computed, Directive, inject, input } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { SlFieldContext } from './field-defaults';
 
@@ -57,6 +51,7 @@ export function isFieldCountOver(count: FieldCount): boolean {
   selector: '[slFieldCounter]',
   standalone: true,
   exportAs: 'slFieldCounter',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'counter',
     'data-part-counter': '',
@@ -66,7 +61,7 @@ export function isFieldCountOver(count: FieldCount): boolean {
 })
 export class SlFieldCounter {
   private readonly field = inject(SlFieldContext, { optional: true });
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
 
   /**
    * The identifier the field's description reads the count by, which
@@ -74,7 +69,7 @@ export class SlFieldCounter {
    * `id` wins.
    */
   protected readonly counterId = computed(
-    () => this.writtenId ?? this.field?.ids().counter ?? null,
+    () => this.writtenId() ?? this.field?.ids().counter ?? null,
   );
 
   /**
@@ -84,4 +79,8 @@ export class SlFieldCounter {
    * being read.
    */
   readonly invalid = input(false, { transform: booleanAttribute });
+
+  constructor() {
+    this.field?.carry('counter', this.writtenId);
+  }
 }

@@ -322,8 +322,8 @@ export const ANGULAR_STEPPER_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'li[slStepperStep]',
-        'Takes the header out of reach, in a linear flow or outside one. It keeps its tab stop.',
+        'li[slStepperStep], button[slStepperNext], button[slStepperPrevious]',
+        'Takes the header out of reach, in a linear flow or outside one. It keeps its tab stop. On the next or previous button, it turns that button off while the page is not ready to move.',
       ],
       [
         'loading',

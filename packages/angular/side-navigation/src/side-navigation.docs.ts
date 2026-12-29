@@ -592,8 +592,8 @@ export const ANGULAR_SIDE_NAVIGATION_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'li[slSideNavigationItem]',
-        'The row refuses the press and keeps its href, its name and its place in the tab order; the trigger takes the native attribute.',
+        'li[slSideNavigationItem], button[slSideNavigationTrigger]',
+        'The row refuses the press and keeps its href, its name and its place in the tab order; the trigger takes the native attribute. On the trigger, only the group’s button is off.',
       ],
       [
         'current',

@@ -12,7 +12,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -22,6 +21,7 @@ import {
 } from '@angular/core';
 import { BUTTON_DEFAULTS_TOKEN } from '@slotted/angular/button';
 import type { ButtonDefaults } from '@slotted/angular/button';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { injectActionBarDefaults } from './action-bar-defaults';
 import type {
@@ -167,6 +167,7 @@ function provideBarStep() {
   selector: '[slActionBar]',
   standalone: true,
   exportAs: 'slActionBar',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content />',
   styleUrl: '../../../styles/src/action-bar/action-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -219,7 +220,7 @@ export class SlActionBar {
    * `role="toolbar"` themselves, and what they wrote survives the host binding.
    * The arrows are still not bound, so that consumer wants `toolbar`.
    */
-  private readonly statedRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly statedRole = injectWritten('role');
 
   private readonly counterparts = signal(new Map<string, TemplateRef<unknown>>());
   private readonly trigger = signal<HTMLElement | null>(null);
@@ -236,7 +237,7 @@ export class SlActionBar {
   readonly resolvedAlign = computed(() => this.align() ?? this.defaults.align);
   readonly resolvedSticky = computed(() => this.sticky() ?? this.defaults.sticky);
 
-  protected readonly role = computed(() => this.statedRole ?? 'group');
+  protected readonly role = computed(() => this.statedRole() ?? 'group');
 
   private readonly status = signal<PresenceStatus>('open');
   protected readonly mounted = computed(() => this.status() !== 'unmounted');

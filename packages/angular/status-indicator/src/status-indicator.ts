@@ -4,12 +4,11 @@ import {
   Component,
   computed,
   Directive,
-  HostAttributeToken,
-  inject,
   input,
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   type PartialMessages,
@@ -92,6 +91,7 @@ export class SlStatusIndicatorDetail {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slStatusIndicator',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'status-indicator',
     'data-ui-status-indicator': '',
@@ -135,7 +135,7 @@ export class SlStatusIndicator {
    * `role="note"` on their own element keeps it, which is the rule
    * `frameworks.md` states for every static attribute a family writes over.
    */
-  private readonly ownRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly ownRole = injectWritten('role');
 
   readonly markValue = computed(
     () => this.mark() ?? this.defaults.mark ?? STATUS_INDICATOR_DEFAULT_MARK,
@@ -149,7 +149,7 @@ export class SlStatusIndicator {
 
   readonly glyph = computed(() => STATUS_INDICATOR_GLYPHS[this.status()]);
 
-  readonly roleValue = computed(() => this.ownRole ?? STATUS_INDICATOR_ROLE[this.liveValue()]);
+  readonly roleValue = computed(() => this.ownRole() ?? STATUS_INDICATOR_ROLE[this.liveValue()]);
 
   readonly name = computed(() => this.label() ?? this.t(this.status()));
 }

@@ -7,7 +7,6 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   viewChild,
@@ -75,7 +74,7 @@ function activationReason(event: Event): RadioGroupSelectionReason {
       data-part="control"
       data-part-control=""
       type="radio"
-      [attr.id]="controlId"
+      [attr.id]="controlId()"
       [attr.name]="group.resolvedName()"
       [attr.value]="value()"
       [attr.aria-describedby]="describedBy()"
@@ -87,7 +86,7 @@ function activationReason(event: Event): RadioGroupSelectionReason {
     <span data-part="indicator" data-part-indicator=""
       ><span slIcon><svg slGlyph name="dot"></svg></span
     ></span>
-    <label data-part="label" data-part-label="" [attr.for]="controlId"><ng-content /></label>
+    <label data-part="label" data-part-label="" [attr.for]="controlId()"><ng-content /></label>
     <ng-content select="[slRadioDescription]" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -113,13 +112,14 @@ export class SlRadio implements SlRadioGroupItem {
    */
   readonly group = inject(SlRadioGroup);
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectForwarded('id');
   private readonly writtenDescribedBy = injectForwarded('aria-describedby');
   private readonly element = viewChild.required<ElementRef<HTMLInputElement>>('control');
   private readonly description = contentChild(SlRadioDescription, { descendants: true });
 
+  private readonly generatedId = inject(SlRadioGroupIdFactory).next();
   /** The identifier the label points at. A consumer's own wins. */
-  readonly controlId = this.writtenId ?? inject(SlRadioGroupIdFactory).next();
+  readonly controlId = computed(() => this.writtenId() ?? this.generatedId);
 
   readonly checked = computed(() => this.group.holds(this.value()));
 

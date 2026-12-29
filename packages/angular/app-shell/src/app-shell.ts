@@ -28,7 +28,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -37,6 +36,7 @@ import {
   untracked,
   viewChild,
   ViewEncapsulation,
+  Signal,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
@@ -119,7 +119,7 @@ let nextId = 0;
   template: `@if (skipTargets().length > 0) {
       <div data-part="skip" data-part-skip="">
         @for (target of skipTargets(); track target.href) {
-          <a [href]="'#' + target.href" (click)="target.href === mainId && focusMain()">{{
+          <a [href]="'#' + target.href" (click)="target.href === mainId() && focusMain()">{{
             target.label
           }}</a>
         }
@@ -240,9 +240,11 @@ export class SlAppShell {
    * produces two.
    */
   private readonly seq = (nextId += 1);
-  readonly navId = `slotted-app-shell-${this.seq}-nav`;
-  readonly mainId = `slotted-app-shell-${this.seq}-main`;
-  readonly asideId = `slotted-app-shell-${this.seq}-aside`;
+  readonly regionIds = {
+    nav: `slotted-app-shell-${this.seq}-nav`,
+    main: `slotted-app-shell-${this.seq}-main`,
+    aside: `slotted-app-shell-${this.seq}-aside`,
+  };
   readonly toggleId = `slotted-app-shell-${this.seq}-toggle`;
   readonly asideToggleId = `slotted-app-shell-${this.seq}-aside-toggle`;
 
@@ -265,11 +267,15 @@ export class SlAppShell {
     toggle: null,
   };
 
-  private readonly regions = signal<{ nav: boolean; main: boolean; aside: boolean }>({
-    nav: false,
-    main: false,
-    aside: false,
+  /** The id each region on the page carries: the application's own when it writes one. */
+  private readonly regions = signal<Record<'nav' | 'main' | 'aside', Signal<string> | null>>({
+    nav: null,
+    main: null,
+    aside: null,
   });
+  readonly navId = computed(() => this.regions().nav?.() ?? this.regionIds.nav);
+  readonly mainId = computed(() => this.regions().main?.() ?? this.regionIds.main);
+  readonly asideId = computed(() => this.regions().aside?.() ?? this.regionIds.aside);
 
   readonly resolvedPrimary = computed(() => this.primary() ?? this.defaults.primary);
   readonly resolvedCanvas = computed(() => this.canvas() ?? this.defaults.canvas);
@@ -287,7 +293,8 @@ export class SlAppShell {
     return narrow || this.cramped() ? 'overlay' : 'inline';
   });
   readonly asideOverlay = computed(
-    () => this.resolvedAsideMode() === 'overlay' && this.asideOpen() && this.regions().aside,
+    () =>
+      this.resolvedAsideMode() === 'overlay' && this.asideOpen() && this.regions().aside !== null,
   );
   readonly resolvedCollapsedTo = computed(() => this.collapsedTo() ?? this.defaults.collapsedTo);
   readonly resolvedScroll = computed(() => this.scroll() ?? this.defaults.scroll);
@@ -324,7 +331,7 @@ export class SlAppShell {
    * layer and no veil. The regions register in their constructors, so the
    * first render already knows which of them are written.
    */
-  readonly navShownOpen = computed(() => this.navOpen() && this.regions().nav);
+  readonly navShownOpen = computed(() => this.navOpen() && this.regions().nav !== null);
   readonly overlay = computed(() => this.resolvedMode() === 'overlay' && this.navShownOpen());
 
   /**
@@ -347,11 +354,11 @@ export class SlAppShell {
   protected readonly skipTargets = computed(() => {
     const regions = this.regions();
     const targets: { href: string; label: string }[] = [];
-    if (regions.main) targets.push({ href: this.mainId, label: this.t('skipToMain') });
-    if (regions.nav) targets.push({ href: this.navId, label: this.t('skipToNav') });
+    if (regions.main) targets.push({ href: this.mainId(), label: this.t('skipToMain') });
+    if (regions.nav) targets.push({ href: this.navId(), label: this.t('skipToNav') });
     /* A link to a pane the reader closed is a dead destination. */
     if (regions.aside && this.asideOpen()) {
-      targets.push({ href: this.asideId, label: this.t('skipToAside') });
+      targets.push({ href: this.asideId(), label: this.t('skipToAside') });
     }
     return targets;
   });
@@ -616,9 +623,10 @@ export class SlAppShell {
   }
 
   /** A region says it exists, so a skip link is never written to a target nobody rendered. */
-  registerRegion(region: 'nav' | 'main' | 'aside'): () => void {
-    this.regions.update((current) => ({ ...current, [region]: true }));
-    return () => this.regions.update((current) => ({ ...current, [region]: false }));
+  registerRegion(region: 'nav' | 'main' | 'aside', id: Signal<string>): () => void {
+    this.regions.update((current) => ({ ...current, [region]: id }));
+
+    return () => this.regions.update((current) => ({ ...current, [region]: null }));
   }
 
   /** Asks to move the region, carrying the reason and the originating event. */
@@ -783,20 +791,20 @@ export class SlAppShellActions {}
   host: {
     'data-part': 'nav',
     'data-part-nav': '',
-    '[attr.id]': 'elementId',
+    '[attr.id]': 'elementId()',
     '[attr.aria-label]': 'label()',
   },
 })
 export class SlAppShellNav {
   private readonly shell = attach('nav');
   private readonly written = injectWritten('aria-label');
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
 
-  protected readonly elementId = this.writtenId ?? this.shell.navId;
+  protected readonly elementId = computed(() => this.writtenId() ?? this.shell.regionIds.nav);
   protected readonly label = computed(() => this.written() ?? this.shell.t('nav'));
 
   constructor() {
-    const remove = this.shell.registerRegion('nav');
+    const remove = this.shell.registerRegion('nav', this.elementId);
     inject(DestroyRef).onDestroy(remove);
   }
 }
@@ -868,23 +876,26 @@ export class SlAppShellNavFooter {}
   selector: 'main[slAppShellMain]',
   standalone: true,
   exportAs: 'slAppShellMain',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'main',
     'data-part-main': '',
-    '[attr.id]': 'elementId',
+    '[attr.id]': 'elementId()',
     '[attr.aria-busy]': 'busy()',
   },
 })
 export class SlAppShellMain {
   private readonly shell = attach('main');
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  protected readonly elementId = this.writtenId ?? this.shell.mainId;
+  private readonly writtenId = injectWritten('id');
+  protected readonly elementId = computed(() => this.writtenId() ?? this.shell.regionIds.main);
   /** The wait on this region's edge; an `aria-busy` the consumer wrote wins. */
-  private readonly writtenBusy = inject(new HostAttributeToken('aria-busy'), { optional: true });
-  protected readonly busy = computed(() => this.writtenBusy ?? (this.shell.busy() ? 'true' : null));
+  private readonly writtenBusy = injectWritten('aria-busy');
+  protected readonly busy = computed(
+    () => this.writtenBusy() ?? (this.shell.busy() ? 'true' : null),
+  );
 
   constructor() {
-    const remove = this.shell.registerRegion('main');
+    const remove = this.shell.registerRegion('main', this.elementId);
     inject(DestroyRef).onDestroy(remove);
   }
 }
@@ -977,7 +988,7 @@ export class SlAppShellProgress {
   host: {
     'data-part': 'aside',
     'data-part-aside': '',
-    '[attr.id]': 'elementId',
+    '[attr.id]': 'elementId()',
     '[attr.aria-label]': 'label()',
     '[attr.data-open]': "shell.asideOpen() ? '' : null",
     '[style.--slotted-app-shell-aside-extent]': 'extentLength()',
@@ -986,8 +997,8 @@ export class SlAppShellProgress {
 export class SlAppShellAside {
   protected readonly shell = attach('aside');
   private readonly written = injectWritten('aria-label');
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  protected readonly elementId = this.writtenId ?? this.shell.asideId;
+  private readonly writtenId = injectWritten('id');
+  protected readonly elementId = computed(() => this.writtenId() ?? this.shell.regionIds.aside);
   protected readonly label = computed(() => this.written() ?? this.shell.t('aside'));
   /* The extent as the column's width: a fraction of the shell in `cqi`, which
      the stylesheet reads in the column alone. */
@@ -997,7 +1008,7 @@ export class SlAppShellAside {
   });
 
   constructor() {
-    const remove = this.shell.registerRegion('aside');
+    const remove = this.shell.registerRegion('aside', this.elementId);
     inject(DestroyRef).onDestroy(remove);
   }
 }
@@ -1084,7 +1095,7 @@ const TAP_SLOP_PX = 3;
     role: 'separator',
     tabindex: '0',
     'aria-orientation': 'vertical',
-    '[attr.aria-controls]': 'shell.asideId',
+    '[attr.aria-controls]': 'shell.asideId()',
     '[attr.aria-label]': 'label()',
     '[attr.aria-valuemin]': 'percent(shell.asideBounds().min)',
     '[attr.aria-valuemax]': 'percent(shell.asideBounds().max)',
@@ -1277,8 +1288,8 @@ export class SlAppShellAsideFooter {}
     'data-part': 'aside-toggle',
     'data-part-aside-toggle': '',
     type: 'button',
-    '[attr.id]': 'elementId',
-    '[attr.aria-controls]': 'controls',
+    '[attr.id]': 'elementId()',
+    '[attr.aria-controls]': 'controls()',
     '[attr.aria-expanded]': 'shell.asideOpen()',
     '[attr.aria-label]': 'label()',
     '(click)': 'press($event)',
@@ -1287,13 +1298,11 @@ export class SlAppShellAsideFooter {}
 export class SlAppShellAsideToggle {
   protected readonly shell = attach('asideToggle');
   private readonly written = injectWritten('aria-label');
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenControls = inject(new HostAttributeToken('aria-controls'), {
-    optional: true,
-  });
+  private readonly writtenId = injectWritten('id');
+  private readonly writtenControls = injectWritten('aria-controls');
 
-  protected readonly elementId = this.writtenId ?? this.shell.asideToggleId;
-  protected readonly controls = this.writtenControls ?? this.shell.asideId;
+  protected readonly elementId = computed(() => this.writtenId() ?? this.shell.asideToggleId);
+  protected readonly controls = computed(() => this.writtenControls() ?? this.shell.asideId());
   protected readonly label = computed(() => {
     const written = this.written();
     if (written !== null) return written;
@@ -1342,8 +1351,8 @@ export class SlAppShellFooter {
     'data-part': 'nav-toggle',
     'data-part-nav-toggle': '',
     type: 'button',
-    '[attr.id]': 'elementId',
-    '[attr.aria-controls]': 'controls',
+    '[attr.id]': 'elementId()',
+    '[attr.aria-controls]': 'controls()',
     '[attr.aria-expanded]': 'shell.navOpen()',
     '[attr.aria-label]': 'label()',
     '(click)': 'press($event)',
@@ -1352,13 +1361,11 @@ export class SlAppShellFooter {
 export class SlAppShellNavToggle {
   protected readonly shell = attach('toggle');
   private readonly written = injectWritten('aria-label');
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenControls = inject(new HostAttributeToken('aria-controls'), {
-    optional: true,
-  });
+  private readonly writtenId = injectWritten('id');
+  private readonly writtenControls = injectWritten('aria-controls');
 
-  protected readonly elementId = this.writtenId ?? this.shell.toggleId;
-  protected readonly controls = this.writtenControls ?? this.shell.navId;
+  protected readonly elementId = computed(() => this.writtenId() ?? this.shell.toggleId);
+  protected readonly controls = computed(() => this.writtenControls() ?? this.shell.navId());
   protected readonly label = computed(() => {
     const written = this.written();
     if (written !== null) return written;

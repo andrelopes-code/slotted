@@ -11,6 +11,7 @@ import {
   inject,
   ViewEncapsulation,
 } from '@angular/core';
+import {} from '@slotted/angular/host';
 
 import { SlHoverCard } from './hover-card';
 

@@ -13,11 +13,11 @@ import {
   forwardRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
   ViewEncapsulation,
+  Signal,
 } from '@angular/core';
 
 import {
@@ -130,16 +130,20 @@ export class SlNavigationMenuItem implements NavigationMenuSection {
     '[attr.aria-expanded]': 'section.open()',
     '[attr.data-open]': "section.open() ? '' : null",
     '[attr.data-current]': "section.hasCurrent() ? '' : null",
-    '[attr.disabled]': "section.disabled() ? '' : null",
+    '[attr.disabled]': "off() ? '' : null",
     '(pointerenter)': 'onPointerEnter($event)',
   },
 })
 export class SlNavigationMenuTriggerWiring implements AfterViewInit {
+  /** Turns the trigger off while the entry around it stays available. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly section = inject(NAVIGATION_MENU_SECTION);
   private readonly navigation = inject(SlNavigationMenu);
+  protected readonly off = computed(() => this.disabled() || this.section.disabled());
 
   /**
    * After the view, so a `(click)` the consumer writes on the element runs
@@ -154,7 +158,7 @@ export class SlNavigationMenuTriggerWiring implements AfterViewInit {
   }
 
   protected onClick(event: MouseEvent) {
-    if (event.defaultPrevented || this.section.disabled()) return;
+    if (event.defaultPrevented || this.off()) return;
     this.navigation.request(
       this.section.open() ? null : this.section.value(),
       activationReason(event),
@@ -163,7 +167,7 @@ export class SlNavigationMenuTriggerWiring implements AfterViewInit {
   }
 
   protected onPointerEnter(event: PointerEvent) {
-    if (event.defaultPrevented || this.section.disabled()) return;
+    if (event.defaultPrevented || this.off()) return;
     /* A trigger another family moved out of the row — into an overflow panel —
        opens on a press, never on a resting pointer. */
     if (!this.navigation.host.contains(event.currentTarget as Node)) return;
@@ -189,7 +193,7 @@ export class SlNavigationMenuTriggerWiring implements AfterViewInit {
   styleUrl: '../../../styles/src/navigation-menu/navigation-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  hostDirectives: [SlNavigationMenuTriggerWiring],
+  hostDirectives: [{ directive: SlNavigationMenuTriggerWiring, inputs: ['disabled'] }],
 })
 export class SlNavigationMenuTrigger {
   private readonly navigation = inject(SlNavigationMenu);
@@ -257,6 +261,7 @@ export class SlNavigationMenuContent {
   selector: 'a[slNavigationMenuLink]',
   standalone: true,
   exportAs: 'slNavigationMenuLink',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'link',
     'data-part-link': '',
@@ -284,14 +289,12 @@ export class SlNavigationMenuLink implements AfterViewInit {
   private readonly navigation = inject(SlNavigationMenu);
   private readonly item = inject(NAVIGATION_MENU_SECTION, { optional: true });
   private readonly inPanel = inject(NAVIGATION_MENU_PANEL, { optional: true }) === true;
-  private readonly writtenCurrent = inject(new HostAttributeToken('aria-current'), {
-    optional: true,
-  });
+  private readonly writtenCurrent = injectWritten('aria-current');
 
   readonly resolvedCurrent = computed(() => {
     const stated = this.current();
     if (stated !== undefined) return stated;
-    return this.writtenCurrent !== null && this.writtenCurrent !== 'false';
+    return this.writtenCurrent() !== null && this.writtenCurrent() !== 'false';
   });
 
   constructor() {
@@ -343,25 +346,31 @@ export class SlNavigationMenuLinks {}
     'data-part': 'group',
     'data-part-group': '',
     role: 'group',
-    '[attr.aria-labelledby]': 'labelledBy() ?? labelId',
+    '[attr.aria-labelledby]': 'labelledBy() ?? label()?.() ?? labelId',
   },
 })
 export class SlNavigationMenuGroup {
   readonly labelId = `${inject(SlNavigationMenuIdFactory).next()}-group-label`;
   protected readonly labelledBy = injectWritten('aria-labelledby');
+  /** The id the group's title carries, once it is on the page. */
+  readonly label = signal<Signal<string | null> | null>(null);
 }
 
 /** The group's title. */
 @Directive({
   selector: '[slNavigationMenuGroupLabel]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
-  host: { 'data-part': 'group-label', 'data-part-group-label': '', '[attr.id]': 'id' },
+  host: { 'data-part': 'group-label', 'data-part-group-label': '', '[attr.id]': 'id()' },
 })
 export class SlNavigationMenuGroupLabel {
-  protected readonly id =
-    inject(new HostAttributeToken('id'), { optional: true }) ??
-    inject(SlNavigationMenuGroup, { optional: true })?.labelId ??
-    null;
+  private readonly group = inject(SlNavigationMenuGroup, { optional: true });
+  private readonly writtenId = injectWritten('id');
+  protected readonly id = computed(() => this.writtenId() ?? this.group?.labelId ?? null);
+
+  constructor() {
+    this.group?.label.set(this.id);
+  }
 }
 
 /** The panel's last row, under a rule: the consumer's call to action. */

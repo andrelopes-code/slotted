@@ -60,17 +60,16 @@ export class SlDivider {
   readonly orientation = input<DividerOrientation>('horizontal');
 
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
-  /** Read before the host bindings run: one that resolves to `null` removes the attribute. */
-  private readonly ownRole = this.element.getAttribute('role');
+  private readonly writtenRole = injectWritten('role');
   private readonly writtenLabel = injectWritten('aria-label');
   private readonly rendersOwnRule = this.element.tagName === 'HR';
 
   protected readonly labelled = computed(() => this.label() !== undefined);
 
   readonly role = computed(() => {
-    if (this.ownRole !== null) return this.ownRole;
-    if (this.decorative()) return 'none';
-    return this.rendersOwnRule ? null : 'separator';
+    if (this.decorative()) return this.writtenRole() ?? 'none';
+
+    return this.writtenRole() ?? (this.rendersOwnRule ? null : 'separator');
   });
 
   /* A rule that is decoration has no name to give: role="none" prohibits one. */

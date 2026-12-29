@@ -9,7 +9,6 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -161,7 +160,7 @@ export class SlSavedViewsPart {
     'data-ui-saved-views': '',
     'data-part': 'root',
     'data-part-root': '',
-    '[attr.role]': 'role',
+    '[attr.role]': "role() ?? 'group'",
     '[attr.aria-label]': 'resolvedLabel()',
     '[attr.data-modified]': 'modified() ? "" : null',
     '[attr.data-open]': 'isOpen() ? "" : null',
@@ -448,7 +447,7 @@ export class SlSavedViews {
 
   private readonly injector = inject(Injector);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
-  protected readonly role = inject(new HostAttributeToken('role'), { optional: true }) ?? 'group';
+  protected readonly role = injectWritten('role');
   protected readonly writtenLabel = injectWritten('aria-label');
   readonly panelId = `${inject(SlSavedViewsIdFactory).next()}-panel`;
 

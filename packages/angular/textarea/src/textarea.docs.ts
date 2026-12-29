@@ -358,7 +358,7 @@ export const ANGULAR_TEXTAREA_DOCS = {
     accessibility: [
       'The WAI-ARIA Authoring Practices define no pattern for a multi-line text control. Textarea follows the HTML specification for the element and the ARIA textbox role, whose aria-multiline the native element supplies.',
       'Inside a field, the textarea takes its accessible name from the field’s label, whose for attribute points at the identifier the field generates. aria-describedby lists any value you write first, then the ones the field adds: help, description, count and error.',
-      'A required field sets aria-required, not the native required. Every value you write on the element (id, aria-describedby, aria-invalid, aria-required and readonly) is read before the host bindings compute and is never overwritten, although an Angular host binding otherwise wins over a static attribute.',
+      'A required field sets aria-required, not the native required. Every value you write on the element (id, aria-describedby, aria-invalid, aria-required and readonly) is kept, static or bound.',
       'Enter adds a line and never submits the form. WAI-ARIA describes this as the difference between a single-line and a multi-line text control, and a comment box that submitted on Enter would lose what was being written.',
       'Tab moves focus out of the textarea. No key is bound, so no shortcut holds keyboard focus inside it.',
       'Growth with the content is CSS, not script: the textarea takes its new height with no animation, so a screen reader announces nothing and a reader who asked for reduced motion sees no movement.',

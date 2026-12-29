@@ -353,7 +353,7 @@ const ratingComposition = apiRows([
     'string',
     '—',
     'the host element',
-    'Static attributes the consumer writes are read before the host bindings; aria-describedby is merged with the field’s description and error',
+    'An attribute the consumer writes, static or bound, is kept; aria-describedby is merged with the field’s description and error',
   ],
 ]);
 
@@ -544,7 +544,7 @@ const displayApi = apiRows([
 
 const displayAccessibility = [
   'The display is one image, role="img", named by its whole value and its count: "Rated 4.6 out of 5, 1,284 ratings". The stars, the number and the count inside it are aria-hidden, so a screen reader hears one sentence rather than five images and two numbers.',
-  'A name the consumer writes as a static aria-label wins, which is how a histogram row says "divided opinions" as well as the mean.',
+  'A name the consumer writes as aria-label wins, which is how a histogram row says "divided opinions" as well as the mean.',
   'The number is always written beside the stars unless showValue is false, because a lit share of a star is not a readable quantity for anyone, at any contrast.',
 ];
 

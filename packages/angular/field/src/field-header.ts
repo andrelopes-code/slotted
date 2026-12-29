@@ -8,7 +8,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
@@ -101,6 +100,7 @@ export class SlFieldHeader {
   selector: '[slFieldIndicator]',
   standalone: true,
   exportAs: 'slFieldIndicator',
+  hostDirectives: [SlWrittenAttributes],
   providers: [{ provide: SlFieldIndicatorSlot, useExisting: forwardRef(() => SlFieldIndicator) }],
   host: {
     'data-part': 'indicator',
@@ -110,9 +110,13 @@ export class SlFieldHeader {
 })
 export class SlFieldIndicator {
   private readonly field = inject(SlField);
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
 
-  protected readonly indicatorId = computed(() => this.writtenId ?? this.field.ids().indicator);
+  protected readonly indicatorId = computed(() => this.writtenId() ?? this.field.ids().indicator);
+
+  constructor() {
+    this.field.carry('indicator', this.writtenId);
+  }
 }
 
 /**

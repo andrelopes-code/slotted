@@ -35,7 +35,7 @@ import { SlTagToggle } from './tag-toggle';
     </span>
 
     <span slTag id="navigating" [disabled]="disabled()">
-      <a slTagBody id="destination" href="/equipes">#plataforma</a>
+      <a slTagBody id="destination" [href]="href()">#plataforma</a>
     </span>
 
     <span slTag id="toggling">
@@ -73,6 +73,7 @@ import { SlTagToggle } from './tag-toggle';
 })
 class Host {
   readonly tone = signal<TagTone | undefined>(undefined);
+  readonly href = signal('/equipes');
   readonly disabled = signal(false);
   readonly selected = signal<boolean | undefined>(false);
   readonly removals: TagRemoveRequest[] = [];
@@ -226,6 +227,20 @@ describe('SlTagBody', () => {
     host.disabled.set(false);
     fixture.detectChanges();
     expect(byId('destination').getAttribute('href')).toBe('/equipes');
+  });
+
+  it('gives back the address the page wrote while the chip was unavailable', () => {
+    const { byId, fixture, host } = mount();
+
+    host.disabled.set(true);
+    fixture.detectChanges();
+    host.href.set('/equipes/2');
+    fixture.detectChanges();
+    expect(byId('destination').hasAttribute('href')).toBe(false);
+
+    host.disabled.set(false);
+    fixture.detectChanges();
+    expect(byId('destination').getAttribute('href')).toBe('/equipes/2');
   });
 });
 

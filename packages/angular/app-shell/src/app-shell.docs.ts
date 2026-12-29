@@ -860,7 +860,7 @@ export const ANGULAR_APP_SHELL_DOCS = {
         'attribute',
         '—',
         'slAppShellNav, slAppShellMain, slAppShellAside, slAppShellNavToggle, slAppShellAsideToggle',
-        'The value you write replaces the one the shell gives the part. An aria-label can be bound, and follows a translation as it changes; an id and an aria-controls are read once, from the template.',
+        'The value you write replaces the one the shell gives the part. Each can be static or bound: a name follows a translation as it changes, and the skip links and the toggles follow an id.',
       ],
       [
         'setPortalContainer',

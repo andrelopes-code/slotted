@@ -16,6 +16,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { SlMenu } from '@slotted/angular/menu';
 
 import { injectContextMenuDefaults } from './context-menu-defaults';
@@ -72,6 +73,7 @@ const KEYBOARD_ECHO = 300;
   selector: '[slContextMenuTriggerFor]',
   standalone: true,
   exportAs: 'slContextMenuTrigger',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content />',
   styleUrl: '../../../styles/src/context-menu/context-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,13 +114,13 @@ export class SlContextMenuTrigger {
    */
   private readonly writtenUi = inject(new HostAttributeToken('data-ui'), { optional: true });
   private readonly writtenPart = inject(new HostAttributeToken('data-part'), { optional: true });
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
 
   protected readonly ui = hostSelectorKey(this.element, 'ui', this.writtenUi ?? 'context-menu');
   protected readonly part = hostSelectorKey(this.element, 'part', this.writtenPart ?? 'root');
   /** The menu names its surface after this element unless given `aria-label`. */
   protected get id(): string {
-    return this.writtenId ?? this.menu().triggerId;
+    return this.writtenId() ?? this.menu().triggerId;
   }
 
   protected readonly pressed = signal(false);

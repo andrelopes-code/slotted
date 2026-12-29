@@ -3,10 +3,10 @@ import {
   Component,
   computed,
   Directive,
-  HostAttributeToken,
   inject,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { SlSkeleton } from '@slotted/angular/skeleton';
 import { SPARKLINE_DEFAULTS_TOKEN } from '@slotted/angular/sparkline';
 
@@ -30,15 +30,20 @@ export class SlStatCardHeader {}
   selector: '[slStatCardLabel]',
   standalone: true,
   exportAs: 'slStatCardLabel',
+  hostDirectives: [SlWrittenAttributes],
   template: '<span data-part="label-text" data-part-label-text=""><ng-content /></span>',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { 'data-part': 'label', 'data-part-label': '', '[attr.id]': 'id' },
+  host: { 'data-part': 'label', 'data-part-label': '', '[attr.id]': 'id()' },
 })
 export class SlStatCardLabel {
   private readonly card = inject(SlStatCard);
-  private readonly ownId = inject(new HostAttributeToken('id'), { optional: true });
-  readonly id = this.ownId ?? this.card.labelId;
+  private readonly ownId = injectWritten('id');
+  readonly id = computed(() => this.ownId() ?? this.card.labelId);
+
+  constructor() {
+    this.card.label.set(this.id);
+  }
 }
 
 /** A slot beside the name for a badge or a status indicator. */

@@ -327,7 +327,7 @@ export const ANGULAR_SKELETON_DOCS = {
     ]),
     accessibility: [
       'Every placeholder carries aria-hidden="true" and inert while it is painted. Reading out the absence of something is noise, and focus must not fall into content that is not ready — a covered button is unreachable rather than reachable and useless.',
-      'An aria-hidden you wrote on your own element is read once through HostAttributeToken and kept, so a placeholder that has to stay announced can be. The host binding never writes over a static attribute.',
+      'An aria-hidden you wrote on your own element is kept, static or bound, so a placeholder that has to stay announced can be.',
       'The region carries aria-busy="true" while it waits, which is the platform’s own answer: ARIA 1.2 asks an author to set it on the container before the first change and clear it when the last change is complete. The ARIA Authoring Practices Guide has no pattern for a skeleton.',
       'One region is one announcement. A visually-hidden role="status" holds the label while waiting and is emptied afterwards, and emptying a live region announces nothing, so twelve placeholders do not become twelve messages. loadedLabel opts into a second.',
       'Under prefers-reduced-motion the loop stops rather than shortening: an infinite animation that hurries is still moving. animation="none", set once through the provider, is the author-side mechanism WCAG 2.2 SC 2.2.2 asks for.',

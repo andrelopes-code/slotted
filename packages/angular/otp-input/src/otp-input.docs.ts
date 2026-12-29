@@ -449,7 +449,7 @@ export const ANGULAR_OTP_INPUT_DOCS = {
         'string',
         'one-time-code',
         'slOtpInputControl',
-        'The element’s own attribute, read before the host binding computes; unwritten, the token that asks the keyboard for the code it just received',
+        'The element’s own attribute, static or bound; unwritten, the token that asks the keyboard for the code it just received',
       ],
     ]),
     composition: apiRows([
@@ -465,7 +465,7 @@ export const ANGULAR_OTP_INPUT_DOCS = {
         'attribute selector',
         '—',
         'the consumer’s input',
-        'The control is the consumer’s own input, so every native attribute is written where it belongs and read before the host bindings compute. It injects the frame without optional: an input written outside one fails at construction',
+        'The control is the consumer’s own input, so every native attribute is written where it belongs and kept. It injects the frame without optional: an input written outside one fails at construction',
       ],
       [
         'exportAs',

@@ -7,7 +7,6 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   ViewEncapsulation,
@@ -76,17 +75,18 @@ export class SlMessageTime {}
  */
 @Directive({
   selector: '[slMessageAuthor]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
-  host: { 'data-part': 'author', 'data-part-author': '', '[attr.id]': 'id' },
+  host: { 'data-part': 'author', 'data-part-author': '', '[attr.id]': 'id()' },
 })
 export class SlMessageAuthor {
   private readonly owner = message();
-  protected readonly id =
-    inject(new HostAttributeToken('id'), { optional: true }) ?? this.owner.authorId;
+  private readonly writtenId = injectWritten('id');
+  protected readonly id = computed(() => this.writtenId() ?? this.owner.authorId);
 
   constructor() {
-    this.owner.registerAuthor(true);
-    inject(DestroyRef).onDestroy(() => this.owner.registerAuthor(false));
+    this.owner.registerAuthor(this.id);
+    inject(DestroyRef).onDestroy(() => this.owner.registerAuthor(null));
   }
 }
 

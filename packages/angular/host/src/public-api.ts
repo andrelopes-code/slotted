@@ -1,1 +1,6 @@
-export { injectForwarded, injectWritten, SlWrittenAttributes } from './written-attributes';
+export {
+  injectForwarded,
+  injectWritten,
+  SlWrittenAttributes,
+  withholdWritten,
+} from './written-attributes';

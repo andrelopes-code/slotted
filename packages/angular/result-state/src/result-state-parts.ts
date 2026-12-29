@@ -3,10 +3,10 @@ import {
   Component,
   computed,
   Directive,
-  HostAttributeToken,
   inject,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { SlResultState } from './result-state';
 import type { ResultStateLive } from './result-state-defaults';
@@ -64,26 +64,27 @@ export class SlResultStateContent {
   selector: '[slResultStateTitle]',
   standalone: true,
   exportAs: 'slResultStateTitle',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content />',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     'data-part': 'title',
     'data-part-title': '',
-    '[attr.id]': 'id',
+    '[attr.id]': 'id()',
   },
 })
 export class SlResultStateTitle {
   protected readonly region = inject(SlResultState);
 
+  private readonly writtenId = injectWritten('id');
+
   /**
    * The family's identifier, unless the page wrote one of its own — a skip
-   * target, an anchor. Reading it before the host binding writes over it is
-   * what keeps the consumer's attribute alive, and telling the box which
-   * identifier won is what keeps `aria-labelledby` pointing at an element that
-   * exists.
+   * target, an anchor. The box follows it, so its `aria-labelledby` points at
+   * an element that exists.
    */
-  readonly id = inject(new HostAttributeToken('id'), { optional: true }) ?? this.region.titleId;
+  readonly id = computed(() => this.writtenId() ?? this.region.titleId);
 
   constructor() {
     this.region.registerTitle(this.id);

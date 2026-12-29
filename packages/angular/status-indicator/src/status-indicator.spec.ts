@@ -167,9 +167,8 @@ describe('SlStatusIndicator', () => {
     });
 
     /**
-     * Read once through `HostAttributeToken`, before the host binding writes
-     * one. A consumer's own role survives, which is the rule `frameworks.md`
-     * states for every static attribute a family writes over.
+     * A consumer's own role survives, which is the rule `frameworks.md` states
+     * for every attribute a family writes over.
      */
     it('never replaces a role the consumer wrote', () => {
       const fixture = renderTemplate(

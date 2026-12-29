@@ -6,7 +6,6 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   viewChild,
@@ -73,7 +72,7 @@ function activationReason(event: Event): SegmentedControlSelectionReason {
       data-part="control"
       data-part-control=""
       type="radio"
-      [attr.id]="controlId"
+      [attr.id]="controlId()"
       [attr.name]="control_.resolvedName()"
       [attr.value]="value()"
       [attr.aria-label]="ariaLabel()"
@@ -112,7 +111,7 @@ export class SlSegment implements SlSegmentedControlSegment {
    */
   readonly control_ = inject(SlSegmentedControl);
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectForwarded('id');
   /**
    * Read from the host and written onto the radio: the name of a segment whose
    * mark is its whole content belongs to the control that holds the focus, and
@@ -122,8 +121,9 @@ export class SlSegment implements SlSegmentedControlSegment {
   protected readonly writtenDescribedBy = injectForwarded('aria-describedby');
   private readonly element = viewChild.required<ElementRef<HTMLInputElement>>('control');
 
+  private readonly generatedId = inject(SlSegmentedControlIdFactory).next();
   /** The identifier the radio carries. A consumer's own wins. */
-  readonly controlId = this.writtenId ?? inject(SlSegmentedControlIdFactory).next();
+  readonly controlId = computed(() => this.writtenId() ?? this.generatedId);
 
   readonly checked = computed(() => this.control_.holds(this.value()));
   readonly resolvedDisabled = computed(() => this.disabled() ?? this.control_.resolvedDisabled());

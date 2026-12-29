@@ -320,13 +320,7 @@ export const ANGULAR_TOGGLE_DOCS = {
         'an injector',
         'The two decisions an application takes once, at the root or on one route. A toggle that states either itself still wins.',
       ],
-      [
-        'type',
-        'string',
-        'button',
-        'slToggle',
-        'Read from the host with HostAttributeToken before the host binding writes, so a consumer’s own submit survives.',
-      ],
+      ['type', 'string', 'button', 'slToggle', 'One the consumer writes, such as submit, is kept.'],
     ]),
     accessibility: [
       'The APG Button pattern’s toggle button (w3.org/WAI/ARIA/apg/patterns/button/): a native button with aria-pressed, and no navigation pattern around it — a single control has no arrows of its own.',

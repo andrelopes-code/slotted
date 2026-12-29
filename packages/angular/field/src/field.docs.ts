@@ -85,7 +85,7 @@ const anatomy: AnatomyRow[] = [
     element: 'the element carrying slFieldControl',
     required: false,
     purpose:
-      'A control Slotted does not ship. Slotted’s own controls inject SlField and need no directive. The field gives the control an identifier, a description, aria-invalid, aria-required, disabled and readonly, and overwrites nothing the consumer wrote: each written value is read with HostAttributeToken before the binding is computed.',
+      'A control Slotted does not ship. Slotted’s own controls inject SlField and need no directive. The field gives the control an identifier, a description, aria-invalid, aria-required, disabled and readonly, and overwrites nothing the consumer wrote: a value you write, static or bound, wins. An id you write on the control, the label, the counter or the indicator is the one the others point at.',
   },
   {
     part: 'counter',
@@ -318,7 +318,7 @@ export const ANGULAR_FIELD_DOCS = {
         'string',
         'generated',
         'slField',
-        'A static attribute, read with HostAttributeToken, that is the base of <id>-control, <id>-label, <id>-indicator, <id>-help, <id>-description, <id>-counter and <id>-error. When unset, an application-scoped factory generates it, so two applications in one server process do not collide.',
+        'The base of <id>-control, <id>-label, <id>-indicator, <id>-help, <id>-description, <id>-counter and <id>-error. When unset, an application-scoped factory generates it, so two applications in one server process do not collide.',
       ],
       [
         'slFieldHelp',
@@ -439,7 +439,7 @@ export const ANGULAR_FIELD_DOCS = {
     accessibility: [
       'No WAI-ARIA Authoring Practices pattern covers a field. Four sources cover it together: the Authoring Practices’ Providing Accessible Names and Descriptions practice (w3.org/WAI/ARIA/apg/practices/names-and-descriptions/) for the label and the description, the HTML specification for label[for] and fieldset[disabled], and WCAG 2.2 Understanding 3.3.1 Error Identification and 3.3.2 Labels or Instructions for the error and the help.',
       'The label is associated explicitly. The naming practice records that some combinations of assistive technology and browser do not treat the implicit form, a label wrapping its control, as an accessible name, so the field derives an identifier and points for at it instead of nesting.',
-      'slField writes aria-required, never the native required. The native attribute turns on browser constraint validation and changes how the form submits, which describing a field must not do as a side effect. To get it, write required on the control: every written attribute is read with HostAttributeToken before the binding that would replace it. disabled and readonly are native, because taking a control out of the tab order and out of submission is what those attributes mean.',
+      'slField writes aria-required, never the native required. The native attribute turns on browser constraint validation and changes how the form submits, which describing a field must not do as a side effect. To get it, write required on the control: an attribute you write, static or bound, is never replaced. disabled and readonly are native, because taking a control out of the tab order and out of submission is what those attributes mean.',
       'The accessible description is the indicator, the help, the description, the count and the error, in that order, whatever order the page writes them in. Each slot has one correct reading order, so the field states it instead of reading it from the DOM. The count is included so a counter is related to its control by identifier.',
       'The help, the indicator and the action stand beside the label, never inside it. HTML forbids labelable content such as a button inside a label other than the control it labels, and a press on it would reach the label and move focus to the control instead of opening the hint.',
       'The help is a toggletip. A tooltip alone opens on a touch screen only on a long press, because a tap triggers the element’s own action; the help button has no other action, so a press opens the hint and a second press closes it. The help text also sits in a hidden node inside the button, which describes the button and the control while the tooltip is closed, because a hidden element referenced directly still enters the description. The tooltip describes nothing, so the hint is never read twice.',

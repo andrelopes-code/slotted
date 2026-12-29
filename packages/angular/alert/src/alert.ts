@@ -11,7 +11,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -138,7 +137,7 @@ export class SlAlertIcon {}
     '[attr.data-live]': 'resolvedLive()',
     '[attr.data-open]': "isOpen() ? '' : null",
     '[attr.hidden]': "isOpen() ? null : ''",
-    '[attr.tabindex]': 'writtenTabIndex ?? -1',
+    '[attr.tabindex]': 'writtenTabIndex() ?? -1',
     '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelledBy()',
     '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
@@ -190,9 +189,7 @@ export class SlAlert {
   readonly t = injectMessages(alertMessages, this.messages);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** An explicit tab index the consumer wrote is never replaced by the family's. */
-  protected readonly writtenTabIndex = inject(new HostAttributeToken('tabindex'), {
-    optional: true,
-  });
+  protected readonly writtenTabIndex = injectWritten('tabindex');
 
   /** The identifier the title writes, and the box is named by. */
   readonly titleId = `${inject(SlAlertIdFactory).next()}-title`;

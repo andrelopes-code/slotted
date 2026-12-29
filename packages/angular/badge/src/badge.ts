@@ -4,11 +4,10 @@ import {
   Component,
   computed,
   contentChild,
-  HostAttributeToken,
-  inject,
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { formatCount, isOneFigure } from '@slotted/core/count';
 
@@ -48,6 +47,7 @@ const ROLE: Record<BadgeLive, string | null> = { off: null, polite: 'status', as
   selector: '[slBadge]',
   standalone: true,
   exportAs: 'slBadge',
+  hostDirectives: [SlWrittenAttributes],
   /**
    * The text has a box of its own so `text-box` can trim its line to the cap
    * and the baseline: a flex container's own text lives in an anonymous item no
@@ -120,14 +120,14 @@ export class SlBadge {
 
   private readonly defaults = injectBadgeDefaults();
   /** An explicit role the consumer wrote is never replaced by an inferred one. */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
   protected readonly resolvedTone = computed(() => this.tone() ?? this.defaults.tone);
   protected readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
   protected readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
   protected readonly resolvedShape = computed(() => this.shape() ?? this.defaults.shape);
 
-  protected readonly role = computed(() => this.writtenRole ?? ROLE[this.live()]);
+  protected readonly role = computed(() => this.writtenRole() ?? ROLE[this.live()]);
 
   private readonly counted = computed(() => {
     const count = this.count();

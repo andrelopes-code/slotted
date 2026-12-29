@@ -11,7 +11,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -97,7 +96,7 @@ export function activationReason(activation: { detail: number; isTrusted: boolea
       data-part-control=""
       type="checkbox"
       role="switch"
-      [attr.id]="controlId"
+      [attr.id]="controlId()"
       [attr.name]="name()"
       [attr.value]="value()"
       [attr.aria-describedby]="describedBy()"
@@ -118,9 +117,9 @@ export function activationReason(activation: { detail: number; isTrusted: boolea
           <span slIcon><svg slGlyph name="check"></svg></span>
         }</span
     ></span>
-    <label data-part="label" data-part-label="" [attr.for]="controlId"><ng-content /></label>
+    <label data-part="label" data-part-label="" [attr.for]="controlId()"><ng-content /></label>
     <ng-content select="[slSwitchDescription]" />
-    <span slVisuallyHidden role="status" [attr.id]="pendingId">{{ announcement() }}</span>`,
+    <span slVisuallyHidden role="status" [attr.id]="pendingId()">{{ announcement() }}</span>`,
   styleUrls: [
     '../../../styles/src/switch/switch.css',
     '../../../styles/src/loader-shape/loader-shape.css',
@@ -211,9 +210,9 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
   private readonly field = inject(SlField, { optional: true });
   private readonly defaults = injectSwitchDefaults();
   private readonly destroyRef = inject(DestroyRef);
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectForwarded('id');
   private readonly writtenDescribedBy = injectForwarded('aria-describedby');
-  private readonly writtenRequired = inject(new HostAttributeToken('required'), { optional: true });
+  private readonly writtenRequired = injectForwarded('required');
 
   private readonly control = viewChild.required<ElementRef<HTMLInputElement>>('control');
   private readonly description = contentChild(SlSwitchDescription, { descendants: true });
@@ -226,16 +225,18 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
   /** A form model owns the value, so a native reset takes the model's value. */
   private formBound = false;
 
+  private readonly generatedId = inject(SlSwitchIdFactory).next();
   /**
    * The identifier the label points at. A consumer's own wins, then the
    * field's: a field writes `for` at its label whether or not the control it
    * holds draws one, so a switch that kept its own identifier inside a field
    * would leave that label pointing at nothing.
    */
-  readonly controlId =
-    this.writtenId ?? this.field?.ids().control ?? inject(SlSwitchIdFactory).next();
+  readonly controlId = computed(
+    () => this.writtenId() ?? this.field?.ids().control ?? this.generatedId,
+  );
   /** The region the pending label is written into. */
-  readonly pendingId = `${this.controlId}-pending`;
+  readonly pendingId = computed(() => `${this.controlId()}-pending`);
 
   readonly checked = computed(() => this.checkedValue() ?? this.own());
 
@@ -264,7 +265,7 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
       this.writtenDescribedBy(),
       this.description()?.id,
       this.field?.describedBy(),
-      this.loading() ? this.pendingId : null,
+      this.loading() ? this.pendingId() : null,
     ].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
@@ -282,13 +283,15 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
     this.resolvedDisabled() === true ? '' : null,
   );
   /** The element's own attribute, passed through and never written by the family. */
-  protected readonly requiredAttribute = computed(() => this.writtenRequired ?? null);
+  protected readonly requiredAttribute = computed(() => this.writtenRequired() ?? null);
   /** Silence first, and the pending label only if the write is slow enough to notice. */
   protected readonly announcement = computed(() =>
     this.loading() && this.announced() ? this.t('loading') : '',
   );
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     effect((onCleanup) => {
       if (!this.loading()) {
         this.announced.set(false);

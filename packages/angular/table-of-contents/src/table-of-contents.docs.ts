@@ -510,7 +510,7 @@ export const ANGULAR_TABLE_OF_CONTENTS_DOCS = {
         'the host’s own attributes',
         '—',
         'the host',
-        'Every attribute written on the element stays. A name the consumer writes wins over the label and the messages, read through HostAttributeToken before the table of contents writes its own',
+        'Every attribute written on the element stays. A name the consumer writes wins over the label and the messages, static or bound',
       ],
     ]),
     accessibility: [

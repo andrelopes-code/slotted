@@ -303,7 +303,7 @@ export const ANGULAR_KBD_DOCS = {
         'kbd',
         '—',
         'slKbd, slShortcut',
-        'The directive is written on the consumer’s own kbd, so substituting the element is the default rather than a prop. Every static attribute on it survives the host bindings.',
+        'The directive is written on the consumer’s own kbd, so substituting the element is the default rather than a prop. Every attribute on it survives the host bindings.',
       ],
       [
         'exportAs',

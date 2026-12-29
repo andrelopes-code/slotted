@@ -5,7 +5,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -52,7 +51,7 @@ import { SlPromptComposerControl } from './prompt-composer-defaults';
     'data-part': 'input',
     'data-part-input': '',
     '[attr.id]': 'controlId()',
-    '[attr.dir]': "writtenDir ?? 'auto'",
+    '[attr.dir]': "writtenDir() ?? 'auto'",
     '[attr.rows]': 'rows()',
     '[attr.aria-describedby]': 'writtenDescribedBy() ?? describedBy()',
     '[attr.aria-invalid]': "resolvedInvalid() === true ? 'true' : null",
@@ -101,11 +100,9 @@ export class SlPromptComposerInput
   private readonly element: HTMLTextAreaElement = inject(ElementRef).nativeElement;
   private readonly composer = inject(SlPromptComposer);
   protected readonly field = inject(SlField, { optional: true });
-  protected readonly writtenDir = inject(new HostAttributeToken('dir'), { optional: true });
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenMaxLength = inject(new HostAttributeToken('maxlength'), {
-    optional: true,
-  });
+  protected readonly writtenDir = injectWritten('dir');
+  private readonly writtenId = injectWritten('id');
+  private readonly writtenMaxLength = injectWritten('maxlength');
 
   private readonly mirror = signal('');
   private readonly formDisabled = signal<boolean | undefined>(undefined);
@@ -120,11 +117,13 @@ export class SlPromptComposerInput
   readonly resolvedInvalid = computed(() => this.invalid() ?? this.field?.invalid());
 
   protected readonly controlId = computed(
-    () => this.writtenId ?? this.field?.ids().control ?? null,
+    () => this.writtenId() ?? this.field?.ids().control ?? null,
   );
   protected readonly describedBy = computed(() => this.field?.describedBy() || null);
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     effect(() => {
       const next = this.value();
       if (next === undefined || next === this.element.value) return;
@@ -138,7 +137,7 @@ export class SlPromptComposerInput
         this.field.setCount(undefined);
         return;
       }
-      const max = this.writtenMaxLength === null ? undefined : Number(this.writtenMaxLength);
+      const max = this.writtenMaxLength() === null ? undefined : Number(this.writtenMaxLength());
       this.field.setCount({ length: this.mirror().length, max });
     });
   }

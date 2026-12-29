@@ -10,7 +10,6 @@ import {
   computed,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   PLATFORM_ID,
@@ -99,7 +98,7 @@ export class SlSection {
 
   private readonly defaults = injectSectionDefaults();
   private readonly outline = inject(SlHeadingLevel, { optional: true });
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
   private readonly generated = inject(SlSectionIdFactory).next();
 
   /** Whether a heading is rendered, which is what makes the section a region. */
@@ -109,7 +108,7 @@ export class SlSection {
 
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
 
-  readonly id = computed(() => this.writtenId ?? this.generated);
+  readonly id = computed(() => this.writtenId() ?? this.generated);
   readonly headingId = computed(() => `${this.id()}-heading`);
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
   readonly resolvedGround = computed(() => this.ground() ?? this.defaults.ground);

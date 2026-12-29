@@ -3,11 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
-  inject,
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { injectListDefaults } from './list-defaults';
 import type {
@@ -46,6 +45,7 @@ export type { ListFill, ListMarker, ListSize, ListVariant } from './list-default
   selector: 'ul[slList], ol[slList]',
   standalone: true,
   exportAs: 'slList',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content></ng-content>',
   styleUrl: '../../../styles/src/list/list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -105,9 +105,9 @@ export class SlList {
   private readonly defaults = injectListDefaults();
 
   /** A role the consumer wrote is never replaced by the family's. */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
-  protected readonly role = computed(() => this.writtenRole ?? 'list');
+  protected readonly role = computed(() => this.writtenRole() ?? 'list');
   /* Public, because a row reads them: the set is what a row asks when it has
      not been told itself. `role` stays protected — it is the host's alone. */
   readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);

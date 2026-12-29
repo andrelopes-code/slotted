@@ -285,7 +285,7 @@ export const ANGULAR_RESULT_STATE_DOCS = {
         'string',
         '—',
         'slResultStateTitle',
-        'An identifier you write is read with HostAttributeToken before the host binding, kept, and pointed at by the root’s aria-labelledby.',
+        'An identifier you write, static or bound, is kept and pointed at by the root’s aria-labelledby.',
       ],
       [
         'provideResultStateDefaults',
@@ -315,7 +315,7 @@ export const ANGULAR_RESULT_STATE_DOCS = {
       'live defaults to polite, where Alert defaults to off. The Understanding document for WCAG 2.2 SC 4.1.3 gives “No results returned” as an example of a status message. An alert may be a standing notice that was on the page before it loaded; a result is always the outcome of an operation.',
       'Status is never carried by color, because result state paints no color for it: what happened is in the title and the description, which forced colors leave legible. The illustrations keep the theme’s system-color mapping under forced colors, so a stack is still three layers and not three outlines laid over one another.',
       'The media box is hidden from assistive technology, with the projected glyph, the drawing made around it and any artwork you supply. The title and the description must say what the picture says. An illustration that adds information is not decorative, and what it adds belongs in the description.',
-      'The root carries tabindex="-1" and is not in the tab sequence. A template that has just emptied a table calls focus() on the instance exportAs gives it. Result state never moves focus by itself, because moving focus unprompted is a change of context nobody asked for. A tabindex you write is read with HostAttributeToken and kept.',
+      'The root carries tabindex="-1" and is not in the tab sequence. A template that has just emptied a table calls focus() on the instance exportAs gives it. Result state never moves focus by itself, because moving focus unprompted is a change of context nobody asked for. A tabindex you write is kept.',
       'Result state holds no mutable value, so it has no model(), no output() and no ControlValueAccessor. Which status a region is in is a fact about your own data: a region that decided it would be deciding whether the request failed.',
       'A region that announces arrives: its words fade in and its drawing assembles, on the entering curve, and a hidden region fades out on the leaving curve. Under reduced motion the drawing arrives assembled. The focus indicator is not animated, because a focus indicator that fades in is one that is not there yet.',
     ],

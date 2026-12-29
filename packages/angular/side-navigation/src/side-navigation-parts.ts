@@ -27,7 +27,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
@@ -300,14 +299,12 @@ export class SlSideNavigationLink extends SideNavigationRow implements AfterView
   });
 
   private readonly isDestination = this.native.tagName === 'A';
-  private readonly writtenCurrent = inject(new HostAttributeToken('aria-current'), {
-    optional: true,
-  });
+  private readonly writtenCurrent = injectWritten('aria-current');
 
   readonly resolvedCurrent = computed(() => {
     const stated = this.current();
     if (stated !== undefined) return stated;
-    if (this.writtenCurrent !== null) return this.writtenCurrent !== 'false';
+    if (this.writtenCurrent() !== null) return this.writtenCurrent() !== 'false';
     return this.isDestination && this.navigation.value() === this.item.value();
   });
 
@@ -390,10 +387,13 @@ export class SlSideNavigationLink extends SideNavigationRow implements AfterView
     '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (item.hasLink() ? item.ids.labelId : null)',
     '[attr.aria-current]': "destination() ? 'page' : null",
     '[attr.data-current]': "destination() ? '' : null",
-    '[disabled]': 'item.resolvedDisabled()',
+    '[disabled]': 'disabled() || item.resolvedDisabled()',
   },
 })
 export class SlSideNavigationTrigger extends SideNavigationRow implements AfterViewInit {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   private readonly destroyRef = inject(DestroyRef);
 

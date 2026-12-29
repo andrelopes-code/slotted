@@ -637,8 +637,8 @@ export const ANGULAR_COMMAND_PALETTE_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'sl-command-palette',
-        'Disables the field, the trigger and the hotkey',
+        'sl-command-palette, [slCommandPaletteTrigger]',
+        'Disables the field, the trigger and the hotkey. On the trigger, that button alone',
       ],
       [
         'hideFooter',

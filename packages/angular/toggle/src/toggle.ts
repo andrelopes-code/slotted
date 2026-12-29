@@ -7,7 +7,6 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -15,6 +14,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
 
@@ -74,6 +74,7 @@ function activationReason(event: Event): TogglePressedReason {
   selector: 'button[slToggle]',
   standalone: true,
   exportAs: 'slToggle',
+  hostDirectives: [SlWrittenAttributes],
   template: `<ng-content select="[slToggleIcon]" />
     <span data-part="label" data-part-label=""><ng-content /></span>`,
   styleUrl: '../../../styles/src/toggle/toggle.css',
@@ -84,7 +85,7 @@ function activationReason(event: Event): TogglePressedReason {
     'data-ui-toggle': '',
     'data-part': 'root',
     'data-part-root': '',
-    '[attr.type]': 'type',
+    '[attr.type]': 'type()',
     '[attr.aria-pressed]': 'isPressed()',
     '[attr.data-pressed]': "isPressed() ? '' : null",
     '[attr.data-disabled]': "disabled() ? '' : null",
@@ -120,8 +121,8 @@ export class SlToggle implements AfterViewInit {
    * `button` unless the consumer says `submit`, and the attribute is read
    * before the host binding writes it.
    */
-  private readonly writtenType = inject(new HostAttributeToken('type'), { optional: true });
-  protected readonly type = this.writtenType ?? 'button';
+  private readonly writtenType = injectWritten('type');
+  protected readonly type = computed(() => this.writtenType() ?? 'button');
 
   private readonly own: WritableSignal<boolean | undefined> = signal(undefined);
 

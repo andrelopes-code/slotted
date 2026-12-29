@@ -22,7 +22,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -32,6 +31,7 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { injectSplitterDefaults, SlSplitterIdFactory } from './splitter-defaults';
 import type {
@@ -62,6 +62,7 @@ const NO_SNAP_POINTS: readonly number[] = [];
   selector: '[slSplitter]',
   standalone: true,
   exportAs: 'slSplitter',
+  hostDirectives: [SlWrittenAttributes],
   template: `
     <span data-part="line" data-part-line="" aria-hidden="true"></span>
     <span data-part="grip" data-part-grip="" aria-hidden="true"></span>
@@ -142,11 +143,9 @@ export class SlSplitter {
    * attribute rather than leaving the consumer's value in place — the rule
    * `menu` records and `toolbar` learned the hard way.
    */
-  private readonly ownRole = inject(new HostAttributeToken('role'), { optional: true });
-  private readonly ownTabIndex = inject(new HostAttributeToken('tabindex'), { optional: true });
-  private readonly ownControls = inject(new HostAttributeToken('aria-controls'), {
-    optional: true,
-  });
+  private readonly ownRole = injectWritten('role');
+  private readonly ownTabIndex = injectWritten('tabindex');
+  private readonly ownControls = injectWritten('aria-controls');
 
   protected readonly dragging = signal(false);
   private readonly regionId = signal<string | undefined>(undefined);
@@ -158,12 +157,12 @@ export class SlSplitter {
   protected readonly resolvedOrientation = computed(
     () => this.orientation() ?? this.defaults.orientation,
   );
-  protected readonly role = computed(() => this.ownRole ?? 'separator');
-  protected readonly tabIndex = computed(() => this.ownTabIndex ?? '0');
+  protected readonly role = computed(() => this.ownRole() ?? 'separator');
+  protected readonly tabIndex = computed(() => this.ownTabIndex() ?? '0');
   protected readonly ariaOrientation = computed(() =>
     this.resolvedOrientation() === 'vertical' ? 'vertical' : null,
   );
-  protected readonly ariaControls = computed(() => this.ownControls ?? this.regionId() ?? null);
+  protected readonly ariaControls = computed(() => this.ownControls() ?? this.regionId() ?? null);
   protected readonly ariaValueNow = computed(() => Math.round(this.value() * 100));
   protected readonly ariaValueMin = computed(() => Math.round(this.bounds().min * 100));
   protected readonly ariaValueMax = computed(() => Math.round(this.bounds().max * 100));

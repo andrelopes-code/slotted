@@ -6,13 +6,13 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   Renderer2,
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes, withholdWritten } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { linkMessages, type LinkMessages, type PartialMessages } from '@slotted/core/i18n';
 
@@ -64,6 +64,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slLink',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'link',
     'data-ui-link': '',
@@ -105,16 +106,13 @@ export class SlLink {
   private readonly renderer = inject(Renderer2);
 
   /**
-   * What the consumer wrote on their own anchor, read once through the token
-   * that exists for exactly this: a static attribute has to survive the
-   * component that was placed on top of it.
+   * What the consumer writes on their own anchor, static or bound: it has to
+   * survive the component that was placed on top of it.
    */
-  private readonly ownRel = inject(new HostAttributeToken('rel'), { optional: true });
-  private readonly ownTarget = inject(new HostAttributeToken('target'), { optional: true });
-  private readonly ownTabIndex = inject(new HostAttributeToken('tabindex'), { optional: true });
-
-  /** The destination the anchor had before it was made unavailable. */
-  private withheldHref: string | null = null;
+  private readonly written = inject(SlWrittenAttributes, { self: true });
+  private readonly ownRel = injectWritten('rel');
+  private readonly ownTarget = injectWritten('target');
+  private readonly ownTabIndex = injectWritten('tabindex');
 
   readonly underlineValue = computed(
     () => this.underline() ?? this.defaults.underline ?? LINK_DEFAULT_UNDERLINE,
@@ -129,7 +127,7 @@ export class SlLink {
    * already written on the anchor decides over it.
    */
   readonly newTab = computed(() =>
-    this.ownTarget === null ? this.external() : this.ownTarget === '_blank',
+    this.ownTarget() === null ? this.external() : this.ownTarget() === '_blank',
   );
   readonly hint = computed(() => ` ${this.t('externalHint')}`);
 
@@ -138,7 +136,7 @@ export class SlLink {
    * anchor would drop out of it, so the zero is stated rather than inherited.
    */
   readonly tabIndex = computed(() =>
-    this.disabled() ? (this.ownTabIndex ?? '0') : this.ownTabIndex,
+    this.disabled() ? (this.ownTabIndex() ?? '0') : this.ownTabIndex(),
   );
 
   constructor() {
@@ -158,8 +156,8 @@ export class SlLink {
 
     effect(() => {
       const newTab = this.newTab();
-      this.write('target', newTab && this.ownTarget === null ? '_blank' : null);
-      this.write('rel', newTab && this.ownRel === null ? 'noopener noreferrer' : null);
+      this.write('target', newTab && this.ownTarget() === null ? '_blank' : null);
+      this.write('rel', newTab && this.ownRel() === null ? 'noopener noreferrer' : null);
     });
 
     /**
@@ -168,26 +166,17 @@ export class SlLink {
      * menu. Taking the destination away is what actually disables it, and it
      * is given back the moment the link becomes available again.
      */
-    effect(() => {
-      if (this.disabled()) {
-        this.withheldHref ??= this.element.getAttribute('href');
-        this.renderer.removeAttribute(this.element, 'href');
-        return;
-      }
-      if (this.withheldHref === null) return;
-      this.renderer.setAttribute(this.element, 'href', this.withheldHref);
-      this.withheldHref = null;
-    });
+    withholdWritten('href', this.disabled);
   }
 
   /** Adds what the anchor is missing, and removes only what it added. */
   private write(attribute: 'rel' | 'target', value: string | null) {
-    if (value !== null) {
-      this.renderer.setAttribute(this.element, attribute, value);
-      return;
-    }
-    const own = attribute === 'rel' ? this.ownRel : this.ownTarget;
-    if (own === null) this.renderer.removeAttribute(this.element, attribute);
+    const own = attribute === 'rel' ? this.ownRel() : this.ownTarget();
+
+    if (value !== null) this.renderer.setAttribute(this.element, attribute, value);
+    else if (own === null) this.renderer.removeAttribute(this.element, attribute);
+
+    this.written.settle(attribute);
   }
 
   private refuse(event: Event) {

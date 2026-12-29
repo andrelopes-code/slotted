@@ -42,7 +42,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -328,7 +327,7 @@ export class SlTimeField implements ControlValueAccessor, Validator, OnInit {
   private readonly field = inject(SlField, { optional: true });
 
   protected readonly writtenLabel = injectForwarded('aria-label');
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectForwarded('id');
   private readonly writtenLabelledBy = injectForwarded('aria-labelledby');
   private readonly writtenDescribedBy = injectForwarded('aria-describedby');
 
@@ -440,7 +439,7 @@ export class SlTimeField implements ControlValueAccessor, Validator, OnInit {
   });
 
   protected readonly controlId = computed(
-    () => this.writtenId ?? this.field?.ids().control ?? null,
+    () => this.writtenId() ?? this.field?.ids().control ?? null,
   );
   protected readonly labelledBy = computed(() => {
     if (this.writtenLabel() !== null) return null;
@@ -477,6 +476,8 @@ export class SlTimeField implements ControlValueAccessor, Validator, OnInit {
   });
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     /**
      * A consumer's own value writes the segments, and only when it names a
      * different time: written on every change detection it would throw away a

@@ -6,7 +6,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -22,7 +21,7 @@ import type { NumberFormat } from '@slotted/core/number';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import { SlField } from '@slotted/angular/field';
-import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
+import { injectForwarded, injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale } from '@slotted/angular/i18n';
 
 import { injectNumberFieldDefaults, SlNumberFieldControl } from './number-field-defaults';
@@ -87,7 +86,6 @@ const optionalNumber = (value: unknown) =>
     '[attr.aria-valuemin]': 'min() ?? null',
     '[attr.aria-valuemax]': 'max() ?? null',
     '[attr.aria-valuetext]': 'valueText()',
-    '[attr.name]': 'null',
     '[attr.disabled]': 'disabledAttribute()',
     '[attr.readonly]': 'readonlyAttribute()',
     '(input)': 'onInput($event)',
@@ -164,20 +162,14 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
   private readonly defaults = injectNumberFieldDefaults();
   private readonly appLocale = injectLocale();
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenName = inject(new HostAttributeToken('name'), { optional: true });
-  private readonly writtenForm = inject(new HostAttributeToken('form'), { optional: true });
-  private readonly writtenInputMode = inject(new HostAttributeToken('inputmode'), {
-    optional: true,
-  });
+  private readonly writtenId = injectWritten('id');
+  private readonly writtenName = injectForwarded('name');
+  private readonly writtenForm = injectWritten('form');
+  private readonly writtenInputMode = injectWritten('inputmode');
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
-  private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
-    optional: true,
-  });
-  private readonly writtenRequired = inject(new HostAttributeToken('aria-required'), {
-    optional: true,
-  });
-  private readonly writtenReadonly = inject(new HostAttributeToken('readonly'), { optional: true });
+  private readonly writtenInvalid = injectWritten('aria-invalid');
+  private readonly writtenRequired = injectWritten('aria-required');
+  private readonly writtenReadonly = injectWritten('readonly');
 
   /** What the family holds when nobody else owns it. */
   private readonly own = signal<number | null>(null);
@@ -219,7 +211,7 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
   readonly resolvedReadOnly = computed(
     () =>
       this.readOnly() ??
-      (this.writtenReadonly === null ? undefined : true) ??
+      (this.writtenReadonly() === null ? undefined : true) ??
       this.field?.resolvedReadOnly(),
   );
   /**
@@ -240,9 +232,9 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
     () => this.invalid() ?? (this.outsideRange() ? true : this.field?.invalid()),
   );
 
-  readonly controlId = computed(() => this.writtenId ?? this.field?.ids().control ?? null);
-  readonly submissionName = computed(() => this.writtenName);
-  readonly submissionForm = computed(() => this.writtenForm);
+  readonly controlId = computed(() => this.writtenId() ?? this.field?.ids().control ?? null);
+  readonly submissionName = computed(() => this.writtenName());
+  readonly submissionForm = computed(() => this.writtenForm());
 
   private readonly parsedText = computed(() => this.formatter().parse(this.text()));
   readonly atMax = computed(() => {
@@ -262,7 +254,7 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
    * control that admits a negative asks for the full keyboard.
    */
   protected readonly resolvedInputMode = computed(() => {
-    if (this.writtenInputMode !== null) return this.writtenInputMode;
+    if (this.writtenInputMode() !== null) return this.writtenInputMode();
     const min = this.min();
     if (min === undefined || min < 0) return 'text';
     return this.formatter().maximumFractionDigits > 0 ? 'decimal' : 'numeric';
@@ -273,10 +265,10 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(
-    () => this.writtenInvalid ?? (this.resolvedInvalid() === true ? 'true' : null),
+    () => this.writtenInvalid() ?? (this.resolvedInvalid() === true ? 'true' : null),
   );
   protected readonly ariaRequired = computed(
-    () => this.writtenRequired ?? (this.field?.required() === true ? 'true' : null),
+    () => this.writtenRequired() ?? (this.field?.required() === true ? 'true' : null),
   );
   protected readonly disabledAttribute = computed(() =>
     this.resolvedDisabled() === true ? '' : null,
@@ -286,6 +278,8 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
   );
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     /* The element shows what the family holds, and the text is only rewritten
        when it no longer means the same number — typing `1234` must not become
        `1,234` between two keystrokes. */

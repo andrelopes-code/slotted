@@ -9,7 +9,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -195,14 +194,13 @@ function scroller(): SlMessageScroller {
     'data-part': 'viewport',
     'data-part-viewport': '',
     role: 'region',
-    '[attr.tabindex]': 'tabindex',
+    '[attr.tabindex]': 'tabindex() ?? 0',
     '[attr.aria-label]': 'label()',
   },
 })
 export class SlMessageScrollerViewport {
   private readonly owner = scroller();
-  protected readonly tabindex =
-    inject(new HostAttributeToken('tabindex'), { optional: true }) ?? '0';
+  protected readonly tabindex = injectWritten('tabindex');
   private readonly written = injectWritten('aria-label');
   protected readonly label = computed(() => this.written() ?? this.owner.t('label'));
 

@@ -6,7 +6,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -36,7 +35,7 @@ import { stepNumber } from '@slotted/core/number';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason } from '@slotted/core/state';
 import { SlField } from '@slotted/angular/field';
-import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
+import { injectForwarded, injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale } from '@slotted/angular/i18n';
 
 import { injectCurrencyFieldDefaults, SlCurrencyFieldControl } from './currency-field-defaults';
@@ -107,7 +106,6 @@ const SIGN_KEYS = new Set(['-', '−', '+', '(']);
     '[attr.aria-valuemin]': 'min() ?? null',
     '[attr.aria-valuemax]': 'max() ?? null',
     '[attr.aria-valuetext]': 'valueText()',
-    '[attr.name]': 'null',
     '[attr.disabled]': 'disabledAttribute()',
     '[attr.readonly]': 'readonlyAttribute()',
     '(input)': 'onInput($event)',
@@ -249,23 +247,15 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
   private readonly defaults = injectCurrencyFieldDefaults();
   private readonly appLocale = injectLocale();
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenName = inject(new HostAttributeToken('name'), { optional: true });
-  private readonly writtenForm = inject(new HostAttributeToken('form'), { optional: true });
-  private readonly writtenInputMode = inject(new HostAttributeToken('inputmode'), {
-    optional: true,
-  });
-  private readonly writtenAutocomplete = inject(new HostAttributeToken('autocomplete'), {
-    optional: true,
-  });
+  private readonly writtenId = injectWritten('id');
+  private readonly writtenName = injectForwarded('name');
+  private readonly writtenForm = injectWritten('form');
+  private readonly writtenInputMode = injectWritten('inputmode');
+  private readonly writtenAutocomplete = injectWritten('autocomplete');
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
-  private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
-    optional: true,
-  });
-  private readonly writtenRequired = inject(new HostAttributeToken('aria-required'), {
-    optional: true,
-  });
-  private readonly writtenReadonly = inject(new HostAttributeToken('readonly'), { optional: true });
+  private readonly writtenInvalid = injectWritten('aria-invalid');
+  private readonly writtenRequired = injectWritten('aria-required');
+  private readonly writtenReadonly = injectWritten('readonly');
 
   /** What the family holds when nobody else owns it. */
   private readonly own = signal<number | null>(null);
@@ -380,14 +370,14 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
   readonly resolvedReadOnly = computed(
     () =>
       this.readOnly() ??
-      (this.writtenReadonly === null ? undefined : true) ??
+      (this.writtenReadonly() === null ? undefined : true) ??
       this.field?.resolvedReadOnly(),
   );
   readonly resolvedInvalid = computed(() => this.invalid() ?? this.field?.invalid());
 
-  readonly controlId = computed(() => this.writtenId ?? this.field?.ids().control ?? null);
-  readonly submissionName = computed(() => this.writtenName);
-  readonly submissionForm = computed(() => this.writtenForm);
+  readonly controlId = computed(() => this.writtenId() ?? this.field?.ids().control ?? null);
+  readonly submissionName = computed(() => this.writtenName());
+  readonly submissionForm = computed(() => this.writtenForm());
 
   private readonly parsedText = computed(() => this.formatter().parse(this.text()));
   readonly atMax = computed(() => {
@@ -413,7 +403,7 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
    * digits, so the numeric keypad is complete for the task.
    */
   protected readonly resolvedInputMode = computed(() => {
-    if (this.writtenInputMode !== null) return this.writtenInputMode;
+    if (this.writtenInputMode() !== null) return this.writtenInputMode();
     if (this.resolvedEntry() === 'cents') return 'numeric';
     if (this.allowNegative()) return 'text';
     return this.formatter().maximumFractionDigits > 0 ? 'decimal' : 'numeric';
@@ -424,17 +414,17 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
    * default is `off`: most amounts in a back office are not payment amounts,
    * and a browser filling an invoice total is worse than no help at all.
    */
-  protected readonly resolvedAutocomplete = computed(() => this.writtenAutocomplete ?? 'off');
+  protected readonly resolvedAutocomplete = computed(() => this.writtenAutocomplete() ?? 'off');
 
   protected readonly describedBy = computed(() => {
     const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(
-    () => this.writtenInvalid ?? (this.resolvedInvalid() === true ? 'true' : null),
+    () => this.writtenInvalid() ?? (this.resolvedInvalid() === true ? 'true' : null),
   );
   protected readonly ariaRequired = computed(
-    () => this.writtenRequired ?? (this.field?.required() === true ? 'true' : null),
+    () => this.writtenRequired() ?? (this.field?.required() === true ? 'true' : null),
   );
   protected readonly disabledAttribute = computed(() =>
     this.resolvedDisabled() === true ? '' : null,
@@ -444,6 +434,8 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
   );
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     /* The element shows what the family holds, and the text is only rewritten
        when it no longer means the same amount. */
     effect(() => {

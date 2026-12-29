@@ -425,7 +425,7 @@ export const ANGULAR_SPLIT_BUTTON_DOCS = {
         'string',
         'group',
         'slSplitButton',
-        'Read from the host with HostAttributeToken before the host binding writes, so a consumer’s own survives; role="" gives the group up inside a named one.',
+        'One the consumer writes is kept, static or bound; role="" gives the group up inside a named one.',
       ],
       [
         'slMenuItem, slMenuRadioItem, slMenuGroup, slMenuSeparator, …',

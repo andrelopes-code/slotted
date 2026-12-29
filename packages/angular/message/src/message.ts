@@ -9,6 +9,7 @@ import {
   output,
   signal,
   ViewEncapsulation,
+  Signal,
 } from '@angular/core';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
@@ -126,7 +127,7 @@ export class SlMessage {
   readonly authorId = `sl-message-${nextId++}-author`;
   /** The family's words in the language in force, with this row's `messages` laid over them. */
   readonly t = injectMessages(messageMessages, this.messages);
-  private readonly authorPresent = signal(false);
+  private readonly author = signal<Signal<string> | null>(null);
 
   readonly resolvedLayout = computed(
     () => this.layout() ?? this.group?.layout() ?? this.defaults.layout,
@@ -139,11 +140,11 @@ export class SlMessage {
   protected readonly labelledBy = computed(
     () =>
       this.writtenLabelledBy() ??
-      (this.writtenLabel() === null && this.authorPresent() ? this.authorId : null),
+      (this.writtenLabel() === null ? (this.author()?.() ?? null) : null),
   );
 
-  registerAuthor(present: boolean) {
-    this.authorPresent.set(present);
+  registerAuthor(id: Signal<string> | null) {
+    this.author.set(id);
   }
 
   requestVersion(next: number, reason: MessageChangeReason, source: Event) {

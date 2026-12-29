@@ -5,13 +5,13 @@ import { writeSelectorKey } from '@slotted/core/selector-key';
 import {
   AfterContentChecked,
   afterNextRender,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   Directive,
   ElementRef,
-  DestroyRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
@@ -48,15 +48,16 @@ export class SlPromptComposerFooter {}
   selector: 'button[slPromptComposerAction]',
   standalone: true,
   exportAs: 'slPromptComposerAction',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'action',
     'data-part-action': '',
     '[attr.data-icon-only]': 'iconOnly() ? "" : null',
-    '[attr.type]': 'type',
+    '[attr.type]': "type() ?? 'button'",
   },
 })
 export class SlPromptComposerAction {
-  protected readonly type = inject(new HostAttributeToken('type'), { optional: true }) ?? 'button';
+  protected readonly type = injectWritten('type');
   /** Square when the button holds no words, whatever names it. */
   protected readonly iconOnly = signal(false);
 
@@ -97,11 +98,14 @@ export class SlPromptComposerAction {
     'data-part-attach': '',
     type: 'button',
     '[attr.aria-label]': "label() ?? composer.t('attach')",
-    '[disabled]': 'composer.off()',
+    '[disabled]': 'disabled() || composer.off()',
     '(click)': 'open()',
   },
 })
 export class SlPromptComposerAttach {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly composer = inject(SlPromptComposer);
   protected readonly label = injectWritten('aria-label');
 
@@ -142,12 +146,15 @@ export class SlPromptComposerAttach {
     type: 'button',
     '[attr.aria-label]': "label() ?? composer.t('dictate')",
     '[attr.aria-pressed]': "listening() ? 'true' : 'false'",
-    '[disabled]': 'composer.off()',
+    '[disabled]': 'disabled() || composer.off()',
     '[style.display]': "supported ? null : 'none'",
     '(click)': 'toggle()',
   },
 })
 export class SlPromptComposerDictate {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly composer = inject(SlPromptComposer);
   protected readonly label = injectWritten('aria-label');
   /** The language the engine listens in, a BCP 47 tag. Defaults to the nearest `lang` attribute. */
@@ -224,17 +231,26 @@ export class SlPromptComposerDictate {
     '[attr.type]': "composer.busy() ? 'button' : 'submit'",
     '[attr.aria-label]': 'writtenLabel() ?? (named() ? null : label())',
     '[attr.aria-disabled]': "composer.status() === 'submitted' ? 'true' : null",
-    '[disabled]':
-      "composer.status() === 'streaming' ? false : composer.status() !== 'submitted' && !composer.resolvedCanSubmit()",
+    '[disabled]': 'unavailable()',
     '(click)': 'activate($event)',
   },
 })
 export class SlPromptComposerSubmit implements AfterContentChecked {
+  /** Turns the send button off. While an answer streams the button stops it, and stays on. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly writtenLabel = injectWritten('aria-label');
   protected readonly composer = inject(SlPromptComposer);
   private readonly element: HTMLButtonElement = inject(ElementRef).nativeElement;
   /** Whether the consumer named the button with words of its own. */
   protected readonly named = signal(false);
+
+  protected readonly unavailable = computed(() => {
+    const status = this.composer.status();
+    if (status === 'streaming') return false;
+
+    return this.disabled() || (status !== 'submitted' && !this.composer.resolvedCanSubmit());
+  });
 
   protected readonly label = computed(() => {
     const { t } = this.composer;

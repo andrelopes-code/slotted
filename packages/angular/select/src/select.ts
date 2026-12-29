@@ -164,7 +164,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
       role="combobox"
       data-part="trigger"
       data-part-trigger=""
-      [id]="triggerId"
+      [id]="triggerId()"
       [attr.aria-haspopup]="resolvedSearch() ? 'dialog' : 'listbox'"
       [disabled]="resolvedDisabled()"
       [attr.aria-expanded]="isOpen()"
@@ -482,7 +482,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
               role="listbox"
               tabindex="-1"
               [id]="listId"
-              [attr.aria-labelledby]="triggerId"
+              [attr.aria-labelledby]="triggerId()"
               [attr.aria-activedescendant]="activeDescendant()"
               [attr.aria-multiselectable]="resolvedMultiple() ? true : null"
               [attr.aria-busy]="loading() ? true : null"
@@ -513,7 +513,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
             [attr.role]="resolvedSearch() ? 'dialog' : 'listbox'"
             [attr.data-search]="resolvedSearch() ? '' : null"
             [id]="contentId"
-            [attr.aria-labelledby]="ariaLabel() === null ? triggerId : null"
+            [attr.aria-labelledby]="ariaLabel() === null ? triggerId() : null"
             [attr.aria-label]="ariaLabel()"
             [attr.aria-multiselectable]="resolvedSearch() || !resolvedMultiple() ? null : true"
             [attr.aria-busy]="resolvedSearch() || !loading() ? null : true"
@@ -534,7 +534,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
                 data-part-list=""
                 role="listbox"
                 [id]="listId"
-                [attr.aria-labelledby]="triggerId"
+                [attr.aria-labelledby]="triggerId()"
                 [attr.aria-multiselectable]="resolvedMultiple() ? true : null"
                 [attr.aria-busy]="loading() ? true : null"
               >
@@ -651,7 +651,9 @@ export class SlSelect implements ControlValueAccessor, Validator {
   readonly listId = `sl-select-list-${this.identifier}`;
   readonly searchId = `sl-select-search-${this.identifier}`;
   /** The field's control identifier inside a field, so its label's `for` reaches the trigger. */
-  readonly triggerId = this.field?.ids().control ?? `sl-select-trigger-${this.identifier}`;
+  readonly triggerId = computed(
+    () => this.field?.ids().control ?? `sl-select-trigger-${this.identifier}`,
+  );
 
   private readonly registry = signal(new Map<SelectOptionValue, string>());
   private readonly optionCount = signal(0);

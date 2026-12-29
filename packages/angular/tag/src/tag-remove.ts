@@ -1,8 +1,10 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
+  input,
   ViewEncapsulation,
 } from '@angular/core';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
@@ -39,11 +41,14 @@ import { SlTag } from './tag';
     'data-part-remove': '',
     type: 'button',
     '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelledBy()',
-    '[attr.disabled]': "tag.removeRefused() ? '' : null",
+    '[attr.disabled]': "disabled() || tag.removeRefused() ? '' : null",
     '(click)': 'onClick($event)',
   },
 })
 export class SlTagRemove {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly tag = inject(SlTag);
 

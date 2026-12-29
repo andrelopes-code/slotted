@@ -9,7 +9,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -19,6 +18,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { createFullscreen, fullscreenSupported } from '@slotted/core/fullscreen';
 import type {
@@ -223,6 +223,7 @@ function activationReason(event: Event): FullscreenReason {
   selector: 'button[slFullscreenTrigger]',
   standalone: true,
   exportAs: 'slFullscreenTrigger',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The mark follows the state unless the consumer projected their own. */
   template: `<span data-part="icon" data-part-icon="" aria-hidden="true"
@@ -240,7 +241,7 @@ function activationReason(event: Event): FullscreenReason {
     'data-ui-fullscreen': '',
     'data-part': 'trigger',
     'data-part-trigger': '',
-    '[attr.type]': 'type',
+    '[attr.type]': 'type()',
     '[attr.data-fullscreen]': "on() ? '' : null",
     '[attr.data-disabled]': "disabled() ? '' : null",
     '[attr.data-icon-only]': "iconOnly() ? '' : null",
@@ -266,8 +267,8 @@ export class SlFullscreenTrigger implements AfterViewInit {
   private readonly element = inject(ElementRef<HTMLButtonElement>).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
   /** A `type` the consumer wrote survives, read before the host binding writes it. */
-  private readonly writtenType = inject(new HostAttributeToken('type'), { optional: true });
-  protected readonly type = this.writtenType ?? 'button';
+  private readonly writtenType = injectWritten('type');
+  protected readonly type = computed(() => this.writtenType() ?? 'button');
 
   readonly region = computed(() => {
     const target = this.target();

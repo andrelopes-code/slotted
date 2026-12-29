@@ -5,7 +5,6 @@ import {
   computed,
   contentChild,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   ViewEncapsulation,
@@ -178,16 +177,16 @@ export class SlFieldGroup extends SlFieldDefaultsSource {
   private readonly token = injectFieldDefaults();
   private readonly inherited = computed(() => this.outer?.fieldDefaults() ?? this.token);
 
-  private readonly base =
-    inject(new HostAttributeToken('id'), { optional: true }) ??
-    `${inject(SlFieldIdFactory).next()}-group`;
+  private readonly writtenId = injectWritten('id');
+  private readonly generatedId = `${inject(SlFieldIdFactory).next()}-group`;
+  private readonly base = computed(() => this.writtenId() ?? this.generatedId);
 
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
 
   readonly ids = computed<FieldGroupIds>(() => ({
-    description: `${this.base}-description`,
-    error: `${this.base}-error`,
-    legend: `${this.base}-legend`,
+    description: `${this.base()}-description`,
+    error: `${this.base()}-error`,
+    legend: `${this.base()}-legend`,
   }));
 
   /**

@@ -12,6 +12,13 @@ interface Watched {
   shown: string | null;
 }
 
+interface Withheld {
+  readonly name: string;
+  readonly when: () => boolean;
+  /** What the application wrote, while the host does not show it. */
+  value: string | null;
+}
+
 /**
  * Tells what the application writes on a host from what the component writes there, in every
  * form a template has: `name="…"`, `[name]`, `[attr.name]` and an interpolation.
@@ -25,6 +32,7 @@ interface Watched {
 export class SlWrittenAttributes implements DoCheck, AfterViewChecked {
   private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly watched = new Map<string, Watched>();
+  private readonly withheld: Withheld[] = [];
 
   /** The attribute `name` as the application writes it. `stated` is its value in the markup. */
   watch(name: string, stated: string | null, inside: boolean): Signal<string | null> {
@@ -50,6 +58,11 @@ export class SlWrittenAttributes implements DoCheck, AfterViewChecked {
     if (entry) entry.shown = this.host.getAttribute(name);
   }
 
+  /** Keeps the attribute `name` off the host while `when` is true. */
+  withhold(name: string, when: () => boolean): void {
+    this.withheld.push({ name, when, value: null });
+  }
+
   ngDoCheck(): void {
     for (const [name, entry] of this.watched) {
       const current = this.host.getAttribute(name);
@@ -69,6 +82,24 @@ export class SlWrittenAttributes implements DoCheck, AfterViewChecked {
     for (const [name, entry] of this.watched) {
       entry.shown = this.host.getAttribute(name);
     }
+
+    for (const entry of this.withheld) this.hold(entry);
+  }
+
+  private hold(entry: Withheld): void {
+    const current = this.host.getAttribute(entry.name);
+
+    if (entry.when()) {
+      if (current === null) return;
+
+      entry.value = current;
+      this.host.removeAttribute(entry.name);
+      return;
+    }
+
+    /* One the application wrote in the meantime is the newer. */
+    if (current === null && entry.value !== null) this.host.setAttribute(entry.name, entry.value);
+    entry.value = null;
   }
 }
 
@@ -88,6 +119,15 @@ export function injectWritten(name: string): Signal<string | null> {
  */
 export function injectForwarded(name: string): Signal<string | null> {
   return watch(name, true);
+}
+
+/**
+ * Keeps the attribute `name` off the host while `when` is true, and gives back the last value the
+ * application wrote in it: for the `href` of a link that is not available. The component lists
+ * `SlWrittenAttributes` in its `hostDirectives`.
+ */
+export function withholdWritten(name: string, when: () => boolean): void {
+  inject(SlWrittenAttributes, { self: true }).withhold(name, when);
 }
 
 /**

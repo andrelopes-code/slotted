@@ -12,7 +12,6 @@ import {
   Directive,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -36,6 +35,7 @@ import { injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlButton, SlButtonEnd, SlButtonStart } from '@slotted/angular/button';
 import { SlCheckbox } from '@slotted/angular/checkbox';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import {
   SlListbox,
   SlListboxDescription,
@@ -185,6 +185,7 @@ export class SlTransferPart implements AfterViewInit {
   selector: '[slTransfer]',
   standalone: true,
   exportAs: 'slTransfer',
+  hostDirectives: [SlWrittenAttributes],
   imports: [
     NgTemplateOutlet,
     SlButton,
@@ -488,7 +489,7 @@ export class SlTransferPart implements AfterViewInit {
     'data-ui-transfer': '',
     'data-part': 'root',
     'data-part-root': '',
-    '[attr.role]': 'writtenRole ?? "group"',
+    '[attr.role]': 'writtenRole() ?? "group"',
     '[attr.data-layout]': 'resolvedLayout()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-pane]': 'currentPane()',
@@ -589,7 +590,7 @@ export class SlTransfer<T = TransferItem>
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   /** A role the consumer wrote is never replaced by the family's. */
-  protected readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  protected readonly writtenRole = injectWritten('role');
 
   protected readonly itemTemplate = contentChild(SlTransferItem, { read: TemplateRef });
   protected readonly footerTemplate = contentChild(SlTransferFooter, { read: TemplateRef });

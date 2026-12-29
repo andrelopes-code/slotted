@@ -117,16 +117,17 @@ test('reads no refusal in a host click handler', () => {
 });
 
 /**
- * `HostAttributeToken` and a `getAttribute` at construction see the value in the markup alone: a
- * name that is bound, or translated, comes after them, and the host binding wrote over it.
+ * `HostAttributeToken` and a `getAttribute` at construction see the value in the markup alone: one
+ * that is bound, or translated, comes after them, and the host binding wrote over it. A `data-*`
+ * mark and the selector of a directive are of the markup, and stay outside.
  */
-test('reads a name or a description on its host through the host module', () => {
+test('reads an attribute of its host through the host module', () => {
   const early = componentSources()
     .filter(({ path }) => !path.startsWith('host/'))
     .flatMap(({ path, code }) =>
       [
         ...code.matchAll(
-          /HostAttributeToken\('(aria-(?:label|labelledby|describedby))'|^ {2}(?:private |protected )?readonly \w+ =\s[^;]*?getAttribute\('(aria-(?:label|labelledby|describedby))'/gm,
+          /HostAttributeToken\('(?!data-|sl[A-Z])([\w-]+)'|^ {2}(?:private |protected )?readonly \w+ =\s[^;]*?\b(?:element|host|native|nativeElement)\.getAttribute\('(?!data-)([\w-]+)'/gm,
         ),
       ].map((match) => `${path} › ${match[1] ?? match[2]}`),
     );

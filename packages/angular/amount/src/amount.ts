@@ -2,11 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
-  inject,
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { injectLocale } from '@slotted/angular/i18n';
 import { amountTone, formatAmount } from '@slotted/core/currency';
@@ -39,6 +38,7 @@ import type {
   selector: 'data[slAmount]',
   standalone: true,
   exportAs: 'slAmount',
+  hostDirectives: [SlWrittenAttributes],
   // prettier-ignore
   template: `@if (display(); as shown) {@for (part of shown.parts; track $index) {@if (part.type === 'literal') {{{ part.text }}} @else {<span [attr.data-part]="part.type" [attr.data-part-integer]="part.type === 'integer' ? '' : null" [attr.data-part-sign]="part.type === 'sign' ? '' : null" [attr.data-part-currency]="part.type === 'currency' ? '' : null" [attr.data-part-decimal]="part.type === 'decimal' ? '' : null" [attr.data-part-fraction]="part.type === 'fraction' ? '' : null" [attr.data-part-compact]="part.type === 'compact' ? '' : null" [attr.data-part-pad]="part.type === 'pad' ? '' : null" [attr.aria-hidden]="shown.full !== null || part.type === 'pad' ? true : null">{{ part.text }}</span>}}@if (shown.full !== null) {<span data-part="full" data-part-full="">{{ shown.full }}</span>}} @else {<ng-content></ng-content>}`,
   styleUrl: '../../../styles/src/amount/amount.css',
@@ -50,7 +50,7 @@ import type {
     'data-part': 'root',
     'data-part-root': '',
     '[attr.value]': 'display()?.value ?? null',
-    '[attr.title]': 'title ?? display()?.full ?? null',
+    '[attr.title]': 'title() ?? display()?.full ?? null',
     '[attr.data-size]': 'size() ?? defaults.size',
     '[attr.data-emphasis]': 'emphasis() ?? defaults.emphasis',
     '[attr.data-sign]': 'display()?.sign ?? null',
@@ -87,7 +87,7 @@ export class SlAmount {
 
   protected readonly defaults = injectAmountDefaults();
   /** A title the page wrote on the element wins over the whole value of a compact figure. */
-  protected readonly title = inject(new HostAttributeToken('title'), { optional: true });
+  protected readonly title = injectWritten('title');
   private readonly locale = injectLocale();
 
   protected readonly display = computed(() => {

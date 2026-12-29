@@ -1,4 +1,4 @@
-import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inject, Injectable, InjectionToken, type Signal } from '@angular/core';
 import type { FamilyTranslator, FieldMessages } from '@slotted/core/i18n';
 import { inheritDefaults } from '@slotted/core';
 
@@ -185,6 +185,7 @@ export function necessityMark(
  */
 export abstract class SlFieldContext {
   abstract ids(): FieldIds;
+  abstract carry(part: keyof FieldIds, id: Signal<string | null>): void;
 }
 
 /**

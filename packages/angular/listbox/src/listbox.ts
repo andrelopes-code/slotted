@@ -9,7 +9,6 @@ import {
   DestroyRef,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -247,7 +246,7 @@ function sameKeys(a: readonly string[], b: readonly string[]) {
     'data-ui-listbox': '',
     'data-part': 'root',
     'data-part-root': '',
-    '[attr.role]': 'writtenRole ?? "listbox"',
+    '[attr.role]': 'writtenRole() ?? "listbox"',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-orientation]': 'resolvedOrientation()',
@@ -394,7 +393,7 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
   private readonly destroyRef = inject(DestroyRef);
 
   /** A role the consumer wrote is never replaced by the family's. */
-  protected readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  protected readonly writtenRole = injectWritten('role');
 
   /* The consumer's `<ng-template slListboxOptionContent let-item>`: what one
      option of a handed collection holds, so the template says what an option is

@@ -495,7 +495,7 @@ export const ANGULAR_NAVIGATION_MENU_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'slNavigationMenuItem, slNavigationMenuLink',
+        'slNavigationMenuItem, slNavigationMenuTrigger, slNavigationMenuLink',
         'The section never opens and its trigger takes the native attribute; a link keeps its href and refuses the press.',
       ],
       [

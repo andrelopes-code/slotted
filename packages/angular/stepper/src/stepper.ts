@@ -473,11 +473,14 @@ export class SlStepperPanel {
   standalone: true,
   exportAs: 'slStepperNext',
   host: {
-    '[disabled]': '!stepper.canGoNext()',
+    '[disabled]': 'disabled() || !stepper.canGoNext()',
     '(click)': 'stepper.next("pointer", $event)',
   },
 })
 export class SlStepperNext {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   readonly stepper = inject(SlStepper);
 }
 
@@ -487,11 +490,14 @@ export class SlStepperNext {
   standalone: true,
   exportAs: 'slStepperPrevious',
   host: {
-    '[disabled]': '!stepper.canGoPrevious()',
+    '[disabled]': 'disabled() || !stepper.canGoPrevious()',
     '(click)': 'stepper.previous("pointer", $event)',
   },
 })
 export class SlStepperPrevious {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   readonly stepper = inject(SlStepper);
 }
 

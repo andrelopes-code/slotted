@@ -31,7 +31,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -49,6 +48,7 @@ import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlField } from '@slotted/angular/field';
+import { SlWrittenAttributes, injectForwarded } from '@slotted/angular/host';
 
 import { injectTagsInputDefaults } from './tags-input-defaults';
 import type {
@@ -121,6 +121,7 @@ const FRAME_OWNERS = "[data-ui-tag], button, input, [role='listbox']";
   selector: 'sl-tags-input',
   standalone: true,
   exportAs: 'slTagsInput',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -477,7 +478,7 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
   private reverting = false;
   private disabledByForm = signal<boolean | undefined>(undefined);
 
-  private readonly hostId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly hostId = injectForwarded('id');
 
   private onChange: (value: readonly string[]) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -517,7 +518,7 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
     () => this.invalid() ?? this.field?.invalid() ?? this.defaults.invalid,
   );
 
-  readonly controlId = computed(() => this.hostId ?? this.field?.ids().control ?? this.ownId);
+  readonly controlId = computed(() => this.hostId() ?? this.field?.ids().control ?? this.ownId);
   readonly describedBy = computed(() => this.field?.describedBy() ?? null);
   readonly frozen = computed(() => this.resolvedReadOnly() || this.resolvedDisabled());
   readonly collapsing = computed(() => this.resolvedOverflow() === 'collapse' && !this.expanded());
@@ -616,6 +617,8 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
   });
 
   constructor() {
+    this.field?.carry('control', this.hostId);
+
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => this.bindRow());
@@ -709,7 +712,7 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
     let times = 0;
     const held = this.value();
     for (let at = 0; at < index; at += 1) if (held[at] === value) times += 1;
-    return times === 0 ? value : `${value} ${times}`;
+    return times === 0 ? value : `${value}\u0000${times}`;
   }
 
   labelFor(value: string): string {

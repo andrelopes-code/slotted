@@ -1,5 +1,6 @@
 import { writeSelectorKey } from '@slotted/core/selector-key';
-import { afterNextRender, Directive, ElementRef, HostAttributeToken, inject } from '@angular/core';
+import { afterNextRender, Directive, ElementRef, inject } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 /**
  * An adornment before the value in the reading direction: a currency mark, a
@@ -44,10 +45,11 @@ export class SlTextFieldEnd {}
   selector: 'button[slTextFieldAction]',
   standalone: true,
   exportAs: 'slTextFieldAction',
-  host: { 'data-part': 'action', 'data-part-action': '', '[attr.type]': 'type' },
+  hostDirectives: [SlWrittenAttributes],
+  host: { 'data-part': 'action', 'data-part-action': '', '[attr.type]': "type() ?? 'button'" },
 })
 export class SlTextFieldAction {
-  protected readonly type = inject(new HostAttributeToken('type'), { optional: true }) ?? 'button';
+  protected readonly type = injectWritten('type');
 
   constructor() {
     const element: HTMLElement = inject(ElementRef).nativeElement;

@@ -16,7 +16,6 @@ import {
   ElementRef,
   EnvironmentInjector,
   forwardRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -508,20 +507,19 @@ export class SlBreadcrumbPage {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slBreadcrumbTrigger',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'trigger',
     'data-part-trigger': '',
-    '[attr.type]': 'ownType ?? "button"',
-    '[attr.aria-current]': 'current() ? "page" : ownCurrent',
+    '[attr.type]': 'ownType() ?? "button"',
+    '[attr.aria-current]': 'current() ? "page" : ownCurrent()',
   },
 })
 export class SlBreadcrumbTrigger {
   readonly current = input(false, { transform: booleanAttribute });
 
-  protected readonly ownType = inject(new HostAttributeToken('type'), { optional: true });
-  protected readonly ownCurrent = inject(new HostAttributeToken('aria-current'), {
-    optional: true,
-  });
+  protected readonly ownType = injectWritten('type');
+  protected readonly ownCurrent = injectWritten('aria-current');
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   constructor() {

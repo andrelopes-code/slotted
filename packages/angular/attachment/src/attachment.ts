@@ -7,14 +7,15 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   output,
   PLATFORM_ID,
   signal,
   ViewEncapsulation,
+  Signal,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { createRemovalFocus } from '@slotted/core/focus';
 import {
@@ -51,6 +52,7 @@ let nextId = 0;
   selector: '[slAttachmentGroup]',
   standalone: true,
   exportAs: 'slAttachmentGroup',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'attachment',
     'data-ui-attachment': '',
@@ -59,7 +61,7 @@ let nextId = 0;
     '[attr.data-layout]': 'resolvedLayout()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-orientation]': 'resolvedOrientation()',
-    '[attr.tabindex]': 'tabindex',
+    '[attr.tabindex]': 'tabindex() ?? -1',
   },
 })
 export class SlAttachmentGroup {
@@ -72,8 +74,7 @@ export class SlAttachmentGroup {
 
   private readonly defaults = injectAttachmentDefaults();
   /** A `tabindex` the page wrote is kept; otherwise the list takes focus only by script. */
-  protected readonly tabindex =
-    inject(new HostAttributeToken('tabindex'), { optional: true }) ?? '-1';
+  protected readonly tabindex = injectWritten('tabindex');
 
   readonly resolvedLayout = computed(() => this.layout() ?? this.defaults.layout);
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
@@ -180,7 +181,7 @@ export class SlAttachment {
    * what exists — and the id each part actually carries, which is the page's
    * own when it wrote one.
    */
-  readonly described = signal<{ detail: string | null; message: string | null }>({
+  readonly described = signal<Record<'detail' | 'message', Signal<string> | null>>({
     detail: null,
     message: null,
   });
@@ -201,7 +202,7 @@ export class SlAttachment {
     );
   }
 
-  describe(part: 'detail' | 'message', id: string | null) {
+  describe(part: 'detail' | 'message', id: Signal<string> | null) {
     this.described.update((current) =>
       current[part] === id ? current : { ...current, [part]: id },
     );

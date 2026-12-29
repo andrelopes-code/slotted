@@ -6,7 +6,6 @@ import {
   contentChild,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   linkedSignal,
@@ -183,7 +182,7 @@ export class SlAvatar {
 
   private readonly defaults = injectAvatarDefaults();
   /** An explicit role the consumer wrote is never replaced by an inferred one. */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
   protected readonly custom = contentChild(SlAvatarFallback);
   private readonly projected = contentChild(SlAvatarImage);
@@ -239,7 +238,7 @@ export class SlAvatar {
   );
 
   protected readonly role = computed(
-    () => this.writtenRole ?? (this.silent() || this.interactive ? null : 'img'),
+    () => this.writtenRole() ?? (this.silent() || this.interactive ? null : 'img'),
   );
   protected readonly ariaLabel = computed(() => (this.silent() ? null : (this.name() ?? null)));
   protected readonly ariaHidden = computed(() => (this.silent() ? 'true' : null));

@@ -3,11 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
   inject,
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { injectSkeletonDefaults } from './skeleton-defaults';
 import { SlSkeletonRegion } from './skeleton-region';
@@ -32,9 +32,8 @@ import {
  *
  * Hidden from assistive technology and taken out of the tab order while it is
  * painted: reading out the absence of something is noise, and focus must not
- * fall into content that is not ready. An `aria-hidden` the consumer wrote on
- * their own element is read once through `HostAttributeToken` and kept, which
- * is the escape hatch this family established in August.
+ * fall into content that is not ready. An `aria-hidden` the consumer writes on
+ * their own element is kept, for a placeholder that has to be announced.
  *
  * The selector is a bare attribute, so the element stays the consumer's: a
  * placeholder standing in for a word belongs in a `span` and one standing in
@@ -48,6 +47,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slSkeleton',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'skeleton',
     'data-ui-skeleton': '',
@@ -81,9 +81,7 @@ export class SlSkeleton {
   private readonly defaults = injectSkeletonDefaults();
   /** `null` outside a region, which is how "nobody said" differs from "false". */
   private readonly region = inject(SlSkeletonRegion, { optional: true, skipSelf: true });
-  private readonly ownAriaHidden = inject(new HostAttributeToken('aria-hidden'), {
-    optional: true,
-  });
+  private readonly ownAriaHidden = injectWritten('aria-hidden');
 
   /* Inside a region's delay the box is laid out and not painted, so nothing
      moves when it appears. */
@@ -102,7 +100,7 @@ export class SlSkeleton {
   );
 
   readonly ariaHidden = computed(() =>
-    this.painted() ? (this.ownAriaHidden ?? 'true') : this.ownAriaHidden,
+    this.painted() ? (this.ownAriaHidden() ?? 'true') : this.ownAriaHidden(),
   );
 }
 

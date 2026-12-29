@@ -3,8 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
-  inject,
   input,
   ViewEncapsulation,
 } from '@angular/core';
@@ -63,7 +61,7 @@ export class SlIcon {
    */
   private readonly writtenLabel = injectWritten('aria-label');
   private readonly writtenLabelledBy = injectWritten('aria-labelledby');
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
   protected readonly ariaLabel = computed(() => this.label() ?? this.writtenLabel());
 
@@ -81,7 +79,7 @@ export class SlIcon {
    * role the consumer chose is left alone.
    */
   protected readonly role = computed(() =>
-    this.writtenRole === null ? (this.named() ? 'img' : null) : this.writtenRole,
+    this.writtenRole() === null ? (this.named() ? 'img' : null) : this.writtenRole(),
   );
 
   protected readonly toneAttribute = computed(() => toneAttribute(this.tone()));

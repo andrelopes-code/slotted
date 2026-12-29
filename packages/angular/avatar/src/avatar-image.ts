@@ -1,4 +1,5 @@
-import { afterNextRender, Directive, ElementRef, HostAttributeToken, inject } from '@angular/core';
+import { afterNextRender, Directive, ElementRef, inject } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { AVATAR_IMAGE_HOST } from './avatar-image-host';
 
@@ -20,10 +21,11 @@ import { AVATAR_IMAGE_HOST } from './avatar-image-host';
   selector: 'img[slAvatarImage]',
   standalone: true,
   exportAs: 'slAvatarImage',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'image',
     'data-part-image': '',
-    '[attr.alt]': 'alt',
+    '[attr.alt]': 'alt() ?? ""',
     '(load)': 'avatar.reportStatus("loaded")',
     '(error)': 'avatar.reportStatus("error")',
   },
@@ -32,7 +34,7 @@ export class SlAvatarImage {
   protected readonly avatar = inject(AVATAR_IMAGE_HOST);
 
   /** A static `alt` the consumer wrote is read before the host binding writes one. */
-  protected readonly alt = inject(new HostAttributeToken('alt'), { optional: true }) ?? '';
+  protected readonly alt = injectWritten('alt');
 
   private readonly element = inject<ElementRef<HTMLImageElement>>(ElementRef).nativeElement;
 

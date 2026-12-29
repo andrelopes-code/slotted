@@ -7,7 +7,6 @@ import {
   DestroyRef,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -166,11 +165,6 @@ const toArray = (value: number | readonly number[]): number[] =>
     'data-part': 'root',
     'data-part-root': '',
     /* Read from the host and written on the input, which is the control. */
-    '[attr.id]': 'null',
-    '[attr.name]': 'null',
-    '[attr.form]': 'null',
-    '[attr.aria-invalid]': 'null',
-    '[attr.aria-required]': 'null',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-orientation]': 'resolvedOrientation()',
     '[attr.data-value-label]': 'resolvedValueLabel()',
@@ -251,17 +245,13 @@ export class SlSlider implements ControlValueAccessor {
   private readonly defaults = injectSliderDefaults();
   private readonly appLocale = injectLocale();
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenName = inject(new HostAttributeToken('name'), { optional: true });
-  private readonly writtenForm = inject(new HostAttributeToken('form'), { optional: true });
+  private readonly writtenId = injectForwarded('id');
+  private readonly writtenName = injectForwarded('name');
+  private readonly writtenForm = injectForwarded('form');
   private readonly writtenLabel = injectForwarded('aria-label');
   private readonly writtenDescribedBy = injectForwarded('aria-describedby');
-  private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
-    optional: true,
-  });
-  private readonly writtenRequired = inject(new HostAttributeToken('aria-required'), {
-    optional: true,
-  });
+  private readonly writtenInvalid = injectForwarded('aria-invalid');
+  private readonly writtenRequired = injectForwarded('aria-required');
 
   /** What the family holds when nobody else owns it. */
   private readonly own = signal<number[] | null>(null);
@@ -312,9 +302,9 @@ export class SlSlider implements ControlValueAccessor {
     () => this.resolvedDisabled() === true || this.resolvedReadOnly() === true,
   );
 
-  readonly controlId = computed(() => this.writtenId ?? this.field?.ids().control ?? null);
-  protected readonly submissionName = computed(() => this.writtenName);
-  protected readonly submissionForm = computed(() => this.writtenForm);
+  readonly controlId = computed(() => this.writtenId() ?? this.field?.ids().control ?? null);
+  protected readonly submissionName = computed(() => this.writtenName());
+  protected readonly submissionForm = computed(() => this.writtenForm());
 
   protected readonly markList = computed<SliderMark[]>(() => {
     const marks = this.marks();
@@ -333,10 +323,10 @@ export class SlSlider implements ControlValueAccessor {
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(
-    () => this.writtenInvalid ?? (this.resolvedInvalid() === true ? 'true' : null),
+    () => this.writtenInvalid() ?? (this.resolvedInvalid() === true ? 'true' : null),
   );
   protected readonly ariaRequired = computed(
-    () => this.writtenRequired ?? (this.field?.required() === true ? 'true' : null),
+    () => this.writtenRequired() ?? (this.field?.required() === true ? 'true' : null),
   );
 
   /** Where the fill starts, which is an end of the scale or a point on it. */
@@ -362,6 +352,8 @@ export class SlSlider implements ControlValueAccessor {
   );
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     const destroy = inject(DestroyRef);
 
     afterNextRender(() => {

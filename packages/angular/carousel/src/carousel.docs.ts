@@ -557,10 +557,10 @@ export const ANGULAR_CAROUSEL_DOCS = {
       ],
       [
         'aria-label',
-        'static attribute',
+        'attribute',
         'the message',
         'viewport, previous, next, autoplay, indicators, indicator',
-        'Read with HostAttributeToken before the host binding writes the default message, so it survives.',
+        'Static or bound, it replaces the default message.',
       ],
       [
         'provideCarouselDefaults',

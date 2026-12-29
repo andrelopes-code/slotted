@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  type AfterViewInit,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,6 +12,7 @@ import {
   inject,
   input,
   TemplateRef,
+  type AfterViewInit,
   ViewEncapsulation,
 } from '@angular/core';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
@@ -101,10 +102,13 @@ export class SlCollapsibleHeader {
     '[attr.aria-controls]': 'ids().panelId',
     '[attr.aria-expanded]': 'collapsible.isOpen()',
     '[attr.aria-disabled]': "collapsible.held() ? 'true' : null",
-    '[disabled]': 'collapsible.resolvedDisabled()',
+    '[disabled]': 'disabled() || collapsible.resolvedDisabled()',
   },
 })
 export class SlCollapsibleTrigger implements AfterViewInit {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
 
@@ -298,10 +302,13 @@ export class SlCollapsiblePanel {
     '[attr.aria-controls]': 'collapsible.ids().panelId',
     'aria-expanded': 'false',
     '[attr.hidden]': "collapsible.isOpen() || collapsible.resolvedPeek() === undefined ? '' : null",
-    '[disabled]': 'collapsible.resolvedDisabled()',
+    '[disabled]': 'disabled() || collapsible.resolvedDisabled()',
   },
 })
 export class SlCollapsibleMore implements AfterViewInit {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly collapsible = inject(SlCollapsible);

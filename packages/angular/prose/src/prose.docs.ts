@@ -280,10 +280,10 @@ export const ANGULAR_PROSE_DOCS = {
       ],
       [
         'role, aria-label',
-        'static attribute',
+        'attribute',
         '—',
         'slProseScroll',
-        'A name or a role the template wrote is read with HostAttributeToken before anything is bound over it, so a consumer who named the region itself keeps that name.',
+        'A name or a role the template wrote is kept, static or bound, so a consumer who named the region itself keeps that name.',
       ],
       [
         'slContainer',

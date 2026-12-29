@@ -6,6 +6,8 @@ import {
   input,
   numberAttribute,
   ViewEncapsulation,
+  signal,
+  Signal,
 } from '@angular/core';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
@@ -111,6 +113,8 @@ export class SlStatCard {
 
   /** The id the label takes, and the root is named by. */
   readonly labelId = `slotted-stat-card-label-${nextId++}`;
+  /** The id the label carries, once it is on the page. */
+  readonly label = signal<Signal<string> | null>(null);
 
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size ?? 'md');
   readonly resolvedFill = computed(() => this.fill() ?? this.defaults.fill ?? 'outline');
@@ -134,7 +138,7 @@ export class SlStatCard {
   );
 
   readonly labelledBy = computed(() =>
-    this.ownLabel() !== null ? null : (this.ownLabelledBy() ?? this.labelId),
+    this.ownLabel() !== null ? null : (this.ownLabelledBy() ?? this.label()?.() ?? this.labelId),
   );
 }
 

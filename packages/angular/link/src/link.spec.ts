@@ -205,6 +205,21 @@ describe('SlLink', () => {
       expect(link.getAttribute('href')).toBe('/invoices');
     });
 
+    it('gives back the address the page wrote while the link was not available', () => {
+      const { fixture, host, link } = mount();
+      host.disabled.set(true);
+      fixture.detectChanges();
+      host.href.set('/invoices/2');
+      fixture.detectChanges();
+
+      expect(link.hasAttribute('href')).toBe(false);
+
+      host.disabled.set(false);
+      fixture.detectChanges();
+
+      expect(link.getAttribute('href')).toBe('/invoices/2');
+    });
+
     it('refuses the pointer, the middle click and Enter, and the consumer handler with them', () => {
       const { fixture, host, link } = mount();
       host.disabled.set(true);

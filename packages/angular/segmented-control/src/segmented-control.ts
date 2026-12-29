@@ -10,7 +10,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -173,7 +172,7 @@ export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validat
   private readonly fieldGroup = inject(SlFieldGroup, { optional: true });
   private readonly defaults = injectSegmentedControlDefaults();
   private readonly generatedName = inject(SlSegmentedControlIdFactory).next();
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
   private readonly writtenLabel = injectWritten('aria-label');
   private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /* A group has no element a label's for can reach, so inside a field the
@@ -236,7 +235,7 @@ export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validat
   );
 
   protected readonly resolvedRole = computed(
-    () => this.writtenRole ?? (this.fieldGroup === null ? 'radiogroup' : null),
+    () => this.writtenRole() ?? (this.fieldGroup === null ? 'radiogroup' : null),
   );
   protected readonly describedBy = computed(() => {
     const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);

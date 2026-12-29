@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
   inject,
   input,
   ViewEncapsulation,
@@ -15,6 +14,7 @@ import type {
   ButtonTone,
   ButtonVariant,
 } from '@slotted/angular/button';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import type {
   ButtonGroupAlign,
@@ -78,6 +78,7 @@ function provideGroupPaint() {
   selector: '[slButtonGroup]',
   standalone: true,
   exportAs: 'slButtonGroup',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content></ng-content>',
   styleUrl: '../../../styles/src/button-group/button-group.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -88,7 +89,7 @@ function provideGroupPaint() {
     'data-ui-button-group': '',
     'data-part': 'root',
     'data-part-root': '',
-    '[attr.role]': 'role',
+    '[attr.role]': 'role()',
     '[attr.data-orientation]': 'orientation() ?? null',
     '[attr.data-align]': 'align() ?? null',
     '[attr.data-justify]': 'justify() ?? null',
@@ -117,8 +118,10 @@ export class SlButtonGroup {
    * implicit one", so a `nav` or a `section` carrying this directive keeps the
    * semantics it was chosen for instead of being flattened to a group.
    */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
-  protected readonly role = this.writtenRole === '' ? null : (this.writtenRole ?? 'group');
+  private readonly writtenRole = injectWritten('role');
+  protected readonly role = computed(() =>
+    this.writtenRole() === '' ? null : (this.writtenRole() ?? 'group'),
+  );
 
   /** What the rule between two runs turns with. */
   readonly flow = computed(() => this.orientation() ?? 'horizontal');

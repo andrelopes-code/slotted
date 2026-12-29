@@ -530,8 +530,6 @@ describe('copying, the missing value and the row action', () => {
     const term = root.querySelector('#own-term') as HTMLElement;
 
     expect(term.id).toBe('own-term');
-    const described = action.getAttribute('aria-describedby')?.split(' ') ?? [];
-    expect(described[0]).toBe('policy');
-    expect(described[1]).toMatch(/^slotted-description-list-/);
+    expect(action.getAttribute('aria-describedby')).toBe('policy own-term');
   });
 });

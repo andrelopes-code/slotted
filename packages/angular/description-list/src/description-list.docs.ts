@@ -57,7 +57,7 @@ const anatomy: AnatomyRow[] = [
     element: 'dt[slDescriptionListTerm], exportAs="slDescriptionListTerm"',
     required: true,
     purpose:
-      'The name. It carries the identifier the row action is described by, and a static id the consumer wrote wins over it.',
+      'The name. It carries the identifier the row action is described by, and an id the consumer writes, static or bound, wins over it.',
   },
   {
     part: 'hint',
@@ -422,7 +422,7 @@ export const ANGULAR_DESCRIPTION_LIST_DOCS = {
         'string',
         '—',
         'slDescriptionListTerm, slDescriptionListAction',
-        'A static attribute you wrote survives the host binding: the term keeps your id, and the action composes your description with the term’s',
+        'An attribute you write, static or bound, is kept: the term keeps your id, and the action composes your description with the term’s',
       ],
       [
         'content',

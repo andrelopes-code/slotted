@@ -7,10 +7,10 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import type { TagOrientation } from './tag-defaults';
 
@@ -40,6 +40,7 @@ const CONTROL_SELECTOR = '[data-part="body"]:is(a, button), [data-part="remove"]
   selector: '[slTagGroup]',
   standalone: true,
   exportAs: 'slTagGroup',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'tag',
     'data-ui-tag': '',
@@ -58,9 +59,9 @@ export class SlTagGroup {
   readonly loop = input(true, { transform: booleanAttribute });
 
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement;
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
-  protected readonly role = computed(() => this.writtenRole ?? 'toolbar');
+  protected readonly role = computed(() => this.writtenRole() ?? 'toolbar');
   private readonly roving = computed(() => this.role() === 'toolbar');
   protected readonly ariaOrientation = computed(() =>
     /* `horizontal` is the toolbar role's own default, so only the other one is

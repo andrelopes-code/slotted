@@ -516,7 +516,7 @@ export const Composition: Story = {
       ) +
         scene(
           'A role the consumer wrote',
-          'HostAttributeToken reads it before the host bindings run, so a template wiring the element into something else keeps what it wrote rather than losing it to the family.',
+          'It is kept, static or bound, so a template wiring the element into something else keeps what it wrote rather than losing it to the family.',
           `<div slListbox role="listbox" aria-label="Explicit role" defaultValue="europe" rows="3">${REGIONS}</div>`,
         ),
     ),

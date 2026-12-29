@@ -577,7 +577,7 @@ export const ANGULAR_NUMBER_FIELD_DOCS = {
         'string',
         '—',
         'input[slNumberFieldInput]',
-        'Read as static attributes and moved to a hidden input beside the visible one, which submits the raw number: 1480, not "$1,480.00".',
+        'Static or bound, moved to a hidden input beside the visible one, which submits the raw number: 1480, not "$1,480.00".',
       ],
       [
         'messages',
@@ -617,11 +617,11 @@ export const ANGULAR_NUMBER_FIELD_DOCS = {
         'Sets size, variant, stepper, formatOn and clamp once for every number field under the injector. A number field that states a value keeps it. The locale comes from provideSlotted, so every amount in the application is written and read the same way.',
       ],
       [
-        'HostAttributeToken',
+        'attributes',
         'id, name, form, inputmode, aria-describedby, aria-invalid, aria-required, readonly',
         '—',
         'input[slNumberFieldInput]',
-        'Each is read before the host bindings run, so a static attribute you write is never overwritten.',
+        'An attribute you write, static or bound, is never overwritten.',
       ],
     ]),
     accessibility: [

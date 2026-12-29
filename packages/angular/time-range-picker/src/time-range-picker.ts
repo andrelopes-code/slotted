@@ -159,6 +159,9 @@ function optionalNumber(value: unknown): number | undefined {
         [disabled]="!editable()"
         [label]="triggerLabel()"
         [layer]="layer"
+        [attr.aria-describedby]="enclosing?.describedBy() ?? null"
+        [attr.aria-labelledby]="namedBy()"
+        [attr.id]="enclosing?.ids()?.control ?? null"
         (blur)="onTriggerBlur()"
       >
         <span
@@ -496,7 +499,7 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly defaults = injectTimeRangePickerDefaults();
   private readonly appLocale = injectLocale();
-  private readonly enclosing = inject(SlField, { optional: true });
+  protected readonly enclosing = inject(SlField, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   protected readonly t = injectMessages(timeRangePickerMessages, this.messages);
@@ -620,6 +623,12 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
   });
 
   protected readonly summary = computed(() => timeSummary(this.state.held(), this.rangeWords()));
+  /** The label of the field around the picker, then the trigger's own words. */
+  protected readonly namedBy = computed(() => {
+    const ids = this.enclosing?.ids();
+
+    return ids === undefined ? null : `${ids.label} ${ids.control}`;
+  });
   protected readonly triggerLabel = computed(() =>
     timeTriggerName(this.state.held(), this.rangeWords()),
   );

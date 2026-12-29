@@ -12,7 +12,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -954,7 +953,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   readonly field = inject(SlField, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly viewContainer = inject(ViewContainerRef);
-  private readonly hostId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly hostId = injectForwarded('id');
   private readonly layerTemplate = viewChild.required<TemplateRef<unknown>>('layer');
   private readonly controlRef = viewChild.required<ElementRef<HTMLDivElement>>('control');
   private readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('input');
@@ -1047,7 +1046,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     this.scopes().map((item) => ({ value: item.id, label: item.label })),
   );
   readonly isOpen = computed(() => this.open() && !this.resolvedDisabled());
-  readonly controlId = computed(() => this.hostId ?? this.field?.ids().control ?? this.ownId);
+  readonly controlId = computed(() => this.hostId() ?? this.field?.ids().control ?? this.ownId);
   readonly chosen = computed(() => idsOf(this.value()));
   readonly collapsing = computed(() => this.multiple() && this.resolvedOverflow() === 'collapse');
   readonly maxResolved = computed(() => (this.multiple() ? (this.max() ?? null) : null));
@@ -1288,6 +1287,8 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   readonly createText = computed(() => this.t('create', { query: this.query().trim() }));
 
   constructor() {
+    this.field?.carry('control', this.hostId);
+
     const destroyRef = inject(DestroyRef);
 
     /* The session is made before the inputs exist; it reads these two numbers

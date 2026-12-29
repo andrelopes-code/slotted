@@ -27,7 +27,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -41,6 +40,7 @@ import {
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular/forms';
 import { SlField } from '@slotted/angular/field';
+import { SlWrittenAttributes, injectForwarded } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlProgressBar } from '@slotted/angular/progress-indicator';
@@ -75,6 +75,7 @@ import { KIND_GLYPH, SlUploadViewer } from './upload-viewer';
   selector: 'div[slUpload]',
   standalone: true,
   exportAs: 'slUpload',
+  hostDirectives: [SlWrittenAttributes],
   imports: [NgTemplateOutlet, SlGlyph, SlIcon, SlProgressBar, SlUploadViewer],
   styleUrls: [
     '../../../styles/src/upload/upload.css',
@@ -107,7 +108,7 @@ import { KIND_GLYPH, SlUploadViewer } from './upload-viewer';
       <span data-part="label" data-part-label="">{{ label() }}</span>
     }
     @if (description() && !insideField()) {
-      <p [id]="descriptionId" data-part="description" data-part-description="">
+      <p [id]="descriptionId()" data-part="description" data-part-description="">
         {{ description() }}
       </p>
     }
@@ -261,7 +262,7 @@ import { KIND_GLYPH, SlUploadViewer } from './upload-viewer';
           [attr.aria-describedby]="describedBy()"
           [attr.capture]="capture() ?? null"
           [attr.disabled]="resolvedDisabled() ? '' : null"
-          [attr.id]="controlId"
+          [attr.id]="controlId()"
           [attr.multiple]="multiple() ? '' : null"
           [attr.name]="name() ?? null"
           [attr.required]="resolvedRequired() ? '' : null"
@@ -282,14 +283,14 @@ export class SlUpload implements ControlValueAccessor, Validator {
   private readonly field = inject(SlField, { optional: true });
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /**
-   * A static `id` the consumer wrote, read before any binding computes, so the
-   * binding never writes over it.
-   */
   private static count = 0;
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  readonly controlId = this.writtenId ?? `slotted-upload-${(SlUpload.count += 1)}`;
-  readonly descriptionId = `${this.controlId}-description`;
+  private readonly generatedId = `slotted-upload-${(SlUpload.count += 1)}`;
+  /** The id the application writes, which goes to the file input the label points at. */
+  private readonly writtenId = injectForwarded('id');
+  readonly controlId = computed(
+    () => this.writtenId() ?? this.field?.ids().control ?? this.generatedId,
+  );
+  readonly descriptionId = computed(() => `${this.controlId()}-description`);
   protected readonly kindGlyph = KIND_GLYPH;
 
   /** Present means the consumer owns the selection. */
@@ -466,13 +467,15 @@ export class SlUpload implements ControlValueAccessor, Validator {
 
   protected readonly describedBy = computed(() => {
     const parts = [
-      this.description() === undefined ? undefined : this.descriptionId,
+      this.description() === undefined ? undefined : this.descriptionId(),
       this.field?.describedBy(),
     ].filter(Boolean);
     return parts.length === 0 ? null : parts.join(' ');
   });
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     /* The runner is rebuilt when the adapter or its policy changes, and torn
        down with the component: an aborted transfer is what a page navigating
        away owes the reader. */

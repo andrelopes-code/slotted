@@ -11,7 +11,6 @@ import {
   DestroyRef,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -96,7 +95,7 @@ function showsNothing(label: HTMLElement): boolean {
       data-part="control"
       data-part-control=""
       type="checkbox"
-      [attr.id]="controlId"
+      [attr.id]="controlId()"
       [attr.name]="resolvedName()"
       [attr.value]="value()"
       [attr.aria-describedby]="describedBy()"
@@ -114,7 +113,9 @@ function showsNothing(label: HTMLElement): boolean {
     <span data-part="indicator" data-part-indicator=""
       ><span slIcon><svg slGlyph [name]="resolvedIndeterminate() ? 'minus' : 'check'"></svg></span
     ></span>
-    <label #label data-part="label" data-part-label="" [attr.for]="controlId"><ng-content /></label>
+    <label #label data-part="label" data-part-label="" [attr.for]="controlId()"
+      ><ng-content
+    /></label>
     <ng-content select="[slCheckboxDescription]" />`,
   styleUrl: '../../../styles/src/checkbox/checkbox.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -191,11 +192,9 @@ export class SlCheckbox implements ControlValueAccessor, OnInit {
   private readonly field = inject(SlField, { optional: true });
   private readonly fieldGroup = inject(SlFieldGroup, { optional: true });
   private readonly defaults = injectCheckboxDefaults();
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectForwarded('id');
   private readonly writtenDescribedBy = injectForwarded('aria-describedby');
-  private readonly writtenRequired = inject(new HostAttributeToken('required'), {
-    optional: true,
-  });
+  private readonly writtenRequired = injectForwarded('required');
 
   private readonly element = viewChild.required<ElementRef<HTMLInputElement>>('control');
   private readonly label = viewChild.required<ElementRef<HTMLLabelElement>>('label');
@@ -214,8 +213,9 @@ export class SlCheckbox implements ControlValueAccessor, OnInit {
   private onChangeFn: (checked: boolean) => void = () => undefined;
   private onTouchedFn: () => void = () => undefined;
 
+  private readonly generatedId = inject(SlCheckboxIdFactory).next();
   /** The identifier the label points at. A consumer's own wins. */
-  readonly controlId = this.writtenId ?? inject(SlCheckboxIdFactory).next();
+  readonly controlId = computed(() => this.writtenId() ?? this.generatedId);
 
   /**
    * Three ways a box can know whether it is ticked, decided by what is around
@@ -323,9 +323,11 @@ export class SlCheckbox implements ControlValueAccessor, OnInit {
     this.resolvedDisabled() === true ? '' : null,
   );
   /** The element's own attribute, passed through and never written by the family. */
-  protected readonly requiredAttribute = computed(() => this.writtenRequired ?? null);
+  protected readonly requiredAttribute = computed(() => this.writtenRequired() ?? null);
 
   constructor() {
+    if (this.group === null) this.field?.carry('control', this.controlId);
+
     /**
      * `indeterminate` has no attribute; it is an IDL property, which is why
      * every implementation writes it from script and why the stylesheet reads

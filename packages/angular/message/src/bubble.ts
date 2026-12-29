@@ -8,7 +8,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -16,6 +15,7 @@ import {
   signal,
   untracked,
   ViewEncapsulation,
+  Signal,
 } from '@angular/core';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
@@ -58,7 +58,7 @@ let nextId = 0;
         type="button"
         data-part="more"
         data-part-more=""
-        [attr.aria-controls]="contentId"
+        [attr.aria-controls]="content()?.() ?? contentId"
         [attr.aria-expanded]="revealed()"
         (click)="toggle($event)"
       >
@@ -94,6 +94,8 @@ export class SlBubble {
   private readonly row = inject(SlMessage, { optional: true });
 
   readonly contentId = `sl-bubble-${nextId++}-content`;
+  /** The id the content carries, once it is on the page. */
+  readonly content = signal<Signal<string | null> | null>(null);
   /** The family's words: the row's, or the language in force outside a row. */
   readonly t = injectMessageWords();
   readonly overflowing = signal(false);
@@ -134,18 +136,21 @@ export class SlBubble {
  */
 @Directive({
   selector: '[slBubbleContent]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
-  host: { 'data-part': 'content', 'data-part-content': '', '[attr.id]': 'id' },
+  host: { 'data-part': 'content', 'data-part-content': '', '[attr.id]': 'id()' },
 })
 export class SlBubbleContent {
   private readonly bubble = inject(SlBubble, { optional: true });
-  protected readonly id =
-    inject(new HostAttributeToken('id'), { optional: true }) ?? this.bubble?.contentId ?? null;
+  private readonly writtenId = injectWritten('id');
+  protected readonly id = computed(() => this.writtenId() ?? this.bubble?.contentId ?? null);
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const bubble = this.bubble;
     if (bubble === null) return;
+
+    bubble.content.set(this.id);
     let observer: ResizeObserver | null = null;
     afterNextRender(() => {
       const measure = () => {

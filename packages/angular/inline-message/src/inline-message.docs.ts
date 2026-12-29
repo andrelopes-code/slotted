@@ -263,7 +263,7 @@ export const ANGULAR_INLINE_MESSAGE_DOCS = {
         'string',
         'generated',
         'slInlineMessage',
-        'What aria-describedby or aria-errormessage points at. Read from the host attribute before slInlineMessage writes its own, so a static id the template wrote survives the host binding.',
+        'What aria-describedby or aria-errormessage points at. An id the template writes, static or bound, is kept.',
       ],
     ]),
     composition: apiRows([

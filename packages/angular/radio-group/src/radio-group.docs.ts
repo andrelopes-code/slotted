@@ -428,7 +428,7 @@ export const ANGULAR_RADIO_GROUP_DOCS = {
         'string',
         'radiogroup, or none inside a field group',
         'the host element',
-        'A role written as a static attribute wins over both, because it is read before the host binding computes.',
+        'A role written on the host wins over both, static or bound.',
       ],
     ]),
     accessibility: [

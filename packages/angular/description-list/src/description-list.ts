@@ -8,7 +8,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   Injector,
@@ -17,6 +16,7 @@ import {
   signal,
   viewChild,
   ViewEncapsulation,
+  Signal,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
@@ -157,30 +157,37 @@ export class SlDescriptionListItem {
 
   /** The `dt`'s identifier, which the row's action is described by. */
   readonly termId = inject(SlDescriptionListIdFactory).next();
+  /** The id the `dt` carries, once it is on the page. */
+  readonly term = signal<Signal<string | null> | null>(null);
 
   readonly spanValue = computed(() => spanWithin(this.span(), this.list.columnsValue()) ?? null);
 }
 
 /**
  * The name. It carries an identifier so the row's action can be described by
- * it; a static `id` the consumer wrote wins, because a page that already
+ * it; an `id` the consumer writes wins, because a page that already
  * references this term references it by the name it chose.
  */
 @Directive({
   selector: 'dt[slDescriptionListTerm]',
   standalone: true,
   exportAs: 'slDescriptionListTerm',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'term',
     'data-part-term': '',
-    '[attr.id]': 'identifier',
+    '[attr.id]': 'identifier()',
   },
 })
 export class SlDescriptionListTerm {
   private readonly item = inject(SlDescriptionListItem, { optional: true });
-  private readonly ownId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly ownId = injectWritten('id');
 
-  readonly identifier = this.ownId ?? this.item?.termId ?? null;
+  readonly identifier = computed(() => this.ownId() ?? this.item?.termId ?? null);
+
+  constructor() {
+    this.item?.term.set(this.identifier);
+  }
 }
 
 /**
@@ -461,7 +468,8 @@ export class SlDescriptionListAction {
   private readonly own = injectWritten('aria-describedby');
 
   readonly describedBy = computed(
-    () => [this.own(), this.item?.termId].filter(Boolean).join(' ') || null,
+    () =>
+      [this.own(), this.item?.term()?.() ?? this.item?.termId].filter(Boolean).join(' ') || null,
   );
 }
 

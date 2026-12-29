@@ -7,7 +7,6 @@ import {
   computed,
   effect,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -150,7 +149,7 @@ export class SlCheckboxGroup implements ControlValueAccessor, OnInit, Validator 
   private readonly fieldDefaults = computed(
     () => this.fieldDefaultsSource?.fieldDefaults() ?? this.fieldDefaultsToken,
   );
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly writtenLabel = injectWritten('aria-label');
   private readonly writtenLabelledBy = injectWritten('aria-labelledby');
@@ -193,7 +192,7 @@ export class SlCheckboxGroup implements ControlValueAccessor, OnInit, Validator 
     () => this.required() ?? this.field?.required() ?? this.fieldGroup?.required(),
   );
   protected readonly resolvedRole = computed(
-    () => this.writtenRole ?? (this.fieldGroup === null ? 'group' : null),
+    () => this.writtenRole() ?? (this.fieldGroup === null ? 'group' : null),
   );
   /* A group has no element a label's for can reach, so inside a field the
      field's label names it, unless the consumer named it themselves. */

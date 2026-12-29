@@ -4,7 +4,6 @@ import {
   computed,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   ViewEncapsulation,
 } from '@angular/core';
@@ -31,6 +30,7 @@ import { necessityMark } from './field-defaults';
   selector: 'label[slFieldLabel]',
   standalone: true,
   exportAs: 'slFieldLabel',
+  hostDirectives: [SlWrittenAttributes],
   template: `<ng-content />
     @if (mark(); as text) {
       <!-- Text rather than a margin, so the accessible name reads "Note (optional)". -->
@@ -52,17 +52,21 @@ import { necessityMark } from './field-defaults';
 })
 export class SlFieldLabel {
   private readonly field = inject(SlField);
-  private readonly writtenFor = inject(new HostAttributeToken('for'), { optional: true });
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenFor = injectWritten('for');
+  private readonly writtenId = injectWritten('id');
 
-  protected readonly labelFor = computed(() => this.writtenFor ?? this.field.ids().control);
-  protected readonly labelId = computed(() => this.writtenId ?? this.field.ids().label);
+  protected readonly labelFor = computed(() => this.writtenFor() ?? this.field.ids().control);
+  protected readonly labelId = computed(() => this.writtenId() ?? this.field.ids().label);
 
   private readonly necessity = computed(() =>
     necessityMark(this.field.resolvedNecessity(), this.field.required() === true, this.field.t),
   );
   protected readonly markHidden = computed(() => this.necessity()?.hidden === true);
   protected readonly mark = computed(() => this.necessity()?.text ?? null);
+
+  constructor() {
+    this.field.carry('label', this.writtenId);
+  }
 }
 
 /**
@@ -97,18 +101,14 @@ export class SlFieldLabel {
 })
 export class SlFieldControl {
   private readonly field = inject(SlField);
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
-  private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
-    optional: true,
-  });
-  private readonly writtenRequired = inject(new HostAttributeToken('aria-required'), {
-    optional: true,
-  });
-  private readonly writtenDisabled = inject(new HostAttributeToken('disabled'), { optional: true });
-  private readonly writtenReadonly = inject(new HostAttributeToken('readonly'), { optional: true });
+  private readonly writtenInvalid = injectWritten('aria-invalid');
+  private readonly writtenRequired = injectWritten('aria-required');
+  private readonly writtenDisabled = injectWritten('disabled');
+  private readonly writtenReadonly = injectWritten('readonly');
 
-  protected readonly controlId = computed(() => this.writtenId ?? this.field.ids().control);
+  protected readonly controlId = computed(() => this.writtenId() ?? this.field.ids().control);
 
   /** Merged after the consumer's own, so a tour step is read before the help. */
   protected readonly describedBy = computed(() => {
@@ -117,17 +117,21 @@ export class SlFieldControl {
   });
 
   protected readonly ariaInvalid = computed(
-    () => this.writtenInvalid ?? (this.field.invalid() === true ? 'true' : null),
+    () => this.writtenInvalid() ?? (this.field.invalid() === true ? 'true' : null),
   );
   protected readonly ariaRequired = computed(
-    () => this.writtenRequired ?? (this.field.required() === true ? 'true' : null),
+    () => this.writtenRequired() ?? (this.field.required() === true ? 'true' : null),
   );
   protected readonly disabledAttribute = computed(
-    () => this.writtenDisabled ?? (this.field.resolvedDisabled() === true ? '' : null),
+    () => this.writtenDisabled() ?? (this.field.resolvedDisabled() === true ? '' : null),
   );
   protected readonly readonlyAttribute = computed(
-    () => this.writtenReadonly ?? (this.field.resolvedReadOnly() === true ? '' : null),
+    () => this.writtenReadonly() ?? (this.field.resolvedReadOnly() === true ? '' : null),
   );
+
+  constructor() {
+    this.field.carry('control', this.writtenId);
+  }
 }
 
 /**
@@ -141,17 +145,17 @@ export class SlFieldControl {
   selector: '[slFieldAction]',
   standalone: true,
   exportAs: 'slFieldAction',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'action',
     'data-part-action': '',
-    '[attr.type]': 'type',
+    '[attr.type]': 'type()',
   },
 })
 export class SlFieldAction {
-  private readonly writtenType = inject(new HostAttributeToken('type'), { optional: true });
-  protected readonly type =
-    this.writtenType ??
-    (inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'BUTTON'
-      ? 'button'
-      : null);
+  private readonly writtenType = injectWritten('type');
+  private readonly isButton =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'BUTTON';
+
+  protected readonly type = computed(() => this.writtenType() ?? (this.isButton ? 'button' : null));
 }

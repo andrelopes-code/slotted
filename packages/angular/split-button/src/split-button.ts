@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -18,6 +17,7 @@ import type {
   ButtonTone,
   ButtonVariant,
 } from '@slotted/angular/button';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
 
@@ -77,6 +77,7 @@ function provideHalvesPaint() {
   selector: '[slSplitButton]',
   standalone: true,
   exportAs: 'slSplitButton',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content></ng-content>',
   styleUrl: '../../../styles/src/split-button/split-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,7 +88,7 @@ function provideHalvesPaint() {
     'data-ui-split-button': '',
     'data-part': 'root',
     'data-part-root': '',
-    '[attr.role]': 'role',
+    '[attr.role]': 'role()',
     '[attr.data-tone]': 'resolvedTone()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-size]': 'resolvedSize()',
@@ -135,8 +136,10 @@ export class SlSplitButton {
    * root that is already inside a named group can give the role up with
    * `role=""`, the way `button-group` lets it.
    */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
-  protected readonly role = this.writtenRole === '' ? null : (this.writtenRole ?? 'group');
+  private readonly writtenRole = injectWritten('role');
+  protected readonly role = computed(() =>
+    this.writtenRole() === '' ? null : (this.writtenRole() ?? 'group'),
+  );
 
   private readonly own: WritableSignal<string | undefined> = signal(undefined);
 

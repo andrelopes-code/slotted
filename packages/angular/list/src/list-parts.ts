@@ -1,10 +1,11 @@
 import {
   booleanAttribute,
   Directive,
-  HostAttributeToken,
   inject,
   input,
   signal,
+  computed,
+  Signal,
 } from '@angular/core';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
@@ -39,7 +40,8 @@ export class SlListSection {
    * here rather than passed between the two, because the pair is the group and
    * neither half can name the other on its own.
    */
-  readonly labelId = signal<string | undefined>(undefined);
+  /** The heading's id, which its rows are named by. */
+  readonly label = signal<Signal<string> | undefined>(undefined);
 }
 
 /**
@@ -51,10 +53,11 @@ export class SlListSection {
   selector: '[slListSectionLabel]',
   standalone: true,
   exportAs: 'slListSectionLabel',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'section-label',
     'data-part-section-label': '',
-    '[attr.id]': 'id',
+    '[attr.id]': 'id()',
     '[attr.data-sticky]': "sticky() ? '' : null",
     '[attr.data-variant]': 'variant()',
   },
@@ -74,12 +77,14 @@ export class SlListSectionLabel {
 
   private readonly section = inject(SlListSection, { optional: true });
   /** An id the consumer wrote is never replaced by the family's. */
-  private readonly written = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly written = injectWritten('id');
 
-  readonly id = this.written ?? inject(SlListIdFactory).next();
+  private readonly generatedId = inject(SlListIdFactory).next();
+
+  readonly id = computed(() => this.written() ?? this.generatedId);
 
   constructor() {
-    this.section?.labelId.set(this.id);
+    this.section?.label.set(this.id);
   }
 }
 
@@ -107,19 +112,19 @@ export class SlListSectionEnd {}
   host: {
     'data-part': 'section-list',
     'data-part-section-list': '',
-    '[attr.role]': 'role',
+    '[attr.role]': 'role()',
     '[attr.aria-labelledby]': 'labelledBy()',
   },
 })
 export class SlListSectionList {
   private readonly section = inject(SlListSection, { optional: true });
   /** A role the consumer wrote is never replaced by the family's. */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
   private readonly writtenLabelledBy = injectWritten('aria-labelledby');
 
-  readonly role = this.writtenRole ?? 'list';
+  readonly role = computed(() => this.writtenRole() ?? 'list');
 
-  readonly labelledBy = () => this.writtenLabelledBy() ?? this.section?.labelId() ?? null;
+  readonly labelledBy = () => this.writtenLabelledBy() ?? this.section?.label()?.() ?? null;
 }
 
 /**

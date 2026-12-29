@@ -12,7 +12,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -607,10 +606,8 @@ export class SlCascader<T = unknown>
   });
   /** The id of the form the hidden inputs submit with, when the control stands outside it. */
   readonly form = input<string | undefined>(undefined);
-  /** The name the hidden inputs carry; a static `name` attribute is read before it is written over. */
-  readonly name = input<string | undefined>(
-    inject(new HostAttributeToken('name'), { optional: true }) ?? undefined,
-  );
+  /** The name the hidden inputs carry. */
+  readonly name = input<string | undefined>(undefined);
   /** The value's path as the control prints it, replacing the segments. */
   readonly valueTemplate = input<TemplateRef<{ $implicit: readonly T[] }> | undefined>(undefined);
 

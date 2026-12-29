@@ -251,7 +251,7 @@ export class SlTopNavigation {
     let reported: string | null = null;
     effect(() => {
       const collapsed = this.collapsed();
-      const key = collapsed.join(' ');
+      const key = collapsed.join('\u0000');
       if (reported === key) return;
       const first = reported === null;
       reported = key;

@@ -1,3 +1,4 @@
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { SlList } from '@slotted/angular/list';
 import type { ListMarker, ListVariant } from '@slotted/angular/list';
 import {
@@ -7,7 +8,6 @@ import {
   computed,
   DestroyRef,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   ViewEncapsulation,
@@ -50,6 +50,7 @@ export type {
   selector: 'li[slListItem]',
   standalone: true,
   exportAs: 'slListItem',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The bullet is the dot glyph in a part of its own before the row's content;
      the number is a counter the stylesheet writes, because it is text rather
@@ -151,9 +152,7 @@ export class SlListItem {
   private readonly defaults = injectListItemDefaults();
   protected readonly list = inject(SlList, { optional: true });
   /** An `aria-current` the consumer wrote is never replaced by the family's. */
-  private readonly writtenCurrent = inject(new HostAttributeToken('aria-current'), {
-    optional: true,
-  });
+  private readonly writtenCurrent = injectWritten('aria-current');
 
   readonly resolvedVariant = computed(
     () => this.variant() ?? this.list?.resolvedVariant() ?? 'plain',
@@ -206,7 +205,7 @@ export class SlListItem {
   }
 
   protected readonly ariaCurrent = computed(() => {
-    if (this.writtenCurrent !== null) return this.writtenCurrent;
+    if (this.writtenCurrent() !== null) return this.writtenCurrent();
     const current = this.current();
     if (current === false) return null;
     return current === true ? 'true' : current;

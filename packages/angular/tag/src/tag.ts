@@ -5,13 +5,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
   inject,
   input,
   output,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 
 import { injectTagDefaults, SlTagIdFactory } from './tag-defaults';
@@ -56,6 +56,7 @@ export interface TagRemoveRequest {
   selector: '[slTag]',
   standalone: true,
   exportAs: 'slTag',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content></ng-content>',
   styleUrl: '../../../styles/src/tag/tag.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -114,7 +115,7 @@ export class SlTag {
   private readonly defaults = injectTagDefaults();
   private readonly group = inject(SlTagGroup, { optional: true, skipSelf: true });
   /** An explicit role the consumer wrote is never replaced by an inferred one. */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
   /**
    * One identifier for the chip, from which the label's and the hidden word's
@@ -132,7 +133,7 @@ export class SlTag {
   protected readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
   protected readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
   protected readonly resolvedShape = computed(() => this.shape() ?? this.defaults.shape);
-  protected readonly role = computed(() => this.writtenRole ?? this.group?.itemRole() ?? null);
+  protected readonly role = computed(() => this.writtenRole() ?? this.group?.itemRole() ?? null);
 
   readonly selected = computed(() => this.selectedState());
   /** The family's words in the language in force, with this tag's `messages` laid over them. */

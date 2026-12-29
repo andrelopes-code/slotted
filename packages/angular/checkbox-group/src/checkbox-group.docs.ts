@@ -360,14 +360,14 @@ export const ANGULAR_CHECKBOX_GROUP_DOCS = {
         'string',
         'group, or none inside a field group',
         'the host element',
-        'A role written as a static attribute on the host wins. Otherwise the role is group, withdrawn inside a field group, because a fieldset with a legend is already a named group and a second group named by the same legend announces the set twice.',
+        'A role written on the host wins, static or bound. Otherwise the role is group, withdrawn inside a field group, because a fieldset with a legend is already a named group and a second group named by the same legend announces the set twice.',
       ],
       [
         'aria-label / aria-labelledby',
         'string',
         'the field’s label, inside a field',
         'the host element',
-        'Names the group. Inside a field, aria-labelledby points at the field’s label unless either attribute is written as a static attribute on the host. Outside a field and a field group, write one of them, because a group needs a name.',
+        'Names the group. Inside a field, aria-labelledby points at the field’s label unless either attribute is written on the host. Outside a field and a field group, write one of them, because a group needs a name.',
       ],
     ]),
     accessibility: [

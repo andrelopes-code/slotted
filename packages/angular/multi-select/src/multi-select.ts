@@ -37,7 +37,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -712,7 +711,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   private gate: WidthGateHandle | null = null;
   private disabledByForm = signal<boolean | undefined>(undefined);
 
-  private readonly hostId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly hostId = injectForwarded('id');
 
   private onChange: (value: readonly MultiSelectOptionValue[]) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -769,7 +768,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   );
 
   readonly isOpen = computed(() => this.open() && !this.resolvedDisabled());
-  readonly controlId = computed(() => this.hostId ?? this.field?.ids().control ?? this.ownId);
+  readonly controlId = computed(() => this.hostId() ?? this.field?.ids().control ?? this.ownId);
   readonly describedBy = computed(() => this.field?.describedBy() ?? null);
   /** The set has reached `max` and takes nothing more. */
   readonly full = computed(() => {
@@ -850,6 +849,8 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   });
 
   constructor() {
+    this.field?.carry('control', this.hostId);
+
     const destroyRef = inject(DestroyRef);
 
     effect(() => {

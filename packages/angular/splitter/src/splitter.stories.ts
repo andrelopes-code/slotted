@@ -364,7 +364,7 @@ export const Composition: Story = {
       ) +
         scene(
           'An attribute the author wrote survives',
-          'This bar brings its own aria-label and its own tabindex, read with HostAttributeToken before the host bindings run. A binding that resolved to null would erase what the author wrote.',
+          'This bar brings its own aria-label and its own tabindex, and both are kept, static or bound.',
           workspace(
             `${accounts()}
             <div slSplitter aria-label="Workspace divider" tabindex="0" [value]="0.34"></div>

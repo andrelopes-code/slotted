@@ -6,7 +6,6 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
@@ -70,11 +69,11 @@ export class SlProseScroll {
   private affordance: ScrollAffordanceHandle | null = null;
 
   /** A consumer who wrote its own `role` or `aria-label` on the element keeps them. */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
   private readonly writtenLabel = injectWritten('aria-label');
 
   protected readonly resolvedRole = computed(() => {
-    if (this.writtenRole !== null) return this.writtenRole;
+    if (this.writtenRole() !== null) return this.writtenRole();
     return this.overflowing() ? 'region' : null;
   });
 

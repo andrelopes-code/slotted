@@ -376,8 +376,8 @@ export const ANGULAR_ATTACHMENT_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'slAttachment',
-        'The trigger, every action and remove are refused.',
+        'slAttachment, slAttachmentTrigger, slAttachmentAction, slAttachmentRemove',
+        'On the attachment, the trigger, every action and remove are refused. On one of those buttons, that button alone.',
       ],
       [
         'removable',
@@ -438,11 +438,11 @@ export const ANGULAR_ATTACHMENT_DOCS = {
         'Replaces the name, the size or the cross the family draws by default.',
       ],
       [
-        'static attributes',
+        'attributes',
         'id, title, dir, type, aria-label, aria-describedby',
         '—',
         'every part',
-        'The value you write is kept over the one the part has; aria-describedby is joined, not replaced. aria-label and aria-describedby can be bound; the others are read once, from the template.',
+        'The value you write is kept over the one the part has; aria-describedby is joined, not replaced. Each can be static or bound, and a bound one is followed as it changes.',
       ],
     ]),
     accessibility: [

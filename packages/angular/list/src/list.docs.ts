@@ -193,7 +193,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'accessibility',
     title: 'The role, and the landmark',
-    note: 'The family writes role="list" because it draws its own marker, and reads a role the page wrote with HostAttributeToken before the binding runs. A nav is the page decision, so the family writes none.',
+    note: 'The family writes role="list" because it draws its own marker, and keeps a role the page wrote, static or bound. A nav is the page decision, so the family writes none.',
     snippet: defineSnippet({
       id: 'list-angular-accessibility-scene',
       language: 'angular',

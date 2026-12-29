@@ -1,11 +1,11 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
@@ -31,7 +31,8 @@ function attachment(): SlAttachment {
  */
 function describes(part: 'detail' | 'message') {
   const owner = attachment();
-  const id = inject(new HostAttributeToken('id'), { optional: true }) ?? owner.ids[part];
+  const written = injectWritten('id');
+  const id = computed(() => written() ?? owner.ids[part]);
   owner.describe(part, id);
   inject(DestroyRef).onDestroy(() => owner.describe(part, null));
   return { owner, id };
@@ -98,6 +99,7 @@ export class SlAttachmentBody {}
   selector: '[slAttachmentFilename]',
   standalone: true,
   exportAs: 'slAttachmentFilename',
+  hostDirectives: [SlWrittenAttributes],
   template: `<ng-content
     ><span data-part="name" data-part-name="">{{ owner.split().stem }}</span>
     @if (owner.split().extension) {
@@ -109,12 +111,12 @@ export class SlAttachmentBody {}
   host: {
     'data-part': 'filename',
     'data-part-filename': '',
-    '[attr.dir]': 'dir',
+    '[attr.dir]': "dir() ?? 'auto'",
   },
 })
 export class SlAttachmentFilename {
   protected readonly owner = attachment();
-  protected readonly dir = inject(new HostAttributeToken('dir'), { optional: true }) ?? 'auto';
+  protected readonly dir = injectWritten('dir');
 }
 
 /**
@@ -138,19 +140,22 @@ export class SlAttachmentFilename {
   host: {
     'data-part': 'trigger',
     'data-part-trigger': '',
-    '[attr.title]': 'title ?? owner.file().name',
+    '[attr.title]': 'title() ?? owner.file().name',
     '[attr.aria-describedby]': 'describedBy()',
-    '[attr.disabled]': "isButton && owner.blocked() ? '' : null",
+    '[attr.disabled]': "isButton && (disabled() || owner.blocked()) ? '' : null",
     '[attr.aria-disabled]': "!isButton && owner.blocked() ? 'true' : null",
-    '[attr.type]': "isButton ? (type ?? 'button') : null",
+    '[attr.type]': "isButton ? (type() ?? 'button') : null",
   },
 })
 export class SlAttachmentTrigger {
+  /** Turns this button off, whatever the component around it allows. A link has no such state. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly owner = attachment();
   protected readonly isButton =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'BUTTON';
-  protected readonly title = inject(new HostAttributeToken('title'), { optional: true });
-  protected readonly type = inject(new HostAttributeToken('type'), { optional: true });
+  protected readonly title = injectWritten('title');
+  protected readonly type = injectWritten('type');
   /** A description the page wrote comes first; the family's ids are joined to it. */
   private readonly written = injectWritten('aria-describedby');
 
@@ -158,8 +163,8 @@ export class SlAttachmentTrigger {
     const described = this.owner.described();
     const ids = [
       ...(this.written() === null ? [] : [this.written()]),
-      ...(described.detail === null ? [] : [described.detail]),
-      ...(described.message === null ? [] : [described.message]),
+      ...(described.detail === null ? [] : [described.detail()]),
+      ...(described.message === null ? [] : [described.message()]),
     ];
     return ids.length === 0 ? null : ids.join(' ');
   });
@@ -173,13 +178,14 @@ export class SlAttachmentTrigger {
   selector: '[slAttachmentDetail]',
   standalone: true,
   exportAs: 'slAttachmentDetail',
+  hostDirectives: [SlWrittenAttributes],
   template: `<ng-content>{{ bytes() }}</ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     'data-part': 'detail',
     'data-part-detail': '',
-    '[attr.id]': 'wiring.id',
+    '[attr.id]': 'wiring.id()',
   },
 })
 export class SlAttachmentDetail {
@@ -196,10 +202,11 @@ export class SlAttachmentDetail {
   selector: '[slAttachmentMessage]',
   standalone: true,
   exportAs: 'slAttachmentMessage',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'message',
     'data-part-message': '',
-    '[attr.id]': 'wiring.id',
+    '[attr.id]': 'wiring.id()',
   },
 })
 export class SlAttachmentMessage {
@@ -259,19 +266,23 @@ export class SlAttachmentActions {}
   selector: 'button[slAttachmentAction], a[slAttachmentAction]',
   standalone: true,
   exportAs: 'slAttachmentAction',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'action',
     'data-part-action': '',
-    '[attr.disabled]': "isButton && owner.disabled() ? '' : null",
+    '[attr.disabled]': "isButton && (disabled() || owner.disabled()) ? '' : null",
     '[attr.aria-disabled]': "!isButton && owner.disabled() ? 'true' : null",
-    '[attr.type]': "isButton ? (type ?? 'button') : null",
+    '[attr.type]': "isButton ? (type() ?? 'button') : null",
   },
 })
 export class SlAttachmentAction {
+  /** Turns this button off, whatever the component around it allows. A link has no such state. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly owner = attachment();
   protected readonly isButton =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'BUTTON';
-  protected readonly type = inject(new HostAttributeToken('type'), { optional: true });
+  protected readonly type = injectWritten('type');
 }
 
 /**
@@ -297,11 +308,14 @@ export class SlAttachmentAction {
     type: 'button',
     '[attr.hidden]': "owner.removable() ? null : ''",
     '[attr.aria-label]': 'label()',
-    '[attr.disabled]': "owner.disabled() ? '' : null",
+    '[attr.disabled]': "disabled() || owner.disabled() ? '' : null",
     '(click)': 'owner.request("remove", $event)',
   },
 })
 export class SlAttachmentRemove {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly owner = attachment();
   private readonly written = injectWritten('aria-label');
   protected readonly label = computed(

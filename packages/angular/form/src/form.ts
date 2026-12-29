@@ -7,7 +7,6 @@ import {
   DestroyRef,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -167,6 +166,7 @@ export class SlFormSummary implements AfterViewInit {
   selector: 'form[slForm]',
   standalone: true,
   exportAs: 'slForm',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlFormLeaveDialog, SlFormSummary],
   template: `@if (showsOwnSummary()) {
       <div slFormSummary></div>
@@ -259,9 +259,7 @@ export class SlForm implements SlFormOwner, OnInit {
   readonly t = injectMessages(formMessages, this.messages);
   /** The Reactive Forms group around this element, when a consumer wrote one. */
   private readonly container = inject(ControlContainer, { optional: true, self: true });
-  private readonly writtenNoValidate = inject(new HostAttributeToken('novalidate'), {
-    optional: true,
-  });
+  private readonly writtenNoValidate = injectWritten('novalidate');
 
   private readonly own = signal<FormErrors>({});
   private readonly controls = signal<{ name: string; id: string | undefined }[]>([]);
@@ -294,7 +292,7 @@ export class SlForm implements SlFormOwner, OnInit {
   protected readonly resolvedNativeValidation = computed(
     () =>
       this.nativeValidation() ??
-      (this.writtenNoValidate === null ? this.defaults.nativeValidation : false),
+      (this.writtenNoValidate() === null ? this.defaults.nativeValidation : false),
   );
   protected readonly showsOwnSummary = computed(
     () => this.resolvedSummary() === 'auto' && this.entries().length > 0,

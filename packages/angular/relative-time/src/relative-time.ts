@@ -4,12 +4,11 @@ import {
   Component,
   computed,
   effect,
-  HostAttributeToken,
-  inject,
   input,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { injectLocale } from '@slotted/angular/i18n';
 import { formatRelativeTime } from '@slotted/core/date';
@@ -33,6 +32,7 @@ import { injectRelativeTimeDefaults } from './relative-time-defaults';
   selector: 'time[slRelativeTime]',
   standalone: true,
   exportAs: 'slRelativeTime',
+  hostDirectives: [SlWrittenAttributes],
   // prettier-ignore
   template: `@if (display(); as shown) {{{ shown.text }}<span data-part="full" data-part-full="">{{ ' ' + shown.full }}</span>} @else {<ng-content></ng-content>}`,
   styleUrl: '../../../styles/src/relative-time/relative-time.css',
@@ -44,7 +44,7 @@ import { injectRelativeTimeDefaults } from './relative-time-defaults';
     'data-part': 'root',
     'data-part-root': '',
     '[attr.datetime]': 'display()?.iso ?? null',
-    '[attr.title]': 'title ?? display()?.full ?? null',
+    '[attr.title]': 'title() ?? display()?.full ?? null',
     '[attr.data-format]': 'resolvedFormat()',
     '[attr.data-numeric]': 'resolvedNumeric()',
     '[attr.data-absolute]': 'display()?.absolute ? "" : null',
@@ -69,7 +69,7 @@ export class SlRelativeTime {
 
   protected readonly defaults = injectRelativeTimeDefaults();
   /** A title the page wrote on the element wins over the full date. */
-  protected readonly title = inject(new HostAttributeToken('title'), { optional: true });
+  protected readonly title = injectWritten('title');
   private readonly locale = injectLocale();
   /** The browser's clock, read once rendered and again at each change of words. */
   private readonly clock = signal<number | undefined>(undefined);

@@ -1,17 +1,19 @@
 import {
+  DestroyRef,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
   ViewEncapsulation,
+  Signal,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { SlInlineMessage } from '@slotted/angular/inline-message';
 import { fieldMessages, type FieldMessages, type PartialMessages } from '@slotted/core/i18n';
 
@@ -26,7 +28,13 @@ import {
   SlFieldIdFactory,
   SlFieldIndicatorSlot,
 } from './field-defaults';
-import type { FieldLabelPlacement, FieldNecessity, FieldSize, FieldWidth } from './field-defaults';
+import type {
+  FieldIds,
+  FieldLabelPlacement,
+  FieldNecessity,
+  FieldSize,
+  FieldWidth,
+} from './field-defaults';
 import { formatFieldCount, isFieldCountOver, SlFieldCounter } from './field-counter';
 import type { FieldCount } from './field-counter';
 import { SlFieldDescription, SlFieldError } from './field-messages';
@@ -50,9 +58,10 @@ export type {
  * defaulted to `false` could not be told from a consumer saying "not disabled",
  * and it would quietly override a disabled section.
  *
- * **The identifiers are derived, not registered.** One base yields four, so
- * `label[for]` resolves to the identifier the control will use with no ordering
- * dependency between siblings and nothing to coordinate during hydration.
+ * **The identifiers are derived from one base,** so `label[for]` resolves to the
+ * identifier the control will use with no ordering dependency between siblings.
+ * An `id` the application writes on a part replaces the derived one, and every
+ * reference to that part follows it.
  *
  * **The field renders its own messages.** The page writes what it wants said —
  * `<span slFieldError>` — and the field puts it inside an `inline-message` it
@@ -67,6 +76,7 @@ export type {
   selector: '[slField]',
   standalone: true,
   exportAs: 'slField',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlInlineMessage],
   template: `<ng-content select="[slFieldLabel], [slFieldHeader]" />
     <ng-content select="[slFieldCounter]" />
@@ -217,10 +227,21 @@ export class SlField {
    * base and stays on the element; the generated one is not written anywhere,
    * because the field is addressable through its parts rather than as a box.
    */
-  private readonly base =
-    inject(new HostAttributeToken('id'), { optional: true }) ?? inject(SlFieldIdFactory).next();
+  private readonly writtenId = injectWritten('id');
+  private readonly generatedId = inject(SlFieldIdFactory).next();
 
-  readonly ids = computed(() => deriveFieldIds(this.base));
+  private readonly carried = signal<readonly { part: keyof FieldIds; id: Signal<string | null> }[]>(
+    [],
+  );
+
+  /** The id of each part: the one the application writes on it, or the one derived from the base. */
+  readonly ids = computed<FieldIds>(() => {
+    const ids = deriveFieldIds(this.writtenId() ?? this.generatedId);
+
+    for (const { part, id } of this.carried()) ids[part] = id() ?? ids[part];
+
+    return ids;
+  });
 
   /**
    * Direct content rather than any descendant: a field nested inside another
@@ -267,4 +288,18 @@ export class SlField {
     const parts = FIELD_DESCRIBED_ORDER.filter((slot) => present[slot]).map((slot) => ids[slot]);
     return parts.length === 0 ? null : parts.join(' ');
   });
+
+  /**
+   * Called by a part in its constructor, with the id the application writes on it, or null: the
+   * label of a control named by hand still reaches it, and so does each reference to a label or a
+   * mark. The part leaves with its element.
+   */
+  carry(part: keyof FieldIds, id: Signal<string | null>) {
+    const entry = { part, id };
+
+    this.carried.update((current) => [...current, entry]);
+    inject(DestroyRef).onDestroy(() =>
+      this.carried.update((current) => current.filter((other) => other !== entry)),
+    );
+  }
 }

@@ -9,7 +9,6 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   TemplateRef,
@@ -55,7 +54,7 @@ export class SlTourCard {
     'data-part': 'content',
     'data-part-content': '',
     tabindex: '-1',
-    '[attr.role]': 'role ?? "dialog"',
+    '[attr.role]': 'role() ?? "dialog"',
     '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (label() === null ? tour.titleId : null)',
     '[attr.aria-describedby]':
       'writtenDescribedBy() ?? (tour.hasDescription() ? tour.descriptionId : null)',
@@ -66,7 +65,7 @@ export class SlTourContent {
   protected readonly writtenDescribedBy = injectWritten('aria-describedby');
   protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly tour = inject(SL_TOUR);
-  protected readonly role = inject(new HostAttributeToken('role'), { optional: true });
+  protected readonly role = injectWritten('role');
   protected readonly label = injectWritten('aria-label');
 }
 

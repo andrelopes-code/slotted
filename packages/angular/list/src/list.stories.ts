@@ -514,7 +514,7 @@ export const Accessibility: Story = {
   <section class="slotted-demo-scene">
     <header class="slotted-demo-scene__header">
       <span class="slotted-demo-scene__label">A role the page wrote itself</span>
-      <span class="slotted-demo-scene__note">The family writes role="list" because it drew its own marker, and reads a written role with HostAttributeToken before the binding runs. A page wiring a menu keeps what it wrote, and the keyboard that role needs is that page's to add.</span>
+      <span class="slotted-demo-scene__note">The family writes role="list" because it drew its own marker, and keeps a role the page wrote. A page wiring a menu keeps what it wrote, and the keyboard that role needs is that page's to add.</span>
     </header>
     <div class="slotted-demo-stage" data-layout="block">
       <ul slList role="menu" variant="framed" aria-label="Row actions">

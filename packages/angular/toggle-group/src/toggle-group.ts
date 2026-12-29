@@ -11,7 +11,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -77,7 +76,7 @@ const ITEM_SELECTOR = '[data-part="item"]';
     'data-ui-toggle-group': '',
     'data-part': 'root',
     'data-part-root': '',
-    '[attr.role]': 'resolvedRole',
+    '[attr.role]': 'resolvedRole()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-orientation]': 'resolvedOrientation()',
@@ -128,7 +127,7 @@ export class SlToggleGroup implements OnInit {
 
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly defaults = injectToggleGroupDefaults();
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
   private readonly field = inject(SlField, { optional: true });
   private readonly writtenLabel = injectWritten('aria-label');
   private readonly writtenLabelledBy = injectWritten('aria-labelledby');
@@ -139,9 +138,7 @@ export class SlToggleGroup implements OnInit {
       this.writtenLabelledBy() ??
       (this.writtenLabel() === null ? (this.field?.ids().label ?? null) : null),
   );
-  private readonly writtenOrientation = inject(new HostAttributeToken('aria-orientation'), {
-    optional: true,
-  });
+  private readonly writtenOrientation = injectWritten('aria-orientation');
 
   private readonly own = signal<readonly string[]>([]);
   private readonly insideToolbar = signal(false);
@@ -161,7 +158,7 @@ export class SlToggleGroup implements OnInit {
   readonly resolvedRovingFocus = computed(() => this.rovingFocus() ?? !this.insideToolbar());
 
   /** A consumer's own wins. The family writes `group` and never `toolbar`. */
-  protected readonly resolvedRole = this.writtenRole ?? 'group';
+  protected readonly resolvedRole = computed(() => this.writtenRole() ?? 'group');
   /**
    * Written only when the group flows the other way: `group` carries no
    * implied orientation, so the attribute says something exactly when the
@@ -169,7 +166,7 @@ export class SlToggleGroup implements OnInit {
    */
   protected readonly ariaOrientation = computed(
     () =>
-      this.writtenOrientation ?? (this.resolvedOrientation() === 'vertical' ? 'vertical' : null),
+      this.writtenOrientation() ?? (this.resolvedOrientation() === 'vertical' ? 'vertical' : null),
   );
 
   constructor() {

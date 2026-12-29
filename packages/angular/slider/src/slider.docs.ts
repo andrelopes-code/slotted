@@ -455,7 +455,7 @@ export const ANGULAR_SLIDER_DOCS = {
         'attribute',
         '—',
         'slSlider',
-        'Read with HostAttributeToken before any binding computes, so a static attribute a consumer wrote survives. name and form reach every thumb’s input, so a range submits two values under one name.',
+        'An attribute the consumer writes, static or bound, is kept. name and form reach every thumb’s input, so a range submits two values under one name.',
       ],
     ]),
     composition: apiRows([

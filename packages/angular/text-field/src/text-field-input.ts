@@ -11,7 +11,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -163,24 +162,14 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   readonly textField = inject(SlTextField);
   private readonly field = inject(SlField, { optional: true });
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
-  private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
-    optional: true,
-  });
-  private readonly writtenRequired = inject(new HostAttributeToken('aria-required'), {
-    optional: true,
-  });
-  private readonly writtenReadonly = inject(new HostAttributeToken('readonly'), { optional: true });
-  private readonly writtenMaxLength = inject(new HostAttributeToken('maxlength'), {
-    optional: true,
-  });
-  private readonly writtenInputMode = inject(new HostAttributeToken('inputmode'), {
-    optional: true,
-  });
-  private readonly writtenAutocomplete = inject(new HostAttributeToken('autocomplete'), {
-    optional: true,
-  });
+  private readonly writtenInvalid = injectWritten('aria-invalid');
+  private readonly writtenRequired = injectWritten('aria-required');
+  private readonly writtenReadonly = injectWritten('readonly');
+  private readonly writtenMaxLength = injectWritten('maxlength');
+  private readonly writtenInputMode = injectWritten('inputmode');
+  private readonly writtenAutocomplete = injectWritten('autocomplete');
 
   /** What the element is showing. Never a second copy of the value. */
   private readonly mirror = signal('');
@@ -204,13 +193,13 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   readonly resolvedReadOnly = computed(
     () =>
       this.readOnly() ??
-      (this.writtenReadonly === null ? undefined : true) ??
+      (this.writtenReadonly() === null ? undefined : true) ??
       this.field?.resolvedReadOnly(),
   );
   readonly resolvedInvalid = computed(() => this.invalid() ?? this.field?.invalid());
 
   protected readonly controlId = computed(
-    () => this.writtenId ?? this.field?.ids().control ?? null,
+    () => this.writtenId() ?? this.field?.ids().control ?? null,
   );
   /**
    * The swap the reveal button makes. It is the element's own `type` otherwise,
@@ -226,10 +215,10 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(
-    () => this.writtenInvalid ?? (this.resolvedInvalid() === true ? 'true' : null),
+    () => this.writtenInvalid() ?? (this.resolvedInvalid() === true ? 'true' : null),
   );
   protected readonly ariaRequired = computed(
-    () => this.writtenRequired ?? (this.field?.required() === true ? 'true' : null),
+    () => this.writtenRequired() ?? (this.field?.required() === true ? 'true' : null),
   );
   protected readonly disabledAttribute = computed(() =>
     this.resolvedDisabled() === true ? '' : null,
@@ -239,20 +228,22 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   );
 
   protected readonly inputMode = computed(
-    () => this.writtenInputMode ?? this.mask()?.inputMode ?? null,
+    () => this.writtenInputMode() ?? this.mask()?.inputMode ?? null,
   );
   protected readonly autocomplete = computed(
-    () => this.writtenAutocomplete ?? this.mask()?.autocomplete ?? null,
+    () => this.writtenAutocomplete() ?? this.mask()?.autocomplete ?? null,
   );
 
   private readonly limit = computed(() => {
-    const written = this.writtenMaxLength === null ? undefined : Number(this.writtenMaxLength);
+    const written = this.writtenMaxLength() === null ? undefined : Number(this.writtenMaxLength());
     return (
       this.countMax() ?? (written === undefined || Number.isNaN(written) ? undefined : written)
     );
   });
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     /* A consumer's own value writes the element, the way a form's does. */
     effect(() => {
       const value = this.value();

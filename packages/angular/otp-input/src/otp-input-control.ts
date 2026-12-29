@@ -10,7 +10,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -141,24 +140,14 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
   private readonly field = inject(SlField, { optional: true });
   private readonly defaults = injectOtpInputDefaults();
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenAutocomplete = inject(new HostAttributeToken('autocomplete'), {
-    optional: true,
-  });
-  private readonly writtenInputMode = inject(new HostAttributeToken('inputmode'), {
-    optional: true,
-  });
-  private readonly writtenSpellcheck = inject(new HostAttributeToken('spellcheck'), {
-    optional: true,
-  });
+  private readonly writtenId = injectWritten('id');
+  private readonly writtenAutocomplete = injectWritten('autocomplete');
+  private readonly writtenInputMode = injectWritten('inputmode');
+  private readonly writtenSpellcheck = injectWritten('spellcheck');
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
-  private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
-    optional: true,
-  });
-  private readonly writtenRequired = inject(new HostAttributeToken('aria-required'), {
-    optional: true,
-  });
-  private readonly writtenReadonly = inject(new HostAttributeToken('readonly'), { optional: true });
+  private readonly writtenInvalid = injectWritten('aria-invalid');
+  private readonly writtenRequired = injectWritten('aria-required');
+  private readonly writtenReadonly = injectWritten('readonly');
 
   /** What the element is showing, cut to the code. */
   private readonly mirror = signal('');
@@ -185,31 +174,31 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
   readonly resolvedReadOnly = computed(
     () =>
       this.readOnly() ??
-      (this.writtenReadonly === null ? undefined : true) ??
+      (this.writtenReadonly() === null ? undefined : true) ??
       this.field?.resolvedReadOnly(),
   );
   readonly resolvedInvalid = computed(() => this.invalid() ?? this.field?.invalid());
 
   protected readonly controlId = computed(
-    () => this.writtenId ?? this.field?.ids().control ?? null,
+    () => this.writtenId() ?? this.field?.ids().control ?? null,
   );
   protected readonly resolvedAutocomplete = computed(
-    () => this.writtenAutocomplete ?? 'one-time-code',
+    () => this.writtenAutocomplete() ?? 'one-time-code',
   );
   protected readonly resolvedInputMode = computed(
-    () => this.writtenInputMode ?? (this.codeType() === 'numeric' ? 'numeric' : 'text'),
+    () => this.writtenInputMode() ?? (this.codeType() === 'numeric' ? 'numeric' : 'text'),
   );
-  protected readonly resolvedSpellcheck = computed(() => this.writtenSpellcheck ?? 'false');
+  protected readonly resolvedSpellcheck = computed(() => this.writtenSpellcheck() ?? 'false');
   /** Merged after the consumer's own, so a tour step is read before the help. */
   protected readonly describedBy = computed(() => {
     const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(
-    () => this.writtenInvalid ?? (this.resolvedInvalid() === true ? 'true' : null),
+    () => this.writtenInvalid() ?? (this.resolvedInvalid() === true ? 'true' : null),
   );
   protected readonly ariaRequired = computed(
-    () => this.writtenRequired ?? (this.field?.required() === true ? 'true' : null),
+    () => this.writtenRequired() ?? (this.field?.required() === true ? 'true' : null),
   );
   protected readonly disabledAttribute = computed(() =>
     this.resolvedDisabled() === true ? '' : null,
@@ -219,6 +208,8 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
   );
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     /* A consumer's own value writes the element, the way a form's does. */
     effect(() => {
       const next = this.value();

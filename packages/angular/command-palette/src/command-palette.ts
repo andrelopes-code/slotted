@@ -10,7 +10,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -27,6 +26,7 @@ import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlDialog, SlDialogTitle } from '@slotted/angular/dialog';
 import type { DialogChangeRequest, DialogDismissPolicy } from '@slotted/angular/dialog';
 import { SlHighlight } from '@slotted/angular/highlight';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { injectKbdPlatform, SlShortcut } from '@slotted/angular/kbd';
 import { moveIndex, splitByMatch } from '@slotted/core/collection';
@@ -130,6 +130,7 @@ export class SlCommandPaletteEmpty {
   selector: 'sl-command-palette',
   standalone: true,
   exportAs: 'slCommandPalette',
+  hostDirectives: [SlWrittenAttributes],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NgTemplateOutlet, SlDialog, SlDialogTitle, SlGlyph, SlHighlight, SlIcon, SlShortcut],
@@ -226,7 +227,7 @@ export class SlCommandPaletteEmpty {
             autocomplete="off"
             spellcheck="false"
             [attr.aria-label]="t('input')"
-            [attr.aria-controls]="listId"
+            [attr.aria-controls]="listId()"
             [attr.aria-activedescendant]="activeDescendant()"
             [attr.placeholder]="t('placeholder')"
             [disabled]="disabled()"
@@ -263,7 +264,7 @@ export class SlCommandPaletteEmpty {
           data-part="list"
           data-part-list=""
           role="listbox"
-          [id]="listId"
+          [id]="listId()"
           [attr.aria-label]="t('input')"
           [attr.aria-busy]="loading() ? 'true' : null"
           [attr.data-loading]="loading() ? '' : null"
@@ -302,13 +303,13 @@ export class SlCommandPaletteEmpty {
                 data-part="group"
                 data-part-group=""
                 role="group"
-                [attr.aria-labelledby]="baseId + '-group-' + sectionIndex"
+                [attr.aria-labelledby]="baseId() + '-group-' + sectionIndex"
               >
                 <div
                   data-part="group-label"
                   data-part-group-label=""
                   role="presentation"
-                  [id]="baseId + '-group-' + sectionIndex"
+                  [id]="baseId() + '-group-' + sectionIndex"
                 >
                   {{ heading }}
                 </div>
@@ -487,9 +488,10 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
   private readonly destroyRef = inject(DestroyRef);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
-  protected readonly baseId =
-    inject(new HostAttributeToken('id'), { optional: true }) ?? `sl-command-palette-${nextId++}`;
-  protected readonly listId = `${this.baseId}-list`;
+  private readonly writtenId = injectWritten('id');
+  private readonly generatedId = `sl-command-palette-${nextId++}`;
+  protected readonly baseId = computed(() => this.writtenId() ?? this.generatedId);
+  protected readonly listId = computed(() => `${this.baseId()}-list`);
 
   /* ── Inputs ───────────────────────────────────────────────────────────── */
 
@@ -872,7 +874,7 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
   /* ── Template helpers ─────────────────────────────────────────────────── */
 
   protected domId(id: string) {
-    return `${this.baseId}-${id.replace(/[^\w-]/g, (character) => `_${character.charCodeAt(0).toString(16)}`)}`;
+    return `${this.baseId()}-${id.replace(/[^\w-]/g, (character) => `_${character.charCodeAt(0).toString(16)}`)}`;
   }
 
   protected headingOf(section: { recent: boolean; label: string | undefined }) {
@@ -1088,14 +1090,16 @@ export class SlCommandPalette<Item extends CommandPaletteItem = CommandPaletteIt
     'aria-haspopup': 'dialog',
     '[attr.aria-expanded]': 'palette().open()',
     '[attr.data-open]': 'palette().open() ? "" : null',
-    '[attr.disabled]': 'palette().disabled() ? "" : null',
+    '[attr.disabled]': 'disabled() || palette().disabled() ? "" : null',
   },
 })
 export class SlCommandPaletteTrigger implements AfterViewInit {
-  private readonly destroyRef = inject(DestroyRef);
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   readonly palette = input.required<SlCommandPalette>({ alias: 'slCommandPaletteTrigger' });
 
+  private readonly destroyRef = inject(DestroyRef);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   /* On an element another family draws (slButton), that family's root stays its part,
      as the dialog's trigger keeps it and React's render spreads the button's props last. */

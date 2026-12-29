@@ -418,7 +418,7 @@ export const ANGULAR_SAVED_VIEWS_DOCS = {
         'role, aria-label, data-*',
         '—',
         'sl-saved-views',
-        'A static role or aria-label written on the host is read before the host bindings and wins',
+        'A role or an aria-label written on the host wins, static or bound',
       ],
     ]),
     accessibility: [

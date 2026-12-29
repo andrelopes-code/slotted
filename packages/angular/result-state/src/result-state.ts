@@ -3,11 +3,11 @@ import {
   Component,
   computed,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
   ViewEncapsulation,
+  Signal,
 } from '@angular/core';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
@@ -76,7 +76,7 @@ export type {
     '[attr.data-align]': 'resolvedAlign()',
     '[attr.data-illustration]': 'resolvedIllustration()',
     '[attr.data-live]': 'resolvedLive()',
-    '[attr.tabindex]': 'writtenTabIndex ?? -1',
+    '[attr.tabindex]': 'writtenTabIndex() ?? -1',
     '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelledBy()',
   },
 })
@@ -100,15 +100,13 @@ export class SlResultState {
   private readonly defaults = injectResultStateDefaults();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** An explicit tab index the consumer wrote is never replaced by the family's. */
-  protected readonly writtenTabIndex = inject(new HostAttributeToken('tabindex'), {
-    optional: true,
-  });
+  protected readonly writtenTabIndex = injectWritten('tabindex');
 
   /** The identifier the title writes, and the box is named by. */
   readonly titleId = `${inject(SlResultStateIdFactory).next()}-title`;
 
   /** The identifier the title actually carries, which is not always ours. */
-  private readonly labelId = signal<string | null>(null);
+  private readonly labelId = signal<Signal<string> | null>(null);
 
   protected readonly resolvedStatus = computed(() => this.status() ?? this.defaults.status);
   protected readonly resolvedReach = computed(() => this.reach() ?? this.defaults.reach);
@@ -123,7 +121,7 @@ export class SlResultState {
    * name and is not a landmark, so the attribute is written only once a title
    * has said it exists.
    */
-  protected readonly labelledBy = computed(() => this.labelId());
+  protected readonly labelledBy = computed(() => this.labelId()?.() ?? null);
 
   /**
    * Called by `slResultStateTitle`, which is the part that names the box. It
@@ -131,7 +129,7 @@ export class SlResultState {
    * own `id` on the title keeps it, and the box has to point at the one that is
    * actually in the DOM.
    */
-  registerTitle(id: string | null) {
+  registerTitle(id: Signal<string> | null) {
     this.labelId.set(id);
   }
 

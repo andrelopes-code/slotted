@@ -20,7 +20,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   signal,
@@ -706,10 +705,10 @@ export class SlPopoverContent {
   protected readonly popover = inject(SlPopover);
   private readonly writtenLabel = injectWritten('aria-label');
   private readonly writtenLabelledBy = injectWritten('aria-labelledby');
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
   /* The consumer's own `role` wins; the popover decides the rest. */
-  protected readonly role = computed(() => this.writtenRole ?? this.popover.contentRole());
+  protected readonly role = computed(() => this.writtenRole() ?? this.popover.contentRole());
   protected readonly labelledBy = computed(() => {
     const written = this.writtenLabelledBy();
     if (written !== null) return written;

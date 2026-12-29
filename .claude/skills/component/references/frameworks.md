@@ -57,7 +57,7 @@ Answer every line below in writing, for both bindings, before implementing eithe
 | Can a consumer substitute projected content, and keep it lazy?                     | named `ng-content` slots, `ngProjectAs`, `NgTemplateOutlet` for content that must be re-rendered |
 | Is it correct with zoneless change detection and `OnPush`?                         | signals throughout; no `markForCheck` scattered to compensate                                    |
 | Is every subscription and listener torn down?                                      | `takeUntilDestroyed`, `DestroyRef`                                                               |
-| Does a static attribute the consumer wrote survive the host bindings?              | read it with `HostAttributeToken` before writing over it                                         |
+| Does an attribute the consumer wrote, static or bound, survive the host bindings?  | read it with `injectWritten` of `@slotted/angular/host` before writing over it                   |
 | Does an entry point that others depend on stay a single class?                     | imported through `@slotted/angular/<name>`                                                       |
 
 ## Both

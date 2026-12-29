@@ -340,7 +340,7 @@ export const ANGULAR_SECTION_DOCS = {
         'attribute',
         'generated',
         'slSection',
-        'The identifier a hash link reaches, read with HostAttributeToken. The heading’s own id is derived from it',
+        'The identifier a hash link reaches, static or bound. The heading’s own id is derived from it',
       ],
     ]),
     composition: apiRows([

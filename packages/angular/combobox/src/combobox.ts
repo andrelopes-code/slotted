@@ -22,7 +22,6 @@ import {
   DestroyRef,
   effect,
   forwardRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -430,7 +429,7 @@ export class SlCombobox implements ControlValueAccessor, OnInit, Validator {
   private observer: IntersectionObserver | null = null;
   private disabledByForm = signal<boolean | undefined>(undefined);
 
-  private readonly hostId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly hostId = injectForwarded('id');
 
   private onChange: (value: ComboboxOptionValue | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -485,7 +484,7 @@ export class SlCombobox implements ControlValueAccessor, OnInit, Validator {
   );
 
   readonly isOpen = computed(() => this.open() && !this.resolvedDisabled());
-  readonly controlId = computed(() => this.hostId ?? this.field?.ids().control ?? this.ownId);
+  readonly controlId = computed(() => this.hostId() ?? this.field?.ids().control ?? this.ownId);
   readonly describedBy = computed(() => this.field?.describedBy() ?? null);
   readonly display = computed(() => this.completion() ?? this.inputValue());
 
@@ -530,6 +529,8 @@ export class SlCombobox implements ControlValueAccessor, OnInit, Validator {
   });
 
   constructor() {
+    this.field?.carry('control', this.hostId);
+
     const destroyRef = inject(DestroyRef);
 
     effect(() => {

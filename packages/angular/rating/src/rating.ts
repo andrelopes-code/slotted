@@ -8,7 +8,6 @@ import {
   Directive,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -282,7 +281,7 @@ export class SlRating implements ControlValueAccessor, Validator {
   /** The family's words in the language in force, with this rating's `messages` laid over them. */
   readonly t = injectMessages(ratingMessages, this.messages);
   private readonly generatedName = inject(SlRatingIdFactory).next();
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
   private readonly writtenLabel = injectWritten('aria-label');
   private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
@@ -358,7 +357,7 @@ export class SlRating implements ControlValueAccessor, Validator {
   }));
 
   protected readonly resolvedRole = computed(
-    () => this.writtenRole ?? (this.fieldGroup === null ? 'radiogroup' : null),
+    () => this.writtenRole() ?? (this.fieldGroup === null ? 'radiogroup' : null),
   );
   /* The root is a div, which a label element's for cannot reach, so inside a
      field the field's label names it unless the consumer named it. */

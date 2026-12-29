@@ -1,14 +1,15 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  effect,
   ElementRef,
   inject,
-  Renderer2,
+  input,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes, withholdWritten } from '@slotted/angular/host';
 
 import { SlTag } from './tag';
 
@@ -43,6 +44,7 @@ export const TAG_BODY_TEMPLATE =
   selector: '[slTagBody]',
   standalone: true,
   exportAs: 'slTagBody',
+  hostDirectives: [SlWrittenAttributes],
   template: TAG_BODY_TEMPLATE,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -51,52 +53,42 @@ export const TAG_BODY_TEMPLATE =
     'data-part-body': '',
     '[attr.disabled]': 'nativelyDisabled()',
     '[attr.aria-disabled]': 'ariaDisabled()',
-    '[attr.role]': 'anchorRole()',
+    '[attr.role]': 'role()',
+    '[attr.tabindex]': 'tabIndex()',
   },
 })
 export class SlTagBody {
+  /** Turns the button or the link off, and leaves the chip's other controls as they are. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   protected readonly tag = inject(SlTag);
 
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement;
-  private readonly renderer = inject(Renderer2);
   private readonly isButton = this.element.tagName === 'BUTTON';
   private readonly isAnchor = this.element.tagName === 'A';
 
-  protected readonly nativelyDisabled = computed(() =>
-    this.isButton && this.tag.disabled() ? '' : null,
-  );
-  protected readonly ariaDisabled = computed(() =>
-    this.isAnchor && this.tag.disabled() ? 'true' : null,
-  );
+  private readonly off = computed(() => this.disabled() || this.tag.disabled());
+  protected readonly nativelyDisabled = computed(() => (this.isButton && this.off() ? '' : null));
+  protected readonly ariaDisabled = computed(() => (this.isAnchor && this.off() ? 'true' : null));
+  private readonly writtenRole = injectWritten('role');
+  private readonly writtenTabIndex = injectWritten('tabindex');
   /** An anchor without a destination is no longer a link, so it says it is one. */
-  protected readonly anchorRole = computed(() =>
-    this.isAnchor && this.tag.disabled() ? 'link' : null,
+  protected readonly role = computed(
+    () => this.writtenRole() ?? (this.isAnchor && this.off() ? 'link' : null),
   );
-
-  /**
-   * A disabled anchor keeps its place in the tab sequence and loses its
-   * destination, which is the line `link` draws for the same case: an anchor
-   * without an `href` would drop out of the tab sequence and take its own
-   * explanation with it. The attribute is withheld rather than overwritten, so
-   * it is given back the moment the chip becomes available again.
-   */
-  private withheldHref: string | null = null;
+  /** Without an `href` the anchor would drop out of the tab sequence, so the zero is stated. */
+  protected readonly tabIndex = computed(
+    () => this.writtenTabIndex() ?? (this.isAnchor && this.off() ? '0' : null),
+  );
 
   constructor() {
-    if (this.isAnchor) {
-      effect(() => {
-        if (this.tag.disabled()) {
-          this.withheldHref ??= this.element.getAttribute('href');
-          this.renderer.removeAttribute(this.element, 'href');
-          this.renderer.setAttribute(this.element, 'tabindex', '0');
-          return;
-        }
-        if (this.withheldHref !== null) {
-          this.renderer.setAttribute(this.element, 'href', this.withheldHref);
-          this.withheldHref = null;
-        }
-      });
-    }
+    /**
+     * A disabled anchor keeps its place in the tab sequence and loses its
+     * destination, which is the line `link` draws for the same case. The
+     * attribute is withheld rather than overwritten, so it is given back the
+     * moment the chip becomes available again.
+     */
+    if (this.isAnchor) withholdWritten('href', this.off);
 
     /**
      * The capture phase, because a control that is unavailable must refuse the
@@ -107,7 +99,7 @@ export class SlTagBody {
     if (!this.isButton) {
       const destroyRef = inject(DestroyRef);
       const refuse = (event: Event) => {
-        if (!this.tag.disabled()) return;
+        if (!this.off()) return;
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();

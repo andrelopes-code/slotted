@@ -8,7 +8,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -147,18 +146,12 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
   private readonly defaults = injectTextareaDefaults();
   private readonly field = inject(SlField, { optional: true });
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
-  private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
-    optional: true,
-  });
-  private readonly writtenRequired = inject(new HostAttributeToken('aria-required'), {
-    optional: true,
-  });
-  private readonly writtenReadonly = inject(new HostAttributeToken('readonly'), { optional: true });
-  private readonly writtenMaxLength = inject(new HostAttributeToken('maxlength'), {
-    optional: true,
-  });
+  private readonly writtenInvalid = injectWritten('aria-invalid');
+  private readonly writtenRequired = injectWritten('aria-required');
+  private readonly writtenReadonly = injectWritten('readonly');
+  private readonly writtenMaxLength = injectWritten('maxlength');
 
   /** What the element is showing. Never a second copy of the value. */
   private readonly mirror = signal('');
@@ -184,23 +177,23 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
   readonly resolvedReadOnly = computed(
     () =>
       this.readOnly() ??
-      (this.writtenReadonly === null ? undefined : true) ??
+      (this.writtenReadonly() === null ? undefined : true) ??
       this.field?.resolvedReadOnly(),
   );
   readonly resolvedInvalid = computed(() => this.invalid() ?? this.field?.invalid());
 
   protected readonly controlId = computed(
-    () => this.writtenId ?? this.field?.ids().control ?? null,
+    () => this.writtenId() ?? this.field?.ids().control ?? null,
   );
   protected readonly describedBy = computed(() => {
     const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(
-    () => this.writtenInvalid ?? (this.resolvedInvalid() === true ? 'true' : null),
+    () => this.writtenInvalid() ?? (this.resolvedInvalid() === true ? 'true' : null),
   );
   protected readonly ariaRequired = computed(
-    () => this.writtenRequired ?? (this.field?.required() === true ? 'true' : null),
+    () => this.writtenRequired() ?? (this.field?.required() === true ? 'true' : null),
   );
   protected readonly disabledAttribute = computed(() =>
     this.resolvedDisabled() === true ? '' : null,
@@ -210,11 +203,11 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
   );
 
   protected readonly maxLengthAttribute = computed(
-    () => this.maxLength() ?? this.writtenMaxLength ?? null,
+    () => this.maxLength() ?? this.writtenMaxLength() ?? null,
   );
 
   private readonly limit = computed(() => {
-    const written = this.writtenMaxLength === null ? undefined : Number(this.writtenMaxLength);
+    const written = this.writtenMaxLength() === null ? undefined : Number(this.writtenMaxLength());
     return (
       this.countMax() ??
       this.maxLength() ??
@@ -223,6 +216,8 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
   });
 
   constructor() {
+    this.field?.carry('control', this.writtenId);
+
     effect(() => {
       const next = this.value();
       if (next === undefined || next === this.element.value) return;

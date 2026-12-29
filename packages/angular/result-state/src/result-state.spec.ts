@@ -141,9 +141,7 @@ describe('SlResultState', () => {
   /**
    * A page that writes its own identifier on the title — a skip target, an
    * anchor a table of contents points at — keeps it, and the box points
-   * `aria-labelledby` at the one that is actually in the DOM. It is the second
-   * attribute this family reads with `HostAttributeToken` before its own host
-   * binding writes over it.
+   * `aria-labelledby` at the one that is actually in the DOM.
    */
   it('keeps an identifier the page wrote on the title, and names the box by it', () => {
     const region = root(

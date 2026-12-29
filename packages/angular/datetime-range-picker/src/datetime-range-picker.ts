@@ -188,6 +188,9 @@ function optionalNumber(value: unknown): number | undefined {
         [disabled]="!editable()"
         [label]="triggerLabel()"
         [layer]="layer"
+        [attr.aria-describedby]="enclosing?.describedBy() ?? null"
+        [attr.aria-labelledby]="namedBy()"
+        [attr.id]="enclosing?.ids()?.control ?? null"
         (blur)="onTriggerBlur()"
       >
         <span
@@ -625,7 +628,7 @@ export class SlDateTimeRangePicker implements ControlValueAccessor, Validator, O
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly defaults = injectDateTimeRangePickerDefaults();
   private readonly appLocale = injectLocale();
-  private readonly enclosing = inject(SlField, { optional: true });
+  protected readonly enclosing = inject(SlField, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   protected readonly t = injectMessages(datetimeRangePickerMessages, this.messages);
@@ -817,6 +820,12 @@ export class SlDateTimeRangePicker implements ControlValueAccessor, Validator, O
   });
 
   protected readonly summary = computed(() => momentSummary(this.state.held(), this.rangeWords()));
+  /** The label of the field around the picker, then the trigger's own words. */
+  protected readonly namedBy = computed(() => {
+    const ids = this.enclosing?.ids();
+
+    return ids === undefined ? null : `${ids.label} ${ids.control}`;
+  });
   protected readonly triggerLabel = computed(() =>
     momentTriggerName(this.state.held(), this.rangeWords()),
   );

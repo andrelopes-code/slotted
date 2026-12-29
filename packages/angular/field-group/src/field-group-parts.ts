@@ -3,11 +3,11 @@ import {
   Component,
   computed,
   Directive,
-  HostAttributeToken,
   inject,
   ViewEncapsulation,
 } from '@angular/core';
 import { necessityMark, SlFieldMessage } from '@slotted/angular/field';
+import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 
 import { SlFieldGroup } from './field-group';
 
@@ -24,6 +24,7 @@ import { SlFieldGroup } from './field-group';
   selector: 'legend[slFieldGroupLegend]',
   standalone: true,
   exportAs: 'slFieldGroupLegend',
+  hostDirectives: [SlWrittenAttributes],
   template: `<ng-content />
     @if (mark(); as text) {
       <!-- Text rather than a margin, so the accessible name reads "Note (optional)". -->
@@ -44,9 +45,9 @@ import { SlFieldGroup } from './field-group';
 })
 export class SlFieldGroupLegend {
   private readonly group = inject(SlFieldGroup);
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
 
-  protected readonly legendId = computed(() => this.writtenId ?? this.group.ids().legend);
+  protected readonly legendId = computed(() => this.writtenId() ?? this.group.ids().legend);
   private readonly necessity = computed(() =>
     this.group.kind() === 'section'
       ? null

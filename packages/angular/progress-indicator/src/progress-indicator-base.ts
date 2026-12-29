@@ -8,7 +8,6 @@ import {
   DestroyRef,
   Directive,
   effect,
-  HostAttributeToken,
   inject,
   input,
   isDevMode,
@@ -77,9 +76,7 @@ export abstract class SlProgressIndicatorBase {
   /** A name the consumer wrote on their own element is kept over the family's. */
   protected readonly ownAriaLabel = injectWritten('aria-label');
   protected readonly ownAriaLabelledBy = injectWritten('aria-labelledby');
-  protected readonly ownAriaHidden = inject(new HostAttributeToken('aria-hidden'), {
-    optional: true,
-  });
+  protected readonly ownAriaHidden = injectWritten('aria-hidden');
 
   /**
    * A stable id, and not `crypto.randomUUID()`: a server render and the
@@ -165,7 +162,7 @@ export abstract class SlProgressIndicatorBase {
    * rather than overwritten.
    */
   protected readonly hiddenFromTree = computed(() =>
-    this.decorative() ? (this.ownAriaHidden ?? 'true') : this.ownAriaHidden,
+    this.decorative() ? (this.ownAriaHidden() ?? 'true') : this.ownAriaHidden(),
   );
   /**
    * The range is written out even where it equals the ARIA default, so a reader

@@ -1,4 +1,12 @@
-import { computed, Directive, ElementRef, forwardRef, inject } from '@angular/core';
+import {
+  booleanAttribute,
+  computed,
+  Directive,
+  ElementRef,
+  forwardRef,
+  inject,
+  input,
+} from '@angular/core';
 
 import { SlListItem } from './list-item';
 import { SlListItemBodyScope, SlListItemBox, warnNesting } from './list-item-nesting';
@@ -41,6 +49,9 @@ import { SlListItemBodyScope, SlListItemBox, warnNesting } from './list-item-nes
   },
 })
 export class SlListItemContent {
+  /** Turns a `button` off while its row stays available. A link has no such state. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   private readonly row = inject(SlListItem, { optional: true });
   private readonly tag = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName;
 
@@ -57,7 +68,7 @@ export class SlListItemContent {
   private readonly blocked = computed(() => this.row?.blocked() ?? false);
 
   protected readonly nativeDisabled = computed(() =>
-    this.tag === 'BUTTON' && this.blocked() ? '' : null,
+    this.tag === 'BUTTON' && (this.disabled() || this.blocked()) ? '' : null,
   );
 
   protected readonly ariaDisabled = computed(() =>

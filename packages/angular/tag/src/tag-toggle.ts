@@ -93,10 +93,13 @@ class SelectionState {
     'data-part-body': '',
     type: 'button',
     '[attr.aria-pressed]': 'isSelected()',
-    '[attr.disabled]': "tag.disabled() ? '' : null",
+    '[attr.disabled]': "disabled() || tag.disabled() ? '' : null",
   },
 })
 export class SlTagToggle implements AfterViewInit {
+  /** Turns this button off, whatever the component around it allows. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
 

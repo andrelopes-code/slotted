@@ -17,7 +17,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   isDevMode,
@@ -89,6 +88,7 @@ function warnWithoutBody(root: HTMLElement) {
   selector: '[slPage]',
   standalone: true,
   exportAs: 'slPage',
+  hostDirectives: [SlWrittenAttributes],
   template: `<div data-part="scroll" data-part-scroll="">
       <ng-content select="[slPageHeader]" />
       <ng-content />
@@ -141,7 +141,7 @@ export class SlPage {
 
   private readonly defaults = injectPageDefaults();
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
   readonly resolvedWidth = computed(() => this.width() ?? this.defaults.width);
   readonly resolvedInset = computed(() => this.inset() ?? this.defaults.inset);
@@ -159,7 +159,7 @@ export class SlPage {
 
   /** `role="main"` only where the element is not already `main`, and only when asked. */
   protected readonly role = computed(() => {
-    if (this.writtenRole !== null) return this.writtenRole;
+    if (this.writtenRole() !== null) return this.writtenRole();
     if (this.resolvedLandmark() !== 'main') return null;
     return this.native.tagName === 'MAIN' ? null : 'main';
   });

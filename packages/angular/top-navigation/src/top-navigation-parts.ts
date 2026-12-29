@@ -18,7 +18,6 @@ import {
   forwardRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   type OnInit,
@@ -523,6 +522,7 @@ export class SlTopNavigationItem implements NavigationMenuSection {
   selector: 'a[slTopNavigationLink]',
   standalone: true,
   exportAs: 'slTopNavigationLink',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'link',
     'data-part-link': '',
@@ -542,21 +542,19 @@ export class SlTopNavigationLink implements AfterViewInit {
 
   readonly item = inject(SlTopNavigationItem);
   private readonly navigation = inject(SlTopNavigation);
-  private readonly writtenCurrent = inject(new HostAttributeToken('aria-current'), {
-    optional: true,
-  });
+  private readonly writtenCurrent = injectWritten('aria-current');
 
   readonly resolvedCurrent = computed(() => {
     const stated = this.current();
     if (stated !== undefined) return stated;
-    if (this.writtenCurrent !== null) return this.writtenCurrent !== 'false';
+    if (this.writtenCurrent() !== null) return this.writtenCurrent() !== 'false';
     return this.item.current();
   });
 
   constructor() {
     effect(() => {
       const stated = this.current();
-      const written = this.writtenCurrent !== null && this.writtenCurrent !== 'false';
+      const written = this.writtenCurrent() !== null && this.writtenCurrent() !== 'false';
       this.item.explicitCurrent.set(stated ?? written);
     });
     inject(DestroyRef).onDestroy(() => this.item.explicitCurrent.set(false));
@@ -605,7 +603,7 @@ export class SlTopNavigationLink implements AfterViewInit {
   styleUrl: '../../../styles/src/navigation-menu/navigation-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  hostDirectives: [SlNavigationMenuTriggerWiring],
+  hostDirectives: [{ directive: SlNavigationMenuTriggerWiring, inputs: ['disabled'] }],
 })
 export class SlTopNavigationTrigger {}
 

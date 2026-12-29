@@ -6,7 +6,6 @@ import {
   contentChild,
   Directive,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   ViewEncapsulation,
@@ -178,7 +177,7 @@ export class SlInlineMessage {
    */
   readonly id = input<string | undefined>(undefined);
 
-  private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
+  private readonly writtenId = injectWritten('id');
   private readonly generatedId = inject(SlInlineMessageIdFactory).next();
 
   /**
@@ -192,7 +191,7 @@ export class SlInlineMessage {
    * calls it in a reactive context, so the `id` input above is tracked.
    */
   get messageId(): string {
-    return this.id() ?? this.writtenId ?? this.generatedId;
+    return this.id() ?? this.writtenId() ?? this.generatedId;
   }
   /** The sentence's id, which names the group a message with actions becomes. */
   protected get textId(): string {
@@ -205,7 +204,7 @@ export class SlInlineMessage {
    * read before the binding is computed rather than after — the asymmetry with
    * React, where a consumer's prop simply spreads over the family's.
    */
-  private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
+  private readonly writtenRole = injectWritten('role');
 
   protected readonly resolvedTone = computed(() => this.tone() ?? this.defaults.tone);
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
@@ -227,7 +226,7 @@ export class SlInlineMessage {
   private readonly actions = contentChild(SlInlineMessageActionsRef);
   protected readonly grouped = computed(() => this.actions() !== undefined);
   protected readonly role = computed(
-    () => this.writtenRole ?? (this.grouped() ? 'group' : this.liveRole()),
+    () => this.writtenRole() ?? (this.grouped() ? 'group' : this.liveRole()),
   );
 
   /* Unstated asks the table; the empty string is a consumer removing the word. */

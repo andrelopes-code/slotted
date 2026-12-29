@@ -405,7 +405,7 @@ export const ANGULAR_TOGGLE_GROUP_DOCS = {
         'string',
         'group',
         'slToggleGroup',
-        'Read from the host with HostAttributeToken before the host bindings write, so a consumer’s own survives. The family writes group and never toolbar: toolbar is a keyboard model, and it is the toolbar family',
+        'One the consumer writes is kept, static or bound. The family writes group and never toolbar: toolbar is a keyboard model, and it is the toolbar family',
       ],
     ]),
     accessibility: [

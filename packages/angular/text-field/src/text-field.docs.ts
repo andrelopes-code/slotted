@@ -43,7 +43,7 @@ const anatomy: AnatomyRow[] = [
     element: 'input[slTextFieldInput]',
     required: true,
     purpose:
-      'The control. It holds the value and the identifier, and keeps every native attribute you write: type, autocomplete, inputmode, enterkeyhint, pattern, maxlength, name and required. Each is read before the host bindings compute, so none is overwritten. It is a ControlValueAccessor, so a reactive or template-driven form binds to it directly.',
+      'The control. It holds the value and the identifier, and keeps every native attribute you write: type, autocomplete, inputmode, enterkeyhint, pattern, maxlength, name and required. Each can be static or bound, and none is overwritten. It is a ControlValueAccessor, so a reactive or template-driven form binds to it directly.',
   },
   {
     part: 'start',
@@ -559,7 +559,7 @@ export const ANGULAR_TEXT_FIELD_DOCS = {
         "'text' | 'search' | 'email' | 'url' | 'tel' | 'password'",
         'text',
         'the input element',
-        'The input’s own type, one of the six listed, written as a static attribute. It is read before the host binding computes, so the reveal toggle can swap it and restore what you wrote. A date, a time, a month or a number is not a text field: use date-picker (forms.md FM-16), time-picker or number-field. Other strings still reach the element for compatibility and are not supported.',
+        'The input’s own type, one of the six listed, written as an attribute. The reveal toggle swaps it and restores what you wrote. A date, a time, a month or a number is not a text field: use date-picker (forms.md FM-16), time-picker or number-field. Other strings still reach the element for compatibility and are not supported.',
       ],
       [
         'copyable',
@@ -624,7 +624,7 @@ export const ANGULAR_TEXT_FIELD_DOCS = {
       'There is no WAI-ARIA Authoring Practices pattern for a text field: the APG lists thirty patterns, and none of them is a single-line text input. The sources are the HTML specification for the input element, the APG practice Providing Accessible Names and Descriptions (w3.org/WAI/ARIA/apg/practices/names-and-descriptions/) for its name, and the ARIA textbox role for what may sit inside it.',
       'The frame has no role. WAI-ARIA requires the children of a textbox to be non-interactive and presentational, so the clear and reveal buttons are siblings of the input inside a box that announces nothing.',
       'The input takes its name from the field’s label, whose for attribute points at the identifier the field generates. The APG naming practice records that some combinations of browser and assistive technology compute no name from a label that wraps its control.',
-      'Inside a required field the input carries aria-required, never the native required. In Angular a host binding overrides a static attribute, so every attribute you write that slTextFieldInput also binds (id, aria-describedby, aria-invalid, aria-required, readonly and type) is read before the binding computes and is never overwritten.',
+      'Inside a required field the input carries aria-required, never the native required. Every attribute you write that slTextFieldInput also binds (id, aria-describedby, aria-invalid, aria-required, readonly and type) is kept, static or bound.',
       'The clear and reveal buttons are native buttons with names you translate once through messages. Each is at least 24 CSS pixels wide at every size and density, which meets WCAG 2.2 success criterion 2.5.8. The reveal button keeps one name and carries its state in aria-pressed, which is the APG rule for a toggle button.',
       'The copy button announces its outcome through the shared live announcer, Copied or Copy failed, because the check that replaces the copy mark is only visible. The Caps Lock mark is hidden from assistive technology; its message is announced once when Caps Lock turns on while the password field has focus.',
       'loading sets aria-busy on the input and leaves it enabled, so the keyboard stays on the input while an asynchronous check runs. The spinner is hidden from assistive technology.',

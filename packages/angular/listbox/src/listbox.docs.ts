@@ -463,7 +463,7 @@ const composition: ApiRow[] = apiRows([
     'string',
     '—',
     'SlListbox',
-    'A role the consumer wrote is read with HostAttributeToken before the host bindings write anything, and is never replaced',
+    'A role the consumer wrote is never replaced, static or bound',
   ],
   [
     'ControlValueAccessor / Validator',
@@ -750,7 +750,7 @@ const accessibility = [
   'aria-setsize and aria-posinset are written on every option of a collection the listbox was handed and on none written in the template. That is the pattern condition — the pair is required when the complete set is not in the DOM — and with options in the template the whole set is in the DOM and the platform counts it.',
   'A disabled option carries aria-disabled rather than the native attribute, so it keeps its place in the set and can still be reached when navigateDisabled says discoverability matters more. readonly keeps every option reachable and refuses every change; disabled outranks selected, so a chosen option that is disabled keeps its mark and loses the ground that said it was yours to change.',
   'Keyboard: Tab in and out, arrows along the axis, Home and End, PageUp and PageDown, Space and Enter to choose, Shift with an arrow to move and toggle, Shift+Space for a range, Control+Shift+Home or End to select to an end, Control+A to select everything and again to clear, Control with an arrow to move without choosing under the alternative model, and printable characters for typeahead — where a space is a character once a sequence is open, which is what makes an option named in two words reachable.',
-  'A role the consumer wrote is read with HostAttributeToken before the host bindings run and is never replaced, so a template wiring the element into something else keeps what it wrote.',
+  'A role the consumer wrote is never replaced, static or bound, so a template wiring the element into something else keeps what it wrote.',
 ];
 
 export const ANGULAR_LISTBOX_DOCS = {
