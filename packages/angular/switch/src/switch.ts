@@ -103,7 +103,7 @@ export function activationReason(activation: { detail: number; isTrusted: boolea
       [attr.aria-readonly]="ariaReadOnly()"
       [attr.aria-required]="ariaRequired()"
       [attr.aria-busy]="ariaBusy()"
-      [attr.aria-label]="writtenAriaLabel"
+      [attr.aria-label]="ariaLabel()"
       [attr.disabled]="disabledAttribute()"
       [attr.required]="requiredAttribute()"
       [checked]="checked()"
@@ -143,6 +143,8 @@ export function activationReason(activation: { detail: number; isTrusted: boolea
   },
 })
 export class SlSwitch implements ControlValueAccessor, OnInit {
+  /** The name of a switch with no words beside it. It names the control, not the root. */
+  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
   /** Present means the consumer owns the state, for the life of the component. */
   readonly checkedValue = input<boolean | undefined, boolean | string | undefined>(undefined, {
     alias: 'checked',
@@ -212,10 +214,6 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
     optional: true,
   });
   private readonly writtenRequired = inject(new HostAttributeToken('required'), { optional: true });
-  /** Read here so a consumer's own name survives the host binding. */
-  protected readonly writtenAriaLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
 
   private readonly control = viewChild.required<ElementRef<HTMLInputElement>>('control');
   private readonly description = contentChild(SlSwitchDescription, { descendants: true });

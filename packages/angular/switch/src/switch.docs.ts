@@ -115,10 +115,10 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'switch-angular-indicator',
       language: 'angular',
       label: 'A mark, or nothing at all',
-      source: `<span slSwitch defaultChecked>Com marca</span>
+      source: `<span slSwitch defaultChecked>Marked</span>
 
 <!-- Withdraw the mark only where something else carries the state. -->
-<span slSwitch indicator="none" defaultChecked>Sem marca</span>`,
+<span slSwitch indicator="none" defaultChecked>Unmarked</span>`,
     }),
   },
   {
@@ -292,6 +292,13 @@ export const ANGULAR_SWITCH_DOCS = {
         'false',
         '[slSwitch]',
         'The state an uncontrolled switch starts from, read once in ngOnInit.',
+      ],
+      [
+        'aria-label',
+        'string',
+        '—',
+        '[slSwitch]',
+        'The name of a switch written without content, such as one at the end of a table row. It can be bound: [aria-label]="name".',
       ],
       [
         'size',

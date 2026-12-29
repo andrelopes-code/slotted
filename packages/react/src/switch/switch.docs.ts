@@ -115,11 +115,11 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'switch-react-indicator',
       language: 'tsx',
       label: 'A mark, or nothing at all',
-      source: `<Switch defaultChecked>Com marca</Switch>;
+      source: `<Switch defaultChecked>Marked</Switch>;
 
 // Withdraw the mark only where something else carries the state.
 <Switch defaultChecked indicator="none">
-  Sem marca
+  Unmarked
 </Switch>;`,
     }),
   },

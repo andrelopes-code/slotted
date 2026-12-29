@@ -61,6 +61,19 @@ function press(element: HTMLInputElement, detail = 1) {
 }
 
 describe('SlSwitch', () => {
+  it('takes a name that is written or bound, and gives it to the control', () => {
+    expect(
+      control(renderTemplate(`<span slSwitch aria-label="Alert"></span>`)).getAttribute(
+        'aria-label',
+      ),
+    ).toBe('Alert');
+    expect(
+      control(
+        renderTemplate(`<span slSwitch [aria-label]="'Alert for ' + 'Oat milk'"></span>`),
+      ).getAttribute('aria-label'),
+    ).toBe('Alert for Oat milk');
+  });
+
   it('is selected in public by the family identifier and its parts', () => {
     const fixture = renderTemplate(
       `<span slSwitch>Email alerts<p slSwitchDescription>One notice per order.</p></span>`,

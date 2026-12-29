@@ -116,8 +116,8 @@ export const Indicator: Story = {
         note="The mark is what makes the state readable beyond color and beyond position: a switch you cannot compare to another still says which way it is set."
         layout="block"
       >
-        <Switch defaultChecked>Com marca, ligado</Switch>
-        <Switch>Com marca, desligado</Switch>
+        <Switch defaultChecked>Marked, on</Switch>
+        <Switch>Marked, off</Switch>
       </Scene>
       <Scene
         label="Withdrawn, where something else carries the state"
@@ -125,9 +125,9 @@ export const Indicator: Story = {
         layout="block"
       >
         <Switch defaultChecked indicator="none">
-          Sem marca, ligado
+          Unmarked, on
         </Switch>
-        <Switch indicator="none">Sem marca, desligado</Switch>
+        <Switch indicator="none">Unmarked, off</Switch>
       </Scene>
     </Grid>
   ),
