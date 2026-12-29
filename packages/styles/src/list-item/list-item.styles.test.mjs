@@ -197,22 +197,22 @@ test('draws the leading visual at the control glyph size in the row’s own ink,
 test('rules between rows only in the divided variants, one hairline in the subtle border', () => {
   assert.match(
     rule(root),
-    /--_rule:var\(--slotted-list-item-border-color,var\(--slotted-border-subtle,ButtonBorder\)\)/,
+    /--_list-item-rule:var\(--slotted-list-item-border-color,var\(--slotted-border-subtle,ButtonBorder\)\)/,
   );
   assert.match(
     rule(root),
     /--_rule-width:var\(--slotted-list-item-border-width,var\(--slotted-border-width-thin,1px\)\)/,
   );
-  assert.match(rule(root), /--_rule-shadow:0 0 0 0 transparent/);
+  assert.match(rule(root), /--_list-item-rule-shadow:0 0 0 0 transparent/);
   /* Inset, not drawn outward: an outer shadow's sides lie on the row's own
      edges, and while the hover fill faded Chromium painted them for about
      three frames — 11 frames with the flash on the docs elements scene under
      the Pop appearance, 0 with the rule inset. */
   assert.match(
     rule(`${ui}:is([data-variant='ruled'],[data-variant='framed']):not(:first-child)`),
-    /--_rule-shadow:inset 0 var\(--_rule-width\) 0 0 var\(--_rule\)/,
+    /--_list-item-rule-shadow:inset 0 var\(--_rule-width\) 0 0 var\(--_list-item-rule\)/,
   );
-  assert.doesNotMatch(rule(`${ui}[data-variant='plain']`), /--_rule-shadow/);
+  assert.doesNotMatch(rule(`${ui}[data-variant='plain']`), /--_list-item-rule-shadow/);
 });
 
 /**
@@ -228,7 +228,7 @@ test('closes the edge of a selected or current row the rule below would cover', 
     rule(
       `${ui}:is([data-selected],[data-current]):not(:first-child),${ui}:is([data-selected],[data-current]) + ${ui}`,
     ),
-    /--_rule-shadow:0 0 0 0 transparent/,
+    /--_list-item-rule-shadow:0 0 0 0 transparent/,
   );
   const joined = rule(`${ui}[data-selected] + ${ui}[data-selected]`);
   assert.match(

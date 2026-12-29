@@ -113,7 +113,10 @@
       var(--slotted-tone-secondary-surface, Canvas)
     );
     --_current-edge: var(--slotted-tone-secondary-border, ButtonBorder);
-    --_rule: var(--slotted-list-item-border-color, var(--slotted-border-subtle, ButtonBorder));
+    --_list-item-rule: var(
+      --slotted-list-item-border-color,
+      var(--slotted-border-subtle, ButtonBorder)
+    );
     --_rule-width: var(--slotted-list-item-border-width, var(--slotted-border-width-thin, 1px));
     --_marker-size: calc(var(--_icon-size) * 0.75);
 
@@ -132,12 +135,12 @@
     /* Two shadows on one element: the rule above the row, and the edge a
        selected row carries. Named separately so a selected ruled row keeps
        both, which one `box-shadow` declaration overwriting another would not. */
-    --_rule-shadow: 0 0 0 0 transparent;
+    --_list-item-rule-shadow: 0 0 0 0 transparent;
     --_edge-shadow: 0 0 0 0 transparent;
 
     background-color: var(--_fill);
     border-radius: var(--_radius);
-    box-shadow: var(--_rule-shadow), var(--_edge-shadow);
+    box-shadow: var(--_list-item-rule-shadow), var(--_edge-shadow);
     counter-increment: slotted-list-item;
     /* The fill and both shadows are one state change and move together. */
     transition:
@@ -838,7 +841,7 @@
        The offset is physical because `box-shadow` has no logical form. It costs
        nothing here: the rule runs along the block axis, which is vertical in
        both directions this library supports. */
-    --_rule-shadow: inset 0 var(--_rule-width) 0 0 var(--_rule);
+    --_list-item-rule-shadow: inset 0 var(--_rule-width) 0 0 var(--_list-item-rule);
   }
 
   /**
@@ -849,7 +852,7 @@
   [data-ui-list-item][data-variant='separated'] {
     --_fill: var(--slotted-list-item-background, var(--slotted-surface-raised, Canvas));
 
-    border: var(--_rule-width) solid var(--_rule);
+    border: var(--_rule-width) solid var(--_list-item-rule);
   }
 
   /* The row's own corners clip the fill its content paints, so a hover wash
@@ -952,7 +955,7 @@
    */
   [data-ui-list-item]:is([data-selected], [data-current]):not(:first-child),
   [data-ui-list-item]:is([data-selected], [data-current]) + [data-ui-list-item] {
-    --_rule-shadow: 0 0 0 0 transparent;
+    --_list-item-rule-shadow: 0 0 0 0 transparent;
   }
 
   /* A run of selected rows is one box. The second of two draws its sides and
@@ -1222,9 +1225,9 @@
   }
 
   [data-ui-list-item][data-fill='inset'][data-variant='ruled']:not(:first-child)::after {
-    --_rule-shadow: inherit;
+    --_list-item-rule-shadow: inherit;
 
-    box-shadow: var(--_rule-shadow);
+    box-shadow: var(--_list-item-rule-shadow);
     transition: box-shadow var(--slotted-control-transition-duration, var(--slotted-duration-short))
       var(--slotted-control-transition-easing, var(--slotted-easing-standard));
     content: '';
@@ -1249,7 +1252,7 @@
         [data-swipe]
       ):has(> :is(a, button)[data-part-content]:not(:disabled):hover)
       + [data-ui-list-item] {
-      --_rule: transparent;
+      --_list-item-rule: transparent;
     }
   }
 
@@ -1264,7 +1267,7 @@
       [data-swipe]
     ):has(> :is(a, button)[data-part-content]:not(:disabled):active)
     + [data-ui-list-item] {
-    --_rule: transparent;
+    --_list-item-rule: transparent;
   }
 
   /**
@@ -1296,7 +1299,7 @@
   /* The rule is as faint as the finger made it, on this frame and not a transition later. */
   [data-ui-list-item][data-swipe]:not([data-variant='separated']),
   [data-ui-list-item][data-swipe] + [data-ui-list-item]:not([data-variant='separated']) {
-    --_rule: color-mix(
+    --_list-item-rule: color-mix(
       in srgb,
       var(--slotted-list-item-border-color, var(--slotted-border-subtle, ButtonBorder))
         calc(
@@ -1638,12 +1641,12 @@
   syntax: '<number>';
 }
 
-@property --_rule {
+@property --_list-item-rule {
   inherits: false;
   syntax: '*';
 }
 
-@property --_rule-shadow {
+@property --_list-item-rule-shadow {
   inherits: false;
   syntax: '*';
 }
