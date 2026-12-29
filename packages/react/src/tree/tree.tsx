@@ -95,6 +95,9 @@ function same(a: readonly string[], b: readonly string[]) {
  * filter keeps the ancestors of.
  */
 export function Tree<T = unknown>({
+  'aria-describedby': ariaDescribedBy,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   activeKey,
   children,
   defaultActiveKey,
@@ -1135,10 +1138,11 @@ export function Tree<T = unknown>({
       data-part-canvas=""
       role="tree"
       aria-busy={loading === true ? true : undefined}
+      aria-describedby={ariaDescribedBy}
       aria-disabled={resolved.disabled ? true : undefined}
       aria-invalid={invalid === true ? true : undefined}
-      aria-label={nativeProps['aria-label']}
-      aria-labelledby={nativeProps['aria-labelledby']}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       aria-multiselectable={resolved.selectionMode === 'multiple' ? true : undefined}
       aria-required={required === true ? true : undefined}
       {...(activedescendant && active !== null

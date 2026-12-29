@@ -81,6 +81,19 @@ describe('the shape it renders', () => {
     expect(contract.members.tree.parts).toContain('canvas');
   });
 
+  /** The root has no role to take a name: written there too, it is one name on two elements. */
+  it('gives its name and its description to the tree alone', () => {
+    const { container } = render(<Files aria-describedby="help" />);
+    const root = container.querySelector("[data-ui='tree']") as HTMLElement;
+
+    expect([root.getAttribute('aria-label'), root.getAttribute('aria-describedby')]).toEqual([
+      null,
+      null,
+    ]);
+    expect(tree().getAttribute('aria-label')).toBe('Files');
+    expect(tree().getAttribute('aria-describedby')).toBe('help');
+  });
+
   /** The chevron is the Glyph element on a branch, and a leaf's box stays empty. */
   it('draws the chevron on every branch and nothing on a leaf', () => {
     render(<Files />);
