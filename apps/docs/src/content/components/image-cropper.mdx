@@ -1,0 +1,98 @@
+---
+title: Image cropper
+description: Cuts a picture. It moves, zooms and turns under a frame that stands still, and the file holds what the frame shows.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## An avatar
+
+`src` takes the `File` a person chose or the address of a picture. `shape="circle"` draws the crop as an avatar will be drawn; the file itself is a square. The picture follows the finger, goes on for a moment when it is thrown, and never leaves the frame empty. `toBlob` gives the file: React reaches it through `handle`, and Angular through a reference to `slImageCropper`.
+
+With no content, the cropper draws the stage and one row of controls. Write the parts yourself to choose the controls and to put content of your own beside them.
+
+<Example name="basic" wide />
+
+## Choose a photo and crop it
+
+Most croppers open in a dialog after a file is chosen. Give the `File` to `src` as it is: the orientation a phone wrote in it is applied, and no address has to be made or released. The frame is measured from layout, so a dialog that opens with an animation changes nothing. Any file input or `Upload` can choose the file.
+
+<Example name="upload" />
+
+## A ratio of your own
+
+`aspectRatio` is width over height. A new ratio keeps the subject at the center of the frame, so one picture serves a cover, a post and a story.
+
+<Example name="ratio" wide />
+
+## A crop of any shape
+
+Without `aspectRatio` the frame has eight handles and the person decides the shape. While a handle moves, the picture stands still and the size is written in pixels of the picture. On release the area chosen grows to fill the stage. `minWidth` and `minHeight` stop the handles.
+
+<Example name="free" wide />
+
+## Level, turn and mirror
+
+`ImageCropperStraighten` is a ruler from -45 to 45 degrees; a double press on it sets the angle back to 0. `ImageCropperRotate` turns a quarter, and `ImageCropperFlip` mirrors on one axis. At every angle the picture stays over the four corners of the frame, and an angle that comes back brings the crop back. `ImageCropperReset` returns to the crop the picture opened with. In Angular the same parts are `slImageCropperStraighten`, `slImageCropperRotate`, `slImageCropperFlip` and `slImageCropperReset`.
+
+<Example name="straighten" wide />
+
+## The sizes it will be drawn at
+
+`ImageCropperPreview` draws the crop at any size and moves with the stage. `--slotted-image-cropper-preview-size` sets its width. Write as many as the product has sizes.
+
+<Example name="preview" wide />
+
+## A wide logo in a square
+
+`fit="contain"` lets the whole picture stand inside the crop, with ground around it. The file has that ground too: transparent in PNG and WebP, white in JPEG, or the `background` given to `toBlob`.
+
+<Example name="contain" />
+
+## The file
+
+`toBlob` takes the `type`, the `quality` of a type that loses detail, and `maxWidth` and `maxHeight`, which reduce the file and never enlarge it. Without a `type`, a JPEG or a WebP keeps its own and any other picture is written as PNG. The file is at most 16 megapixels, the largest every browser draws.
+
+A picture of another origin needs `crossOrigin` and a server that allows the page to read it. Without both, `toBlob` is refused and the message says what to change.
+
+<Example name="output" wide />
+
+## No smaller than the page needs
+
+`minWidth` and `minHeight` are in pixels of the picture, and the zoom stops there. A picture that is smaller than that stays whole, and the root carries `data-undersized`, so the page can ask for a larger one.
+
+<Example name="minimum" wide />
+
+## The crop your application holds
+
+`value` is one object in whole pixels of the picture: `x`, `y`, `width`, `height`, `rotation`, `flipX` and `flipY`. React reports each move through `onValueChange`, and Angular binds `[(value)]`. `onValueCommit` in React and `(valueCommit)` in Angular run once, when a gesture ends: save there. A value set by the application moves the picture to it.
+
+Keep the original picture and the crop to let a person change the crop later. `cropImage` makes the file again from both with no cropper on the page. On a server, an image library reproduces it in this order: mirror, rotate clockwise, then extract `x`, `y`, `width` and `height`.
+
+<Example name="controlled" wide />
+
+## A control of your own
+
+`useImageCropper` in React and `injectImageCropper` in Angular give a component inside the cropper its state, `zoom`, `maxZoom`, `value`, `size`, `status`, `changed` and `disabled`, and its actions, `zoomTo`, `rotate`, `rotateTo`, `flip`, `reset` and `toBlob`.
+
+<Example name="custom-control" wide />
+
+## Disabled, and a picture that does not open
+
+`disabled` keeps the picture drawn and refuses every gesture. A file the browser cannot read is said in the place of the picture, and `onOpenError` in React or `(openError)` in Angular lets the page ask for another. While a large picture opens, the stage shows a progress circle after 200 milliseconds.
+
+<Example name="states" wide />
+
+## The product's own look
+
+The stage is dark in every scheme, because a photograph is judged on a dark ground. The ground, the veil, the edge, the corners, the distance to the edge and the shape of the stage are custom properties, listed under Theming. `--slotted-duration-long` sets how long a change of ratio or a turn takes.
+
+<Example name="custom" wide />
+
+## Setting it once
+
+`ImageCropperDefaultsProvider` in React and `provideImageCropperDefaults` in Angular set `grid`, `maxZoom`, `zoomStep` and `messages` for every cropper under them. A cropper that states one of them keeps its own.
+
+<Example name="defaults" wide />

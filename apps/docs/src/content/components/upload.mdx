@@ -9,7 +9,7 @@ description: Selects files from the picker, a drop or the clipboard, validates t
 
 ## Selecting files
 
-An upload has a drop region, a trigger that opens the native picker, and a list of the selected files below them. `accept` filters the picker and, because the family applies it to a drop as well, the drop too. Without an `adapter` the upload selects and holds files and sends nothing, as in every example here except the transfer. A list of more than one file also draws a summary line with the count and a control that removes every file. In these examples the list starts from `defaultFiles` in React and from `files` in Angular.
+An upload has a drop region, a trigger that opens the native picker, and a list of the selected files below them. `accept` filters the picker and, because the family applies it to a drop as well, the drop too. Without an `adapter` the upload selects and holds files and sends nothing, as in every example here except the transfer. A list of more than one file also draws a summary line with the count and a control that removes every file. In these examples the list starts from `defaultFiles` in React and from `files` in Angular. A photo that has to be cut first, as an avatar does, goes through `ImageCropper` before it is sent.
 
 ## Variants
 
