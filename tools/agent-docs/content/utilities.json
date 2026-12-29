@@ -123,6 +123,7 @@
         "@slotted/core/tabs": "The swipe between the panels of `tabs`.",
         "@slotted/core/swipe": "The swipe that pulls the actions of a `list-item` out.",
         "@slotted/core/tab-bar": "The current mark of `tab-bar`.",
+        "@slotted/core/fab": "The scroll, the drag, the menu and the progress of `fab`, and the room its buttons take in pixels.",
         "@slotted/core/slider": "The values, the thumbs and the fractions of `slider`.",
         "@slotted/core/scroll-wheel": "The options and the settling of `scroll-wheel`.",
         "@slotted/core/rolling-number": "The digits and the direction of `rolling-number`.",

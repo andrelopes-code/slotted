@@ -52,6 +52,17 @@ the families above.
 | A search over every command and destination                     | `command-palette` |
 | A file, at full screen                                          | `media-viewer`    |
 
+## Place the action of a screen
+
+| The action                                                        | Family         |
+| ----------------------------------------------------------------- | -------------- |
+| Is what people come to do, on a phone or over a long list         | `fab`          |
+| Heads a page on a wide screen, beside its title                   | `page-header`  |
+| Applies to the rows that are selected, or is one of a row of them | `action-bar`   |
+| Has a usual way and a few others                                  | `split-button` |
+| Is pulled out of one row by a finger                              | `list-item`    |
+| Takes the reader back to the top of a long page                   | `fab`          |
+
 ## Say something to the reader
 
 | The message                                              | Family                |
