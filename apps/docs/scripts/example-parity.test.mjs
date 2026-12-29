@@ -70,8 +70,10 @@ const ONLY = process.env.PARITY_ONLY ?? '';
  * holds none. The item is left out; every crumb is compared. A closed drawer
  * with `mount="eager"` — the sheet of a tab bar's last item — is drawn by
  * React's `createPortal` in the browser and by `sl-drawer` in its host, inert,
- * until the browser moves it. An `aria-controls` that names what was left out
- * reads `#-` in both trees.
+ * until the browser moves it. A switch named by `aria-label` has no label in
+ * React, and an empty one in Angular, which cannot ask whether content was
+ * projected; the stylesheet gives it no room. An `aria-controls` that names
+ * what was left out reads `#-` in both trees.
  */
 const ADMITTED_DIFFERENCE = [
   '[data-ui="toast"][data-attach="portal"]',
@@ -79,6 +81,7 @@ const ADMITTED_DIFFERENCE = [
   '[data-ui="floating-panel"][hidden]',
   '[data-ui="breadcrumb"] li:has(> [data-part="ellipsis"])',
   '[data-ui="drawer"][data-mode="overlay"]:not([data-open])',
+  '[data-ui="switch"] > [data-part="label"]:empty',
 ].join(', ');
 
 /* One window for every fragment: a window costs more to set up than most

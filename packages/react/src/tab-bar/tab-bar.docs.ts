@@ -497,9 +497,9 @@ export const REACT_TAB_BAR_DOCS = {
       defineSnippet({
         id: 'tab-bar-above',
         language: 'css',
-        label: 'Standing something above the bar',
+        label: 'Standing something of your own above the bar',
         source:
-          '.fab {\n  position: fixed;\n  inset-block-end: calc(var(--slotted-tab-bar-block-size, 0px) + var(--slotted-space-6));\n  inset-inline-end: var(--slotted-space-6);\n}',
+          '.player {\n  position: fixed;\n  inset-block-end: calc(var(--slotted-tab-bar-block-size, 0px) + var(--slotted-space-6));\n  inset-inline-end: var(--slotted-space-6);\n}',
       }),
     ],
   },

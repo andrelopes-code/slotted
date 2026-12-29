@@ -1,0 +1,168 @@
+---
+title: Floating action button
+description: The one action people come to a screen for, floating in a corner over the content, on a phone or over a long list.
+---
+
+<Example name="basic" page />
+
+<Installation />
+
+## Where it stands
+
+Write `Fab`, or `slFab` in Angular, anywhere inside what scrolls. It takes no room in the page, and everything beside the button still answers a press. It holds one action, the one the screen exists for: to create, to write, to scan. An action of the whole page on a wide screen belongs to the header, in `PageHeader`, and one that applies to selected rows to an `ActionBar`.
+
+The label is shown at the top of the page and folds away while the reader scrolls down, so the button starts as a word and ends as a circle. It is back on the way up. `extended` keeps the label seen, and `extended={false}` keeps it away. A label that is not seen is still the name of the button, and a hint shows it on hover, on focus and after a long press.
+
+End the content with `padding-block-end: var(--slotted-fab-clearance)`. The button writes that room on what scrolls, and the last row then stops above it.
+
+<Example name="basic" page />
+
+## When the action has kinds
+
+`FabActions`, or `slFabActions`, holds two to six actions that open from the button. The mark turns into a cross and each action comes with its label. The first one takes the focus when a key opened them, the arrow keys walk them, and Escape gives the focus back to the button. `scrim` dims the page behind them. More than six is navigation, and belongs to a `Drawer`.
+
+<Example name="actions" page />
+
+## Actions in a row
+
+The actions open away from the edge the button stands at. `direction` says another way: `up`, `down`, `start` or `end`. In a row each label stands over its icon.
+
+<Example name="directions" page />
+
+## In a whole screen
+
+The button stands over a `TabBar` by itself, and over a toast that would reach it. Create a task here, then undo it from the message.
+
+<Example name="tasks" page />
+
+## With a toast
+
+A toast at the bottom of the screen lifts the button that stands in its way, and the button comes back down as the message leaves. Nothing connects the two in the code. The virtual keyboard lifts it in the same way.
+
+<Example name="toast" page />
+
+## Out of the way while reading
+
+`hideOnScroll` takes the whole button away after 16 pixels of scroll down, for a list whose last column is a control the button would cover. It is back after 16 pixels up, or once the scroll has rested for `revealDelay`, 600 milliseconds by default. Focus and open actions hold it.
+
+<Example name="hide-on-scroll" page />
+
+## Away while something else is done
+
+`visible={false}` takes the button away in motion, out of the tab order and out of the accessibility tree: while rows are selected, or while a form is open. Keep the button mounted and change `visible`, so that it leaves and returns in motion.
+
+<Example name="visible" page />
+
+## One button for several screens
+
+Keep one button over the tabs of a screen and change what is written in it. The old icon and words leave, the new ones follow, and the width goes with them. Nothing on the page moves.
+
+<Example name="swap" page />
+
+## An upload on the outline
+
+`progress` draws from 0 to 100 on the outline of the button while the icon stays. At 100 the outline closes, a check takes the place of the icon for 1.8 seconds, `onComplete` is called once, or `(complete)` in Angular, and the button is itself again. `null` draws none. The press is refused meanwhile.
+
+<Example name="progress" page />
+
+## Work with no measure
+
+`loading` turns the icon into the loader and refuses the press, for work that cannot say how far it has come.
+
+<Example name="loading" page />
+
+## A count on the button
+
+`FabBadge`, or `slFabBadge`, takes every prop of `Badge` and stands on the shoulder of the button. Write the unit as visually hidden content: the name then reads "Review order 3 items".
+
+<Example name="badge" page />
+
+## With a key of its own
+
+`shortcut` shows a key in the hint and writes it to `aria-keyshortcuts`. The application listens for the key. `matchesShortcut` of `@slotted/core/keys` reads the same text.
+
+<Example name="shortcut" page />
+
+## Moved by the reader
+
+With `movable` the reader drags the button to one of six places, or presses an arrow key on it. It never leaves the screen nor stands under the header. Store what `onPlacementChange` gives, or bind `[(placement)]` in Angular, and the button is found where it was left.
+
+<Example name="movable" page />
+
+## Back to the top
+
+`FabBackToTop`, or `slFabBackToTop`, comes once the reader is 120 pixels down, and its outline says how much was read. Alone it stands in the corner; beside a `FabButton` it stands over it. `threshold` sets another distance.
+
+<Example name="back-to-top" page />
+
+## Two to five on one surface
+
+`FabGroup`, or `slFabGroup`, joins buttons of equal weight, each with its label under its icon. Name what they have in common with `aria-label`.
+
+<Example name="group" page />
+
+## In a pane
+
+`position="sticky"` holds the button in the corner of the pane it is written in, as a child of what scrolls. The default, `fixed`, is a corner of the screen.
+
+<Example name="pane" wide />
+
+## The room it takes, as a number
+
+A list laid out by script reads the room from `useFabClearance` in React or `injectFabClearance` in Angular, in pixels. It is 0 with no button on the page and in a server render.
+
+<Example name="clearance" page />
+
+## Links
+
+With an `href` the button and each action are links. In React, `render` hands the props to the router's own link. In Angular, `routerLink` stands on the `slFabButton` or the `slFabAction`.
+
+<Example name="links" page />
+
+## Opened by the application
+
+`open` and `onOpenChange` give the application the open state, with the reason of each change; `[(open)]` and `(openChangeRequest)` do in Angular. `openOnHover` opens the actions under a mouse, while a finger and the keyboard still press.
+
+<Example name="controlled" page />
+
+## Placements
+
+`placement` names a corner, the middle of an edge or the middle of the pane. `bottom-end` is the default, under the thumb.
+
+<Example name="placements" wide />
+
+## Sizes
+
+`sm`, `md` and `lg` draw a button of 40, 56 and 72 pixels, with an icon of 20, 24 and 32. The target is at least 48 pixels at every size.
+
+<Example name="sizes" wide />
+
+## Tones
+
+`accent` is for the action of the screen. `secondary` and `surface` are for a quieter one, such as a tool.
+
+<Example name="tones" wide />
+
+## Shapes
+
+`full` is a circle that opens into a pill, and `rounded` is a square with soft corners.
+
+<Example name="shapes" wide />
+
+## States
+
+At rest, waiting, drawing a progress and refusing the press, with the label seen and folded. A disabled button stays focusable, so a reader finds it and hears that it is unavailable.
+
+<Example name="states" wide />
+
+## The product's own look
+
+Colors, corner, size and margin are custom properties of the root, listed under Theming, and so is the motion. `--slotted-fab-fold-duration` and `--slotted-fab-fold-easing` set how the button folds and how the actions open. `--slotted-fab-enter-duration` and `--slotted-fab-exit-duration`, with an easing each, set how it comes and leaves.
+
+<Example name="custom" page />
+
+## Setting it once
+
+`FabDefaultsProvider` in React and `provideFabDefaults` in Angular set the size, tone, shape, placement, position, `extended`, `hideOnScroll` and `haptics` of every button under them. A button that states one of them keeps its own.
+
+<Example name="defaults" wide />

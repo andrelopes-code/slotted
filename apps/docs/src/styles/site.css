@@ -919,6 +919,16 @@
   }
 
   /*
+   * A floating button is fixed to its screen, and here the frame is the
+   * screen: fixed to the window, the buttons of every example of the page
+   * stood in one corner, one over another.
+   */
+  .docs-example[data-page] .docs-example-stage:has([data-ui-fab]),
+  .docs-preview-expanded[data-page]:has([data-ui-fab]) {
+    contain: layout;
+  }
+
+  /*
    * A panel drawn in flow under its control — a navigation menu's — is clipped
    * by the frame, which clips its own corners. Measured on the navigation-menu
    * page, the open panels passed the frame's bottom edge by up to 101 pixels.
@@ -998,6 +1008,12 @@
 
   .docs-preview-expanded[data-wide] .docs-example-preview {
     inline-size: 100%;
+  }
+
+  /* A whole screen is as tall as the layer and scrolls inside itself, as it does in its frame. */
+  .docs-preview-dialog > [data-part='body']:has(> [data-page]),
+  .docs-preview-expanded[data-page] {
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .docs-preview-expanded[data-page] {
