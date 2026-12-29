@@ -7,6 +7,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ActionSheet, ActionSheetContent, ActionSheetItem, ActionSheetList } from '../action-sheet';
+import { Fab, FabAction, FabActions, FabButton, FabIcon, FabLabel } from '../fab';
 import {
   FloatingPanel,
   FloatingPanelClose,
@@ -349,6 +350,60 @@ const CASES: readonly Case[] = [
         </SideNavigationItem>
       </SideNavigationList>
     </SideNavigation>,
+  ],
+  [
+    'fab',
+    '[data-part-icon] svg',
+    <Fab>
+      <FabButton>
+        <FabIcon>
+          <Icon>
+            <Glyph name="plus" />
+          </Icon>
+        </FabIcon>
+        <FabLabel>{WORD}</FabLabel>
+      </FabButton>
+    </Fab>,
+  ],
+  [
+    'fab action',
+    '[data-part-action] [data-part-icon] svg',
+    <Fab defaultOpen>
+      <FabButton>
+        <FabLabel>Create</FabLabel>
+      </FabButton>
+      <FabActions>
+        <FabAction>
+          <FabIcon>
+            <Icon>
+              <Glyph name="plus" />
+            </Icon>
+          </FabIcon>
+          <FabLabel>{WORD}</FabLabel>
+        </FabAction>
+      </FabActions>
+    </Fab>,
+  ],
+  /* The word against its own tag, which stands over the circle. */
+  [
+    'fab action in a row',
+    '[data-part-action] > [data-part-label]',
+    <Fab defaultOpen>
+      <FabButton>
+        <FabLabel>Create</FabLabel>
+      </FabButton>
+      <FabActions direction="start">
+        <FabAction>
+          <FabIcon>
+            <Icon>
+              <Glyph name="plus" />
+            </Icon>
+          </FabIcon>
+          <FabLabel>{WORD}</FabLabel>
+        </FabAction>
+      </FabActions>
+    </Fab>,
+    { range: true, text: '[data-part-action] > [data-part-label] > [data-part-face]' },
   ],
   [
     'tab-bar on one line',

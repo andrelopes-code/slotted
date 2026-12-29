@@ -222,6 +222,10 @@
       "types": "./dist/types/event-calendar/index.d.ts",
       "import": "./dist/event-calendar.js"
     },
+    "./fab": {
+      "types": "./dist/types/fab/index.d.ts",
+      "import": "./dist/fab.js"
+    },
     "./field": {
       "types": "./dist/types/field/index.d.ts",
       "import": "./dist/field.js"

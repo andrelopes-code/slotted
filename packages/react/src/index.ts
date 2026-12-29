@@ -46,6 +46,7 @@ export * from './drawer';
 export * from './divider';
 export * from './entity-picker';
 export * from './event-calendar';
+export * from './fab';
 export * from './field';
 export * from './field-group';
 export * from './filter-bar';
