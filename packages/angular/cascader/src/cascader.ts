@@ -30,6 +30,7 @@ import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular/forms';
 import { SlButton } from '@slotted/angular/button';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { cascaderBack, cascaderFit, cascaderMeasure, pathTo } from '@slotted/core/cascader';
@@ -135,9 +136,9 @@ abstract class CascaderBase<T> {
    */
   readonly messages = input<PartialMessages<CascaderMessages> | undefined>(undefined);
   /** What a screen reader calls the control when no visible label names it. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   /** The id of the element that names the control. */
-  readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+  readonly ariaLabelledBy = injectForwarded('aria-labelledby');
 
   readonly value = model<CascaderValue>(null);
   readonly path = model<readonly string[]>([]);
@@ -301,6 +302,7 @@ abstract class CascaderBase<T> {
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlCascader), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => SlCascader), multi: true },
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'cascader',
     'data-ui-cascader': '',
@@ -308,8 +310,6 @@ abstract class CascaderBase<T> {
     'data-part-root': '',
     /* The name a page writes on the element is forwarded to the trigger, and
        the root keeps none: ARIA 1.2 does not name a generic element. */
-    '[attr.aria-label]': 'null',
-    '[attr.aria-labelledby]': 'null',
     '[attr.data-narrow]': "narrow() ? '' : null",
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
@@ -333,7 +333,7 @@ abstract class CascaderBase<T> {
       [attr.aria-controls]="open() ? (engineSearch() ? contentId : treeId) : null"
       [attr.aria-activedescendant]="triggerActiveDescendant()"
       [id]="field?.ids()?.control ?? null"
-      [attr.aria-label]="ariaLabel() ?? null"
+      [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="labelledBy()"
       [attr.aria-describedby]="field?.describedBy() ?? null"
       [attr.aria-readonly]="readOnlyState() ? true : null"
@@ -475,7 +475,7 @@ abstract class CascaderBase<T> {
         [treeId]="treeId"
         [focusable]="sheet()"
         [label]="ariaLabel()"
-        [labelledBy]="labelledBy() ?? undefined"
+        [labelledBy]="labelledBy()"
         [separator]="resolvedSeparator()"
         [expandOn]="resolvedExpandOn()"
         [hoverDelay]="resolvedHoverDelay()"
@@ -632,9 +632,7 @@ export class SlCascader<T = unknown>
     () => this.invalid() ?? this.field?.invalid() ?? this.defaults.invalid,
   );
   protected readonly labelledBy = computed(() =>
-    this.ariaLabel() === undefined
-      ? (this.ariaLabelledBy() ?? this.field?.ids().label ?? null)
-      : null,
+    this.ariaLabel() === null ? (this.ariaLabelledBy() ?? this.field?.ids().label ?? null) : null,
   );
   protected readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
   protected readonly resolvedFullWidth = computed(
@@ -1160,13 +1158,12 @@ export class SlCascader<T = unknown>
     '../../../styles/src/skeleton/skeleton.css',
     '../../../styles/src/spinner/spinner.css',
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'cascader',
     'data-ui-cascader': '',
     'data-part': 'content',
     'data-part-content': '',
-    /* The name is the tree's; the panel's root keeps none. */
-    '[attr.aria-label]': 'null',
     '[attr.data-layout]': 'engine.layout()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-selection]': "engine.multiple ? 'multiple' : null",

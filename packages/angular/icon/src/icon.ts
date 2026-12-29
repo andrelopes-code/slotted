@@ -8,6 +8,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { toneAttribute } from './icon.types';
 import type { IconSize, IconTone } from './icon.types';
@@ -28,6 +29,7 @@ import type { IconSize, IconTone } from './icon.types';
   selector: '[slIcon]',
   standalone: true,
   exportAs: 'slIcon',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content></ng-content>',
   styleUrl: '../../../styles/src/icon/icon.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,13 +61,11 @@ export class SlIcon {
    * is read and never written, so the attribute the consumer put there stays
    * exactly as written.
    */
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
 
-  protected readonly ariaLabel = computed(() => this.label() ?? this.writtenLabel);
+  protected readonly ariaLabel = computed(() => this.label() ?? this.writtenLabel());
 
   /**
    * The icon is decorative when it has no name and meaningful when it has one,
@@ -73,7 +73,7 @@ export class SlIcon {
    * be true.
    */
   protected readonly named = computed(
-    () => this.ariaLabel() !== null || this.writtenLabelledBy !== null,
+    () => this.ariaLabel() !== null || this.writtenLabelledBy() !== null,
   );
 
   /**

@@ -1,4 +1,5 @@
 import { SlButton } from '@slotted/angular/button';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
@@ -25,7 +26,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -73,7 +73,7 @@ import type {
  * the consumer wrote it in, whether a trigger exists or not. React has to use
  * the trigger for that, and the design document records the asymmetry.
  */
-@Directive()
+@Directive({ hostDirectives: [SlWrittenAttributes] })
 export abstract class SlDialogBase {
   protected abstract readonly member: 'dialog' | 'alertDialog';
 
@@ -146,14 +146,11 @@ export abstract class SlDialogBase {
   private readonly origin = this.host.parentElement;
 
   /**
-   * A consumer's own `aria-label` on `<sl-dialog>`, read before the host
-   * bindings are written and moved to the panel, which is the element the role
-   * is on. Without this a label written on the host would name a box with
+   * A consumer's own `aria-label` on `<sl-dialog>`, moved to the panel, which is
+   * the element the role is on. Without this a label written on the host would name a box with
    * `display: contents` and no role at all.
    */
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectForwarded('aria-label');
 
   protected readonly layerRef = viewChild<ElementRef<HTMLElement>>('layer');
   protected readonly viewportRef = viewChild<ElementRef<HTMLElement>>('viewport');
@@ -277,10 +274,10 @@ export abstract class SlDialogBase {
   });
 
   readonly labelledBy = computed(() =>
-    this.hasTitle() && this.writtenLabel === null ? this.titleId : null,
+    this.hasTitle() && this.writtenLabel() === null ? this.titleId : null,
   );
   readonly describedBy = computed(() => (this.hasDescription() ? this.descriptionId : null));
-  readonly label = computed(() => this.writtenLabel);
+  readonly label = computed(() => this.writtenLabel());
   readonly role = computed(() => (this.isAlert() ? 'alertdialog' : 'dialog'));
 
   private portal: PortalRootHandle | null = null;

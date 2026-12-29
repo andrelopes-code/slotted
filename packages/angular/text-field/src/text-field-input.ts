@@ -23,6 +23,7 @@ import type { OnInit } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
 import { SlField } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 
 import { SlTextFieldControl } from './text-field-defaults';
@@ -58,6 +59,7 @@ function activationReason(event: Event): ChangeReason {
   selector: 'input[slTextFieldInput]',
   standalone: true,
   exportAs: 'slTextFieldInput',
+  hostDirectives: [SlWrittenAttributes],
   providers: [
     { provide: SlTextFieldControl, useExisting: forwardRef(() => SlTextFieldInput) },
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlTextFieldInput), multi: true },
@@ -162,9 +164,7 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   private readonly field = inject(SlField, { optional: true });
 
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
     optional: true,
   });
@@ -222,7 +222,7 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   );
   /** Merged after the consumer's own, so a tour step is read before the help. */
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(

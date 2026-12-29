@@ -39,6 +39,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   injectProgressIndicatorDefaults,
@@ -202,7 +203,7 @@ export class SlAppShell {
   readonly closeOnNavigate = input<boolean | undefined>(undefined, { transform: optionalBoolean });
   /**
    * Words laid over the catalog of the language in force, key by key: the
-   * landmarks' names, the toggles and the skip links. A static `aria-label`
+   * landmarks' names, the toggles and the skip links. An `aria-label`
    * on a part still wins.
    */
   readonly messages = input<PartialMessages<AppShellMessages> | undefined>(undefined);
@@ -778,6 +779,7 @@ export class SlAppShellActions {}
   selector: 'nav[slAppShellNav]',
   standalone: true,
   exportAs: 'slAppShellNav',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'nav',
     'data-part-nav': '',
@@ -787,11 +789,11 @@ export class SlAppShellActions {}
 })
 export class SlAppShellNav {
   private readonly shell = attach('nav');
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
 
   protected readonly elementId = this.writtenId ?? this.shell.navId;
-  protected readonly label = computed(() => this.written ?? this.shell.t('nav'));
+  protected readonly label = computed(() => this.written() ?? this.shell.t('nav'));
 
   constructor() {
     const remove = this.shell.registerRegion('nav');
@@ -971,6 +973,7 @@ export class SlAppShellProgress {
   selector: 'aside[slAppShellAside]',
   standalone: true,
   exportAs: 'slAppShellAside',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'aside',
     'data-part-aside': '',
@@ -982,10 +985,10 @@ export class SlAppShellProgress {
 })
 export class SlAppShellAside {
   protected readonly shell = attach('aside');
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
   protected readonly elementId = this.writtenId ?? this.shell.asideId;
-  protected readonly label = computed(() => this.written ?? this.shell.t('aside'));
+  protected readonly label = computed(() => this.written() ?? this.shell.t('aside'));
   /* The extent as the column's width: a fraction of the shell in `cqi`, which
      the stylesheet reads in the column alone. */
   protected readonly extentLength = computed(() => {
@@ -1067,6 +1070,7 @@ const TAP_SLOP_PX = 3;
   selector: '[slAppShellAsideResizer]',
   standalone: true,
   exportAs: 'slAppShellAsideResizer',
+  hostDirectives: [SlWrittenAttributes],
   template: `
     <span data-part="line" data-part-line="" aria-hidden="true"></span>
     <span data-part="grip" data-part-grip="" aria-hidden="true"></span>
@@ -1096,7 +1100,7 @@ const TAP_SLOP_PX = 3;
 export class SlAppShellAsideResizer {
   protected readonly shell = inject(SlAppShell);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
 
   /** Where the press began and how far the edge was from the pointer then. */
   private press: { x: number; offset: number; moved: boolean } | null = null;
@@ -1105,7 +1109,7 @@ export class SlAppShellAsideResizer {
   /** The pane's measure while the size step decides it, read from the layout. */
   private readonly rest = signal<number | undefined>(undefined);
 
-  protected readonly label = computed(() => this.written ?? this.shell.t('resizeAside'));
+  protected readonly label = computed(() => this.written() ?? this.shell.t('resizeAside'));
   protected readonly shown = computed(
     () => this.shell.resolvedAsideMode() === 'inline' && this.shell.asideOpen(),
   );
@@ -1261,6 +1265,7 @@ export class SlAppShellAsideFooter {}
   selector: 'button[slAppShellAsideToggle]',
   standalone: true,
   exportAs: 'slAppShellAsideToggle',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The panel mark says what a press does, unless the consumer wrote content of their own. */
   template: `<ng-content
@@ -1281,7 +1286,7 @@ export class SlAppShellAsideFooter {}
 })
 export class SlAppShellAsideToggle {
   protected readonly shell = attach('asideToggle');
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
   private readonly writtenControls = inject(new HostAttributeToken('aria-controls'), {
     optional: true,
@@ -1290,7 +1295,9 @@ export class SlAppShellAsideToggle {
   protected readonly elementId = this.writtenId ?? this.shell.asideToggleId;
   protected readonly controls = this.writtenControls ?? this.shell.asideId;
   protected readonly label = computed(() => {
-    if (this.written !== null) return this.written;
+    const written = this.written();
+    if (written !== null) return written;
+
     return this.shell.asideOpen() ? this.shell.t('closeAside') : this.shell.t('openAside');
   });
 
@@ -1324,6 +1331,7 @@ export class SlAppShellFooter {
   selector: 'button[slAppShellNavToggle]',
   standalone: true,
   exportAs: 'slAppShellNavToggle',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The panel mark says what a press does, unless the consumer wrote content of their own. */
   template: `<ng-content
@@ -1343,7 +1351,7 @@ export class SlAppShellFooter {
 })
 export class SlAppShellNavToggle {
   protected readonly shell = attach('toggle');
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
   private readonly writtenControls = inject(new HostAttributeToken('aria-controls'), {
     optional: true,
@@ -1352,7 +1360,9 @@ export class SlAppShellNavToggle {
   protected readonly elementId = this.writtenId ?? this.shell.toggleId;
   protected readonly controls = this.writtenControls ?? this.shell.navId;
   protected readonly label = computed(() => {
-    if (this.written !== null) return this.written;
+    const written = this.written();
+    if (written !== null) return written;
+
     return this.shell.navOpen() ? this.shell.t('close') : this.shell.t('open');
   });
 

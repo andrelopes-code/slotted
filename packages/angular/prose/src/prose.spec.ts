@@ -34,6 +34,7 @@ const defaults = contract.members.prose.defaults;
 
     <div slProse id="stated" [size]="size()" [flow]="flow()"></div>
     <div slProseScroll id="named" [labelledBy]="labelledBy()" [messages]="messages()"></div>
+    <div slProseScroll id="bound" [attr.aria-label]="name()"></div>
   `,
 })
 class Host {
@@ -41,6 +42,7 @@ class Host {
   readonly flow = signal<ProseFlow | undefined>(undefined);
   readonly messages = signal<{ scroll?: string } | undefined>(undefined);
   readonly labelledBy = signal<string | undefined>(undefined);
+  readonly name = signal('Environments of the year');
 }
 
 /**
@@ -165,6 +167,23 @@ describe('SlProseScroll', () => {
 
     expect(named.getAttribute('aria-labelledby')).toBe('caption');
     expect(named.getAttribute('aria-label')).toBeNull();
+  });
+
+  it('is named by the words the application binds, and follows them', () => {
+    const { byId, fixture } = mount();
+    const bound = byId('bound');
+    const directive = fixture.debugElement
+      .query((node) => node.nativeElement === bound)
+      .injector.get(SlProseScroll);
+
+    measure(bound, { client: 320, scroll: 900 });
+    directive.refresh();
+    fixture.detectChanges();
+    expect(bound.getAttribute('aria-label')).toBe('Environments of the year');
+
+    fixture.componentInstance.name.set('Environments of 2027');
+    fixture.detectChanges();
+    expect(bound.getAttribute('aria-label')).toBe('Environments of 2027');
   });
 
   it('speaks the language in force, and follows a change of it in place', () => {

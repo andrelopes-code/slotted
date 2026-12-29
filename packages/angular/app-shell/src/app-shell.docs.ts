@@ -856,11 +856,11 @@ export const ANGULAR_APP_SHELL_DOCS = {
         'id, aria-expanded, aria-controls, the label and the handler come from the shell, so each control can stand in the banner, in its region’s own head or foot, or anywhere else — and there is still exactly one control carrying each state. Where it goes is shown in the Rail and Nav rail examples.',
       ],
       [
-        'HostAttributeToken',
-        'a written attribute survives',
+        'aria-label, id, aria-controls',
+        'attribute',
         '—',
         'slAppShellNav, slAppShellMain, slAppShellAside, slAppShellNavToggle, slAppShellAsideToggle',
-        'An aria-label, an id or an aria-controls the consumer wrote is read before the shell writes its own, so a host binding never erases what the template said.',
+        'The value you write replaces the one the shell gives the part. An aria-label can be bound, and follows a translation as it changes; an id and an aria-controls are read once, from the template.',
       ],
       [
         'setPortalContainer',

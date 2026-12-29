@@ -10,7 +10,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   TemplateRef,
@@ -25,6 +24,7 @@ import {
 } from '@slotted/core/carousel';
 import { createRovingTabindex } from '@slotted/core/focus';
 import type { RovingTabindexHandle } from '@slotted/core/focus';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlCarousel } from './carousel';
@@ -38,11 +38,6 @@ function activationReason(event: MouseEvent): 'pointer' | 'keyboard' {
   return event.detail === 0 ? 'keyboard' : 'pointer';
 }
 
-/** The `aria-label` the consumer wrote, read before the host binding writes the family's. */
-function consumerLabel(): string | null {
-  return inject(new HostAttributeToken('aria-label'), { optional: true });
-}
-
 /**
  * The scroller, and the one element the family moves. It takes focus of its
  * own: the arrows of its axis, `PageUp`, `PageDown`, `Home` and `End` move a
@@ -51,19 +46,20 @@ function consumerLabel(): string | null {
 @Directive({
   selector: '[slCarouselViewport]',
   standalone: true,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'viewport',
     'data-part-viewport': '',
     role: 'group',
     tabindex: '0',
     '[id]': 'carousel.viewportId',
-    '[attr.aria-label]': "label ?? carousel.t('viewport')",
+    '[attr.aria-label]': "label() ?? carousel.t('viewport')",
     '(keydown)': 'onKeyDown($event)',
   },
 })
 export class SlCarouselViewport {
   protected readonly carousel = inject(SlCarousel);
-  protected readonly label = consumerLabel();
+  protected readonly label = injectWritten('aria-label');
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
@@ -116,12 +112,13 @@ export class SlCarouselSlide {
   ></ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'previous',
     'data-part-previous': '',
     type: 'button',
     '[attr.aria-controls]': 'carousel.viewportId',
-    '[attr.aria-label]': "label ?? carousel.t('previous')",
+    '[attr.aria-label]': "label() ?? carousel.t('previous')",
     '[attr.aria-disabled]': "carousel.canPrevious() ? null : 'true'",
     '[attr.data-disabled]': "carousel.canPrevious() ? null : ''",
   },
@@ -131,7 +128,7 @@ export class SlCarouselPrevious implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly carousel = inject(SlCarousel);
-  protected readonly label = consumerLabel();
+  protected readonly label = injectWritten('aria-label');
 
   /**
    * After the view, so a `(click)` the consumer writes on the element runs
@@ -162,12 +159,13 @@ export class SlCarouselPrevious implements AfterViewInit {
   ></ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'next',
     'data-part-next': '',
     type: 'button',
     '[attr.aria-controls]': 'carousel.viewportId',
-    '[attr.aria-label]': "label ?? carousel.t('next')",
+    '[attr.aria-label]': "label() ?? carousel.t('next')",
     '[attr.aria-disabled]': "carousel.canNext() ? null : 'true'",
     '[attr.data-disabled]': "carousel.canNext() ? null : ''",
   },
@@ -177,7 +175,7 @@ export class SlCarouselNext implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly carousel = inject(SlCarousel);
-  protected readonly label = consumerLabel();
+  protected readonly label = injectWritten('aria-label');
 
   /**
    * After the view, so a `(click)` the consumer writes on the element runs
@@ -210,13 +208,14 @@ export class SlCarouselNext implements AfterViewInit {
   ></ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'autoplay',
     'data-part-autoplay': '',
     type: 'button',
     '[attr.hidden]': "carousel.rotates() ? null : ''",
     '[attr.aria-controls]': 'carousel.viewportId',
-    '[attr.aria-label]': "label ?? carousel.t(carousel.isPlaying() ? 'stop' : 'start')",
+    '[attr.aria-label]': "label() ?? carousel.t(carousel.isPlaying() ? 'stop' : 'start')",
   },
 })
 export class SlCarouselAutoplay implements AfterViewInit {
@@ -224,7 +223,7 @@ export class SlCarouselAutoplay implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly carousel = inject(SlCarousel);
-  protected readonly label = consumerLabel();
+  protected readonly label = injectWritten('aria-label');
 
   /**
    * After the view, so a `(click)` the consumer writes on the element runs
@@ -265,6 +264,7 @@ export class SlCarouselControls {
   template: '<ng-content />',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'indicator',
     'data-part-indicator': '',
@@ -284,7 +284,7 @@ export class SlCarouselIndicator implements AfterViewInit {
   /** The page this indicator shows. */
   readonly page = input.required<number>();
   protected readonly carousel = inject(SlCarousel);
-  private readonly label = consumerLabel();
+  private readonly label = injectWritten('aria-label');
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly current = computed(() => this.carousel.shown() === this.page());
@@ -297,7 +297,9 @@ export class SlCarouselIndicator implements AfterViewInit {
   });
   /** A thumbnail is named by its picture; a dot or a segment by the page. */
   protected readonly resolvedLabel = computed(() => {
-    if (this.label !== null) return this.label;
+    const written = this.label();
+    if (written !== null) return written;
+
     if (this.element.childElementCount > 0) return null;
     return this.carousel.t('indicator', {
       page: this.page() + 1,
@@ -350,11 +352,12 @@ export class SlCarouselIndicatorTemplate {
   }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'indicators',
     'data-part-indicators': '',
     role: 'tablist',
-    '[attr.aria-label]': "label ?? carousel.t('indicators')",
+    '[attr.aria-label]': "label() ?? carousel.t('indicators')",
     '[attr.data-variant]': 'variant()',
     '[attr.data-adaptive]': "adaptive() ? '' : null",
   },
@@ -362,7 +365,7 @@ export class SlCarouselIndicatorTemplate {
 export class SlCarouselIndicators {
   readonly variant = input<CarouselIndicatorsVariant>('dots');
   protected readonly carousel = inject(SlCarousel);
-  protected readonly label = consumerLabel();
+  protected readonly label = injectWritten('aria-label');
   protected readonly custom = contentChild(SlCarouselIndicatorTemplate);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private roving: RovingTabindexHandle | null = null;

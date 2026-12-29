@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import {
   SlTooltip,
   SlTooltipContent,
@@ -60,17 +61,22 @@ const FALLBACK_CELL = 4;
     }
   </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'bar',
     'data-part-bar': '',
     role: 'grid',
-    '[attr.aria-labelledby]': 'tracker.hasLabel() ? tracker.labelId : null',
-    '[attr.aria-describedby]': 'tracker.hasSummary() ? tracker.summaryId : null',
+    '[attr.aria-labelledby]':
+      'writtenLabelledBy() ?? (tracker.hasLabel() ? tracker.labelId : null)',
+    '[attr.aria-describedby]':
+      'writtenDescribedBy() ?? (tracker.hasSummary() ? tracker.summaryId : null)',
     '[attr.data-activatable]': 'activatable() ? "" : null',
     '[attr.data-grouped]': 'groups().length < tracker.items().length ? "" : null',
   },
 })
 export class SlTrackerBar {
+  protected readonly writtenDescribedBy = injectWritten('aria-describedby');
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly tracker = inject(SlTracker);
   protected readonly t = injectMessages(trackerMessages, this.tracker.messages);
 

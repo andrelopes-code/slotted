@@ -36,6 +36,7 @@ import { stepNumber } from '@slotted/core/number';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason } from '@slotted/core/state';
 import { SlField } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale } from '@slotted/angular/i18n';
 
 import { injectCurrencyFieldDefaults, SlCurrencyFieldControl } from './currency-field-defaults';
@@ -78,6 +79,7 @@ const SIGN_KEYS = new Set(['-', '−', '+', '(']);
   selector: 'input[slCurrencyFieldInput]',
   standalone: true,
   exportAs: 'slCurrencyFieldInput',
+  hostDirectives: [SlWrittenAttributes],
   providers: [
     { provide: SlCurrencyFieldControl, useExisting: forwardRef(() => SlCurrencyFieldInput) },
     {
@@ -256,9 +258,7 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
   private readonly writtenAutocomplete = inject(new HostAttributeToken('autocomplete'), {
     optional: true,
   });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
     optional: true,
   });
@@ -427,7 +427,7 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
   protected readonly resolvedAutocomplete = computed(() => this.writtenAutocomplete ?? 'off');
 
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(

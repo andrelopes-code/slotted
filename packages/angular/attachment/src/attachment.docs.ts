@@ -442,7 +442,7 @@ export const ANGULAR_ATTACHMENT_DOCS = {
         'id, title, dir, type, aria-label, aria-describedby',
         '—',
         'every part',
-        'Read with HostAttributeToken and kept; aria-describedby is joined, not replaced.',
+        'The value you write is kept over the one the part has; aria-describedby is joined, not replaced. aria-label and aria-describedby can be bound; the others are read once, from the template.',
       ],
     ]),
     accessibility: [

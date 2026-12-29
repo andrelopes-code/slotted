@@ -12,6 +12,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { BUTTON_DEFAULTS_TOKEN } from '@slotted/angular/button';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
 
@@ -106,6 +107,7 @@ export abstract class SlInlineMessageActionsRef {}
   styleUrl: '../../../styles/src/inline-message/inline-message.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'inline-message',
     'data-ui-inline-message': '',
@@ -119,11 +121,12 @@ export abstract class SlInlineMessageActionsRef {}
     '[attr.data-disabled]': "disabled() === true ? '' : null",
     '[attr.data-reserve]': "reserve() ? '' : null",
     '[attr.role]': 'role()',
-    '[attr.aria-labelledby]': 'grouped() ? textId : null',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (grouped() ? textId : null)',
     '[attr.id]': 'messageId',
   },
 })
 export class SlInlineMessage {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /** Defaults to the token, then to `secondary` — help text. */
   readonly tone = input<InlineMessageTone | undefined>(undefined);
   /** Defaults to the token, then to `sm`. */

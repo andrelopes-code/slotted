@@ -12,6 +12,7 @@ import {
   output,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import { tabBarMessages } from '@slotted/core/i18n';
 import type { PartialMessages, TabBarMessages } from '@slotted/core/i18n';
@@ -42,6 +43,7 @@ import type {
   styleUrl: '../../../styles/src/tab-bar/tab-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'tab-bar',
     'data-ui-tab-bar': '',
@@ -66,7 +68,7 @@ export class SlTabBar {
   /** Leaves while the reader scrolls down, and is back once they scroll up. */
   readonly hideOnScroll = input(undefined, { transform: optionalBoolean });
   /** The landmark's name, over the catalog's. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectWritten('aria-label');
   /**
    * Words laid over the catalog of the language in force: the landmark's name
    * (`navigation`) and the last item (`more`). An `aria-label` still wins.

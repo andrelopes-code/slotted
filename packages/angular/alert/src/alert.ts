@@ -19,6 +19,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
 
@@ -124,6 +125,7 @@ export class SlAlertIcon {}
   styleUrl: '../../../styles/src/alert/alert.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'alert',
     'data-ui-alert': '',
@@ -137,12 +139,13 @@ export class SlAlertIcon {}
     '[attr.data-open]': "isOpen() ? '' : null",
     '[attr.hidden]': "isOpen() ? null : ''",
     '[attr.tabindex]': 'writtenTabIndex ?? -1',
-    '[attr.aria-labelledby]': 'labelledBy()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelledBy()',
     '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
   },
 })
 export class SlAlert {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /** Defaults to the provider, then to `accent`. */
   readonly tone = input<AlertTone | undefined>(undefined);
   /** Defaults to the provider, then to `soft`. */

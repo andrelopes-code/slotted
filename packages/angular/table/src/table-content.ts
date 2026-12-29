@@ -8,13 +8,13 @@ import {
   computed,
   DestroyRef,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlTable } from './table';
 
@@ -42,10 +42,11 @@ import { SlTable } from './table';
   selector: 'div[slTableContent]',
   standalone: true,
   exportAs: 'slTableContent',
+  hostDirectives: [SlWrittenAttributes],
   template: `<table
     data-part="table"
     data-part-table=""
-    [attr.aria-label]="tableLabel"
+    [attr.aria-label]="tableLabel()"
     [attr.aria-busy]="table.loading() ? 'true' : null"
     [attr.aria-rowcount]="totalRowCount() ?? null"
   >
@@ -83,7 +84,7 @@ export class SlTableContent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   /** The host's own `aria-label`: the table's name, moved onto the `table`. */
-  protected readonly tableLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  protected readonly tableLabel = injectForwarded('aria-label');
   private affordance: ScrollAffordanceHandle | null = null;
 
   readonly state = signal<OverflowState>({ overflowing: false, atStart: true, atEnd: true });

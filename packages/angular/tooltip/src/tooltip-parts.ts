@@ -1,3 +1,4 @@
+import { SlWrittenAttributes } from '@slotted/angular/host';
 import { writeSelectorKey } from '@slotted/core/selector-key';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
@@ -63,6 +64,7 @@ import { SlTooltip } from './tooltip';
 export class SlTooltipTrigger {
   protected readonly tooltip = inject(SlTooltip);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly attributes = inject(SlWrittenAttributes, { optional: true, self: true });
   private holding = false;
 
   /**
@@ -94,8 +96,10 @@ export class SlTooltipTrigger {
       if (id === null) return;
 
       const written = this.native.getAttribute('aria-labelledby');
-      this.native.setAttribute('aria-labelledby', id);
-      onCleanup(() => writeAttribute(this.native, 'aria-labelledby', written));
+      this.write('aria-labelledby', id);
+      onCleanup(() => {
+        this.write('aria-labelledby', written);
+      });
     });
 
     /* After the render, so a description the consumer binds is already there to be added to. */
@@ -104,12 +108,13 @@ export class SlTooltipTrigger {
       if (id === null) return;
 
       const written = this.native.getAttribute('aria-describedby');
-      this.native.setAttribute('aria-describedby', written ? `${written} ${id}` : id);
+      this.write('aria-describedby', written ? `${written} ${id}` : id);
       onCleanup(() => {
         const rest = (this.native.getAttribute('aria-describedby') ?? '')
           .split(/\s+/)
           .filter((reference) => reference !== '' && reference !== id);
-        writeAttribute(this.native, 'aria-describedby', rest.join(' ') || null);
+        /* An empty list is one a control moved to the element inside, and it stays. */
+        this.write('aria-describedby', rest.join(' ') || (written === '' ? '' : null));
       });
     });
   }
@@ -176,11 +181,13 @@ export class SlTooltipTrigger {
     if (!this.tooltip.resolvedCloseOnPress() || !this.tooltip.isOpen()) return;
     this.tooltip.toggle(false, event.detail === 0 ? 'keyboard' : 'pointer', event);
   }
-}
 
-function writeAttribute(element: HTMLElement, name: string, value: string | null) {
-  if (value === null) element.removeAttribute(name);
-  else element.setAttribute(name, value);
+  /** The component on this element reads what the application writes there: this is not it. */
+  private write(name: string, value: string | null) {
+    if (value === null) this.native.removeAttribute(name);
+    else this.native.setAttribute(name, value);
+    this.attributes?.settle(name);
+  }
 }
 
 /**

@@ -360,7 +360,7 @@ export const ANGULAR_FIELD_DOCS = {
         'string',
         'messages.help',
         'button[slFieldHelp]',
-        'The accessible name of the help button, read with HostAttributeToken. Unset, it is the field’s help message; written, it applies to this button alone.',
+        'The accessible name of the help button, written or bound. Unset, it is the field’s help message; written, it applies to this button alone.',
       ],
       [
         'type',

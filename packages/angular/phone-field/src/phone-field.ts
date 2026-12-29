@@ -22,6 +22,7 @@ import type { CountryCode } from '@slotted/core/phone';
 import type { ChangeRequest } from '@slotted/core/state';
 
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import {
   SlSelect,
@@ -69,6 +70,7 @@ const flag = (value: boolean | string | undefined) =>
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlPhoneField), multi: true },
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'phone-field',
     'data-ui-phone-field': '',
@@ -78,8 +80,6 @@ const flag = (value: boolean | string | undefined) =>
     '[attr.data-disabled]': "resolvedDisabled() ? '' : null",
     '[attr.data-invalid]': "resolvedInvalid() ? '' : null",
     '[attr.data-readonly]': "resolvedReadOnly() ? '' : null",
-    /* The name belongs to the number, on the input; the host is not a control. */
-    '[attr.aria-label]': 'null',
   },
   templateUrl: './phone-field.html',
 })
@@ -113,7 +113,7 @@ export class SlPhoneField implements ControlValueAccessor, OnInit {
     transform: flag,
   });
   /** Names the number when no field label does. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   readonly name = input<string | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
 

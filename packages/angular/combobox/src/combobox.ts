@@ -43,6 +43,7 @@ import type { ControlValueAccessor, ValidationErrors, Validator } from '@angular
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectComboboxDefaults } from './combobox-defaults';
 import type {
@@ -111,6 +112,7 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlCombobox), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => SlCombobox), multi: true },
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'combobox',
     'data-ui-combobox': '',
@@ -118,7 +120,6 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
     'data-part-root': '',
     /* The name a page writes on the element is forwarded to the control, and
        the root keeps none: ARIA 1.2 does not name a generic element. */
-    '[attr.aria-label]': 'null',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-full-width]': "resolvedFullWidth() ? '' : null",
@@ -146,7 +147,7 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
       [attr.aria-expanded]="isOpen()"
       [attr.aria-controls]="isOpen() ? contentId : null"
       [attr.aria-activedescendant]="activeDescendant()"
-      [attr.aria-label]="ariaLabel() ?? null"
+      [attr.aria-label]="ariaLabel()"
       [attr.aria-describedby]="describedBy()"
       [attr.aria-readonly]="resolvedReadOnly() ? true : null"
       [attr.aria-invalid]="resolvedInvalid() ? true : null"
@@ -235,7 +236,7 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
           data-part-content=""
           role="listbox"
           [id]="contentId"
-          [attr.aria-label]="ariaLabel() ?? null"
+          [attr.aria-label]="ariaLabel()"
           [attr.aria-busy]="loading() ? true : null"
           [attr.data-loading]="loading() ? '' : null"
         >
@@ -340,7 +341,7 @@ export class SlCombobox implements ControlValueAccessor, OnInit, Validator {
   /** Whether the consumer will take a value the collection does not hold (CB8). */
   readonly creatable = input(undefined, { transform: SlCombobox.flag });
 
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   readonly placeholder = input<string>('');
   readonly name = input<string | undefined>(undefined);
   readonly form = input<string | undefined>(undefined);

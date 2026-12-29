@@ -14,6 +14,7 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlTabs } from './tabs';
@@ -290,17 +291,19 @@ export class SlTabPanelContent {
   }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'panel',
     'data-part-panel': '',
     role: 'tabpanel',
     tabindex: '0',
     '[attr.id]': 'panelId()',
-    '[attr.aria-labelledby]': 'tabId()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? tabId()',
     '[attr.hidden]': "selected() ? null : ''",
   },
 })
 export class SlTabPanel {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /** The tab this panel belongs to. */
   readonly value = input.required<string>();
 

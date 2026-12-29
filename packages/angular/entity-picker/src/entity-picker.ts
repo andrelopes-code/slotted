@@ -34,6 +34,7 @@ import { SlAvatar } from '@slotted/angular/avatar';
 import { SlButton } from '@slotted/angular/button';
 import { SlField } from '@slotted/angular/field';
 import { SlHighlight } from '@slotted/angular/highlight';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlSelect, SlSelectItem } from '@slotted/angular/select';
 import {
   createRowMetrics,
@@ -246,6 +247,7 @@ const OVERSCAN = 6;
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlEntityPicker), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => SlEntityPicker), multi: true },
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'entity-picker',
     'data-ui-entity-picker': '',
@@ -265,7 +267,7 @@ const OVERSCAN = 6;
     '[attr.data-complete]': "complete() ? '' : null",
     '[attr.role]': "hasScopes() ? 'group' : null",
     '[attr.aria-labelledby]': 'hasScopes() ? (field?.ids()?.label ?? null) : null',
-    '[attr.aria-label]': 'hasScopes() && !field ? (ariaLabel() ?? null) : null',
+    '[attr.aria-label]': "ariaLabel() && (hasScopes() && !field ? ariaLabel() : '')",
   },
   template: `
     @if (hasScopes()) {
@@ -484,7 +486,7 @@ const OVERSCAN = 6;
         [attr.aria-expanded]="isOpen()"
         [attr.aria-controls]="isOpen() ? contentId : null"
         [attr.aria-activedescendant]="activeDescendant()"
-        [attr.aria-label]="ariaLabel() ?? null"
+        [attr.aria-label]="ariaLabel()"
         [attr.aria-describedby]="field?.describedBy() ?? null"
         [attr.aria-readonly]="resolvedReadOnly() ? true : null"
         [attr.aria-invalid]="resolvedInvalid() ? true : null"
@@ -736,8 +738,8 @@ const OVERSCAN = 6;
               role="listbox"
               tabindex="-1"
               [id]="contentId"
-              [attr.aria-label]="ariaLabel() ?? null"
-              [attr.aria-labelledby]="ariaLabel() === undefined ? contentId + '-heading' : null"
+              [attr.aria-label]="ariaLabel()"
+              [attr.aria-labelledby]="ariaLabel() === null ? contentId + '-heading' : null"
               [attr.aria-multiselectable]="multiple() ? true : null"
               [attr.aria-activedescendant]="activeDescendant()"
               [attr.aria-busy]="search().status === 'loading' ? true : null"
@@ -767,7 +769,7 @@ const OVERSCAN = 6;
             data-part-content=""
             role="listbox"
             [id]="contentId"
-            [attr.aria-label]="ariaLabel() ?? null"
+            [attr.aria-label]="ariaLabel()"
             [attr.aria-multiselectable]="multiple() ? true : null"
             [attr.aria-busy]="search().status === 'loading' ? true : null"
             [attr.data-loading]="refreshing() ? '' : null"
@@ -890,7 +892,7 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
     ((query: string) => Entity | null | undefined | Promise<Entity | null | undefined>) | undefined
   >(undefined);
 
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   /** What the field shows while it is empty. */
   readonly placeholder = input<string>('');
   /** A picker searches names, which a dictionary underlines; on only when asked for. */

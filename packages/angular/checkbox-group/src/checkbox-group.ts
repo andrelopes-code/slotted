@@ -24,6 +24,7 @@ import type {
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { injectFieldDefaults, SlField, SlFieldDefaultsSource } from '@slotted/angular/field';
 import { SlFieldGroup } from '@slotted/angular/field-group';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectCheckboxGroupDefaults } from './checkbox-group-defaults';
 import type {
@@ -69,6 +70,7 @@ function sameSelection(a: readonly string[], b: readonly string[]): boolean {
   selector: '[slCheckboxGroup]',
   standalone: true,
   exportAs: 'slCheckboxGroup',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content />',
   styleUrl: '../../../styles/src/checkbox-group/checkbox-group.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -149,13 +151,9 @@ export class SlCheckboxGroup implements ControlValueAccessor, OnInit, Validator 
     () => this.fieldDefaultsSource?.fieldDefaults() ?? this.fieldDefaultsToken,
   );
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
 
   private readonly own = signal<readonly string[]>([]);
   private readonly formDisabled = signal<boolean | undefined>(undefined);
@@ -201,11 +199,11 @@ export class SlCheckboxGroup implements ControlValueAccessor, OnInit, Validator 
      field's label names it, unless the consumer named it themselves. */
   protected readonly labelledBy = computed(
     () =>
-      this.writtenLabelledBy ??
-      (this.writtenLabel === null ? (this.field?.ids().label ?? null) : null),
+      this.writtenLabelledBy() ??
+      (this.writtenLabel() === null ? (this.field?.ids().label ?? null) : null),
   );
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(() =>

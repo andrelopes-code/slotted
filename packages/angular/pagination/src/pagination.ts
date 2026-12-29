@@ -6,7 +6,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -16,6 +15,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   paginationMessages,
@@ -60,6 +60,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slPagination',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'pagination',
     'data-ui-pagination': '',
@@ -118,11 +119,11 @@ export class SlPagination {
   );
 
   private readonly defaults = injectPaginationDefaults();
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
 
   /** The family's words in the language in force, with this paginator's `messages` laid over them. */
   readonly t = injectMessages(paginationMessages, this.messages);
-  readonly accessibleLabel = computed(() => this.ownLabel ?? this.t('label'));
+  readonly accessibleLabel = computed(() => this.ownLabel() ?? this.t('label'));
   readonly liveValue = computed(() => this.live() ?? this.defaults.live ?? 'polite');
   readonly sizeOptions = computed(
     () =>
@@ -248,10 +249,10 @@ export class SlPagination {
  * a middle click — so an unavailable link loses its destination and says
  * `aria-disabled`, the shape the `link` family already ships.
  */
-@Directive()
+@Directive({ hostDirectives: [SlWrittenAttributes] })
 abstract class SlPaginationTrigger {
   protected readonly pagination = inject(SlPagination);
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
 
   abstract readonly part: 'first' | 'previous' | 'next' | 'last';
   protected abstract target(): number;
@@ -260,7 +261,7 @@ abstract class SlPaginationTrigger {
 
   /** A button says it cannot move with the native `disabled`; only an anchor needs `aria-disabled`. */
   readonly anchor = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'A';
-  readonly accessibleLabel = computed(() => this.ownLabel ?? this.defaultLabel());
+  readonly accessibleLabel = computed(() => this.ownLabel() ?? this.defaultLabel());
   readonly unavailable = computed(() => !this.usable());
   readonly href = computed(() =>
     this.unavailable() ? null : (this.pagination.itemHref()?.(this.target()) ?? null),

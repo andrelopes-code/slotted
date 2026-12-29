@@ -6,6 +6,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlListIdFactory } from './list-defaults';
 
@@ -102,6 +103,7 @@ export class SlListSectionEnd {}
   selector: 'ul[slListSectionList], ol[slListSectionList]',
   standalone: true,
   exportAs: 'slListSectionList',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'section-list',
     'data-part-section-list': '',
@@ -113,13 +115,11 @@ export class SlListSectionList {
   private readonly section = inject(SlListSection, { optional: true });
   /** A role the consumer wrote is never replaced by the family's. */
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
 
   readonly role = this.writtenRole ?? 'list';
 
-  readonly labelledBy = () => this.writtenLabelledBy ?? this.section?.labelId() ?? null;
+  readonly labelledBy = () => this.writtenLabelledBy() ?? this.section?.labelId() ?? null;
 }
 
 /**

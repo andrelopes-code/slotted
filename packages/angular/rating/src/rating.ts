@@ -27,6 +27,7 @@ import type {
 } from '@angular/forms';
 import { SlField } from '@slotted/angular/field';
 import { SlFieldGroup } from '@slotted/angular/field-group';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { type PartialMessages, ratingMessages, type RatingMessages } from '@slotted/core/i18n';
@@ -147,6 +148,7 @@ const optionalBoolean = (value: boolean | string | undefined) =>
   selector: 'div[slRating]',
   standalone: true,
   exportAs: 'slRating',
+  hostDirectives: [SlWrittenAttributes],
   imports: [NgTemplateOutlet, SlGlyph, SlIcon],
   template: `<div
       data-part="symbols"
@@ -281,13 +283,9 @@ export class SlRating implements ControlValueAccessor, Validator {
   readonly t = injectMessages(ratingMessages, this.messages);
   private readonly generatedName = inject(SlRatingIdFactory).next();
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
 
   protected readonly caption = contentChild(SlRatingCaption);
   protected readonly symbol = contentChild(SlRatingSymbol);
@@ -366,11 +364,11 @@ export class SlRating implements ControlValueAccessor, Validator {
      field the field's label names it unless the consumer named it. */
   protected readonly labelledBy = computed(
     () =>
-      this.writtenLabelledBy ??
-      (this.writtenLabel === null ? (this.field?.ids().label ?? null) : null),
+      this.writtenLabelledBy() ??
+      (this.writtenLabel() === null ? (this.field?.ids().label ?? null) : null),
   );
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
 

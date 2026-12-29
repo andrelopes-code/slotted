@@ -23,6 +23,7 @@ import type {
 } from '@angular/forms';
 import { injectFieldDefaults, SlField, SlFieldDefaultsSource } from '@slotted/angular/field';
 import { SlFieldGroup } from '@slotted/angular/field-group';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectRadioGroupDefaults, SlRadioGroupIdFactory } from './radio-group-defaults';
 import type {
@@ -78,6 +79,7 @@ export interface SlRadioGroupItem {
   selector: '[slRadioGroup]',
   standalone: true,
   exportAs: 'slRadioGroup',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content />',
   styleUrl: '../../../styles/src/radio-group/radio-group.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -158,13 +160,9 @@ export class SlRadioGroup implements ControlValueAccessor, OnInit, Validator {
   );
   private readonly generatedName = inject(SlRadioGroupIdFactory).next();
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
 
   private readonly items = new Set<SlRadioGroupItem>();
   private readonly own = signal<string | undefined>(undefined);
@@ -213,11 +211,11 @@ export class SlRadioGroup implements ControlValueAccessor, OnInit, Validator {
      field's label names it, unless the consumer named it themselves. */
   protected readonly labelledBy = computed(
     () =>
-      this.writtenLabelledBy ??
-      (this.writtenLabel === null ? (this.field?.ids().label ?? null) : null),
+      this.writtenLabelledBy() ??
+      (this.writtenLabel() === null ? (this.field?.ids().label ?? null) : null),
   );
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(() =>

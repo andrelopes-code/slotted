@@ -16,6 +16,7 @@ import type { OnInit } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
 import { SlField } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { appendPhrase } from '@slotted/core/dictation';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
@@ -46,13 +47,14 @@ import { SlPromptComposerControl } from './prompt-composer-defaults';
       multi: true,
     },
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'input',
     'data-part-input': '',
     '[attr.id]': 'controlId()',
     '[attr.dir]': "writtenDir ?? 'auto'",
     '[attr.rows]': 'rows()',
-    '[attr.aria-describedby]': 'describedBy()',
+    '[attr.aria-describedby]': 'writtenDescribedBy() ?? describedBy()',
     '[attr.aria-invalid]': "resolvedInvalid() === true ? 'true' : null",
     '[attr.aria-required]': "field?.required() === true ? 'true' : null",
     '[attr.disabled]': "resolvedDisabled() === true ? '' : null",
@@ -68,6 +70,7 @@ import { SlPromptComposerControl } from './prompt-composer-defaults';
 export class SlPromptComposerInput
   implements ControlValueAccessor, OnInit, SlPromptComposerControl
 {
+  protected readonly writtenDescribedBy = injectWritten('aria-describedby');
   /** Present means the consumer owns the value. */
   readonly value = input<string | undefined>(undefined);
   readonly defaultValue = input<string | undefined>(undefined);

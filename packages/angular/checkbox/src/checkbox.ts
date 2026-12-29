@@ -26,6 +26,7 @@ import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlCheckboxGroup } from '@slotted/angular/checkbox-group';
 import { SlField } from '@slotted/angular/field';
 import { SlFieldGroup } from '@slotted/angular/field-group';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectCheckboxDefaults, SlCheckboxIdFactory } from './checkbox-defaults';
 import type { CheckboxLabelPlacement, CheckboxSize, CheckboxVariant } from './checkbox-defaults';
@@ -88,6 +89,7 @@ function showsNothing(label: HTMLElement): boolean {
   selector: '[slCheckbox]',
   standalone: true,
   exportAs: 'slCheckbox',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   template: `<input
       #control
@@ -190,9 +192,7 @@ export class SlCheckbox implements ControlValueAccessor, OnInit {
   private readonly fieldGroup = inject(SlFieldGroup, { optional: true });
   private readonly defaults = injectCheckboxDefaults();
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectForwarded('aria-describedby');
   private readonly writtenRequired = inject(new HostAttributeToken('required'), {
     optional: true,
   });
@@ -304,7 +304,7 @@ export class SlCheckbox implements ControlValueAccessor, OnInit {
   protected readonly resolvedName = computed(() => this.name() ?? this.group?.name() ?? null);
   protected readonly describedBy = computed(() => {
     const merged = [
-      this.writtenDescribedBy,
+      this.writtenDescribedBy(),
       this.description()?.id,
       this.group === null ? this.field?.describedBy() : undefined,
     ].filter(Boolean);

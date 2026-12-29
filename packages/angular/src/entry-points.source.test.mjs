@@ -116,6 +116,24 @@ test('reads no refusal in a host click handler', () => {
   assert.deepEqual(early, []);
 });
 
+/**
+ * `HostAttributeToken` and a `getAttribute` at construction see the value in the markup alone: a
+ * name that is bound, or translated, comes after them, and the host binding wrote over it.
+ */
+test('reads a name or a description on its host through the host module', () => {
+  const early = componentSources()
+    .filter(({ path }) => !path.startsWith('host/'))
+    .flatMap(({ path, code }) =>
+      [
+        ...code.matchAll(
+          /HostAttributeToken\('(aria-(?:label|labelledby|describedby))'|^ {2}(?:private |protected )?readonly \w+ =\s[^;]*?getAttribute\('(aria-(?:label|labelledby|describedby))'/gm,
+        ),
+      ].map((match) => `${path} › ${match[1] ?? match[2]}`),
+    );
+
+  assert.deepEqual(early, []);
+});
+
 /** The body of the method declared with that name in one class. */
 function methodBody(code, name) {
   const declaration = new RegExp(

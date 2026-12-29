@@ -8,6 +8,7 @@ import {
   inject,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlField } from './field';
 import { necessityMark } from './field-defaults';
@@ -82,6 +83,7 @@ export class SlFieldLabel {
   selector: '[slFieldControl]',
   standalone: true,
   exportAs: 'slFieldControl',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'control',
     'data-part-control': '',
@@ -96,9 +98,7 @@ export class SlFieldLabel {
 export class SlFieldControl {
   private readonly field = inject(SlField);
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
     optional: true,
   });
@@ -112,7 +112,7 @@ export class SlFieldControl {
 
   /** Merged after the consumer's own, so a tour step is read before the help. */
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
 

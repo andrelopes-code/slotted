@@ -39,6 +39,7 @@ before(async () => {
 after(() => server?.close());
 
 const COMPARED = /^(data-ui|data-part|role|aria-.+)$/;
+const NAMING = /^aria-(label|labelledby|describedby)$/;
 
 /**
  * The parts too, not only the roots: a part is the anatomy the contract
@@ -72,7 +73,9 @@ const ONLY = process.env.PARITY_ONLY ?? '';
  * React's `createPortal` in the browser and by `sl-drawer` in its host, inert,
  * until the browser moves it. A switch named by `aria-label` has no label in
  * React, and an empty one in Angular, which cannot ask whether content was
- * projected; the stylesheet gives it no room. An `aria-controls` that names
+ * projected; the stylesheet gives it no room. An `aria-label` bound on an
+ * Angular host whose name goes to the element inside stays there empty, which
+ * ARIA reads as no name (`SlWrittenAttributes`). An `aria-controls` that names
  * what was left out reads `#-` in both trees.
  */
 const ADMITTED_DIFFERENCE = [
@@ -102,6 +105,7 @@ export function dataUiTree(html) {
     if (element.hasAttribute('data-ui') || (PARTS && element.hasAttribute('data-part'))) {
       const attributes = [...element.attributes]
         .filter((attribute) => COMPARED.test(attribute.name))
+        .filter((attribute) => attribute.value !== '' || !NAMING.test(attribute.name))
         .map((attribute) => {
           const value = attribute.value
             .split(/\s+/)

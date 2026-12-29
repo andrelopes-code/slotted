@@ -9,7 +9,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -23,6 +22,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
 import { writeToClipboard } from '@slotted/core/clipboard';
@@ -185,6 +185,7 @@ export class SlCodeBlockLine {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slCodeBlock',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'code-block',
     'data-ui-code-block': '',
@@ -259,7 +260,7 @@ export class SlCodeBlock {
   private readonly defaults = injectCodeBlockDefaults();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly ariaLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ariaLabel = injectForwarded('aria-label');
   private readonly body = viewChild.required<SlScrollArea>('body');
   protected readonly lineTemplate = contentChild(SlCodeBlockLine);
   private readonly action = contentChild(SlCodeBlockAction);
@@ -331,7 +332,7 @@ export class SlCodeBlock {
     return KIND_ICON[fileKind({ name, type: '' })] ?? 'file';
   });
   protected readonly regionName = computed(
-    () => this.title() ?? this.ariaLabel ?? this.t('region'),
+    () => this.title() ?? this.ariaLabel() ?? this.t('region'),
   );
 
   constructor() {

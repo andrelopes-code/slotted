@@ -67,6 +67,7 @@ import {
   type PartialMessages,
 } from '@slotted/core/i18n';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectDateFieldDefaults } from './date-field-defaults';
 import type { DateFieldCalendar, DateFieldSize, DateFieldVariant } from './date-field-defaults';
@@ -127,6 +128,7 @@ export interface DateFieldChangeRequest extends ChangeRequest<PlainDate | null> 
   selector: '[slDateField]',
   standalone: true,
   exportAs: 'slDateField',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   template: `<ng-content select="[slDateFieldStart]" />
     <div
@@ -134,7 +136,7 @@ export interface DateFieldChangeRequest extends ChangeRequest<PlainDate | null> 
       data-part-segments=""
       role="group"
       [attr.id]="controlId()"
-      [attr.aria-label]="label() ?? writtenLabel"
+      [attr.aria-label]="writtenLabel()"
       [attr.aria-labelledby]="labelledBy()"
       [attr.aria-describedby]="describedBy()"
       [attr.aria-invalid]="ariaInvalid()"
@@ -292,13 +294,6 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
   /** The name a plain form post carries the ISO string under. */
   readonly name = input<string | undefined>(undefined);
   /**
-   * The accessible name, when it is bound rather than written: a static
-   * `aria-label` is read once from the host, and a family naming this field
-   * from its own input — `date-range-picker` names its two ends — has no
-   * static attribute to write.
-   */
-  readonly label = input<string | undefined>(undefined);
-  /**
    * The group's identifier, when it is bound rather than written: a family
    * holding two of these inside one field — `date-range-picker` — gives each
    * its own, where both would otherwise take the field's.
@@ -320,17 +315,10 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
   readonly t = injectMessages(dateFieldMessages, this.messages);
   private readonly field = inject(SlField, { optional: true });
 
-  /** Read before the host binding computes, so it never writes over it. */
-  protected readonly writtenLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
+  protected readonly writtenLabel = injectForwarded('aria-label');
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenLabelledBy = injectForwarded('aria-labelledby');
+  private readonly writtenDescribedBy = injectForwarded('aria-describedby');
 
   /** The whole date in words, for the group's own accessible name. */
   protected readonly valueTextId = `sl-date-field-${String((sequence += 1))}`;
@@ -441,14 +429,14 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     () => this.groupId() ?? this.writtenId ?? this.field?.ids().control ?? null,
   );
   protected readonly labelledBy = computed(() => {
-    if (this.label() !== undefined || this.writtenLabel !== null) return null;
-    const merged = [this.writtenLabelledBy ?? this.field?.ids().label, this.valueTextId].filter(
+    if (this.writtenLabel() !== null) return null;
+    const merged = [this.writtenLabelledBy() ?? this.field?.ids().label, this.valueTextId].filter(
       Boolean,
     );
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(() =>

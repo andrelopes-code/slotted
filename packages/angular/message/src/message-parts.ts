@@ -12,6 +12,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlMessage } from './message';
@@ -148,6 +149,7 @@ export class SlMessageReceipt {
 /** The message's own actions — copy, reply, rate — as a toolbar the row reveals. */
 @Directive({
   selector: '[slMessageActions]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   host: {
     'data-part': 'actions',
@@ -158,8 +160,8 @@ export class SlMessageReceipt {
 })
 export class SlMessageActions {
   private readonly owner = message();
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
-  protected readonly label = computed(() => this.written ?? this.owner.t('actions'));
+  private readonly written = injectWritten('aria-label');
+  protected readonly label = computed(() => this.written() ?? this.owner.t('actions'));
 }
 
 /**
@@ -283,16 +285,18 @@ export class SlMessageActivityStepIcon {}
   }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'versions',
     'data-part-versions': '',
     role: 'group',
-    '[attr.aria-label]': "owner.t('versions')",
+    '[attr.aria-label]': "writtenLabel() ?? owner.t('versions')",
     '[attr.hidden]': "owner.versionCount() > 1 ? null : ''",
     '(keydown)': 'onKeyDown($event)',
   },
 })
 export class SlMessageVersions {
+  protected readonly writtenLabel = injectWritten('aria-label');
   protected readonly owner = message();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 

@@ -8,6 +8,7 @@ import type { PositionerHandle } from '@slotted/core/positioner';
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceStatus } from '@slotted/core/presence';
 import { truncateMiddle } from '@slotted/core/text';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlSkeleton } from '@slotted/angular/skeleton';
 import {
   provideTooltipDefaults,
@@ -271,7 +272,7 @@ const HINT_HOST = {
   template: HINT_TEMPLATE,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  hostDirectives: [SlTooltip],
+  hostDirectives: [SlWrittenAttributes, SlTooltip],
   providers: [
     provideTooltipDefaults({ describes: 'description', openOn: 'hover', side: 'inline-end' }),
   ],
@@ -281,11 +282,12 @@ const HINT_HOST = {
     'data-part-link': '',
     '[attr.aria-current]': "resolvedCurrent() ? 'page' : null",
     '[attr.aria-disabled]': "item.resolvedDisabled() ? 'true' : null",
-    '[attr.aria-label]': 'ariaLabel()',
+    '[attr.aria-label]': 'writtenLabel() ?? ariaLabel()',
     '[attr.data-current]': "resolvedCurrent() ? '' : null",
   },
 })
 export class SlSideNavigationLink extends SideNavigationRow implements AfterViewInit {
+  protected readonly writtenLabel = injectWritten('aria-label');
   private readonly destroyRef = inject(DestroyRef);
 
   /**
@@ -373,7 +375,7 @@ export class SlSideNavigationLink extends SideNavigationRow implements AfterView
     }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  hostDirectives: [SlTooltip],
+  hostDirectives: [SlWrittenAttributes, SlTooltip],
   providers: [
     provideTooltipDefaults({ describes: 'description', openOn: 'hover', side: 'inline-end' }),
   ],
@@ -385,13 +387,14 @@ export class SlSideNavigationLink extends SideNavigationRow implements AfterView
     '[attr.id]': 'item.ids.triggerId',
     '[attr.aria-controls]': 'item.ids.groupId',
     '[attr.aria-expanded]': 'item.flyoutOpen() || item.expanded()',
-    '[attr.aria-labelledby]': 'item.hasLink() ? item.ids.labelId : null',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (item.hasLink() ? item.ids.labelId : null)',
     '[attr.aria-current]': "destination() ? 'page' : null",
     '[attr.data-current]': "destination() ? '' : null",
     '[disabled]': 'item.resolvedDisabled()',
   },
 })
 export class SlSideNavigationTrigger extends SideNavigationRow implements AfterViewInit {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   private readonly destroyRef = inject(DestroyRef);
 
   /**
@@ -588,14 +591,16 @@ export class SlSideNavigationSkeleton {
   selector: 'ul[slSideNavigationGroup]',
   standalone: true,
   exportAs: 'slSideNavigationGroup',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'group',
     'data-part-group': '',
     '[attr.id]': 'item.ids.groupId',
-    '[attr.aria-labelledby]': 'item.ids.labelId',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? item.ids.labelId',
   },
 })
 export class SlSideNavigationGroup {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly item = inject(SlSideNavigationItem);
   private readonly navigation = inject(SlSideNavigation);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;

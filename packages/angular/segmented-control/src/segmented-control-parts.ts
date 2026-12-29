@@ -12,6 +12,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlSegmentedControl } from './segmented-control';
 import { SlSegmentedControlIdFactory } from './segmented-control-defaults';
@@ -66,6 +67,7 @@ function activationReason(event: Event): SegmentedControlSelectionReason {
   selector: '[slSegment]',
   standalone: true,
   exportAs: 'slSegment',
+  hostDirectives: [SlWrittenAttributes],
   template: `<input
       #control
       data-part="control"
@@ -74,8 +76,8 @@ function activationReason(event: Event): SegmentedControlSelectionReason {
       [attr.id]="controlId"
       [attr.name]="control_.resolvedName()"
       [attr.value]="value()"
-      [attr.aria-label]="ariaLabel"
-      [attr.aria-describedby]="writtenDescribedBy"
+      [attr.aria-label]="ariaLabel()"
+      [attr.aria-describedby]="writtenDescribedBy()"
       [attr.disabled]="disabledAttribute()"
       [checked]="checked()"
       (click)="onClick($event)"
@@ -89,8 +91,6 @@ function activationReason(event: Event): SegmentedControlSelectionReason {
     'data-part': 'item',
     'data-part-item': '',
     /* Both are moved to the radio, so the label element does not repeat them. */
-    '[attr.aria-label]': 'null',
-    '[attr.aria-describedby]': 'null',
     '[attr.data-checked]': "checked() ? '' : null",
     '[attr.data-disabled]': "resolvedDisabled() === true ? '' : null",
   },
@@ -118,10 +118,8 @@ export class SlSegment implements SlSegmentedControlSegment {
    * mark is its whole content belongs to the control that holds the focus, and
    * an `aria-label` left on the `label` element would name it twice.
    */
-  protected readonly ariaLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  protected readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  protected readonly ariaLabel = injectForwarded('aria-label');
+  protected readonly writtenDescribedBy = injectForwarded('aria-describedby');
   private readonly element = viewChild.required<ElementRef<HTMLInputElement>>('control');
 
   /** The identifier the radio carries. A consumer's own wins. */

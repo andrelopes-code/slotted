@@ -7,6 +7,7 @@ import {
   type DetailPanelMessages,
   type PartialMessages,
 } from '@slotted/core/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { PAGE_HEADER_DEFAULTS } from '@slotted/angular/page-header';
 import type { PageHeaderDefaults } from '@slotted/angular/page-header';
 import {
@@ -19,7 +20,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -117,6 +117,7 @@ export class SlDetailPanelSection {
   selector: '[slDetailPanel]',
   standalone: true,
   exportAs: 'slDetailPanel',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content />',
   styleUrl: '../../../styles/src/detail-panel/detail-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -196,10 +197,8 @@ export class SlDetailPanel {
 
   private readonly defaults = injectDetailPanelDefaults();
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly id = inject(SlDetailPanelIdFactory).next();
 
   /** Every section declared inside the panel, in declaration order. */
@@ -225,13 +224,15 @@ export class SlDetailPanel {
   });
 
   protected readonly labelledBy = computed(() => {
-    if (this.writtenLabel !== null || this.writtenLabelledBy !== null)
-      return this.writtenLabelledBy;
+    if (this.writtenLabel() !== null || this.writtenLabelledBy() !== null)
+      return this.writtenLabelledBy();
     return this.headingId() ?? null;
   });
   protected readonly label = computed(() => {
-    if (this.writtenLabel !== null) return this.writtenLabel;
-    if (this.writtenLabelledBy !== null || this.headingId() !== undefined) return null;
+    const written = this.writtenLabel();
+    if (written !== null) return written;
+
+    if (this.writtenLabelledBy() !== null || this.headingId() !== undefined) return null;
     return this.loading() ? this.t('loading') : null;
   });
 

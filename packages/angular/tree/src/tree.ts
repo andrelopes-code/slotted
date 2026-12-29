@@ -27,6 +27,7 @@ import type {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import {
   cascadeSelection,
@@ -168,6 +169,7 @@ function same(a: readonly string[], b: readonly string[]) {
       #canvas
       [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="ariaLabelledBy()"
+      [attr.aria-describedby]="ariaDescribedBy()"
       [attr.aria-multiselectable]="selection() === 'multiple' ? 'true' : null"
       [attr.aria-activedescendant]="activeDescendant()"
       [attr.aria-busy]="loading() ? 'true' : null"
@@ -245,6 +247,7 @@ function same(a: readonly string[], b: readonly string[]) {
         }
       </li>
     </ng-template>`,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'tree',
     'data-ui-tree': '',
@@ -319,9 +322,11 @@ export class SlTree implements SlTreeContext, ControlValueAccessor, Validator {
   readonly loading = input(false, { transform: booleanAttribute });
 
   /** What a screen reader calls the tree when no visible label names it. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   /** The id of the element that names the tree. */
-  readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+  readonly ariaLabelledBy = injectForwarded('aria-labelledby');
+  /** The ids of what describes the tree. */
+  readonly ariaDescribedBy = injectForwarded('aria-describedby');
 
   /* ── The hierarchy, when the tree was handed one ─────────────────────── */
 

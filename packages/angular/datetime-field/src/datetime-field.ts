@@ -68,6 +68,7 @@ import {
   type PartialMessages,
 } from '@slotted/core/i18n';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectDateTimeFieldDefaults } from './datetime-field-defaults';
 import type {
@@ -145,6 +146,7 @@ export interface DateTimeFieldChangeRequest extends ChangeRequest<PlainDateTime 
   selector: '[slDateTimeField]',
   standalone: true,
   exportAs: 'slDateTimeField',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   template: `<ng-content select="[slDateTimeFieldStart]" />
     @if (expression() !== null) {
@@ -183,7 +185,7 @@ export interface DateTimeFieldChangeRequest extends ChangeRequest<PlainDateTime 
         data-part-segments=""
         role="group"
         [attr.id]="controlId()"
-        [attr.aria-label]="label() ?? writtenLabel"
+        [attr.aria-label]="writtenLabel()"
         [attr.aria-labelledby]="labelledBy()"
         [attr.aria-describedby]="describedBy()"
         [attr.aria-invalid]="ariaInvalid()"
@@ -370,14 +372,6 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
   readonly name = input<string | undefined>(undefined);
 
   /**
-   * The accessible name, when it is bound rather than written: a static
-   * `aria-label` is read once from the host, and a family naming this field
-   * from its own input — `datetime-range-picker` names its two ends — has no
-   * static attribute to write.
-   */
-  readonly label = input<string | undefined>(undefined);
-
-  /**
    * One output for one transition, carrying the value, the value it replaces,
    * the segments, the half that is still missing, the reason, the originating
    * event and `cancel()`. There is no `[(value)]`, because a two-way binding
@@ -392,17 +386,10 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
   readonly t = injectMessages(datetimeFieldMessages, this.messages);
   private readonly field = inject(SlField, { optional: true });
 
-  /** Read before the host binding computes, so it never writes over it. */
-  protected readonly writtenLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
+  protected readonly writtenLabel = injectForwarded('aria-label');
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenLabelledBy = injectForwarded('aria-labelledby');
+  private readonly writtenDescribedBy = injectForwarded('aria-describedby');
 
   protected readonly valueTextId = `sl-datetime-field-${String((sequence += 1))}`;
 
@@ -555,14 +542,14 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
     () => this.writtenId ?? this.field?.ids().control ?? null,
   );
   protected readonly labelledBy = computed(() => {
-    if (this.label() !== undefined || this.writtenLabel !== null) return null;
-    const merged = [this.writtenLabelledBy ?? this.field?.ids().label, this.valueTextId].filter(
+    if (this.writtenLabel() !== null) return null;
+    const merged = [this.writtenLabelledBy() ?? this.field?.ids().label, this.valueTextId].filter(
       Boolean,
     );
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(() =>

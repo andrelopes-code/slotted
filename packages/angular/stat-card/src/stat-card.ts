@@ -3,12 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
-  inject,
   input,
   numberAttribute,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { type PartialMessages, statCardMessages, type StatCardMessages } from '@slotted/core/i18n';
 
@@ -51,6 +50,7 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slStatCard',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'stat-card',
     'data-ui-stat-card': '',
@@ -106,10 +106,8 @@ export class SlStatCard {
 
   private readonly defaults = injectStatCardDefaults();
   private readonly appLocale = injectLocale();
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly ownLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly ownLabel = injectWritten('aria-label');
+  private readonly ownLabelledBy = injectWritten('aria-labelledby');
 
   /** The id the label takes, and the root is named by. */
   readonly labelId = `slotted-stat-card-label-${nextId++}`;
@@ -136,7 +134,7 @@ export class SlStatCard {
   );
 
   readonly labelledBy = computed(() =>
-    this.ownLabel !== null ? null : (this.ownLabelledBy ?? this.labelId),
+    this.ownLabel() !== null ? null : (this.ownLabelledBy() ?? this.labelId),
   );
 }
 

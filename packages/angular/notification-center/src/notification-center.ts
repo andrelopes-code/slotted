@@ -9,7 +9,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -23,6 +22,7 @@ import {
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
 import { SlButton } from '@slotted/angular/button';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlSkeleton, SlSkeletonText } from '@slotted/angular/skeleton';
 import { SlTab, SlTabList, SlTabs } from '@slotted/angular/tabs';
@@ -454,6 +454,7 @@ export class SlNotificationActions {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slNotificationCenter',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'notification-center',
     'data-ui-notification-center': '',
@@ -519,10 +520,8 @@ export class SlNotificationCenter {
 
   private readonly defaults = injectNotificationCenterDefaults();
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   private readonly feedElement = viewChild<ElementRef<HTMLElement>>('feed');
   private readonly freshElement = viewChild<ElementRef<HTMLButtonElement>>('fresh');
   private readonly moreElement = viewChild<ElementRef<HTMLElement>>('more');
@@ -603,8 +602,8 @@ export class SlNotificationCenter {
     this.currentView() === 'unread' ? this.t('caughtUp') : this.t('empty'),
   );
   protected readonly labelledBy = computed(() =>
-    this.writtenLabel !== null || this.writtenLabelledBy !== null
-      ? this.writtenLabelledBy
+    this.writtenLabel() !== null || this.writtenLabelledBy() !== null
+      ? this.writtenLabelledBy()
       : this.titleId,
   );
 

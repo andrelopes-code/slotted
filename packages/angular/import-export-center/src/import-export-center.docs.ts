@@ -725,7 +725,7 @@ export const ANGULAR_IMPORT_EXPORT_CENTER_DOCS = {
         'section',
         '—',
         'SlImportExportCenter',
-        'aria-*, data-*, class and listeners stay on the section; a static aria-label or aria-labelledby replaces the title wiring',
+        'aria-*, data-*, class and listeners stay on the section; an aria-label or an aria-labelledby replaces the title wiring',
       ],
     ]),
     accessibility: [

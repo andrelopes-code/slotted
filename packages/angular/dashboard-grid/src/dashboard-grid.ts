@@ -27,6 +27,7 @@ import {
   SlCardFooter,
   SlCardHeader,
 } from '@slotted/angular/card';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
@@ -310,6 +311,7 @@ interface Slot {
     SlResultStateTitle,
     SlSkeleton,
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'dashboard-grid',
     'data-ui-dashboard-grid': '',
@@ -318,8 +320,6 @@ interface Slot {
     '[attr.data-editing]': 'isEditing() ? "" : null',
     '[attr.data-size-class]': 'measuredClass()',
     '[attr.data-narrow-order]': "narrowOrder() === 'children' ? 'children' : null",
-    '[attr.aria-label]': 'null',
-    '[attr.aria-labelledby]': 'null',
     '[style.--_dg-columns-expanded]': 'grid().expanded',
     '[style.--_dg-columns-medium]': 'grid().medium',
     '[style.--_dg-columns-compact]': 'grid().compact',
@@ -403,8 +403,8 @@ interface Slot {
       data-part-grid=""
       [attr.data-gesture]="gesture() === null ? null : ''"
       role="list"
-      [attr.aria-label]="ariaLabel() ?? null"
-      [attr.aria-labelledby]="ariaLabelledBy() ?? null"
+      [attr.aria-label]="ariaLabel()"
+      [attr.aria-labelledby]="ariaLabelledBy()"
       [hidden]="slots().length === 0"
     >
       @for (slot of slots(); track slot.tile.key) {
@@ -812,8 +812,8 @@ export class SlDashboardGrid implements SlDashboardGridWords, SlDashboardWidgetH
   readonly headingLevel = input<DashboardHeadingLevel | undefined>(undefined);
   /** Words laid over the catalog of the language in force, key by key. */
   readonly messages = input<PartialMessages<DashboardGridMessages> | undefined>(undefined);
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
-  readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+  readonly ariaLabel = injectForwarded('aria-label');
+  readonly ariaLabelledBy = injectForwarded('aria-labelledby');
 
   readonly layoutChangeRequest = output<DashboardLayoutRequest>();
   readonly editingChangeRequest = output<DashboardEditingRequest>();

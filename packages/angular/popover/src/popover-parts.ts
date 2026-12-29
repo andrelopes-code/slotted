@@ -31,6 +31,7 @@ import {
 } from '@angular/core';
 import type { EmbeddedViewRef } from '@angular/core';
 import { SlButton } from '@slotted/angular/button';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlPopover } from './popover';
@@ -602,6 +603,7 @@ export class SlPopoverFooter {
   selector: 'button[slPopoverClose]',
   standalone: true,
   exportAs: 'slPopoverClose',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The cross is drawn unless the consumer wrote content of their own. */
   template: `<ng-content
@@ -620,7 +622,7 @@ export class SlPopoverFooter {
 })
 export class SlPopoverClose {
   protected readonly popover = inject(SlPopover);
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   /** Whether the content shows text, read after every render because it may change. */
   private readonly hasText = signal(false);
@@ -628,7 +630,7 @@ export class SlPopoverClose {
   private readonly header = inject(SlPopoverHeader, { optional: true });
 
   protected readonly label = computed(
-    () => this.written ?? (this.hasText() ? null : this.popover.t('close')),
+    () => this.written() ?? (this.hasText() ? null : this.popover.t('close')),
   );
   protected readonly inSheetHeader = computed(
     () => this.header !== null && this.header.align() === 'start' && this.popover.sheet(),
@@ -657,6 +659,7 @@ export class SlPopoverClose {
   selector: '[slPopoverContent]',
   standalone: true,
   exportAs: 'slPopoverContent',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlButton],
   template: `@if (popover.sheet()) {
       <span data-part="grip" data-part-grip="" aria-hidden="true"></span>
@@ -695,25 +698,29 @@ export class SlPopoverClose {
     '[attr.id]': 'popover.contentId',
     '[attr.aria-labelledby]': 'labelledBy()',
     '[attr.data-sheet-panel]': "popover.sheet() ? '' : null",
-    '[attr.aria-describedby]': 'describedBy()',
+    '[attr.aria-describedby]': 'writtenDescribedBy() ?? describedBy()',
   },
 })
 export class SlPopoverContent {
+  protected readonly writtenDescribedBy = injectWritten('aria-describedby');
   protected readonly popover = inject(SlPopover);
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
 
   /* The consumer's own `role` wins; the popover decides the rest. */
   protected readonly role = computed(() => this.writtenRole ?? this.popover.contentRole());
-  protected readonly labelledBy = computed(() =>
-    this.heading() !== null || (this.popover.hasTitle() && this.writtenLabel === null)
+  protected readonly labelledBy = computed(() => {
+    const written = this.writtenLabelledBy();
+    if (written !== null) return written;
+
+    return this.heading() !== null || (this.popover.hasTitle() && this.writtenLabel() === null)
       ? this.popover.titleId
-      : null,
-  );
-  /** The panel's own `aria-label`, written or bound, which heads a sheet with no title. */
-  private readonly label = signal<string | null>(null);
+      : null;
+  });
+  /** The panel's own `aria-label` heads a sheet with no title. */
   protected readonly heading = computed(() =>
-    this.popover.sheet() && !this.popover.hasTitle() ? this.label() : null,
+    this.popover.sheet() && !this.popover.hasTitle() ? this.writtenLabel() : null,
   );
   protected readonly describedBy = computed(() =>
     this.popover.hasDescription() ? this.popover.descriptionId : null,
@@ -722,9 +729,6 @@ export class SlPopoverContent {
   constructor() {
     const native: HTMLElement = inject(ElementRef).nativeElement;
     this.popover.contentNode.set(native);
-    afterEveryRender(() => {
-      if (this.popover.sheet()) this.label.set(native.getAttribute('aria-label'));
-    });
     inject(DestroyRef).onDestroy(() => this.popover.contentNode.set(null));
   }
 }

@@ -21,6 +21,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlMenu } from './menu';
@@ -95,6 +96,7 @@ export interface MenuSelectEvent {
   imports: [SlGlyph, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'item',
     'data-part-item': '',
@@ -103,8 +105,9 @@ export interface MenuSelectEvent {
     '[attr.type]': 'isLink ? null : "button"',
     '[attr.aria-checked]': 'role === "menuitem" ? null : isChecked()',
     '[attr.aria-disabled]': 'disabled() ? true : null',
-    '[attr.aria-describedby]': 'describedBy() ?? null',
-    '[attr.aria-labelledby]': 'describedBy() === null ? null : labelId',
+    '[attr.aria-describedby]': 'writtenDescribedBy() ?? describedBy()',
+    '[attr.aria-labelledby]':
+      'writtenLabelledBy() ?? (describedBy() === null || writtenLabel() !== null ? null : labelId)',
     '[attr.aria-keyshortcuts]': 'announced()',
     '[attr.data-disabled]': 'disabled() ? "" : null',
     '[attr.data-checked]': 'isChecked() ? "" : null',
@@ -133,6 +136,9 @@ export interface MenuSelectEvent {
   `,
 })
 export class SlMenuItem {
+  protected readonly writtenLabel = injectWritten('aria-label');
+  protected readonly writtenDescribedBy = injectWritten('aria-describedby');
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly disabled = input(false, { transform: booleanAttribute });
   /** What typeahead matches on, when the visible label is not the word. */
   readonly textValue = input<string | undefined>(undefined);
@@ -368,11 +374,12 @@ export class SlMenuHeader {
   exportAs: 'slMenuGroup',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'group',
     'data-part-group': '',
     role: 'group',
-    '[attr.aria-labelledby]': 'label() === undefined ? null : labelId',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (label() === undefined ? null : labelId)',
   },
   template: `
     @if (label(); as words) {
@@ -382,6 +389,7 @@ export class SlMenuHeader {
   `,
 })
 export class SlMenuGroup {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly label = input<string | undefined>(undefined);
   protected readonly labelId = `sl-menu-group-${Math.random().toString(36).slice(2, 8)}`;
 }

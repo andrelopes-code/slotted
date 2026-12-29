@@ -1,4 +1,5 @@
 import { writeSelectorKey } from '@slotted/core/selector-key';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import {
   provideTooltipDefaults,
   SlTooltip,
@@ -78,15 +79,13 @@ class Home {
  * `SlTooltip` is a host directive holding the state and the delays; the
  * control dispatches the pointer and the focus to it while a hint is due.
  */
-@Directive()
+@Directive({ hostDirectives: [SlWrittenAttributes] })
 abstract class TopNavigationControl {
   readonly navigation = inject(SlTopNavigation);
   protected readonly tooltip = inject(SlTooltip);
   protected readonly native: HTMLElement = inject(ElementRef).nativeElement;
   /** The name the consumer wrote, kept over the family's own. */
-  protected readonly writtenLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
+  protected readonly writtenLabel = injectWritten('aria-label');
 
   /** The words the control is named by, and the tooltip repeats. */
   abstract readonly text: Signal<string>;
@@ -253,6 +252,7 @@ export class SlTopNavigationContext {
    * menu's by the host's own bindings.
    */
   hostDirectives: [
+    SlWrittenAttributes,
     {
       directive: SlNavigationMenu,
       inputs: ['value', 'arrow', 'openDelay', 'closeDelay', 'closeOnSelect'],
@@ -271,10 +271,10 @@ export class SlTopNavigationNav implements OnInit {
   private readonly navigation = inject(SlTopNavigation);
   private readonly menu = inject(SlNavigationMenu);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly writtenLabel = injectWritten('aria-label');
 
   protected readonly ariaLabel = computed(
-    () => this.writtenLabel ?? this.navigation.t('navigation'),
+    () => this.writtenLabel() ?? this.navigation.t('navigation'),
   );
 
   /* Built here and placed on init, so a server render holds it after the nav. */
@@ -354,6 +354,9 @@ export class SlTopNavigationMore extends TopNavigationControl implements AfterVi
   private readonly destroyRef = inject(DestroyRef);
 
   readonly text = computed(() => {
+    const written = this.writtenLabel();
+    if (written !== null) return written;
+
     const folded = this.navigation.collapsed().length;
     return folded > 0
       ? this.navigation.t('moreCount', { count: folded })
@@ -629,7 +632,7 @@ export class SlTopNavigationTrigger {}
 export class SlTopNavigationSearchClose extends TopNavigationControl implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly text = computed(() => this.navigation.t('closeSearch'));
+  readonly text = computed(() => this.writtenLabel() ?? this.navigation.t('closeSearch'));
 
   /**
    * After the view, so a `(click)` the consumer writes on the element runs
@@ -670,7 +673,7 @@ export class SlTopNavigationSearchClose extends TopNavigationControl implements 
 export class SlTopNavigationSearchToggle extends TopNavigationControl implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly text = computed(() => this.navigation.t('search'));
+  readonly text = computed(() => this.writtenLabel() ?? this.navigation.t('search'));
 
   constructor() {
     super();
@@ -821,10 +824,10 @@ export class SlTopNavigationActions {
 })
 export class SlTopNavigationHelp extends TopNavigationControl {
   private readonly home = new Home(this.native);
-  readonly text = computed(() => this.writtenLabel ?? this.navigation.t('help'));
+  readonly text = computed(() => this.writtenLabel() ?? this.navigation.t('help'));
   /** The words shown when the consumer projected none. */
   protected readonly fallback = computed(() =>
-    this.writtenLabel === null ? this.navigation.t('help') : '',
+    this.writtenLabel() === null ? this.navigation.t('help') : '',
   );
   readonly inPanel = computed(
     () =>
@@ -870,7 +873,7 @@ export class SlTopNavigationHelp extends TopNavigationControl {
   },
 })
 export class SlTopNavigationNotifications extends TopNavigationControl {
-  readonly text = computed(() => this.writtenLabel ?? this.navigation.t('notifications'));
+  readonly text = computed(() => this.writtenLabel() ?? this.navigation.t('notifications'));
 
   constructor() {
     super();
@@ -905,10 +908,10 @@ export class SlTopNavigationNotifications extends TopNavigationControl {
   },
 })
 export class SlTopNavigationAction extends TopNavigationControl {
-  /** The words the control is named by; over `aria-label`, which is read once. */
+  /** The words the control is named by; over `aria-label`. */
   readonly label = input<string | undefined>(undefined);
   protected readonly type = this.native.tagName === 'BUTTON' ? 'button' : null;
-  readonly text = computed(() => this.label() ?? this.writtenLabel ?? '');
+  readonly text = computed(() => this.label() ?? this.writtenLabel() ?? '');
   /** No words, no hint: a control with no name has nothing to repeat. */
   override readonly hint = computed(() => this.text() !== '');
 
@@ -946,7 +949,7 @@ export class SlTopNavigationCount {}
   },
 })
 export class SlTopNavigationAccount extends TopNavigationControl {
-  readonly text = computed(() => this.writtenLabel ?? this.navigation.t('account'));
+  readonly text = computed(() => this.writtenLabel() ?? this.navigation.t('account'));
 
   constructor() {
     super();

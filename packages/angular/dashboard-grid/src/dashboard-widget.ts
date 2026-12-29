@@ -9,7 +9,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -22,6 +21,7 @@ import {
 } from '@angular/core';
 import type { AfterViewInit } from '@angular/core';
 import type { CardFill, CardSize } from '@slotted/angular/card';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { injectSkeletonDefaults } from '@slotted/angular/skeleton';
 import type { DashboardWidgetSpec } from '@slotted/core/dashboard-grid';
@@ -46,6 +46,7 @@ export class SlDashboardWidgetActions {}
  */
 @Component({
   selector: 'a[slDashboardWidgetDetail]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   imports: [SlGlyph, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,7 +60,7 @@ export class SlDashboardWidgetActions {}
     'data-variant': 'ghost',
     'data-size': 'sm',
     'data-shape': 'square',
-    '[attr.aria-label]': 'label ?? words.detailLabel(widget.title())',
+    '[attr.aria-label]': 'label() ?? words.detailLabel(widget.title())',
   },
   template: `<span data-part="icon" data-part-icon=""
     ><span slIcon directional><svg slGlyph name="external"></svg></span
@@ -68,7 +69,7 @@ export class SlDashboardWidgetActions {}
 export class SlDashboardWidgetDetail {
   protected readonly widget = inject(SlDashboardWidget);
   protected readonly words = inject(SlDashboardGridWords);
-  protected readonly label = inject(new HostAttributeToken('aria-label'), { optional: true });
+  protected readonly label = injectWritten('aria-label');
 }
 
 /** The skeleton of the body's own anatomy, shown while the widget loads. */

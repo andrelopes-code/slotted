@@ -34,6 +34,7 @@ import {
 } from '@angular/core';
 import { BUTTON_DEFAULTS_TOKEN } from '@slotted/angular/button';
 import type { ButtonDefaults } from '@slotted/angular/button';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlDrawer } from './drawer';
@@ -264,6 +265,7 @@ export class SlDrawerFooter {
   selector: '[slDrawerClose]',
   standalone: true,
   exportAs: 'slDrawerClose',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The cross is drawn unless the consumer wrote content of their own. */
   template: `<ng-content
@@ -288,11 +290,11 @@ export class SlDrawerClose implements AfterViewInit {
 
   private readonly drawer = inject(SlDrawer);
   /** A consumer's own `aria-label`, which wins over the catalog. */
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
 
   private readonly header = inject(SlDrawerHeader, { optional: true });
 
-  protected readonly label = computed(() => this.ownLabel ?? this.drawer.t('close'));
+  protected readonly label = computed(() => this.ownLabel() ?? this.drawer.t('close'));
   protected readonly inSheetHeader = computed(
     () => this.header !== null && this.header.align() === 'start' && this.drawer.sheet(),
   );
@@ -326,6 +328,7 @@ export class SlDrawerClose implements AfterViewInit {
   selector: '[slDrawerBack]',
   standalone: true,
   exportAs: 'slDrawerBack',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The chevron is drawn unless the consumer wrote content of their own. */
   template: `<ng-content
@@ -344,9 +347,9 @@ export class SlDrawerBack implements AfterViewInit {
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
   /** A consumer's own `aria-label`, which wins over the catalog. */
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
 
-  protected readonly label = computed(() => this.ownLabel ?? this.drawer.t('back'));
+  protected readonly label = computed(() => this.ownLabel() ?? this.drawer.t('back'));
 
   /**
    * After the view, so a `(click)` the consumer writes on the element runs
@@ -405,13 +408,14 @@ const TAP_SLOP_PX = 3;
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'resizer',
     'data-part-resizer': '',
     role: 'separator',
     tabindex: '0',
     '[attr.aria-controls]': 'drawer.panelId',
-    '[attr.aria-labelledby]': 'labelledBy()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelledBy()',
     '[attr.aria-orientation]': 'orientation()',
     '[attr.aria-valuemin]': 'percent(floor())',
     '[attr.aria-valuemax]': 'percent(drawer.bounds().max)',
@@ -426,6 +430,7 @@ const TAP_SLOP_PX = 3;
   },
 })
 export class SlDrawerResizer {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /**
    * How far one arrow press moves the separator, **in pixels**, when there are
    * no snap points. A distance and not a proportion: a reader adjusting a pane

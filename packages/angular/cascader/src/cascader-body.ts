@@ -104,8 +104,8 @@ export class SlCascaderNode<T = unknown> {
       [attr.aria-activedescendant]="
         focusable() && engine().activeKey !== null ? nodeId()(engine().activeKey!) : null
       "
-      [attr.aria-label]="label() ?? null"
-      [attr.aria-labelledby]="label() === undefined ? (labelledBy() ?? null) : null"
+      [attr.aria-label]="label()"
+      [attr.aria-labelledby]="label() === null ? labelledBy() : null"
       [attr.aria-multiselectable]="engine().multiple ? true : null"
       (keydown)="treeKeydown.emit($event)"
     >
@@ -256,8 +256,8 @@ export class SlCascaderBody<T> {
   readonly nodeId = input.required<(key: string) => string>();
   readonly treeId = input.required<string>();
   readonly focusable = input(false);
-  readonly label = input<string | undefined>(undefined);
-  readonly labelledBy = input<string | undefined>(undefined);
+  readonly label = input<string | null>(null);
+  readonly labelledBy = input<string | null>(null);
   readonly separator = input('/');
   readonly expandOn = input<'press' | 'hover'>('press');
   readonly hoverDelay = input(150);

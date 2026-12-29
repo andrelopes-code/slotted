@@ -22,6 +22,7 @@ import type { NumberFormat } from '@slotted/core/number';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import { SlField } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale } from '@slotted/angular/i18n';
 
 import { injectNumberFieldDefaults, SlNumberFieldControl } from './number-field-defaults';
@@ -62,6 +63,7 @@ const optionalNumber = (value: unknown) =>
   selector: 'input[slNumberFieldInput]',
   standalone: true,
   exportAs: 'slNumberFieldInput',
+  hostDirectives: [SlWrittenAttributes],
   providers: [
     { provide: SlNumberFieldControl, useExisting: forwardRef(() => SlNumberFieldInput) },
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlNumberFieldInput), multi: true },
@@ -168,9 +170,7 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
   private readonly writtenInputMode = inject(new HostAttributeToken('inputmode'), {
     optional: true,
   });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
     optional: true,
   });
@@ -269,7 +269,7 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
   });
 
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(

@@ -11,6 +11,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import { proseMessages, type PartialMessages, type ProseMessages } from '@slotted/core/i18n';
 
@@ -42,19 +43,21 @@ import { proseMessages, type PartialMessages, type ProseMessages } from '@slotte
   selector: '[slProseScroll]',
   standalone: true,
   exportAs: 'slProseScroll',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'scroll',
     'data-part-scroll': '',
     '[attr.role]': 'resolvedRole()',
     '[attr.tabindex]': 'resolvedTabIndex()',
     '[attr.aria-label]': 'resolvedLabel()',
-    '[attr.aria-labelledby]': 'resolvedLabelledBy()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? resolvedLabelledBy()',
   },
 })
 export class SlProseScroll {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /**
    * Words laid over the catalog of the language in force: the last resort name
-   * of the region (`scroll`). A static `aria-label` still wins.
+   * of the region (`scroll`). An `aria-label` still wins.
    */
   readonly messages = input<PartialMessages<ProseMessages> | undefined>(undefined);
   /** Names it from an element already on the page — a table's own caption. */
@@ -66,12 +69,9 @@ export class SlProseScroll {
   private readonly overflowing = signal(false);
   private affordance: ScrollAffordanceHandle | null = null;
 
-  /**
-   * A consumer who wrote its own `role` or `aria-label` on the element keeps
-   * them: the attribute is read once, before anything is bound over it.
-   */
+  /** A consumer who wrote its own `role` or `aria-label` on the element keeps them. */
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly writtenLabel = injectWritten('aria-label');
 
   protected readonly resolvedRole = computed(() => {
     if (this.writtenRole !== null) return this.writtenRole;
@@ -87,7 +87,9 @@ export class SlProseScroll {
 
   protected readonly resolvedLabel = computed(() => {
     if (!this.overflowing() || this.labelledBy() !== undefined) return null;
-    if (this.writtenLabel !== null) return this.writtenLabel;
+    const written = this.writtenLabel();
+    if (written !== null) return written;
+
     return this.t('scroll');
   });
 

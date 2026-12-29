@@ -17,6 +17,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectProgressIndicatorDefaults } from './progress-indicator-defaults';
 import {
@@ -45,7 +46,7 @@ let nextId = 0;
  * inheritable: `input()` and `output()` are compiled rather than called, and
  * the compiler refuses them in a class it has not been told is a directive.
  */
-@Directive()
+@Directive({ hostDirectives: [SlWrittenAttributes] })
 export abstract class SlProgressIndicatorBase {
   /** The geometry the component draws. Written by the component, never chosen. */
   protected abstract readonly shape: ProgressShape;
@@ -73,17 +74,9 @@ export abstract class SlProgressIndicatorBase {
 
   protected readonly defaults = injectProgressIndicatorDefaults();
 
-  /**
-   * A name the consumer wrote on their own element is read once and kept, so
-   * the family never writes over it — the escape hatch `skeleton` established
-   * with the same token.
-   */
-  protected readonly ownAriaLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
-  protected readonly ownAriaLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  /** A name the consumer wrote on their own element is kept over the family's. */
+  protected readonly ownAriaLabel = injectWritten('aria-label');
+  protected readonly ownAriaLabelledBy = injectWritten('aria-labelledby');
   protected readonly ownAriaHidden = inject(new HostAttributeToken('aria-hidden'), {
     optional: true,
   });
@@ -163,7 +156,7 @@ export abstract class SlProgressIndicatorBase {
 
   protected readonly roleAttribute = computed(() => (this.decorative() ? null : 'progressbar'));
   protected readonly labelledByAttribute = computed(() =>
-    this.named() ? (this.ownAriaLabelledBy ?? this.labelId) : this.ownAriaLabelledBy,
+    this.named() ? (this.ownAriaLabelledBy() ?? this.labelId) : this.ownAriaLabelledBy(),
   );
   /**
    * `decorative` is one switch and not two: it takes the role away as well as
@@ -232,8 +225,8 @@ export abstract class SlProgressIndicatorBase {
       const nameless =
         !this.decorative() &&
         this.labelText() === undefined &&
-        this.ownAriaLabel === null &&
-        this.ownAriaLabelledBy === null;
+        this.ownAriaLabel() === null &&
+        this.ownAriaLabelledBy() === null;
       if (isDevMode() && nameless) {
         console.warn(
           `${this.constructor.name} has no accessible name: pass label, or aria-label, or decorative when the text beside it already says what is happening.`,

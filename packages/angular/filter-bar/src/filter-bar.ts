@@ -14,7 +14,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -97,6 +96,7 @@ import {
   SlDrawerHeader,
   SlDrawerTitle,
 } from '@slotted/angular/drawer';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlKbd } from '@slotted/angular/kbd';
 import {
@@ -1771,13 +1771,14 @@ interface PendingRule {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slFilterBar',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'filter-bar',
     'data-ui-filter-bar': '',
     'data-part': 'root',
     'data-part-root': '',
     role: 'search',
-    '[attr.aria-label]': "ariaLabel ?? t('bar')",
+    '[attr.aria-label]': "ariaLabel() ?? t('bar')",
     '[attr.data-apply]': 'applyValue()',
     '[attr.data-chips]': "chipsShown() ? 'inline' : 'none'",
     '[attr.data-size]': 'sizeValue()',
@@ -1871,7 +1872,7 @@ export class SlFilterBar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly ariaLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  protected readonly ariaLabel = injectWritten('aria-label');
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly barElement = viewChild.required<ElementRef<HTMLDivElement>>('barRow');
   protected readonly operandTemplates = contentChildren(SlFilterBarOperand);

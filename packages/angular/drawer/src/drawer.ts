@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { SlButton } from '@slotted/angular/button';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
@@ -33,7 +34,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -94,6 +94,7 @@ const REFUSED_CLOSE_MS = 300;
   selector: 'sl-drawer',
   standalone: true,
   exportAs: 'slDrawer',
+  hostDirectives: [SlWrittenAttributes],
   template: `
     @if (mounted()) {
       <div
@@ -260,14 +261,11 @@ export class SlDrawer implements OnInit {
   private readonly origin = this.host.parentElement;
 
   /**
-   * A consumer's own `aria-label` on `<sl-drawer>`, read before the host
-   * bindings are written and moved to the panel, which is the element the role
-   * is on. Without this a label written on the host would name a box with
+   * A consumer's own `aria-label` on `<sl-drawer>`, moved to the panel, which is
+   * the element the role is on. Without this a label written on the host would name a box with
    * `display: contents` and no role at all.
    */
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectForwarded('aria-label');
 
   protected readonly layerRef = viewChild<ElementRef<HTMLElement>>('layer');
   protected readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
@@ -427,14 +425,14 @@ export class SlDrawer implements OnInit {
   /* An inline panel writes no role, and a name on a generic element names
      nothing: the consumer's landmark around it carries the name. */
   protected readonly labelledBy = computed(() =>
-    this.resolvedMode() === 'overlay' && this.hasTitle() && this.writtenLabel === null
+    this.resolvedMode() === 'overlay' && this.hasTitle() && this.writtenLabel() === null
       ? this.titleId
       : null,
   );
   protected readonly describedBy = computed(() =>
     this.hasDescription() ? this.descriptionId : null,
   );
-  protected readonly label = computed(() => this.writtenLabel);
+  protected readonly label = computed(() => this.writtenLabel());
   /**
    * Under `inline` the panel is a region of the page rather than a window over
    * it, so it writes no role: a navigation drawer is a navigation landmark and

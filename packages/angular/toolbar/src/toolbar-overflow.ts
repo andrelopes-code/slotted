@@ -8,7 +8,6 @@ import {
   computed,
   DestroyRef,
   ElementRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -16,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlMenu, SlMenuSeparator, SlMenuTrigger } from '@slotted/angular/menu';
 import type { MenuAlign, MenuSide, MenuSize } from '@slotted/angular/menu';
@@ -59,6 +59,7 @@ import type { ToolbarOverflowLabel } from './toolbar';
   selector: 'sl-toolbar-overflow',
   standalone: true,
   exportAs: 'slToolbarOverflow',
+  hostDirectives: [SlWrittenAttributes],
   imports: [NgTemplateOutlet, SlGlyph, SlIcon, SlMenu, SlMenuSeparator, SlMenuTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -103,10 +104,12 @@ export class SlToolbarOverflow {
   /** The counted default, in the language in force. */
   private readonly t = injectMessages(toolbarMessages);
   /** A name the consumer wrote on the host survives the counted default. */
-  private readonly stated = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly stated = injectForwarded('aria-label');
 
   protected readonly name = computed(() => {
-    if (this.stated !== null) return this.stated;
+    const written = this.stated();
+    if (written !== null) return written;
+
     const given = this.label();
     const hidden = this.toolbar.collapsedUnits().length;
     if (typeof given === 'function') return given(hidden);

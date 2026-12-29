@@ -8,6 +8,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 export type DividerOrientation = 'horizontal' | 'vertical';
 
@@ -36,6 +37,7 @@ export type DividerAlign = 'start' | 'center' | 'end';
   styleUrl: '../../../styles/src/divider/divider.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'divider',
     'data-ui-divider': '',
@@ -58,13 +60,9 @@ export class SlDivider {
   readonly orientation = input<DividerOrientation>('horizontal');
 
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
-  /**
-   * What the consumer wrote on the element themselves. Read once, before the
-   * host bindings run, because a binding that resolves to `null` removes the
-   * attribute rather than leaving the consumer's value in place.
-   */
+  /** Read before the host bindings run: one that resolves to `null` removes the attribute. */
   private readonly ownRole = this.element.getAttribute('role');
-  private readonly ownLabel = this.element.getAttribute('aria-label');
+  private readonly writtenLabel = injectWritten('aria-label');
   private readonly rendersOwnRule = this.element.tagName === 'HR';
 
   protected readonly labelled = computed(() => this.label() !== undefined);
@@ -77,6 +75,6 @@ export class SlDivider {
 
   /* A rule that is decoration has no name to give: role="none" prohibits one. */
   protected readonly ariaLabel = computed(
-    () => this.ownLabel ?? (this.decorative() ? null : (this.label() ?? null)),
+    () => this.writtenLabel() ?? (this.decorative() ? null : (this.label() ?? null)),
   );
 }

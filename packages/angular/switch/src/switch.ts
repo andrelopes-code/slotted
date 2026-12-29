@@ -27,6 +27,7 @@ import { resolveLoadingIndicator } from '@slotted/angular/button';
 import { injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlVisuallyHidden } from '@slotted/angular/visually-hidden';
 
 import {
@@ -88,6 +89,7 @@ export function activationReason(activation: { detail: number; isTrusted: boolea
   selector: '[slSwitch]',
   standalone: true,
   exportAs: 'slSwitch',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon, SlVisuallyHidden],
   template: `<input
       #control
@@ -144,7 +146,7 @@ export function activationReason(activation: { detail: number; isTrusted: boolea
 })
 export class SlSwitch implements ControlValueAccessor, OnInit {
   /** The name of a switch with no words beside it. It names the control, not the root. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   /** Present means the consumer owns the state, for the life of the component. */
   readonly checkedValue = input<boolean | undefined, boolean | string | undefined>(undefined, {
     alias: 'checked',
@@ -210,9 +212,7 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
   private readonly defaults = injectSwitchDefaults();
   private readonly destroyRef = inject(DestroyRef);
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectForwarded('aria-describedby');
   private readonly writtenRequired = inject(new HostAttributeToken('required'), { optional: true });
 
   private readonly control = viewChild.required<ElementRef<HTMLInputElement>>('control');
@@ -261,7 +261,7 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
   /** Merged after the consumer's own, and the pending region last. */
   protected readonly describedBy = computed(() => {
     const merged = [
-      this.writtenDescribedBy,
+      this.writtenDescribedBy(),
       this.description()?.id,
       this.field?.describedBy(),
       this.loading() ? this.pendingId : null,

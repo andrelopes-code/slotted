@@ -56,6 +56,7 @@ import type {
 import { SlAlert, SlAlertContent, SlAlertDescription, SlAlertTitle } from '@slotted/angular/alert';
 import { SlButton } from '@slotted/angular/button';
 import { SlForm } from '@slotted/angular/form';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlSkeleton } from '@slotted/angular/skeleton';
@@ -178,12 +179,14 @@ export class SlWizardActionsEnd {}
   selector: 'form[slWizardForm]',
   standalone: true,
   exportAs: 'slWizardForm',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     '[attr.id]': 'wizard.formId',
-    '[attr.aria-labelledby]': 'wizard.titleId',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? wizard.titleId',
   },
 })
 export class SlWizardForm {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly wizard = inject(forwardRef(() => SlWizard));
   private readonly form = inject(SlForm, { self: true });
   private readonly container = inject(ControlContainer, { optional: true, self: true });

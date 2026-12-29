@@ -4,8 +4,6 @@ import {
   Component,
   computed,
   forwardRef,
-  HostAttributeToken,
-  inject,
   input,
   model,
   output,
@@ -14,6 +12,7 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import {
   SlPopover,
   SlPopoverAnchor,
@@ -55,6 +54,7 @@ function sameColor(a: string, b: string): boolean {
   selector: 'div[slColorField]',
   standalone: true,
   exportAs: 'slColorField',
+  hostDirectives: [SlWrittenAttributes],
   imports: [
     SlColorPicker,
     SlPopover,
@@ -91,7 +91,7 @@ function sameColor(a: string, b: string): boolean {
           dir="ltr"
           spellcheck="false"
           autocomplete="off"
-          [attr.aria-label]="label"
+          [attr.aria-label]="label()"
           [disabled]="resolvedDisabled()"
           [readOnly]="readOnly()"
           [invalid]="invalid() ?? (draftValid() ? undefined : true)"
@@ -160,7 +160,7 @@ export class SlColorField implements ControlValueAccessor {
   /** The family's words in the language in force, with this field's `messages` laid over them. */
   readonly t = injectMessages(colorPickerMessages, this.messages);
   /** The consumer's name for the field, moved onto the text it names. */
-  protected readonly label = inject(new HostAttributeToken('aria-label'), { optional: true });
+  protected readonly label = injectForwarded('aria-label');
 
   private readonly own = signal<string | undefined>(undefined);
   protected readonly ownFormat = signal<ColorFormat | undefined>(undefined);

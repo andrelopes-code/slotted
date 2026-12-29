@@ -11,6 +11,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlProgressBar } from '@slotted/angular/progress-indicator';
 import { formatBytes } from '@slotted/core/upload';
@@ -129,6 +130,7 @@ export class SlAttachmentFilename {
   selector: 'a[slAttachmentTrigger], button[slAttachmentTrigger]',
   standalone: true,
   exportAs: 'slAttachmentTrigger',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlAttachmentFilename],
   template: `<ng-content><span slAttachmentFilename></span></ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -150,14 +152,12 @@ export class SlAttachmentTrigger {
   protected readonly title = inject(new HostAttributeToken('title'), { optional: true });
   protected readonly type = inject(new HostAttributeToken('type'), { optional: true });
   /** A description the page wrote comes first; the family's ids are joined to it. */
-  private readonly written = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly written = injectWritten('aria-describedby');
 
   protected readonly describedBy = computed(() => {
     const described = this.owner.described();
     const ids = [
-      ...(this.written === null ? [] : [this.written]),
+      ...(this.written() === null ? [] : [this.written()]),
       ...(described.detail === null ? [] : [described.detail]),
       ...(described.message === null ? [] : [described.message]),
     ];
@@ -284,6 +284,7 @@ export class SlAttachmentAction {
   selector: 'button[slAttachmentRemove]',
   standalone: true,
   exportAs: 'slAttachmentRemove',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   template: `<ng-content
     ><span slIcon><svg slGlyph name="x"></svg></span
@@ -302,8 +303,8 @@ export class SlAttachmentAction {
 })
 export class SlAttachmentRemove {
   protected readonly owner = attachment();
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   protected readonly label = computed(
-    () => this.written ?? this.owner.t('remove', { name: this.owner.file().name }),
+    () => this.written() ?? this.owner.t('remove', { name: this.owner.file().name }),
   );
 }

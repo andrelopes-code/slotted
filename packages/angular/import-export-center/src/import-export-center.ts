@@ -9,7 +9,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -21,6 +20,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { SlButton, SlButtonEnd, SlButtonLink } from '@slotted/angular/button';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
@@ -804,6 +804,7 @@ export class SlImportExportCenterFooter {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slImportExportCenter',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'import-export-center',
     'data-ui-import-export-center': '',
@@ -862,10 +863,8 @@ export class SlImportExportCenter {
 
   private readonly defaults = injectImportExportCenterDefaults();
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   private readonly listElement = viewChild<ElementRef<HTMLUListElement>>('list');
   protected readonly jobActionsTemplate = contentChild(SlImportExportJobActions);
   protected readonly headerActions = contentChild(SlImportExportCenterActions);
@@ -887,7 +886,7 @@ export class SlImportExportCenter {
   readonly t = injectMessages(importExportCenterMessages, this.messages);
 
   protected readonly labelledBy = computed(() =>
-    this.writtenLabel !== null ? null : (this.writtenLabelledBy ?? this.titleId),
+    this.writtenLabel() !== null ? null : (this.writtenLabelledBy() ?? this.titleId),
   );
 
   readonly viewList = computed<readonly ImportExportView[]>(

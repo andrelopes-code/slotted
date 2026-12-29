@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SlCheckbox } from '@slotted/angular/checkbox';
+import { SlField, SlFieldControl, SlFieldDescription } from '@slotted/angular/field';
 import { getPortalContainer, setPortalContainer } from '@slotted/core/portal';
 import type { PositionerOptions } from '@slotted/core/positioner';
 
@@ -121,6 +123,37 @@ class Written {
   readonly note = signal('own-note');
 }
 
+@Component({
+  standalone: true,
+  imports: [
+    SlCheckbox,
+    SlField,
+    SlFieldControl,
+    SlFieldDescription,
+    SlTooltip,
+    SlTooltipContent,
+    SlTooltipLayer,
+    SlTooltipTrigger,
+  ],
+  template: `
+    <div slField>
+      <ng-container slTooltip [(open)]="open">
+        <input slFieldControl slTooltipTrigger aria-describedby="own-note" />
+        <ng-template slTooltipLayer><div slTooltipContent>Nine digits</div></ng-template>
+      </ng-container>
+      <span slFieldDescription>As on the invoice.</span>
+    </div>
+    <ng-container slTooltip [(open)]="open">
+      <button slCheckbox slTooltipTrigger [attr.aria-describedby]="note()">Send</button>
+      <ng-template slTooltipLayer><div slTooltipContent>By email</div></ng-template>
+    </ng-container>
+  `,
+})
+class Controls {
+  readonly open = signal(false);
+  readonly note = signal('own-note');
+}
+
 describe('SlTooltip', () => {
   let fixture: ComponentFixture<Host>;
 
@@ -195,6 +228,25 @@ describe('SlTooltip', () => {
     await settle(fixture);
     expect(trigger(fixture).getAttribute('aria-labelledby')).toBe(hint()?.id);
     expect(trigger(fixture).getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('leaves the descriptions of a control that is its trigger as they were', async () => {
+    const page = TestBed.createComponent(Controls);
+    await settle(page);
+    const native = page.nativeElement as HTMLElement;
+    const input = native.querySelector('input[slFieldControl]')!;
+    const box = native.querySelector('[slCheckbox] input')!;
+    const before = [input, box].map((control) => control.getAttribute('aria-describedby'));
+    expect(before).toEqual([expect.stringMatching(/^own-note \S+$/), 'own-note']);
+
+    for (let turn = 0; turn < 2; turn += 1) {
+      page.componentInstance.open.set(true);
+      await settle(page);
+      page.componentInstance.open.set(false);
+      await settle(page);
+    }
+
+    expect([input, box].map((control) => control.getAttribute('aria-describedby'))).toEqual(before);
   });
 
   it('keeps the name and the description the consumer wrote on the trigger', async () => {

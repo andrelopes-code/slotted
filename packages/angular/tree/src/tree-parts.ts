@@ -17,6 +17,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import type { Signal } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlTreeContext } from './tree-context';
@@ -117,6 +118,7 @@ export const ACTIONS_SELECTOR = "[data-part='actions']";
       <ng-content select="[slTreeGroup]" />
     }
     <ng-content />`,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'node',
     'data-part-node': '',
@@ -137,7 +139,7 @@ export const ACTIONS_SELECTOR = "[data-part='actions']";
     '[attr.data-loading]': "loading() ? '' : null",
     '[attr.data-match]': 'match() ?? null',
     '[attr.data-pinned]': "pinned() ? '' : null",
-    '[attr.aria-labelledby]': 'labelId()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelId()',
     '[attr.aria-busy]': "branch() && loading() ? 'true' : null",
     '[attr.aria-expanded]': 'ariaExpanded()',
     '[attr.aria-selected]': 'ariaSelected()',
@@ -150,6 +152,7 @@ export const ACTIONS_SELECTOR = "[data-part='actions']";
   },
 })
 export class SlTreeNode {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /** The key this node selects and expands by. */
   readonly value = input.required<string>();
   /** The node's name, when it is a plain string. */

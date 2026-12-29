@@ -14,6 +14,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   clampPlace,
@@ -49,6 +50,7 @@ let titles = 0;
   styleUrl: '../../../styles/src/floating-panel/floating-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'floating-panel',
     'data-ui-floating-panel': '',
@@ -56,8 +58,8 @@ let titles = 0;
     'data-part-root': '',
     role: 'region',
     '[attr.hidden]': "open() ? null : ''",
-    '[attr.aria-labelledby]': 'label() === undefined ? titleId : null',
-    '[attr.aria-label]': 'label() ?? null',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (ariaLabel() === null ? titleId : null)',
+    '[attr.aria-label]': 'ariaLabel()',
     '[attr.data-corner]': 'shown() === null ? defaultPlace() : null',
     '[attr.data-dragging]': "live() === null ? null : ''",
     '[style.--_x]': "shown() === null ? null : shown()!.x + 'px'",
@@ -86,6 +88,10 @@ export class SlFloatingPanel {
   readonly placeChange = output<FloatingPlace>();
 
   readonly t = injectMessages(floatingPanelMessages, this.messages);
+  private readonly writtenLabel = injectWritten('aria-label');
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
+  protected readonly ariaLabel = computed(() => this.label() ?? this.writtenLabel());
+
   readonly titleId = `slotted-floating-panel-${String((titles += 1))}`;
 
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
@@ -240,15 +246,17 @@ export class SlFloatingPanelTitle {
   ></ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     type: 'button',
     'data-part': 'close',
     'data-part-close': '',
-    '[attr.aria-label]': "panel.t('close')",
+    '[attr.aria-label]': "writtenLabel() ?? panel.t('close')",
     '(click)': 'panel.close()',
   },
 })
 export class SlFloatingPanelClose {
+  protected readonly writtenLabel = injectWritten('aria-label');
   protected readonly panel = inject(SlFloatingPanel);
 }
 

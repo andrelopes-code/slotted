@@ -12,6 +12,7 @@ import {
   numberAttribute,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlListboxContext } from './listbox-context';
@@ -143,12 +144,13 @@ export class SlListboxOption implements AfterViewInit {
     <ng-content />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'group',
     'data-part-group': '',
     role: 'group',
-    '[attr.aria-labelledby]': 'label() ? labelId : null',
-    '[attr.aria-label]': 'label() ? null : ariaLabel()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (label() ? labelId : null)',
+    '[attr.aria-label]': 'label() ? null : (ariaLabel() ?? writtenLabel())',
     '[attr.data-columns]': 'count()',
     '[style.--slotted-listbox-columns]': 'count()',
   },
@@ -171,6 +173,8 @@ export class SlListboxGroup {
   });
 
   protected readonly labelId = inject(SlListboxIdFactory).next();
+  protected readonly writtenLabel = injectWritten('aria-label');
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly count = computed(() => {
     const value = this.columns();
 

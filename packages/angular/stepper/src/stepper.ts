@@ -9,7 +9,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   numberAttribute,
@@ -19,6 +18,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
 import { stepperMessages, type PartialMessages, type StepperMessages } from '@slotted/core/i18n';
@@ -206,6 +206,7 @@ export class SlStepper {
   selector: 'ol[slStepperList]',
   standalone: true,
   exportAs: 'slStepperList',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'list',
     'data-part-list': '',
@@ -220,9 +221,9 @@ export class SlStepperList {
      the binding before it exists. `forwardRef` defers the read to the query. */
   private readonly items = contentChildren<SlStepperStep>(forwardRef(() => SlStepperStep));
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement;
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
 
-  readonly accessibleLabel = computed(() => this.ownLabel ?? this.stepper.t('label'));
+  readonly accessibleLabel = computed(() => this.ownLabel() ?? this.stepper.t('label'));
 
   constructor() {
     effect(() => {
@@ -443,17 +444,19 @@ export class SlStepperStep {
   selector: '[slStepperPanel]',
   standalone: true,
   exportAs: 'slStepperPanel',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'panel',
     'data-part-panel': '',
     role: 'group',
     tabindex: '-1',
     '[attr.id]': 'stepper.panelId(step.index())',
-    '[attr.aria-labelledby]': 'stepper.triggerId(step.index())',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? stepper.triggerId(step.index())',
     '[hidden]': '!step.current()',
   },
 })
 export class SlStepperPanel {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly stepper = inject(SlStepper);
   readonly step = inject(SlStepperStep);
 }

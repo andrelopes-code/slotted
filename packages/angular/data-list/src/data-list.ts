@@ -10,7 +10,6 @@ import {
   contentChildren,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -23,6 +22,7 @@ import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlButton, SlButtonEnd } from '@slotted/angular/button';
 import { SlCheckbox } from '@slotted/angular/checkbox';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import {
   SlList,
   SlListSection,
@@ -217,6 +217,7 @@ interface RecordView<Row> {
   selector: 'sl-data-list',
   standalone: true,
   exportAs: 'slDataList',
+  hostDirectives: [SlWrittenAttributes],
   imports: [
     NgTemplateOutlet,
     SlButton,
@@ -690,7 +691,7 @@ interface RecordView<Row> {
 export class SlDataList<Row = unknown> {
   private readonly defaults = injectDataListDefaults();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly writtenLabel = injectForwarded('aria-label');
 
   protected readonly id = `slotted-data-list-${++instances}`;
   protected readonly noSort = NO_SORT;
@@ -771,7 +772,7 @@ export class SlDataList<Row = unknown> {
   protected readonly loadingMinDurationValue = computed(
     () => this.loadingMinDuration() ?? this.defaults.loadingMinDuration,
   );
-  protected readonly listLabel = computed(() => this.label() ?? this.writtenLabel ?? null);
+  protected readonly listLabel = computed(() => this.label() ?? this.writtenLabel() ?? null);
   private readonly modeValue = computed(
     () => this.mode() ?? (this.totalCount() === undefined ? 'client' : 'server'),
   );

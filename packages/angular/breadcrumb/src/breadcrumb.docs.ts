@@ -330,7 +330,7 @@ export const ANGULAR_BREADCRUMB_DOCS = {
     ]),
     accessibility: [
       'The rendered elements are the consumer’s own nav and ol, which is the whole of the APG Breadcrumb pattern: it lists no keyboard interaction, and the two attributes it does list — a name on the landmark and aria-current="page" on the last crumb — are written here rather than reimplemented.',
-      'A static aria-label the consumer wrote on the nav survives the host binding, read once through HostAttributeToken, so Breadcrumb never overwrites a name an application already chose.',
+      'An aria-label on the nav, written in the template or bound, replaces the name Breadcrumb gives it, and follows a translation as it changes.',
       'The current page is a span rather than a link, because a link to the page the reader is already on goes nowhere. The APG makes aria-current optional there; Breadcrumb writes it anyway, so the end of the trail is announced as this page.',
       'The separator is never announced. It is drawn as geometry in CSS — a rotated rule, not a character and not a glyph — which is the same reasoning the APG example gives, and it mirrors from :dir(rtl) so a trail inside a left-to-right island leans the way that island reads.',
       'A crumb the collapse hides carries the hidden attribute, so it leaves the accessibility tree with the page. That is the cost of expanding in place rather than into an overlay, and it is paid by the ellipsis: its accessible name says how many crumbs it hides, and it carries aria-expanded.',

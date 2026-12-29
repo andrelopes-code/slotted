@@ -18,6 +18,7 @@ import type { GlyphName } from '@slotted/angular/icon';
 import { matchRanges } from '@slotted/core/highlight';
 
 import { SlHighlight } from '@slotted/angular/highlight';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlSelect } from './select';
 import type { SelectOptionValue } from './select-defaults';
@@ -225,12 +226,13 @@ export class SlSelectItem {
   exportAs: 'slSelectGroup',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'group',
     'data-part-group': '',
     role: 'group',
     '[hidden]': 'empty()',
-    '[attr.aria-labelledby]': 'labelId',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelId',
   },
   template: `
     <div data-part="group-label" data-part-group-label="" [id]="labelId">{{ label() }}</div>
@@ -238,6 +240,7 @@ export class SlSelectItem {
   `,
 })
 export class SlSelectGroup {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly label = input.required<string>();
   readonly labelId = `sl-select-group-${Math.random().toString(36).slice(2, 8)}`;
 

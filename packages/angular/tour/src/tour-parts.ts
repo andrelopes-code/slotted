@@ -16,6 +16,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SL_TOUR } from './tour-context';
@@ -48,21 +49,25 @@ export class SlTourCard {
  */
 @Directive({
   selector: '[slTourContent]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   host: {
     'data-part': 'content',
     'data-part-content': '',
     tabindex: '-1',
     '[attr.role]': 'role ?? "dialog"',
-    '[attr.aria-labelledby]': 'label === null ? tour.titleId : null',
-    '[attr.aria-describedby]': 'tour.hasDescription() ? tour.descriptionId : null',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (label() === null ? tour.titleId : null)',
+    '[attr.aria-describedby]':
+      'writtenDescribedBy() ?? (tour.hasDescription() ? tour.descriptionId : null)',
     '(keydown)': 'tour.onKeyDown($event)',
   },
 })
 export class SlTourContent {
+  protected readonly writtenDescribedBy = injectWritten('aria-describedby');
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly tour = inject(SL_TOUR);
   protected readonly role = inject(new HostAttributeToken('role'), { optional: true });
-  protected readonly label = inject(new HostAttributeToken('aria-label'), { optional: true });
+  protected readonly label = injectWritten('aria-label');
 }
 
 /** The step's picture, full bleed above the header; hidden when it has none. */
@@ -122,6 +127,7 @@ export class SlTourProgress {
 /** Closes with the outcome `close` and the reason `dismiss`. The cross is drawn unless the consumer wrote content of their own. */
 @Component({
   selector: 'button[slTourClose]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   imports: [SlGlyph, SlIcon],
   template: `<ng-content
@@ -133,14 +139,14 @@ export class SlTourProgress {
     'data-part': 'close',
     'data-part-close': '',
     type: 'button',
-    '[attr.aria-label]': "label ?? tour.t('close')",
+    '[attr.aria-label]': "label() ?? tour.t('close')",
     '[attr.hidden]': 'tour.showClose() ? null : ""',
     '(click)': 'tour.close("close", $event, true)',
   },
 })
 export class SlTourClose {
   protected readonly tour = inject(SL_TOUR);
-  protected readonly label = inject(new HostAttributeToken('aria-label'), { optional: true });
+  protected readonly label = injectWritten('aria-label');
 }
 
 /** The step's title and the card's accessible name. Text written inside replaces it. */

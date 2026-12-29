@@ -49,6 +49,7 @@ import type { ChangeRequest } from '@slotted/core/state';
 import { createTypeahead, isPrintable } from '@slotted/core/typeahead';
 import type { TypeaheadHandle } from '@slotted/core/typeahead';
 import { SlField } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlListboxContext } from './listbox-context';
 import { injectListboxDefaults, SlListboxIdFactory } from './listbox-defaults';
@@ -165,6 +166,7 @@ function sameKeys(a: readonly string[], b: readonly string[]) {
   selector: '[slListbox]',
   standalone: true,
   exportAs: 'slListbox',
+  hostDirectives: [SlWrittenAttributes],
   imports: [NgTemplateOutlet, SlListboxGroup, SlListboxOption],
   styleUrls: ['../../../styles/src/listbox/listbox.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -386,9 +388,7 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
 
   private readonly defaults = injectListboxDefaults();
   private readonly field = inject(SlField, { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly idPrefix = inject(SlListboxIdFactory).next();
   private readonly destroyRef = inject(DestroyRef);
@@ -477,7 +477,7 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
     () => (this.disabled() ?? this.formDisabled() ?? this.field?.resolvedDisabled()) === true,
   );
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
 

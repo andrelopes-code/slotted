@@ -20,6 +20,7 @@ import type { OnInit } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
 import { SlField } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectOtpInputDefaults, SlOtpInputState } from './otp-input-defaults';
 import { SlOtpInput } from './otp-input';
@@ -57,6 +58,7 @@ export interface OtpInputRejection {
   selector: 'input[slOtpInputControl]',
   standalone: true,
   exportAs: 'slOtpInputControl',
+  hostDirectives: [SlWrittenAttributes],
   providers: [
     { provide: SlOtpInputState, useExisting: forwardRef(() => SlOtpInputControl) },
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlOtpInputControl), multi: true },
@@ -149,9 +151,7 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
   private readonly writtenSpellcheck = inject(new HostAttributeToken('spellcheck'), {
     optional: true,
   });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
     optional: true,
   });
@@ -202,7 +202,7 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
   protected readonly resolvedSpellcheck = computed(() => this.writtenSpellcheck ?? 'false');
   /** Merged after the consumer's own, so a tour step is read before the help. */
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(

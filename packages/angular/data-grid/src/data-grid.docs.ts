@@ -1430,7 +1430,7 @@ const api = apiRows([
     'string',
     '—',
     'sl-data-grid',
-    'The id of the element that names the grid; a static aria-label names it directly, and with neither the grid is named by messages.grid.',
+    'The id of the element that names the grid; an aria-label names it directly, and with neither the grid is named by messages.grid.',
   ],
   [
     'messages',

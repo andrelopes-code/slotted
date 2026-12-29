@@ -18,6 +18,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   messageScrollerMessages,
@@ -188,6 +189,7 @@ function scroller(): SlMessageScroller {
  */
 @Directive({
   selector: '[slMessageScrollerViewport]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   host: {
     'data-part': 'viewport',
@@ -201,8 +203,8 @@ export class SlMessageScrollerViewport {
   private readonly owner = scroller();
   protected readonly tabindex =
     inject(new HostAttributeToken('tabindex'), { optional: true }) ?? '0';
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
-  protected readonly label = computed(() => this.written ?? this.owner.t('label'));
+  private readonly written = injectWritten('aria-label');
+  protected readonly label = computed(() => this.written() ?? this.owner.t('label'));
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -307,6 +309,7 @@ export class SlMessageScrollerLoader {
  */
 @Component({
   selector: 'button[slMessageScrollerJump]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   imports: [SlGlyph, SlIcon],
   template: `<span slIcon><svg slGlyph name="arrow-left"></svg></span>
@@ -333,7 +336,7 @@ export class SlMessageScrollerJump implements AfterViewInit {
   private readonly owner = scroller();
   private readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
 
   protected readonly active = computed(() => {
     const { scrollable } = this.owner.state();
@@ -347,7 +350,9 @@ export class SlMessageScrollerJump implements AfterViewInit {
     return count > 0 ? this.owner.t('jumpCount', { count }) : null;
   });
   protected readonly label = computed(() => {
-    if (this.ownLabel !== null) return this.ownLabel;
+    const written = this.ownLabel();
+    if (written !== null) return written;
+
     if (this.direction() === 'start') return this.owner.t('jumpToStart');
     const count = this.count();
     return count > 0 ? this.owner.t('jumpToEndCount', { count }) : this.owner.t('jumpToEnd');

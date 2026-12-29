@@ -28,6 +28,7 @@ import type {
 } from '@angular/forms';
 import { SlField } from '@slotted/angular/field';
 import { SlFieldGroup } from '@slotted/angular/field-group';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import {
   injectSegmentedControlDefaults,
@@ -93,6 +94,7 @@ export interface SlSegmentedControlSegment {
   selector: '[slSegmentedControl]',
   standalone: true,
   exportAs: 'slSegmentedControl',
+  hostDirectives: [SlWrittenAttributes],
   template: `@if (checkedIndex() >= 0) {
       <span data-part="indicator" data-part-indicator="" aria-hidden="true"></span>
     }
@@ -172,23 +174,19 @@ export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validat
   private readonly defaults = injectSegmentedControlDefaults();
   private readonly generatedName = inject(SlSegmentedControlIdFactory).next();
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /* A group has no element a label's for can reach, so inside a field the
      field's label names it where the root owns the role, unless the consumer
      named it themselves. */
   protected readonly labelledBy = computed(
     () =>
-      this.writtenLabelledBy ??
-      (this.writtenLabel === null && this.resolvedRole() !== null
+      this.writtenLabelledBy() ??
+      (this.writtenLabel() === null && this.resolvedRole() !== null
         ? (this.field?.ids().label ?? null)
         : null),
   );
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
 
   private readonly segments = signal<readonly SlSegmentedControlSegment[]>([]);
   private readonly own = signal<string | undefined>(undefined);
@@ -241,7 +239,7 @@ export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validat
     () => this.writtenRole ?? (this.fieldGroup === null ? 'radiogroup' : null),
   );
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(() =>

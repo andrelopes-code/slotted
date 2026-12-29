@@ -16,6 +16,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   SlPopover,
@@ -157,6 +158,7 @@ export class SlFieldIndicator {
     SlTooltipLayer,
   ],
   hostDirectives: [
+    SlWrittenAttributes,
     {
       directive: SlTooltip,
       inputs: ['open', 'side'],
@@ -221,19 +223,17 @@ export class SlFieldHelp {
   private readonly token = inject(FIELD_DEFAULTS);
   private readonly note = viewChild(SlPopover);
   private readonly phone = signal(false);
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly fallbackId = `${inject(SlFieldIdFactory).next()}-help`;
   /** The field family's words, for a help control outside a field. */
   private readonly own = injectMessages(fieldMessages);
 
   protected readonly textId = computed(() => this.field?.ids().help ?? this.fallbackId);
   protected readonly label = computed(
-    () => this.writtenLabel ?? (this.field?.t ?? this.own)('help'),
+    () => this.writtenLabel() ?? (this.field?.t ?? this.own)('help'),
   );
-  protected readonly describedBy = computed(() => this.writtenDescribedBy ?? this.textId());
+  protected readonly describedBy = computed(() => this.writtenDescribedBy() ?? this.textId());
 
   private readonly resolvedPresentation = computed(
     () => this.presentation() ?? (this.source?.fieldDefaults() ?? this.token).helpPresentation,

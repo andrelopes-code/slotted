@@ -13,6 +13,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlRadioGroup } from './radio-group';
@@ -67,6 +68,7 @@ function activationReason(event: Event): RadioGroupSelectionReason {
   selector: '[slRadio]',
   standalone: true,
   exportAs: 'slRadio',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   template: `<input
       #control
@@ -112,9 +114,7 @@ export class SlRadio implements SlRadioGroupItem {
   readonly group = inject(SlRadioGroup);
 
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectForwarded('aria-describedby');
   private readonly element = viewChild.required<ElementRef<HTMLInputElement>>('control');
   private readonly description = contentChild(SlRadioDescription, { descendants: true });
 
@@ -130,7 +130,7 @@ export class SlRadio implements SlRadioGroupItem {
   readonly resolvedDisabled = computed(() => this.disabled() ?? this.group.resolvedDisabled());
 
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.description()?.id].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.description()?.id].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly disabledAttribute = computed(() =>

@@ -8,6 +8,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import {
   provideTooltipDefaults,
   SlTooltip,
@@ -30,12 +31,12 @@ import {
     </ng-template>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  hostDirectives: [SlTooltip],
+  hostDirectives: [SlWrittenAttributes, SlTooltip],
   providers: [provideTooltipDefaults({ openOn: 'hover', side: 'bottom' })],
   host: {
     type: 'button',
-    '[attr.aria-label]': 'text()',
-    '[attr.aria-describedby]': 'describedByValue()',
+    '[attr.aria-label]': 'writtenLabel() ?? text()',
+    '[attr.aria-describedby]': 'writtenDescribedBy() ?? describedByValue()',
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointerleave)': 'onPointerLeave($event)',
     '(pointerdown)': 'onPointerDown($event)',
@@ -46,6 +47,8 @@ import {
   },
 })
 export class SlImportExportControl {
+  protected readonly writtenDescribedBy = injectWritten('aria-describedby');
+  protected readonly writtenLabel = injectWritten('aria-label');
   /** What the control is called, on screen and by a screen reader. */
   readonly text = input.required<string>();
   /** The id of the element that says which job the control acts on. */

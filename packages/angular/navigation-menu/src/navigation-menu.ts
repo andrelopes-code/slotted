@@ -25,7 +25,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   InjectionToken,
   input,
@@ -36,6 +35,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectNavigationMenuDefaults } from './navigation-menu-defaults';
 import type {
@@ -129,6 +129,7 @@ export interface NavigationMenuCrossing {
   selector: '[slNavigationMenu]',
   standalone: true,
   exportAs: 'slNavigationMenu',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'navigation-menu',
     'data-ui-navigation-menu': '',
@@ -167,14 +168,14 @@ export class SlNavigationMenu implements OnInit {
   readonly closeOnSelect = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
   });
-  /** Words laid over the catalog of the language in force. A static `aria-label` still wins. */
+  /** Words laid over the catalog of the language in force. An `aria-label` still wins. */
   readonly messages = input<PartialMessages<NavigationMenuMessages> | undefined>(undefined);
 
   /** One output for one transition, carrying the reason and the event. */
   readonly valueChangeRequest = output<ChangeRequest<string | null>>();
 
   private readonly defaults = injectNavigationMenuDefaults();
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly writtenLabel = injectWritten('aria-label');
   readonly outer = inject(SlNavigationMenu, { optional: true, skipSelf: true });
   readonly nested =
     this.outer !== null && inject(NAVIGATION_MENU_PANEL, { optional: true }) === true;
@@ -193,7 +194,7 @@ export class SlNavigationMenu implements OnInit {
   readonly t = injectMessages(navigationMenuMessages, this.messages);
 
   protected readonly ariaLabel = computed(() =>
-    this.nested ? null : (this.writtenLabel ?? this.t('navigation')),
+    this.nested ? null : (this.writtenLabel() ?? this.t('navigation')),
   );
 
   /** The crossing between the section that left and the one that arrived. */

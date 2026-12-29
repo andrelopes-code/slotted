@@ -11,7 +11,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -1184,7 +1183,6 @@ export class SlEventCalendar implements OnInit {
   private readonly defaults = injectEventCalendarDefaults();
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
 
   protected readonly id = `sl-event-calendar-${String((sequence += 1))}`;
   protected readonly titleId = `${this.id}-title`;
@@ -1604,7 +1602,6 @@ export class SlEventCalendar implements OnInit {
 
   ngOnInit() {
     this.firstDate.set(this.defaultDate() ?? todayIn(this.zoneValue()));
-    if (this.writtenLabel !== null) this.host.setAttribute('aria-label', this.writtenLabel);
   }
 
   /* ── Requests ──────────────────────────────────────────────────────── */

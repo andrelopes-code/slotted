@@ -17,6 +17,7 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { createControllable } from '@slotted/core/state';
 import {
@@ -256,6 +257,7 @@ export class SlBubbleCaret {}
 /** Three dots in the bubble of someone writing, named for assistive technology. */
 @Component({
   selector: '[slBubbleTyping]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   template: '<span></span><span></span><span></span>',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -269,9 +271,9 @@ export class SlBubbleCaret {}
 })
 export class SlBubbleTyping {
   private readonly t = injectMessageWords();
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   /** A written `aria-label` wins over the `typing` message. */
-  protected readonly label = computed(() => this.written ?? this.t('typing'));
+  protected readonly label = computed(() => this.written() ?? this.t('typing'));
 }
 
 /**
@@ -281,6 +283,7 @@ export class SlBubbleTyping {
  */
 @Component({
   selector: 'button[slBubbleRetry]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   imports: [SlGlyph, SlIcon],
   template: '<span slIcon><svg slGlyph name="rotate-ccw"></svg></span>',
@@ -299,8 +302,8 @@ export class SlBubbleRetry implements AfterViewInit {
 
   private readonly row = inject(SlMessage, { optional: true });
   private readonly t = injectMessageWords();
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
-  protected readonly label = computed(() => this.written ?? this.t('retry'));
+  private readonly written = injectWritten('aria-label');
+  protected readonly label = computed(() => this.written() ?? this.t('retry'));
 
   /**
    * After the view, so a `(click)` the consumer writes on the element runs
@@ -323,6 +326,7 @@ export class SlBubbleRetry implements AfterViewInit {
 /** The row of reactions straddling the surface's lower edge; in a thread, a row under the words. */
 @Directive({
   selector: '[slBubbleReactions]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   host: {
     'data-part': 'reactions',
@@ -333,8 +337,8 @@ export class SlBubbleRetry implements AfterViewInit {
 })
 export class SlBubbleReactions {
   private readonly t = injectMessageWords();
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
-  protected readonly label = computed(() => this.written ?? this.t('reactions'));
+  private readonly written = injectWritten('aria-label');
+  protected readonly label = computed(() => this.written() ?? this.t('reactions'));
 }
 
 /**

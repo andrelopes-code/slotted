@@ -22,6 +22,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   SlPopover,
@@ -211,13 +212,13 @@ function focusVisible(element: Element) {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slChart',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'chart',
     'data-ui-chart': '',
     'data-part': 'root',
     'data-part-root': '',
     '[attr.title]': 'null',
-    '[attr.aria-label]': 'ariaLabel() ?? null',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-palette]': 'resolvedPalette()',
@@ -250,7 +251,7 @@ export class SlChart<Row extends object = ChartRecord> implements ChartHandle {
   /** The chart's name: the caption, and the plot's accessible name. The host's native tooltip is removed. */
   readonly title = input<string | undefined>(undefined);
   /** Names the plot when no title is given: a heading around the chart already names it. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectWritten('aria-label');
   readonly description = input<string | undefined>(undefined);
   /** A note behind an information control beside the title. */
   readonly help = input<string | undefined>(undefined);

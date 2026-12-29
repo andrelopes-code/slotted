@@ -1,3 +1,4 @@
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlSkeletonText } from '@slotted/angular/skeleton';
 import {
   type AfterViewInit,
@@ -9,7 +10,6 @@ import {
   effect,
   ElementRef,
   booleanAttribute,
-  HostAttributeToken,
   inject,
   input,
   output,
@@ -238,6 +238,7 @@ export class SlPageHeaderDescription {
   selector: '[slPageHeaderArea]',
   standalone: true,
   exportAs: 'slPageHeaderArea',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'header-area',
     'data-part-header-area': '',
@@ -248,10 +249,10 @@ export class SlPageHeaderDescription {
 })
 export class SlPageHeaderArea {
   protected readonly header = inject(SlPageHeader);
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
 
-  protected readonly label = computed(() => this.written ?? this.header.t('headerArea'));
+  protected readonly label = computed(() => this.written() ?? this.header.t('headerArea'));
 
   constructor() {
     effect(() => {
@@ -287,6 +288,7 @@ export class SlPageHeaderControls {}
   selector: 'button[slPageHeaderToggle]',
   standalone: true,
   exportAs: 'slPageHeaderToggle',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The stylesheet turns the chevron half a turn while the area is shown. */
   template: `<ng-content
@@ -307,10 +309,12 @@ export class SlPageHeaderToggle implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly header = inject(SlPageHeader);
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
 
   protected readonly label = computed(() => {
-    if (this.written !== null) return this.written;
+    const written = this.written();
+    if (written !== null) return written;
+
     return this.header.expanded() ? this.header.t('collapse') : this.header.t('expand');
   });
 
@@ -337,6 +341,7 @@ export class SlPageHeaderToggle implements AfterViewInit {
   selector: 'button[slPageHeaderPin]',
   standalone: true,
   exportAs: 'slPageHeaderPin',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The mark says what a press does: pin while free, unpin while held. */
   template: `<ng-content
@@ -357,10 +362,12 @@ export class SlPageHeaderPin implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly header = inject(SlPageHeader);
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
 
   protected readonly label = computed(() => {
-    if (this.written !== null) return this.written;
+    const written = this.written();
+    if (written !== null) return written;
+
     return this.header.pinned() ? this.header.t('unpin') : this.header.t('pin');
   });
 

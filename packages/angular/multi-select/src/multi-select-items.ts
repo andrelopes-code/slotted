@@ -18,6 +18,7 @@ import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
 
 import { SlHighlight } from '@slotted/angular/highlight';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlMultiSelect } from './multi-select';
 import type { MultiSelectOptionValue } from './multi-select-defaults';
@@ -188,11 +189,12 @@ export class SlMultiSelectItem {
   exportAs: 'slMultiSelectGroup',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'group',
     'data-part-group': '',
     role: 'group',
-    '[attr.aria-labelledby]': 'labelId',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelId',
     '[hidden]': 'empty()',
   },
   template: `
@@ -201,6 +203,7 @@ export class SlMultiSelectItem {
   `,
 })
 export class SlMultiSelectGroup {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly label = input.required<string>();
   readonly labelId = `sl-multi-select-group-${Math.random().toString(36).slice(2, 8)}`;
 

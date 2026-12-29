@@ -10,7 +10,6 @@ import {
   Directive,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -24,6 +23,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
@@ -163,6 +163,7 @@ function platformClick(event: MouseEvent): boolean {
   selector: '[slTableOfContents]',
   standalone: true,
   exportAs: 'slTableOfContents',
+  hostDirectives: [SlWrittenAttributes],
   imports: [NgTemplateOutlet, SlGlyph, SlIcon, SlSkeleton],
   template: `
     @if (collapsed()) {
@@ -325,10 +326,8 @@ export class SlTableOfContents {
   readonly openChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly defaults = injectTableOfContentsDefaults();
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
 
@@ -374,14 +373,14 @@ export class SlTableOfContents {
   });
 
   protected readonly ariaLabelledBy = computed(() =>
-    this.resolvedLandmark() && this.writtenLabel === null && this.hasLabel()
-      ? (this.writtenLabelledBy ?? this.labelId)
-      : this.writtenLabelledBy,
+    this.resolvedLandmark() && this.writtenLabel() === null && this.hasLabel()
+      ? (this.writtenLabelledBy() ?? this.labelId)
+      : this.writtenLabelledBy(),
   );
   protected readonly ariaLabel = computed(() =>
-    this.resolvedLandmark() && this.writtenLabelledBy === null && !this.hasLabel()
-      ? (this.writtenLabel ?? this.t('navigation'))
-      : this.writtenLabel,
+    this.resolvedLandmark() && this.writtenLabelledBy() === null && !this.hasLabel()
+      ? (this.writtenLabel() ?? this.t('navigation'))
+      : this.writtenLabel(),
   );
 
   private pendingFocus = false;

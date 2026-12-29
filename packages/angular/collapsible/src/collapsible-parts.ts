@@ -14,6 +14,7 @@ import {
   TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
 import { hostSelectorKey } from '@slotted/core/selector-key';
@@ -219,11 +220,12 @@ export class SlCollapsibleContent {
   }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'panel',
     'data-part-panel': '',
     '[attr.id]': 'ids().panelId',
-    '[attr.aria-labelledby]': 'ids().triggerId',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? ids().triggerId',
     '[attr.role]': "collapsible.region() ? 'region' : null",
     '[attr.aria-busy]': "collapsible.loading() ? 'true' : null",
     '[attr.data-state]':
@@ -231,6 +233,7 @@ export class SlCollapsibleContent {
   },
 })
 export class SlCollapsiblePanel {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly collapsible = inject(SlCollapsible);
   protected readonly deferred = contentChild(SlCollapsibleContent);
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;

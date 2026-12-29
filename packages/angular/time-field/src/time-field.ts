@@ -60,6 +60,7 @@ import type {
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectTimeFieldDefaults } from './time-field-defaults';
 import type { TimeFieldHourCycle, TimeFieldSize, TimeFieldVariant } from './time-field-defaults';
@@ -125,6 +126,7 @@ export interface TimeFieldChangeRequest extends ChangeRequest<PlainTime | null> 
   selector: '[slTimeField]',
   standalone: true,
   exportAs: 'slTimeField',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   template: `<ng-content select="[slTimeFieldStart]" />
     @if (expression() !== null) {
@@ -157,7 +159,7 @@ export interface TimeFieldChangeRequest extends ChangeRequest<PlainTime | null> 
         data-part-segments=""
         role="group"
         [attr.id]="controlId()"
-        [attr.aria-label]="label() ?? writtenLabel"
+        [attr.aria-label]="writtenLabel()"
         [attr.aria-labelledby]="labelledBy()"
         [attr.aria-describedby]="describedBy()"
         [attr.aria-invalid]="ariaInvalid()"
@@ -311,14 +313,6 @@ export class SlTimeField implements ControlValueAccessor, Validator, OnInit {
   readonly name = input<string | undefined>(undefined);
 
   /**
-   * The accessible name, when it is bound rather than written: a static
-   * `aria-label` is read once from the host, and a family naming this field
-   * from its own input — `time-range-picker` names its two ends — has no
-   * static attribute to write.
-   */
-  readonly label = input<string | undefined>(undefined);
-
-  /**
    * One output for one transition, carrying the value, the value it replaces,
    * the segments, whether a duration crossed midnight, the reason, the
    * originating event and `cancel()`. There is no `[(value)]`, because a
@@ -333,17 +327,10 @@ export class SlTimeField implements ControlValueAccessor, Validator, OnInit {
   readonly t = injectMessages(timeFieldMessages, this.messages);
   private readonly field = inject(SlField, { optional: true });
 
-  /** Read before the host binding computes, so it never writes over it. */
-  protected readonly writtenLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
+  protected readonly writtenLabel = injectForwarded('aria-label');
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenLabelledBy = injectForwarded('aria-labelledby');
+  private readonly writtenDescribedBy = injectForwarded('aria-describedby');
 
   protected readonly valueTextId = `sl-time-field-${String((sequence += 1))}`;
 
@@ -456,14 +443,14 @@ export class SlTimeField implements ControlValueAccessor, Validator, OnInit {
     () => this.writtenId ?? this.field?.ids().control ?? null,
   );
   protected readonly labelledBy = computed(() => {
-    if (this.label() !== undefined || this.writtenLabel !== null) return null;
-    const merged = [this.writtenLabelledBy ?? this.field?.ids().label, this.valueTextId].filter(
+    if (this.writtenLabel() !== null) return null;
+    const merged = [this.writtenLabelledBy() ?? this.field?.ids().label, this.valueTextId].filter(
       Boolean,
     );
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(() =>

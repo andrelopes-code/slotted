@@ -3,12 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  HostAttributeToken,
-  inject,
   input,
   ViewEncapsulation,
 } from '@angular/core';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { type PartialMessages, ratingMessages, type RatingMessages } from '@slotted/core/i18n';
 import { formatRating, formatRatingValue, ratingFills } from '@slotted/core/rating';
@@ -31,6 +30,7 @@ import type { RatingDisplayVariant, RatingSize, RatingTone } from './rating-defa
   selector: 'div[slRatingDisplay]',
   standalone: true,
   exportAs: 'slRatingDisplay',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   template: `<div data-part="symbols" data-part-symbols="">
       @for (fill of fills(); track $index) {
@@ -91,7 +91,7 @@ export class SlRatingDisplay {
   private readonly appLocale = injectLocale();
   /** The family's words in the language in force, with this display's `messages` laid over them. */
   readonly t = injectMessages(ratingMessages, this.messages);
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly writtenLabel = injectWritten('aria-label');
 
   readonly resolvedMax = computed(() => Math.max(1, Math.round(this.max() ?? this.defaults.max)));
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
@@ -130,7 +130,9 @@ export class SlRatingDisplay {
   });
 
   protected readonly label = computed(() => {
-    if (this.writtenLabel !== null) return this.writtenLabel;
+    const written = this.writtenLabel();
+    if (written !== null) return written;
+
     const count = this.count();
     const value = formatRatingValue(this.drawn(), this.resolvedLocale());
     const max = this.resolvedMax();

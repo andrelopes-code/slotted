@@ -9,6 +9,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectResultStateDefaults, SlResultStateIdFactory } from './result-state-defaults';
 import type {
@@ -64,6 +65,7 @@ export type {
   styleUrl: '../../../styles/src/result-state/result-state.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'result-state',
     'data-ui-result-state': '',
@@ -75,10 +77,11 @@ export type {
     '[attr.data-illustration]': 'resolvedIllustration()',
     '[attr.data-live]': 'resolvedLive()',
     '[attr.tabindex]': 'writtenTabIndex ?? -1',
-    '[attr.aria-labelledby]': 'labelledBy()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelledBy()',
   },
 })
 export class SlResultState {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /** Defaults to the provider, then to `empty`. */
   readonly status = input<ResultStateStatus | undefined>(undefined);
   /** Defaults to the provider, then to `section`. */

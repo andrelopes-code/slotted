@@ -4,6 +4,7 @@ import { sizeClassOf } from '@slotted/core/measure';
 import type { SizeClass } from '@slotted/core/measure';
 import { findScrollParent } from '@slotted/core/sticky-header';
 import { SlContainer } from '@slotted/angular/container';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import { SlHeadingLevel } from '@slotted/angular/typography';
 import { pageMessages, type PageMessages, type PartialMessages } from '@slotted/core/i18n';
@@ -284,6 +285,7 @@ export class SlPageBody {
   selector: '[slPageFooter]',
   standalone: true,
   exportAs: 'slPageFooter',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlContainer],
   template: `<div slContainer [size]="page?.resolvedWidth()" [inset]="page?.resolvedInset()">
     <div data-part="actions" data-part-actions=""><ng-content /></div>
@@ -303,14 +305,14 @@ export class SlPageFooter {
   readonly open = input(true, { transform: booleanAttribute });
 
   protected readonly page = inject(SlPage, { optional: true });
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly written = injectWritten('aria-label');
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly status = signal<PresenceStatus>('open');
   /** A footer outside a page still speaks the language in force. */
   private readonly own = injectMessages(pageMessages);
 
   protected readonly label = computed(
-    () => this.written ?? (this.page === null ? this.own('footer') : this.page.t('footer')),
+    () => this.written() ?? (this.page === null ? this.own('footer') : this.page.t('footer')),
   );
 
   constructor() {

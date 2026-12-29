@@ -1,5 +1,6 @@
 import { createPresence } from '@slotted/core/presence';
 import type { PresenceStatus } from '@slotted/core/presence';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   type AfterViewInit,
@@ -336,19 +337,18 @@ export class SlNavigationMenuLinks {}
 /** A column of a panel with a title that names the links under it. */
 @Directive({
   selector: '[slNavigationMenuGroup]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   host: {
     'data-part': 'group',
     'data-part-group': '',
     role: 'group',
-    '[attr.aria-labelledby]': 'labelledBy ?? labelId',
+    '[attr.aria-labelledby]': 'labelledBy() ?? labelId',
   },
 })
 export class SlNavigationMenuGroup {
   readonly labelId = `${inject(SlNavigationMenuIdFactory).next()}-group-label`;
-  protected readonly labelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  protected readonly labelledBy = injectWritten('aria-labelledby');
 }
 
 /** The group's title. */

@@ -176,7 +176,7 @@ let sequence = 0;
           slDateField
           #startField="slDateField"
           variant="plain"
-          [label]="t('start')"
+          [attr.aria-label]="t('start')"
           [groupId]="contentId + '-start'"
           [locale]="resolvedLocale()"
           [timeZone]="resolvedTimeZone()"
@@ -207,7 +207,7 @@ let sequence = 0;
           slDateField
           #endField="slDateField"
           variant="plain"
-          [label]="t('end')"
+          [attr.aria-label]="t('end')"
           [groupId]="contentId + '-end'"
           [locale]="resolvedLocale()"
           [timeZone]="resolvedTimeZone()"

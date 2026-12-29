@@ -3,7 +3,6 @@ import {
   Component,
   computed,
   Directive,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -11,6 +10,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import {
   messageMessages,
@@ -75,6 +75,7 @@ export class SlMessageGroup {
   selector: '[slMessage]',
   standalone: true,
   exportAs: 'slMessage',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content></ng-content>',
   styleUrl: '../../../styles/src/message/message.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -119,9 +120,8 @@ export class SlMessage {
 
   private readonly defaults = injectMessageDefaults();
   private readonly group = inject(SlMessageGroup, { optional: true });
-  private readonly ownLabel =
-    inject(new HostAttributeToken('aria-label'), { optional: true }) ??
-    inject(new HostAttributeToken('aria-labelledby'), { optional: true });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
 
   readonly authorId = `sl-message-${nextId++}-author`;
   /** The family's words in the language in force, with this row's `messages` laid over them. */
@@ -136,8 +136,10 @@ export class SlMessage {
   );
   readonly busy = computed(() => this.status() === 'sending' || this.status() === 'streaming');
   /** The author names the article unless the page named it: `aria-labelledby` would outrank its `aria-label`. */
-  protected readonly labelledBy = computed(() =>
-    this.ownLabel === null && this.authorPresent() ? this.authorId : null,
+  protected readonly labelledBy = computed(
+    () =>
+      this.writtenLabelledBy() ??
+      (this.writtenLabel() === null && this.authorPresent() ? this.authorId : null),
   );
 
   registerAuthor(present: boolean) {

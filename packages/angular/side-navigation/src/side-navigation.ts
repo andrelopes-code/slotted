@@ -3,6 +3,7 @@ import { createWidthGate } from '@slotted/core/measure';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
 import { SlAppShellNav } from '@slotted/angular/app-shell';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import {
   sideNavigationMessages,
@@ -18,7 +19,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -90,6 +90,7 @@ function visible(element: HTMLElement, root: HTMLElement): boolean {
   selector: '[slSideNavigation]',
   standalone: true,
   exportAs: 'slSideNavigation',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content />',
   styleUrl: '../../../styles/src/side-navigation/side-navigation.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -141,7 +142,7 @@ export class SlSideNavigation {
   });
   /**
    * Words laid over the catalog of the language in force: the landmark's name
-   * (`navigation`). A static `aria-label` still wins.
+   * (`navigation`). An `aria-label` still wins.
    */
   readonly messages = input<PartialMessages<SideNavigationMessages> | undefined>(undefined);
 
@@ -153,7 +154,7 @@ export class SlSideNavigation {
   private readonly defaults = injectSideNavigationDefaults();
   private readonly shell = inject(SlAppShellNav, { optional: true });
   /** The name the consumer wrote, kept over the family's own. */
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly writtenLabel = injectWritten('aria-label');
   readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
@@ -170,7 +171,7 @@ export class SlSideNavigation {
   readonly t = injectMessages(sideNavigationMessages, this.messages);
 
   protected readonly ariaLabel = computed(() =>
-    this.resolvedLandmark() ? (this.writtenLabel ?? this.t('navigation')) : null,
+    this.resolvedLandmark() ? (this.writtenLabel() ?? this.t('navigation')) : null,
   );
 
   /** Whether the root is under `compactAt`, measured. */

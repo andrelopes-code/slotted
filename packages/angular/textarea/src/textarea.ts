@@ -20,6 +20,7 @@ import type { OnInit } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
 import { SlField } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectTextareaDefaults } from './textarea-defaults';
 import type { TextareaResize, TextareaSize, TextareaVariant } from './textarea-defaults';
@@ -51,6 +52,7 @@ export type { TextareaResize, TextareaSize, TextareaVariant } from './textarea-d
   selector: 'textarea[slTextarea]',
   standalone: true,
   exportAs: 'slTextarea',
+  hostDirectives: [SlWrittenAttributes],
   template: '',
   styleUrl: '../../../styles/src/textarea/textarea.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -146,9 +148,7 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
   private readonly field = inject(SlField, { optional: true });
 
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
     optional: true,
   });
@@ -193,7 +193,7 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
     () => this.writtenId ?? this.field?.ids().control ?? null,
   );
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(

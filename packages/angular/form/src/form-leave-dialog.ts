@@ -12,6 +12,7 @@ import {
   SlDialogTitle,
 } from '@slotted/angular/dialog';
 import type { DialogChangeRequest } from '@slotted/angular/dialog';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { leaveChangeText } from '@slotted/core/form';
 import type { FormChange } from '@slotted/core/form';
 import type { FamilyTranslator, FormMessages } from '@slotted/core/i18n';
@@ -40,13 +41,15 @@ const SHOWN = 4;
       }}</ins>
     </span>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'leave-change',
     'data-part-leave-change': '',
-    '[attr.aria-label]': 'text().sentence',
+    '[attr.aria-label]': 'writtenLabel() ?? text().sentence',
   },
 })
 export class SlFormLeaveChange {
+  protected readonly writtenLabel = injectWritten('aria-label');
   /** The field that changed, with its value before and after. */
   readonly change = input.required<FormChange>();
   /** The form's words, in the language in force. */

@@ -5,6 +5,7 @@ import {
   inject,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlTag } from './tag';
@@ -32,16 +33,18 @@ import { SlTag } from './tag';
     ><span hidden [id]="tag.removeWordId">{{ tag.t('remove') }}</span>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'remove',
     'data-part-remove': '',
     type: 'button',
-    '[attr.aria-labelledby]': 'labelledBy()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelledBy()',
     '[attr.disabled]': "tag.removeRefused() ? '' : null",
     '(click)': 'onClick($event)',
   },
 })
 export class SlTagRemove {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly tag = inject(SlTag);
 
   protected readonly labelledBy = computed(() => `${this.tag.removeWordId} ${this.tag.labelId}`);

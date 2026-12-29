@@ -20,6 +20,7 @@ import { titleClipped } from '@slotted/core/overflow';
 import { isRowAction } from '@slotted/core/pointer-intent';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlCheckbox } from '@slotted/angular/checkbox';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlSkeleton } from '@slotted/angular/skeleton';
 import {
   SlTooltip,
@@ -571,15 +572,17 @@ export class SlTableMark {}
     ><span slIcon><svg slGlyph name="chevron-right"></svg></span
   ></ng-content>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'expander',
     'data-part-expander': '',
     type: 'button',
     '[attr.aria-expanded]': 'row.expanded()',
-    '[attr.aria-label]': 'name()',
+    '[attr.aria-label]': 'writtenLabel() ?? name()',
   },
 })
 export class SlTableExpander implements AfterViewInit {
+  protected readonly writtenLabel = injectWritten('aria-label');
   private readonly destroyRef = inject(DestroyRef);
 
   readonly value = input<string | undefined>(undefined);

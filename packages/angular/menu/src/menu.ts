@@ -1,5 +1,6 @@
 import { revealWithin } from '@slotted/core/collection';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { createDismissableLayer } from '@slotted/core/dismissable-layer';
 import type { DismissableLayerHandle } from '@slotted/core/dismissable-layer';
@@ -108,6 +109,7 @@ const reveal = (item: HTMLElement) => {
     '../../../styles/src/highlight/highlight.css',
     '../../../styles/src/sheet/sheet.css',
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: { style: 'display: none' },
   template: `
     <ng-template #layer>
@@ -135,8 +137,8 @@ const reveal = (item: HTMLElement) => {
           role="menu"
           tabindex="-1"
           [id]="contentId"
-          [attr.aria-labelledby]="ariaLabel() === undefined ? triggerId : null"
-          [attr.aria-label]="ariaLabel() ?? null"
+          [attr.aria-labelledby]="ariaLabel() === null ? triggerId : null"
+          [attr.aria-label]="ariaLabel()"
           [attr.aria-describedby]="describedBy()"
           [attr.aria-busy]="loading() ? true : null"
           [attr.data-loading]="loading() ? '' : null"
@@ -170,9 +172,9 @@ export class SlMenu {
   /** The name this menu answers to on a bar. */
   readonly value = input<string | undefined>(undefined);
   /** The accessible name, for a menu opened from a control with no words. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   /** The ids of what describes the menu, written on the element that carries `role="menu"`. */
-  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+  readonly ariaDescribedBy = injectForwarded('aria-describedby');
   /** Written by `slMenuHeader`: the block the surface is described by. */
   readonly headerId = signal<string | null>(null);
   /** The consumer's description and the header's, joined. */

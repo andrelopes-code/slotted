@@ -60,6 +60,7 @@ import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlButton } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlMultiSelectChosenBand } from './multi-select-chosen-band';
 import { injectMultiSelectDefaults } from './multi-select-defaults';
@@ -153,6 +154,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlMultiSelect), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => SlMultiSelect), multi: true },
   ],
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'multi-select',
     'data-ui-multi-select': '',
@@ -160,7 +162,6 @@ const same = (a: readonly string[], b: readonly string[]) =>
     'data-part-root': '',
     /* The name is the input's and the listbox's; on the host it would name a
        generic element, which is a role that prohibits one. */
-    '[attr.aria-label]': 'null',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-overflow]': 'resolvedOverflow()',
@@ -279,7 +280,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
             [attr.aria-expanded]="isOpen()"
             [attr.aria-controls]="isOpen() ? contentId : null"
             [attr.aria-activedescendant]="activeDescendant()"
-            [attr.aria-label]="ariaLabel() ?? null"
+            [attr.aria-label]="ariaLabel()"
             [attr.aria-describedby]="describedBy()"
             [attr.aria-readonly]="resolvedReadOnly() ? true : null"
             [attr.aria-invalid]="resolvedInvalid() ? true : null"
@@ -551,7 +552,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
             tabindex="-1"
             aria-multiselectable="true"
             [id]="contentId"
-            [attr.aria-label]="ariaLabel() ?? null"
+            [attr.aria-label]="ariaLabel()"
             [attr.aria-activedescendant]="activeDescendant()"
             [attr.aria-busy]="loading() ? true : null"
             [attr.data-loading]="loading() ? '' : null"
@@ -595,7 +596,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   /** The last option came into view; the consumer fetches the next page. */
   readonly loadMore = output<void>();
 
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   readonly placeholder = input<string>('');
   readonly name = input<string | undefined>(undefined);
   readonly form = input<string | undefined>(undefined);
@@ -807,8 +808,7 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
    */
   readonly gridName = computed((): { label: string | null; labelledBy: string | null } => {
     const written = this.ariaLabel();
-    if (written !== undefined)
-      return { label: `${written}, ${this.gridLabel()}`, labelledBy: null };
+    if (written !== null) return { label: `${written}, ${this.gridLabel()}`, labelledBy: null };
     const field = this.field?.ids().label;
     if (field !== undefined) return { label: null, labelledBy: `${field} ${this.chosenId()}` };
     return { label: this.gridLabel(), labelledBy: null };

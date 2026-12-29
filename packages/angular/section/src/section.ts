@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlHeadingLevel } from '@slotted/angular/typography';
 import { observeStuck } from '@slotted/core/sticky-header';
 import type { HeadingLevelValue } from '@slotted/angular/typography';
@@ -64,13 +65,14 @@ export const HEADER_SIZE_PROPERTY = '--slotted-section-header-size';
   styleUrl: '../../../styles/src/section/section.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'section',
     'data-ui-section': '',
     'data-part': 'root',
     'data-part-root': '',
     '[attr.id]': 'id()',
-    '[attr.aria-labelledby]': 'hasHeading() ? headingId() : null',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (hasHeading() ? headingId() : null)',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-level]': 'resolvedLevel()',
     '[attr.data-ground]': 'resolvedGround()',
@@ -81,6 +83,7 @@ export const HEADER_SIZE_PROPERTY = '--slotted-section-header-size';
   },
 })
 export class SlSection {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly size = input<SectionSize | undefined>(undefined);
   /** Defaults to `auto`: the rank the outline gives. */
   readonly level = input<SectionLevel | undefined>(undefined);

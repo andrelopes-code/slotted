@@ -21,6 +21,7 @@ import type {
   FieldNecessity,
   FieldSize,
 } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import { SlInlineMessage } from '@slotted/angular/inline-message';
 import { fieldMessages, type FieldMessages, type PartialMessages } from '@slotted/core/i18n';
@@ -75,6 +76,7 @@ export interface FieldGroupIds {
   selector: 'fieldset[slFieldGroup]',
   standalone: true,
   exportAs: 'slFieldGroup',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlInlineMessage],
   template: `<ng-content select="[slFieldGroupLegend]" />
     @if (description(); as message) {
@@ -180,9 +182,7 @@ export class SlFieldGroup extends SlFieldDefaultsSource {
     inject(new HostAttributeToken('id'), { optional: true }) ??
     `${inject(SlFieldIdFactory).next()}-group`;
 
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenDescribedBy = injectWritten('aria-describedby');
 
   readonly ids = computed<FieldGroupIds>(() => ({
     description: `${this.base}-description`,
@@ -215,7 +215,7 @@ export class SlFieldGroup extends SlFieldDefaultsSource {
 
   protected readonly describedBy = computed(() => {
     const parts = [
-      this.writtenDescribedBy,
+      this.writtenDescribedBy(),
       this.description()?.hasContent() ? this.ids().description : undefined,
       this.error()?.hasContent() ? this.ids().error : undefined,
     ].filter(Boolean);

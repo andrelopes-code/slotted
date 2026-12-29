@@ -26,6 +26,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { tabbables } from '@slotted/core/focus';
 import { timelineMessages, type PartialMessages, type TimelineMessages } from '@slotted/core/i18n';
@@ -358,6 +359,7 @@ function assignLast(items: readonly SlTimelineItem[]) {
   selector: 'ol[slTimelineList], div[slTimelineList]',
   standalone: true,
   exportAs: 'slTimelineList',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'list',
     'data-part-list': '',
@@ -371,10 +373,8 @@ function assignLast(items: readonly SlTimelineItem[]) {
 export class SlTimelineList {
   readonly timeline = inject(SlTimeline);
   private readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly ownLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly ownLabel = injectWritten('aria-label');
+  private readonly ownLabelledBy = injectWritten('aria-labelledby');
   private readonly all = contentChildren<SlTimelineItem>(
     forwardRef(() => SlTimelineItem),
     { descendants: true },
@@ -382,7 +382,7 @@ export class SlTimelineList {
   private readonly own = contentChildren<SlTimelineItem>(forwardRef(() => SlTimelineItem));
 
   readonly accessibleLabel = computed(() =>
-    this.ownLabel !== null || this.ownLabelledBy !== null ? null : (this.timeline.label() ?? null),
+    this.ownLabelledBy() === null ? (this.ownLabel() ?? this.timeline.label() ?? null) : null,
   );
 
   constructor() {
@@ -668,6 +668,7 @@ export class SlTimelineGroupList {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slTimelineItem',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'item',
     'data-part-item': '',
@@ -675,8 +676,8 @@ export class SlTimelineGroupList {
     '[attr.tabindex]': 'timeline.feed() ? (ownTabindex ?? "0") : null',
     '[attr.aria-posinset]': 'timeline.feed() ? index() + 1 : null',
     '[attr.aria-setsize]': 'timeline.feed() ? setSize() : null',
-    '[attr.aria-labelledby]': 'timeline.feed() ? labelledBy() : null',
-    '[attr.aria-describedby]': 'timeline.feed() ? describedBy() : null',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? (timeline.feed() ? labelledBy() : null)',
+    '[attr.aria-describedby]': 'writtenDescribedBy() ?? (timeline.feed() ? describedBy() : null)',
     '[attr.aria-current]': 'current() ? "true" : null',
     '[attr.aria-busy]': 'loading() ? "true" : null',
     '[attr.data-current]': 'current() ? "" : null',
@@ -689,6 +690,8 @@ export class SlTimelineGroupList {
   },
 })
 export class SlTimelineItem {
+  protected readonly writtenDescribedBy = injectWritten('aria-describedby');
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   readonly timeline = inject(SlTimeline);
   readonly ownTabindex = inject(new HostAttributeToken('tabindex'), { optional: true });
 

@@ -11,6 +11,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import type { AfterViewInit } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   SlTooltip,
@@ -35,7 +36,7 @@ import { FAB_HINT, injectFabHint } from './fab-hint';
   standalone: true,
   exportAs: 'slFabBackToTop',
   imports: [SlGlyph, SlIcon, SlTooltipContent, SlTooltipLayer],
-  hostDirectives: [SlTooltip, SlTooltipTrigger],
+  hostDirectives: [SlWrittenAttributes, SlTooltip, SlTooltipTrigger],
   providers: [FAB_HINT],
   template: `
     <svg aria-hidden="true" data-part="ring" data-part-ring="" focusable="false">
@@ -61,7 +62,7 @@ import { FAB_HINT, injectFabHint } from './fab-hint';
 })
 export class SlFabBackToTop implements AfterViewInit {
   /** The button's name, over the catalog's. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectWritten('aria-label');
   /** How far down the reader is before the button comes, in pixels. */
   readonly threshold = input(120, { transform: numberAttribute });
 

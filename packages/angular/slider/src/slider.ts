@@ -32,6 +32,7 @@ import {
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale } from '@slotted/angular/i18n';
 
 import { injectSliderDefaults } from './slider-defaults';
@@ -83,6 +84,7 @@ const toArray = (value: number | readonly number[]): number[] =>
   selector: '[slSlider]',
   standalone: true,
   exportAs: 'slSlider',
+  hostDirectives: [SlWrittenAttributes],
   template: `@if (resolvedValueLabel() !== 'none') {
       <output data-part="output" data-part-output="" [attr.for]="controlId()">{{
         outputText()
@@ -167,8 +169,6 @@ const toArray = (value: number | readonly number[]): number[] =>
     '[attr.id]': 'null',
     '[attr.name]': 'null',
     '[attr.form]': 'null',
-    '[attr.aria-label]': 'null',
-    '[attr.aria-describedby]': 'null',
     '[attr.aria-invalid]': 'null',
     '[attr.aria-required]': 'null',
     '[attr.data-size]': 'resolvedSize()',
@@ -254,10 +254,8 @@ export class SlSlider implements ControlValueAccessor {
   private readonly writtenId = inject(new HostAttributeToken('id'), { optional: true });
   private readonly writtenName = inject(new HostAttributeToken('name'), { optional: true });
   private readonly writtenForm = inject(new HostAttributeToken('form'), { optional: true });
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectForwarded('aria-label');
+  private readonly writtenDescribedBy = injectForwarded('aria-describedby');
   private readonly writtenInvalid = inject(new HostAttributeToken('aria-invalid'), {
     optional: true,
   });
@@ -331,7 +329,7 @@ export class SlSlider implements ControlValueAccessor {
   });
 
   protected readonly describedBy = computed(() => {
-    const merged = [this.writtenDescribedBy, this.field?.describedBy()].filter(Boolean);
+    const merged = [this.writtenDescribedBy(), this.field?.describedBy()].filter(Boolean);
     return merged.length === 0 ? null : merged.join(' ');
   });
   protected readonly ariaInvalid = computed(
@@ -426,7 +424,7 @@ export class SlSlider implements ControlValueAccessor {
   protected thumbLabelAt(index: number) {
     const labels = this.thumbLabels();
     if (labels?.[index] !== undefined) return labels[index];
-    return this.values().length > 1 ? null : this.writtenLabel;
+    return this.values().length > 1 ? null : this.writtenLabel();
   }
 
   /**

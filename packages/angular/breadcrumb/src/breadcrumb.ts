@@ -29,6 +29,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   breadcrumbMessages,
@@ -79,6 +80,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slBreadcrumb',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'breadcrumb',
     'data-ui-breadcrumb': '',
@@ -104,7 +106,7 @@ export class SlBreadcrumb {
   readonly defaultExpanded = input(false, { transform: booleanAttribute });
   /**
    * Words laid over the catalog of the language in force, key by key: the
-   * landmark's name (`label`) and the ellipsis. A static `aria-label` still wins.
+   * landmark's name (`label`) and the ellipsis. An `aria-label` still wins.
    */
   readonly messages = input<PartialMessages<BreadcrumbMessages> | undefined>(undefined);
   readonly maxItems = input(undefined, { transform: optionalNumber });
@@ -129,12 +131,11 @@ export class SlBreadcrumb {
 
   private readonly defaults = injectBreadcrumbDefaults();
 
-  /** A static `aria-label` the consumer wrote survives the host binding. */
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
 
   /** The family's words in the language in force, with this trail's `messages` laid over them. */
   readonly t = injectMessages(breadcrumbMessages, this.messages);
-  readonly accessibleLabel = computed(() => this.ownLabel ?? this.t('label'));
+  readonly accessibleLabel = computed(() => this.ownLabel() ?? this.t('label'));
   readonly maxItemsValue = computed(
     () => this.maxItems() ?? this.defaults.maxItems ?? BREADCRUMB_DEFAULT_MAX_ITEMS,
   );

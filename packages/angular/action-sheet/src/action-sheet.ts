@@ -1,5 +1,6 @@
 import { SlDrawer, SlDrawerResizer } from '@slotted/angular/drawer';
 import type { DrawerChangeRequest } from '@slotted/angular/drawer';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import {
   actionSheetMessages,
@@ -13,8 +14,6 @@ import {
   Component,
   computed,
   effect,
-  HostAttributeToken,
-  inject,
   input,
   model,
   output,
@@ -84,6 +83,7 @@ const MEASURE = 'var(--slotted-action-sheet-inline-size, 32rem)';
   selector: 'sl-action-sheet',
   standalone: true,
   exportAs: 'slActionSheet',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlDrawer, SlDrawerResizer],
   template: `
     <sl-drawer
@@ -142,14 +142,8 @@ export class SlActionSheet {
   /** The family's words in the language in force, with this sheet's `messages` laid over them. */
   readonly t = injectMessages(actionSheetMessages, this.messages);
 
-  /**
-   * A consumer's own `aria-label` on `<sl-action-sheet>`, read before the host
-   * bindings are written and handed to the panel, which is the element the
-   * role is on.
-   */
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
+  /** A consumer's own `aria-label`, handed to the panel, which is the element the role is on. */
+  private readonly writtenLabel = injectForwarded('aria-label');
 
   protected readonly drawer = viewChild<SlDrawer>('drawer');
   protected readonly neverDimmed = NEVER_DIMMED;
@@ -229,7 +223,10 @@ export class SlActionSheet {
       if (panel === null) return;
       panel.style.setProperty('--slotted-sheet-inline-size', MEASURE);
       panel.tabIndex = -1;
-      if (this.writtenLabel !== null) panel.setAttribute('aria-label', this.writtenLabel);
+
+      const label = this.writtenLabel();
+      if (label === null) panel.removeAttribute('aria-label');
+      else panel.setAttribute('aria-label', label);
     });
   }
 

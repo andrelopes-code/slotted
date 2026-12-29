@@ -137,7 +137,7 @@ export class SlPageHeader {
   readonly loading = input(false, { transform: booleanAttribute });
   /**
    * Words laid over the catalog of the language in force, key by key: the
-   * toggle, the pin and the header area's name. A static `aria-label` on a
+   * toggle, the pin and the header area's name. An `aria-label` on a
    * part still wins.
    */
   readonly messages = input<PartialMessages<PageHeaderMessages> | undefined>(undefined);

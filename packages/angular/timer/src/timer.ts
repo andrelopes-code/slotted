@@ -11,6 +11,7 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { timerMessages } from '@slotted/core/i18n';
@@ -50,13 +51,14 @@ export type TimerInstant = Date | number | string;
   styleUrl: '../../../styles/src/timer/timer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'timer',
     'data-ui-timer': '',
     'data-part': 'root',
     'data-part-root': '',
     role: 'timer',
-    '[attr.aria-label]': 'label() ?? null',
+    '[attr.aria-label]': 'writtenLabel() ?? label()',
     '[attr.data-format]': 'resolvedFormat()',
     '[attr.data-complete]': 'shown()?.complete ? "" : null',
     '[attr.data-overdue]': 'shown()?.overdue ? "" : null',
@@ -65,6 +67,7 @@ export type TimerInstant = Date | number | string;
   },
 })
 export class SlTimer {
+  protected readonly writtenLabel = injectWritten('aria-label');
   /** Counts down to this instant, then counts how late it is. */
   readonly deadline = input<TimerInstant | undefined>(undefined);
   /** Where a deadline countdown started, so a ring can draw the share left. */

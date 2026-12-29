@@ -21,6 +21,7 @@ import {
   output,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlActionSheet } from './action-sheet';
 import type {
@@ -169,6 +170,7 @@ export class SlActionSheetMessage implements OnInit, OnDestroy {
   selector: '[slActionSheetList]',
   standalone: true,
   exportAs: 'slActionSheetList',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'list',
     'data-part-list': '',
@@ -185,8 +187,12 @@ export class SlActionSheetList implements OnInit, AfterContentChecked {
   private roving: RovingTabindexHandle | null = null;
   private readonly typeahead = createTypeahead();
 
-  protected readonly labelledBy = computed(() =>
-    this.sheet.hasTitle() && !this.element.hasAttribute('aria-label') ? this.sheet.titleId() : null,
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
+  protected readonly labelledBy = computed(
+    () =>
+      this.writtenLabelledBy() ??
+      (this.sheet.hasTitle() && this.writtenLabel() === null ? this.sheet.titleId() : null),
   );
 
   constructor() {
@@ -249,14 +255,16 @@ export class SlActionSheetGroupLabel {
 @Directive({
   selector: '[slActionSheetGroup]',
   standalone: true,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'group',
     'data-part-group': '',
     role: 'group',
-    '[attr.aria-labelledby]': 'label()?.id ?? null',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? label()?.id',
   },
 })
 export class SlActionSheetGroup {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly label = contentChild(SlActionSheetGroupLabel);
 }
 
@@ -300,6 +308,7 @@ export class SlActionSheetItemDescription {
   exportAs: 'slActionSheetItem',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'item',
     'data-part-item': '',
@@ -308,7 +317,7 @@ export class SlActionSheetItemDescription {
     '[attr.type]': 'isLink ? null : "button"',
     '[attr.aria-disabled]': 'inert() ? true : null',
     '[attr.aria-busy]': 'loading() ? true : null',
-    '[attr.aria-describedby]': 'description()?.id ?? null',
+    '[attr.aria-describedby]': 'writtenDescribedBy() ?? description()?.id',
     '[attr.data-disabled]': 'disabled() ? "" : null',
     /* A static `disabled` on the host would stay as the native attribute and
        take the item out of the ring the arrows walk; the pattern keeps it in. */
@@ -336,6 +345,7 @@ export class SlActionSheetItemDescription {
   `,
 })
 export class SlActionSheetItem implements AfterViewInit {
+  protected readonly writtenDescribedBy = injectWritten('aria-describedby');
   private readonly destroyRef = inject(DestroyRef);
 
   /** What the close carries as its `result` when this item is chosen. */

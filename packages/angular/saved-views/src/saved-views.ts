@@ -30,6 +30,7 @@ import {
 } from '@slotted/angular/dialog';
 import type { DialogChangeRequest } from '@slotted/angular/dialog';
 import { SlField, SlFieldError, SlFieldLabel } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlMenu, SlMenuItem, SlMenuTrigger } from '@slotted/angular/menu';
 import type { MenuSelectEvent } from '@slotted/angular/menu';
@@ -126,6 +127,7 @@ export class SlSavedViewsPart {
   selector: 'sl-saved-views',
   standalone: true,
   exportAs: 'slSavedViews',
+  hostDirectives: [SlWrittenAttributes],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../../../styles/src/saved-views/saved-views.css',
@@ -447,9 +449,7 @@ export class SlSavedViews {
   private readonly injector = inject(Injector);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly role = inject(new HostAttributeToken('role'), { optional: true }) ?? 'group';
-  protected readonly writtenLabel = inject(new HostAttributeToken('aria-label'), {
-    optional: true,
-  });
+  protected readonly writtenLabel = injectWritten('aria-label');
   readonly panelId = `${inject(SlSavedViewsIdFactory).next()}-panel`;
 
   private readonly triggerRef = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
@@ -482,7 +482,7 @@ export class SlSavedViews {
 
   /** The family's words in the language in force, with this control's `messages` laid over them. */
   readonly t = injectMessages(savedViewsMessages, this.messages);
-  readonly resolvedLabel = computed(() => this.writtenLabel ?? this.t('label'));
+  readonly resolvedLabel = computed(() => this.writtenLabel() ?? this.t('label'));
   readonly resolvedState = computed<SavedViewsState>(
     () => this.state() ?? this.defaultState() ?? emptySavedViews(),
   );

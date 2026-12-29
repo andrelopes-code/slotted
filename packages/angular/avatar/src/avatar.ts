@@ -13,6 +13,7 @@ import {
   output,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { initialsFrom, toneFrom } from '@slotted/core/identity';
@@ -114,6 +115,7 @@ const INTERACTIVE_HOSTS = new Set(['A', 'BUTTON']);
   styleUrl: '../../../styles/src/avatar/avatar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'avatar',
     'data-ui-avatar': '',
@@ -127,11 +129,12 @@ const INTERACTIVE_HOSTS = new Set(['A', 'BUTTON']);
     '[attr.data-status]': 'resolvedStatus()',
     '[attr.data-disabled]': "disabled() ? '' : null",
     '[attr.role]': 'role()',
-    '[attr.aria-label]': 'ariaLabel()',
+    '[attr.aria-label]': 'writtenLabel() ?? ariaLabel()',
     '[attr.aria-hidden]': 'ariaHidden()',
   },
 })
 export class SlAvatar {
+  protected readonly writtenLabel = injectWritten('aria-label');
   /**
    * The person or entity this is a picture of. It is the accessible name in
    * every status, the source of the initials, and the seed of the color.

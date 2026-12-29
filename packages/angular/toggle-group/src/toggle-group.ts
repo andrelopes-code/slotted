@@ -21,6 +21,7 @@ import {
 import type { OnInit } from '@angular/core';
 
 import { SlField } from '@slotted/angular/field';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { injectToggleGroupDefaults } from './toggle-group-defaults';
 import type {
@@ -66,6 +67,7 @@ const ITEM_SELECTOR = '[data-part="item"]';
   selector: '[slToggleGroup]',
   standalone: true,
   exportAs: 'slToggleGroup',
+  hostDirectives: [SlWrittenAttributes],
   template: '<ng-content />',
   styleUrl: '../../../styles/src/toggle-group/toggle-group.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,16 +130,14 @@ export class SlToggleGroup implements OnInit {
   private readonly defaults = injectToggleGroupDefaults();
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
   private readonly field = inject(SlField, { optional: true });
-  private readonly writtenLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly writtenLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly writtenLabel = injectWritten('aria-label');
+  private readonly writtenLabelledBy = injectWritten('aria-labelledby');
   /* A group has no element a label's for can reach, so inside a field the
      field's label names it, unless the consumer named it themselves. */
   protected readonly labelledBy = computed(
     () =>
-      this.writtenLabelledBy ??
-      (this.writtenLabel === null ? (this.field?.ids().label ?? null) : null),
+      this.writtenLabelledBy() ??
+      (this.writtenLabel() === null ? (this.field?.ids().label ?? null) : null),
   );
   private readonly writtenOrientation = inject(new HostAttributeToken('aria-orientation'), {
     optional: true,

@@ -34,7 +34,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   input,
   model,
@@ -55,6 +54,7 @@ import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import { SlButton } from '@slotted/angular/button';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlField } from '@slotted/angular/field';
+import { injectForwarded, SlWrittenAttributes } from '@slotted/angular/host';
 
 import { SlSelectChosenBand } from './select-chosen-band';
 import { injectSelectDefaults } from './select-defaults';
@@ -123,6 +123,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
   selector: 'sl-select',
   standalone: true,
   exportAs: 'slSelect',
+  hostDirectives: [SlWrittenAttributes],
   imports: [NgTemplateOutlet, SlButton, SlSelectChosenBand, SlGlyph, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -142,8 +143,6 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
     'data-part-root': '',
     /* The name a page writes on the element is forwarded to the control, and
        the root keeps none: ARIA 1.2 does not name a generic element. */
-    '[attr.aria-label]': 'null',
-    '[attr.aria-labelledby]': 'null',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-full-width]': "resolvedFullWidth() ? '' : null",
@@ -171,7 +170,7 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
       [attr.aria-expanded]="isOpen()"
       [attr.aria-controls]="isOpen() ? contentId : null"
       [attr.aria-activedescendant]="triggerActiveDescendant()"
-      [attr.aria-label]="ariaLabel() ?? null"
+      [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="labelledBy()"
       [attr.aria-describedby]="describedBy()"
       [attr.aria-readonly]="resolvedReadOnly() ? true : null"
@@ -514,8 +513,8 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
             [attr.role]="resolvedSearch() ? 'dialog' : 'listbox'"
             [attr.data-search]="resolvedSearch() ? '' : null"
             [id]="contentId"
-            [attr.aria-labelledby]="ariaLabel() === undefined ? triggerId : null"
-            [attr.aria-label]="ariaLabel() ?? null"
+            [attr.aria-labelledby]="ariaLabel() === null ? triggerId : null"
+            [attr.aria-label]="ariaLabel()"
             [attr.aria-multiselectable]="resolvedSearch() || !resolvedMultiple() ? null : true"
             [attr.aria-busy]="resolvedSearch() || !loading() ? null : true"
             [attr.data-loading]="loading() ? '' : null"
@@ -575,7 +574,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
   readonly searchValueChangeRequest = output<ChangeRequest<string>>();
 
   /** What a screen reader calls the control when no visible label names it. */
-  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = injectForwarded('aria-label');
   readonly placeholder = input<string>('');
   readonly name = input<string | undefined>(undefined);
   readonly form = input<string | undefined>(undefined);
@@ -676,9 +675,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
   private modal = false;
   private readonly phone = signal(false);
 
-  private readonly hostLabelledBy = inject(new HostAttributeToken('aria-labelledby'), {
-    optional: true,
-  });
+  private readonly hostLabelledBy = injectForwarded('aria-labelledby');
 
   private onChange: (value: SelectSelection) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -812,8 +809,8 @@ export class SlSelect implements ControlValueAccessor, Validator {
   );
 
   readonly labelledBy = computed(() => {
-    if (this.ariaLabel() !== undefined) return null;
-    return this.hostLabelledBy ?? this.field?.ids().label ?? null;
+    if (this.ariaLabel() !== null) return null;
+    return this.hostLabelledBy() ?? this.field?.ids().label ?? null;
   });
 
   readonly describedBy = computed(() => this.field?.describedBy() ?? null);

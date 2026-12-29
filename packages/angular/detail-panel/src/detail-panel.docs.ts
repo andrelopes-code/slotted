@@ -544,7 +544,7 @@ export const ANGULAR_DETAIL_PANEL_DOCS = {
         'string',
         'the aside message',
         'aside[slDetailPanelAside]',
-        'A written name wins over the messages; read with HostAttributeToken before the family writes its own.',
+        'The name of the column at the side, written or bound. It wins over the messages.',
       ],
     ]),
     composition: apiRows([

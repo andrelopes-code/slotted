@@ -17,6 +17,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlPromptComposer } from './prompt-composer';
@@ -83,6 +84,7 @@ export class SlPromptComposerAction {
  */
 @Component({
   selector: 'button[slPromptComposerAttach]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   imports: [SlGlyph, SlIcon],
   template: `<ng-content
@@ -94,14 +96,14 @@ export class SlPromptComposerAction {
     'data-part': 'attach',
     'data-part-attach': '',
     type: 'button',
-    '[attr.aria-label]': "label ?? composer.t('attach')",
+    '[attr.aria-label]': "label() ?? composer.t('attach')",
     '[disabled]': 'composer.off()',
     '(click)': 'open()',
   },
 })
 export class SlPromptComposerAttach {
   protected readonly composer = inject(SlPromptComposer);
-  protected readonly label = inject(new HostAttributeToken('aria-label'), { optional: true });
+  protected readonly label = injectWritten('aria-label');
 
   protected open() {
     const picker = document.createElement('input');
@@ -126,6 +128,7 @@ export class SlPromptComposerAttach {
  */
 @Component({
   selector: 'button[slPromptComposerDictate]',
+  hostDirectives: [SlWrittenAttributes],
   standalone: true,
   imports: [SlGlyph, SlIcon],
   template: `<ng-content
@@ -137,7 +140,7 @@ export class SlPromptComposerAttach {
     'data-part': 'dictate',
     'data-part-dictate': '',
     type: 'button',
-    '[attr.aria-label]': "label ?? composer.t('dictate')",
+    '[attr.aria-label]': "label() ?? composer.t('dictate')",
     '[attr.aria-pressed]': "listening() ? 'true' : 'false'",
     '[disabled]': 'composer.off()',
     '[style.display]': "supported ? null : 'none'",
@@ -146,7 +149,7 @@ export class SlPromptComposerAttach {
 })
 export class SlPromptComposerDictate {
   protected readonly composer = inject(SlPromptComposer);
-  protected readonly label = inject(new HostAttributeToken('aria-label'), { optional: true });
+  protected readonly label = injectWritten('aria-label');
   /** The language the engine listens in, a BCP 47 tag. Defaults to the nearest `lang` attribute. */
   readonly lang = input<string | undefined>(undefined);
   protected readonly supported = dictationSupported();
@@ -214,11 +217,12 @@ export class SlPromptComposerDictate {
   styleUrl: '../../../styles/src/spinner/spinner.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'submit',
     'data-part-submit': '',
     '[attr.type]': "composer.busy() ? 'button' : 'submit'",
-    '[attr.aria-label]': 'named() ? null : label()',
+    '[attr.aria-label]': 'writtenLabel() ?? (named() ? null : label())',
     '[attr.aria-disabled]': "composer.status() === 'submitted' ? 'true' : null",
     '[disabled]':
       "composer.status() === 'streaming' ? false : composer.status() !== 'submitted' && !composer.resolvedCanSubmit()",
@@ -226,6 +230,7 @@ export class SlPromptComposerDictate {
   },
 })
 export class SlPromptComposerSubmit implements AfterContentChecked {
+  protected readonly writtenLabel = injectWritten('aria-label');
   protected readonly composer = inject(SlPromptComposer);
   private readonly element: HTMLButtonElement = inject(ElementRef).nativeElement;
   /** Whether the consumer named the button with words of its own. */

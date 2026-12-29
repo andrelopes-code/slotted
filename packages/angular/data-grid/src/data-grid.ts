@@ -83,7 +83,6 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  HostAttributeToken,
   inject,
   Injector,
   input,
@@ -105,6 +104,7 @@ import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 
 import { SlButton } from '@slotted/angular/button';
 import { SlCheckbox } from '@slotted/angular/checkbox';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlMenu, SlMenuItem, SlMenuSeparator, SlMenuTrigger } from '@slotted/angular/menu';
 import {
   SlPopover,
@@ -327,6 +327,7 @@ function contentWidth(cell: HTMLElement): number {
   selector: 'sl-data-grid',
   standalone: true,
   exportAs: 'slDataGrid',
+  hostDirectives: [SlWrittenAttributes],
   imports: [
     NgTemplateOutlet,
     SlButton,
@@ -1535,7 +1536,7 @@ function contentWidth(cell: HTMLElement): number {
     'data-part-root': '',
     '[attr.role]': "tree() ? 'treegrid' : 'grid'",
     '[attr.aria-label]': 'ariaLabel()',
-    '[attr.aria-labelledby]': 'labelledBy() ?? null',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? labelledBy()',
     '[attr.aria-rowcount]': 'ariaRowCount()',
     '[attr.aria-colcount]': 'ariaColCount()',
     '[attr.aria-multiselectable]':
@@ -1562,6 +1563,7 @@ function contentWidth(cell: HTMLElement): number {
   },
 })
 export class SlDataGrid<Row = unknown> implements ControlValueAccessor {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly HEADER = HEADER_ROW;
   protected readonly FILTER = FILTER_ROW;
   protected readonly SUMMARY = SUMMARY_ROW;
@@ -1768,7 +1770,7 @@ export class SlDataGrid<Row = unknown> implements ControlValueAccessor {
    */
   readonly pinnedRows = input<DataGridPinnedRows | undefined>(undefined);
   readonly height = input<string | number | undefined>(undefined);
-  /** The id of the element that names the grid; a static `aria-label` names it directly. */
+  /** The id of the element that names the grid; an `aria-label` names it directly. */
   readonly labelledBy = input<string | undefined>(undefined);
   /**
    * Words laid over the catalog of the language in force, key by key: the
@@ -1805,7 +1807,7 @@ export class SlDataGrid<Row = unknown> implements ControlValueAccessor {
   /** What a drag of a column or a row says, in the language in force. */
   private readonly dragT = injectMessages(dragMessages);
   private readonly providedLocale = injectLocale();
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
   protected readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
   protected readonly resolvedStriped = computed(() => this.striped() ?? this.defaults.striped);
   protected readonly resolvedStickyHeader = computed(
@@ -1858,7 +1860,7 @@ export class SlDataGrid<Row = unknown> implements ControlValueAccessor {
         : 'client'),
   );
   protected readonly ariaLabel = computed(
-    () => this.ownLabel ?? (this.labelledBy() ? null : this.t('grid')),
+    () => this.ownLabel() ?? (this.labelledBy() ? null : this.t('grid')),
   );
   protected readonly blockSize = computed(() => {
     const height = this.height();

@@ -1,6 +1,7 @@
 import type { ChangeRequest } from '@slotted/core/state';
 import { SlBadge } from '@slotted/angular/badge';
 import { SlContainer } from '@slotted/angular/container';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlPage } from '@slotted/angular/page';
 import { SlPageHeaderTabs } from '@slotted/angular/page-header';
 import {
@@ -23,7 +24,6 @@ import {
   contentChild,
   Directive,
   effect,
-  HostAttributeToken,
   inject,
   input,
   untracked,
@@ -63,6 +63,7 @@ export class SlDetailPanelMessage {}
   selector: 'aside[slDetailPanelAside]',
   standalone: true,
   exportAs: 'slDetailPanelAside',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlSkeletonText],
   template: `@if (panel.loading()) {
       <span slSkeletonText [lines]="lines" inlineSize="60%"></span>
@@ -80,8 +81,8 @@ export class SlDetailPanelMessage {}
 export class SlDetailPanelAside {
   protected readonly panel = inject(SlDetailPanel);
   protected readonly lines = ASIDE_SKELETON_LINES;
-  private readonly written = inject(new HostAttributeToken('aria-label'), { optional: true });
-  protected readonly name = computed(() => this.written ?? this.panel.t('aside'));
+  private readonly written = injectWritten('aria-label');
+  protected readonly name = computed(() => this.written() ?? this.panel.t('aside'));
 }
 
 /**

@@ -7,12 +7,12 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   OnDestroy,
   OnInit,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import type { GlyphName } from '@slotted/angular/icon';
 
@@ -257,6 +257,7 @@ export class SlDialogFooter {}
   selector: '[slDialogClose]',
   standalone: true,
   exportAs: 'slDialogClose',
+  hostDirectives: [SlWrittenAttributes],
   imports: [SlGlyph, SlIcon],
   /* The cross is drawn unless the consumer wrote content of their own. */
   template: `<ng-content
@@ -279,9 +280,9 @@ export class SlDialogClose implements AfterViewInit {
 
   private readonly dialog = inject(SlDialogBase);
   /** A consumer's own `aria-label`, which wins over the catalog. */
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
 
-  protected readonly label = computed(() => this.ownLabel ?? this.dialog.t('close'));
+  protected readonly label = computed(() => this.ownLabel() ?? this.dialog.t('close'));
 
   constructor() {
     if (this.dialog.isAlert()) {

@@ -6,7 +6,6 @@ import {
   computed,
   DestroyRef,
   ElementRef,
-  HostAttributeToken,
   inject,
   input,
   linkedSignal,
@@ -14,6 +13,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectLocale, injectMessages } from '@slotted/angular/i18n';
 import {
   type PartialMessages,
@@ -98,6 +98,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slSparkline',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-ui': 'sparkline',
     'data-ui-sparkline': '',
@@ -147,7 +148,7 @@ export class SlSparkline {
   private readonly defaults = injectSparklineDefaults();
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   /** An `aria-label` the consumer wrote on their own element, which wins. */
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly ownLabel = injectWritten('aria-label');
   private readonly box = signal<SparklineBox | null>(null);
 
   readonly resolvedCurve = computed(() => this.curve() ?? this.defaults.curve ?? 'linear');
@@ -201,7 +202,9 @@ export class SlSparkline {
   });
 
   readonly name = computed(() => {
-    if (this.ownLabel) return this.ownLabel;
+    const written = this.ownLabel();
+    if (written) return written;
+
     const description = this.description();
     if (description !== undefined) return description;
     const own = this.valueFormatter();

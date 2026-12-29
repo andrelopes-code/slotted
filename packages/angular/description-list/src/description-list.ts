@@ -19,6 +19,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectMessages } from '@slotted/angular/i18n';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import {
   descriptionListMessages,
@@ -441,24 +442,27 @@ export class SlDescriptionListDescription {
  * It is named by its own term through `aria-describedby`, so a reader who
  * reaches "Change" out of context hears which row it changes. GOV.UK repeats
  * the term as visually hidden text inside every action, which a template system
- * has to do; a reference says it once and cannot drift. A static
+ * has to do; a reference says it once and cannot drift. An
  * `aria-describedby` the consumer wrote is composed with rather than replaced.
  */
 @Directive({
   selector: 'dd[slDescriptionListAction]',
   standalone: true,
   exportAs: 'slDescriptionListAction',
+  hostDirectives: [SlWrittenAttributes],
   host: {
     'data-part': 'action',
     'data-part-action': '',
-    '[attr.aria-describedby]': 'describedBy',
+    '[attr.aria-describedby]': 'describedBy()',
   },
 })
 export class SlDescriptionListAction {
   private readonly item = inject(SlDescriptionListItem, { optional: true });
-  private readonly own = inject(new HostAttributeToken('aria-describedby'), { optional: true });
+  private readonly own = injectWritten('aria-describedby');
 
-  readonly describedBy = [this.own, this.item?.termId].filter(Boolean).join(' ') || null;
+  readonly describedBy = computed(
+    () => [this.own(), this.item?.termId].filter(Boolean).join(' ') || null,
+  );
 }
 
 /**

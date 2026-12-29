@@ -18,6 +18,7 @@ import {
 import type { AfterViewInit, OnInit } from '@angular/core';
 import { ControlContainer } from '@angular/forms';
 import type { AbstractControl, FormArray, FormGroup } from '@angular/forms';
+import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import {
   collectValidity,
@@ -104,6 +105,7 @@ let summaryCounter = 0;
     </ul>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  hostDirectives: [SlWrittenAttributes],
   host: {
     // The family's identifier on the part: its rules reach it by name, never as any descendant.
     'data-ui': 'form',
@@ -112,10 +114,11 @@ let summaryCounter = 0;
     'data-part-summary': '',
     role: 'alert',
     tabindex: '-1',
-    '[attr.aria-labelledby]': 'form.summaryId()',
+    '[attr.aria-labelledby]': 'writtenLabelledBy() ?? form.summaryId()',
   },
 })
 export class SlFormSummary implements AfterViewInit {
+  protected readonly writtenLabelledBy = injectWritten('aria-labelledby');
   protected readonly form = inject(SlFormOwner);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
