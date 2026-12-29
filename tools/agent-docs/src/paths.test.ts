@@ -1,10 +1,16 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  symlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildDocs } from './build.ts';
 import { DOCS_DIR, type Binding } from './types.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
@@ -28,16 +34,16 @@ function markdown(dir: string): string[] {
 }
 
 /**
- * The docs are installed where an application installs them, so the snippet
+ * The built docs are linked where an application installs them, so the snippet
  * resolves against the directory that holds `node_modules` — the base its
  * first sentence states — and every other file against its own directory.
  */
 describe.each<Binding>(['react', 'angular'])('the paths the %s docs name', (binding) => {
-  it('resolve from the stated base in the snippet, and from the file itself everywhere else', async () => {
+  it('resolve from the stated base in the snippet, and from the file itself everywhere else', () => {
     const app = mkdtempSync(join(tmpdir(), 'app-'));
     const docs = join(app, DOCS_DIR[binding]);
     mkdirSync(dirname(docs), { recursive: true });
-    await buildDocs({ binding, root, out: docs });
+    symlinkSync(join(root, 'packages', binding, 'dist/docs'), docs);
 
     const snippet = readFileSync(join(docs, 'AGENTS.snippet.md'), 'utf8');
     expect(snippet.split('\n').find((line) => line.trim() !== '' && !line.startsWith('#'))).toMatch(

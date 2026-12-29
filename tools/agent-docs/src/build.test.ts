@@ -152,8 +152,8 @@ describe('nonEnglishProse', () => {
 
 describe('buildDocs', () => {
   it('writes one Markdown and one JSON file per contract, the index and the snippet, identically twice', async () => {
-    const { out: a, result } = await docsOf('react');
-    const { out: b } = await freshDocs('react');
+    const a = docsOf('react');
+    const { out: b, result } = await generatedAgain();
 
     // The directories (guidelines/, skills/) have their own test below.
     const files = readdirSync(a, { withFileTypes: true })
@@ -175,13 +175,15 @@ describe('buildDocs', () => {
         .sort(),
     ).toEqual(files.sort());
     for (const file of files) {
-      expect(readFileSync(join(b, file), 'utf8'), file).toBe(readFileSync(join(a, file), 'utf8'));
+      expect(readFileSync(join(b, file), 'utf8'), `${file}: ${STALE}`).toBe(
+        readFileSync(join(a, file), 'utf8'),
+      );
     }
   });
   it.each(['react', 'angular'] as const)(
     'names every export of every %s family on its page',
-    async (binding) => {
-      const { out } = await docsOf(binding);
+    (binding) => {
+      const out = docsOf(binding);
       const surface = readSurface(PACKAGE_DIR(root, binding));
 
       const missing = contracts.flatMap((family) => {
@@ -198,8 +200,8 @@ describe('buildDocs', () => {
   );
   it.each(['react', 'angular'] as const)(
     'says what every prop of every %s family is for, on its page or on the one it links',
-    async (binding) => {
-      const { out } = await docsOf(binding);
+    (binding) => {
+      const out = docsOf(binding);
       const pages = new Map(contracts.map((family) => [family, pageOf(out, family)]));
 
       const undescribed = [...pages].flatMap(([family, page]) => [
@@ -213,8 +215,8 @@ describe('buildDocs', () => {
     },
   );
 
-  it('names the utilities, the foundations and the choosing guide in the index and the snippet', async () => {
-    const { out } = await docsOf('react');
+  it('names the utilities, the foundations and the choosing guide in the index and the snippet', () => {
+    const out = docsOf('react');
     const [index, snippet] = ['index.md', 'AGENTS.snippet.md'].map((file) =>
       readFileSync(join(out, file), 'utf8'),
     );
@@ -233,17 +235,17 @@ describe('buildDocs', () => {
     for (const { name } of loadFoundations(root, 'react'))
       expect(index).toContain(`./foundations/${name}.md`);
   });
-  it('tells a React agent that a router link is drawn only through a family render prop', async () => {
-    const { out } = await docsOf('react');
+  it('tells a React agent that a router link is drawn only through a family render prop', () => {
+    const out = docsOf('react');
 
     expect(readFileSync(join(out, 'AGENTS.snippet.md'), 'utf8')).toContain(
       "A router's link is never drawn on its own, only as what a family's `render` returns: `Link` for a link.",
     );
   });
   it('writes the guidelines and the skills, identically twice, the same text in both bindings but the package', async () => {
-    const { out: react } = await docsOf('react');
-    const { out: again } = await freshDocs('react');
-    const { out: angular } = await docsOf('angular');
+    const react = docsOf('react');
+    const { out: again } = await generatedAgain();
+    const angular = docsOf('angular');
 
     const content = loadContent(root);
     const guidelines = [
@@ -260,7 +262,7 @@ describe('buildDocs', () => {
     const files = [...guidelines.map((file) => `guidelines/${file}`), ...skills];
     for (const file of files) {
       const a = readFileSync(join(react, file), 'utf8');
-      expect(readFileSync(join(again, file), 'utf8'), file).toBe(a);
+      expect(readFileSync(join(again, file), 'utf8'), `${file}: ${STALE}`).toBe(a);
       const b = readFileSync(join(angular, file), 'utf8');
       expect(
         b
@@ -303,8 +305,12 @@ describe('the reference docs of every family', () => {
   );
 });
 
-/** One build of each binding, shared by the tests that only read it. */
-const built = new Map<Binding, ReturnType<typeof freshDocs>>();
+/** What a difference between the two generations means. */
+const STALE =
+  'the generation is not repeatable, or packages/react/dist/docs is older than its sources (pnpm build)';
+
+/** The second generation of the React docs, shared by the tests that compare it with the first. */
+let again: Promise<{ out: string; result: BuildResult }> | undefined;
 
 /** The text of a family's page and of the files it moves its long sections to. */
 function pageOf(out: string, family: string): string {
@@ -328,17 +334,16 @@ function linkedProps(page: string): { from: string; prop: string }[] {
   );
 }
 
-function docsOf(binding: Binding): ReturnType<typeof freshDocs> {
-  const docs = built.get(binding) ?? freshDocs(binding);
-  built.set(binding, docs);
-
-  return docs;
+/** The docs the package build wrote: one generation compiles every example and takes most of a minute. */
+function docsOf(binding: Binding): string {
+  return join(root, 'packages', binding, 'dist/docs');
 }
 
-async function freshDocs(binding: Binding): Promise<{ out: string; result: BuildResult }> {
+function generatedAgain(): Promise<{ out: string; result: BuildResult }> {
   const out = mkdtempSync(join(tmpdir(), 'docs-'));
+  again ??= buildDocs({ binding: 'react', root, out }).then((result) => ({ out, result }));
 
-  return { out, result: await buildDocs({ binding, root, out }) };
+  return again;
 }
 
 /** A shell other families are built on has a contract and no reference. */
