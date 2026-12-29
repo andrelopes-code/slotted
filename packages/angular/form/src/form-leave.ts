@@ -1,5 +1,4 @@
 import { Injectable, inject, signal } from '@angular/core';
-import type { CanDeactivateFn } from '@angular/router';
 import { formChanges } from '@slotted/core/form';
 import type { FormChange, LeaveAttempt } from '@slotted/core/form';
 
@@ -107,6 +106,7 @@ export class SlFormLeaves {
 
 /**
  * A route's `canDeactivate` guard: a navigation away from a route whose
- * guarded form holds unsaved changes waits for the form's leave dialog.
+ * guarded form holds unsaved changes waits for the form's leave dialog. Its
+ * type names no router, so an application without one still compiles.
  */
-export const canLeaveForm: CanDeactivateFn<unknown> = () => inject(SlFormLeaves).confirm();
+export const canLeaveForm = (): boolean | Promise<boolean> => inject(SlFormLeaves).confirm();

@@ -85,3 +85,45 @@ test('reaches another entry point by its published path', () => {
     );
   }
 });
+
+/**
+ * The consumer's package manager installs what the published manifest names and
+ * nothing else. A package that only the workspace installs resolves here and is
+ * missing there: a bundler stops at the import, and the compiler at a
+ * declaration that names it unless `skipLibCheck` hides it.
+ */
+test('imports only packages the published manifest installs', () => {
+  const manifest = JSON.parse(readFileSync(new URL('dist/package.json', packageRoot), 'utf8'));
+  const installed = new Set([
+    manifest.name,
+    ...Object.keys(manifest.dependencies ?? {}),
+    ...Object.keys(manifest.peerDependencies ?? {}),
+  ]);
+
+  const undeclared = ['fesm2022', 'types'].flatMap((directory) =>
+    readdirSync(new URL(`dist/${directory}`, packageRoot))
+      .filter((file) => /\.(?:mjs|d\.ts)$/.test(file))
+      .flatMap((file) =>
+        importedPackages(readFileSync(new URL(`dist/${directory}/${file}`, packageRoot), 'utf8'))
+          .filter((name) => !installed.has(name))
+          .map((name) => `${directory}/${file}: ${name}`),
+      ),
+  );
+
+  assert.deepEqual(undeclared, []);
+});
+
+const importedPackages = (source) =>
+  [
+    ...source.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm),
+    ...source.matchAll(/^\s*(?:import|export|\})[^'"\n]*\bfrom\s+['"]([^'"]+)['"]/gm),
+    ...source.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g),
+  ]
+    .map(([, specifier]) => specifier)
+    .filter((specifier) => !specifier.startsWith('.'))
+    .map((specifier) =>
+      specifier
+        .split('/')
+        .slice(0, specifier.startsWith('@') ? 2 : 1)
+        .join('/'),
+    );

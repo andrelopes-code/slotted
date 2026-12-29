@@ -16,10 +16,10 @@ pnpm add --save-exact @slotted/angular @slotted/core @slotted/theme @slotted/the
 
 ## Requirements
 
-| Binding            | Peer dependencies                                                   |
-| ------------------ | ------------------------------------------------------------------- |
-| `@slotted/react`   | `react` and `react-dom` `>=19.2.0 <20`                              |
-| `@slotted/angular` | `@angular/core`, `@angular/common`, `@angular/forms` `>=22.1.0 <23` |
+| Binding            | Peer dependencies                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `@slotted/react`   | `react` and `react-dom` `>=19.2.0 <20`                                                           |
+| `@slotted/angular` | `@angular/core`, `@angular/common`, `@angular/forms`, `@angular/platform-browser` `>=22.1.0 <23` |
 
 `@slotted/core` and `@slotted/theme` are peer dependencies of both bindings. The command above installs them as the application's own dependencies, because the application imports from them directly: the translation catalogs come from `@slotted/core`, and a custom theme is written with `@slotted/theme`.
 

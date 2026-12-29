@@ -10,7 +10,7 @@ This package is a `0.x` beta. Its public API changes between beta releases witho
 npm install @slotted/angular @slotted/core @slotted/theme @slotted/themes
 ```
 
-`@angular/core`, `@angular/common` and `@angular/forms` `>=22.1.0 <23` are peer dependencies. `@slotted/angular/chart` also requires `echarts` `^6.1.0`, and `@slotted/angular/phone-field` requires `libphonenumber-js` `^1.13.18`.
+`@angular/core`, `@angular/common`, `@angular/forms` and `@angular/platform-browser` `>=22.1.0 <23` are peer dependencies. `@slotted/angular/chart` also requires `echarts` `^6.1.0`, and `@slotted/angular/phone-field` requires `libphonenumber-js` `^1.13.18`.
 
 ## Use
 
