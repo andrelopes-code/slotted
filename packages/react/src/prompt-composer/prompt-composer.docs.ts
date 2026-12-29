@@ -388,6 +388,13 @@ export const REACT_PROMPT_COMPOSER_DOCS = {
         'Unstated rather than false, so the composer defers to its field. The native attribute on the textarea; the paperclip and the send leave the tab order with it',
       ],
       [
+        'disabled',
+        'boolean',
+        'from the composer',
+        'PromptComposerAttach, PromptComposerDictate, PromptComposerSubmit',
+        'Turns that button off while the rest of the composer stays available, for example the send while a file is still uploading. While an answer streams the send button stops it, and stays on.',
+      ],
+      [
         'readOnly',
         'boolean',
         'from the field, or false',

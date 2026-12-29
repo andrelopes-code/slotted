@@ -391,8 +391,8 @@ export const REACT_ATTACHMENT_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'Attachment',
-        'The trigger, every action and remove are refused.',
+        'Attachment, AttachmentTrigger, AttachmentAction, AttachmentRemove',
+        'On the attachment, the trigger, every action and remove are refused. On one of those buttons, that button alone.',
       ],
       [
         'onRemove',

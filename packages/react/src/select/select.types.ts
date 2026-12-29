@@ -226,7 +226,7 @@ export interface SelectTriggerRootProps extends HTMLAttributes<HTMLElement> {
 
 export interface SelectTriggerProps extends Omit<
   ComponentPropsWithRef<'button'>,
-  'children' | 'value'
+  'children' | 'disabled' | 'value'
 > {
   children?: ReactNode;
   /** Lands on the frame that draws the control, so a width given here sizes the control. */

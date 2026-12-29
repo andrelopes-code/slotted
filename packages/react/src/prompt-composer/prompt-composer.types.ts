@@ -141,7 +141,7 @@ export interface PromptComposerProps extends Omit<
  */
 export interface PromptComposerInputProps extends Omit<
   ComponentPropsWithRef<'textarea'>,
-  'defaultValue' | 'value'
+  'defaultValue' | 'disabled' | 'value'
 > {
   /** The most lines the value grows to before it scrolls. Defaults to 8. */
   maxRows?: number | undefined;

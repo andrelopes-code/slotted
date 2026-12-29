@@ -201,7 +201,7 @@ export interface ComboboxInputRootProps extends HTMLAttributes<HTMLElement> {
 
 export interface ComboboxInputProps extends Omit<
   ComponentPropsWithRef<'input'>,
-  'value' | 'defaultValue'
+  'defaultValue' | 'disabled' | 'value'
 > {
   ref?: Ref<HTMLInputElement>;
   /** Replaces the frame around the control, not the control itself. */

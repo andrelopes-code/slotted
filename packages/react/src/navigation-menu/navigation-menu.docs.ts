@@ -538,7 +538,7 @@ export const REACT_NAVIGATION_MENU_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'NavigationMenuItem, NavigationMenuLink',
+        'NavigationMenuItem, NavigationMenuTrigger, NavigationMenuLink',
         'The section never opens and its trigger takes the native attribute; a link keeps its href and refuses the press.',
       ],
       [

@@ -267,8 +267,13 @@ export function CollapsiblePanel({
  * panel is closed and `peek` is set, it opens the panel and names it through
  * `aria-controls`, as the header's trigger does.
  */
-export function CollapsibleMore({ onClick, render, ...nativeProps }: CollapsibleMoreProps) {
-  const { disabled, ids, open, peek, toggle } = useCollapsible();
+export function CollapsibleMore({
+  disabled,
+  onClick,
+  render,
+  ...nativeProps
+}: CollapsibleMoreProps) {
+  const { disabled: familyDisabled, ids, open, peek, toggle } = useCollapsible();
 
   if (open || peek === undefined) return null;
 
@@ -278,7 +283,7 @@ export function CollapsibleMore({ onClick, render, ...nativeProps }: Collapsible
     'aria-expanded': false as const,
     'data-collapsible-more': '',
     'data-part': 'more',
-    disabled,
+    disabled: disabled ?? familyDisabled,
     onClick: (event: MouseEvent<HTMLButtonElement>) => {
       onClick?.(event);
       if (!event.defaultPrevented) toggle(true, activationReason(event), event);

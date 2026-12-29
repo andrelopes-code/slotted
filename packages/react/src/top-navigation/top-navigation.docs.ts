@@ -750,8 +750,8 @@ export const REACT_TOP_NAVIGATION_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'TopNavigationItem',
-        'The row and everything in it refuse interaction; the link keeps its href and its name',
+        'TopNavigationItem, TopNavigationTrigger',
+        'The row and everything in it refuse interaction; the link keeps its href and its name. On the trigger, only the panel’s button is off.',
       ],
       [
         'current',

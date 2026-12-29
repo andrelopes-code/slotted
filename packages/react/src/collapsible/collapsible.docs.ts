@@ -405,8 +405,8 @@ export const REACT_COLLAPSIBLE_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'Collapsible',
-        'Reaches the trigger as the native attribute, which is also what stops the press. Unstated rather than false, so the disclosure defers to the Accordion around it.',
+        'Collapsible, CollapsibleTrigger, CollapsibleMore',
+        'Reaches the trigger as the native attribute, which is also what stops the press. Unstated rather than false, so the disclosure defers to the Accordion around it. On the trigger or on the “more” button, it turns off that button alone.',
       ],
       [
         'loading',

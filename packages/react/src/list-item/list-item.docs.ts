@@ -503,8 +503,8 @@ export const REACT_LIST_ITEM_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'ListItem',
-        'The row dims and refuses the activation. The attribute goes on the box, never on the li.',
+        'ListItem, ListItemButton',
+        'The row dims and refuses the activation. The attribute goes on the box, never on the li. On the button, it refuses the press and leaves the row as it is.',
       ],
       [
         'loading',

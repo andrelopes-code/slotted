@@ -324,8 +324,8 @@ export const REACT_STEPPER_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'Stepper.Step',
-        'Takes the header out of reach, in a linear flow or outside one',
+        'Stepper.Step, Stepper.Next, Stepper.Previous',
+        'Takes the header out of reach, in a linear flow or outside one. On the next or previous button, it turns that button off while the page is not ready to move.',
       ],
       [
         'loading',

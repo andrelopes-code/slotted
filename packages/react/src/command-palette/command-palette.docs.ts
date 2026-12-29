@@ -664,8 +664,8 @@ export const REACT_COMMAND_PALETTE_DOCS = {
         'disabled',
         'boolean',
         'false',
-        'CommandPalette',
-        'Disables the field, the trigger and the hotkey',
+        'CommandPalette, CommandPaletteTrigger',
+        'Disables the field, the trigger and the hotkey. On the trigger, that button alone',
       ],
       [
         'messages',

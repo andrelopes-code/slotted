@@ -213,7 +213,7 @@ export interface MultiSelectRootProps extends HTMLAttributes<HTMLElement> {
 
 export interface MultiSelectControlProps extends Omit<
   ComponentPropsWithRef<'input'>,
-  'value' | 'defaultValue'
+  'defaultValue' | 'disabled' | 'value'
 > {
   ref?: Ref<HTMLInputElement>;
   /** Replaces the frame around the control, not the input inside it. */
