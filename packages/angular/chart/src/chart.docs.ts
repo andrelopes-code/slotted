@@ -26,6 +26,7 @@ export const ANGULAR_CHART_TOKENS = chartTokens.map((name) => ({
 const imports: ReferenceImport = {
   source:
     "import { SlChart, SlChartActions, SlChartTooltip, provideChartDefaults, preloadChartEngine } from '@slotted/angular/chart';",
+  peer: 'echarts',
   selector: 'figure[slChart]',
   exportAs: 'slChart',
 };

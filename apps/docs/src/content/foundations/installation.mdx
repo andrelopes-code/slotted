@@ -23,6 +23,15 @@ pnpm add --save-exact @slotted/angular @slotted/core @slotted/theme @slotted/the
 
 `@slotted/core` and `@slotted/theme` are peer dependencies of both bindings. The command above installs them as the application's own dependencies, because the application imports from them directly: the translation catalogs come from `@slotted/core`, and a custom theme is written with `@slotted/theme`.
 
+Two families require a library of their own, an optional peer dependency of `@slotted/core`. An application that uses the family installs the library:
+
+| Family      | Library                        |
+| ----------- | ------------------------------ |
+| Chart       | `echarts` `^6.1.0`             |
+| Phone Field | `libphonenumber-js` `^1.13.18` |
+
+In React, these two families are imported from `@slotted/react/chart` and `@slotted/react/phone-field` only. The root entry `@slotted/react` leaves them out, so it loads without either library.
+
 ## What each package holds
 
 | Package            | Holds                                                                    | Imported by the application for                   |

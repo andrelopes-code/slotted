@@ -4,7 +4,7 @@ Framework-independent part of Slotted: collections, formatting, dates, currency,
 
 This package is a `0.x` beta. Its public API changes between beta releases without deprecation.
 
-An application installs it as a peer dependency of `@slotted/react` or `@slotted/angular`. `echarts` `^6.1.0` is an optional peer dependency, required only by `@slotted/core/chart-echarts`.
+An application installs it as a peer dependency of `@slotted/react` or `@slotted/angular`. Two optional peer dependencies serve one subpath each: `echarts` `^6.1.0` is required only by `@slotted/core/chart-echarts`, and `libphonenumber-js` `^1.13.18` only by `@slotted/core/phone`.
 
 ## License
 

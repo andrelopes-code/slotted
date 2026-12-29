@@ -61,9 +61,10 @@ function fragments(text: string): string[] {
 function listed(line: string): string[] | undefined {
   const names = new RegExp(`^${EXPORTS_TEXT.types}: (.+)\\.$`);
   const shared = /^Props of \[([a-z0-9-]+)\]\(\.\/\1\.md\) on (`[^`]+`): (.+)\.$/;
+  const peer = /^Requires (`[^`]+`), which the application installs\.$/;
   const exported = /^- (`[^`]+`)(?:, selector (`[^`]+`))? — (.+)$/;
 
-  return (names.exec(line) ?? shared.exec(line) ?? exported.exec(line))
+  return (names.exec(line) ?? shared.exec(line) ?? peer.exec(line) ?? exported.exec(line))
     ?.slice(1)
     .filter((part) => part !== undefined);
 }

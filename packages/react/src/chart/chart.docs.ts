@@ -26,6 +26,7 @@ export const REACT_CHART_TOKENS = chartTokens.map((name) => ({
 const imports: ReferenceImport = {
   source:
     "import { Chart, ChartDefaultsProvider, ChartTooltipContent, preloadChartEngine } from '@slotted/react/chart';",
+  peer: 'echarts',
 };
 
 const anatomy: AnatomyRow[] = [

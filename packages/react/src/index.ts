@@ -1,3 +1,5 @@
+/* `chart` and `phone-field` read an optional peer and stay on their subpaths: exported here,
+   they make every application install it (`optional-peers.verify.mjs`). */
 export * from './accordion';
 export * from './action-bar';
 export * from './action-sheet';
@@ -18,7 +20,6 @@ export * from './calendar';
 export * from './card';
 export * from './carousel';
 export * from './cascader';
-export * from './chart';
 export * from './checkbox';
 export * from './checkbox-group';
 export * from './clock';
@@ -83,7 +84,6 @@ export * from './otp-input';
 export * from './page';
 export * from './page-header';
 export * from './pagination';
-export * from './phone-field';
 export * from './popover';
 export * from './press-selection';
 export * from './relative-time';

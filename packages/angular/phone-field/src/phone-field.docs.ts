@@ -29,6 +29,7 @@ export const ANGULAR_PHONE_FIELD_TOKENS = (phoneFieldTokens as readonly string[]
 
 const imports: ReferenceImport = {
   source: "import { SlPhoneField } from '@slotted/angular/phone-field';",
+  peer: 'libphonenumber-js',
   selector: 'sl-phone-field',
 };
 

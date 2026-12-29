@@ -310,6 +310,19 @@ describe('renderFamily', () => {
     expect(renderFamily(fieldInput)).toEqual(renderFamily(fieldInput));
   });
 
+  it('names the optional peer an application installs to use the family', () => {
+    const field = fieldInput.docs['field']!;
+    const input = {
+      ...fieldInput,
+      docs: { field: { ...field, imports: { ...field.imports!, peer: 'echarts' } } },
+    };
+
+    const content = main(input);
+
+    expect(content).toContain('Requires `echarts`, which the application installs.');
+    expect(untraceableLines(content, collectStrings(input))).toEqual([]);
+  });
+
   it('writes the selector and the export name of an Angular member', () => {
     const angular = {
       ...fieldInput,

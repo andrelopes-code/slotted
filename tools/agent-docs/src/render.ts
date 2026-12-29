@@ -211,13 +211,18 @@ function axesSection(input: FamilyInput): string[] {
 function importSection(input: FamilyInput): string[] {
   const lines: string[] = [];
   const sources = new Set<string>();
+  const peers = new Set<string>();
   for (const [, docs] of members(input)) {
     if (docs.imports === undefined) continue;
     if (!sources.has(docs.imports.source)) {
       sources.add(docs.imports.source);
       lines.push(...fence(BINDING_LANGUAGE[input.binding], docs.imports.source), '');
     }
-    const { selector, exportAs } = docs.imports;
+    const { exportAs, peer, selector } = docs.imports;
+    if (peer !== undefined && !peers.has(peer)) {
+      peers.add(peer);
+      lines.push(`Requires ${code(peer)}, which the application installs.`, '');
+    }
     const facts = [
       selector === undefined ? null : `Selector: ${code(selector)}`,
       exportAs === undefined ? null : `exportAs: ${code(exportAs)}`,

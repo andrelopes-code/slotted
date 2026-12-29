@@ -29,6 +29,7 @@ export const REACT_PHONE_FIELD_TOKENS = (phoneFieldTokens as readonly string[]).
 
 const imports: ReferenceImport = {
   source: "import { PhoneField } from '@slotted/react/phone-field';",
+  peer: 'libphonenumber-js',
 };
 
 const anatomy: AnatomyRow[] = [

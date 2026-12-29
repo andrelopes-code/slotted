@@ -13,7 +13,7 @@ const framework = Astro.params['framework'] as Framework;
 const family = Astro.locals.family;
 if (!family) throw new Error('<Installation /> outside a family page');
 const reference = await familyReference(framework, family);
-const source = reference.members[0]?.imports?.source;
+const { peer, source } = reference.members[0]?.imports ?? {};
 
 const MEASURE = 72;
 function reflow(statement: string): string {
@@ -37,8 +37,8 @@ function reflow(statement: string): string {
 /* A source of several statements is reflowed one statement at a time. */
 const reflowAll = (code: string): string => code.split(/\n(?=import\b)/).map(reflow).join('\n');
 
-const install =
-  framework === 'react' ? 'pnpm add @slotted/react @slotted/core @slotted/theme @slotted/themes' : 'pnpm add @slotted/angular @slotted/core @slotted/theme @slotted/themes';
+const packages = `pnpm add @slotted/${framework} @slotted/core @slotted/theme @slotted/themes`;
+const install = peer ? `${packages}\npnpm add ${peer}` : packages;
 const familySheet = `@slotted/react/${family}/styles.css`;
 ---
 
@@ -51,6 +51,14 @@ const familySheet = `@slotted/react/${family}/styles.css`;
   <code>&lt;html&gt;</code> and, in React, the component stylesheet.
 </p>
 <Code code={install} lang="bash" />
+{
+  peer && (
+    <p>
+      This family requires <code>{peer}</code>, an optional peer dependency of{' '}
+      <code>@slotted/core</code>. An application that does not use the family leaves it out.
+    </p>
+  )
+}
 {source && <Code code={reflowAll(source)} lang={framework === 'react' ? 'tsx' : 'ts'} />}
 {
   framework === 'react' && (

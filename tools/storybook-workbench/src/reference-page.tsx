@@ -18,6 +18,8 @@ type StoryReference = NonNullable<ComponentProps<typeof Canvas>['of']>;
 export interface ReferenceImport {
   /** The import statement, verbatim. */
   source: string;
+  /** The optional peer dependency an application installs to use the family: `echarts`. */
+  peer?: string;
   /** Angular: the selector the component or directive matches. */
   selector?: string;
   /** Angular: the name a template reaches the instance by. */

@@ -10,7 +10,7 @@ This package is a `0.x` beta. Its public API changes between beta releases witho
 npm install @slotted/react @slotted/core @slotted/theme @slotted/themes
 ```
 
-`react` `>=19.2.0 <20` is a peer dependency.
+`react` `>=19.2.0 <20` is a peer dependency. `@slotted/react/chart` also requires `echarts` `^6.1.0`, and `@slotted/react/phone-field` requires `libphonenumber-js` `^1.13.18`; the root entry `@slotted/react` leaves these two families out.
 
 ## Use
 

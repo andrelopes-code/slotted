@@ -161,6 +161,12 @@ other families stand on. Justify it at the gate before writing it.
   hatch. The chart's model, keyboard, legend, tooltip and table are the
   library's own (`@slotted/core/chart`), so another engine is a new adapter,
   not a new contract. Decided with `chart` in wave 12.
+- **A family that reads an optional peer stays out of the root entry of
+  `@slotted/react`.** `chart` reads `echarts` and `phone-field` reads
+  `libphonenumber-js`; both are imported from their subpaths. A lazy `import()`
+  is not enough: a bundler still resolves the named imports of the chunk, and
+  the compiler the declarations. `packages/react/optional-peers.verify.mjs`
+  loads, bundles and typechecks the root entry without them on each build.
 - **A family that changes its own tracks with a container query needs two
   elements.** `container-type: inline-size` makes an element a query container
   for its descendants and not for itself, so a family whose query changes its
