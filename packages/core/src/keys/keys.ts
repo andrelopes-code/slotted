@@ -405,3 +405,29 @@ export function isEditableTarget(event: KeyboardEvent): boolean {
   if (tag === 'INPUT') return TEXT_INPUT_TYPES.has((target.type ?? '').toLowerCase());
   return false;
 }
+
+/** The names `aria-keyshortcuts` gives the modifiers: the `key` values of UI Events, in no language. */
+const ARIA_MODIFIERS: Readonly<Record<string, string>> = {
+  alt: 'Alt',
+  ctrl: 'Control',
+  meta: 'Meta',
+  shift: 'Shift',
+};
+
+/**
+ * A shortcut as `aria-keyshortcuts` states it. A sequence — `g` then `i` — has
+ * no syntax there, where a space means *or*, so it answers nothing.
+ */
+export function ariaShortcut(keys: string, platform: KbdPlatform): string | undefined {
+  const [step, ...rest] = parseShortcut(keys);
+  if (step === undefined || rest.length > 0) return undefined;
+
+  return step
+    .map((token) => {
+      const key = canonicalKey(token) ?? token;
+      if (key === 'mod') return platform === 'mac' ? 'Meta' : 'Control';
+
+      return ARIA_MODIFIERS[key] ?? `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+    })
+    .join('+');
+}

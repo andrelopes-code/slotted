@@ -4,7 +4,7 @@
   "ui": "form",
   "catalog": {
     "group": "Forms",
-    "summary": "Form with validation, error summary and submit."
+    "summary": "Validation, error summary and submit."
   },
   "rootElement": "form",
   "rootRole": null,

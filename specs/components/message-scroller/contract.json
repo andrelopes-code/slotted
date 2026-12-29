@@ -4,7 +4,7 @@
   "ui": "message-scroller",
   "catalog": {
     "group": "Data display",
-    "summary": "Scrolling log of messages that follows new ones."
+    "summary": "Message log that follows new messages."
   },
   "pattern": null,
   "patternAbsent": {

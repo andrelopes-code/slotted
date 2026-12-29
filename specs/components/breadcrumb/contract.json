@@ -4,7 +4,7 @@
   "ui": "breadcrumb",
   "catalog": {
     "group": "Navigation",
-    "summary": "Trail of links to the current page's ancestors."
+    "summary": "Links to the current page's ancestors."
   },
   "rootRole": "navigation",
   "currentValue": "page",

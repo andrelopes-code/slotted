@@ -40,6 +40,7 @@ import { ptBR as drag } from './pt-BR/drag';
 import { ptBR as drawer } from './pt-BR/drawer';
 import { ptBR as entityPicker } from './pt-BR/entity-picker';
 import { ptBR as eventCalendar } from './pt-BR/event-calendar';
+import { ptBR as fab } from './pt-BR/fab';
 import { ptBR as field } from './pt-BR/field';
 import { ptBR as floatingPanel } from './pt-BR/floating-panel';
 import { ptBR as filterBar } from './pt-BR/filter-bar';
@@ -138,6 +139,7 @@ export const PT_BR: SlottedMessages = {
   drawer,
   entityPicker,
   eventCalendar,
+  fab,
   field,
   floatingPanel,
   filterBar,

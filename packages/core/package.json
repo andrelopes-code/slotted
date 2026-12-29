@@ -104,6 +104,10 @@
       "types": "./dist/types/extent/index.d.ts",
       "import": "./dist/extent.js"
     },
+    "./fab": {
+      "types": "./dist/types/fab/index.d.ts",
+      "import": "./dist/fab.js"
+    },
     "./files": {
       "types": "./dist/types/files/index.d.ts",
       "import": "./dist/files.js"

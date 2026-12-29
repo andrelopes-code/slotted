@@ -25,6 +25,7 @@ export default defineConfig({
         'entity-picker': resolve(import.meta.dirname, 'src/entity-picker/index.ts'),
         'event-calendar': resolve(import.meta.dirname, 'src/event-calendar/index.ts'),
         extent: resolve(import.meta.dirname, 'src/extent/index.ts'),
+        fab: resolve(import.meta.dirname, 'src/fab/index.ts'),
         files: resolve(import.meta.dirname, 'src/files/index.ts'),
         filter: resolve(import.meta.dirname, 'src/filter/index.ts'),
         form: resolve(import.meta.dirname, 'src/form/index.ts'),

@@ -38,6 +38,7 @@ import * as dragModule from './messages/drag';
 import * as drawerModule from './messages/drawer';
 import * as entityPickerModule from './messages/entity-picker';
 import * as eventCalendarModule from './messages/event-calendar';
+import * as fabModule from './messages/fab';
 import * as fieldModule from './messages/field';
 import * as floatingPanelModule from './messages/floating-panel';
 import * as filterBarModule from './messages/filter-bar';
@@ -134,6 +135,7 @@ export type { DragMessages } from './messages/drag';
 export type { DrawerMessages } from './messages/drawer';
 export type { EntityPickerMessages } from './messages/entity-picker';
 export type { EventCalendarMessages } from './messages/event-calendar';
+export type { FabMessages } from './messages/fab';
 export type { FieldMessages } from './messages/field';
 export type { FloatingPanelMessages } from './messages/floating-panel';
 export type { FilterBarMessages } from './messages/filter-bar';
@@ -230,6 +232,7 @@ export { dragMessages } from './messages/drag';
 export { drawerMessages } from './messages/drawer';
 export { entityPickerMessages } from './messages/entity-picker';
 export { eventCalendarMessages } from './messages/event-calendar';
+export { fabMessages } from './messages/fab';
 export { fieldMessages } from './messages/field';
 export { floatingPanelMessages } from './messages/floating-panel';
 export { filterBarMessages } from './messages/filter-bar';
@@ -328,6 +331,7 @@ export interface SlottedMessages {
   readonly drawer: drawerModule.DrawerMessages;
   readonly entityPicker: entityPickerModule.EntityPickerMessages;
   readonly eventCalendar: eventCalendarModule.EventCalendarMessages;
+  readonly fab: fabModule.FabMessages;
   readonly field: fieldModule.FieldMessages;
   readonly floatingPanel: floatingPanelModule.FloatingPanelMessages;
   readonly filterBar: filterBarModule.FilterBarMessages;
@@ -427,6 +431,7 @@ export const EN_US: SlottedMessages = {
   drawer: drawerModule.en,
   entityPicker: entityPickerModule.en,
   eventCalendar: eventCalendarModule.en,
+  fab: fabModule.en,
   field: fieldModule.en,
   floatingPanel: floatingPanelModule.en,
   filterBar: filterBarModule.en,

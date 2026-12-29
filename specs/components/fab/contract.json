@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 5,
+  "family": "fab",
+  "ui": "fab",
+  "catalog": {
+    "group": "Actions",
+    "summary": "The main action, floating in a corner."
+  },
+  "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+  "patternStatus": "The pattern applies when the button opens actions. Alone it is a button, or a link through render",
+  "composes": ["badge", "icon", "kbd", "progress-indicator", "tooltip"],
+  "element": {
+    "root": "div",
+    "button": "button | a",
+    "icon": "span",
+    "label": "span",
+    "badge": "span",
+    "actions": "div",
+    "action": "button | a",
+    "scrim": "div",
+    "group": "div",
+    "back-to-top": "button",
+    "reason": "The root is a line of no height at the edge the placement names, and what floats stands on it: the page keeps its presses everywhere the button is not. Each action is a menuitem of the menu the button opens"
+  },
+  "anatomy": {
+    "root": "the line the button stands on. It holds the placement, the look, the open state and the scroll the family answers",
+    "stack": "what stands on the line and moves as one: under a drag, over a toast, over the keyboard",
+    "button": "the action, or what opens the actions",
+    "icon": "the mark. It turns into the loader while loading, into a check at the end of a progress and into a cross while the actions are open",
+    "face": "what an icon or a label shows. A second one lies over it while the content changes",
+    "label": "one to three words that start with a verb. It is the accessible name, seen or folded",
+    "badge": "a count or a dot on the shoulder of the button, read after the label",
+    "ring": "the outline of the button, drawn as far as the progress goes: it follows a circle, a pill and a rounded square alike",
+    "actions": "two to six actions that open from the button",
+    "action": "one action: a circle with its icon, centered on the folded button, and its label on a tag beside it, or over it in a row",
+    "scrim": "what dims the page while the actions are open",
+    "group": "two to five buttons joined on one surface, each with its label under the icon",
+    "back-to-top": "a small button that comes once the reader is far from the top, with a ring that says how much was read"
+  },
+  "name": {
+    "source": "the label, or an aria-label where there is no label",
+    "folded": "a label that is folded away stays the accessible name, and a tooltip shows it on hover, on focus and after a long press",
+    "missing": "neither one is an error in development",
+    "badge": "the badge follows the label in the DOM, so the name reads label, count, unit"
+  },
+  "position": {
+    "fixed": "the default: a corner of the viewport, wherever the family is written",
+    "sticky": "a corner of the scroller around it: a pane, a split view. It is written as a child of the scroller, first or last",
+    "reason": "Every surveyed implementation is fixed to the viewport, and a list beside a detail then has its button over the detail"
+  },
+  "extended": {
+    "auto": "the label is seen at the top of the page, folds away while the reader scrolls down and is back once they scroll up. A press of the actions folds it too, so the cross stands in the column of their icons",
+    "true": "the label is always seen",
+    "false": "the label is never seen, and the tooltip shows it",
+    "reason": "Material folds its extended button the same way. The label is one word in the document in the three cases, so nobody writes the name twice"
+  },
+  "hideOnScroll": {
+    "rule": "16 pixels down and the button leaves, 16 pixels up and it is back, the reading tab-bar and page-header take",
+    "rest": "it is back once the scroll has rested for revealDelay, 600 milliseconds",
+    "whole": "it leaves by the edge it stands at as it is, solid and at its full width, and comes back the same: extended auto folds nothing on a button that leaves, because one scroll has one answer",
+    "focus": "a focus the reader sees holds it, and focus moving in brings it back",
+    "reason": "A list whose last column is a control needs the corner while it is read"
+  },
+  "avoids": {
+    "tab-bar": "the root stands above --slotted-tab-bar-block-size, with no prop",
+    "toast": "the button rises over a toast that stands at the bottom under it, and comes back down as the toast leaves",
+    "keyboard": "the button rises over the virtual keyboard"
+  },
+  "published": {
+    "--slotted-fab-clearance": "the room the button takes at the bottom of its scroller, from the edge to the air above it, written on that scroller, or on the document element when the page itself scrolls. A list ends with it as padding, so its last row is never under the button. useFabClearance and injectFabClearance give the same number to a list that needs it in pixels"
+  },
+  "menu": {
+    "role": "menu",
+    "itemRole": "menuitem",
+    "button": ["aria-haspopup", "aria-expanded", "aria-controls"],
+    "name": "the button's own label",
+    "count": "two to six. A seventh is reported in development: a list that long is navigation, and belongs to a sheet",
+    "order": "the actions read from the top, or from the start, as they are written, wherever the button stands",
+    "focus": "the first action from Enter, Space and ArrowDown and the last one from ArrowUp, as the pattern asks. From a finger the menu itself takes it, so no action stands chosen under it",
+    "label": "always seen: beside the icon in a column, over it in a row, and under it at the top edge. A label in a tooltip is read by nobody on a phone",
+    "direction": "up, down, start or end. Without one the actions open away from the edge the button stands at"
+  },
+  "movable": {
+    "places": ["top-start", "center-start", "bottom-start", "top-end", "center-end", "bottom-end"],
+    "rule": "a drag of 8 pixels or more takes the button along, inside its six places: never off the screen, nor behind a header. A finger catches it on its way too. Let go, it goes on to the place nearest to where its speed would take it",
+    "state": "the place is the placement, so an application keeps it as one word and it survives a turn of the phone",
+    "alternative": "the arrow keys move it one place, and placement lets the application offer the same from an action (WCAG 2.5.7)",
+    "name": "movable and not draggable, which is an attribute of every element"
+  },
+  "progress": {
+    "ring": "0 to 100 on the outline of the button, at an even pace whatever the steps of the reports. The button keeps its place and refuses a press",
+    "turning": "the line goes around the outline as it grows: its length says how much is done, and its turning that the work goes on while no report comes. With reduced motion it grows from the top and does not turn",
+    "complete": "at 100 the outline closes and goes, a check takes the place of the mark and the tone is success for 1.8 seconds, and onComplete is called. Work that begins again meanwhile is drawn from the start",
+    "announced": "every quarter and at the end, politely"
+  },
+  "swap": "another icon or another label takes the place of the one that was there: what was there leaves first and what comes follows it from the same place, so no word is seen through another, and the width goes with them from the first frame. Changed again half-way, it goes on from where it is. The button is one element all along, so an application that changes screens under it changes what is in it",
+  "motion": {
+    "rule": "position, opacity and measure, and no scale: a button that grows and shrinks under a finger reads as a toy, and blurs its own mark",
+    "press": "the shade of the press, from the point of the touch, and the shadow drawn in",
+    "stagger": { "enter": 35, "exit": 20, "unit": "ms" },
+    "one": "one spring moves the width, the mark and the actions: an opening is one movement. The words leave while the spring is slow to start, and come back once the width has opened",
+    "turn": "the mark and the cross turn three eighths the same way, so a plus reads as one mark that turns",
+    "reduced": "places change at once and opacity still fades"
+  },
+  "haptics": "8 milliseconds as the actions open, as a progress ends and as a drag lands, where the platform vibrates",
+  "keyboard": [
+    {
+      "key": "Tab",
+      "effect": "moves to the button. In the open menu it closes the menu with the reason blur and moves on",
+      "focus": "the next element of the page",
+      "source": "pattern"
+    },
+    {
+      "key": "Enter",
+      "effect": "runs the button; opens its actions; runs the focused action and closes the menu",
+      "focus": "the first action; the button once an action ran",
+      "source": "pattern"
+    },
+    {
+      "key": "Space",
+      "effect": "as Enter",
+      "focus": "as Enter",
+      "source": "pattern"
+    },
+    {
+      "key": "ArrowDown",
+      "effect": "opens the actions; moves to the next one, wrapping at the end. In a row ArrowRight does, mirrored in RTL",
+      "focus": "the first action; the next one",
+      "source": "pattern"
+    },
+    {
+      "key": "ArrowUp",
+      "effect": "opens the actions at the last one; moves to the previous one. In a row ArrowLeft does, mirrored in RTL",
+      "focus": "the last action; the previous one",
+      "source": "pattern"
+    },
+    {
+      "key": "Home",
+      "effect": "moves to the first action",
+      "focus": "the first action",
+      "source": "pattern"
+    },
+    {
+      "key": "End",
+      "effect": "moves to the last action",
+      "focus": "the last action",
+      "source": "pattern"
+    },
+    {
+      "key": "Escape",
+      "effect": "closes the actions with the reason escape; during a drag, puts the button back",
+      "focus": "the button",
+      "source": "pattern"
+    },
+    {
+      "key": "ArrowLeft, ArrowRight, ArrowUp, ArrowDown on a movable button",
+      "effect": "moves the button one place that way. With actions, ArrowUp and ArrowDown open them instead",
+      "focus": "unchanged",
+      "source": "family"
+    }
+  ],
+  "messages": ["backToTop", "complete", "loading", "progress"],
+  "declined": {
+    "containerTransform": {
+      "reason": "Material grows the button into the screen it opens. On a phone the button becomes the whole screen and the gesture is lost, and it needs the two screens in one tree; a view transition of the application's own names both ends"
+    },
+    "centerDocked": {
+      "reason": "A button seated in a notch of the bar depends on the shape of one bar. It stands above the bar here, and tab-bar refuses an action among destinations"
+    },
+    "tooltipProp": {
+      "deferTo": "tooltip",
+      "reason": "Ant and MUI take the words of the hint as a prop. The label is already written and is what the hint shows; an application that wants other words wraps the button in a Tooltip and turns this one off"
+    },
+    "motionProp": {
+      "reason": "The prototype takes motion per button. Reduced motion is a setting of the person, read by the theme for every family at once"
+    },
+    "shortcutListener": {
+      "deferTo": "kbd",
+      "reason": "shortcut is shown in the tooltip and written to aria-keyshortcuts. The application listens, because it alone knows what else the key does, as menu's items have it"
+    },
+    "moreThanOne": {
+      "reason": "Two buttons in two corners compete for the one main action of a screen. The one that takes the reader back to the top stands above the main one, in the tone of the surface"
+    }
+  },
+  "axes": {
+    "size": ["sm", "md", "lg"],
+    "tone": ["accent", "secondary", "surface"],
+    "shape": ["full", "rounded"],
+    "placement": [
+      "top-start",
+      "top-center",
+      "top-end",
+      "center-start",
+      "center-center",
+      "center-end",
+      "bottom-start",
+      "bottom-center",
+      "bottom-end"
+    ],
+    "position": ["fixed", "sticky"],
+    "extended": ["auto", true, false],
+    "hideOnScroll": [false, true]
+  },
+  "resolution": {
+    "size": ["prop", "defaults", "md"],
+    "tone": ["prop", "defaults", "accent"],
+    "shape": ["prop", "defaults", "full"],
+    "placement": ["prop", "defaults", "bottom-end"],
+    "position": ["prop", "defaults", "fixed"],
+    "extended": ["prop", "defaults", "auto"],
+    "hideOnScroll": ["prop", "defaults", false],
+    "haptics": ["prop", "defaults", true]
+  },
+  "provides": {
+    "fabDefaults": [
+      "size",
+      "tone",
+      "shape",
+      "placement",
+      "position",
+      "extended",
+      "hideOnScroll",
+      "haptics"
+    ]
+  },
+  "stateModel": {
+    "open": {
+      "controlled": "open",
+      "uncontrolled": "defaultOpen",
+      "request": "onOpenChange",
+      "reasons": [
+        "pointer",
+        "keyboard",
+        "select",
+        "escape",
+        "outsidePress",
+        "back",
+        "blur",
+        "programmatic"
+      ]
+    },
+    "layout": {
+      "controlled": "placement",
+      "uncontrolled": "defaultPlacement",
+      "request": "onPlacementChange",
+      "reasons": ["pointer", "keyboard"]
+    }
+  },
+  "stateAttributes": {
+    "open": "data-open",
+    "loading": "data-loading",
+    "disabled": "data-disabled"
+  },
+  "dataAttributes": {
+    "data-folded": "on the root: the label is away, because the reader scrolls down",
+    "data-concealed": "on the root: the reader scrolls down and hideOnScroll took the button away",
+    "data-hidden": "on the root: visible is false. The button is out of the tab order and of the accessibility tree",
+    "data-dragging": "on the root: a finger holds a movable button",
+    "data-complete": "on the button: a progress reached its end less than 1.8 seconds ago"
+  },
+  "members": {
+    "fab": {
+      "nativeElement": "div",
+      "defaults": {
+        "size": "md",
+        "tone": "accent",
+        "shape": "full",
+        "placement": "bottom-end",
+        "position": "fixed",
+        "extended": "auto",
+        "hideOnScroll": false
+      },
+      "capabilities": [
+        "open",
+        "layout",
+        "placement",
+        "appearance",
+        "size",
+        "shape",
+        "content",
+        "disabled",
+        "loading",
+        "wiring"
+      ],
+      "states": ["default", "hover", "active", "focus-visible", "open", "loading", "disabled"],
+      "parts": [
+        "root",
+        "stack",
+        "button",
+        "icon",
+        "face",
+        "label",
+        "badge",
+        "ring",
+        "actions",
+        "action",
+        "scrim",
+        "group",
+        "back-to-top"
+      ]
+    }
+  },
+  "scenarios": {
+    "fab": [
+      "basic",
+      "tasks",
+      "actions",
+      "directions",
+      "hide-on-scroll",
+      "visible",
+      "swap",
+      "progress",
+      "loading",
+      "badge",
+      "shortcut",
+      "movable",
+      "back-to-top",
+      "group",
+      "toast",
+      "clearance",
+      "pane",
+      "placements",
+      "sizes",
+      "tones",
+      "shapes",
+      "states",
+      "links",
+      "controlled",
+      "custom",
+      "defaults"
+    ]
+  }
+}

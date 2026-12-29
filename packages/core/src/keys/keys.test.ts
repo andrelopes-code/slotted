@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTranslator, keysMessages } from '../i18n';
 import { PT_BR } from '../i18n/locales/pt-BR';
 import {
+  ariaShortcut,
   canonicalKey,
   isEditableTarget,
   KBD_KEYS,
@@ -355,5 +356,16 @@ describe('isEditableTarget', () => {
     expect(isEditableTarget(target({ tagName: 'BUTTON' }))).toBe(false);
     expect(isEditableTarget(target({ tagName: 'INPUT', type: 'checkbox' }))).toBe(false);
     expect(isEditableTarget({ target: null } as unknown as KeyboardEvent)).toBe(false);
+  });
+});
+
+describe('ariaShortcut', () => {
+  it.each([
+    ['mod+n', 'mac', 'Meta+N'],
+    ['mod+n', 'other', 'Control+N'],
+    ['c', 'mac', 'C'],
+    ['g i', 'mac', undefined],
+  ] as const)('states %s on %s as %s', (keys, platform, expected) => {
+    expect(ariaShortcut(keys, platform)).toBe(expected);
   });
 });

@@ -4,7 +4,7 @@
   "ui": "sparkline",
   "catalog": {
     "group": "Data display",
-    "summary": "Word-sized graphics: a trend in a line or bars."
+    "summary": "Word-sized trend in a line or bars."
   },
   "axes": {
     "type": ["line", "bar"],

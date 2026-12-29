@@ -1,4 +1,5 @@
 export {
+  ariaShortcut,
   canonicalKey,
   isEditableTarget,
   KBD_KEYS,

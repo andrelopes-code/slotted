@@ -1,5 +1,7 @@
 export { DEFAULT_TOAST_DURATION, DEFAULT_TOAST_LIMIT, createToastStore } from './toast';
 export { focusAfterToasts } from './focus-after';
+export { observeToastFeet, standAtFoot, toastFeet } from './foot';
+export type { ToastFoot } from './foot';
 export { observeToastPile, pileIndices } from './pile';
 export {
   attachToastSwipe,

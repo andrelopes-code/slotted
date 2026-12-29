@@ -15,6 +15,8 @@
  * step; a column laid out in flow moved them by a whole height in one frame.
  */
 
+import { standAtFoot } from './foot';
+
 /** The four values the stylesheet reads, one per message and two for the region. */
 const HEIGHT = '--slotted-toast-height';
 const OFFSET = '--slotted-toast-stack-offset';
@@ -49,7 +51,7 @@ export function observeToastPile(region: HTMLElement, leaving: readonly boolean[
     const items = [...list.querySelectorAll<HTMLElement>('[data-part="item"]')];
     const gap = Number.parseFloat(view.getComputedStyle(list).rowGap) || 0;
     let offset = 0;
-    let front = true;
+    let front = 0;
 
     items.forEach((item, index) => {
       const height = naturalHeight(item);
@@ -57,22 +59,31 @@ export function observeToastPile(region: HTMLElement, leaving: readonly boolean[
       if (leaving[index] === true) return;
 
       item.style.setProperty(OFFSET, `${String(offset)}px`);
-      if (front) region.style.setProperty(FRONT, `${String(height)}px`);
-      front = false;
+      if (offset === 0) {
+        front = height;
+        region.style.setProperty(FRONT, `${String(height)}px`);
+      }
       offset += height + gap;
     });
 
     /* The open pile's whole height, so its gaps are the region's. */
-    region.style.setProperty(TOTAL, `${String(Math.max(0, offset - gap))}px`);
+    const total = Math.max(0, offset - gap);
+    region.style.setProperty(TOTAL, `${String(total)}px`);
+    /* An open pile is read over the page: what stands beside it keeps to the closed one's height. */
+    standAtFoot(region, region.getAttribute('data-stacking') === 'stack' ? front : total);
   };
+  const leave = () => standAtFoot(region, null);
 
   measure();
-  if (typeof view.ResizeObserver !== 'function') return () => undefined;
+  if (typeof view.ResizeObserver !== 'function') return leave;
 
   const observer = new view.ResizeObserver(measure);
   for (const item of list.querySelectorAll('[data-part="item"]')) observer.observe(item);
 
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    leave();
+  };
 }
 
 /**
