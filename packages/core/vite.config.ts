@@ -111,7 +111,6 @@ export default defineConfig({
       external: [
         /^@floating-ui\//,
         /^@maskito\//,
-        /^country-flag-icons(\/|$)/,
         /^echarts(\/|$)/,
         /^libphonenumber-js(\/|$)/,
         /^zrender(\/|$)/,

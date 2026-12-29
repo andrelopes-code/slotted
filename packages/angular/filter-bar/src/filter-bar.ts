@@ -1387,8 +1387,9 @@ interface PendingRule {
                     [disabled]="disabled()"
                     (click)="onValueSegment(chip, $event)"
                   >
-                    <span data-operator>{{ chip.operator }}</span
-                    ><span data-value>{{ chip.value }}</span>
+                    <span data-operator>{{ chip.operator }}</span><span data-value>{{
+                      chip.value
+                    }}</span>
                   </button>
                 } @else if (chip.field; as field) {
                   <ng-container
@@ -1406,8 +1407,9 @@ interface PendingRule {
                       [attr.title]="chip.valueTitle"
                       [disabled]="disabled()"
                     >
-                      <span data-operator>{{ chip.operator }}</span
-                      ><span data-value>{{ chip.value }}</span>
+                      <span data-operator>{{ chip.operator }}</span><span data-value>{{
+                        chip.value
+                      }}</span>
                     </button>
                     <ng-template slPopoverLayer>
                       <div slPopoverContent [attr.aria-label]="chip.label">

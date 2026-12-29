@@ -397,28 +397,23 @@
   },
   "devDependencies": {
     "@slotted/theme": "workspace:*",
-    "@types/node": "24.13.3",
-    "country-flag-icons": "1.6.20",
-    "echarts": "6.1.0",
-    "jsdom": "30.0.1",
-    "libphonenumber-js": "1.13.18",
-    "typescript": "6.0.3",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
+    "@types/node": "catalog:",
+    "echarts": "catalog:",
+    "jsdom": "catalog:",
+    "libphonenumber-js": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "dependencies": {
-    "@floating-ui/dom": "1.8.0",
-    "@maskito/core": "5.6.1"
+    "@floating-ui/dom": "^1.8.0",
+    "@maskito/core": "^5.6.1"
   },
   "peerDependencies": {
-    "country-flag-icons": "^1.6.20",
     "echarts": "^6.1.0",
     "libphonenumber-js": "^1.13.18"
   },
   "peerDependenciesMeta": {
-    "country-flag-icons": {
-      "optional": true
-    },
     "echarts": {
       "optional": true
     },

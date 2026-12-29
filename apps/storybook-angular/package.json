@@ -11,29 +11,29 @@
     "verify": "pnpm test && pnpm typecheck"
   },
   "dependencies": {
-    "@angular/common": "22.1.7",
-    "@angular/core": "22.1.7",
-    "@angular/platform-browser": "22.1.7",
-    "@angular/router": "22.1.7",
+    "@angular/common": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "@angular/router": "catalog:",
     "@slotted/angular": "workspace:*",
     "@slotted/core": "workspace:*",
     "@slotted/storybook-workbench": "workspace:*",
     "@slotted/themes": "workspace:*",
     "@slotted/theme": "workspace:*",
-    "rxjs": "7.8.2"
+    "rxjs": "catalog:"
   },
   "devDependencies": {
     "@compodoc/compodoc": "2.0.0",
-    "@storybook/addon-a11y": "10.5.10",
-    "@storybook/addon-docs": "10.5.10",
-    "@storybook/angular-vite": "10.5.10",
-    "@types/node": "24.13.3",
-    "@types/react": "19.2.18",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "storybook": "10.5.10",
-    "typescript": "6.0.3",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
+    "@storybook/addon-a11y": "catalog:",
+    "@storybook/addon-docs": "catalog:",
+    "@storybook/angular-vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "storybook": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

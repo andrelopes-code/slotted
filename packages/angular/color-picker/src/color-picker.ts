@@ -180,8 +180,10 @@ const optionalBoolean = (value: boolean | string | undefined) =>
         [disabled]="off()"
         [slMenuTriggerFor]="formats"
       >
-        <span data-part="format-label" data-part-format-label="">{{ resolvedFormat() }}</span
-        ><span slIcon><svg slGlyph name="chevron-down"></svg></span>
+        <span data-part="format-label" data-part-format-label="">{{ resolvedFormat() }}</span><span
+          slIcon
+          ><svg slGlyph name="chevron-down"></svg
+        ></span>
       </button>
       <sl-menu #formats>
         <sl-menu-radio-group

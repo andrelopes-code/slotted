@@ -124,8 +124,9 @@ export interface FilterBarSheetOpenRequest {
           @for (row of view().rows; track row.field.key) {
             @if (row.readOnly || readOnly()) {
               <div data-part="sheet-row" data-part-sheet-row="" data-readonly="">
-                <span data-part="sheet-label" data-part-sheet-label="">{{ row.field.label }}</span
-                >{{ ' '
+                <span data-part="sheet-label" data-part-sheet-label="">{{
+                  row.field.label
+                }}</span>{{ ' '
                 }}<span
                   data-part="sheet-value"
                   data-part-sheet-value=""
@@ -144,8 +145,9 @@ export interface FilterBarSheetOpenRequest {
                 [attr.data-field]="row.field.key"
                 (click)="screenChange.emit(row.field.key)"
               >
-                <span data-part="sheet-label" data-part-sheet-label="">{{ row.field.label }}</span
-                >{{ ' '
+                <span data-part="sheet-label" data-part-sheet-label="">{{
+                  row.field.label
+                }}</span>{{ ' '
                 }}<span
                   data-part="sheet-value"
                   data-part-sheet-value=""

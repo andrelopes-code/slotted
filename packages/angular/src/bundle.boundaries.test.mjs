@@ -41,7 +41,7 @@ const exportedClasses = (source) =>
     .filter((name) => /^Sl[A-Z]/.test(name ?? ''));
 
 const declaredClasses = (source) =>
-  [...source.matchAll(/^class (Sl[A-Za-z0-9_]*)/gm)].map(([, name]) => name);
+  [...source.matchAll(/^var (Sl\w*) = class\b/gm)].map(([, name]) => name);
 
 test('finds every published entry point', () => {
   assert.ok(entryPoints().length >= 4);
@@ -53,6 +53,11 @@ test('never compiles a second copy of another entry point’s class', () => {
   for (const { name, source } of points) {
     for (const exported of exportedClasses(source)) owner.set(exported, name);
   }
+
+  assert.ok(
+    points.some(({ source }) => declaredClasses(source).length > 0),
+    'the packager writes a class in a form `declaredClasses` does not read',
+  );
 
   const violations = [];
   for (const { name, source } of points) {
@@ -72,7 +77,7 @@ test('never compiles a second copy of another entry point’s class', () => {
 });
 
 test('reaches another entry point by its published path', () => {
-  const crossing = entryPoints().filter(({ source }) => source.includes("from '@slotted/angular/"));
+  const crossing = entryPoints().filter(({ source }) => source.includes('from "@slotted/angular/'));
   assert.ok(
     crossing.length > 0,
     'Input injects the Field; if nothing crosses an entry point any more, delete this test',
@@ -80,7 +85,7 @@ test('reaches another entry point by its published path', () => {
 
   for (const { name, source } of entryPoints()) {
     assert.ok(
-      !/from '\.\.\/[^']*\/src\//.test(source),
+      !/from "\.\.\/[^"]*\/src\//.test(source),
       `${name} reaches into another entry point's source`,
     );
   }

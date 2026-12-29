@@ -263,7 +263,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A label it cannot predict',
       source:
-        '<div slProgressBar label="Verificando assinaturas do pacote publicado" showValue [value]="47"></div>\n\n<div dir="rtl">\n  <div\n    slProgressCircle\n    label="جارٍ التحقق من التوقيعات"\n    locale="ar-EG"\n    showValue\n    [value]="47"\n  ></div>\n</div>',
+        '<div slProgressBar label="Verificando assinaturas do pacote publicado" showValue [value]="47"></div>\n\n<div dir="rtl">\n  <div slProgressCircle label="جارٍ التحقق من التوقيعات" locale="ar-EG" showValue [value]="47"></div>\n</div>',
     }),
   },
   {

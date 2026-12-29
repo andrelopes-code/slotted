@@ -67,6 +67,8 @@ describe('an indeterminate bar', () => {
     const before = Number(animation!.currentTime);
 
     block(500);
+    // Chromium 161 can stamp the first frame after a task with the time before it.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
     expect(Number(animation!.currentTime) - before).toBeGreaterThan(400);

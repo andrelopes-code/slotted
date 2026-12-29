@@ -53,7 +53,8 @@ describe('observeStuck', () => {
   });
 
   it('counts the parent’s padding in the content edge', () => {
-    root.style.paddingTop = '16px';
+    root.style.borderBlockStartWidth = '0';
+    root.style.paddingBlockStart = '16px';
     const changes: boolean[] = [];
     const stop = observeStuck(header, (stuck) => changes.push(stuck));
     flush();

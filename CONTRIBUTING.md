@@ -79,6 +79,25 @@ docs/       the law at the root; decisions/, product/, process/, history/, archi
 `docs/decisions/0002-repository-layout.md` records the rule; `docs/README.md`
 indexes every document.
 
+## Dependencies
+
+- `pnpm-workspace.yaml` holds one version for every dependency that two or more
+  manifests name, under `catalog:`. A manifest writes `catalog:`; a dependency
+  of one manifest keeps its exact version there.
+- A published package declares `dependencies` as `^` ranges, and the framework it
+  binds as a peer range. It declares every package its build output imports.
+- `lucide` and `lucide-react` move together. `pnpm generate:glyphs` runs in the
+  same change, and its diff is a change of drawings.
+- `.github/dependabot.yml` opens the updates every Monday, one pull request per
+  group. A version it ignores states the reason beside it.
+- pnpm refuses a version published less than a day ago. An exception is named in
+  `minimumReleaseAgeExclude` with its exact version, and removed once the version
+  is a day old.
+
+`pnpm test:release` checks the ranges, the workflows' permissions and that each
+action is named by commit. `pnpm --filter @slotted/angular test:bundle` and
+`@slotted/react`'s build check the imports.
+
 ## The beta channel
 
 `.registry/` holds one tarball per published package and an `index.json`. It

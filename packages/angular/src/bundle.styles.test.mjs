@@ -63,7 +63,7 @@ test('ships the family styles with encapsulation disabled', () => {
     const source = readFileSync(bundle, 'utf8');
     assert.match(source, /encapsulation: i0\.ViewEncapsulation\.None/, name);
     assert.doesNotMatch(source, /@layer slotted\.components\{:host/, name);
-    assert.match(source, /styles: \["[^\]]*?@layer slotted\.components\{/, name);
+    assert.match(source, /styles: \[\s*"[^\]]*?@layer slotted\.components\{/, name);
   }
 });
 
@@ -96,7 +96,7 @@ test('writes the identifier a rebuilt family is selected by', () => {
     assert.match(
       source,
       new RegExp(
-        `"data-ui": "${name}"|data-ui=\\\\?"${name}\\\\?"|setAttribute\\('data-ui', '${name}'\\)|SelectorKey\\([^,]+, 'ui', '${name}'\\)|\\?\\? '${name}'\\)?;`,
+        `"data-ui": "${name}"|data-ui=\\\\?"${name}\\\\?"|setAttribute\\("data-ui", "${name}"\\)|SelectorKey\\([^,]+, "ui", "${name}"\\)|\\?\\? "${name}"\\)?;`,
       ),
       `${name} renders no element carrying its own identifier`,
     );

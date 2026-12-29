@@ -87,3 +87,32 @@ test('the bindings name the workspace packages they import as peers', () => {
     );
   }
 });
+
+/**
+ * An exact runtime dependency installs a second copy beside the one the
+ * application already has, and holds a patched version back until the next
+ * Slotted release. The lockfile pins what this repository tests.
+ */
+test('a published package declares its runtime dependencies as ranges', () => {
+  const pinned = manifests()
+    .filter(isPublishable)
+    .flatMap(({ name, dependencies = {} }) =>
+      Object.entries(dependencies)
+        .filter(([, range]) => !range.startsWith('^'))
+        .map(([dependency, range]) => `${name} › ${dependency} ${range}`),
+    );
+
+  assert.deepEqual(pinned, []);
+});
+
+test('a published package with a command names the Node.js it runs on', () => {
+  const commands = manifests().filter((manifest) => isPublishable(manifest) && manifest.bin);
+
+  assert.deepEqual(
+    commands.map(({ name, engines }) => [name, engines?.node]),
+    [
+      ['@slotted/react', '>=22'],
+      ['@slotted/theme', '>=22'],
+    ],
+  );
+});
