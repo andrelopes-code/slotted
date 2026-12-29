@@ -52,6 +52,8 @@ function recordingSource(fail = false) {
     <sl-entity-picker
       #picker="slEntityPicker"
       aria-label="Owner"
+      name="owner"
+      form="review"
       searchDelay="0"
       [selectionMode]="mode()"
       [source]="source()"
@@ -218,6 +220,20 @@ describe('SlEntityPicker', () => {
     await settle(fixture);
     expect(fixture.componentInstance.requests[0]!.value).toEqual(['ana']);
     expect(fixture.componentInstance.requests[0]!.reason).toBe('remove');
+  });
+
+  it('submits one value per id to the form it names', async () => {
+    const form = document.createElement('form');
+    form.id = 'review';
+    document.body.append(form);
+
+    await mount((host) => {
+      host.mode.set('multiple');
+      host.initial.set(['ana', 'bruno']);
+    });
+
+    expect(new FormData(form).getAll('owner')).toEqual(['ana', 'bruno']);
+    form.remove();
   });
 
   it('refuses a record past max', async () => {

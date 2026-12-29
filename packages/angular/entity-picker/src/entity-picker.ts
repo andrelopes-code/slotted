@@ -199,7 +199,14 @@ function sameIds(a: readonly string[], b: readonly string[]) {
   return a.length === b.length && a.every((id, index) => id === b[index]);
 }
 
+/** Above this many options in one run, only the ones in view are drawn. */
+const VIRTUALIZE_FROM = 100;
+const ESTIMATED_ROW_HEIGHT = 48;
+const OVERSCAN = 6;
+
 /**
+ * A field that searches records on a server, such as people, and picks one or several.
+ *
  * A field that chooses records from a remote collection.
  *
  * The value is an id — or, with `selectionMode="multiple"`, an array of ids —
@@ -212,11 +219,6 @@ function sameIds(a: readonly string[], b: readonly string[]) {
  * whose records the popup lists first, and a scope stands in front of the
  * field, not above it.
  */
-/** Above this many options in one run, only the ones in view are drawn. */
-const VIRTUALIZE_FROM = 100;
-const ESTIMATED_ROW_HEIGHT = 48;
-const OVERSCAN = 6;
-
 @Component({
   selector: 'sl-entity-picker',
   standalone: true,
@@ -455,6 +457,12 @@ const OVERSCAN = 6;
         }
       </button>
     </div>
+
+    @if (name(); as submission) {
+      @for (id of chosen(); track id) {
+        <input type="hidden" [attr.name]="submission" [attr.form]="form() ?? null" [value]="id" />
+      }
+    }
 
     <ng-template #field_>
       <input
@@ -883,10 +891,13 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   >(undefined);
 
   readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  /** What the field shows while it is empty. */
   readonly placeholder = input<string>('');
   /** A picker searches names, which a dictionary underlines; on only when asked for. */
   readonly spellcheck = input(false, { transform: booleanAttribute });
+  /** The name the chosen keys are submitted under in a form. */
   readonly name = input<string | undefined>(undefined);
+  /** The id of the form the choice submits with, when the control stands outside it. */
   readonly form = input<string | undefined>(undefined);
   /** BCP 47, for the local filter and the mark. The language in force when absent. */
   readonly locale = input<string | undefined>(undefined);

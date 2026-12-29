@@ -318,7 +318,9 @@ export class SlTree implements SlTreeContext, ControlValueAccessor, Validator {
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
 
+  /** What a screen reader calls the tree when no visible label names it. */
   readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  /** The id of the element that names the tree. */
   readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
 
   /* ── The hierarchy, when the tree was handed one ─────────────────────── */
@@ -353,13 +355,11 @@ export class SlTree implements SlTreeContext, ControlValueAccessor, Validator {
   private readonly ids = inject(SlTreeIdFactory);
   private readonly t = injectMessages(treeMessages, this.messages);
   private readonly base = this.ids.next();
-  private readonly typeaheadHandle: TypeaheadHandle = createTypeahead({
-    timeout: this.defaults.typeaheadTimeout,
-  });
+  private typeaheadHandle: TypeaheadHandle | undefined;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.typeaheadHandle.destroy());
+    destroyRef.onDestroy(() => this.typeaheadHandle?.destroy());
 
     /**
      * The viewport is measured as soon as there is one, and again whenever it
@@ -1075,6 +1075,7 @@ export class SlTree implements SlTreeContext, ControlValueAccessor, Validator {
     }
 
     if (!this.typeahead() || !isPrintable(event.key) || event.ctrlKey || event.metaKey) return;
+    this.typeaheadHandle ??= createTypeahead({ timeout: this.typeaheadTimeout() });
     const match = this.typeaheadHandle.match(
       event.key,
       rows.map((candidate) => candidate.label),

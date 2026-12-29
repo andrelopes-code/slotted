@@ -76,6 +76,7 @@ const ROOTS: Entry[] = [
     [structure]="structure()"
     [navigateDisabled]="navigateDisabled()"
     [query]="query()"
+    [typeaheadTimeout]="typeaheadTimeout()"
     [(expandedKeys)]="expanded"
     [(value)]="value"
     [(activeKey)]="activeKey"
@@ -99,6 +100,7 @@ class Host {
   readonly structure = signal<'auto' | 'nested' | 'flat'>('auto');
   readonly navigateDisabled = signal(false);
   readonly query = signal<string | undefined>(undefined);
+  readonly typeaheadTimeout = signal(500);
   readonly loadingKey = signal<string | undefined>(undefined);
 
   readonly expanded = signal<readonly string[]>(['src', 'lib']);
@@ -270,6 +272,22 @@ describe('expansion', () => {
     fixture.detectChanges();
     type('ArrowRight');
     expect(host.expansions[0]?.reason).toBe('keyboard');
+  });
+});
+
+describe('typeahead', () => {
+  it('starts a new search after the silence its input states', () => {
+    const { fixture, type } = mount();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(10_000);
+    fixture.componentInstance.typeaheadTimeout.set(100);
+    fixture.detectChanges();
+
+    type('d');
+    clock.mockReturnValue(10_300);
+    type('l');
+
+    expect(fixture.componentInstance.activeKey()).toBe('lib');
+    clock.mockRestore();
   });
 });
 

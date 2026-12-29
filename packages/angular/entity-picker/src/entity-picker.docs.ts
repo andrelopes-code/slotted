@@ -719,6 +719,14 @@ export const ANGULAR_ENTITY_PICKER_DOCS = {
       ['required', 'boolean', 'false', 'sl-entity-picker', 'Reported by the Validator'],
       ['invalid', 'boolean', 'false', 'sl-entity-picker', 'Also from a field'],
       ['locale', 'string', '—', 'sl-entity-picker', 'BCP 47. The language in force when absent'],
+      ['name', 'string', '—', 'sl-entity-picker', 'One hidden input per id under this name'],
+      [
+        'form',
+        'string',
+        '—',
+        'sl-entity-picker',
+        'The id of the form the choice submits with, when the control stands outside it',
+      ],
       [
         'messages',
         'Partial<EntityPickerMessages>',

@@ -852,6 +852,13 @@ export const REACT_ENTITY_PICKER_DOCS = {
       ],
       ['name', 'string', '—', 'EntityPicker', 'One hidden input per id under this name'],
       [
+        'form',
+        'string',
+        '—',
+        'EntityPicker',
+        'The id of the form the choice submits with, when the control stands outside it',
+      ],
+      [
         'EntityPickerDefaultsProvider',
         '{ size, variant, media, overflow, openOn, searchDelay, minQueryLength, … }',
         '—',
