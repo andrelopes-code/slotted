@@ -145,6 +145,8 @@
     "./icon/tokens.json": "./src/icon/icon.tokens.json",
     "./image/image.css": "./src/image/image.css",
     "./image/tokens.json": "./src/image/image.tokens.json",
+    "./image-cropper/image-cropper.css": "./src/image-cropper/image-cropper.css",
+    "./image-cropper/tokens.json": "./src/image-cropper/image-cropper.tokens.json",
     "./import-export-center/import-export-center.css": "./src/import-export-center/import-export-center.css",
     "./import-export-center/tokens.json": "./src/import-export-center/import-export-center.tokens.json",
     "./inline-message/inline-message.css": "./src/inline-message/inline-message.css",

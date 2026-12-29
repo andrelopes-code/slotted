@@ -961,6 +961,13 @@ export const contract: TokenContract = {
       "root": true
     },
     {
+      "name": "--slotted-icon-flip-horizontal",
+      "layer": "primitive",
+      "axis": "base",
+      "type": "image",
+      "root": true
+    },
+    {
       "name": "--slotted-font-family-heading",
       "layer": "semantic",
       "axis": "base",
@@ -2532,6 +2539,7 @@ export type BaseToken =
   | '--slotted-icon-pencil'
   | '--slotted-icon-download'
   | '--slotted-icon-rotate-cw'
+  | '--slotted-icon-flip-horizontal'
   | '--slotted-font-family-heading'
   | '--slotted-control-font-family'
   | '--slotted-control-font-weight'
@@ -3856,6 +3864,17 @@ export type ComponentToken =
   | '--slotted-icon-size'
   | '--slotted-image-background'
   | '--slotted-image-border-width'
+  | '--slotted-image-cropper-edge'
+  | '--slotted-image-cropper-frame-radius'
+  | '--slotted-image-cropper-ground'
+  | '--slotted-image-cropper-inset'
+  | '--slotted-image-cropper-needle'
+  | '--slotted-image-cropper-preview-size'
+  | '--slotted-image-cropper-radius'
+  | '--slotted-image-cropper-shade'
+  | '--slotted-image-cropper-stage-max-size'
+  | '--slotted-image-cropper-stage-ratio'
+  | '--slotted-image-cropper-tick'
   | '--slotted-image-fallback-min-size'
   | '--slotted-image-glyph-size'
   | '--slotted-image-placeholder-background'
@@ -6312,6 +6331,17 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-icon-size",
   "--slotted-image-background",
   "--slotted-image-border-width",
+  "--slotted-image-cropper-edge",
+  "--slotted-image-cropper-frame-radius",
+  "--slotted-image-cropper-ground",
+  "--slotted-image-cropper-inset",
+  "--slotted-image-cropper-needle",
+  "--slotted-image-cropper-preview-size",
+  "--slotted-image-cropper-radius",
+  "--slotted-image-cropper-shade",
+  "--slotted-image-cropper-stage-max-size",
+  "--slotted-image-cropper-stage-ratio",
+  "--slotted-image-cropper-tick",
   "--slotted-image-fallback-min-size",
   "--slotted-image-glyph-size",
   "--slotted-image-placeholder-background",

@@ -70,5 +70,6 @@
   "--slotted-icon-check-check": { "icon": "check-check" },
   "--slotted-icon-pencil": { "icon": "pencil" },
   "--slotted-icon-download": { "icon": "download" },
-  "--slotted-icon-rotate-cw": { "icon": "rotate-cw" }
+  "--slotted-icon-rotate-cw": { "icon": "rotate-cw" },
+  "--slotted-icon-flip-horizontal": { "icon": "flip-horizontal-2" }
 }

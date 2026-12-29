@@ -363,6 +363,20 @@ export const RUNTIME_PROPERTY_PREFIXES = [
   '--slotted-navigation-menu-arrow-offset',
   '--slotted-navigation-menu-available-inline-size',
   /**
+   * `image-cropper` — the spot of the picture under the frame, how much of it the
+   * frame holds, the turn and the mirror, the ratio of the previews, and
+   * the reading of the ruler. Written by
+   * `packages/core/src/image-cropper` and by the bindings.
+   */
+  '--slotted-image-cropper-flip-x',
+  '--slotted-image-cropper-flip-y',
+  '--slotted-image-cropper-lean',
+  '--slotted-image-cropper-ratio',
+  '--slotted-image-cropper-rotation',
+  '--slotted-image-cropper-span',
+  '--slotted-image-cropper-x',
+  '--slotted-image-cropper-y',
+  /**
    * `media-viewer` — the box the picture takes at the current level and its
    * quarter turn, measured from the stage and the picture's own size by the
    * binding. The family also owns theme tokens under the same prefix, so each

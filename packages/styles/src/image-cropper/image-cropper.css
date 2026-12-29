@@ -1,0 +1,570 @@
+@layer slotted.components {
+  [data-ui-image-cropper] {
+    /*
+     * A photograph is judged on a dark ground in every scheme: a light veil
+     * washes it, and what is outside the frame then reads as disabled.
+     */
+    --_ground: var(--slotted-image-cropper-ground, rgb(15 16 20));
+    --_shade: var(--slotted-image-cropper-shade, rgb(15 16 20 / 0.66));
+    /* The veil thins while the picture moves: what is left out can be seen. */
+    --_shade-moving: color-mix(in srgb, var(--_shade) 62%, transparent);
+    /* The edge lies on a photograph in every scheme: white, with a dark hairline on both sides. */
+    --_edge: var(--slotted-image-cropper-edge, white);
+    --_hairline: rgb(0 0 0 / 0.28);
+    --_inset: var(--slotted-image-cropper-inset, var(--slotted-space-6, 1rem));
+    --_stage-ratio: var(--slotted-image-cropper-stage-ratio, 4 / 3);
+    --_stage-size: var(--slotted-image-cropper-stage-max-size, min(28rem, 70dvh));
+    --_hit: 1.5rem;
+    --_mark: 3px;
+    --_tick: var(--slotted-image-cropper-tick, 0.4375rem);
+
+    color: var(--slotted-text, CanvasText);
+    display: grid;
+    font-family: var(--slotted-font-family-sans, system-ui, sans-serif);
+    gap: var(--slotted-space-5, 0.75rem);
+    grid-template-columns: minmax(0, 1fr);
+    /* Everything under the stage ends where the stage ends. */
+    inline-size: min(100%, var(--_stage-size) * (var(--_stage-ratio)));
+    margin-inline: auto;
+    min-inline-size: 0;
+  }
+
+  @media (pointer: coarse) {
+    [data-ui-image-cropper] {
+      --_hit: 2.75rem;
+    }
+  }
+
+  /* ── The stage ────────────────────────────────────────────────────────── */
+
+  [data-ui-image-cropper] > [data-part-stage] {
+    aspect-ratio: var(--_stage-ratio);
+    background-color: var(--_ground);
+    border-radius: var(--slotted-image-cropper-radius, var(--slotted-radius-lg, 8px));
+    box-sizing: border-box;
+    contain: layout paint;
+    cursor: grab;
+    display: grid;
+    /* Stated, because a box with a ratio is not stretched by its grid. */
+    inline-size: 100%;
+    /* A narrow column gives a tall stage, so a square crop is not lost in it on a phone. */
+    min-block-size: min(23rem, 60dvh);
+    overflow: hidden;
+    padding: var(--_inset);
+    place-items: center;
+    position: relative;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  [data-ui-image-cropper][data-interacting] > [data-part-stage] {
+    cursor: grabbing;
+  }
+
+  /*
+   * The picture and the frame are placed by the controller, from the center of
+   * the stage: the picture by a transform on a layer of its own, the frame by a
+   * box on whole pixels. Neither has a transition here.
+   */
+  [data-ui-image-cropper] > [data-part-stage] > :is([data-part-picture], [data-part-viewport]) {
+    direction: ltr;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    opacity: 0;
+    position: absolute;
+    transition: opacity var(--slotted-duration-medium) var(--slotted-easing-standard, ease);
+  }
+
+  [data-ui-image-cropper][data-ready]
+    > [data-part-stage]
+    > :is([data-part-picture], [data-part-viewport]) {
+    opacity: 1;
+  }
+
+  [data-ui-image-cropper] [data-part-picture] {
+    display: block;
+    max-inline-size: none;
+    pointer-events: none;
+  }
+
+  [data-ui-image-cropper] > [data-part-stage] > [data-part-picture] {
+    will-change: transform;
+  }
+
+  /* ── The frame ────────────────────────────────────────────────────────── */
+
+  [data-ui-image-cropper] [data-part-frame] {
+    border-radius: var(--slotted-image-cropper-frame-radius, var(--slotted-radius-xs, 2px));
+    box-shadow:
+      inset 0 0 0 1px var(--_hairline),
+      0 0 0 var(--slotted-border-width-medium, 1.5px) var(--_edge),
+      0 0 0 calc(var(--slotted-border-width-medium, 1.5px) + 1px) var(--_hairline),
+      0 0 0 200vmax var(--_shade);
+    inset: 0;
+    outline: none;
+    position: absolute;
+    transition: box-shadow var(--slotted-duration-medium) var(--slotted-easing-standard, ease);
+  }
+
+  [data-ui-image-cropper][data-interacting] [data-part-frame] {
+    box-shadow:
+      inset 0 0 0 1px var(--_hairline),
+      0 0 0 var(--slotted-border-width-medium, 1.5px) var(--_edge),
+      0 0 0 calc(var(--slotted-border-width-medium, 1.5px) + 1px) var(--_hairline),
+      0 0 0 200vmax var(--_shade-moving);
+  }
+
+  [data-ui-image-cropper] [data-resizable] [data-part-frame] {
+    border-radius: 0;
+  }
+
+  [data-ui-image-cropper][data-shape='circle'] :is([data-part-frame], [data-part-preview]) {
+    border-radius: 50%;
+  }
+
+  [data-ui-image-cropper] [data-part-frame]:focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: calc(var(--slotted-focus-ring-offset, 2px) + 2px);
+  }
+
+  /* The thirds, drawn while the picture moves. */
+  [data-ui-image-cropper] [data-part-frame] > [data-part-grid] {
+    border-radius: inherit;
+    inset: 0;
+    opacity: 0;
+    overflow: hidden;
+    position: absolute;
+    transition: opacity var(--slotted-duration-medium) var(--slotted-easing-standard, ease);
+  }
+
+  [data-ui-image-cropper] [data-part-frame] > [data-part-grid]::before,
+  [data-ui-image-cropper] [data-part-frame] > [data-part-grid]::after {
+    border: 0 solid color-mix(in srgb, var(--_edge) 65%, transparent);
+    content: '';
+    filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.5));
+    position: absolute;
+  }
+
+  [data-ui-image-cropper] [data-part-frame] > [data-part-grid]::before {
+    border-inline-width: 1px;
+    inset: 0 33.333%;
+  }
+
+  [data-ui-image-cropper] [data-part-frame] > [data-part-grid]::after {
+    border-block-width: 1px;
+    inset: 33.333% 0;
+  }
+
+  [data-ui-image-cropper][data-interacting] [data-grid='auto'] [data-part-grid],
+  [data-ui-image-cropper] [data-grid='always'] [data-part-grid] {
+    opacity: 1;
+  }
+
+  /* ── The handles ──────────────────────────────────────────────────────── */
+
+  /* An edge is held anywhere along it; the mark in the middle says so. */
+  [data-ui-image-cropper] [data-part-handle] {
+    --_from: calc(var(--_hit) / 2);
+
+    inset: var(--_from);
+    outline: none;
+    position: absolute;
+  }
+
+  /* The marks stand outside the edge, so the line of the crop itself stays thin. */
+  [data-ui-image-cropper] [data-part-handle]::before {
+    background-color: var(--_edge);
+    border: var(--_mark-line, 0);
+    content: '';
+    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.55));
+    inset: 0;
+    margin: auto;
+    position: absolute;
+  }
+
+  [data-ui-image-cropper] :is([data-handle='n'], [data-handle='s']) {
+    block-size: var(--_hit);
+    cursor: ns-resize;
+  }
+
+  [data-ui-image-cropper] :is([data-handle='n'], [data-handle='s'])::before {
+    block-size: var(--_mark);
+    inline-size: min(1.5rem, 40%);
+  }
+
+  [data-ui-image-cropper] :is([data-handle='e'], [data-handle='w']) {
+    cursor: ew-resize;
+    inline-size: var(--_hit);
+  }
+
+  [data-ui-image-cropper] :is([data-handle='e'], [data-handle='w'])::before {
+    block-size: min(1.5rem, 40%);
+    inline-size: var(--_mark);
+  }
+
+  [data-ui-image-cropper] [data-handle^='n'] {
+    inset-block: calc(var(--_hit) / -2) auto;
+  }
+
+  [data-ui-image-cropper] [data-handle^='s'] {
+    inset-block: auto calc(var(--_hit) / -2);
+  }
+
+  [data-ui-image-cropper] [data-handle$='w'] {
+    inset-inline: calc(var(--_hit) / -2) auto;
+  }
+
+  [data-ui-image-cropper] [data-handle$='e'] {
+    inset-inline: auto calc(var(--_hit) / -2);
+  }
+
+  [data-ui-image-cropper] [data-handle='n']::before {
+    inset-block: auto 50%;
+  }
+
+  [data-ui-image-cropper] [data-handle='s']::before {
+    inset-block: 50% auto;
+  }
+
+  [data-ui-image-cropper] [data-handle='w']::before {
+    inset-inline: auto 50%;
+  }
+
+  [data-ui-image-cropper] [data-handle='e']::before {
+    inset-inline: 50% auto;
+  }
+
+  [data-ui-image-cropper]
+    :is([data-handle='nw'], [data-handle='ne'], [data-handle='sw'], [data-handle='se']) {
+    block-size: var(--_hit);
+    cursor: nwse-resize;
+    inline-size: var(--_hit);
+  }
+
+  [data-ui-image-cropper] :is([data-handle='ne'], [data-handle='sw']) {
+    cursor: nesw-resize;
+  }
+
+  /* A corner is a square laid around it: two arms and the point where they meet. */
+  [data-ui-image-cropper]
+    :is([data-handle='nw'], [data-handle='ne'], [data-handle='sw'], [data-handle='se'])::before {
+    --_near: calc(50% - var(--_mark));
+
+    background-color: transparent;
+    block-size: 1.125rem;
+    border: 0 solid var(--_edge);
+    inline-size: 1.125rem;
+    margin: 0;
+  }
+
+  [data-ui-image-cropper] :is([data-handle='nw'], [data-handle='ne'])::before {
+    border-block-start-width: var(--_mark);
+    inset-block: var(--_near) auto;
+  }
+
+  [data-ui-image-cropper] :is([data-handle='sw'], [data-handle='se'])::before {
+    border-block-end-width: var(--_mark);
+    inset-block: auto var(--_near);
+  }
+
+  [data-ui-image-cropper] :is([data-handle='nw'], [data-handle='sw'])::before {
+    border-inline-start-width: var(--_mark);
+    inset-inline: var(--_near) auto;
+  }
+
+  [data-ui-image-cropper] :is([data-handle='ne'], [data-handle='se'])::before {
+    border-inline-end-width: var(--_mark);
+    inset-inline: auto var(--_near);
+  }
+
+  [data-ui-image-cropper] [data-part-handle]:focus-visible::before {
+    outline: var(--slotted-focus-ring-width, 2px) solid
+      var(--slotted-focus-ring-color, currentColor);
+    outline-offset: var(--slotted-focus-ring-offset, 2px);
+  }
+
+  /* The size of a free crop, read where the eye is while it changes. */
+  [data-ui-image-cropper] [data-part-size] {
+    background-color: rgb(15 16 20 / 0.72);
+    border-radius: var(--slotted-radius-full, 999px);
+    color: white;
+    font-size: var(--slotted-font-size-xs, 0.75rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--slotted-font-weight-medium, 500);
+    inset-block-end: var(--slotted-space-4, 0.5rem);
+    inset-inline-start: 50%;
+    line-height: 1;
+    opacity: 0;
+    padding: var(--slotted-space-3, 0.375rem) var(--slotted-space-4, 0.5rem);
+    pointer-events: none;
+    position: absolute;
+    transition: opacity var(--slotted-duration-medium) var(--slotted-easing-standard, ease);
+    translate: -50%;
+    white-space: nowrap;
+  }
+
+  [data-ui-image-cropper][data-interacting] [data-part-size] {
+    opacity: 1;
+  }
+
+  /* ── Opening, and what did not open ───────────────────────────────────── */
+
+  [data-ui-image-cropper] > [data-part-stage] > [data-part-status] {
+    align-content: center;
+    color: rgb(255 255 255 / 0.78);
+    display: grid;
+    font-size: var(--slotted-font-size-sm, 0.8125rem);
+    gap: var(--slotted-space-4, 0.5rem);
+    grid-area: 1 / 1;
+    justify-items: center;
+    line-height: var(--slotted-line-height-sm, 1.45);
+    padding: var(--slotted-space-6, 1rem);
+    text-align: center;
+  }
+
+  [data-ui-image-cropper]:is([data-loading], [data-error], [data-disabled]) > [data-part-stage] {
+    cursor: default;
+  }
+
+  [data-ui-image-cropper][data-disabled]
+    > [data-part-stage]
+    > :is([data-part-picture], [data-part-viewport]) {
+    opacity: 0.5;
+  }
+
+  /* ── The controls ─────────────────────────────────────────────────────── */
+
+  /* The tools start where the picture starts, and the last control ends where it ends. */
+  [data-ui-image-cropper] > [data-part-controls] {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--slotted-space-2, 0.25rem);
+  }
+
+  [data-ui-image-cropper] [data-part-zoom] {
+    align-items: center;
+    column-gap: var(--slotted-space-4, 0.5rem);
+    display: grid;
+    flex: 1 1 11rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  /* The zoom is one control, and stands apart from the tools before it. */
+  [data-ui-image-cropper] [data-part-zoom]:not(:first-child) {
+    margin-inline-start: var(--slotted-space-5, 0.75rem);
+  }
+
+  [data-ui-image-cropper] [data-part-reset] {
+    margin-inline-start: auto;
+  }
+
+  /* One mirror is drawn; the vertical one is the same mark, a quarter turned. */
+  [data-ui-image-cropper] [data-part-flip][data-axis='vertical'] [data-part-glyph] {
+    rotate: 90deg;
+  }
+
+  /* ── The ruler ────────────────────────────────────────────────────────── */
+
+  /* A scale has one direction in every language: more is to the right. */
+  [data-ui-image-cropper] > [data-part-straighten] {
+    direction: ltr;
+    display: grid;
+    gap: var(--slotted-space-2, 0.25rem);
+    justify-items: center;
+    position: relative;
+  }
+
+  [data-ui-image-cropper] [data-part-straighten] > input {
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  [data-ui-image-cropper] [data-part-angle] {
+    color: var(--slotted-text-muted, GrayText);
+    font-size: var(--slotted-font-size-md, 0.875rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--slotted-font-weight-semibold, 600);
+    line-height: 1;
+    /* The sign of the degree hangs, so the number stands over the needle. */
+    padding-inline-start: 0.35em;
+    transition: color var(--slotted-duration-short) var(--slotted-easing-standard, ease);
+  }
+
+  [data-ui-image-cropper] [data-leaning] [data-part-angle] {
+    color: var(--slotted-text, CanvasText);
+  }
+
+  [data-ui-image-cropper] [data-part-ruler] {
+    --_level: var(--slotted-text-muted, GrayText);
+    --_needle: var(--slotted-image-cropper-needle, var(--slotted-tone-accent-solid, Highlight));
+
+    block-size: 2rem;
+    border-radius: var(--slotted-radius-md, 6px);
+    cursor: ew-resize;
+    inline-size: 100%;
+    overflow: hidden;
+    position: relative;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  [data-ui-image-cropper] input:focus-visible ~ [data-part-ruler] {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: calc(-1 * var(--slotted-focus-ring-width, 2px));
+  }
+
+  /* Ninety degrees, a mark on each and a longer one on every fifth. */
+  [data-ui-image-cropper] [data-part-scale] {
+    background:
+      repeating-linear-gradient(
+          to right,
+          var(--slotted-text-muted, GrayText) 0 1px,
+          transparent 1px calc(5 * var(--_tick))
+        )
+        0 50% / 100% 0.875rem no-repeat,
+      repeating-linear-gradient(
+          to right,
+          color-mix(in srgb, var(--slotted-text-muted, GrayText) 45%, transparent) 0 1px,
+          transparent 1px var(--_tick)
+        )
+        0 50% / 100% 0.5rem no-repeat;
+    block-size: 100%;
+    inline-size: calc(90 * var(--_tick) + 1px);
+    inset-block: 0;
+    inset-inline-start: 50%;
+    position: absolute;
+    transform: translateX(calc(-50% - var(--slotted-image-cropper-lean, 0) * var(--_tick)));
+  }
+
+  /* The level, which travels with the scale. */
+  [data-ui-image-cropper] [data-part-scale]::before {
+    background-color: var(--_level);
+    block-size: 0.25rem;
+    border-radius: 50%;
+    content: '';
+    inline-size: 0.25rem;
+    inset-block-start: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    position: absolute;
+  }
+
+  /* From the level to the needle: how far the picture leans, and to which side. */
+  [data-ui-image-cropper] [data-part-track]::after {
+    --_lean: var(--slotted-image-cropper-lean, 0);
+
+    background-color: var(--_needle);
+    block-size: 2px;
+    border-radius: 1px;
+    content: '';
+    inline-size: calc(max(var(--_lean), -1 * var(--_lean)) * var(--_tick));
+    inset-block-end: 2px;
+    inset-inline-start: calc(50% - max(var(--_lean), 0) * var(--_tick));
+    position: absolute;
+  }
+
+  [data-ui-image-cropper]:not([data-interacting]) :is([data-part-scale], [data-part-track]::after) {
+    transition: var(--slotted-duration-long) var(--slotted-easing-standard, ease-out);
+    transition-property: inline-size, inset-inline-start, transform;
+  }
+
+  /* The scale fades at both ends of the ruler, and the needle stands over it. */
+  [data-ui-image-cropper] [data-part-ruler] > [data-part-track] {
+    inset: 0;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent);
+    position: absolute;
+  }
+
+  [data-ui-image-cropper] [data-part-ruler]::after {
+    background-color: var(--_needle);
+    block-size: 1.25rem;
+    border-radius: 1px;
+    content: '';
+    inline-size: 2px;
+    inset: 0;
+    margin: auto;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  [data-ui-image-cropper][data-disabled] [data-part-straighten] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* ── The preview ──────────────────────────────────────────────────────── */
+
+  [data-ui-image-cropper] [data-part-preview] {
+    aspect-ratio: var(--slotted-image-cropper-ratio, 1);
+    background-color: var(--_ground);
+    border-radius: var(--slotted-radius-sm, 4px);
+    direction: ltr;
+    flex: none;
+    inline-size: var(--slotted-image-cropper-preview-size, 4rem);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* The same drawing in shares of the preview, whatever its size. */
+  [data-ui-image-cropper] [data-part-preview] > [data-part-picture] {
+    block-size: auto;
+    inline-size: 100%;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%) perspective(250rem)
+      rotateY(var(--slotted-image-cropper-flip-x, 0deg))
+      rotateX(var(--slotted-image-cropper-flip-y, 0deg))
+      rotate(var(--slotted-image-cropper-rotation, 0deg))
+      scale(calc(1 / var(--slotted-image-cropper-span, 1)))
+      translate(
+        calc(var(--slotted-image-cropper-x, 0) * -100%),
+        calc(var(--slotted-image-cropper-y, 0) * -100%)
+      );
+  }
+
+  [data-ui-image-cropper]:not([data-ready]) [data-part-preview] > [data-part-picture] {
+    visibility: hidden;
+  }
+
+  @media (forced-colors: active) {
+    /* A shadow is not drawn here: the edge of the frame becomes a line, and the marks a color. */
+    [data-ui-image-cropper] > [data-part-stage] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-ui-image-cropper] [data-part-frame] {
+      border: 2px solid Highlight;
+      inset: -2px;
+      outline: 1px solid Canvas;
+    }
+
+    [data-ui-image-cropper] [data-part-handle] {
+      --_edge: Highlight;
+      --_mark-line: 1px solid Canvas;
+
+      forced-color-adjust: none;
+    }
+
+    [data-ui-image-cropper] [data-part-ruler] {
+      --_needle: Highlight;
+    }
+
+    [data-ui-image-cropper] [data-part-scale] {
+      background: repeating-linear-gradient(
+          to right,
+          CanvasText 0 1px,
+          transparent 1px calc(5 * var(--_tick))
+        )
+        0 50% / 100% 0.875rem no-repeat;
+      forced-color-adjust: none;
+    }
+  }
+}
