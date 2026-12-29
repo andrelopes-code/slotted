@@ -45,6 +45,8 @@ Use `pnpm check` for the normal fast gate and `pnpm check:affected` for the gate
 
 Except for `pnpm format`, verification commands must not modify files.
 
+A check that runs after each task takes seconds. A new gate enters `pnpm check` only when it needs no build and ends before the slowest gate already there; anything longer or more elaborate belongs to CI. A skill or a plan asks for no build and no whole suite as a step of each task.
+
 ## Browser Automation
 
 Do not use Playwright for exploratory browsing, generic UI inspection, broad screenshot collection, or open-ended visual review. Browser automation is allowed only for a named deterministic scenario with explicit assertions and clear failure semantics.
@@ -59,9 +61,21 @@ An application built with Slotted reports what it meets as a GitHub issue labell
 - The commit that fixes a finding carries `Fixes #<n>` in its body, so the push to `main` closes the issue. A finding refused, or already answered by the published API, is closed with a comment that says why.
 - The consumer removes its workaround when it installs a release that contains the closing commit.
 
-## Agent Surface
+## What a Public Change Brings
 
-Most consumers write Slotted code through a coding agent that reads the documentation shipped in the package, and a capability that documentation does not name is not used. A change that adds, renames or removes an export, a prop, an input, a module, a token or an example is finished with the `agent-surface` skill: the shipped page names it and says what it is for.
+A change is public when it adds, renames or removes something an application can use or see: a family, an export, a prop, an input, a module, a token, an example, a word on the screen. Its plan lists every row below that applies, and the change is done when all of them are in it. None is a follow-up.
+
+| Brings                                       | Applies when                                   | Where the rule is                                        |
+| -------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| A verdict                                    | It starts from an issue                        | `triage` skill                                           |
+| The contract and its test, before the code   | A family, part, state, event or key changes    | `specs/components/<family>/`, `docs/state-and-events.md` |
+| Both bindings                                | Always, each idiomatic to its framework        | `.claude/skills/component/references/frameworks.md`      |
+| The words, in every locale                   | The library writes a word the consumer did not | `docs/decisions/0003-internationalization.md`            |
+| The waiting, empty and error states          | A person waits in front of it                  | `loading-states` skill                                   |
+| A section and one example per binding        | A reader can see the capability                | `docs-page` skill                                        |
+| Its name and its purpose, for a coding agent | Always                                         | `agent-surface` skill                                    |
+
+The last row decides whether the rest is used. Most consumers write Slotted code through a coding agent that reads the documentation shipped in the package, and a capability that documentation does not name is not used.
 
 ## Loading States
 

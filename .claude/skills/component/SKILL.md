@@ -55,6 +55,7 @@ Each source is read once per run, just before the step that needs it. A feedback
 | 4           | `references/frameworks.md`, `docs/state-and-events.md`                                                    |
 | 6           | `docs/token-foundation.md`, `references/harness.md`, `references/polish-lenses.md`                        |
 | 9           | `references/stories.md`                                                                                   |
+| 10          | the `docs-page` and `agent-surface` skills                                                                |
 
 ## Steps
 
@@ -86,11 +87,13 @@ Each source is read once per run, just before the step that needs it. A feedback
 
 9. **Write both reference pages.** Follow `references/stories.md`. Each page carries the import, the anatomy, one captioned demonstration per declared scenario with the code that produced it, the inputs, the outputs, the composition surface, and the accessibility decisions; `specs/reference-pages.test.mjs` refuses less. Every demonstration is laid out with the workbench primitives, and a story that reaches for an inline style is refused. A defect in the workbench is fixed in the workbench, with a test in `tools/storybook-workbench`, before the family's work continues.
 
-10. **Close and assess.** Run the release milestone and fix what fails in owned files. Assess the eleven dimensions of `references/rubric.md` under its Scoring rule, record every Craft bar row with the specimen number that decides it, and state the family against `docs/component-features.md` section 18: anatomy, controlled and uncontrolled contract with reasons, state matrix, density and direction, and the loading, empty, error and extreme-content cases. A dimension below the bar is fixed before the gate.
+10. **Publish the family.** Write its public page with the `docs-page` skill, then finish with `agent-surface`: the comment of every export, the row of every prop, the family's line in `choosing.md` when a neighbor is near, and the line of its core module in `utilities.json`. A family the shipped documentation does not name is not used by the agent that writes the application.
 
-11. **Release gate.** Send the gate message. Wait, and apply feedback as in step 7.
+11. **Close and assess.** Run the release milestone and fix what fails in owned files. Assess the eleven dimensions of `references/rubric.md` under its Scoring rule, record every Craft bar row with the specimen number that decides it, and state the family against `docs/component-features.md` section 18: anatomy, controlled and uncontrolled contract with reasons, state matrix, density and direction, and the loading, empty, error and extreme-content cases. A dimension below the bar is fixed before the gate.
 
-12. **Commit after the release gate.** One commit per step of substance, every staged file named explicitly, only this family's work. Do not stage a directory.
+12. **Release gate.** Send the gate message. Wait, and apply feedback as in step 7.
+
+13. **Commit after the release gate.** One commit per step of substance, every staged file named explicitly, only this family's work. Do not stage a directory.
 
 ## Gate message
 

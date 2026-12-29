@@ -62,7 +62,9 @@ one framework only is an unfinished page.
      draws a component of its own exports it, and is itself the default export;
    - a stateful example works when used (type, select, open, close) — the preview is
      live, not a picture.
-4. **Text.** Each section: a heading naming the capability, one paragraph saying when to
+4. **Text.** The page is also what a coding agent reads: the package ships each section's
+   heading and paragraph as the title and note of its example (the `agent-surface` skill).
+   Each section: a heading naming the capability, one paragraph saying when to
    use it and what the reader gets, written for an engineer, in the second person or
    impersonal, present tense, no marketing words, no claims the example does not show.
    The public strings of both `*.docs.ts` (API descriptions, events, anatomy purposes,
@@ -75,8 +77,9 @@ one framework only is an unfinished page.
    decides which binding is wrong; fix in the package with a failing-then-passing test, and add a row to
    `apps/docs/LIBRARY-FEEDBACK.md`. Never work around a defect inside an example.
 6. **Verify** (all must pass; report the output):
-   - `cd apps/docs && pnpm test:parity` and `node_modules/.bin/astro check`;
-   - `astro build`, then `pnpm test:sections` (sections and tabs present);
+   - `PARITY_ONLY=<family>/ pnpm --filter @slotted/docs test:parity`: the family alone, about
+     30 seconds. The type check, the build of the site and the checks of the built pages take
+     eight minutes and are CI's (jobs `Docs site` and `Docs parity`);
    - a browser pass on `/react/components/<family>/` and `/angular/components/<family>/`
      with playwright-core (scratchpad install; Chrome at `/usr/bin/google-chrome`; the dev
      server on :4321 is a singleton — reuse it): every example frame renders, no page
@@ -97,4 +100,5 @@ preview holds one composition; several variants side by side use the library's o
 ## Done means
 
 Both framework pages show the same sections and the same examples; every API row reads
-as public documentation; the checks above pass; the screenshots were looked at.
+as public documentation; each capability of the inventory has a line that names it and
+says when to use it; the checks above pass; the screenshots were looked at.

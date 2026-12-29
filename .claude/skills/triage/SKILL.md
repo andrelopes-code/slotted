@@ -104,6 +104,8 @@ Risk        <what changes for consumers who did not ask; what was not verified>
 
 `adopt` adds the answers its rung requires below the block.
 
+A change whose `Surface` is not `none` is finished with the `agent-surface` skill, in the commit that closes the issue: a capability the shipped documentation does not name comes back as the next issue.
+
 `refuse`, from any step, carries one of two things: the consumer code that solves the restated problem, run against `HEAD`, or the family, layer or product that owns it. A refusal with neither is not finished.
 
 | Verdict         | After the message                                                                      | On GitHub, once approved                                   |

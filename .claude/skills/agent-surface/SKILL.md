@@ -13,6 +13,10 @@ agent writes its own version in its place.
 A change is done when an agent that knows only the task finds the capability,
 learns what it is for, and copies a call that compiles.
 
+The names are written while the change is written, in the same commits: the
+comment with the export, the row with the prop, the section with the example.
+A plan lists them beside the code they belong to.
+
 ## 1. Name what changed
 
 Run `git diff --stat` and list each public name added, renamed or removed.
@@ -54,26 +58,28 @@ generated.
 
 ## 4. Check
 
-```bash
-pnpm --filter @slotted/core --filter @slotted/react --filter @slotted/angular build
-pnpm --filter @slotted/agent-docs verify
-```
-
-The suite fails when an export is absent from its page or has no comment, a
-prop has no text, a module is absent from the utilities, a site example has no
-section, or an example does not compile. It cannot judge the text. Read the built page of the family in
-`packages/react/dist/docs/<family>.md` and answer from that page alone:
+Read the diff, and answer from the text it adds, for each name of step 1:
 
 1. Which line tells an agent the capability exists?
 2. Which line tells it when to use it, and when to use the neighbor?
 3. Which code would it copy?
 
-An answer missing is an artifact missing in step 2. A prop that this change
-added and that stands under `Other props` has no row yet.
+An answer missing is an artifact missing in step 2.
+
+No build and no suite runs here. `pnpm check`, which every change already
+runs, reads the guidelines and the skills in seconds. The agent-docs suite
+needs three packages built and belongs to CI, in the job `Packages`: it fails
+when an export is absent from its page or has no comment, a prop has no text,
+a module is absent from the utilities, a site example has no section, or an
+example does not compile. The failure names the export or the prop.
+
+To read a finished page locally after a `pnpm build` made for another reason:
+`packages/react/dist/docs/<family>.md`. A prop that stands there under
+`Other props` has no row yet.
 
 ## Done
 
 - Both bindings name each public addition, with its purpose.
-- The three questions have an answer from the built page.
-- `pnpm --filter @slotted/agent-docs verify` passes.
+- The three questions have an answer in the diff.
+- `pnpm check` passes.
 - When `content/` changed, the release runs `pnpm eval:agent-docs` (`tools/agent-docs/README.md`).

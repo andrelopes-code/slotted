@@ -20,6 +20,9 @@ OIDC, and no npm token or one-time password exists for a session to use.
   first.
 - CI passed on `HEAD`: `gh run list --branch main --limit 1`. A red or running CI is waited for or
   fixed; `pnpm release` refuses it anyway.
+- `git diff --stat <last tag> -- tools/agent-docs/content` is empty, or `docs/evals/` holds a report
+  written after the last of those changes. Otherwise `pnpm eval:agent-docs` runs first and its report
+  is committed (`tools/agent-docs/README.md` › Release). The evaluation is paid: the user approves it.
 
 ## 2. Choose the version
 

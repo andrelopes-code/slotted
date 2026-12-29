@@ -1016,7 +1016,8 @@ A component is complete only when it has:
 9. SSR/hydration, performance, and virtualization assessed;
 10. basic examples, real composition, edge cases, theming, and use in context;
 11. behavior tests shared between React and Angular bindings;
-12. changelog, stability, and migration strategy for a contract break.
+12. changelog, stability, and migration strategy for a contract break;
+13. every public name in the documentation shipped to coding agents, with what it is for and when to use the neighbor instead.
 
 ## 19. Sources analyzed
 
