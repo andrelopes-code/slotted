@@ -89,6 +89,20 @@ export const RUNTIME_PROPERTY_PREFIXES = [
   '--slotted-tab-bar-block-size',
   '--slotted-tab-bar-shift',
   /**
+   * `fab` — the room the button takes at the bottom of its scroller, the width of
+   * its label, how far a toast or the keyboard lifts it, how far down a page
+   * header reaches over it, where a press landed, and how much is done or read. Written by
+   * `packages/core/src/fab` and by the bindings.
+   */
+  '--slotted-fab-clearance',
+  '--slotted-fab-drop',
+  '--slotted-fab-label-size',
+  '--slotted-fab-lift',
+  '--slotted-fab-press-x',
+  '--slotted-fab-press-y',
+  '--slotted-fab-progress',
+  '--slotted-fab-read',
+  /**
    * `list-item` — how far a swipe took the content, for the number of a numbered
    * row, and what is left of the rules around it. Written by `packages/core/src/swipe`.
    */

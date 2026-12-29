@@ -55,6 +55,7 @@ const TRIMMED = [
   'divider',
   'drawer',
   'event-calendar',
+  'fab',
   'field',
   'filter-bar',
   'floating-panel',

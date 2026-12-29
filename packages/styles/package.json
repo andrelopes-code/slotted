@@ -123,6 +123,8 @@
     "./entity-picker/tokens.json": "./src/entity-picker/entity-picker.tokens.json",
     "./event-calendar/event-calendar.css": "./src/event-calendar/event-calendar.css",
     "./event-calendar/tokens.json": "./src/event-calendar/event-calendar.tokens.json",
+    "./fab/fab.css": "./src/fab/fab.css",
+    "./fab/tokens.json": "./src/fab/fab.tokens.json",
     "./field-group/field-group.css": "./src/field-group/field-group.css",
     "./field-group/tokens.json": "./src/field-group/field-group.tokens.json",
     "./field/field.css": "./src/field/field.css",

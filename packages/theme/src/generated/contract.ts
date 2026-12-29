@@ -3728,6 +3728,32 @@ export type ComponentToken =
   | '--slotted-event-calendar-selection-border-color'
   | '--slotted-event-calendar-today-background'
   | '--slotted-event-calendar-today-color'
+  | '--slotted-fab-action-background'
+  | '--slotted-fab-action-color'
+  | '--slotted-fab-action-size'
+  | '--slotted-fab-actions-gap'
+  | '--slotted-fab-background'
+  | '--slotted-fab-badge-ring-color'
+  | '--slotted-fab-border-color'
+  | '--slotted-fab-color'
+  | '--slotted-fab-enter-duration'
+  | '--slotted-fab-enter-easing'
+  | '--slotted-fab-exit-duration'
+  | '--slotted-fab-exit-easing'
+  | '--slotted-fab-fold-duration'
+  | '--slotted-fab-fold-easing'
+  | '--slotted-fab-font-size'
+  | '--slotted-fab-font-weight'
+  | '--slotted-fab-gap'
+  | '--slotted-fab-glow-color'
+  | '--slotted-fab-icon-size'
+  | '--slotted-fab-offset'
+  | '--slotted-fab-radius'
+  | '--slotted-fab-ring-color'
+  | '--slotted-fab-ring-width'
+  | '--slotted-fab-scrim-color'
+  | '--slotted-fab-shadow'
+  | '--slotted-fab-size'
   | '--slotted-field-action-color'
   | '--slotted-field-action-color-active'
   | '--slotted-field-action-color-hover'
@@ -6158,6 +6184,32 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-event-calendar-selection-border-color",
   "--slotted-event-calendar-today-background",
   "--slotted-event-calendar-today-color",
+  "--slotted-fab-action-background",
+  "--slotted-fab-action-color",
+  "--slotted-fab-action-size",
+  "--slotted-fab-actions-gap",
+  "--slotted-fab-background",
+  "--slotted-fab-badge-ring-color",
+  "--slotted-fab-border-color",
+  "--slotted-fab-color",
+  "--slotted-fab-enter-duration",
+  "--slotted-fab-enter-easing",
+  "--slotted-fab-exit-duration",
+  "--slotted-fab-exit-easing",
+  "--slotted-fab-fold-duration",
+  "--slotted-fab-fold-easing",
+  "--slotted-fab-font-size",
+  "--slotted-fab-font-weight",
+  "--slotted-fab-gap",
+  "--slotted-fab-glow-color",
+  "--slotted-fab-icon-size",
+  "--slotted-fab-offset",
+  "--slotted-fab-radius",
+  "--slotted-fab-ring-color",
+  "--slotted-fab-ring-width",
+  "--slotted-fab-scrim-color",
+  "--slotted-fab-shadow",
+  "--slotted-fab-size",
   "--slotted-field-action-color",
   "--slotted-field-action-color-active",
   "--slotted-field-action-color-hover",

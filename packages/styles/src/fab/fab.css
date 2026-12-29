@@ -1,0 +1,1486 @@
+/* Registered, so the wave of a press is a length and a share a frame can stand between. */
+@property --_fab-wave {
+  inherits: false;
+  initial-value: 0%;
+  syntax: '<percentage>';
+}
+
+@property --_fab-wave-ink {
+  inherits: false;
+  initial-value: 0%;
+  syntax: '<percentage>';
+}
+
+/* How much is drawn of the outline: a number, so a report that comes in steps is a length in between. */
+@property --_fab-done {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<number>';
+}
+
+/* The line of an upload and what is left of the outline: registered, so a dash is a number by then.
+   Firefox refuses a calculation there, and draws the outline whole. */
+@property --_fab-line {
+  inherits: false;
+  initial-value: 0;
+  syntax: '<number>';
+}
+
+@property --_fab-rest {
+  inherits: false;
+  initial-value: 100;
+  syntax: '<number>';
+}
+
+/**
+ * The screen's main action, floating in a corner. The corner, the look and
+ * every movement are this sheet's; the script says when the reader scrolls
+ * away, how far a toast or the keyboard lifts the button, and how wide the
+ * label is. Everything moves by position, opacity and measure: nothing here is
+ * scaled, so a mark is never drawn between two sizes.
+ */
+@layer slotted.components {
+  [data-ui-fab] {
+    /* Whole pixels, as the control heights are: a mark on half a pixel is a blurred mark. */
+    --_size: var(--slotted-fab-size, 56px);
+    --_icon-size: var(--slotted-fab-icon-size, 24px);
+    --_font-size: var(--slotted-fab-font-size, var(--slotted-font-size-lg, 1rem));
+    --_gap: var(--slotted-fab-gap, 8px);
+    --_trail: 20px;
+    --_corner: 16px;
+    --_action-size: var(--slotted-fab-action-size, 40px);
+    --_action-ink: var(--slotted-fab-action-color, var(--slotted-tone-accent-text));
+
+    --_ground: var(--slotted-fab-background, var(--slotted-tone-accent-solid));
+    --_ink: var(--slotted-fab-color, var(--slotted-tone-accent-on-solid));
+    --_edge: var(--slotted-fab-border-color, transparent);
+    --_glow: var(--slotted-fab-glow-color, color-mix(in oklab, var(--_ground) 42%, transparent));
+    /** The light along the top of the button, which is what makes it a thing and not a hole. */
+    --_shine: color-mix(in oklab, var(--_ink) 20%, transparent);
+    /** Where a raised surface ends, on a page of its own colour. */
+    --_hairline: var(--slotted-border-subtle, ButtonBorder);
+
+    --_offset: var(--slotted-fab-offset, 16px);
+    --_air: 12px;
+    /** What stays over the top edge: the phone's own, or a header that sticks. */
+    --_held: max(env(safe-area-inset-top, 0px), var(--slotted-page-sticky-top, 0px));
+    /** What a header adds to it while it is seen whole, or scrolls away with the page. */
+    --_drop: 0px;
+    --_from-start: calc(var(--_offset) + var(--_held));
+    --_from-end: calc(
+      var(--_offset) + max(env(safe-area-inset-bottom, 0px), var(--slotted-tab-bar-block-size, 0px))
+    );
+
+    --_duration: var(--slotted-control-transition-duration, var(--slotted-duration-short));
+    --_easing: var(--slotted-control-transition-easing, var(--slotted-easing-standard));
+    /**
+     * One spring moves the width, the mark and the actions, so an opening is one
+     * movement and not three. It starts slowly, which is the time the words need
+     * to leave before the width reaches them.
+     */
+    --_enter: var(--slotted-fab-enter-duration, var(--slotted-duration-spring))
+      var(--slotted-fab-enter-easing, var(--slotted-easing-spring, ease-out));
+    --_exit: var(--slotted-fab-exit-duration, var(--slotted-duration-long))
+      var(--slotted-fab-exit-easing, var(--slotted-easing-standard, ease));
+    --_fold: var(--slotted-fab-fold-duration, var(--slotted-duration-spring))
+      var(--slotted-fab-fold-easing, var(--slotted-easing-spring, ease-out));
+    --_fade: var(--slotted-duration-medium) var(--slotted-easing-standard, ease);
+    --_swap: var(--slotted-duration-long) var(--slotted-easing-standard, ease);
+    /** How long what comes waits for what was there: most of the time that takes to leave. */
+    --_follow: calc(var(--slotted-duration-short) * 0.6);
+    --_move-duration: var(--slotted-duration-spring);
+
+    /** Which way is out: down from the bottom edge, up from the top one, and to the side half-way. */
+    --_out-block: 1;
+    --_out-inline: 0;
+    /** What stands between the button and that edge, a toast under it included. */
+    --_out-room: calc(var(--_from-end) + var(--slotted-fab-lift, 0px));
+
+    box-sizing: border-box;
+    font-family: var(--slotted-control-font-family, inherit);
+    font-size: var(--_font-size);
+    line-height: var(--slotted-line-height-xs, 1.4);
+  }
+
+  @media (width >= 840px) {
+    [data-ui-fab][data-position='fixed'] {
+      --_offset: var(--slotted-fab-offset, 24px);
+    }
+  }
+
+  [data-ui-fab][data-size='sm'] {
+    --_size: var(--slotted-fab-size, 40px);
+    --_icon-size: var(--slotted-fab-icon-size, 20px);
+    --_font-size: var(--slotted-fab-font-size, var(--slotted-font-size-md, 0.875rem));
+    --_gap: var(--slotted-fab-gap, 6px);
+    --_trail: 14px;
+    --_corner: 12px;
+  }
+
+  [data-ui-fab][data-size='lg'] {
+    --_size: var(--slotted-fab-size, 72px);
+    --_icon-size: var(--slotted-fab-icon-size, 32px);
+    --_font-size: var(--slotted-fab-font-size, var(--slotted-font-size-xl, 1.125rem));
+    --_gap: var(--slotted-fab-gap, 10px);
+    --_trail: 26px;
+    --_corner: 20px;
+    --_action-size: var(--slotted-fab-action-size, 48px);
+  }
+
+  [data-ui-fab][data-tone='secondary'] {
+    --_ground: var(--slotted-fab-background, var(--slotted-tone-secondary-solid));
+    --_ink: var(--slotted-fab-color, var(--slotted-tone-secondary-on-solid));
+    /* The one tone whose ground is close to the page's own: the next step of its ramp says where it ends. */
+    --_edge: var(--slotted-fab-border-color, var(--slotted-tone-secondary-solid-active));
+    --_glow: var(--slotted-fab-glow-color, transparent);
+    --_action-ink: var(--slotted-fab-action-color, var(--slotted-text, CanvasText));
+  }
+
+  [data-ui-fab][data-tone='surface'] {
+    --_ground: var(--slotted-fab-background, var(--slotted-surface-raised, Canvas));
+    --_ink: var(--slotted-fab-color, var(--slotted-text, CanvasText));
+    --_edge: var(--slotted-fab-border-color, var(--slotted-border-subtle, ButtonBorder));
+    --_glow: var(--slotted-fab-glow-color, transparent);
+    --_shine: transparent;
+    --_action-ink: var(--slotted-fab-action-color, var(--slotted-text, CanvasText));
+  }
+
+  /* ── The root: a line of no height at the edge ────────────────────────── */
+
+  /**
+   * What floats stands on the line, so the page keeps its presses everywhere
+   * the button is not, and the button's own width never moves its corner.
+   */
+  [data-ui-fab][data-part-root] {
+    align-items: flex-end;
+    block-size: 0;
+    display: flex;
+    flex: none;
+    inset-block-end: var(--_from-end);
+    inset-inline: calc(var(--_offset) + env(safe-area-inset-left, 0px))
+      calc(var(--_offset) + env(safe-area-inset-right, 0px));
+    justify-content: flex-end;
+    pointer-events: none;
+    position: fixed;
+    /* Closing, it stays over the page until what dims it is gone. */
+    transition: z-index var(--slotted-duration-long) step-end;
+    z-index: calc(var(--slotted-z-index-sticky, 100) + 1);
+  }
+
+  /**
+   * In a scroller of its own it is held from both sides at once: wherever it
+   * is written, the line stands at one distance from the edge of the view.
+   * Contained, a button on its way out adds nothing to what there is to scroll.
+   */
+  [data-ui-fab][data-part-root][data-position='sticky'] {
+    contain: layout;
+    inset-block: calc(100% - var(--_from-end)) var(--_from-end);
+    inset-inline: auto;
+    margin-inline: var(--_offset);
+    position: sticky;
+  }
+
+  [data-ui-fab][data-part-root][data-placement$='start'] {
+    justify-content: flex-start;
+  }
+
+  [data-ui-fab][data-part-root][data-placement$='-center'] {
+    justify-content: center;
+  }
+
+  [data-ui-fab][data-part-root][data-placement^='top'] {
+    --_drop: max(0px, var(--slotted-fab-drop, 0px) - var(--_held));
+    --_out-block: -1;
+    --_out-room: calc(var(--_from-start) + var(--_drop));
+
+    align-items: flex-start;
+    inset-block: var(--_from-start) auto;
+  }
+
+  [data-ui-fab][data-part-root][data-placement^='top'][data-position='sticky'] {
+    inset-block: var(--_from-start) calc(100% - var(--_from-start));
+  }
+
+  [data-ui-fab][data-part-root][data-placement^='center'] {
+    --_out-room: calc(
+      var(--_offset) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+    );
+
+    align-items: center;
+    inset-block: 50% auto;
+  }
+
+  [data-ui-fab][data-part-root][data-placement^='center'][data-position='sticky'] {
+    inset-block: 50%;
+  }
+
+  [data-ui-fab][data-placement='center-end'] {
+    --_out-block: 0;
+    --_out-inline: 1;
+  }
+
+  [data-ui-fab][data-placement='center-start'] {
+    --_out-block: 0;
+    --_out-inline: -1;
+  }
+
+  [data-ui-fab][data-placement='center-end']:dir(rtl) {
+    --_out-inline: -1;
+  }
+
+  [data-ui-fab][data-placement='center-start']:dir(rtl) {
+    --_out-inline: 1;
+  }
+
+  /** On its way out it goes behind the bars of the page, and comes from behind them. */
+  [data-ui-fab][data-part-root][data-concealed] {
+    transition: none;
+    z-index: calc(var(--slotted-z-index-sticky, 100) - 1);
+  }
+
+  [data-ui-fab][data-part-root][data-open] {
+    transition: none;
+    z-index: var(--slotted-z-index-overlay, 1000);
+  }
+
+  /* ── The stack: what a drag, a toast and the keyboard move ────────────── */
+
+  [data-ui-fab] > [data-part-stack] {
+    align-items: center;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    max-inline-size: 100%;
+    position: relative;
+    transform: translateY(calc(var(--_drop) - var(--slotted-fab-lift, 0px)));
+    transition: transform var(--_enter);
+  }
+
+  /* A layer of its own, so a finger moves a picture of the button and paints nothing. */
+  [data-ui-fab][data-movable] > [data-part-stack] {
+    will-change: translate;
+  }
+
+  [data-ui-fab] > [data-part-stack] > * {
+    pointer-events: auto;
+  }
+
+  /* ── A button ─────────────────────────────────────────────────────────── */
+
+  [data-ui-fab] :is([data-part-button], [data-part-back-to-top]) {
+    -webkit-tap-highlight-color: transparent;
+    align-items: center;
+    appearance: none;
+    background-color: var(--_ground);
+    block-size: var(--_size);
+    border: 0;
+    border-radius: var(--slotted-fab-radius, var(--slotted-radius-full, 9999px));
+    box-shadow:
+      inset 0 0 0 var(--slotted-border-width-thin, 1px) var(--_edge),
+      inset 0 1px 0 var(--_shine),
+      var(--slotted-fab-shadow, var(--slotted-shadow-md, none)),
+      0 6px 16px -4px var(--_glow);
+    box-sizing: border-box;
+    color: var(--_ink);
+    cursor: pointer;
+    display: inline-flex;
+    flex: none;
+    font: inherit;
+    font-weight: var(--slotted-fab-font-weight, var(--slotted-font-weight-medium, 500));
+    isolation: isolate;
+    margin: 0;
+    max-inline-size: 100%;
+    min-inline-size: var(--_size);
+    padding: 0;
+    position: relative;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition:
+      background-color var(--_duration) var(--_easing),
+      box-shadow var(--slotted-duration-medium) var(--_easing),
+      color var(--_duration) var(--_easing),
+      opacity var(--slotted-duration-short) var(--slotted-easing-standard, ease),
+      translate var(--_enter);
+    user-select: none;
+  }
+
+  [data-ui-fab][data-shape='rounded'] :is([data-part-button], [data-part-back-to-top]) {
+    border-radius: var(--slotted-fab-radius, var(--_corner));
+  }
+
+  /** The shade of the pointer and the wave of the press, over the ground and under the content. */
+  [data-ui-fab] :is([data-part-button], [data-part-back-to-top])::before {
+    background-color: transparent;
+    background-image: radial-gradient(
+      circle at var(--slotted-fab-press-x, 50%) var(--slotted-fab-press-y, 50%),
+      color-mix(in oklab, currentcolor var(--_fab-wave-ink), transparent)
+        calc(var(--_fab-wave) * 0.72),
+      transparent var(--_fab-wave)
+    );
+    border-radius: inherit;
+    content: '';
+    inset: 0;
+    position: absolute;
+    transition: background-color var(--_duration) var(--_easing);
+    z-index: -1;
+  }
+
+  [data-ui-fab] :is([data-part-button], [data-part-back-to-top])[data-press='odd']::before {
+    animation: slotted-fab-wave-odd calc(1.5 * var(--slotted-duration-long)) linear;
+  }
+
+  [data-ui-fab] :is([data-part-button], [data-part-back-to-top])[data-press='even']::before {
+    animation: slotted-fab-wave-even calc(1.5 * var(--slotted-duration-long)) linear;
+  }
+
+  @media (hover: hover) {
+    [data-ui-fab]
+      :is([data-part-button], [data-part-back-to-top]):not([data-disabled]):not(
+        [data-loading]
+      ):hover {
+      box-shadow:
+        inset 0 0 0 var(--slotted-border-width-thin, 1px) var(--_edge),
+        inset 0 1px 0 var(--_shine),
+        var(--slotted-fab-shadow, var(--slotted-shadow-lg, none)),
+        0 12px 26px -6px var(--_glow);
+    }
+
+    [data-ui-fab]
+      :is([data-part-button], [data-part-back-to-top]):not([data-disabled]):not(
+        [data-loading]
+      ):hover::before {
+      background-color: color-mix(in oklab, currentcolor 8%, transparent);
+    }
+  }
+
+  [data-ui-fab]
+    :is([data-part-button], [data-part-back-to-top]):not([data-disabled]):not(
+      [data-loading]
+    ):active {
+    box-shadow:
+      inset 0 0 0 var(--slotted-border-width-thin, 1px) var(--_edge),
+      inset 0 1px 0 var(--_shine),
+      var(--slotted-fab-shadow, var(--slotted-shadow-sm, none)),
+      0 2px 6px -2px var(--_glow);
+    transition-duration: var(--slotted-duration-short);
+  }
+
+  [data-ui-fab]
+    :is([data-part-button], [data-part-back-to-top]):not([data-disabled]):not(
+      [data-loading]
+    ):active::before {
+    background-color: color-mix(in oklab, currentcolor 14%, transparent);
+  }
+
+  [data-ui-fab] :is([data-part-button], [data-part-back-to-top]):focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-focus-ring-offset, 2px);
+  }
+
+  [data-ui-fab] [data-part-button][data-loading] {
+    cursor: progress;
+  }
+
+  [data-ui-fab] [data-part-button][data-disabled] {
+    --_edge: var(--slotted-disabled-border, transparent);
+    --_glow: transparent;
+    --_shine: transparent;
+
+    background-color: var(--slotted-disabled-background, ButtonFace);
+    box-shadow: inset 0 0 0 var(--slotted-border-width-thin, 1px) var(--_edge);
+    color: var(--slotted-disabled-foreground, GrayText);
+    cursor: not-allowed;
+  }
+
+  [data-ui-fab] [data-part-button][data-complete] {
+    --_edge: transparent;
+    --_ground: var(--slotted-tone-success-solid);
+    --_ink: var(--slotted-tone-success-on-solid);
+    --_glow: color-mix(in oklab, var(--_ground) 42%, transparent);
+  }
+
+  /* ── The mark, and what takes its place ───────────────────────────────── */
+
+  [data-ui-fab]
+    :is([data-part-button], [data-part-back-to-top], [data-part-action])
+    > [data-part-icon] {
+    --slotted-icon-size: var(--_icon-size);
+
+    block-size: var(--_size);
+    display: grid;
+    flex: none;
+    font-size: var(--_icon-size);
+    inline-size: var(--_size);
+    place-items: center;
+  }
+
+  [data-ui-fab] [data-part-icon] > [data-part-face] {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+  }
+
+  /* In the button alone: the mark of an action never gives way to another one. */
+  [data-ui-fab] [data-part-button] > [data-part-icon] > [data-part-face] {
+    transition:
+      clip-path var(--_swap),
+      opacity var(--_fade),
+      rotate var(--_fold);
+  }
+
+  [data-ui-fab] [data-part-icon] > [data-part-face] > svg {
+    block-size: var(--_icon-size);
+    inline-size: var(--_icon-size);
+  }
+
+  /* The library draws its glyphs for text sizes, and at this one their line is too heavy. */
+  [data-ui-fab] [data-part-icon] [data-part-glyph] {
+    stroke-width: 2;
+  }
+
+  [data-ui-fab] [data-part-icon] > [data-part-face][data-face='wait'] {
+    --slotted-progress-indicator-indicator-color: currentcolor;
+    --slotted-progress-indicator-size: calc(var(--_icon-size) + 4px);
+
+    rotate: none;
+  }
+
+  /**
+   * Three eighths of a turn each, the same way: a plus on its way out and the
+   * cross on its way in lie on each other at every angle, and read as one mark
+   * that turns.
+   */
+  [data-ui-fab] [data-part-icon] > [data-part-face]:not([data-shown]) {
+    opacity: 0;
+  }
+
+  [data-ui-fab] [data-part-icon] > [data-part-face][data-face='cross']:not([data-shown]) {
+    rotate: -135deg;
+  }
+
+  [data-ui-fab][data-open] [data-part-icon] > [data-part-face][data-face='mark']:not([data-shown]) {
+    rotate: 135deg;
+  }
+
+  /* A check is drawn from its short arm to its long one. */
+  [data-ui-fab] [data-part-icon] > [data-part-face][data-face='check'] {
+    clip-path: inset(0);
+    rotate: none;
+  }
+
+  [data-ui-fab] [data-part-icon] > [data-part-face][data-face='check']:not([data-shown]) {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  /* Out of the page while nobody waits, so a loader that is not seen does not run. */
+  [data-ui-fab] [data-part-icon] > [data-part-face][data-face='wait']:not([data-shown]) {
+    display: none;
+  }
+
+  /**
+   * The mark, the loader and the check are three drawings and not one that
+   * turns, so the one that was there goes first and the next one follows it.
+   */
+  [data-ui-fab] [data-part-button][data-loading] [data-part-face]:not([data-shown], [data-ghost]),
+  [data-ui-fab]
+    [data-part-icon]
+    > [data-part-face]:is([data-face='check'], [data-face='wait']):not([data-shown]) {
+    transition:
+      clip-path var(--slotted-duration-instant) linear var(--slotted-duration-short),
+      display var(--slotted-duration-short) allow-discrete,
+      opacity var(--slotted-duration-short) var(--slotted-easing-standard, ease),
+      rotate var(--_fold);
+  }
+
+  [data-ui-fab]
+    [data-part-icon]
+    > [data-part-face]:is([data-face='check'], [data-face='wait'])[data-shown],
+  [data-ui-fab]
+    [data-part-button]:not([aria-haspopup])
+    > [data-part-icon]
+    > [data-part-face][data-face='mark'][data-shown] {
+    transition:
+      clip-path var(--_swap) var(--_follow),
+      opacity var(--_fade) var(--_follow);
+  }
+
+  @starting-style {
+    [data-ui-fab] [data-part-icon] > [data-part-face][data-face='wait'][data-shown] {
+      opacity: 0;
+    }
+  }
+
+  /* ── The label, which folds away ──────────────────────────────────────── */
+
+  /**
+   * The words go first and the width after them, and on the way back the width
+   * opens before the words are there. What is still leaving dissolves into the
+   * end of the button: nobody reads half a word.
+   */
+  [data-ui-fab] [data-part-button] > [data-part-label] {
+    --_slide: -8px;
+
+    align-items: center;
+    block-size: var(--_size);
+    display: grid;
+    flex: 0 1 auto;
+    grid-template-columns: max-content;
+    inline-size: var(--slotted-fab-label-size, auto);
+    justify-content: start;
+    margin-inline-start: calc(var(--_gap) - (var(--_size) - var(--_icon-size)) / 2);
+    /* As wide as the air after the words, so at rest it covers none of them. */
+    mask-image: linear-gradient(to left, transparent, #000 var(--_trail));
+    min-inline-size: 0;
+    overflow: clip;
+    position: relative;
+    text-align: start;
+    transition:
+      inline-size var(--_fold),
+      margin var(--_fold);
+    white-space: nowrap;
+  }
+
+  [data-ui-fab] [data-part-button] > [data-part-label]:dir(rtl) {
+    --_slide: 8px;
+
+    mask-image: linear-gradient(to right, transparent, #000 var(--_trail));
+  }
+
+  [data-ui-fab] [data-part-button] > [data-part-label] > [data-part-face] {
+    grid-area: 1 / 1;
+    padding-inline-end: var(--_trail);
+    transition:
+      opacity var(--_fade) var(--slotted-duration-short),
+      translate var(--_swap) var(--slotted-duration-short);
+  }
+
+  [data-ui-fab]:is(
+      [data-folded]:not([data-extended='true']),
+      [data-extended='auto'][data-open],
+      [data-extended='false']
+    )
+    [data-part-button]
+    > [data-part-label] {
+    inline-size: 0;
+    margin-inline-start: 0;
+  }
+
+  [data-ui-fab]:is(
+      [data-folded]:not([data-extended='true']),
+      [data-extended='auto'][data-open],
+      [data-extended='false']
+    )
+    [data-part-button]
+    > [data-part-label]
+    > [data-part-face] {
+    opacity: 0;
+    transition:
+      opacity var(--slotted-duration-short) var(--slotted-easing-standard, ease),
+      translate var(--_fade);
+    translate: var(--_slide);
+  }
+
+  /* ── Another mark, other words ────────────────────────────────────────── */
+
+  /**
+   * The mark and the words move as one line. What was there goes first and what
+   * comes follows it, so nothing is ever seen through another. The width runs
+   * under both from the first frame, on the spring of the fold.
+   */
+  [data-ui-fab] [data-part-face][data-entering] {
+    animation: slotted-fab-rise-in var(--_fade) var(--_follow) backwards;
+  }
+
+  [data-ui-fab] [data-part-face][data-ghost] {
+    animation: slotted-fab-rise-out var(--slotted-duration-short)
+      var(--slotted-easing-standard, ease) forwards;
+  }
+
+  /* Out of the flow: the words that leave neither move nor measure the ones that stay. */
+  [data-ui-fab] [data-part-label] > [data-part-face][data-ghost] {
+    inline-size: max-content;
+    inset-inline-start: 0;
+    position: absolute;
+  }
+
+  /* ── The badge, on the shoulder ───────────────────────────────────────── */
+
+  /**
+   * Its middle stands on the outline, at 45 degrees of a circle and at the
+   * corner of a rounded square, and a longer count grows over the button and
+   * never off the screen.
+   */
+  [data-ui-fab] [data-part-button] > [data-part-badge] {
+    --_shoulder: calc(var(--_size) * 0.146);
+
+    border-radius: var(--slotted-radius-full, 9999px);
+    box-shadow: 0 0 0 2px var(--slotted-fab-badge-ring-color, var(--slotted-surface, Canvas));
+    display: flex;
+    inset-block-start: var(--_shoulder);
+    inset-inline-end: calc(var(--_shoulder) - 0.75em);
+    pointer-events: none;
+    position: absolute;
+    translate: 0 -50%;
+  }
+
+  [data-ui-fab][data-shape='rounded'] [data-part-button] > [data-part-badge] {
+    --_shoulder: calc(var(--_corner) * 0.293);
+  }
+
+  /** A new item is told once, by a light that leaves the badge. */
+  [data-ui-fab] [data-part-badge]::after {
+    border-radius: inherit;
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  [data-ui-fab] [data-part-badge][data-pulse='odd']::after {
+    animation: slotted-fab-pulse-odd var(--slotted-duration-spring)
+      var(--slotted-easing-enter, ease-out);
+  }
+
+  [data-ui-fab] [data-part-badge][data-pulse='even']::after {
+    animation: slotted-fab-pulse-even var(--slotted-duration-spring)
+      var(--slotted-easing-enter, ease-out);
+  }
+
+  /* ── The ring: how much is done, how much was read ────────────────────── */
+
+  [data-ui-fab] [data-part-ring] {
+    --_stroke: var(--slotted-fab-ring-width, 3px);
+
+    block-size: 100%;
+    fill: none;
+    inline-size: 100%;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+    position: absolute;
+    stroke-width: var(--_stroke);
+  }
+
+  [data-ui-fab] [data-part-ring]:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  [data-ui-fab] [data-part-ring] > rect {
+    block-size: calc(100% - var(--_stroke) - 4px);
+    inline-size: calc(100% - var(--_stroke) - 4px);
+    rx: calc((var(--_size) - var(--_stroke) - 4px) / 2);
+    stroke: color-mix(in oklab, currentcolor 24%, transparent);
+    x: calc(var(--_stroke) / 2 + 2px);
+    y: calc(var(--_stroke) / 2 + 2px);
+  }
+
+  [data-ui-fab][data-shape='rounded'] [data-part-ring] > rect {
+    rx: calc(var(--_corner) - var(--_stroke) / 2 - 2px);
+  }
+
+  [data-ui-fab] [data-part-ring] > rect[data-line] {
+    stroke: var(--slotted-fab-ring-color, currentcolor);
+    stroke-dasharray: var(--_fab-done) 100;
+    stroke-linecap: round;
+    /* A round end of a line of no length is a dot. */
+    stroke-opacity: clamp(0, calc(var(--_fab-done) * 1000), 1);
+  }
+
+  /**
+   * A report comes in steps and the line does not: at an even pace, and longer
+   * than the time between two reports, one step runs into the next.
+   */
+  [data-ui-fab] [data-part-button] > [data-part-ring] {
+    --_fab-done: var(--slotted-fab-progress, 0);
+
+    transition:
+      --_fab-done var(--slotted-duration-long) linear,
+      opacity var(--_fade);
+  }
+
+  @starting-style {
+    [data-ui-fab] [data-part-button] > [data-part-ring] {
+      opacity: 0;
+    }
+  }
+
+  /**
+   * The line goes around as it grows: its length says how much is done, and its
+   * turning that the work goes on while no report comes. It starts with a
+   * length of its own, so there is something to turn before the first report,
+   * and the dash and the gap make one outline, so it runs over the seam whole.
+   */
+  [data-ui-fab] [data-part-ring] > rect[data-line='live'] {
+    --_fab-line: calc(8 + var(--_fab-done) * 0.92);
+    --_fab-rest: calc(92 - var(--_fab-done) * 0.92);
+
+    animation: slotted-fab-orbit var(--slotted-duration-loop-slow) linear infinite;
+    stroke-dasharray: var(--_fab-line) var(--_fab-rest);
+    stroke-opacity: 1;
+  }
+
+  /* The outline closes, and only then goes. */
+  [data-ui-fab] [data-part-button][data-complete] > [data-part-ring] {
+    opacity: 0;
+    transition:
+      --_fab-done var(--_fade),
+      opacity var(--_fade) var(--slotted-duration-medium);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-fab] [data-part-ring] > rect[data-line='live'] {
+      animation: none;
+    }
+  }
+
+  /* ── The way back to the top ──────────────────────────────────────────── */
+
+  [data-ui-fab] [data-part-back-to-top] {
+    --_corner: 12px;
+    --_edge: var(--slotted-border-subtle, ButtonBorder);
+    --_glow: transparent;
+    --_ground: var(--slotted-surface-raised, Canvas);
+    --_icon-size: 20px;
+    --_ink: var(--slotted-text, CanvasText);
+    --_shine: transparent;
+    --_size: 40px;
+  }
+
+  [data-ui-fab] [data-part-back-to-top] > [data-part-ring] {
+    /* The scroll itself is the movement: a transition would run after it. */
+    --_fab-done: calc(var(--slotted-fab-read, 0) * 100);
+    --_stroke: var(--slotted-fab-ring-width, 2px);
+    --slotted-fab-ring-color: var(--slotted-tone-accent-solid);
+  }
+
+  /** Beside a button it stands over it, out of the flow, so its coming moves nothing. */
+  [data-ui-fab] > [data-part-stack]:has(> [data-part-button]) > [data-part-back-to-top] {
+    inset-block-end: calc(100% + var(--_air));
+    position: absolute;
+  }
+
+  [data-ui-fab][data-placement^='top']
+    > [data-part-stack]:has(> [data-part-button])
+    > [data-part-back-to-top] {
+    inset-block: calc(100% + var(--_air)) auto;
+  }
+
+  [data-ui-fab][data-placement$='end']
+    > [data-part-stack]:has(> [data-part-button])
+    > [data-part-back-to-top] {
+    inset-inline-end: calc((var(--_line, 56px) - var(--_size)) / 2);
+  }
+
+  /* ── Away ─────────────────────────────────────────────────────────────── */
+
+  /**
+   * `visible` is false, or there is nothing above to go back to: it fades and
+   * sinks a little, and is out of the tab order once it is gone.
+   */
+  [data-ui-fab][data-hidden] > [data-part-stack] > :is([data-part-button], [data-part-group]),
+  [data-ui-fab] [data-part-back-to-top]:not([data-shown]),
+  [data-ui-fab]:is([data-open], [data-hidden]) [data-part-back-to-top] {
+    opacity: 0;
+    transition:
+      opacity var(--_exit),
+      translate var(--_exit),
+      visibility var(--_exit);
+    translate: calc(var(--_out-inline) * 14px) calc(var(--_out-block) * 14px);
+    visibility: hidden;
+  }
+
+  /**
+   * The reader scrolls down: it leaves whole by the edge it stands at, its
+   * shadow with it, and stays in the tab order. The way out is the way in run
+   * backwards, and it is solid as long as it is seen, so the page is never read
+   * through it. The fade comes after: for the middle of the screen, which has
+   * no edge, and for a browser that shows the page under its own bars.
+   */
+  [data-ui-fab][data-concealed] > [data-part-stack] > :is([data-part-button], [data-part-group]) {
+    --_way: calc(100% + var(--_out-room) + 24px);
+
+    opacity: 0;
+    transition:
+      opacity var(--slotted-duration-short) var(--slotted-easing-standard, ease)
+        var(--slotted-fab-exit-duration, var(--slotted-duration-medium)),
+      translate var(--slotted-fab-exit-duration, var(--slotted-duration-spring))
+        var(--slotted-fab-exit-easing, var(--slotted-easing-spring, ease-out));
+    translate: calc(var(--_out-inline) * var(--_way)) calc(var(--_out-block) * var(--_way));
+  }
+
+  /* ── The actions ──────────────────────────────────────────────────────── */
+
+  [data-ui-fab] > [data-part-scrim] {
+    background-color: var(--slotted-fab-scrim-color, var(--slotted-scrim, transparent));
+    inset: 0;
+    opacity: 0;
+    position: fixed;
+    transition:
+      opacity var(--_swap),
+      visibility var(--_swap);
+    visibility: hidden;
+  }
+
+  /**
+   * Over a pane alone: a shadow without end is cut by the scroller, and adds
+   * nothing to what it scrolls.
+   */
+  [data-ui-fab][data-position='sticky'] > [data-part-scrim] {
+    block-size: 1px;
+    box-shadow: 0 0 0 200vmax var(--slotted-fab-scrim-color, var(--slotted-scrim, transparent));
+    inline-size: 1px;
+    inset: 0 auto auto 0;
+    position: absolute;
+  }
+
+  [data-ui-fab][data-open] > [data-part-scrim] {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  /**
+   * The list is as wide as the button and what it holds hangs over: the circles
+   * stand on the middle of the folded button, and the words go to the side
+   * there is room on. It is the list that is hidden, once and for all of them:
+   * hidden one by one, each action and what it holds is one more thing to start
+   * in the frame of the press.
+   */
+  [data-ui-fab] > [data-part-stack] > [data-part-actions] {
+    align-items: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: var(--slotted-fab-actions-gap, 12px);
+    inset-block-end: calc(100% + 16px);
+    inset-inline: 0;
+    outline: none;
+    padding-inline: calc((var(--_size) - var(--_action-size)) / 2);
+    pointer-events: none;
+    position: absolute;
+    transition: visibility var(--slotted-duration-long);
+    visibility: hidden;
+  }
+
+  [data-ui-fab][data-open] > [data-part-stack] > [data-part-actions] {
+    transition: none;
+    visibility: visible;
+  }
+
+  [data-ui-fab][data-placement$='start'] > [data-part-stack] > [data-part-actions] {
+    align-items: flex-start;
+  }
+
+  [data-ui-fab][data-placement$='-center'] > [data-part-stack] > [data-part-actions] {
+    align-items: center;
+  }
+
+  [data-ui-fab] > [data-part-stack] > [data-part-actions][data-direction='down'] {
+    inset-block: calc(100% + 16px) auto;
+  }
+
+  [data-ui-fab]
+    > [data-part-stack]
+    > [data-part-actions]:is([data-direction='start'], [data-direction='end']) {
+    align-items: end;
+    display: grid;
+    /* One width for all, that of the longest word: the circles stand at one distance. */
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    inline-size: max-content;
+    inset-block-end: calc((var(--_size) - var(--_action-size)) / 2);
+    inset-inline: auto calc(100% + 16px);
+    padding-inline: 0;
+  }
+
+  [data-ui-fab] > [data-part-stack] > [data-part-actions][data-direction='end'] {
+    inset-inline: calc(100% + 16px) auto;
+  }
+
+  [data-ui-fab][data-placement^='top']
+    > [data-part-stack]
+    > [data-part-actions]:is([data-direction='start'], [data-direction='end']) {
+    align-items: start;
+    inset-block: calc((var(--_size) - var(--_action-size)) / 2) auto;
+  }
+
+  /**
+   * A circle and the word beside it, two surfaces of one button. Each action
+   * comes after the one nearer to the button and goes before it. The two come
+   * and go as one piece, with one air and one line between them at every frame.
+   * The way in is shorter than the air to the button, so nothing is born against
+   * it.
+   */
+  [data-ui-fab] [data-part-action] {
+    --_after: 0;
+    --_before: 0;
+    --_from-x: 0px;
+    --_from-y: 8px;
+    --_wait: calc(var(--_after) * var(--slotted-duration-medium) * 0.175);
+
+    -webkit-tap-highlight-color: transparent;
+    align-items: center;
+    appearance: none;
+    background: none;
+    border: 0;
+    box-sizing: border-box;
+    color: var(--slotted-fab-action-color, var(--slotted-text, CanvasText));
+    cursor: pointer;
+    display: flex;
+    flex: none;
+    flex-direction: row-reverse;
+    font: inherit;
+    font-size: var(--slotted-font-size-md, 0.875rem);
+    font-weight: var(--slotted-font-weight-medium, 500);
+    gap: 12px;
+    margin: 0;
+    opacity: 0;
+    padding: 0;
+    position: relative;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition:
+      opacity var(--slotted-duration-short) var(--slotted-easing-standard, ease),
+      translate var(--_fade);
+    transition-delay: calc(var(--_before) * var(--slotted-duration-medium) * 0.1);
+    translate: var(--_from-x) var(--_from-y);
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  /* The air between two actions belongs to the nearer one: a finger lands between them too. */
+  [data-ui-fab] [data-part-action]::after {
+    content: '';
+    inset: -6px;
+    position: absolute;
+  }
+
+  [data-ui-fab] [data-part-action] > :is([data-part-icon], [data-part-label]) {
+    background-color: var(--slotted-fab-action-background, var(--slotted-surface-raised, Canvas));
+    border-radius: var(--slotted-fab-radius, var(--slotted-radius-full, 9999px));
+    box-shadow:
+      0 0 0 var(--slotted-border-width-thin, 1px) var(--_hairline),
+      var(--slotted-shadow-md, none);
+  }
+
+  [data-ui-fab] [data-part-action] > [data-part-icon] {
+    --_icon-size: 20px;
+
+    block-size: var(--_action-size);
+    color: var(--_action-ink);
+    inline-size: var(--_action-size);
+  }
+
+  [data-ui-fab][data-shape='rounded'] [data-part-action] > [data-part-icon] {
+    border-radius: var(--slotted-fab-radius, 12px);
+  }
+
+  [data-ui-fab] [data-part-action] > [data-part-label] {
+    align-items: center;
+    block-size: 32px;
+    border-radius: var(--slotted-radius-md, 6px);
+    display: flex;
+    padding-inline: 12px;
+  }
+
+  [data-ui-fab] [data-part-action] > [data-part-label] > [data-part-face] {
+    display: block;
+  }
+
+  [data-ui-fab][data-open] [data-part-action] {
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      opacity var(--_fade),
+      translate var(--_enter);
+    transition-delay: var(--_wait);
+    translate: none;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-child(2) {
+    --_after: 1;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-child(2),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-last-child(2) {
+    --_before: 1;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-last-child(3),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-child(3) {
+    --_after: 2;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-child(3),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-last-child(3) {
+    --_before: 2;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-last-child(4),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-child(4) {
+    --_after: 3;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-child(4),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-last-child(4) {
+    --_before: 3;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-last-child(5),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-child(5) {
+    --_after: 4;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-child(5),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-last-child(5) {
+    --_before: 4;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-last-child(n + 6),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-child(n + 6) {
+    --_after: 5;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='up'], [data-direction='start'])
+    > [data-part-action]:nth-child(n + 6),
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='down'], [data-direction='end'])
+    > [data-part-action]:nth-last-child(n + 6) {
+    --_before: 5;
+  }
+
+  [data-ui-fab] [data-part-actions][data-direction='down'] > [data-part-action] {
+    --_from-y: -8px;
+  }
+
+  [data-ui-fab][data-placement$='start'] [data-part-action] {
+    flex-direction: row;
+  }
+
+  /* On the middle of the screen the circles stand on the button, and the words hang beside them. */
+  [data-ui-fab][data-placement$='-center']
+    [data-part-actions]:is([data-direction='up'], [data-direction='down'])
+    > [data-part-action]
+    > [data-part-label] {
+    inset-inline-end: calc(100% + 12px);
+    position: absolute;
+  }
+
+  /** In a row each word stands over its circle: a finger covers what is under it. */
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='start'], [data-direction='end'])
+    > [data-part-action] {
+    --_from-x: 8px;
+    --_from-y: 0px;
+
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  [data-ui-fab] [data-part-actions][data-direction='end'] > [data-part-action] {
+    --_from-x: -8px;
+  }
+
+  [data-ui-fab] [data-part-actions][data-direction='start']:dir(rtl) > [data-part-action] {
+    --_from-x: -8px;
+  }
+
+  [data-ui-fab] [data-part-actions][data-direction='end']:dir(rtl) > [data-part-action] {
+    --_from-x: 8px;
+  }
+
+  [data-ui-fab][data-placement^='top']
+    [data-part-actions]:is([data-direction='start'], [data-direction='end'])
+    > [data-part-action] {
+    flex-direction: column;
+  }
+
+  [data-ui-fab]
+    [data-part-actions]:is([data-direction='start'], [data-direction='end'])
+    > [data-part-action]
+    > [data-part-label] {
+    /* A whole number of pixels, which is where the browser draws the word. */
+    block-size: round(up, 1lh + 8px, 2px);
+    font-size: var(--slotted-font-size-xs, 0.75rem);
+    padding-inline: 8px;
+  }
+
+  @media (hover: hover) {
+    [data-ui-fab]
+      [data-part-action]:not([data-disabled]):hover
+      > :is([data-part-icon], [data-part-label]) {
+      background-image: linear-gradient(
+        var(--slotted-state-hover, transparent),
+        var(--slotted-state-hover, transparent)
+      );
+    }
+  }
+
+  [data-ui-fab]
+    [data-part-action]:not([data-disabled]):active
+    > :is([data-part-icon], [data-part-label]) {
+    background-image: linear-gradient(
+      var(--slotted-state-pressed, transparent),
+      var(--slotted-state-pressed, transparent)
+    );
+  }
+
+  /* The ring stands around the circle, which is the button, and not around the word too. */
+  [data-ui-fab] [data-part-action]:focus-visible {
+    outline: none;
+  }
+
+  [data-ui-fab] [data-part-action]:focus-visible > [data-part-icon] {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-focus-ring-offset, 2px);
+  }
+
+  [data-ui-fab] [data-part-action][data-disabled] {
+    --_action-ink: currentcolor;
+
+    color: var(--slotted-disabled-foreground, GrayText);
+    cursor: not-allowed;
+  }
+
+  /* ── Under a finger ───────────────────────────────────────────────────── */
+
+  [data-ui-fab][data-movable] [data-part-button] {
+    touch-action: none;
+  }
+
+  [data-ui-fab][data-dragging] > [data-part-stack] {
+    transition: none;
+  }
+
+  [data-ui-fab][data-dragging] [data-part-button]:not([data-disabled]):not([data-loading]) {
+    box-shadow:
+      inset 0 0 0 var(--slotted-border-width-thin, 1px) var(--_edge),
+      inset 0 1px 0 var(--_shine),
+      var(--slotted-fab-shadow, var(--slotted-shadow-lg, none)),
+      0 18px 34px -8px var(--_glow);
+    cursor: grabbing;
+  }
+
+  @media (pointer: coarse) {
+    [data-ui-fab] :is([data-part-button], [data-part-back-to-top])::after {
+      block-size: max(100%, 48px);
+      content: '';
+      inline-size: max(100%, 48px);
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: -2;
+    }
+
+    [data-ui-fab] :is([data-part-button], [data-part-back-to-top]):dir(rtl)::after {
+      transform: translate(50%, -50%);
+    }
+  }
+
+  /* ── The group: several buttons on one ground ─────────────────────────── */
+
+  [data-ui-fab] > [data-part-stack] > [data-part-group] {
+    background-color: var(--_ground);
+    border-radius: var(--slotted-fab-radius, calc(var(--_size) / 2));
+    box-shadow:
+      inset 0 0 0 var(--slotted-border-width-thin, 1px) var(--_edge),
+      inset 0 1px 0 var(--_shine),
+      var(--slotted-fab-shadow, var(--slotted-shadow-md, none)),
+      0 6px 16px -4px var(--_glow);
+    box-sizing: border-box;
+    color: var(--_ink);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    transition:
+      opacity var(--slotted-duration-short) var(--slotted-easing-standard, ease),
+      translate var(--_enter);
+  }
+
+  [data-ui-fab][data-shape='rounded'] > [data-part-stack] > [data-part-group] {
+    border-radius: var(--slotted-fab-radius, var(--_corner));
+  }
+
+  /**
+   * Icon over word, both always seen: a column of marks alone is a column of
+   * guesses.
+   */
+  [data-ui-fab] [data-part-group] > [data-part-button] {
+    background-color: transparent;
+    block-size: auto;
+    border-radius: calc(var(--slotted-fab-radius, var(--_size) / 2) - 4px);
+    box-shadow: none;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: calc(var(--_size) - 8px);
+    min-inline-size: calc(var(--_size) - 8px);
+    padding: 7px 6px 4px;
+    row-gap: 1px;
+  }
+
+  [data-ui-fab][data-shape='rounded'] [data-part-group] > [data-part-button] {
+    border-radius: calc(var(--slotted-fab-radius, var(--_corner)) - 4px);
+  }
+
+  [data-ui-fab]
+    [data-part-group]
+    > [data-part-button]:not([data-disabled]):not([data-loading]):is(:hover, :active) {
+    box-shadow: none;
+  }
+
+  [data-ui-fab] [data-part-group] > [data-part-button] > [data-part-icon] {
+    --_icon-size: 20px;
+
+    block-size: var(--_icon-size);
+    inline-size: var(--_icon-size);
+  }
+
+  [data-ui-fab]:not([data-extended='false'])
+    [data-part-group]
+    > [data-part-button]
+    > [data-part-label] {
+    font-size: var(--slotted-font-size-xs, 0.75rem);
+    font-weight: var(--slotted-font-weight-medium, 500);
+    inline-size: var(--slotted-fab-label-size, auto);
+    justify-content: center;
+    margin: 0;
+    overflow: visible;
+  }
+
+  /* Under an icon a word stands on its middle, and so does the one that leaves it, however long. */
+  [data-ui-fab]
+    [data-part-group]
+    > [data-part-button]
+    > [data-part-label]
+    > [data-part-face][data-ghost] {
+    grid-column: 1 / 2;
+    inline-size: auto;
+    inset-inline: -4rem;
+    text-align: center;
+  }
+
+  [data-ui-fab] [data-part-group] > [data-part-button] > [data-part-label] {
+    block-size: auto;
+    mask-image: none;
+  }
+
+  [data-ui-fab] [data-part-group] > [data-part-button] > [data-part-label] > [data-part-face] {
+    padding-inline: 0;
+  }
+
+  [data-ui-fab]:not([data-extended='false'])
+    [data-part-group]
+    > [data-part-button]
+    > [data-part-label]
+    > [data-part-face] {
+    opacity: 1;
+    translate: none;
+  }
+
+  /* Out of sight and in the name, and it takes no room under the icon. */
+  [data-ui-fab][data-extended='false'] [data-part-group] > [data-part-button] > [data-part-label] {
+    position: absolute;
+  }
+
+  [data-ui-fab] [data-part-group] > [data-part-button] > [data-part-badge] {
+    inset-block-start: 8px;
+    inset-inline-end: calc(50% - 20px);
+  }
+
+  /**
+   * Beside an icon, what a row centers is the line box, and each face keeps its
+   * capitals at another height inside it. The trim takes the line to the cap
+   * and the baseline, and the padding gives back what the line held beyond
+   * them, so the label keeps its height and its capitals are the center.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-fab]
+      [data-part-label]
+      > [data-part-face]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /* ── Forced colors ────────────────────────────────────────────────────── */
+
+  @media (prefers-contrast: more) {
+    [data-ui-fab] {
+      --_glow: var(--slotted-fab-glow-color, transparent);
+      --_hairline: currentcolor;
+    }
+
+    [data-ui-fab] [data-part-icon] [data-part-glyph] {
+      stroke-width: 2.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-ui-fab] :is([data-part-button], [data-part-back-to-top]) {
+      background-color: ButtonFace;
+      color: ButtonText;
+      forced-color-adjust: none;
+    }
+
+    [data-ui-fab] :is([data-part-button], [data-part-back-to-top])::before {
+      border: var(--slotted-border-width-thin, 1px) solid currentcolor;
+      border-radius: inherit;
+      content: '';
+      inset: 0;
+      position: absolute;
+    }
+
+    [data-ui-fab]
+      :is([data-part-button], [data-part-back-to-top]):not([data-disabled]):is(:hover, :active) {
+      /* The person's own highlight can be translucent, and the page is under the button. */
+      background-image: linear-gradient(Highlight, Highlight);
+      color: HighlightText;
+    }
+
+    [data-ui-fab] [data-part-action] {
+      --_action-ink: currentcolor;
+
+      color: ButtonText;
+      forced-color-adjust: none;
+    }
+
+    [data-ui-fab] [data-part-action] > :is([data-part-icon], [data-part-label]) {
+      background-color: ButtonFace;
+      box-shadow: inset 0 0 0 var(--slotted-border-width-thin, 1px) currentcolor;
+    }
+
+    [data-ui-fab]
+      [data-part-action]:not([data-disabled]):is(:hover, :active)
+      > :is([data-part-icon], [data-part-label]) {
+      background-image: linear-gradient(Highlight, Highlight);
+      color: HighlightText;
+    }
+
+    [data-ui-fab] [data-part-actions] > [data-part-action][data-disabled],
+    [data-ui-fab] [data-part-button][data-disabled] {
+      color: GrayText;
+    }
+
+    [data-ui-fab] [data-part-button] > [data-part-badge] {
+      box-shadow: 0 0 0 2px Canvas;
+    }
+
+    [data-ui-fab] [data-part-button] > [data-part-badge] > [data-ui-badge] {
+      background-color: CanvasText;
+      border-color: CanvasText;
+      color: Canvas;
+      forced-color-adjust: none;
+    }
+
+    [data-ui-fab] [data-part-scrim] {
+      background-color: transparent;
+    }
+  }
+}
+
+@keyframes slotted-fab-wave-odd {
+  from {
+    --_fab-wave: 0%;
+    --_fab-wave-ink: 26%;
+  }
+
+  to {
+    --_fab-wave: 140%;
+    --_fab-wave-ink: 0%;
+  }
+}
+
+/* The same wave under another name: a second press in time starts it again. */
+@keyframes slotted-fab-wave-even {
+  from {
+    --_fab-wave: 0%;
+    --_fab-wave-ink: 26%;
+  }
+
+  to {
+    --_fab-wave: 140%;
+    --_fab-wave-ink: 0%;
+  }
+}
+
+@keyframes slotted-fab-pulse-odd {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--slotted-tone-danger-solid) 60%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes slotted-fab-pulse-even {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--slotted-tone-danger-solid) 60%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes slotted-fab-orbit {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes slotted-fab-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes slotted-fab-rise-out {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
