@@ -52,6 +52,20 @@ the families above.
 | A search over every command and destination                     | `command-palette` |
 | A file, at full screen                                          | `media-viewer`    |
 
+## Take, cut and show a picture or a file
+
+| The person                                                           | Family          |
+| -------------------------------------------------------------------- | --------------- |
+| Sends files, with their progress and their errors                    | `upload`        |
+| Cuts, turns or levels a picture: a profile photo, a cover, a logo    | `image-cropper` |
+| Opens a file at full screen, with its zoom                           | `media-viewer`  |
+| Sees a file that is attached to a record or a message, with its name | `attachment`    |
+| Sees a picture in the page                                           | `image`         |
+| Sees who a person or a company is                                    | `avatar`        |
+
+`upload` or a file input chooses the picture, and `image-cropper` in a `dialog` cuts it and gives
+the file to send.
+
 ## Place the action of a screen
 
 | The action                                                        | Family         |

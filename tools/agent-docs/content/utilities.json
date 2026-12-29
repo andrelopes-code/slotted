@@ -116,6 +116,7 @@
         "@slotted/core/session-timeout": "The session watch of `session-timeout`, for a warning the application draws.",
         "@slotted/core/fullscreen": "Enters and leaves full screen, and says whether the browser allows it.",
         "@slotted/core/media-viewer": "The kind of a file and the zoom of `media-viewer`.",
+        "@slotted/core/image-cropper": "The crop of `image-cropper` and the file made from it, for a crop saved before and a page with no cropper.",
         "@slotted/core/meter": "The ratio, the tone and the spoken value of `meter`.",
         "@slotted/core/progress": "The ratio and the spoken value of `progress-indicator`.",
         "@slotted/core/steps": "The status of a step and whether a reader may go to it, for `stepper`.",
