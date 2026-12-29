@@ -294,7 +294,7 @@
    * back as a negative margin, as it gives back its block overhang, so the row
    * is no wider and a press between the pill and the words still lands on it.
    */
-  [data-ui-switch][data-part-root]:has(> [data-part-label]) {
+  [data-ui-switch][data-part-root]:has(> [data-part-label]:not(:empty)) {
     column-gap: var(--_gap);
   }
 
@@ -305,7 +305,7 @@
     justify-self: start;
   }
 
-  [data-ui-switch][data-part-root]:has(> [data-part-label]) > [data-part-control] {
+  [data-ui-switch][data-part-root]:has(> [data-part-label]:not(:empty)) > [data-part-control] {
     inline-size: calc(var(--_track-inline) + var(--_gap));
     margin-inline-end: calc(-1 * var(--_gap));
   }
@@ -360,7 +360,9 @@
   }
 
   /* The control reaches across the gap towards the label, now on its start side. */
-  [data-ui-switch][data-part-root][data-label-placement='start']:has(> [data-part-label])
+  [data-ui-switch][data-part-root][data-label-placement='start']:has(
+      > [data-part-label]:not(:empty)
+    )
     > [data-part-control] {
     margin-inline-end: 0;
     margin-inline-start: calc(-1 * var(--_gap));

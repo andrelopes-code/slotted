@@ -325,3 +325,24 @@ function radii(clipPath: string) {
 const reach = (clipPath: string) => Math.max(...radii(clipPath));
 
 const hollow = (clipPath: string) => Math.min(...radii(clipPath));
+
+/* Angular draws the label whether or not there is content, and React draws one
+   around content that comes to nothing. The gap beside it moved the pill off
+   the edge of the row it ends. */
+describe('a switch named by aria-label', () => {
+  it.each(['start', 'end'] as const)('is as wide as its pill, label at the %s', (placement) => {
+    const { container } = render(
+      <Inline justify="end">
+        <Switch aria-label="Feed" labelPlacement={placement}>
+          {null}
+        </Switch>
+      </Inline>,
+    );
+    const root = container.querySelector('[data-ui="switch"]')!.getBoundingClientRect();
+    const track = container.querySelector('[data-part="track"]')!.getBoundingClientRect();
+
+    expect(container.querySelector('[data-part="label"]')).not.toBeNull();
+    expect(root.width).toBeCloseTo(track.width, 1);
+    expect(root.right).toBeCloseTo(track.right, 1);
+  });
+});

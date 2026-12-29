@@ -234,7 +234,7 @@
    * in Arabic inside a row in Portuguese put it on the far side, against
    * nothing, with the text against the control.
    */
-  [data-ui-radio-group] [data-part-item]:has(> [data-part-label]) {
+  [data-ui-radio-group] [data-part-item]:has(> [data-part-label]:not(:empty)) {
     column-gap: var(--_label-gap);
   }
 
