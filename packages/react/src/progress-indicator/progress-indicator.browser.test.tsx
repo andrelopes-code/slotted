@@ -151,6 +151,29 @@ describe('the travelling wave of an unknown wait', () => {
 });
 
 /**
+ * WebKit clips both axes of a box with rounded corners, though only one of them
+ * is `clip`: the crests came out sliced at the height of the track.
+ */
+describe('the track of a wave', () => {
+  it('has square corners, and a remaining track with round ones', () => {
+    render(<ProgressBar label="Rendering the report" value={62} wave />);
+    const track = document.querySelector('[data-part="track"]')!;
+
+    expect(getComputedStyle(track).overflowY).toBe('visible');
+    expect(getComputedStyle(track).borderTopLeftRadius).toBe('0px');
+    expect(getComputedStyle(track, '::before').borderTopLeftRadius).not.toBe('0px');
+  });
+
+  it('clips the travelling bar to its own corners where nothing is taller than it', () => {
+    render(<ProgressBar label="Preparing your export" />);
+    const track = document.querySelector('[data-part="track"]')!;
+
+    expect(getComputedStyle(track).overflow).toBe('clip');
+    expect(getComputedStyle(track).borderTopLeftRadius).not.toBe('0px');
+  });
+});
+
+/**
  * The buffer was the track's own ground, showing between the fill and the
  * remaining track: the remaining track's rounded start bit into it, so the
  * buffer ended in a hollow curve. It is a bar of its own, rounded outward,

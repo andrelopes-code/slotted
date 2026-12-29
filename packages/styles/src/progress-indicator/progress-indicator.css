@@ -374,19 +374,16 @@
    * mirrored copy for every right-to-left document.
    *
    * `overflow: clip` is what the indeterminate indicator travels inside, and
-   * it is what rounds the travelling bar's ends against the track's own. It is
-   * stated per axis rather than once, because a wave is taller than the band
-   * it belongs to: the inline axis still holds the travelling bar, and the
-   * block axis has to let a crest out. A single `clip` is what sliced the
-   * crests flat in the first capture of this family.
+   * it is what rounds the travelling bar's ends against the track's own. A
+   * wave is taller than the band it belongs to, and its track lets it out:
+   * the wavy bar below.
    */
   [data-ui-progress-indicator][data-shape='linear'] [data-part-track] {
     block-size: var(--_thickness);
     border-radius: var(--_radius);
     inline-size: 100%;
     isolation: isolate;
-    overflow-x: clip;
-    overflow-y: visible;
+    overflow: clip;
     position: relative;
   }
 
@@ -399,7 +396,7 @@
    */
   [data-ui-progress-indicator][data-shape='linear'] [data-part-track]::before {
     background-color: var(--_track-color);
-    border-radius: inherit;
+    border-radius: var(--_radius);
     content: '';
     inset-block: 0;
     inset-inline-end: 0;
@@ -431,7 +428,7 @@
    */
   [data-ui-progress-indicator][data-shape='linear'] [data-part-track] > [data-part-buffer] {
     background-color: var(--_buffer-color);
-    border-radius: inherit;
+    border-radius: var(--_radius);
     inline-size: calc(1% * var(--_buffer-percent));
     inset-block: 0;
     inset-inline-start: 0;
@@ -441,7 +438,7 @@
   [data-ui-progress-indicator][data-shape='linear'] [data-part-indicator] {
     background-color: var(--_ink);
     block-size: 100%;
-    border-radius: inherit;
+    border-radius: var(--_radius);
     inline-size: calc(1% * var(--_percent));
     /* Above the remaining track, which is painted by the pseudo-element the
        browser draws before this element's own box. */
@@ -798,8 +795,10 @@
     --_arc-gap: calc(3.2 * clamp(0, calc(var(--_percent) * 1000), 1));
 
     stroke: var(--_track-color);
-    stroke-dasharray: calc(100 - var(--_percent) - 2 * var(--_arc-gap)) 100;
-    stroke-dashoffset: calc(-1 * (var(--_percent) + var(--_arc-gap)));
+    /* In pixels, which are the units of the path: Firefox refuses a calculation here that comes to
+       a number, and draws the whole line. */
+    stroke-dasharray: calc((100 - var(--_percent) - 2 * var(--_arc-gap)) * 1px) 100;
+    stroke-dashoffset: calc(-1px * (var(--_percent) + var(--_arc-gap)));
   }
 
   /**
@@ -946,13 +945,17 @@
    *
    * The crest needs room the band does not have. `margin-block` reserves it on
    * the track, and the track's block axis does not clip, so the wave is
-   * bounded by its own geometry rather than by a box. The track is also the
+   * bounded by its own geometry rather than by a box. Its corners are square
+   * for the same reason: WebKit clips both axes of a rounded box, whichever
+   * one is `clip`, and sliced the crests flat. The track is also the
    * container the path measures itself against: `cqi` is how a dash stated in
    * thicknesses learns how many thicknesses the track is.
    */
   [data-ui-progress-indicator][data-shape='linear'][data-wave] [data-part-track] {
+    border-radius: 0;
     container-type: inline-size;
     margin-block: calc(0.75 * var(--_thickness));
+    overflow-y: visible;
   }
 
   [data-ui-progress-indicator][data-shape='linear'][data-wave] [data-part-indicator] {
@@ -1012,9 +1015,9 @@
 
     fill: none;
     stroke: var(--_ink);
-    stroke-dasharray: max(0, calc(var(--_window-size) * var(--_track-units) / 100 - 1)) 100000;
+    stroke-dasharray: calc(max(0, var(--_window-size) * var(--_track-units) / 100 - 1) * 1px) 100000;
     stroke-dashoffset: calc(
-      -1 * (var(--_hidden) + var(--_window-start) * var(--_track-units) / 100 + 0.5)
+      -1px * (var(--_hidden) + var(--_window-start) * var(--_track-units) / 100 + 0.5)
     );
     stroke-linecap: round;
     stroke-opacity: clamp(0, calc(var(--_window-size) * 1000), 1);
@@ -1104,8 +1107,8 @@
    */
   [data-ui-progress-indicator][data-shape='circular'][data-wave] [data-part-indicator] {
     rotate: calc(-45deg * var(--slotted-progress-indicator-wave-phase));
-    stroke-dasharray: var(--_percent) calc(100 - var(--_percent));
-    stroke-dashoffset: calc(-12.5 * var(--slotted-progress-indicator-wave-phase));
+    stroke-dasharray: var(--_percent) calc((100 - var(--_percent)) * 1px);
+    stroke-dashoffset: calc(-12.5px * var(--slotted-progress-indicator-wave-phase));
     /* The rotation is about the viewBox's own center, which is where the ring
        is; a fill box would turn it about the path's bounding box instead. */
     transform-box: view-box;

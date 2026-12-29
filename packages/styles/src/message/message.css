@@ -1317,7 +1317,8 @@
 
     color: var(--_ground, Canvas);
     scale: var(--_knock);
-    stroke-width: calc(2 / var(--_knock));
+    /* In pixels, the drawing's own units: a calculation that comes to a number is refused by Firefox. */
+    stroke-width: calc(2px / var(--_knock));
   }
 
   /* Forced colors repaint the disc as the page: it is drawn in the system's
