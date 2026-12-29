@@ -270,6 +270,10 @@
       "types": "./dist/types/image/index.d.ts",
       "import": "./dist/image.js"
     },
+    "./image-cropper": {
+      "types": "./dist/types/image-cropper/index.d.ts",
+      "import": "./dist/image-cropper.js"
+    },
     "./import-export-center": {
       "types": "./dist/types/import-export-center/index.d.ts",
       "import": "./dist/import-export-center.js"

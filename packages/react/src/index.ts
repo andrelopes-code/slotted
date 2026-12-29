@@ -60,6 +60,7 @@ export * from './highlight';
 export * from './i18n';
 export * from './icon';
 export * from './image';
+export * from './image-cropper';
 export * from './inline';
 export * from './inline-edit';
 export * from './inline-message';
