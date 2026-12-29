@@ -132,7 +132,13 @@ export function TooltipTrigger({ children, ref, render, ...nativeProps }: Toolti
   const rootProps: TooltipTriggerRootProps = {
     ...nativeProps,
     children,
-    ...(names && described ? { 'aria-describedby': tooltip.contentId } : {}),
+    ...(names && described
+      ? {
+          'aria-describedby': [nativeProps['aria-describedby'], tooltip.contentId]
+            .filter(Boolean)
+            .join(' '),
+        }
+      : {}),
     'aria-labelledby': names && !described ? tooltip.contentId : nativeProps['aria-labelledby'],
     ...(tooltip.open ? { 'data-open': '' } : {}),
     onBlur: compose(nativeProps.onBlur, onBlur),

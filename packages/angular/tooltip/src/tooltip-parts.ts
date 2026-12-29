@@ -9,6 +9,7 @@ import { createPresence } from '@slotted/core/presence';
 import type { PresenceStatus } from '@slotted/core/presence';
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -47,8 +48,6 @@ import { SlTooltip } from './tooltip';
   standalone: true,
   exportAs: 'slTooltipTrigger',
   host: {
-    '[attr.aria-describedby]': 'describedBy()',
-    '[attr.aria-labelledby]': 'labelledBy()',
     '[attr.data-open]': "tooltip.isOpen() ? '' : null",
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointermove)': 'onPointerMove($event)',
@@ -68,25 +67,51 @@ export class SlTooltipTrigger {
 
   /**
    * Named by the layer under `label`, described by it otherwise. Under `none`
-   * the trigger references nothing: it already says the words.
+   * the trigger references nothing: it already says the words. Each reference is
+   * written over what the consumer wrote and taken back, never bound: a binding
+   * to nothing removes the consumer's own.
    */
   private readonly names = computed(
     () =>
       this.tooltip.resolvedDescribes() !== 'none' &&
       (this.tooltip.isOpen() || this.tooltip.resolvedDescribes() === 'label'),
   );
-  protected readonly describedBy = computed(() =>
+  private readonly describedBy = computed(() =>
     this.names() && this.tooltip.resolvedDescribes() === 'description'
       ? this.tooltip.contentId
       : null,
   );
-  protected readonly labelledBy = computed(() =>
+  private readonly labelledBy = computed(() =>
     this.names() && this.tooltip.resolvedDescribes() === 'label' ? this.tooltip.contentId : null,
   );
 
   constructor() {
     this.tooltip.triggerNode.set(this.native);
     inject(DestroyRef).onDestroy(() => this.tooltip.triggerNode.set(null));
+
+    effect((onCleanup) => {
+      const id = this.labelledBy();
+      if (id === null) return;
+
+      const written = this.native.getAttribute('aria-labelledby');
+      this.native.setAttribute('aria-labelledby', id);
+      onCleanup(() => writeAttribute(this.native, 'aria-labelledby', written));
+    });
+
+    /* After the render, so a description the consumer binds is already there to be added to. */
+    afterRenderEffect((onCleanup) => {
+      const id = this.describedBy();
+      if (id === null) return;
+
+      const written = this.native.getAttribute('aria-describedby');
+      this.native.setAttribute('aria-describedby', written ? `${written} ${id}` : id);
+      onCleanup(() => {
+        const rest = (this.native.getAttribute('aria-describedby') ?? '')
+          .split(/\s+/)
+          .filter((reference) => reference !== '' && reference !== id);
+        writeAttribute(this.native, 'aria-describedby', rest.join(' ') || null);
+      });
+    });
   }
 
   protected onPointerEnter(event: PointerEvent) {
@@ -151,6 +176,11 @@ export class SlTooltipTrigger {
     if (!this.tooltip.resolvedCloseOnPress() || !this.tooltip.isOpen()) return;
     this.tooltip.toggle(false, event.detail === 0 ? 'keyboard' : 'pointer', event);
   }
+}
+
+function writeAttribute(element: HTMLElement, name: string, value: string | null) {
+  if (value === null) element.removeAttribute(name);
+  else element.setAttribute(name, value);
 }
 
 /**

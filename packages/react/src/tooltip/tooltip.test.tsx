@@ -357,6 +357,18 @@ describe('Tooltip', () => {
     expect(trigger().getAttribute('aria-labelledby')).toBe('own-name');
   });
 
+  it('adds the hint to a description the consumer wrote on the trigger', () => {
+    render(
+      <Tooltip open>
+        <TooltipTrigger aria-describedby="own-note">Copy</TooltipTrigger>
+        <TooltipLayer>
+          <TooltipContent>Copies the order number</TooltipContent>
+        </TooltipLayer>
+      </Tooltip>,
+    );
+    expect(trigger().getAttribute('aria-describedby')).toBe(`own-note ${hint()?.id}`);
+  });
+
   it('renders the trigger into an element the consumer supplies', () => {
     render(
       <Tooltip>

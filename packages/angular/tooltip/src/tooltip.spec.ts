@@ -81,7 +81,7 @@ class Host {
 const layer = () => document.querySelector('[data-ui="tooltip"]');
 const hint = () => document.querySelector('[role="tooltip"]');
 
-function trigger(fixture: ComponentFixture<Host>): HTMLButtonElement {
+function trigger(fixture: ComponentFixture<unknown>): HTMLButtonElement {
   return fixture.nativeElement.querySelector('button');
 }
 
@@ -95,6 +95,30 @@ async function settle(fixture: ComponentFixture<unknown>) {
   await new Promise((resolve) => setTimeout(resolve, 0));
   fixture.detectChanges();
   await fixture.whenStable();
+}
+
+@Component({
+  standalone: true,
+  imports: [SlTooltip, SlTooltipTrigger, SlTooltipLayer, SlTooltipContent],
+  template: `
+    <ng-container slTooltip [(open)]="open">
+      <button
+        slTooltipTrigger
+        type="button"
+        aria-labelledby="own-name"
+        [attr.aria-describedby]="note()"
+      >
+        Save draft
+      </button>
+      <ng-template slTooltipLayer>
+        <div slTooltipContent>Saves without publishing</div>
+      </ng-template>
+    </ng-container>
+  `,
+})
+class Written {
+  readonly open = signal(false);
+  readonly note = signal('own-note');
 }
 
 describe('SlTooltip', () => {
@@ -171,6 +195,23 @@ describe('SlTooltip', () => {
     await settle(fixture);
     expect(trigger(fixture).getAttribute('aria-labelledby')).toBe(hint()?.id);
     expect(trigger(fixture).getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('keeps the name and the description the consumer wrote on the trigger', async () => {
+    const written = TestBed.createComponent(Written);
+    await settle(written);
+    const button = trigger(written);
+    expect(button.getAttribute('aria-labelledby')).toBe('own-name');
+    expect(button.getAttribute('aria-describedby')).toBe('own-note');
+
+    written.componentInstance.open.set(true);
+    await settle(written);
+    expect(button.getAttribute('aria-describedby')).toBe(`own-note ${hint()?.id}`);
+
+    written.componentInstance.open.set(false);
+    await settle(written);
+    expect(button.getAttribute('aria-labelledby')).toBe('own-name');
+    expect(button.getAttribute('aria-describedby')).toBe('own-note');
   });
 
   /**
