@@ -46,6 +46,7 @@ import * as floatingPanel from '@slotted/angular/floating-panel';
 import * as form from '@slotted/angular/form';
 import * as fullscreen from '@slotted/angular/fullscreen';
 import * as icon from '@slotted/angular/icon';
+import * as imageCropper from '@slotted/angular/image-cropper';
 import * as importExportCenter from '@slotted/angular/import-export-center';
 import * as inlineMessage from '@slotted/angular/inline-message';
 import * as link from '@slotted/angular/link';
@@ -357,6 +358,14 @@ function buttons(): (readonly [target: string, template: string])[] {
       '<sl-command-palette #palette [items]="[]" /><button slCommandPaletteTrigger [slCommandPaletteTrigger]="palette" @>Search</button>',
     ],
     [
+      'slImageCropperRotate',
+      '<div slImageCropper src="a.png"><button slImageCropperRotate @></button></div>',
+    ],
+    [
+      'slImageCropperFlip',
+      '<div slImageCropper src="a.png"><button slImageCropperFlip @></button></div>',
+    ],
+    [
       'slListItemContent',
       '<ul slList><li slListItem><button slListItemContent @>Invoice</button></li></ul>',
     ],
@@ -457,6 +466,7 @@ const MODULES: object[] = [
   form,
   fullscreen,
   icon,
+  imageCropper,
   importExportCenter,
   inlineMessage,
   link,
@@ -1693,6 +1703,17 @@ function labels(): Row[] {
     ['divider', '<div slDivider label="Or" @></div>', '[slDivider]'],
     ['entity-picker', '<sl-entity-picker [items]="[]" @ />', 'sl-entity-picker [role="combobox"]'],
     ['fab-back-to-top', '<div slFab><button slFabBackToTop @></button></div>', '[slFabBackToTop]'],
+    ['image-cropper', '<div slImageCropper src="a.png" @></div>', '[slImageCropper]'],
+    [
+      'image-cropper-rotate',
+      '<div slImageCropper src="a.png"><button slImageCropperRotate @></button></div>',
+      '[slImageCropperRotate]',
+    ],
+    [
+      'image-cropper-flip',
+      '<div slImageCropper src="a.png"><button slImageCropperFlip @></button></div>',
+      '[slImageCropperFlip]',
+    ],
     ['floating-panel', '<section slFloatingPanel [open]="true" @></section>', '[slFloatingPanel]'],
     [
       'floating-panel-close',
