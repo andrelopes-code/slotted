@@ -71,7 +71,8 @@ test('every selection control reads the label gap the theme restates per density
  * in the label's direction, so a label in Arabic inside a row in Portuguese
  * put the gap on the far side and its text against the control. The column
  * gap opens only beside a label, so a control named by `aria-label` alone is
- * as wide as itself.
+ * as wide as itself. Angular draws an empty label beside such a control: the
+ * selector leaves it out, or the family closes the gap in a rule of its own.
  */
 test('every selection control puts that gap, and nothing else, between the control and its label', () => {
   for (const family of FAMILIES) {
@@ -89,8 +90,16 @@ test('every selection control puts that gap, and nothing else, between the contr
     assert.equal(grid.length, 1, `${family} states the gap on the grid ${grid.length} times`);
     assert.match(
       grid[0].selector,
-      /:has\(>\[data-part-label\]\)$/,
+      /:has\(>\[data-part-label\](:not\(:empty\))?\)$/,
       `${family} opens the gap when there is no label beside the control`,
+    );
+    assert.ok(
+      grid[0].selector.endsWith(':not(:empty))') ||
+        all.some(
+          ({ selector, body }) =>
+            selector.includes('[data-part-label]:empty') && body.includes('column-gap:0'),
+        ),
+      `${family} keeps the gap beside an empty label`,
     );
   }
 });

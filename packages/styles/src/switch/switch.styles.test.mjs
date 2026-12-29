@@ -207,10 +207,11 @@ test('lays the label beside the pill and the description under the label', () =>
  * setting, so the control takes that job over: it grows by the gap towards the
  * text and gives the growth back as a negative margin, the pattern it already
  * uses for its block overhang, so the row is no wider and the gap still
- * presses the switch.
+ * presses the switch. An empty label, which Angular draws beside a switch
+ * named by `aria-label`, opens no gap.
  */
 test('opens the gap on the grid and keeps it pressable in both arrangements', () => {
-  assert.match(rule(`${root}:has(>[data-part-label])`), /column-gap:var\(--_gap\)/);
+  assert.match(rule(`${root}:has(>[data-part-label]:not(:empty))`), /column-gap:var\(--_gap\)/);
   for (const selector of [
     `${ui}>[data-part-label]`,
     `${ui}>[data-part-description]`,
@@ -224,11 +225,13 @@ test('opens the gap on the grid and keeps it pressable in both arrangements', ()
     rule(`${root}[data-label-placement='start']>[data-part-label]`),
     /justify-self:stretch/,
   );
-  const reach = rule(`${root}:has(>[data-part-label])>[data-part-control]`);
+  const reach = rule(`${root}:has(>[data-part-label]:not(:empty))>[data-part-control]`);
   assert.match(reach, /inline-size:calc\(var\(--_track-inline\) \+ var\(--_gap\)\)/);
   assert.match(reach, /margin-inline-end:calc\(-1 \* var\(--_gap\)\)/);
   assert.match(
-    rule(`${root}[data-label-placement='start']:has(>[data-part-label])>[data-part-control]`),
+    rule(
+      `${root}[data-label-placement='start']:has(>[data-part-label]:not(:empty))>[data-part-control]`,
+    ),
     /margin-inline-end:0;margin-inline-start:calc\(-1 \* var\(--_gap\)\)/,
   );
 });

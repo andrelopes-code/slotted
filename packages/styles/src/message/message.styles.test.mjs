@@ -149,7 +149,7 @@ test('draws read as a disc with its ticks knocked out', () => {
   );
   assert.match(
     flat,
-    /--_knock: calc\(1 \/ sqrt\(2\)\); color: var\(--_ground, Canvas\); scale: var\(--_knock\); stroke-width: calc\(2 \/ var\(--_knock\)\);/,
+    /--_knock: calc\(1 \/ sqrt\(2\)\); color: var\(--_ground, Canvas\); scale: var\(--_knock\); stroke-width: calc\(2px \/ var\(--_knock\)\);/,
   );
   assert.match(
     flat,
