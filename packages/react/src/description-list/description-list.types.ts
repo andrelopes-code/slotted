@@ -73,6 +73,8 @@ export interface DescriptionListContextValue {
 export interface DescriptionListItemContextValue {
   /** The `dt`'s identifier, which the row's action is described by. */
   termId: string;
+  /** Called by the `dt` with the `id` the page writes on it. */
+  writeTermId: (id: string | undefined) => void;
 }
 
 export interface DescriptionListRootProps extends ComponentPropsWithRef<'div'> {

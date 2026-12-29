@@ -45,7 +45,8 @@ export interface MessageContextValue {
   /** The family's words in the language in force, with this row's `messages` laid over them. */
   t: FamilyTranslator<MessageMessages>;
   authorId: string;
-  registerAuthor: (present: boolean) => void;
+  /** Called by the author with its `id`, or null when it leaves. */
+  registerAuthor: (id: string | null) => void;
   version: number;
   versionCount: number;
   requestVersion: (next: number, reason: MessageChangeReason, source: SyntheticEvent) => void;
@@ -150,6 +151,8 @@ export interface MessageVersionsProps extends ComponentPropsWithRef<'div'> {
 
 export interface BubbleContextValue {
   contentId: string;
+  /** Called by the content with the `id` the page writes on it. */
+  writeContentId: (id: string | undefined) => void;
   clamped: boolean;
   revealed: boolean;
   overflowing: boolean;

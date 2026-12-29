@@ -157,6 +157,9 @@ export function TimeField({
   const durationRef = useRef<HTMLInputElement | null>(null);
   const generatedId = useId();
 
+  const register = field?.registerControl;
+  useEffect(() => register?.(id), [id, register]);
+
   const resolvedLocale = locale ?? appLocale;
   const resolvedTimeZone = timeZone ?? defaults.timeZone;
   const resolvedGranularity = granularity ?? defaults.granularity;

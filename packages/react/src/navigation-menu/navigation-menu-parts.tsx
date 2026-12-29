@@ -327,7 +327,9 @@ export function NavigationMenuLinks({
   return <ul {...rootProps} ref={ref} />;
 }
 
-const GroupContext = createContext<string | undefined>(undefined);
+const GroupContext = createContext<
+  { labelId: string; writeLabelId: (id: string | undefined) => void } | undefined
+>(undefined);
 
 /** A column of a panel with a title that names the links under it. */
 export function NavigationMenuGroup({
@@ -336,7 +338,10 @@ export function NavigationMenuGroup({
   render,
   ...nativeProps
 }: NavigationMenuGroupProps) {
-  const labelId = useId();
+  const generatedId = useId();
+  const [writtenId, writeLabelId] = useState<string>();
+  const labelId = writtenId ?? generatedId;
+  const context = useMemo(() => ({ labelId, writeLabelId }), [labelId]);
   const rootProps: NavigationMenuGroupRootProps = keyedProps({
     ...nativeProps,
     'aria-labelledby': nativeProps['aria-labelledby'] ?? labelId,
@@ -345,7 +350,7 @@ export function NavigationMenuGroup({
     role: 'group',
   });
   return (
-    <GroupContext.Provider value={labelId}>
+    <GroupContext.Provider value={context}>
       {render === undefined ? <div {...rootProps} ref={ref} /> : render(rootProps)}
     </GroupContext.Provider>
   );
@@ -358,12 +363,15 @@ export function NavigationMenuGroupLabel({
   render,
   ...nativeProps
 }: NavigationMenuPartProps) {
-  const labelId = useContext(GroupContext);
+  const group = useContext(GroupContext);
+  const write = group?.writeLabelId;
+  useEffect(() => write?.(nativeProps.id), [nativeProps.id, write]);
+
   const rootProps = keyedProps({
     ...nativeProps,
     children,
     'data-part': 'group-label',
-    ...(labelId !== undefined && nativeProps.id === undefined ? { id: labelId } : {}),
+    id: nativeProps.id ?? group?.labelId,
   });
   if (render !== undefined) return render(rootProps);
   return <div {...rootProps} ref={ref} />;

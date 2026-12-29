@@ -218,6 +218,8 @@ export interface StatCardContextValue {
   formatOptions: Intl.NumberFormatOptions | undefined;
   goodWhen: StatCardGoodWhen;
   labelId: string;
+  /** Called by the label with the `id` the page writes on it. */
+  writeLabelId: (id: string | undefined) => void;
   loading: boolean;
   locale: string;
   /** The family's words in the language in force, with this card's `messages` laid over them. */

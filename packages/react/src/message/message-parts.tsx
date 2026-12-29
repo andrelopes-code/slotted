@@ -45,15 +45,18 @@ export const MessageFooter = part<MessagePartProps>('footer', 'div');
  */
 export function MessageAuthor({ id, render, ...nativeProps }: MessageSpanProps) {
   const message = useMessage();
-  const { registerAuthor } = message;
+  const { authorId, registerAuthor } = message;
+  const ownId = id ?? authorId;
+
   useEffect(() => {
-    registerAuthor(true);
-    return () => registerAuthor(false);
-  }, [registerAuthor]);
+    registerAuthor(ownId);
+    return () => registerAuthor(null);
+  }, [ownId, registerAuthor]);
+
   const rootProps: MessageRootProps = keyedProps({
     ...nativeProps,
     'data-part': 'author',
-    id: id ?? message.authorId,
+    id: ownId,
   });
   return render === undefined ? <span {...rootProps} /> : render(rootProps);
 }
@@ -236,10 +239,14 @@ export function MessageVersions({
  * children: the first render, the server's included, names the article
  * before the author registers.
  */
-export function writtenAuthor(children: ReactNode): boolean {
-  return Children.toArray(children).some(
-    (child) =>
-      isValidElement<{ children?: ReactNode }>(child) &&
-      (child.type === MessageAuthor || writtenAuthor(child.props.children)),
-  );
+export function writtenAuthor(children: ReactNode): boolean | string {
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement<{ children?: ReactNode; id?: string }>(child)) continue;
+
+    const found =
+      child.type === MessageAuthor ? (child.props.id ?? true) : writtenAuthor(child.props.children);
+    if (found !== false) return found;
+  }
+
+  return false;
 }

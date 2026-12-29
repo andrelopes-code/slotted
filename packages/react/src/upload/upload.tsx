@@ -112,6 +112,10 @@ export function Upload({
   const defaults = useUploadDefaults();
   const field = useField();
   const generated = useId();
+
+  const register = field?.registerControl;
+  useEffect(() => register?.(id), [id, register]);
+
   const inputRef = useRef<HTMLInputElement | null>(null);
   const triggerRef = useRef<HTMLLabelElement | null>(null);
 

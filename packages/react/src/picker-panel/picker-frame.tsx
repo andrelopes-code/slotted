@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import type { MouseEvent } from 'react';
 
+import { useField } from '../field';
 import { Glyph, Icon } from '../icon';
 import { PickerTrigger } from './picker-trigger';
 import type { PickerLayer } from './use-picker-layer';
@@ -21,10 +23,24 @@ interface PickerFrameProps {
 export function PickerFrame(props: PickerFrameProps) {
   const { clearLabel, editable, glyph, layer, onClear, placeholder, posted, spoken, summary } =
     props;
+  const field = useField();
+  const register = field?.registerControl;
+  useEffect(() => register?.(), [register]);
+
+  /* The trigger is the field's control. Its own words follow the field's label, which a `label`
+     alone would not add to a name written in `aria-label`. */
+  const wiring =
+    field === undefined
+      ? {}
+      : {
+          'aria-describedby': field.describedBy,
+          'aria-labelledby': `${field.ids.label} ${field.ids.control}`,
+          id: field.ids.control,
+        };
 
   return (
     <div data-part="control" data-part-control="">
-      <PickerTrigger disabled={!editable} glyph={glyph} label={spoken} layer={layer}>
+      <PickerTrigger {...wiring} disabled={!editable} glyph={glyph} label={spoken} layer={layer}>
         <span
           data-part="summary"
           data-part-summary=""

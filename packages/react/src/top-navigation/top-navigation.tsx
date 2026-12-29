@@ -275,7 +275,7 @@ export function TopNavigation({
   const reported = useRef<string | null>(null);
   useEffect(() => {
     if (root === null) return;
-    const key = collapsed.join(' ');
+    const key = collapsed.join('\u0000');
     if (reported.current === key) return;
     const first = reported.current === null;
     reported.current = key;

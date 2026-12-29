@@ -163,9 +163,6 @@ export function PromptComposer({
     !busy &&
     (canSubmit ?? current.trim() !== '');
 
-  const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
-
   const announcer = () => getLiveAnnouncer(inputRef.current?.ownerDocument);
 
   /* The request travelling is announced once, as it starts. */
@@ -350,6 +347,9 @@ export function PromptComposerInput({
 }: PromptComposerInputProps) {
   const composer = useComposer('Input');
   const field = useField();
+
+  const register = field?.registerControl;
+  useEffect(() => register?.(id), [id, register]);
 
   const setCount = field?.setCount;
   useEffect(() => {

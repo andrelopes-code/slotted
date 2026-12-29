@@ -182,7 +182,7 @@ export function NumberField({
   const smallAmount = smallStep ?? step / 10;
 
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  useEffect(() => register?.(id), [id, register]);
 
   /**
    * Asks to move, and says whether anything did. A controlled component and a

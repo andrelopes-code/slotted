@@ -141,7 +141,7 @@ export function TextField({
   useTextMask({ guideRef, inputRef, mask, shown });
 
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  useEffect(() => register?.(id), [id, register]);
 
   /**
    * A native reset restores the element's own value and tells nothing, so the

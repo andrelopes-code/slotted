@@ -258,7 +258,7 @@ export function CurrencyField({
     current === null || current === 0 ? pendingNegative.current : current < 0;
 
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  useEffect(() => register?.(id), [id, register]);
 
   /**
    * Asks to move, and says whether anything did. A controlled component and a

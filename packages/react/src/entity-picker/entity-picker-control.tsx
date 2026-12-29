@@ -341,6 +341,9 @@ export function EntityPickerControl() {
 
   const describedBy = [describedByProp, field?.describedBy].filter(Boolean).join(' ');
   const inputId = id ?? field?.ids.control ?? picker.inputId;
+
+  const register = field?.registerControl;
+  useEffect(() => register?.(id), [id, register]);
   const pendingSingle =
     !multiple && chosen.length > 0 && picker.resolver.status(chosen[0]!) === 'pending';
   const busy = picker.search.indicator || pendingSingle;

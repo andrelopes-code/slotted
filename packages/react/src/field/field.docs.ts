@@ -83,7 +83,7 @@ const anatomy: AnatomyRow[] = [
     element: 'input, or the element render returns',
     required: false,
     purpose:
-      'A control Slotted does not ship, wired by FieldControl. Slotted’s own controls read the field themselves and need no wrapper. The field gives the control an identifier, a description, aria-invalid, aria-required, disabled and readonly, and overwrites nothing the consumer stated.',
+      'A control Slotted does not ship, wired by FieldControl. Slotted’s own controls read the field themselves and need no wrapper. The field gives the control an identifier, a description, aria-invalid, aria-required, disabled and readonly, and overwrites nothing the consumer stated. An id you write on the control, the label, the counter or the indicator is the one the others point at.',
   },
   {
     part: 'counter',

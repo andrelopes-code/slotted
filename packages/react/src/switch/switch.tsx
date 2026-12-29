@@ -137,7 +137,7 @@ export function Switch({
   const resolvedInvalid = invalid ?? field?.invalid;
 
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  useEffect(() => register?.(id), [id, register]);
 
   /**
    * A native reset restores the element's own state and tells nothing, so the

@@ -115,6 +115,8 @@ export interface SelectContextValue {
   toggle: (value: SelectOptionValue, reason: SelectValueReason, source?: unknown) => void;
   total: number | undefined;
   triggerId: string;
+  /** Called by the trigger with the `id` the page writes on it. */
+  writeTriggerId: (id: string | undefined) => void;
   triggerNode: HTMLElement | null;
   typeahead: boolean;
   typeaheadTimeout: number;
@@ -247,7 +249,8 @@ export function Select({
   const listId = `${generated}list`;
   const searchId = `${generated}search`;
   /** The field's control identifier inside a field, so its label's `for` reaches the trigger. */
-  const triggerId = field?.ids.control ?? `${generated}trigger`;
+  const [writtenTriggerId, writeTriggerId] = useState<string>();
+  const triggerId = writtenTriggerId ?? field?.ids.control ?? `${generated}trigger`;
 
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   /* `defaultValue` is read once, and a form reset returns to what it was then. */
@@ -586,6 +589,7 @@ export function Select({
     toggle,
     total,
     triggerId,
+    writeTriggerId,
     triggerNode,
     /* A reader typing into a field cannot also be driving a typeahead on the
        same keys: two searches on one keystroke move the highlight twice. */

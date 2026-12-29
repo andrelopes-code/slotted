@@ -153,7 +153,7 @@ export function Slider({
   );
 
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  useEffect(() => register?.(id), [id, register]);
 
   const request = useCallback(
     (next: number[], reason: ChangeReason, source: unknown) => {

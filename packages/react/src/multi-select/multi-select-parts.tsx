@@ -82,6 +82,9 @@ export function MultiSelectControl({ ref, render, ...nativeProps }: MultiSelectC
   const [node, setNode] = useState<HTMLInputElement | null>(null);
   const frame = useRef<HTMLDivElement | null>(null);
 
+  const register = field?.registerControl;
+  useEffect(() => register?.(nativeProps.id), [nativeProps.id, register]);
+
   useEffect(() => {
     multiSelect.setInputNode(node);
   }, [multiSelect, node]);

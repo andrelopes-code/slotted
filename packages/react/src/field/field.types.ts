@@ -107,7 +107,8 @@ export interface FieldContextValue {
   messageSize: 'sm' | 'md';
   necessity: FieldNecessity;
   readOnly: boolean | undefined;
-  registerControl: () => void;
+  /** Called by a control, with the `id` the page writes on it: the label then points at that one. */
+  registerControl: (id?: string) => (() => void) | undefined;
   /**
    * Whether the page wrote a counter of its own. It does, and the field draws
    * none: a count the page computes — words, bytes, line items — is the only
@@ -115,6 +116,8 @@ export interface FieldContextValue {
    */
   registerCounter: (present: boolean) => void;
   registerHeader: (present: boolean) => void;
+  /** Called by a part, with the `id` the page writes on it: what points at the part follows it. */
+  registerId: (part: keyof FieldIds, id: string | undefined) => (() => void) | undefined;
   registerMessage: (slot: FieldDescribedSlot, present: boolean) => void;
   required: boolean | undefined;
   /** Called by a control this library ships, whenever its value changes. */

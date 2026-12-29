@@ -38,6 +38,7 @@ import type {
   FieldContextValue,
   FieldCount,
   FieldDescribedSlot,
+  FieldIds,
   FieldProps,
   FieldRootProps,
 } from './field.types';
@@ -90,9 +91,11 @@ function readParts(node: ReactNode, parts: FieldParts): FieldParts {
  * defaulted to `false` could not be told from a consumer saying "not disabled",
  * and it would quietly override a disabled section.
  *
- * **The identifiers are derived, not registered.** One base yields four, so
- * `label[for]` resolves to the identifier the control will use with no ordering
- * dependency between siblings and nothing to coordinate during hydration.
+ * **The identifiers are derived, and one the page writes wins.** One base yields
+ * them all, so `label[for]` resolves to the identifier the control will use with
+ * no ordering dependency between siblings and nothing to coordinate during
+ * hydration. A part with an `id` of its own reports it, and what points at the
+ * part follows.
  *
  * **`aria-required`, never the native `required`.** The native attribute
  * engages browser constraint validation and changes submit behavior, which the
@@ -126,9 +129,10 @@ export function Field({
   const defaults = useFieldDefaults();
   const t = useMessages(fieldMessages, words);
   const generatedId = useId();
+  const [writtenIds, setWrittenIds] = useState<Partial<FieldIds>>({});
   const ids = useMemo(
-    () => deriveFieldIds(id ?? `slotted-field-${generatedId}`),
-    [generatedId, id],
+    () => ({ ...deriveFieldIds(id ?? `slotted-field-${generatedId}`), ...writtenIds }),
+    [generatedId, id, writtenIds],
   );
 
   const [registeredMessages, setMessages] = useState<readonly FieldDescribedSlot[]>([]);
@@ -161,9 +165,27 @@ export function Field({
     });
   }, []);
 
-  const registerControl = useCallback(() => {
-    hasControl.current = true;
+  /* shortcut: an id written on a part arrives in an effect, so the server's markup points at the
+     derived one until hydration. Read it in readParts when a page without scripts needs it. */
+  const registerId = useCallback((part: keyof FieldIds, written: string | undefined) => {
+    if (written === undefined) return undefined;
+
+    setWrittenIds((current) => ({ ...current, [part]: written }));
+
+    return () =>
+      setWrittenIds(({ [part]: current, ...others }) =>
+        current === undefined || current === written ? others : { ...others, [part]: current },
+      );
   }, []);
+
+  const registerControl = useCallback(
+    (written?: string) => {
+      hasControl.current = true;
+
+      return registerId('control', written);
+    },
+    [registerId],
+  );
 
   const registerCounter = useCallback((present: boolean) => setHasCounter(present), []);
   const registerHeader = useCallback((present: boolean) => setHasHeader(present), []);
@@ -210,6 +232,7 @@ export function Field({
     registerControl,
     registerCounter,
     registerHeader,
+    registerId,
     registerMessage,
     required,
     setCount,

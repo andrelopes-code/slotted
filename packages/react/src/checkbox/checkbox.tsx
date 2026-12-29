@@ -128,7 +128,9 @@ export function Checkbox({
   const resolvedRequired = field?.required ?? group?.required ?? fieldGroup?.required;
 
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  /* A box answers the field's label with the id it always has; in a set, the set is what is named. */
+  const answers = group === undefined ? controlId : undefined;
+  useEffect(() => register?.(answers), [answers, register]);
 
   /**
    * `indeterminate` has no attribute; it is an IDL property, which is why every

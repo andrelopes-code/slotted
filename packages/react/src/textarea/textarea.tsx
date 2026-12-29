@@ -75,7 +75,7 @@ export function Textarea({
   const resolvedInvalid = invalid ?? field?.invalid;
 
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  useEffect(() => register?.(id), [id, register]);
 
   useEffect(() => {
     const form = elementRef.current?.form;

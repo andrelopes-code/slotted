@@ -63,6 +63,9 @@ export function ComboboxInput({ ref, render, ...nativeProps }: ComboboxInputProp
   const field = useField();
   const [node, setNode] = useState<HTMLInputElement | null>(null);
 
+  const register = field?.registerControl;
+  useEffect(() => register?.(nativeProps.id), [nativeProps.id, register]);
+
   useEffect(() => {
     combobox.setInputNode(node);
   }, [combobox, node]);

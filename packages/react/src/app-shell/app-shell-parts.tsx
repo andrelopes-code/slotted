@@ -80,10 +80,11 @@ function useAttach(ref: Ref<never> | undefined): (node: HTMLElement | null) => v
   );
 }
 
-/** A region says it exists, so a skip link is never written to a target nobody rendered. */
-function useRegion(region: 'nav' | 'main' | 'aside') {
-  const shell = useAppShell();
-  useEffect(() => shell.register(region), [region, shell]);
+/** A region says it exists and under which `id`, so a skip link is never written to a target nobody rendered. */
+function useRegion(region: 'nav' | 'main' | 'aside', id: string | undefined) {
+  const { register } = useAppShell();
+
+  useEffect(() => register(region, id), [id, region, register]);
 }
 
 /** A part rendered into another element: the props carry the ref, which is also how the shell registers the part. */
@@ -202,7 +203,7 @@ export function AppShellNav({
 }: AppShellNavProps) {
   const shell = useAppShell();
   const attach = useNode('nav', ref as never);
-  useRegion('nav');
+  useRegion('nav', id);
 
   const rootProps = keyedProps({
     ...nativeProps,
@@ -345,7 +346,7 @@ export function AppShellMain({
 }: AppShellMainProps) {
   const shell = useAppShell();
   const attach = useNode('main', ref as never);
-  useRegion('main');
+  useRegion('main', id);
 
   const rootProps = keyedProps({
     /** The wait on this region's edge; an `aria-busy` the consumer wrote wins. */
@@ -431,7 +432,7 @@ export function AppShellAside({
 }: AppShellAsideProps) {
   const shell = useAppShell();
   const attach = useNode('aside', ref as never);
-  useRegion('aside');
+  useRegion('aside', id);
 
   /* The extent as the column's width: a fraction of the shell in `cqi`, which
      the stylesheet reads in the column alone. */

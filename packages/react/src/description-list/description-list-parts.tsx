@@ -1,7 +1,15 @@
 import { keyedProps } from '@slotted/core/selector-key';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { createControllable } from '@slotted/core/state';
-import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  useMemo,
+} from 'react';
 
 import { Glyph, Icon } from '../icon';
 import { copyToClipboard } from './description-list-clipboard';
@@ -127,6 +135,9 @@ export function DescriptionListItem({
 }: DescriptionListItemProps) {
   const list = useDescriptionList();
   const generatedId = useId();
+  const [writtenId, writeTermId] = useState<string>();
+  const termId = writtenId ?? `slotted-description-list-${generatedId}`;
+  const context = useMemo(() => ({ termId, writeTermId }), [termId]);
   const columns = spanWithin(span, list.columns);
 
   const rootProps: DescriptionListItemRootProps = keyedProps({
@@ -137,7 +148,7 @@ export function DescriptionListItem({
   });
 
   return (
-    <DescriptionListItemProvider value={{ termId: `slotted-description-list-${generatedId}` }}>
+    <DescriptionListItemProvider value={context}>
       {render === undefined ? <div {...rootProps} ref={ref} /> : render(rootProps)}
     </DescriptionListItemProvider>
   );
@@ -155,6 +166,8 @@ export function DescriptionListTerm({
   ...nativeProps
 }: DescriptionListTermProps) {
   const item = useDescriptionListItem();
+  const write = item?.writeTermId;
+  useEffect(() => write?.(nativeProps.id), [nativeProps.id, write]);
 
   const rootProps: DescriptionListTermRootProps = keyedProps({
     ...nativeProps,

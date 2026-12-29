@@ -36,6 +36,7 @@ import type {
   FieldHeaderProps,
   FieldHeaderRootProps,
   FieldHelpProps,
+  FieldIds,
   FieldIndicatorProps,
   FieldIndicatorRootProps,
   FieldLabelProps,
@@ -52,6 +53,13 @@ function compose<E extends { defaultPrevented: boolean }>(
     theirs?.(event);
     if (!event.defaultPrevented) ours(event);
   };
+}
+
+/** Reports the `id` the page writes on a part to the field, whose references then follow it. */
+function useWrittenId(part: keyof FieldIds, id: string | undefined) {
+  const register = useField()?.registerId;
+
+  useEffect(() => register?.(part, id), [id, part, register]);
 }
 
 /** A part that joins the field's `aria-describedby`, registered while it has something to say. */
@@ -90,6 +98,7 @@ export function FieldLabel({
 }: FieldLabelProps) {
   const field = useField();
   const own = useMessages(fieldMessages);
+  useWrittenId('label', id);
   const mark = necessityMark(field?.necessity ?? 'mark', field?.required === true, field?.t ?? own);
 
   const rootProps: FieldLabelRootProps = keyedProps({
@@ -140,7 +149,7 @@ export function FieldControl({
   const field = useField();
   const register = field?.registerControl;
 
-  useEffect(() => register?.(), [register]);
+  useEffect(() => register?.(id), [id, register]);
 
   const merged = [describedBy, field?.describedBy].filter(Boolean).join(' ') || undefined;
 
@@ -238,6 +247,7 @@ export function FieldCounter({
 }: FieldCounterProps) {
   const field = useField();
   const register = field?.registerCounter;
+  useWrittenId('counter', nativeProps.id);
   const count = field?.count;
 
   useEffect(() => {
@@ -315,6 +325,7 @@ export function FieldHeader({ children, ref, render, ...nativeProps }: FieldHead
 export function FieldIndicator({ children, id, ref, render, ...nativeProps }: FieldIndicatorProps) {
   const field = useField();
   useRegisterMessage('indicator', hasFieldContent(children));
+  useWrittenId('indicator', id);
 
   const rootProps: FieldIndicatorRootProps = keyedProps({
     ...nativeProps,

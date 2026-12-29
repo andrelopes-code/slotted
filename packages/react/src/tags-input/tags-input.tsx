@@ -249,7 +249,7 @@ export function TagsInput({
     (full && resolved.max !== null && currentValue.length > resolved.max);
 
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  useEffect(() => register?.(native.id), [native.id, register]);
 
   /**
    * The platform's own gate. While the list holds an invalid value, or more

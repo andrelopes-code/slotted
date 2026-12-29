@@ -1,6 +1,8 @@
 import { keyedProps } from '@slotted/core/selector-key';
 import '@slotted/styles/stat-card/stat-card.css';
 
+import { useEffect } from 'react';
+
 import { Skeleton } from '../skeleton';
 import { SparklineDefaultsProvider, useSparklineDefaults } from '../sparkline';
 import { useStatCard } from './stat-card-context';
@@ -26,13 +28,15 @@ export function StatCardHeader({ render, ...nativeProps }: StatCardHeaderProps) 
 /**
  * The name of the metric. It is the element the root is named by, so it
  * carries the id the root points at; a consumer's own `id` wins and the
- * root then names nothing, which is the consumer's decision to make.
+ * root follows it.
  */
 export function StatCardLabel({ children, render, ...nativeProps }: StatCardLabelProps) {
-  const { labelId, loading } = useStatCard();
+  const { labelId, loading, writeLabelId } = useStatCard();
+  useEffect(() => writeLabelId(nativeProps.id), [nativeProps.id, writeLabelId]);
+
   const props = keyedProps({
-    id: labelId,
     ...nativeProps,
+    id: nativeProps.id ?? labelId,
     children: (
       <span {...keyedProps({ 'data-part': 'label-text' })}>
         {loading && children === undefined ? <Skeleton inlineSize="8em" /> : children}

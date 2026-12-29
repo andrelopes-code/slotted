@@ -1,13 +1,14 @@
 import { compareDate } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import type { ChangeReason } from '@slotted/core/state';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { FocusEvent, KeyboardEvent, ReactNode, Ref } from 'react';
 
 import type { DateRange } from '../calendar';
 import { DateField } from '../date-field';
 import type { DateFieldHandle, DateFieldProps } from '../date-field';
 import { useField } from '../field';
+import { FieldContext } from '../field/field-context';
 import { Glyph, Icon } from '../icon';
 import type { DateRangePickerPosition } from './date-range-picker.types';
 
@@ -36,6 +37,11 @@ interface DateRangeControlProps {
 export function DateRangeControl(props: DateRangeControlProps) {
   const { clear, field, fieldRefs, held, id, labels, names, onPosition, onValue, position } = props;
   const around = useField();
+  const register = around?.registerControl;
+  useEffect(() => register?.(), [register]);
+
+  /* The field's control is the frame: the ends inside it keep their ids to themselves. */
+  const inside = around === undefined ? undefined : { ...around, registerControl: ignore };
   const pointerFocus = useRef(false);
   const start = held?.start ?? null;
   const end = held?.end ?? null;
@@ -86,11 +92,13 @@ export function DateRangeControl(props: DateRangeControlProps) {
         pointerFocus.current = true;
       }}
     >
-      {fieldOf('start')}
-      <span aria-hidden="true" data-part="separator" data-part-separator="">
-        –
-      </span>
-      {fieldOf('end')}
+      <FieldContext.Provider value={inside}>
+        {fieldOf('start')}
+        <span aria-hidden="true" data-part="separator" data-part-separator="">
+          –
+        </span>
+        {fieldOf('end')}
+      </FieldContext.Provider>
 
       {clear !== null && (
         <button
@@ -110,6 +118,10 @@ export function DateRangeControl(props: DateRangeControlProps) {
       {props.trigger}
     </div>
   );
+}
+
+function ignore() {
+  return undefined;
 }
 
 /**

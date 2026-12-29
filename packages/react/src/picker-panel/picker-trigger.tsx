@@ -1,9 +1,12 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode } from 'react';
 
 import { Glyph, Icon } from '../icon';
 import type { PickerLayer } from './use-picker-layer';
 
-interface PickerTriggerProps {
+interface PickerTriggerProps extends Pick<
+  ComponentPropsWithoutRef<'button'>,
+  'aria-describedby' | 'aria-labelledby' | 'id'
+> {
   /** The value in words, where the trigger is the whole frame. */
   readonly children?: ReactNode;
   readonly disabled: boolean;
@@ -13,7 +16,14 @@ interface PickerTriggerProps {
 }
 
 /** The button that opens the panel: in the field's end slot, or as the frame. */
-export function PickerTrigger({ children, disabled, glyph, label, layer }: PickerTriggerProps) {
+export function PickerTrigger({
+  children,
+  disabled,
+  glyph,
+  label,
+  layer,
+  ...wiring
+}: PickerTriggerProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.defaultPrevented || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
 
@@ -23,6 +33,7 @@ export function PickerTrigger({ children, disabled, glyph, label, layer }: Picke
 
   return (
     <button
+      {...wiring}
       aria-controls={layer.isOpen ? layer.contentId : undefined}
       aria-expanded={layer.isOpen}
       aria-haspopup="dialog"

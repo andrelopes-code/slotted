@@ -109,7 +109,11 @@ export function SelectTrigger({
   const select = useSelect();
   const field = useField();
   const register = field?.registerControl;
-  useEffect(() => register?.(), [register]);
+  const { writeTriggerId } = select;
+  useEffect(() => {
+    register?.(nativeProps.id);
+    writeTriggerId(nativeProps.id);
+  }, [nativeProps.id, register, writeTriggerId]);
   const [node, setNode] = useState<HTMLButtonElement | null>(null);
   /**
    * The frame, and whether it is under the width a chip needs (SL4). The
@@ -436,7 +440,7 @@ export function SelectTrigger({
         data-part="trigger"
         data-part-trigger=""
         disabled={select.disabled}
-        id={select.triggerId}
+        id={nativeProps.id ?? select.triggerId}
         onClick={compose(nativeProps.onClick, onClick)}
         onKeyDown={compose(nativeProps.onKeyDown, onKeyDown)}
         ref={setButton}

@@ -49,7 +49,8 @@ export const APP_SHELL_OVERLAY_AT = COMPACT_BELOW;
 
 const AppShellContext = createContext<AppShellContextValue | undefined>(undefined);
 
-type AppShellRegions = { nav: boolean; main: boolean; aside: boolean };
+/** Per region: false when it is not on the page, or the `id` the page wrote on it, or true. */
+type AppShellRegions = Record<'nav' | 'main' | 'aside', boolean | string>;
 
 /**
  * The regions written among a shell's children, read from the element tree
@@ -62,10 +63,11 @@ function readRegions(node: ReactNode, found: AppShellRegions): AppShellRegions {
     for (const child of node as ReactNode[]) readRegions(child, found);
     return found;
   }
-  if (!isValidElement<{ children?: ReactNode }>(node) || node.type === AppShell) return found;
-  if (node.type === AppShellMain) found.main = true;
-  else if (node.type === AppShellNav) found.nav = true;
-  else if (node.type === AppShellAside) found.aside = true;
+  if (!isValidElement<{ children?: ReactNode; id?: string }>(node)) return found;
+  if (node.type === AppShell) return found;
+  if (node.type === AppShellMain) found.main = node.props.id ?? true;
+  else if (node.type === AppShellNav) found.nav = node.props.id ?? true;
+  else if (node.type === AppShellAside) found.aside = node.props.id ?? true;
   else readRegions(node.props.children, found);
   return found;
 }
@@ -237,8 +239,8 @@ export function AppShell({
 
   const [busy, setBusy] = useState(false);
 
-  const register = useCallback<AppShellContextValue['register']>((region) => {
-    setRegions((current) => ({ ...current, [region]: true }));
+  const register = useCallback<AppShellContextValue['register']>((region, id) => {
+    setRegions((current) => ({ ...current, [region]: id ?? true }));
     return () => setRegions((current) => ({ ...current, [region]: false }));
   }, []);
 
@@ -456,7 +458,7 @@ export function AppShell({
    * closed for one frame; the layer and the veil read the regions written
    * among the children, so a veil is never mounted for a region that is not.
    */
-  const navShownOpen = currentOpen && (!registered || registeredRegions.nav);
+  const navShownOpen = currentOpen && (!registered || registeredRegions.nav !== false);
   /**
    * The overlaid region is a dismissable layer with a focus scope over it.
    * `@slotted/core/dismissable-layer` inerts every sibling of the layer while
@@ -470,8 +472,9 @@ export function AppShell({
    * No surveyed implementation inerts anything: Vaadin and PatternFly draw the
    * veil and leave what is under it operable.
    */
-  const overlay = resolvedMode === 'overlay' && currentOpen && regions.nav;
-  const asideOverlay = resolvedAsideMode === 'overlay' && currentAsideOpen && regions.aside;
+  const overlay = resolvedMode === 'overlay' && currentOpen && regions.nav !== false;
+  const asideOverlay =
+    resolvedAsideMode === 'overlay' && currentAsideOpen && regions.aside !== false;
 
   /**
    * The veil has a presence of its own, as a dialog's backdrop does. The
@@ -606,9 +609,9 @@ export function AppShell({
     [root, setAsideOpen, setOpen],
   );
 
-  const mainId = `${baseId}main`;
-  const navId = `${baseId}nav`;
-  const asideId = `${baseId}aside`;
+  const mainId = typeof regions.main === 'string' ? regions.main : `${baseId}main`;
+  const navId = typeof regions.nav === 'string' ? regions.nav : `${baseId}nav`;
+  const asideId = typeof regions.aside === 'string' ? regions.aside : `${baseId}aside`;
 
   const context = useMemo<AppShellContextValue>(
     () => ({
@@ -691,7 +694,7 @@ export function AppShell({
    * three in the focus order.
    */
   const skipLinks: ReactNode[] = [];
-  if (regions.main) {
+  if (regions.main !== false) {
     skipLinks.push(
       <a
         key="main"
@@ -704,7 +707,7 @@ export function AppShell({
       </a>,
     );
   }
-  if (regions.nav) {
+  if (regions.nav !== false) {
     skipLinks.push(
       <a key="nav" href={`#${navId}`}>
         {t('skipToNav')}
@@ -712,7 +715,7 @@ export function AppShell({
     );
   }
   /* A link to a pane the reader closed is a dead destination. */
-  if (regions.aside && currentAsideOpen) {
+  if (regions.aside !== false && currentAsideOpen) {
     skipLinks.push(
       <a key="aside" href={`#${asideId}`}>
         {t('skipToAside')}

@@ -103,7 +103,8 @@ export function Message({
   const t = useMessages(messageMessages, messages);
   const group = useContext(GroupContext);
   const authorId = useId();
-  const [authorPresent, setAuthorPresent] = useState(() => writtenAuthor(nativeProps.children));
+  /** False with no author on the page, its `id`, or true for the one this row gives it. */
+  const [author, setAuthor] = useState(() => writtenAuthor(nativeProps.children));
   const [ownVersion, setOwnVersion] = useState(defaultVersion);
   const currentVersion = version ?? ownVersion;
 
@@ -124,7 +125,7 @@ export function Message({
     [currentVersion, onVersionChange, version, versionCount],
   );
 
-  const registerAuthor = useCallback((present: boolean) => setAuthorPresent(present), []);
+  const registerAuthor = useCallback((id: string | null) => setAuthor(id ?? false), []);
 
   const context: MessageContextValue = {
     align,
@@ -141,8 +142,8 @@ export function Message({
 
   const rootProps: MessageRootProps = keyedProps({
     /* The author names the article unless the consumer named it: `aria-labelledby` would outrank their `aria-label`. */
-    ...(authorPresent && nativeProps['aria-label'] === undefined
-      ? { 'aria-labelledby': authorId }
+    ...(author !== false && nativeProps['aria-label'] === undefined
+      ? { 'aria-labelledby': author === true ? authorId : author }
       : {}),
     ...(busy ? { 'aria-busy': true } : {}),
     ...nativeProps,

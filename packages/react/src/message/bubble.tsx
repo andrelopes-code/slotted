@@ -63,7 +63,9 @@ export function Bubble({
   const defaults = useMessageDefaults();
   const message = useOptionalMessage();
   const t = useMessageWords();
-  const contentId = useId();
+  const generatedId = useId();
+  const [writtenId, writeContentId] = useState<string>();
+  const contentId = writtenId ?? generatedId;
   const [ownRevealed, setOwnRevealed] = useState(defaultRevealed);
   const [overflowing, setOverflowing] = useState(false);
   const shown = revealed ?? ownRevealed;
@@ -91,6 +93,7 @@ export function Bubble({
   const context: BubbleContextValue = {
     clamped,
     contentId,
+    writeContentId,
     overflowing,
     requestRevealed,
     revealed: shown,
@@ -164,6 +167,9 @@ export function BubbleContent({ id, ref, render, ...nativeProps }: BubbleContent
     observer.observe(element);
     return () => observer.disconnect();
   }, [clamped, revealed, setOverflowing]);
+
+  const { writeContentId } = bubble;
+  useEffect(() => writeContentId(id), [id, writeContentId]);
 
   const attach = useCallback(
     (element: HTMLElement | null) => {

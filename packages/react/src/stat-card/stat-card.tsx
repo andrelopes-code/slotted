@@ -2,7 +2,7 @@ import { keyedProps } from '@slotted/core/selector-key';
 import '@slotted/styles/stat-card/stat-card.css';
 
 import { statCardMessages } from '@slotted/core/i18n';
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 import { useLocale, useMessages } from '../i18n';
 import { StatCardProvider, toneOf, trendOf } from './stat-card-context';
@@ -45,7 +45,9 @@ export function StatCard({
   const defaults = useStatCardDefaults();
   const appLocale = useLocale();
   const t = useMessages(statCardMessages, messages);
-  const labelId = useId();
+  const generatedId = useId();
+  const [writtenId, writeLabelId] = useState<string>();
+  const labelId = writtenId ?? generatedId;
   const resolved = {
     fill: fill ?? defaults.fill ?? 'outline',
     goodWhen: goodWhen ?? defaults.goodWhen ?? 'up',
@@ -69,6 +71,7 @@ export function StatCard({
       size: resolved.size,
       status,
       tone: resolvedTone,
+      writeLabelId,
     }),
     [
       delta,

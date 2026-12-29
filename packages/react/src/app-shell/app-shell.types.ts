@@ -206,7 +206,7 @@ export interface AppShellContextValue {
   /** The root, which the pane's extent is a fraction of. */
   root: HTMLElement | null;
   /** A region says it exists, so a skip link is never written to a target nobody rendered. */
-  register: (region: 'nav' | 'main' | 'aside') => () => void;
+  register: (region: 'nav' | 'main' | 'aside', id?: string) => () => void;
   /** Whether the bar on the content's edge is painted, which `main` reports as `aria-busy`. */
   busy: boolean;
   /** The progress part says when its bar is painted and when it is withdrawn. */
