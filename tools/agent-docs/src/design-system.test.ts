@@ -110,4 +110,18 @@ describe('the bundle of the design system', () => {
     expect(css).toContain('margin:var(--slotted-tag-gap,var(--slotted-space-1))');
     expect(css).toContain('\n--slotted-space-1: 2px;');
   });
+
+  it('leaves out the fallback of a color every scheme holds, because an artboard states its scheme', () => {
+    const scheme = (name: string, more = '') =>
+      `@scope ([data-slotted-theme="default"][data-slotted-scheme="${name}"]) to ([x]) {\n:scope,\n[data-slotted-seeds] {\n--slotted-text: #111;${more}\n}\n}\n`;
+    const css = bundle(
+      ['light', 'dark', 'high-contrast'].map((name) => scheme(name)).join('') +
+        scheme('system', '--slotted-glow: red;'),
+      'a{color:var(--slotted-text,rgb(from red r g b));fill:var(--slotted-tag-color,var(--slotted-text,Mark));stroke:var(--slotted-glow,none)}',
+    );
+
+    expect(css).toContain('color:var(--slotted-text);');
+    expect(css).toContain('fill:var(--slotted-tag-color,var(--slotted-text));');
+    expect(css).toContain('stroke:var(--slotted-glow,none)');
+  });
 });

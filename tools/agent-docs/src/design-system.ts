@@ -33,6 +33,7 @@ interface System {
   description: string;
 }
 
+const SCHEMES = ['light', 'dark', 'high-contrast', 'system'];
 const FONTS: readonly { from: string; font: FontFile }[] = [
   {
     from: 'apps/docs/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
@@ -160,15 +161,55 @@ export async function buildDesignSystem({
  * without a theme: neither has a use here, where the two are always together.
  */
 export function bundle(theme: string, styles: string): string {
-  const always = /\[data-slotted-theme="default"\] \{([^}]*)\}/.exec(theme)?.[1] ?? '';
-  const named = new Set(always.match(/--slotted-[\w-]+(?=:)/g));
+  return [theme.replace(/\n\s+/g, '\n'), withoutFallbacks(styles, heldNames(theme))].join('\n');
+}
 
-  return [
-    theme.replace(/\n\s+/g, '\n'),
-    styles.replace(/var\((--slotted-[\w-]+),[^()]*\)/g, (whole, name: string) =>
-      named.has(name) ? `var(${name})` : whole,
+/**
+ * The variables an artboard always holds: those of the theme itself, and those
+ * every scheme declares, because an artboard states its scheme.
+ */
+function heldNames(theme: string): Set<string> {
+  const own = namesOf(/\[data-slotted-theme="default"\] \{([^}]*)\}/.exec(theme)?.[1]);
+  const [first, ...others] = SCHEMES.map((scheme) =>
+    namesOf(
+      new RegExp(
+        `@scope \\(\\[data-slotted-theme="default"\\]\\[data-slotted-scheme="${scheme}"\\][^{]*\\{[^{]*\\{([^}]*)\\}`,
+      ).exec(theme)?.[1],
     ),
-  ].join('\n');
+  );
+  const inEvery = [...first!].filter((name) => others.every((names) => names.has(name)));
+
+  return new Set([...own, ...inEvery]);
+}
+
+function namesOf(block = ''): Set<string> {
+  return new Set(block.match(/--slotted-[\w-]+(?=:)/g));
+}
+
+function withoutFallbacks(css: string, held: ReadonlySet<string>): string {
+  let out = '';
+  let at = 0;
+  for (const { 0: opening, 1: name, index } of css.matchAll(/var\((--slotted-[\w-]+),/g)) {
+    if (index < at || !held.has(name!)) continue;
+
+    out += `${css.slice(at, index)}var(${name!})`;
+    at = afterClosing(css, index + opening.length);
+  }
+
+  return out + css.slice(at);
+}
+
+/** The index after the parenthesis that closes the function `from` stands in. */
+function afterClosing(css: string, from: number): number {
+  let depth = 1;
+  let at = from;
+  while (depth > 0 && at < css.length) {
+    if (css[at] === '(') depth += 1;
+    if (css[at] === ')') depth -= 1;
+    at += 1;
+  }
+
+  return at;
 }
 
 /**
