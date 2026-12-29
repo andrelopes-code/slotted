@@ -28,6 +28,10 @@ export interface CheckboxDefaults {
 
 const FALLBACK: CheckboxDefaults = { labelPlacement: 'end', size: 'md', variant: 'plain' };
 
+/**
+ * The injection token that holds the defaults of every checkbox; set them with
+ * `provideCheckboxDefaults`.
+ */
 export const CHECKBOX_DEFAULTS = new InjectionToken<CheckboxDefaults>('slotted checkbox defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

@@ -128,6 +128,7 @@ export interface MultiSelectDefaults {
 
 export interface MultiSelectDefaultsProviderProps extends Partial<MultiSelectDefaults> {
   children?: ReactNode;
+  /** The element every layer of the page is rendered in, in place of the body. */
   container?: Element | null;
 }
 

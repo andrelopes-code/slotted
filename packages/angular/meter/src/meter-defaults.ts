@@ -10,6 +10,10 @@ export interface MeterDefaults {
   size?: MeterSize;
 }
 
+/**
+ * The injection token that holds the defaults of every meter; set them with
+ * `provideMeterDefaults`.
+ */
 export const METER_DEFAULTS_TOKEN = new InjectionToken<MeterDefaults>('slotted meter defaults', {
   providedIn: 'root',
   factory: (): MeterDefaults => ({}),
@@ -32,6 +36,10 @@ export function provideMeterDefaults(defaults: MeterDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideMeterDefaults` set at this injector, for a
+ * component that wraps a meter.
+ */
 export function injectMeterDefaults(): MeterDefaults {
   return inject(METER_DEFAULTS_TOKEN);
 }

@@ -33,6 +33,7 @@ export interface SubmenuGeometry {
   surface: Element;
 }
 
+/** The offsets that put the first item of a submenu level with the item that opens it. */
 export function submenuOffsets({ parentSurface, item, surface }: SubmenuGeometry): SubmenuOffsets {
   const inset =
     parentSurface === null

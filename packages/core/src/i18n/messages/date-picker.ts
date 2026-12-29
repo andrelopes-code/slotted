@@ -36,6 +36,10 @@ export const en: DatePickerMessages = {
   limitReached: 'Limit reached',
 };
 
+/**
+ * The words `date-picker` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const datePickerMessages: MessageFamily<'datePicker', DatePickerMessages> = {
   name: 'datePicker',
   base: en,

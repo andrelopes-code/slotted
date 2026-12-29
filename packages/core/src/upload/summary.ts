@@ -33,6 +33,7 @@ const EMPTY: Record<UploadStatus, number> = {
   canceled: 0,
 };
 
+/** The totals of a list of uploads: how many in each status, the bytes sent and the percentage. */
 export function uploadSummary(files: readonly UploadFile[]): UploadSummary {
   const counts = { ...EMPTY };
   let loaded = 0;
@@ -75,6 +76,7 @@ export interface ThroughputSample {
   readonly loaded: number;
 }
 
+/** The seconds an upload still needs at its present rate; `null` before two samples. */
 export function estimateRemaining(
   samples: readonly ThroughputSample[],
   summary: Pick<UploadSummary, 'loaded' | 'size'>,

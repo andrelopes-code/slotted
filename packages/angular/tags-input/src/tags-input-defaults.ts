@@ -73,6 +73,10 @@ export const TAGS_INPUT_FALLBACK: TagsInputDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every tags input; set them
+ * with `provideTagsInputDefaults`.
+ */
 export const TAGS_INPUT_DEFAULTS = new InjectionToken<TagsInputDefaults>('TAGS_INPUT_DEFAULTS', {
   providedIn: 'root',
   factory: () => TAGS_INPUT_FALLBACK,
@@ -94,6 +98,10 @@ export function provideTagsInputDefaults(defaults: Partial<TagsInputDefaults>): 
   };
 }
 
+/**
+ * Reads the defaults `provideTagsInputDefaults` set at this injector, for a
+ * component that wraps a tags input.
+ */
 export function injectTagsInputDefaults(): TagsInputDefaults {
   return inject(TAGS_INPUT_DEFAULTS);
 }

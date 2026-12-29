@@ -177,7 +177,9 @@ import {
   SlDataGridHeaderTemplate,
 } from './data-grid-templates';
 
+/** The id of the column of checkboxes that select rows, for a cursor or a cell that names it. */
 export const SELECTION_COLUMN = '__selection';
+/** The id of the column that opens a row's detail, for a cursor or a cell that names it. */
 export const EXPANDER_COLUMN = '__expander';
 /** The reserved column that carries a row's drag handle. */
 export const DRAG_COLUMN = '__drag';
@@ -286,11 +288,6 @@ function isBodyRow(row: string) {
   return row !== HEADER_ROW && row !== FILTER_ROW && row !== SUMMARY_ROW && !isGroupCursorRow(row);
 }
 
-/**
- * A grid of data: the composite widget `table` declined to be. It owns the
- * rows, applies the query, walks the cells with one cursor, edits in place,
- * and lets the reader arrange the columns. Its selection is a form value.
- */
 /** The room a cell's content asks for: the value's laid-out width, the boxes beside it, the gaps, the padding and the border. */
 function contentWidth(cell: HTMLElement): number {
   const style = getComputedStyle(cell);
@@ -318,6 +315,14 @@ function contentWidth(cell: HTMLElement): number {
   return width + Math.max(0, count - 1) * gap + frame;
 }
 
+/**
+ * A table for many records: it sorts, filters, groups, selects, edits and loads
+ * rows as they scroll into view.
+ *
+ * A grid of data: the composite widget `table` declined to be. It owns the
+ * rows, applies the query, walks the cells with one cursor, edits in place,
+ * and lets the reader arrange the columns. Its selection is a form value.
+ */
 @Component({
   selector: 'sl-data-grid',
   standalone: true,

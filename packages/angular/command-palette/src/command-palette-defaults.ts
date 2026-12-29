@@ -95,6 +95,10 @@ export const COMMAND_PALETTE_FALLBACK: CommandPaletteDefaults = {
   recentLimit: 5,
 };
 
+/**
+ * The injection token that holds the defaults of every command palette; set
+ * them with `provideCommandPaletteDefaults`.
+ */
 export const COMMAND_PALETTE_DEFAULTS = new InjectionToken<CommandPaletteDefaults>(
   'COMMAND_PALETTE_DEFAULTS',
   { providedIn: 'root', factory: () => COMMAND_PALETTE_FALLBACK },
@@ -116,6 +120,10 @@ export function provideCommandPaletteDefaults(defaults: Partial<CommandPaletteDe
   };
 }
 
+/**
+ * Reads the defaults `provideCommandPaletteDefaults` set at this injector, for
+ * a component that wraps a command palette.
+ */
 export function injectCommandPaletteDefaults(): CommandPaletteDefaults {
   return inject(COMMAND_PALETTE_DEFAULTS);
 }

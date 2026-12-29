@@ -55,6 +55,10 @@ const FALLBACK: AccordionDefaults = {
   variant: 'ruled',
 };
 
+/**
+ * The injection token that holds the defaults of every accordion; set them with
+ * `provideAccordionDefaults`.
+ */
 export const ACCORDION_DEFAULTS = new InjectionToken<AccordionDefaults>(
   'slotted accordion defaults',
   { providedIn: 'root', factory: () => FALLBACK },

@@ -55,6 +55,10 @@ const FALLBACK: SwitchDefaults = {
   variant: 'plain',
 };
 
+/**
+ * The injection token that holds the defaults of every switch; set them with
+ * `provideSwitchDefaults`.
+ */
 export const SWITCH_DEFAULTS = new InjectionToken<SwitchDefaults>('slotted switch defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

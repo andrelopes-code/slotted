@@ -57,6 +57,10 @@ export const SIDE_NAVIGATION_FALLBACK: SideNavigationDefaults = {
   truncate: 'end',
 };
 
+/**
+ * The injection token that holds the defaults of every side navigation; set
+ * them with `provideSideNavigationDefaults`.
+ */
 export const SIDE_NAVIGATION_DEFAULTS = new InjectionToken<SideNavigationDefaults>(
   'slotted side-navigation defaults',
   { providedIn: 'root', factory: () => SIDE_NAVIGATION_FALLBACK },

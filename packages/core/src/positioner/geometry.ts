@@ -31,16 +31,19 @@ export interface ArrowGeometry {
   height: number;
 }
 
+/** The physical side of a logical one: `inline-start` is left, or right in a right-to-left page. */
 export function resolveSide(side: PositionSide, direction: WritingDirection): PhysicalSide {
   if (side === 'inline-start') return direction === 'rtl' ? 'right' : 'left';
   if (side === 'inline-end') return direction === 'rtl' ? 'left' : 'right';
   return side;
 }
 
+/** Whether a side is the top or the bottom. */
 export function isVertical(side: PhysicalSide): boolean {
   return side === 'top' || side === 'bottom';
 }
 
+/** The side across from this one. */
 export function oppositeSide(side: PhysicalSide): PhysicalSide {
   if (side === 'top') return 'bottom';
   if (side === 'bottom') return 'top';
@@ -58,10 +61,12 @@ export function oppositeSide(side: PhysicalSide): PhysicalSide {
  */
 export type PlacementToken = PhysicalSide | `${PhysicalSide}-start` | `${PhysicalSide}-end`;
 
+/** Joins a side and an alignment into a placement such as `bottom-start`. */
 export function toPlacement(side: PhysicalSide, align: PositionAlign): PlacementToken {
   return align === 'center' ? side : (`${side}-${align}` as PlacementToken);
 }
 
+/** Splits a placement such as `bottom-start` into its side and its alignment. */
 export function fromPlacement(placement: string): { side: PhysicalSide; align: PositionAlign } {
   const [side, align] = placement.split('-');
   return {

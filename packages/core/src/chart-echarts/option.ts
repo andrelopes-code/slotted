@@ -78,6 +78,10 @@ const END_LABEL_LINE = 16;
 /** How much a mark that is not selected recedes while another one is. */
 const RECEDED = 0.32;
 
+/**
+ * Picks SVG or canvas for a chart: the one it asks for, else canvas once it
+ * draws more points than SVG handles well.
+ */
 export function chooseRenderer(view: ChartEngineView): 'svg' | 'canvas' {
   if (view.renderer === 'svg' || view.renderer === 'canvas') return view.renderer;
   return view.model.pointCount > CANVAS_THRESHOLD ? 'canvas' : 'svg';
@@ -236,6 +240,7 @@ function inwardAlign(model: ChartModel, placed: number): 'left' | 'center' | 'ri
   return fraction > 2 / 3 ? 'right' : fraction < 1 / 3 ? 'left' : 'center';
 }
 
+/** Translates a chart's model and theme into the option object ECharts draws. */
 export function buildChartOption(view: ChartEngineView, width = 0): ChartOptionResult {
   const { model, theme } = view;
   const horizontal = model.orientation === 'horizontal';

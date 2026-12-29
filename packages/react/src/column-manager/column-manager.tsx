@@ -241,6 +241,7 @@ function attach<T>(ref: Ref<T> | undefined, value: T) {
   else if (ref) (ref as { current: T }).current = value;
 }
 
+/** A panel in which the reader shows, hides, orders and pins the columns of a table or a grid. */
 export function ColumnManager<Row = unknown>({
   apply: applyProp,
   columnState: columnStateProp,

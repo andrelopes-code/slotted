@@ -20,6 +20,10 @@ export const en: StatusIndicatorMessages = {
   warning: 'Warning',
 };
 
+/**
+ * The words `status-indicator` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const statusIndicatorMessages: MessageFamily<'statusIndicator', StatusIndicatorMessages> = {
   name: 'statusIndicator',
   base: en,

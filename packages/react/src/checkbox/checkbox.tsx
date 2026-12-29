@@ -21,7 +21,19 @@ function activationReason(event: MouseEvent<HTMLInputElement>): CheckboxCheckedR
   return event.detail === 0 ? 'keyboard' : 'pointer';
 }
 
+/** A label with content, all of it hidden text: nothing a sighted reader sees. */
+function showsNothing(label: HTMLElement | null): boolean {
+  if (label === null || label.childNodes.length === 0) return false;
+  return [...label.childNodes].every((node) =>
+    node.nodeType === Node.TEXT_NODE
+      ? (node.textContent ?? '').trim() === ''
+      : node instanceof Element && node.getAttribute('data-ui') === 'visually-hidden',
+  );
+}
+
 /**
+ * A box that turns one option on or off; `indeterminate` shows a group that is partly on.
+ *
  * One choice, ticked or not.
  *
  * **The control is the platform's.** The element carrying the value is a native
@@ -42,16 +54,6 @@ function activationReason(event: MouseEvent<HTMLInputElement>): CheckboxCheckedR
  * `invalid` default to `undefined` rather than `false`, which is what makes
  * "not disabled" and "said nothing" different answers.
  */
-/** A label with content, all of it hidden text: nothing a sighted reader sees. */
-function showsNothing(label: HTMLElement | null): boolean {
-  if (label === null || label.childNodes.length === 0) return false;
-  return [...label.childNodes].every((node) =>
-    node.nodeType === Node.TEXT_NODE
-      ? (node.textContent ?? '').trim() === ''
-      : node instanceof Element && node.getAttribute('data-ui') === 'visually-hidden',
-  );
-}
-
 export function Checkbox({
   'aria-describedby': describedBy,
   'aria-invalid': ariaInvalid,

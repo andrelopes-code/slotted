@@ -51,6 +51,7 @@ export class XhrUploadError extends Error {
   }
 }
 
+/** The adapter that sends each file to a URL and reports its progress. */
 export function createXhrUpload(options: XhrUploadOptions): UploadAdapter {
   const {
     method = 'POST',

@@ -46,20 +46,25 @@ const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 
+/** A timer that did not start: nothing counted. */
 export const TIMER_STOPPED: TimerSpan = { elapsed: 0, since: null };
 
+/** A timer that counts from this instant. */
 export function startTimer(now: number): TimerSpan {
   return { elapsed: 0, since: now };
 }
 
+/** The milliseconds a timer counted until this instant. */
 export function timerElapsed(span: TimerSpan, now: number): number {
   return span.since === null ? span.elapsed : span.elapsed + Math.max(0, now - span.since);
 }
 
+/** The timer stopped at this instant, with the time it counted. */
 export function pauseTimer(span: TimerSpan, now: number): TimerSpan {
   return span.since === null ? span : { elapsed: timerElapsed(span, now), since: null };
 }
 
+/** The timer counting again from this instant. */
 export function resumeTimer(span: TimerSpan, now: number): TimerSpan {
   return span.since === null ? { elapsed: span.elapsed, since: now } : span;
 }
@@ -167,6 +172,7 @@ export function formatTimerWords(ms: number, direction: 'down' | 'up', locale?: 
   return durationLabel(value / SECOND, locale, value >= HOUR ? 'minute' : 'second');
 }
 
+/** Writes milliseconds as a countdown or a count up shows them, in digits or in words. */
 export function formatTimer(
   ms: number,
   direction: 'down' | 'up',

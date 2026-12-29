@@ -45,6 +45,10 @@ const FALLBACK: ActionBarDefaults = {
   variant: 'plain',
 };
 
+/**
+ * The injection token that holds the defaults of every action bar; set them
+ * with `provideActionBarDefaults`.
+ */
 export const ACTION_BAR_DEFAULTS = new InjectionToken<ActionBarDefaults>(
   'slotted action bar defaults',
   { providedIn: 'root', factory: () => FALLBACK },

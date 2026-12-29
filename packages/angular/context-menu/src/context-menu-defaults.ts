@@ -19,6 +19,10 @@ const FALLBACK: ContextMenuDefaults = {
   longPressDelay: 500,
 };
 
+/**
+ * The injection token that holds the defaults of every context menu; set them
+ * with `provideContextMenuDefaults`.
+ */
 export const CONTEXT_MENU_DEFAULTS = new InjectionToken<ContextMenuDefaults>(
   'slotted context-menu defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -37,6 +41,10 @@ export function provideContextMenuDefaults(defaults: Partial<ContextMenuDefaults
   };
 }
 
+/**
+ * Reads the defaults `provideContextMenuDefaults` set at this injector, for a
+ * component that wraps a context menu.
+ */
 export function injectContextMenuDefaults(): ContextMenuDefaults {
   return inject(CONTEXT_MENU_DEFAULTS);
 }

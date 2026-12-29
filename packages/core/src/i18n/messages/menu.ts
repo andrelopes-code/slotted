@@ -11,6 +11,10 @@ export const en: MenuMessages = {
   back: 'Back',
 };
 
+/**
+ * The words `menu` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const menuMessages: MessageFamily<'menu', MenuMessages> = {
   name: 'menu',
   base: en,

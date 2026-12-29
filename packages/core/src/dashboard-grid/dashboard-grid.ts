@@ -147,6 +147,10 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
 }
 
+/**
+ * The columns of a dashboard at each width; half as many at medium and one at
+ * compact when only a number is given.
+ */
 export function resolveColumns(input: DashboardColumnsInput | undefined): DashboardColumns {
   const named = typeof input === 'object' && input !== null ? input : {};
   const expanded = whole(typeof input === 'number' ? input : named.expanded, 12);
@@ -668,6 +672,7 @@ export function resizeTileInClass(
   return resizeTile(layout, widgets, grid, key, { x, y: tile.y, w, h: box.h });
 }
 
+/** The dashboard layout with a widget hidden, or back on the grid. */
 export function setTileHidden(
   layout: DashboardLayout,
   widgets: readonly DashboardWidgetSpec[],
@@ -737,6 +742,10 @@ export function spanFromTravel({
   return Math.max(1, Math.round((length + gap) / (track + gap)));
 }
 
+/**
+ * Whether two dashboard layouts put every widget in the same place, to tell if
+ * there is something to save.
+ */
 export function layoutsEqual(a: DashboardLayout, b: DashboardLayout): boolean {
   if (a.length !== b.length) return false;
   return a.every((item, index) => {

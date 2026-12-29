@@ -147,7 +147,6 @@ const KEYBOARD_ECHO = 300;
 /** Milliseconds after a touch activation in which the `dblclick` the browser adds is ignored. */
 const TOUCH_ECHO = 500;
 
-/** A rectangle with no size at the point the reader pressed. */
 /** The latest function behind one that stays the same while a function is given. */
 function useLatestOptional<Args extends unknown[], Result>(
   given: ((...args: Args) => Result) | undefined,
@@ -161,6 +160,7 @@ function useLatestOptional<Args extends unknown[], Result>(
   );
 }
 
+/** A rectangle with no size at the point the reader pressed. */
 function pointAnchor(x: number, y: number): PositionerAnchor {
   const rect = new DOMRect(x, y, 0, 0);
   return { getBoundingClientRect: () => rect };
@@ -220,6 +220,10 @@ function contentWidth(cell: HTMLElement): number {
   return width + Math.max(0, count - 1) * gap + frame;
 }
 
+/**
+ * A table for many records: it sorts, filters, groups, selects, edits and loads
+ * rows as they scroll into view.
+ */
 export function DataGrid<Row>({
   activatable,
   cellRenderers: givenCellRenderers,

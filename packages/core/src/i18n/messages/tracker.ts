@@ -25,6 +25,10 @@ export const en: TrackerMessages = {
   group: '{start} – {end}: {status}',
 };
 
+/**
+ * The words `tracker` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const trackerMessages: MessageFamily<'tracker', TrackerMessages> = {
   name: 'tracker',
   base: en,

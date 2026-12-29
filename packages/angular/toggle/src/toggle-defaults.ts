@@ -22,6 +22,10 @@ const FALLBACK: ToggleDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every toggle; set them with
+ * `provideToggleDefaults`.
+ */
 export const TOGGLE_DEFAULTS = new InjectionToken<ToggleDefaults>('slotted toggle defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

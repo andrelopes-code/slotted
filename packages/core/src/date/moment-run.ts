@@ -41,6 +41,7 @@ export interface MomentRunHalf {
   readonly position: 'start' | 'end';
 }
 
+/** Starts the pick of a range of moments from a value; every half is empty for `null`. */
 export function momentRunDraft(value: DateTimeRangeValue | null): MomentRunDraft {
   return { start: momentDraft(value?.start ?? null), end: momentDraft(value?.end ?? null) };
 }
@@ -53,6 +54,7 @@ export function momentRunOf(draft: MomentRunDraft): DateTimeRangeValue | null {
   return start === null && end === null ? null : { start, end };
 }
 
+/** Whether two unfinished picks of a range hold the same start and the same end. */
 export function isSameMomentRunDraft(a: MomentRunDraft, b: MomentRunDraft): boolean {
   return isSameMomentDraft(a.start, b.start) && isSameMomentDraft(a.end, b.end);
 }

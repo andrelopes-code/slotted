@@ -223,13 +223,13 @@ export interface AppShellContextValue {
   };
 }
 
-/** What `render` receives for the root. */
 /** What `render` receives for a part: its attributes, and the ref the shell registers it through. */
 export interface AppShellPartProps<E extends HTMLElement = HTMLElement> extends HTMLAttributes<E> {
   /** The callback the part reads its element through; a substituted element attaches it. */
   ref?: RefCallback<E> | undefined;
 }
 
+/** What `render` receives for the root. */
 export interface AppShellRootProps extends HTMLAttributes<HTMLElement> {
   /** The callback the root reads its element through; a substituted element attaches it. */
   ref?: RefCallback<HTMLElement> | undefined;

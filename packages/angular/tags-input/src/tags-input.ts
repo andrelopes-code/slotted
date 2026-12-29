@@ -86,7 +86,12 @@ function longDuration(element: HTMLElement) {
   return raw.endsWith('ms') ? number : number * 1000;
 }
 
+/** What answers a press inside the frame itself; the frame's own ground goes to the field. */
+const FRAME_OWNERS = "[data-ui-tag], button, input, [role='listbox']";
+
 /**
+ * A field that turns what the reader types or pastes into a list of tags.
+ *
  * A frame of typed values, with a field that adds more.
  *
  * **The host element is the frame**, as `sl-multi-select`'s is: it carries
@@ -112,9 +117,6 @@ function longDuration(element: HTMLElement) {
  * highlighted until an arrow key moves, and the text the reader typed still
  * commits as it does without them.
  */
-/** What answers a press inside the frame itself; the frame's own ground goes to the field. */
-const FRAME_OWNERS = "[data-ui-tag], button, input, [role='listbox']";
-
 @Component({
   selector: 'sl-tags-input',
   standalone: true,
@@ -372,6 +374,7 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
   /** What was put on the clipboard, and whether it got there. */
   readonly valueCopy = output<{ values: readonly string[]; outcome: TagsInputCopyOutcome }>();
 
+  /** What a screen reader calls the field when no visible label names it. */
   readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
   readonly placeholder = input<string>('');
   readonly name = input<string | undefined>(undefined);
@@ -381,7 +384,9 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
   readonly pattern = input<string | undefined>(undefined);
   readonly minLength = input(undefined, { transform: SlTagsInput.count });
   readonly maxLength = input(undefined, { transform: SlTagsInput.count });
+  /** The keyboard a phone shows, such as `email`. */
   readonly inputMode = input<string | undefined>(undefined);
+  /** What the browser may fill the field with. */
   readonly autocomplete = input<string | undefined>(undefined);
   /** BCP 47, for the comparison the duplicate rule makes. The language in force when absent. */
   readonly locale = input<string | undefined>(undefined);

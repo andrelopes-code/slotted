@@ -74,6 +74,10 @@ function collator(locale: string | undefined) {
   return new Intl.Collator(locale, { sensitivity: 'base', usage: 'search' });
 }
 
+/**
+ * Finds the item whose label starts with what the reader types, for a list with
+ * no search field.
+ */
 export function createTypeahead(options: TypeaheadOptions = {}): TypeaheadHandle {
   const timeout = options.timeout ?? DEFAULT_TYPEAHEAD_TIMEOUT;
   const now = options.now ?? (() => Date.now());

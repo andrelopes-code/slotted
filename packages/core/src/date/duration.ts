@@ -68,6 +68,10 @@ export interface DurationOptions {
   readonly units?: readonly DurationUnit[] | undefined;
 }
 
+/**
+ * Whether a typed key, `+`, `-` or `=`, starts an amount to add such as `+1h30`
+ * in place of a time.
+ */
 export function isRelativeKey(key: string): boolean {
   return RELATIVE_KEYS.includes(key);
 }

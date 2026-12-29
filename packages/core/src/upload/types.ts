@@ -10,8 +10,9 @@
  */
 
 /**
- * The flow `docs/component-features.md` §14 asks for, with three failures kept
- * apart rather than collapsed into one red row.
+ * Where a file is on its way: waiting, moving, done, or failed in one of three
+ * ways. It is the flow `docs/component-features.md` §14 asks for, with the
+ * three failures kept apart rather than collapsed into one red row.
  *
  * `rejected` never entered the queue. `error` ran and failed. `canceled` is the
  * reader stopping it. Every surveyed implementation paints the three alike, and

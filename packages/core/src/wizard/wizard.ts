@@ -33,6 +33,7 @@ export interface WizardStepEntry {
 /** Where an accepted step leads. */
 export type WizardDestination = { kind: 'step'; name: string } | { kind: 'submit' };
 
+/** Whether a step of a wizard has its answers. */
 export function stepComplete(value: WizardValue, name: string): boolean {
   return Object.hasOwn(value, name);
 }
@@ -274,6 +275,7 @@ export interface CreateSnapshotInput {
   now?: Date | undefined;
 }
 
+/** Builds the draft of a wizard to store: its step, its answers and when it was saved. */
 export function createSnapshot({
   version,
   step,

@@ -43,13 +43,26 @@ const MenuSurfaceContext = createContext<MenuSurfaceValue | null>(null);
  */
 const MenubarSurfaceContext = createContext<MenubarSurfaceValue | null>(null);
 
+/**
+ * Tells the menus inside which surface they belong to; the menu parts set it,
+ * and an application has no use for it.
+ */
 export const MenuSurfaceProvider = MenuSurfaceContext.Provider;
+/**
+ * Tells the menus inside which bar they belong to; `Menubar` sets it, and an
+ * application has no use for it.
+ */
 export const MenubarSurfaceProvider = MenubarSurfaceContext.Provider;
 
+/**
+ * The menu surface around this component, or `null` outside one, for an item of
+ * your own that closes it.
+ */
 export function useMenuSurface(): MenuSurfaceValue | null {
   return useContext(MenuSurfaceContext);
 }
 
+/** The menubar around this component, or `null` outside one. */
 export function useMenubarSurface(): MenubarSurfaceValue | null {
   return useContext(MenubarSurfaceContext);
 }
@@ -67,7 +80,17 @@ export function useMenu(): MenuContextValue {
   return context;
 }
 
+/** The element a focus target names, or `null`. */
+function resolveFocus(target: MenuFocusTarget | undefined, scope: HTMLElement | null) {
+  if (target === undefined) return null;
+  if (typeof target === 'string') return scope?.querySelector<HTMLElement>(target) ?? null;
+  if (target instanceof Element) return target as HTMLElement;
+  return (target.current as HTMLElement | null) ?? null;
+}
+
 /**
+ * Holds a trigger and the list of actions it opens; inside another menu it is a submenu.
+ *
  * A list of commands on a layer.
  *
  * This component owns the state and **renders nothing**: the trigger stays
@@ -80,14 +103,6 @@ export function useMenu(): MenuContextValue {
  * bar's menus, and the bar — not this component — holds which one is open,
  * because a bar has at most one and a boolean on each could represent two.
  */
-/** The element a focus target names, or `null`. */
-function resolveFocus(target: MenuFocusTarget | undefined, scope: HTMLElement | null) {
-  if (target === undefined) return null;
-  if (typeof target === 'string') return scope?.querySelector<HTMLElement>(target) ?? null;
-  if (target instanceof Element) return target as HTMLElement;
-  return (target.current as HTMLElement | null) ?? null;
-}
-
 export function Menu({
   align,
   alignOffset,

@@ -11,6 +11,7 @@
 
 export type ColorFormat = 'hex' | 'rgb' | 'hsl' | 'oklch';
 
+/** The notations a color can be written in: `hex`, `rgb`, `hsl` and `oklch`. */
 export const COLOR_FORMATS: readonly ColorFormat[] = ['hex', 'rgb', 'hsl', 'oklch'];
 
 export interface Rgba {
@@ -105,6 +106,10 @@ function parseHex(input: string): Rgba | null {
   return { r: value(0), g: value(2), b: value(4), a: digits.length === 8 ? value(6) / 255 : 1 };
 }
 
+/**
+ * Converts HSL to RGB channels from 0 to 255; the hue in degrees, saturation
+ * and lightness from 0 to 1.
+ */
 export function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   const k = (n: number) => (n + h / 30) % 12;
   const a = s * Math.min(l, 1 - l);
@@ -133,6 +138,10 @@ const fromLinear = (c: number) =>
     ? 12.92 * c
     : Math.sign(c) * (1.055 * Math.abs(c) ** (1 / 2.4) - 0.055)) * 255;
 
+/**
+ * Converts OKLCH to RGB channels on the 0 to 255 scale; a color outside sRGB
+ * gives channels outside it.
+ */
 export function oklchToRgb(l: number, c: number, h: number): [number, number, number] {
   const hr = (h * Math.PI) / 180;
   const a = c * Math.cos(hr);
@@ -245,6 +254,7 @@ export function toCss({ r, g, b, a }: Rgba, opaque = false): string {
   return `rgb(${round(inside.r, 2)} ${round(inside.g, 2)} ${round(inside.b, 2)}${opaque ? '' : ` / ${round(inside.a, 3)}`})`;
 }
 
+/** Converts an RGB color to hue, saturation, value and alpha, brought into the sRGB gamut first. */
 export function rgbaToHsva(rgba: Rgba): Hsva {
   const { r, g, b, a } = clampToGamut(rgba);
   const [rr, gg, bb] = [r / 255, g / 255, b / 255];
@@ -262,6 +272,7 @@ export function rgbaToHsva(rgba: Rgba): Hsva {
   return { h: (((h * 60) % 360) + 360) % 360, s: max === 0 ? 0 : d / max, v: max, a };
 }
 
+/** Converts a hue, saturation, value and alpha color to RGB channels from 0 to 255. */
 export function hsvaToRgba({ h, s, v, a }: Hsva): Rgba {
   const f = (n: number) => {
     const k = (n + h / 60) % 6;

@@ -186,6 +186,10 @@ interface WeekInfo {
   readonly weekend: readonly number[];
 }
 
+/**
+ * Builds the formatter and the parser of dates in one locale, with its month
+ * names, weekday names and first day of the week.
+ */
 export function createDateFormat(options: DateFormatOptions = {}): DateFormat {
   const locale = options.locale ?? new Intl.DateTimeFormat().resolvedOptions().locale;
   const yearPivot = options.yearPivot ?? 20;

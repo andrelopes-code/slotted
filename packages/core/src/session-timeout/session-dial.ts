@@ -17,7 +17,9 @@ export interface SessionDialTick {
   readonly head: boolean;
 }
 
+/** The side of the session countdown dial, in the units of its drawing: 144. */
 export const SESSION_DIAL_SIZE = 144;
+/** How many ticks the session countdown dial has: 60. */
 export const SESSION_DIAL_TICKS = 60;
 
 const CENTRE = SESSION_DIAL_SIZE / 2;

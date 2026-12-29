@@ -13,6 +13,10 @@ export const en: TabBarMessages = {
   navigation: 'Navigation',
 };
 
+/**
+ * The words `tab-bar` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const tabBarMessages: MessageFamily<'tabBar', TabBarMessages> = {
   name: 'tabBar',
   base: en,

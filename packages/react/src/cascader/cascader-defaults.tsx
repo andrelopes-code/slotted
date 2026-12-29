@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 
 import type { CascaderDefaults, CascaderDefaultsProviderProps } from './cascader.types';
 
+/** What a cascader renders as when neither it nor the application's defaults state it. */
 export const CASCADER_FALLBACK: CascaderDefaults = {
   size: 'md',
   variant: 'outline',
@@ -28,6 +29,10 @@ export const CASCADER_FALLBACK: CascaderDefaults = {
 
 const CascaderDefaultsContext = createContext<CascaderDefaults>(CASCADER_FALLBACK);
 
+/**
+ * Reads the defaults `CascaderDefaultsProvider` set for this part of the page,
+ * for a component that wraps a cascader.
+ */
 export function useCascaderDefaults(): CascaderDefaults {
   return useContext(CascaderDefaultsContext);
 }

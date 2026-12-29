@@ -41,6 +41,10 @@ const FALLBACK: AttachmentDefaults = {
   size: 'md',
 };
 
+/**
+ * The injection token that holds the defaults of every attachment; set them
+ * with `provideAttachmentDefaults`.
+ */
 export const ATTACHMENT_DEFAULTS = new InjectionToken<AttachmentDefaults>(
   'slotted attachment defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -64,6 +68,10 @@ export function provideAttachmentDefaults(defaults: Partial<AttachmentDefaults>)
   };
 }
 
+/**
+ * Reads the defaults `provideAttachmentDefaults` set at this injector, for a
+ * component that wraps an attachment.
+ */
 export function injectAttachmentDefaults(): AttachmentDefaults {
   return inject(ATTACHMENT_DEFAULTS);
 }

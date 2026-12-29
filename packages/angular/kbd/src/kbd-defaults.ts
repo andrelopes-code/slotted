@@ -46,6 +46,7 @@ const FALLBACK: KbdDefaults = {
   names: undefined,
 };
 
+/** The injection token that holds the defaults of every kbd; set them with `provideKbdDefaults`. */
 export const KBD_DEFAULTS = new InjectionToken<KbdDefaults>('slotted kbd defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

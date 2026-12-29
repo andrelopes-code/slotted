@@ -238,6 +238,7 @@ export class SlDialogBody {
   protected readonly dialog = inject(SlDialogBase);
 }
 
+/** The row of actions at the bottom of a dialog. */
 @Directive({
   selector: '[slDialogFooter]',
   standalone: true,

@@ -49,6 +49,10 @@ const FALLBACK: PageHeaderDefaults = {
   variant: 'band',
 };
 
+/**
+ * The injection token that holds the defaults of every page header; set them
+ * with `providePageHeaderDefaults`.
+ */
 export const PAGE_HEADER_DEFAULTS = new InjectionToken<PageHeaderDefaults>(
   'slotted page-header defaults',
   { providedIn: 'root', factory: () => FALLBACK },

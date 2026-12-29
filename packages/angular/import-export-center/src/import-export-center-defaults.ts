@@ -63,6 +63,10 @@ const FALLBACK: ImportExportCenterDefaults = {
   timeFormat: 'relative',
 };
 
+/**
+ * The injection token that holds the defaults of every import export center;
+ * set them with `provideImportExportCenterDefaults`.
+ */
 export const IMPORT_EXPORT_CENTER_DEFAULTS = new InjectionToken<ImportExportCenterDefaults>(
   'slotted import-export-center defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -86,10 +90,18 @@ export function provideImportExportCenterDefaults(defaults: Partial<ImportExport
   };
 }
 
+/**
+ * Reads the defaults `provideImportExportCenterDefaults` set at this injector,
+ * for a component that wraps an import export center.
+ */
 export function injectImportExportCenterDefaults(): ImportExportCenterDefaults {
   return inject(IMPORT_EXPORT_CENTER_DEFAULTS);
 }
 
+/**
+ * Numbers the ids of an import export center; the family injects it, and an
+ * application has no use for it.
+ */
 @Injectable({ providedIn: 'root' })
 export class SlImportExportCenterIdFactory {
   private count = 0;

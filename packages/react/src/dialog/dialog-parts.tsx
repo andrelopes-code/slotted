@@ -484,6 +484,7 @@ export function DialogBody({ children, className, ref, render, style, ...rest }:
   return <div {...rootProps} ref={ref} />;
 }
 
+/** The row of actions at the bottom of a dialog. */
 export function DialogFooter({
   children,
   className,

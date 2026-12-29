@@ -4,6 +4,10 @@ import type { CodeBlockDefaults, CodeBlockDefaultsProviderProps } from './code-b
 
 const CodeBlockDefaultsContext = createContext<CodeBlockDefaults>({});
 
+/**
+ * Reads the defaults `CodeBlockDefaultsProvider` set for this part of the page,
+ * for a component that wraps a code block.
+ */
 export function useCodeBlockDefaults(): CodeBlockDefaults {
   return useContext(CodeBlockDefaultsContext);
 }

@@ -134,6 +134,7 @@ export class SlDrawerTrigger implements AfterViewInit, OnDestroy, OnInit {
   }
 }
 
+/** The top of a drawer: its title, its description and the actions beside them. */
 @Directive({
   selector: '[slDrawerHeader]',
   standalone: true,
@@ -241,6 +242,7 @@ export class SlDrawerBody {
   readonly inset = input<'none' | undefined>(undefined);
 }
 
+/** The row of actions at the bottom of a drawer, which stays in view while the body scrolls. */
 @Directive({
   selector: '[slDrawerFooter]',
   standalone: true,
@@ -364,7 +366,12 @@ export class SlDrawerBack implements AfterViewInit {
   }
 }
 
+/** How far a press on the separator may wander and still be a tap. */
+const TAP_SLOP_PX = 3;
+
 /**
+ * The handle the reader drags, or moves with the arrow keys, to resize a drawer.
+ *
  * The separator the reader moves, from the WAI-ARIA Window Splitter pattern.
  *
  * **Rendering it is the capability.** There is no `resizable` input, so an
@@ -377,9 +384,6 @@ export class SlDrawerBack implements AfterViewInit {
  * one, because there the panel is on the left and the reader is pushing its
  * edge toward the wall.
  */
-/** How far a press on the separator may wander and still be a tap. */
-const TAP_SLOP_PX = 3;
-
 @Component({
   selector: '[slDrawerResizer]',
   standalone: true,

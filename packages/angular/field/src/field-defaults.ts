@@ -49,6 +49,7 @@ export interface FieldIds {
  */
 export type FieldDescribedSlot = 'indicator' | 'help' | 'description' | 'counter' | 'error';
 
+/** The order in which a screen reader hears the parts that describe a field. */
 export const FIELD_DESCRIBED_ORDER: readonly FieldDescribedSlot[] = [
   'indicator',
   'help',
@@ -83,6 +84,10 @@ const FALLBACK: FieldDefaults = {
   size: 'md',
 };
 
+/**
+ * The injection token that holds the defaults of every field; set them with
+ * `provideFieldDefaults`.
+ */
 export const FIELD_DEFAULTS = new InjectionToken<FieldDefaults>('slotted field defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,
@@ -189,7 +194,12 @@ export abstract class SlFieldContext {
  * `SlField`.
  */
 export abstract class SlFieldHeaderSlot {}
+/** How a field finds its help part; the family uses it, and an application has no use for it. */
 export abstract class SlFieldHelpSlot {}
+/**
+ * How a field finds its required or optional mark; the family uses it, and an
+ * application has no use for it.
+ */
 export abstract class SlFieldIndicatorSlot {}
 
 /**

@@ -123,14 +123,17 @@ export interface ClockOptions {
 
 const FINISHED: ReadonlySet<JobStatus> = new Set(['succeeded', 'failed', 'canceled']);
 
+/** Whether an import or export is waiting or running. */
 export function isActiveJob(job: ImportExportJob): boolean {
   return job.status === 'queued' || job.status === 'running';
 }
 
+/** Whether an import or export ended, well or not. */
 export function isFinishedJob(job: ImportExportJob): boolean {
   return FINISHED.has(job.status);
 }
 
+/** How many imports and exports are waiting or running, for a badge. */
 export function activeJobCount(jobs: readonly ImportExportJob[]): number {
   return jobs.reduce((count, job) => count + (isActiveJob(job) ? 1 : 0), 0);
 }
@@ -140,6 +143,7 @@ export function failedRows(job: ImportExportJob): number {
   return job.counts?.failed ?? job.errorCount ?? job.errors?.length ?? 0;
 }
 
+/** How a job ended, `partial` when some rows failed; `null` while it did not end. */
 export function jobOutcome(job: ImportExportJob): JobOutcome | null {
   switch (job.status) {
     case 'succeeded':
@@ -163,6 +167,7 @@ const TONE: Record<JobStatus | JobOutcome, JobTone> = {
   canceled: 'secondary',
 };
 
+/** The tone a job's status is drawn in. */
 export function jobTone(job: ImportExportJob): JobTone {
   return TONE[jobOutcome(job) ?? job.status];
 }
@@ -174,6 +179,10 @@ function epochOf(value: TimestampValue, timeZone: string | undefined): number | 
   return null;
 }
 
+/**
+ * Whether the file of a job can be downloaded: `available`, `expires`,
+ * `expired`, `denied` or `none`.
+ */
 export function fileAvailability(
   file: JobFile | undefined,
   { now = Date.now(), timeZone }: ClockOptions = {},
@@ -191,6 +200,7 @@ function downloadable(file: JobFile | undefined, clock: ClockOptions): boolean {
   return availability === 'available' || availability === 'expires';
 }
 
+/** Whether a job has counts, errors or files to open in a detail view. */
 export function hasDetails(job: ImportExportJob): boolean {
   const counts = job.counts;
   const counted =
@@ -274,6 +284,7 @@ export interface ProgressSample {
 
 /** Three updates, five seconds apart at least, before a time is said at all. */
 export const ESTIMATE_MIN_SAMPLES = 3;
+/** The milliseconds of progress a job reports before its remaining time is estimated: 5000. */
 export const ESTIMATE_MIN_SPAN = 5000;
 
 /**
@@ -422,6 +433,7 @@ export interface JobNotice {
   readonly loading: boolean;
 }
 
+/** What the id of every toast about a job starts with. */
 export const NOTICE_PREFIX = 'import-export-center:';
 
 /**

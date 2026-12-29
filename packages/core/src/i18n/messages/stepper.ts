@@ -24,6 +24,10 @@ export const en: StepperMessages = {
   unavailable: 'unavailable',
 };
 
+/**
+ * The words `stepper` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const stepperMessages: MessageFamily<'stepper', StepperMessages> = {
   name: 'stepper',
   base: en,

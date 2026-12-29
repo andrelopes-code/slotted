@@ -23,4 +23,8 @@ export const en: TourMessages = {
   skip: 'Skip tour',
 };
 
+/**
+ * The words `tour` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const tourMessages: MessageFamily<'tour', TourMessages> = { name: 'tour', base: en };

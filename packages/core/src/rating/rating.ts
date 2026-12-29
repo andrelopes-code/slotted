@@ -62,6 +62,7 @@ export interface RatingInsightThresholds {
   consensus: number;
 }
 
+/** The limits by which a rating summary calls the opinions few, divided or in agreement. */
 export const RATING_INSIGHT_THRESHOLDS: RatingInsightThresholds = {
   divided: 0.25,
   few: 30,
@@ -169,9 +170,9 @@ export function ratingFills(value: number | null, max: number): number[] {
 }
 
 /**
- * A distribution read from counts per level, lowest level first — the order a
- * store holds them in — and returned highest first, the order every surveyed
- * summary draws them in.
+ * The average, the total and the share of each level of a rating, from the
+ * counts per level. The counts come lowest level first, the order a store holds
+ * them in, and the levels return highest first, the order a summary draws.
  *
  * A count that is negative or fractional is not a count of people, and it is
  * dropped to its whole non-negative part rather than trusted.

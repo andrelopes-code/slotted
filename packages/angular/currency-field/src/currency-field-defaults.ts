@@ -101,6 +101,10 @@ const FALLBACK: CurrencyFieldDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every currency field; set them
+ * with `provideCurrencyFieldDefaults`.
+ */
 export const CURRENCY_FIELD_DEFAULTS = new InjectionToken<CurrencyFieldDefaults>(
   'slotted currency field defaults',
   { providedIn: 'root', factory: () => FALLBACK },

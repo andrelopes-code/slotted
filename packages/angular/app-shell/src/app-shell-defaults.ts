@@ -129,6 +129,10 @@ const FALLBACK: AppShellDefaults = {
   separation: 'rule',
 };
 
+/**
+ * The injection token that holds the defaults of every app shell; set them with
+ * `provideAppShellDefaults`.
+ */
 export const APP_SHELL_DEFAULTS = new InjectionToken<AppShellDefaults>(
   'slotted app shell defaults',
   {

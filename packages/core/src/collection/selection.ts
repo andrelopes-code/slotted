@@ -73,6 +73,10 @@ function same(a: readonly string[], b: readonly string[]) {
   return a.length === b.length && a.every((key, index) => key === b[index]);
 }
 
+/**
+ * The keys selected after an action on a list: toggle, replace, range, all or
+ * clear, in single or multiple mode.
+ */
 export function nextSelection(request: SelectionRequest): SelectionResult {
   const {
     mode,

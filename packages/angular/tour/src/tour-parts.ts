@@ -28,6 +28,7 @@ import { SL_TOUR } from './tour-context';
 @Directive({ selector: 'ng-template[slTourStep]', standalone: true })
 export class SlTourStep {
   readonly id = input.required<string>({ alias: 'slTourStep' });
+  /** Which part of the step the template writes: its `body` or its `media`. */
   readonly slot = input<'body' | 'media'>('body', { alias: 'slTourStepSlot' });
   readonly template = inject(TemplateRef<unknown>);
 }
@@ -93,6 +94,7 @@ export class SlTourMedia {
   );
 }
 
+/** The top row of a tour card: where the reader is, and the way out. */
 @Directive({
   selector: '[slTourHeader]',
   standalone: true,
@@ -201,6 +203,7 @@ export class SlTourBody {
   );
 }
 
+/** The row of actions of a tour card. */
 @Directive({
   selector: '[slTourFooter]',
   standalone: true,

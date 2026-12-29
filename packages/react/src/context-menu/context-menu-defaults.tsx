@@ -15,6 +15,10 @@ export const CONTEXT_MENU_FALLBACK: ContextMenuDefaults = {
 
 const ContextMenuDefaultsContext = createContext<ContextMenuDefaults>(CONTEXT_MENU_FALLBACK);
 
+/**
+ * Reads the defaults `ContextMenuDefaultsProvider` set for this part of the
+ * page, for a component that wraps a context menu.
+ */
 export function useContextMenuDefaults(): ContextMenuDefaults {
   return useContext(ContextMenuDefaultsContext);
 }

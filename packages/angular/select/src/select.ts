@@ -574,6 +574,7 @@ export class SlSelect implements ControlValueAccessor, Validator {
   readonly searchValue = model<string>('');
   readonly searchValueChangeRequest = output<ChangeRequest<string>>();
 
+  /** What a screen reader calls the control when no visible label names it. */
   readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
   readonly placeholder = input<string>('');
   readonly name = input<string | undefined>(undefined);
@@ -596,7 +597,6 @@ export class SlSelect implements ControlValueAccessor, Validator {
   readonly messages = input<PartialMessages<SelectMessages> | undefined>(undefined);
   /** Whether an option answers the query. `null` turns filtering off. */
   readonly filter = input<SelectFilter | undefined>(undefined);
-  /** BCP 47, for the comparison the default filter makes. */
   /** BCP 47, for the comparison the default filter makes. The language in force when absent. */
   readonly locale = input<string | undefined>(undefined);
 
@@ -964,10 +964,6 @@ export class SlSelect implements ControlValueAccessor, Validator {
     this.focus();
   }
 
-  /**
-   * Whether a click landed on the control's frame. A click a `label` elsewhere
-   * forwards to the button carries the label's coordinates, which lie outside it.
-   */
   /** The last press went down on the frame; see `onTriggerClick`. */
   private pressedFrame = false;
 

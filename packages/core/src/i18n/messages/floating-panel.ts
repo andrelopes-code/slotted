@@ -12,6 +12,10 @@ export const en: FloatingPanelMessages = {
   move: 'Move',
 };
 
+/**
+ * The words `floating-panel` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const floatingPanelMessages: MessageFamily<'floatingPanel', FloatingPanelMessages> = {
   name: 'floatingPanel',
   base: en,

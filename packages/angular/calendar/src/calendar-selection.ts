@@ -16,6 +16,7 @@ export function isRange(value: CalendarValue): value is DateRange {
   return value !== null && !Array.isArray(value) && 'start' in value;
 }
 
+/** The dates a calendar value holds, whether it is one date, several or a range. */
 export function asDates(value: CalendarValue): PlainDate[] {
   if (value === null) return [];
   if (Array.isArray(value)) return value;
@@ -40,6 +41,7 @@ export function rangeStateOf(
   return compareDate(date, start) > 0 && compareDate(date, end) < 0 ? 'inside' : null;
 }
 
+/** Whether a day is one of the chosen dates, or an end of the chosen range. */
 export function isSelected(date: PlainDate, value: CalendarValue): boolean {
   if (isRange(value)) {
     const state = rangeStateOf(date, value);

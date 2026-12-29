@@ -55,6 +55,10 @@ const FALLBACK: SplitterDefaults = {
   orientation: 'vertical',
 };
 
+/**
+ * The injection token that holds the defaults of every splitter; set them with
+ * `provideSplitterDefaults`.
+ */
 export const SPLITTER_DEFAULTS = new InjectionToken<SplitterDefaults>('slotted splitter defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

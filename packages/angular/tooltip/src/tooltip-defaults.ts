@@ -138,6 +138,10 @@ export const TOOLTIP_FALLBACK: TooltipDefaults = {
   whenClipped: false,
 };
 
+/**
+ * The injection token that holds the defaults of every tooltip; set them with
+ * `provideTooltipDefaults`.
+ */
 export const TOOLTIP_DEFAULTS = new InjectionToken<TooltipDefaults>('slotted tooltip defaults', {
   providedIn: 'root',
   factory: () => TOOLTIP_FALLBACK,

@@ -126,6 +126,10 @@ export const COMBOBOX_FALLBACK: ComboboxDefaults = {
   width: 'content',
 };
 
+/**
+ * The injection token that holds the defaults of every combobox; set them with
+ * `provideComboboxDefaults`.
+ */
 export const COMBOBOX_DEFAULTS = new InjectionToken<ComboboxDefaults>('COMBOBOX_DEFAULTS', {
   providedIn: 'root',
   factory: () => COMBOBOX_FALLBACK,
@@ -147,6 +151,10 @@ export function provideComboboxDefaults(defaults: Partial<ComboboxDefaults>): Pr
   };
 }
 
+/**
+ * Reads the defaults `provideComboboxDefaults` set at this injector, for a
+ * component that wraps a combobox.
+ */
 export function injectComboboxDefaults(): ComboboxDefaults {
   return inject(COMBOBOX_DEFAULTS);
 }

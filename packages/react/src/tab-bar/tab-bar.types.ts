@@ -105,6 +105,7 @@ export interface TabBarItemProps extends Omit<ComponentPropsWithRef<'a'>, 'onCli
   current?: boolean | undefined;
   /** The press is refused and the destination stays reachable. */
   disabled?: boolean | undefined;
+  /** Runs on a press of the destination, before the link is followed. */
   onClick?: MouseEventHandler<HTMLElement> | undefined;
   ref?: Ref<HTMLElement> | undefined;
   /** Draws the destination with the application's own link. */

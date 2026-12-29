@@ -40,6 +40,10 @@ export const en: CommandPaletteMessages = {
   recent: 'Recent',
 };
 
+/**
+ * The words `command-palette` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const commandPaletteMessages: MessageFamily<'commandPalette', CommandPaletteMessages> = {
   name: 'commandPalette',
   base: en,

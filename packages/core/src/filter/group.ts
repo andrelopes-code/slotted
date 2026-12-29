@@ -40,14 +40,17 @@ export type FilterNode = FilterRule | FilterGroup;
 /** A path of indices from the root group to a node. `[]` is the root. */
 export type FilterPath = readonly number[];
 
+/** Whether a node of a filter tree is a group of rules. */
 export function isFilterGroup(node: FilterNode | null | undefined): node is FilterGroup {
   return node !== null && node !== undefined && 'rules' in node;
 }
 
+/** Whether a node of a filter tree is a rule on one field. */
 export function isFilterRule(node: FilterNode | null | undefined): node is FilterRule {
   return node !== null && node !== undefined && 'field' in node;
 }
 
+/** A filter group with no rules, for a filter builder to start from. */
 export function emptyFilterGroup(join: FilterJoin = 'and'): FilterGroup {
   return { join, rules: [] };
 }
@@ -72,6 +75,7 @@ export function normalizeFilterGroup(group: FilterGroup | null | undefined): Fil
   return rules.length === 0 ? null : { join: group.join, rules };
 }
 
+/** Whether a filter tree has a complete rule, and so changes the results. */
 export function isFilterGroupActive(group: FilterGroup | null | undefined): boolean {
   return normalizeFilterGroup(group) !== null;
 }
@@ -113,6 +117,7 @@ export function withRuleFor(
   return { join: base.join, rules };
 }
 
+/** The filter tree without the rule of one field, for a chip the reader removes. */
 export function withoutRuleFor(group: FilterGroup | null | undefined, field: string): FilterGroup {
   return withRuleFor(group, field, null);
 }
@@ -180,6 +185,7 @@ export function insertNodeAt(
   });
 }
 
+/** The filter tree with the group at `path` joined by `and` or `or`. */
 export function withGroupJoin(group: FilterGroup, path: FilterPath, join: FilterJoin): FilterGroup {
   const target = nodeAt(group, path);
   if (!isFilterGroup(target)) return group;
@@ -315,6 +321,7 @@ function decodeField(text: string): string | null {
   }
 }
 
+/** Writes a filter tree as short text for a URL or storage; empty when no rule is complete. */
 export function serializeFilterGroup(group: FilterGroup | null | undefined): string {
   const active = normalizeFilterGroup(group);
   if (!active) return '';

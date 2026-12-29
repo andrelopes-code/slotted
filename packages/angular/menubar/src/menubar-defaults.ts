@@ -25,6 +25,10 @@ const FALLBACK: MenubarDefaults = {
   typeahead: true,
 };
 
+/**
+ * The injection token that holds the defaults of every menubar; set them with
+ * `provideMenubarDefaults`.
+ */
 export const MENUBAR_DEFAULTS = new InjectionToken<MenubarDefaults>('slotted menubar defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,
@@ -43,6 +47,10 @@ export function provideMenubarDefaults(defaults: Partial<MenubarDefaults>) {
   };
 }
 
+/**
+ * Reads the defaults `provideMenubarDefaults` set at this injector, for a
+ * component that wraps a menubar.
+ */
 export function injectMenubarDefaults(): MenubarDefaults {
   return inject(MENUBAR_DEFAULTS);
 }

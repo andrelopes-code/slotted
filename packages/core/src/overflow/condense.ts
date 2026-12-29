@@ -41,6 +41,7 @@ export interface CondenseHandle {
   destroy: () => void;
 }
 
+/** The state a row of segments starts in: a row, before anything is measured. */
 export const NOT_STACKED: CondenseState = { stacked: false, needed: 0 };
 
 /** The arrangement that keeps every label whole at `width`. */

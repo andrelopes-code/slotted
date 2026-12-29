@@ -23,6 +23,10 @@ export function DataGridDefaultsProvider({ children, ...defaults }: DataGridDefa
   );
 }
 
+/**
+ * Reads the defaults `DataGridDefaultsProvider` set for this part of the page,
+ * for a component that wraps a data grid.
+ */
 export function useDataGridDefaults(): DataGridDefaults {
   return useContext(DataGridDefaultsContext);
 }

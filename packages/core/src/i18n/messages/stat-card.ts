@@ -16,6 +16,10 @@ export const en: StatCardMessages = {
   up: 'up',
 };
 
+/**
+ * The words `stat-card` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const statCardMessages: MessageFamily<'statCard', StatCardMessages> = {
   name: 'statCard',
   base: en,

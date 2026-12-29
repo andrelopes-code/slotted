@@ -69,6 +69,10 @@ export const en: DataListMessages = {
   true: 'Yes',
 };
 
+/**
+ * The words `data-list` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const dataListMessages: MessageFamily<'dataList', DataListMessages> = {
   name: 'dataList',
   base: en,

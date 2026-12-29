@@ -35,4 +35,5 @@ export interface TourContext {
   onKeyDown(event: KeyboardEvent): void;
 }
 
+/** What the parts of a tour read from the tour around them, for a part of your own. */
 export const SL_TOUR = new InjectionToken<TourContext>('slotted tour');

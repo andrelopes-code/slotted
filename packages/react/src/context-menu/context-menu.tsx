@@ -25,6 +25,7 @@ import type {
 
 const ContextMenuContext = createContext<ContextMenuContextValue | undefined>(undefined);
 
+/** The state and the actions of the context menu around this component, for a part of your own. */
 export function useContextMenu(): ContextMenuContextValue {
   const context = useContext(ContextMenuContext);
   if (context === undefined) {

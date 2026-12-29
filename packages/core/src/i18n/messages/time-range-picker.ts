@@ -53,6 +53,10 @@ export const en: TimeRangePickerMessages = {
   unavailable: 'Crosses an unavailable time',
 };
 
+/**
+ * The words `time-range-picker` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const timeRangePickerMessages: MessageFamily<'timeRangePicker', TimeRangePickerMessages> = {
   name: 'timeRangePicker',
   base: en,

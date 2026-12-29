@@ -13,6 +13,10 @@ const FALLBACK: TrackerDefaults = {
   size: 'md',
 };
 
+/**
+ * The injection token that holds the defaults of every tracker; set them with
+ * `provideTrackerDefaults`.
+ */
 export const TRACKER_DEFAULTS = new InjectionToken<TrackerDefaults>('slotted tracker defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

@@ -14,6 +14,10 @@ const FALLBACK: PromptComposerDefaults = {
 
 const PromptComposerDefaultsContext = createContext<PromptComposerDefaults>(FALLBACK);
 
+/**
+ * Reads the defaults `PromptComposerDefaultsProvider` set for this part of the
+ * page, for a component that wraps a prompt composer.
+ */
 export function usePromptComposerDefaults(): PromptComposerDefaults {
   return useContext(PromptComposerDefaultsContext);
 }

@@ -105,6 +105,10 @@ export const en: EventCalendarMessages = {
   weekNumber: 'Week',
 };
 
+/**
+ * The words `event-calendar` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const eventCalendarMessages: MessageFamily<'eventCalendar', EventCalendarMessages> = {
   name: 'eventCalendar',
   base: en,

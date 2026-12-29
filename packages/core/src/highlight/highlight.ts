@@ -102,6 +102,10 @@ export function findMatch(
   return null;
 }
 
+/**
+ * Builds the comparison `highlight` searches with, for a search of your own
+ * that has to match the same text.
+ */
 export function createCollator(options: HighlightMatchOptions = {}): Intl.Collator {
   return new Intl.Collator(options.locale, {
     sensitivity: options.sensitivity ?? 'base',

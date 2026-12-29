@@ -31,6 +31,10 @@ export interface LinearScale {
   ticks(step: number): LinearScaleTick[];
 }
 
+/**
+ * Maps values to positions along an axis, over a domain that widens to hold the
+ * data, with its ticks.
+ */
 export function linearScale({
   min,
   max,

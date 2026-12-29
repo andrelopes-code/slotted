@@ -25,6 +25,10 @@ export function isDropKey(event: KeyboardEvent): boolean {
   return event.key === ' ' || event.key === 'Enter';
 }
 
+/**
+ * The move a key asks of a picked up item, by the list's orientation and
+ * direction; `null` for any other key.
+ */
 export function intentForKey(
   event: KeyboardEvent,
   orientation: DragOrientation,

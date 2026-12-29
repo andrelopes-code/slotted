@@ -26,6 +26,10 @@ export const en: TimelineMessages = {
   loadMore: 'Load more',
 };
 
+/**
+ * The words `timeline` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const timelineMessages: MessageFamily<'timeline', TimelineMessages> = {
   name: 'timeline',
   base: en,

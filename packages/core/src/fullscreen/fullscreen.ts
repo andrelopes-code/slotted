@@ -214,6 +214,10 @@ function restoreContext(element: HTMLElement, context: Context) {
 
 /* ── The controller ────────────────────────────────────────────────────── */
 
+/**
+ * Shows an element full screen: by the browser's API, or over the page where
+ * the API is absent or refused.
+ */
 export function createFullscreen(
   element: HTMLElement,
   initial: FullscreenOptions = {},

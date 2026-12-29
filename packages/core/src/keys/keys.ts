@@ -165,6 +165,7 @@ const ALIASES: Readonly<Record<string, string>> = {
   arrowright: 'right',
 };
 
+/** Every key name `kbd` knows how to draw and to read aloud. */
 export const KBD_KEYS: readonly string[] = Object.freeze(Object.keys(KEYS));
 
 const FUNCTION_KEY = /^f([1-9]|1\d|2[0-4])$/;
@@ -224,6 +225,7 @@ export function parseShortcut(keys: string): string[][] {
     .filter((step) => step.length > 0);
 }
 
+/** How a key is drawn and read aloud on the reader's platform, such as ⌘ or Ctrl for `mod`. */
 export function resolveKey(token: string, options: KeyOptions): ResolvedKey {
   const lower = token.toLowerCase();
   const canonical = canonicalKey(token);

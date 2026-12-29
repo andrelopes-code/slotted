@@ -56,6 +56,10 @@ const FALLBACK: DataListDefaults = {
   loadingMinDuration: 400,
 };
 
+/**
+ * The injection token that holds the defaults of every data list; set them with
+ * `provideDataListDefaults`.
+ */
 export const DATA_LIST_DEFAULTS = new InjectionToken<DataListDefaults>(
   'slotted data-list defaults',
   {
@@ -81,6 +85,10 @@ export function provideDataListDefaults(defaults: Partial<DataListDefaults>) {
   };
 }
 
+/**
+ * Reads the defaults `provideDataListDefaults` set at this injector, for a
+ * component that wraps a data list.
+ */
 export function injectDataListDefaults(): DataListDefaults {
   return inject(DATA_LIST_DEFAULTS);
 }

@@ -37,6 +37,10 @@ export interface ContainerDefaults {
  */
 const FALLBACK: ContainerDefaults = { align: 'center', inset: 6, size: 'content' };
 
+/**
+ * The injection token that holds the defaults of every container; set them with
+ * `provideContainerDefaults`.
+ */
 export const CONTAINER_DEFAULTS = new InjectionToken<ContainerDefaults>(
   'slotted container defaults',
   { providedIn: 'root', factory: (): ContainerDefaults => ({ ...FALLBACK }) },

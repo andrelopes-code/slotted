@@ -86,6 +86,7 @@ function readOperand(kind: FilterKind, text: string): unknown {
   }
 }
 
+/** Writes a filter as short text for a URL or storage; empty when no condition is complete. */
 export function serializeFilter(filter: FilterDescriptor | null | undefined): string {
   const normalized = normalizeFilter(filter);
   if (!normalized) return '';
@@ -101,6 +102,7 @@ export function serializeFilter(filter: FilterDescriptor | null | undefined): st
   return [normalized.kind, normalized.join, ...conditions].join(FIELD);
 }
 
+/** Reads a filter from the text `serializeFilter` wrote; `null` when it is not one. */
 export function parseFilter(text: string | null | undefined): FilterDescriptor | null {
   if (!text) return null;
 

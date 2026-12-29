@@ -143,6 +143,7 @@ function pair(durations: string, delays: string): number[] {
   );
 }
 
+/** Keeps a layer in the page until its exit transition ends. */
 export function createPresence(options: PresenceOptions = {}): PresenceHandle {
   const {
     forceMount = false,

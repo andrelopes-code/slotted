@@ -5,6 +5,7 @@ import type {
   DashboardGridDefaultsProviderProps,
 } from './dashboard-grid.types';
 
+/** What a dashboard grid renders as when neither it nor the application's defaults state it. */
 export const DASHBOARD_GRID_FALLBACK: DashboardGridDefaults = {
   columns: 12,
   editBar: true,

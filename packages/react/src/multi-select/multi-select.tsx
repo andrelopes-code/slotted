@@ -164,6 +164,7 @@ export interface MultiSelectContextValue {
 
 const MultiSelectContext = createContext<MultiSelectContextValue | undefined>(undefined);
 
+/** The state and the actions of the multi-select around this component, for a part of your own. */
 export function useMultiSelect(): MultiSelectContextValue {
   const context = useContext(MultiSelectContext);
   if (context === undefined) {
@@ -435,13 +436,6 @@ export function MultiSelect({
     [],
   );
 
-  /**
-   * The one door into the set. Every candidate is judged in order against the
-   * predicate, the duplicate rule and the limit, and each refusal is collected
-   * under its cause rather than thrown away — which is what makes a paste of
-   * two hundred values against a limit of five a described outcome instead of
-   * an undefined one.
-   */
   /**
    * Every candidate judged against the set it would join, in order. It returns
    * the set that survived rather than committing one, so the two doors into it

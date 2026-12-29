@@ -114,6 +114,7 @@ function domId(base: string, id: string) {
   return `${base}-${id.replace(/[^\w-]/g, (character) => `_${character.charCodeAt(0).toString(16)}`)}`;
 }
 
+/** A dialog that searches commands and destinations and runs the one chosen. */
 export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteItem>({
   autoHighlight,
   children,

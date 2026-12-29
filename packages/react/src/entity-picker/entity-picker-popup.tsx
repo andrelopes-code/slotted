@@ -67,6 +67,11 @@ function SkeletonRow() {
   );
 }
 
+/** Above this many options in one run, only the ones in view are drawn. */
+const VIRTUALIZE_FROM = 100;
+const ESTIMATED_ROW_HEIGHT = 48;
+const OVERSCAN = 6;
+
 /**
  * The layer and the list.
  *
@@ -74,11 +79,6 @@ function SkeletonRow() {
  * minimum length while the query is shorter, the wait, the failure. The
  * skeleton beside it is hidden from assistive technology.
  */
-/** Above this many options in one run, only the ones in view are drawn. */
-const VIRTUALIZE_FROM = 100;
-const ESTIMATED_ROW_HEIGHT = 48;
-const OVERSCAN = 6;
-
 export function EntityPickerPopup() {
   const picker = useEntityPicker();
   const { t, search } = picker;

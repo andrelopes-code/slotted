@@ -111,6 +111,10 @@ export const WIZARD_FALLBACK: WizardDefaults = {
   scroll: 'ancestor',
 };
 
+/**
+ * The injection token that holds the defaults of every wizard; set them with
+ * `provideWizardDefaults`.
+ */
 export const WIZARD_DEFAULTS = new InjectionToken<WizardDefaults>('slotted wizard defaults', {
   providedIn: 'root',
   factory: () => WIZARD_FALLBACK,
@@ -133,6 +137,10 @@ export function provideWizardDefaults(defaults: Partial<WizardDefaults>): Provid
   };
 }
 
+/**
+ * Reads the defaults `provideWizardDefaults` set at this injector, for a
+ * component that wraps a wizard.
+ */
 export function injectWizardDefaults(): WizardDefaults {
   return inject(WIZARD_DEFAULTS);
 }

@@ -26,11 +26,19 @@ export interface BreadcrumbDefaults {
   separator?: TemplateRef<unknown>;
 }
 
+/** The `maxItems` of a breadcrumb when nothing states it: 8. */
 export const BREADCRUMB_DEFAULT_MAX_ITEMS = 8;
+/** The `itemsBeforeCollapse` of a breadcrumb when nothing states it: 1. */
 export const BREADCRUMB_DEFAULT_ITEMS_BEFORE = 1;
+/** The `itemsAfterCollapse` of a breadcrumb when nothing states it: 2. */
 export const BREADCRUMB_DEFAULT_ITEMS_AFTER = 2;
+/** The `overflow` of a breadcrumb when nothing states it: `'collapse'`. */
 export const BREADCRUMB_DEFAULT_OVERFLOW: BreadcrumbOverflow = 'collapse';
 
+/**
+ * The injection token that holds the defaults of every breadcrumb; set them
+ * with `provideBreadcrumbDefaults`.
+ */
 export const BREADCRUMB_DEFAULTS_TOKEN = new InjectionToken<BreadcrumbDefaults>(
   'slotted breadcrumb defaults',
   { providedIn: 'root', factory: (): BreadcrumbDefaults => ({}) },
@@ -55,6 +63,10 @@ export function provideBreadcrumbDefaults(defaults: BreadcrumbDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideBreadcrumbDefaults` set at this injector, for a
+ * component that wraps a breadcrumb.
+ */
 export function injectBreadcrumbDefaults(): BreadcrumbDefaults {
   return inject(BREADCRUMB_DEFAULTS_TOKEN);
 }

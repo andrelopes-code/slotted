@@ -59,6 +59,10 @@ const FALLBACK: DateRangePickerDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every date range picker; set
+ * them with `provideDateRangePickerDefaults`.
+ */
 export const DATE_RANGE_PICKER_DEFAULTS = new InjectionToken<DateRangePickerDefaults>(
   'slotted date range picker defaults',
   { providedIn: 'root', factory: () => FALLBACK },

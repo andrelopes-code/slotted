@@ -99,6 +99,7 @@ export interface SegmentState {
   readonly intendedDay: number | null;
 }
 
+/** The segments of a date or time field in which nobody typed. */
 export const EMPTY_SEGMENTS: SegmentState = {
   year: null,
   month: null,
@@ -113,6 +114,7 @@ export const EMPTY_SEGMENTS: SegmentState = {
   intendedDay: null,
 };
 
+/** The segments that show a date in a date field; all empty for `null`. */
 export function segmentsOf(date: PlainDate | null): SegmentState {
   if (date === null) return EMPTY_SEGMENTS;
   return {
@@ -156,6 +158,7 @@ export function dateOf(segments: SegmentState): PlainDate | null {
   }
 }
 
+/** Whether the typed segments make a whole date. */
 export function isComplete(segments: SegmentState): boolean {
   return dateOf(segments) !== null;
 }
@@ -183,6 +186,7 @@ export function timeOf(segments: SegmentState, format: TimeValueFormat): PlainTi
   }
 }
 
+/** Whether the typed segments make a whole time in this format. */
 export function isTimeComplete(segments: SegmentState, format: TimeValueFormat): boolean {
   return timeOf(segments, format) !== null;
 }

@@ -162,6 +162,7 @@ export class SlTransferFooter {}
  */
 @Directive({ selector: '[slTransferPart]', standalone: true })
 export class SlTransferPart implements AfterViewInit {
+  /** The name to write in `data-part`. */
   readonly part = input.required<string>({ alias: 'slTransferPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 

@@ -68,6 +68,10 @@ const FALLBACK: TransferDefaults = {
   rows: 8,
 };
 
+/**
+ * The injection token that holds the defaults of every transfer; set them with
+ * `provideTransferDefaults`.
+ */
 export const TRANSFER_DEFAULTS = new InjectionToken<TransferDefaults>('slotted transfer defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,
@@ -90,10 +94,15 @@ export function provideTransferDefaults(defaults: Partial<TransferDefaults>) {
   };
 }
 
+/**
+ * Reads the defaults `provideTransferDefaults` set at this injector, for a
+ * component that wraps a transfer.
+ */
 export function injectTransferDefaults(): TransferDefaults {
   return inject(TRANSFER_DEFAULTS);
 }
 
+/** Numbers the ids of a transfer; the family injects it, and an application has no use for it. */
 @Injectable({ providedIn: 'root' })
 export class SlTransferIdFactory {
   private count = 0;

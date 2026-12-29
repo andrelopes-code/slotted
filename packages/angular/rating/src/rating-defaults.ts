@@ -41,6 +41,7 @@ const FALLBACK: RatingDefaults = {
   insightThresholds: RATING_INSIGHT_THRESHOLDS,
 };
 
+/** The injection token that holds the defaults of every rating; set them with `provideRating`. */
 export const SL_RATING_DEFAULTS = new InjectionToken<RatingDefaults>('slotted rating defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,
@@ -83,6 +84,7 @@ export function injectRatingDefaults(): RatingDefaults {
  */
 let sequence = 0;
 
+/** Numbers the ids of a rating; the family injects it, and an application has no use for it. */
 @Injectable({ providedIn: 'root' })
 export class SlRatingIdFactory {
   next() {

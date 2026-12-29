@@ -182,6 +182,7 @@ export interface TimelineItemProps extends Omit<ComponentPropsWithRef<'li'>, 'ch
 export interface TimelineTimeProps extends Omit<ComponentPropsWithRef<'time'>, 'children'> {
   /** What the reader sees in place of the formatted value. */
   children?: ReactNode;
+  /** Whether the time reads as a distance from now or as a date; the timeline's own by default. */
   format?: TimelineTimeFormat | undefined;
   locale?: string | undefined;
   now?: number | undefined;

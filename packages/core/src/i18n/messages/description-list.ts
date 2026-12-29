@@ -20,6 +20,10 @@ export const en: DescriptionListMessages = {
   reveal: 'Show more',
 };
 
+/**
+ * The words `description-list` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const descriptionListMessages: MessageFamily<'descriptionList', DescriptionListMessages> = {
   name: 'descriptionList',
   base: en,

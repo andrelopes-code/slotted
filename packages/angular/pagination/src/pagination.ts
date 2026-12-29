@@ -293,6 +293,7 @@ const triggerHost = {
   '(click)': 'activate($event)',
 } as const;
 
+/** The button that goes to the first page. */
 @Component({
   selector: '[slPaginationFirst]',
   standalone: true,
@@ -314,6 +315,7 @@ export class SlPaginationFirst extends SlPaginationTrigger {
   protected override defaultLabel = () => this.pagination.t('first');
 }
 
+/** The button that goes to the previous page. */
 @Component({
   selector: '[slPaginationPrevious]',
   standalone: true,
@@ -335,6 +337,7 @@ export class SlPaginationPrevious extends SlPaginationTrigger {
   protected override defaultLabel = () => this.pagination.t('previous');
 }
 
+/** The button that goes to the next page. */
 @Component({
   selector: '[slPaginationNext]',
   standalone: true,
@@ -356,6 +359,7 @@ export class SlPaginationNext extends SlPaginationTrigger {
   protected override defaultLabel = () => this.pagination.t('next');
 }
 
+/** The button that goes to the last page. */
 @Component({
   selector: '[slPaginationLast]',
   standalone: true,

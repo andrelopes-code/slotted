@@ -86,6 +86,10 @@ const FALLBACK: ListboxDefaults = {
   variant: 'framed',
 };
 
+/**
+ * The injection token that holds the defaults of every listbox; set them with
+ * `provideListboxDefaults`.
+ */
 export const LISTBOX_DEFAULTS = new InjectionToken<ListboxDefaults>('slotted listbox defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

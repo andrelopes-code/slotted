@@ -56,6 +56,7 @@ export function fitScale(natural: Size, stage: Size, rotation: Rotation): number
   return Math.min(1, stage.width / box.width, stage.height / box.height);
 }
 
+/** Keeps the zoom of a picture between the viewer's lowest and highest level. */
 export function clampZoom(zoom: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, zoom));
 }

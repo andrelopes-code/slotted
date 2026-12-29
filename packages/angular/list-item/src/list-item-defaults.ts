@@ -45,6 +45,10 @@ const FALLBACK: ListItemDefaults = {
   truncate: false,
 };
 
+/**
+ * The injection token that holds the defaults of every list item; set them with
+ * `provideListItemDefaults`.
+ */
 export const LIST_ITEM_DEFAULTS = new InjectionToken<ListItemDefaults>(
   'slotted list item defaults',
   { providedIn: 'root', factory: () => FALLBACK },

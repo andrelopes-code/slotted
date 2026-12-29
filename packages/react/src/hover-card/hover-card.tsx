@@ -22,6 +22,7 @@ import type {
 
 const HoverCardContext = createContext<HoverCardContextValue | undefined>(undefined);
 
+/** The state and the actions of the hover card around this component, for a part of your own. */
 export function useHoverCard(): HoverCardContextValue {
   const context = useContext(HoverCardContext);
   if (context === undefined) {

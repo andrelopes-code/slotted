@@ -60,6 +60,10 @@ const FALLBACK: TabsDefaults = {
   variant: 'line',
 };
 
+/**
+ * The injection token that holds the defaults of every tabs; set them with
+ * `provideTabsDefaults`.
+ */
 export const TABS_DEFAULTS = new InjectionToken<TabsDefaults>('slotted tabs defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

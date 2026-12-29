@@ -161,8 +161,10 @@ export const toast: Toaster = createToaster();
 /** Which toaster the region under this provider renders. */
 const ToasterContext = createContext<Toaster>(toast);
 
+/** Sets which toaster the regions and `useToaster` inside use, for a page with more than one. */
 export const ToasterProvider = ToasterContext.Provider;
 
+/** The toaster in force here, to show, update and remove toasts from a component. */
 export function useToaster(): Toaster {
   return useContext(ToasterContext);
 }

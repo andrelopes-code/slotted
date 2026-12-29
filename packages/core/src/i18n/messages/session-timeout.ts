@@ -32,6 +32,10 @@ export const en: SessionTimeoutMessages = {
   announcement: 'Signing out in {duration}',
 };
 
+/**
+ * The words `session-timeout` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const sessionTimeoutMessages: MessageFamily<'sessionTimeout', SessionTimeoutMessages> = {
   name: 'sessionTimeout',
   base: en,

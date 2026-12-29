@@ -186,6 +186,7 @@ export abstract class SlTableFilterBase {
   private readonly header = inject(SlTableColumnHeader, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Whether the filter's panel is open. */
   readonly open = model(false);
   readonly draft = signal<FilterDescriptor>(emptyFilter('text'));
 

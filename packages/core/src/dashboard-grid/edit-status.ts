@@ -28,6 +28,10 @@ export interface DashboardEditContext {
   readonly fine: boolean;
 }
 
+/**
+ * The sentences that say how to edit a dashboard with the pointer and the
+ * keyboard the reader has.
+ */
 export function editStatusSentences({
   tiles,
   sizeClass,

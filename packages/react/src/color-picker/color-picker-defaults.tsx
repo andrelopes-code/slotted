@@ -10,6 +10,10 @@ const FALLBACK: ColorPickerDefaults = {
 
 const ColorPickerDefaultsContext = createContext<ColorPickerDefaults>(FALLBACK);
 
+/**
+ * Reads the defaults `ColorPickerDefaultsProvider` set for this part of the
+ * page, for a component that wraps a color picker.
+ */
 export function useColorPickerDefaults(): ColorPickerDefaults {
   return useContext(ColorPickerDefaultsContext);
 }

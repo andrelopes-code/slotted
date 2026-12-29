@@ -31,6 +31,10 @@ const FALLBACK: CheckboxGroupDefaults = {
   variant: 'plain',
 };
 
+/**
+ * The injection token that holds the defaults of every checkbox group; set them
+ * with `provideCheckboxGroupDefaults`.
+ */
 export const CHECKBOX_GROUP_DEFAULTS = new InjectionToken<CheckboxGroupDefaults>(
   'slotted checkbox group defaults',
   { providedIn: 'root', factory: () => FALLBACK },

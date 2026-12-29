@@ -88,7 +88,9 @@ export interface MessageScrollerHandle {
   destroy: () => void;
 }
 
+/** The CSS custom property with the empty room under the last message of a scroller. */
 export const ROOM_PROPERTY = '--slotted-message-scroller-room';
+/** The selector of the rows inside the content of a message scroller. */
 export const ITEM_SELECTOR = ':scope > [data-part="item"]';
 
 const DEFAULTS = {
@@ -118,6 +120,7 @@ const INTENT_WINDOW = 300;
 /** The longest a smooth scroll the engine started is waited for without `scrollend`. */
 const PROGRAMMATIC_WINDOW = 1000;
 
+/** The rows inside the content of a message scroller, in order. */
 export function items(content: HTMLElement): HTMLElement[] {
   return [...content.querySelectorAll<HTMLElement>(ITEM_SELECTOR)];
 }
@@ -156,6 +159,10 @@ function sameEdges(a: MessageScrollerEdges, b: MessageScrollerEdges): boolean {
   return a.start === b.start && a.end === b.end;
 }
 
+/**
+ * Runs the scroll of a conversation: follows new messages at the end, keeps the
+ * reader's place and jumps to a message.
+ */
 export function createMessageScroller(initial: MessageScrollerOptions = {}): MessageScrollerHandle {
   type Resolved = typeof DEFAULTS &
     Pick<MessageScrollerOptions, 'onScrollableChange' | 'onAnchorChange' | 'onReachStart'>;

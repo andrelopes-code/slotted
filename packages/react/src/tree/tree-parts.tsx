@@ -239,18 +239,22 @@ export function TreeGroup({ children, ...nativeProps }: TreeGroupProps) {
   );
 }
 
+/** The name of a tree node. */
 export function TreeLabel({ children, ...nativeProps }: TreePartProps) {
   return <span {...withSelectorKey(nativeProps, 'part', 'label')}>{children}</span>;
 }
 
+/** A second line under the label of a tree node. */
 export function TreeDescription({ children, ...nativeProps }: TreePartProps) {
   return <span {...withSelectorKey(nativeProps, 'part', 'description')}>{children}</span>;
 }
 
+/** A count or a short note at the end of a tree node. */
 export function TreeMeta({ children, ...nativeProps }: TreePartProps) {
   return <span {...withSelectorKey(nativeProps, 'part', 'meta')}>{children}</span>;
 }
 
+/** The picture before the label of a tree node, hidden from screen readers. */
 export function TreeIcon({ children, ...nativeProps }: TreePartProps) {
   return (
     <span {...withSelectorKey(nativeProps, 'part', 'icon')} aria-hidden="true">
@@ -259,6 +263,7 @@ export function TreeIcon({ children, ...nativeProps }: TreePartProps) {
   );
 }
 
+/** What a tree says when it has no nodes. */
 export function TreeEmpty({ children, ...nativeProps }: TreeMessageProps) {
   return <div {...withSelectorKey(nativeProps, 'part', 'empty')}>{children}</div>;
 }

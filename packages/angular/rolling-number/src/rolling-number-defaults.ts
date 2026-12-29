@@ -21,6 +21,10 @@ const FALLBACK: RollingNumberDefaults = {
   animated: true,
 };
 
+/**
+ * The injection token that holds the defaults of every rolling number; set them
+ * with `provideRollingNumberDefaults`.
+ */
 export const ROLLING_NUMBER_DEFAULTS = new InjectionToken<RollingNumberDefaults>(
   'slotted rolling-number defaults',
   { providedIn: 'root', factory: () => FALLBACK },

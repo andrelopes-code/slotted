@@ -20,6 +20,7 @@ export type TagsValidator = (text: string) => boolean | string;
 
 export type TagsRefuseCause = 'duplicate' | 'limit' | 'invalid';
 
+/** The verdict on a tag that is accepted. */
 export const VALID: TagsVerdict = { valid: true };
 
 /**

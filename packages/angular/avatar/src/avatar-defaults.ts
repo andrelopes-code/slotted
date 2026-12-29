@@ -48,6 +48,10 @@ const FALLBACK: AvatarDefaults = {
   variant: 'soft',
 };
 
+/**
+ * The injection token that holds the defaults of every avatar; set them with
+ * `provideAvatarDefaults`.
+ */
 export const AVATAR_DEFAULTS = new InjectionToken<AvatarDefaults>('slotted avatar defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

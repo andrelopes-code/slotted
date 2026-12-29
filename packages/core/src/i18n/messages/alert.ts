@@ -10,4 +10,8 @@ export const en: AlertMessages = {
   dismiss: 'Dismiss',
 };
 
+/**
+ * The words `alert` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const alertMessages: MessageFamily<'alert', AlertMessages> = { name: 'alert', base: en };

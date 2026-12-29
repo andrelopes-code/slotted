@@ -43,6 +43,10 @@ const FALLBACK: DetailPanelDefaults = {
   size: 'md',
 };
 
+/**
+ * The injection token that holds the defaults of every detail panel; set them
+ * with `provideDetailPanelDefaults`.
+ */
 export const DETAIL_PANEL_DEFAULTS = new InjectionToken<DetailPanelDefaults>(
   'slotted detail-panel defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -66,10 +70,18 @@ export function provideDetailPanelDefaults(defaults: Partial<DetailPanelDefaults
   };
 }
 
+/**
+ * Reads the defaults `provideDetailPanelDefaults` set at this injector, for a
+ * component that wraps a detail panel.
+ */
 export function injectDetailPanelDefaults(): DetailPanelDefaults {
   return inject(DETAIL_PANEL_DEFAULTS);
 }
 
+/**
+ * Numbers the ids of a detail panel; the family injects it, and an application
+ * has no use for it.
+ */
 @Injectable({ providedIn: 'root' })
 export class SlDetailPanelIdFactory {
   private count = 0;

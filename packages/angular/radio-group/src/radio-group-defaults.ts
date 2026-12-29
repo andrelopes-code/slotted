@@ -35,6 +35,10 @@ const FALLBACK: RadioGroupDefaults = {
   variant: 'plain',
 };
 
+/**
+ * The injection token that holds the defaults of every radio group; set them
+ * with `provideRadioGroupDefaults`.
+ */
 export const RADIO_GROUP_DEFAULTS = new InjectionToken<RadioGroupDefaults>(
   'slotted radio group defaults',
   { providedIn: 'root', factory: () => FALLBACK },

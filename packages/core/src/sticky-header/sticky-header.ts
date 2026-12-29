@@ -218,6 +218,7 @@ interface Folding {
 
 const height = (element: HTMLElement | null | undefined) => element?.offsetHeight ?? 0;
 
+/** Runs a page header that sticks, collapses as the page scrolls and opens again. */
 export function createStickyHeader(options: StickyHeaderOptions): StickyHeaderHandle {
   const { root } = options;
   const doc = root.ownerDocument;

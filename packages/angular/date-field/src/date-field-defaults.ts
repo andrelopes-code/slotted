@@ -49,6 +49,10 @@ const FALLBACK: DateFieldDefaults = {
   yearPivot: DATE_FIELD_YEAR_PIVOT,
 };
 
+/**
+ * The injection token that holds the defaults of every date field; set them
+ * with `provideDateFieldDefaults`.
+ */
 export const DATE_FIELD_DEFAULTS = new InjectionToken<DateFieldDefaults>(
   'slotted date field defaults',
   { providedIn: 'root', factory: () => FALLBACK },

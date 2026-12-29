@@ -772,7 +772,12 @@ function SheetFooter() {
   );
 }
 
+/** How far a press on the separator may wander and still be a tap. */
+const TAP_SLOP_PX = 3;
+
 /**
+ * The handle the reader drags, or moves with the arrow keys, to resize a drawer.
+ *
  * The separator the reader moves, from the WAI-ARIA Window Splitter pattern.
  *
  * **Rendering it is the capability.** There is no `resizable` prop, so a prop
@@ -785,9 +790,6 @@ function SheetFooter() {
  * one, because there the panel is on the left and the reader is pushing its
  * edge toward the wall.
  */
-/** How far a press on the separator may wander and still be a tap. */
-const TAP_SLOP_PX = 3;
-
 export function DrawerResizer(props: DrawerResizerProps) {
   const register = useContext(PartRegistry);
   useIsomorphicLayoutEffect(() => register?.('resizer'), [register]);
@@ -1189,6 +1191,7 @@ function Resizer({
   );
 }
 
+/** The top of a drawer: its title, its description and the actions beside them. */
 export function DrawerHeader({
   align = 'start',
   children,
@@ -1317,6 +1320,7 @@ export function DrawerBody({
   return <div {...rootProps} ref={ref} />;
 }
 
+/** The row of actions at the bottom of a drawer, which stays in view while the body scrolls. */
 export function DrawerFooter({
   children,
   className,

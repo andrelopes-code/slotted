@@ -4,6 +4,10 @@ import type { LinkDefaults, LinkDefaultsProviderProps } from './link.types';
 
 const LinkDefaultsContext = createContext<LinkDefaults>({});
 
+/**
+ * Reads the defaults `LinkDefaultsProvider` set for this part of the page, for
+ * a component that wraps a link.
+ */
 export function useLinkDefaults(): LinkDefaults {
   return useContext(LinkDefaultsContext);
 }

@@ -48,6 +48,7 @@ export interface DataListLayout<Row> {
   readonly sortable: readonly GridColumn<Row>[];
 }
 
+/** How many fields a closed record of `data-list` shows when nothing states `fields`: 4. */
 export const DEFAULT_DATA_LIST_FIELDS = 4;
 
 const isData = <Row>(column: GridColumn<Row>) => column.kind !== 'actions';

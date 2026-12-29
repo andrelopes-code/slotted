@@ -39,15 +39,14 @@ import type {
 } from './select.types';
 import { SPINNER_RING } from '../button/spinner-ring';
 
+/** The band of chosen chips says which of its edges has more (`data-scrollable`). */
+const watchBand = (node: HTMLDivElement | null) =>
+  node === null ? undefined : watchScrollEdges(node);
 /**
  * The family's own handler runs after the consumer's, and only if the consumer
  * has not called `preventDefault`. Composing rather than replacing is what lets
  * a page put its own `onKeyDown` on a trigger and keep both.
  */
-
-/** The band of chosen chips says which of its edges has more (`data-scrollable`). */
-const watchBand = (node: HTMLDivElement | null) =>
-  node === null ? undefined : watchScrollEdges(node);
 function compose<E extends { defaultPrevented: boolean }>(
   theirs: ((event: E) => void) | undefined,
   ours: (event: E) => void,
@@ -1005,11 +1004,6 @@ export function SelectContent({
     select.triggerNode,
   ]);
 
-  /**
-   * Where the highlight lands as the popup opens. Nothing takes focus — the
-   * trigger keeps it for the whole interaction — so this is the whole of what
-   * "focus enters the surface" means for this family.
-   */
   /**
    * Where the highlight lands as the popup opens. Nothing takes focus — the
    * trigger keeps it for the whole interaction — so this is the whole of what

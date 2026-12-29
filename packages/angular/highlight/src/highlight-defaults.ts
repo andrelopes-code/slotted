@@ -29,6 +29,10 @@ const FALLBACK: HighlightDefaults = {
   occurrences: 'all',
 };
 
+/**
+ * The injection token that holds the defaults of every highlight; set them with
+ * `provideHighlightDefaults`.
+ */
 export const HIGHLIGHT_DEFAULTS = new InjectionToken<HighlightDefaults>(
   'slotted highlight defaults',
   {

@@ -71,6 +71,10 @@ export interface NavigationMenuSection {
   reportCurrent(link: object, current: boolean): void;
 }
 
+/**
+ * The item a trigger and its panel belong to; the family provides it, and an
+ * application has no use for it.
+ */
 export const NAVIGATION_MENU_SECTION = new InjectionToken<NavigationMenuSection>(
   'slotted navigation-menu section',
 );

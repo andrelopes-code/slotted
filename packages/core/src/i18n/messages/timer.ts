@@ -20,6 +20,10 @@ export const en: TimerMessages = {
   announcement: '{label}: {status}',
 };
 
+/**
+ * The words `timer` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const timerMessages: MessageFamily<'timer', TimerMessages> = {
   name: 'timer',
   base: en,

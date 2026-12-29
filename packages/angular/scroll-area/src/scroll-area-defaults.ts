@@ -44,6 +44,10 @@ const FALLBACK: ScrollAreaDefaults = {
   scrollbars: 'auto',
 };
 
+/**
+ * The injection token that holds the defaults of every scroll area; set them
+ * with `provideScrollAreaDefaults`.
+ */
 export const SCROLL_AREA_DEFAULTS = new InjectionToken<ScrollAreaDefaults>(
   'slotted scroll-area defaults',
   { providedIn: 'root', factory: () => FALLBACK },

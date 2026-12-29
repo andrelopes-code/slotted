@@ -27,6 +27,7 @@ export function useTree(): TreeContextValue {
  */
 export const TreeDepthContext = createContext(0);
 
+/** How deep in the tree this component is, 0 at the root. */
 export function useTreeDepth(): number {
   return useContext(TreeDepthContext);
 }

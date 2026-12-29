@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { contentDir } from './content.ts';
-import { exportLine, typesLine } from './exports.ts';
+import { exportLine, EXPORTS_TEXT } from './exports.ts';
 import { fence } from './markdown.ts';
-import type { Surface } from './surface.ts';
-import type { Binding } from './types.ts';
+import type { PackageExport, Surface } from './surface.ts';
+import { BUDGETS, type Binding } from './types.ts';
 
 /** `content/utilities.json`: what each module that is no family is for, grouped by task. */
 export interface Utilities {
@@ -44,9 +44,10 @@ export function renderUtilities(catalog: Utilities, surface: Surface): Map<strin
 
     index.push(`## ${title}`, '');
     for (const [specifier, purpose] of present) {
-      const file = `${specifier.slice('@slotted/'.length).replaceAll('/', '-')}.md`;
-      index.push(`- [${specifier}](./${file}): ${purpose}`);
-      files.set(file, modulePage(specifier, purpose, surface));
+      const page = specifier.slice('@slotted/'.length).replaceAll('/', '-');
+      index.push(`- [${specifier}](./${page}.md): ${purpose}`);
+      for (const [file, text] of modulePages(page, specifier, purpose, surface.get(specifier)!))
+        files.set(file, text);
     }
     index.push('');
   }
@@ -54,12 +55,18 @@ export function renderUtilities(catalog: Utilities, surface: Surface): Map<strin
   return files.set('index.md', index.join('\n'));
 }
 
-function modulePage(specifier: string, purpose: string, surface: Surface): string {
-  const exports = surface.get(specifier)!;
+/** The page of a module, and one more for its types when both exceed the budget of a page. */
+function modulePages(
+  page: string,
+  specifier: string,
+  purpose: string,
+  exports: readonly PackageExport[],
+): [string, string][] {
   const values = exports.filter(({ isType }) => !isType);
+  const types = exports.filter(({ isType }) => isType).map(exportLine);
   const [first] = values;
 
-  return [
+  const head = [
     '<!-- index: ./index.md -->',
     `# ${specifier}`,
     '',
@@ -69,6 +76,16 @@ function modulePage(specifier: string, purpose: string, surface: Surface): strin
       ? []
       : [...fence('ts', `import { ${first.name} } from '${specifier}';`), '']),
     ...(values.length === 0 ? [] : [...values.map(exportLine), '']),
-    ...typesLine(exports.filter(({ isType }) => isType)),
-  ].join('\n');
+  ];
+  if (types.length === 0) return [[`${page}.md`, head.join('\n')]];
+
+  const whole = [...head, `## ${EXPORTS_TEXT.types}`, '', ...types, ''].join('\n');
+  if (Buffer.byteLength(whole) <= BUDGETS.family) return [[`${page}.md`, whole]];
+
+  const file = `${page}.types.md`;
+
+  return [
+    [`${page}.md`, [...head, `${EXPORTS_TEXT.types}: [${file}](./${file}).`, ''].join('\n')],
+    [file, [`<!-- index: ./index.md -->`, `# Types of ${specifier}`, '', ...types, ''].join('\n')],
+  ];
 }

@@ -5,7 +5,9 @@ export type PaginationPageReason = 'pointer' | 'keyboard' | 'programmatic';
 export type PaginationPageSizeReason = 'select' | 'programmatic';
 export type PaginationLive = 'polite' | 'off';
 
+/** How many records a page holds when nothing states it: 20. */
 export const PAGINATION_DEFAULT_PAGE_SIZE = 20;
+/** The `pageSizeOptions` of a pagination when nothing states it: `[10, 20, 50, 100]`. */
 export const PAGINATION_DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
 export interface PaginationDefaults {
@@ -16,6 +18,10 @@ export interface PaginationDefaults {
   siblingCount?: number;
 }
 
+/**
+ * The injection token that holds the defaults of every pagination; set them
+ * with `providePaginationDefaults`.
+ */
 export const PAGINATION_DEFAULTS_TOKEN = new InjectionToken<PaginationDefaults>(
   'slotted pagination defaults',
   { providedIn: 'root', factory: (): PaginationDefaults => ({}) },
@@ -39,6 +45,10 @@ export function providePaginationDefaults(defaults: PaginationDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `providePaginationDefaults` set at this injector, for a
+ * component that wraps a pagination.
+ */
 export function injectPaginationDefaults(): PaginationDefaults {
   return inject(PAGINATION_DEFAULTS_TOKEN);
 }

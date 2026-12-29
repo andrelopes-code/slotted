@@ -114,6 +114,7 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
     alias: 'revealed',
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
+  /** Whether a password starts visible, when the application does not own it. */
   readonly defaultRevealed = input(false, { transform: booleanAttribute });
   /**
    * The element's own `type`, written or bound. An input rather than a host

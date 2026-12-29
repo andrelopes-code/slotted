@@ -4,6 +4,10 @@ import type { BreadcrumbDefaults, BreadcrumbDefaultsProviderProps } from './brea
 
 const BreadcrumbDefaultsContext = createContext<BreadcrumbDefaults>({});
 
+/**
+ * Reads the defaults `BreadcrumbDefaultsProvider` set for this part of the
+ * page, for a component that wraps a breadcrumb.
+ */
 export function useBreadcrumbDefaults(): BreadcrumbDefaults {
   return useContext(BreadcrumbDefaultsContext);
 }

@@ -24,7 +24,6 @@ export class SlEventCalendarDetail {
   readonly template = inject<TemplateRef<EventCalendarDetailContext>>(TemplateRef);
 }
 
-/** The consumer's content for a day: a price, a count of free slots, a holiday. */
 /**
  * The items of the menu a secondary click, a long press or `Shift+F10` opens on
  * the grid — `slMenuItem`, `sl-menu-separator`, a nested menu — for the
@@ -39,6 +38,7 @@ export class SlEventCalendarContextMenu {
   });
 }
 
+/** The template of what a day shows of your own: a price, a count of free slots, a holiday. */
 @Directive({ selector: 'ng-template[slEventCalendarDayContent]', standalone: true })
 export class SlEventCalendarDayContent {
   readonly template = inject<TemplateRef<EventCalendarDayContentContext>>(TemplateRef);

@@ -111,6 +111,7 @@ interface Entrance {
   readonly easing: string;
 }
 
+/** Changes tabs by a horizontal swipe over the panel. */
 export function createTabsSwipe(options: TabsSwipeOptions): TabsSwipeHandle {
   const surfaces = new Map<HTMLElement, () => void>();
   const down = new Set<number>();

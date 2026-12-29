@@ -22,6 +22,10 @@ export interface StatCardDefaults {
   size?: StatCardSize;
 }
 
+/**
+ * The injection token that holds the defaults of every stat card; set them with
+ * `provideStatCardDefaults`.
+ */
 export const STAT_CARD_DEFAULTS_TOKEN = new InjectionToken<StatCardDefaults>(
   'slotted stat-card defaults',
   { providedIn: 'root', factory: (): StatCardDefaults => ({}) },
@@ -43,6 +47,10 @@ export function provideStatCardDefaults(defaults: StatCardDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideStatCardDefaults` set at this injector, for a
+ * component that wraps a stat card.
+ */
 export function injectStatCardDefaults(): StatCardDefaults {
   return inject(STAT_CARD_DEFAULTS_TOKEN);
 }

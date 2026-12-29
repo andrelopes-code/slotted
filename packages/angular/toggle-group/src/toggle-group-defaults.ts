@@ -35,6 +35,10 @@ const FALLBACK: ToggleGroupDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every toggle group; set them
+ * with `provideToggleGroupDefaults`.
+ */
 export const TOGGLE_GROUP_DEFAULTS = new InjectionToken<ToggleGroupDefaults>(
   'slotted toggle group defaults',
   { providedIn: 'root', factory: () => FALLBACK },

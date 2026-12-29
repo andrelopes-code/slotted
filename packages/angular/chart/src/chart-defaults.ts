@@ -34,6 +34,10 @@ export interface ChartDefaults {
   animate?: boolean;
 }
 
+/**
+ * The injection token that holds the defaults of every chart; set them with
+ * `provideChartDefaults`.
+ */
 export const CHART_DEFAULTS_TOKEN = new InjectionToken<ChartDefaults>('slotted chart defaults', {
   providedIn: 'root',
   factory: (): ChartDefaults => ({}),
@@ -58,6 +62,10 @@ export function provideChartDefaults(defaults: ChartDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideChartDefaults` set at this injector, for a
+ * component that wraps a chart.
+ */
 export function injectChartDefaults(): ChartDefaults {
   return inject(CHART_DEFAULTS_TOKEN);
 }

@@ -77,8 +77,9 @@ export interface DrawerChangeRequest extends ChangeRequest<boolean> {
   readonly result?: string | undefined;
 }
 
-/** The request the separator emits before the measure moves. */
 /**
+ * The request the separator emits before the measure moves.
+ *
  * `undefined` is a value of this state and not the absence of one: it is the
  * panel back on the measure its size step gives it, which is where it starts
  * and where a double click on the separator puts it again. Every other value

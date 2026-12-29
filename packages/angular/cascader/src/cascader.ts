@@ -90,11 +90,14 @@ abstract class CascaderBase<T> {
   readonly getChildren = input<((node: T) => readonly T[] | undefined) | undefined>(undefined);
   readonly getParent = input<((node: T) => string | null | undefined) | undefined>(undefined);
   readonly hasChildren = input<((node: T) => boolean) | undefined>(undefined);
+  /** How many children a branch has, shown beside its name; `undefined` shows none. */
   readonly getChildrenCount = input<((node: T) => number | undefined) | undefined>(undefined);
   readonly isNodeDisabled = input<((node: T) => boolean) | undefined>(undefined);
   readonly isNodeLoading = input<((node: T) => boolean) | undefined>(undefined);
   readonly isNodeFailed = input<((node: T) => boolean) | undefined>(undefined);
+  /** A second line under the name of a node. */
   readonly getDescription = input<((node: T) => string | undefined) | undefined>(undefined);
+  /** Whether a node answers the query, in place of the text match of the language in force. */
   readonly filter = input<((node: T, query: string) => boolean) | undefined>(undefined);
   /** BCP 47, for the substring test and its marks. The language in force when absent. */
   readonly locale = input<string | undefined>(undefined);
@@ -131,7 +134,9 @@ abstract class CascaderBase<T> {
    * sentences a level and a search say.
    */
   readonly messages = input<PartialMessages<CascaderMessages> | undefined>(undefined);
+  /** What a screen reader calls the control when no visible label names it. */
   readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  /** The id of the element that names the control. */
   readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
 
   readonly value = model<CascaderValue>(null);
@@ -600,6 +605,7 @@ export class SlCascader<T = unknown>
     transform: (given: boolean | string | undefined) =>
       given === undefined ? undefined : booleanAttribute(given),
   });
+  /** The id of the form the hidden inputs submit with, when the control stands outside it. */
   readonly form = input<string | undefined>(undefined);
   /** The name the hidden inputs carry; a static `name` attribute is read before it is written over. */
   readonly name = input<string | undefined>(

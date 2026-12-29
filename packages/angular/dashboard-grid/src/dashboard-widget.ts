@@ -93,6 +93,7 @@ export class SlDashboardWidgetFooter {}
  */
 @Directive({ selector: '[slDashboardPart]', standalone: true })
 export class SlDashboardPart implements AfterViewInit {
+  /** The name to write in `data-part`. */
   readonly part = input.required<string>({ alias: 'slDashboardPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 

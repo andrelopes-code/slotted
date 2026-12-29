@@ -11,6 +11,10 @@ export const FULLSCREEN_FALLBACK: FullscreenDefaults = {
 
 const FullscreenDefaultsContext = createContext<FullscreenDefaults>(FULLSCREEN_FALLBACK);
 
+/**
+ * Reads the defaults `FullscreenDefaultsProvider` set for this part of the
+ * page, for a component that wraps a fullscreen.
+ */
 export function useFullscreenDefaults(): FullscreenDefaults {
   return useContext(FullscreenDefaultsContext);
 }

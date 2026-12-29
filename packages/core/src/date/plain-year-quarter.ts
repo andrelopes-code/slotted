@@ -36,10 +36,12 @@ export function toISOYearQuarter(value: PlainYearQuarter): string {
   return `${String(value.year).padStart(4, '0')}-Q${String(value.quarter)}`;
 }
 
+/** Orders two quarters for `sort`: negative when `a` is earlier, 0 on the same quarter. */
 export function compareYearQuarter(a: PlainYearQuarter, b: PlainYearQuarter): number {
   return a.year !== b.year ? a.year - b.year : a.quarter - b.quarter;
 }
 
+/** Whether two values are the same quarter; two `null` are the same. */
 export function isSameYearQuarter(
   a: PlainYearQuarter | null | undefined,
   b: PlainYearQuarter | null | undefined,

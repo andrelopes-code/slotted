@@ -21,10 +21,10 @@ const INSIGHT_TONE: Record<RatingInsight, string> = {
   mixed: 'secondary',
 };
 
-/** A written message with its share set in `strong`, the way the sentiment line reads. */
 /** Stands in for the share while a message is written, so the share can be set apart. */
 const SHARE_MARK = '\uE000';
 
+/** A written message with its share set in `strong`, the way the sentiment line reads. */
 function withStrongShare(written: string, share: string): ReactNode {
   const [before = '', ...after] = written.split(SHARE_MARK);
   return (

@@ -35,6 +35,10 @@ const FALLBACK: MessageDefaults = {
   tone: 'secondary',
 };
 
+/**
+ * The injection token that holds the defaults of every message; set them with
+ * `provideMessageDefaults`.
+ */
 export const MESSAGE_DEFAULTS = new InjectionToken<MessageDefaults>('slotted message defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,
@@ -58,6 +62,10 @@ export function provideMessageDefaults(defaults: Partial<MessageDefaults>) {
   };
 }
 
+/**
+ * Reads the defaults `provideMessageDefaults` set at this injector, for a
+ * component that wraps a message.
+ */
 export function injectMessageDefaults(): MessageDefaults {
   return inject(MESSAGE_DEFAULTS);
 }

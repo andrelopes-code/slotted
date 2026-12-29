@@ -20,6 +20,7 @@ export type FloatingCorner = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-
 
 /** The default distance one arrow key moves the panel, and one with Shift, in pixels. */
 export const FLOATING_STEP = 8;
+/** The pixels Shift with an arrow key moves a floating panel when `largeStep` is not stated: 32. */
 export const FLOATING_LARGE_STEP = 32;
 
 /** The place nearest to `place` at which the whole panel is inside the viewport. */

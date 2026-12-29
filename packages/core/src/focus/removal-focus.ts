@@ -37,6 +37,7 @@ export interface RemovalFocusHandle {
   destroy: () => void;
 }
 
+/** Moves focus to the neighbor when the control that held it is removed, as a deleted tag is. */
 export function createRemovalFocus(
   container: HTMLElement,
   options: RemovalFocusOptions,

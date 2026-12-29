@@ -71,6 +71,10 @@ const FALLBACK: InlineMessageDefaults = {
   tone: 'secondary',
 };
 
+/**
+ * The injection token that holds the defaults of every inline message; set them
+ * with `provideInlineMessageDefaults`.
+ */
 export const INLINE_MESSAGE_DEFAULTS = new InjectionToken<InlineMessageDefaults>(
   'slotted inline message defaults',
   { providedIn: 'root', factory: () => FALLBACK },

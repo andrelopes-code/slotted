@@ -47,7 +47,12 @@ export interface SessionWatch {
 
 /** WCAG 2.2.1: a reader has at least 20 seconds to ask for more time. */
 export const SESSION_MIN_WARNING = 20_000;
+/**
+ * The milliseconds before the end at which a session warns the reader when
+ * nothing states it: 60000.
+ */
 export const SESSION_DEFAULT_WARNING = 60_000;
+/** The name of the channel that keeps a session's tabs in step when `channel` is not stated. */
 export const SESSION_DEFAULT_CHANNEL = 'slotted-session';
 
 /** Activity is recorded at most once a second, and told to other tabs at most once every five. */

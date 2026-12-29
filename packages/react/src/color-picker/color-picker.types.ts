@@ -32,6 +32,7 @@ interface ColorStateProps {
   onValueChange?: ((value: string, request: ChangeRequest<string>) => void) | undefined;
   /** The notation the value is written in. Defaults to the value's own, then to the provider's. */
   format?: ColorFormat | undefined;
+  /** The notation the value starts in, when the application does not own it. */
   defaultFormat?: ColorFormat | undefined;
   onFormatChange?: ((format: ColorFormat, request: ChangeRequest<ColorFormat>) => void) | undefined;
   /** Whether the color carries an alpha channel. Defaults to `true`. */
@@ -63,6 +64,7 @@ export interface ColorPickerProps
 export type ColorPickerPartProps = ComponentPropsWithRef<'div'>;
 
 export interface ColorPickerChannelProps extends ComponentPropsWithRef<'div'> {
+  /** What the bar changes: the hue or the opacity. */
   channel: 'hue' | 'alpha';
 }
 
@@ -75,6 +77,7 @@ export interface ColorPickerFieldProps
     > {
   /** Present means the consumer owns whether the panel is open. */
   open?: boolean | undefined;
+  /** Whether the panel starts open, when the application does not own it. */
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean, request: ChangeRequest<boolean>) => void) | undefined;
   /** What the panel holds; defaults to the whole anatomy. */

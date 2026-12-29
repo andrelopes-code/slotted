@@ -175,6 +175,7 @@ function survivor(origin: HTMLElement | null, from: HTMLElement | null): HTMLEle
   return null;
 }
 
+/** Keeps Tab inside a layer, moves focus into it on entry and gives focus back at the end. */
 export function createFocusScope(
   node: HTMLElement,
   options: FocusScopeOptions = {},

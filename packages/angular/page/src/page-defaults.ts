@@ -36,6 +36,10 @@ const FALLBACK: PageDefaults = {
   width: 'wide',
 };
 
+/**
+ * The injection token that holds the defaults of every page; set them with
+ * `providePageDefaults`.
+ */
 export const PAGE_DEFAULTS = new InjectionToken<PageDefaults>('slotted page defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

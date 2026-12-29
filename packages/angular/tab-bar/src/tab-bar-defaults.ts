@@ -54,6 +54,10 @@ export const TAB_BAR_FALLBACK: TabBarDefaults = {
   variant: 'band',
 };
 
+/**
+ * The injection token that holds the defaults of every tab bar; set them with
+ * `provideTabBarDefaults`.
+ */
 export const TAB_BAR_DEFAULTS = new InjectionToken<TabBarDefaults>('slotted tab-bar defaults', {
   providedIn: 'root',
   factory: () => TAB_BAR_FALLBACK,

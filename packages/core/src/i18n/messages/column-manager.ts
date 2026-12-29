@@ -50,6 +50,10 @@ export const en: ColumnManagerMessages = {
   visibleCount: '{visible} of {total} shown',
 };
 
+/**
+ * The words `column-manager` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const columnManagerMessages: MessageFamily<'columnManager', ColumnManagerMessages> = {
   name: 'columnManager',
   base: en,

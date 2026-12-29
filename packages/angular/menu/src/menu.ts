@@ -266,7 +266,6 @@ export class SlMenu {
    * the trigger.
    */
   readonly finalFocus = signal<HTMLElement | null>(null);
-  /** Where focus lands when the surface opens. */
   /**
    * Where focus goes as the surface opens: an item at one end, the surface
    * itself after a touch, so no item stands highlighted under a finger that
@@ -717,7 +716,6 @@ export class SlMenu {
     if (index !== -1) this.focusItem(index);
   }
 
-  /** The control that opened the outermost surface of this stack. */
   /**
    * Whether focus is the sheet's: in this layer, on a step above it, or lost
    * to the document by a press on a scrim. A step gives focus back to its
@@ -737,6 +735,7 @@ export class SlMenu {
     );
   }
 
+  /** The control that opened the outermost surface of this stack. */
   private rootTrigger(): HTMLElement | null {
     return this.parent === null ? this.trigger() : this.parent.rootTriggerOf();
   }

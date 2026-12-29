@@ -66,7 +66,6 @@ export interface UploadMessages {
   readonly viewerClose: Message;
   readonly viewerExternal: Message;
   readonly viewerNext: Message;
-  /** Where the viewer is among the files it can render. */
   /** The viewer's line under the name: `{size}` already written with its unit, `{kind}` the file's kind. */
   readonly viewerMeta: Message<{ size: string; kind: string }>;
   /** The same line in a set of several files. */
@@ -136,4 +135,8 @@ export const en: UploadMessages = {
   viewerUnsupported: 'This file cannot be previewed here.',
 };
 
+/**
+ * The words `upload` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const uploadMessages: MessageFamily<'upload', UploadMessages> = { name: 'upload', base: en };

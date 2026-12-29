@@ -22,6 +22,7 @@
 
 export type FocusOrigin = 'keyboard' | 'pointer';
 
+/** The attribute `createFocusOrigin` writes: `data-focus-origin`. */
 export const FOCUS_ORIGIN_ATTRIBUTE = 'data-focus-origin';
 
 export interface FocusOriginHandle {
@@ -85,6 +86,10 @@ function track(doc: Document): Modality {
   return modality;
 }
 
+/**
+ * Tells whether focus entered a region by keyboard or by pointer, and writes it
+ * on the element for the stylesheet.
+ */
 export function createFocusOrigin(element: HTMLElement): FocusOriginHandle {
   const modality = track(element.ownerDocument);
   let current: FocusOrigin | null = null;

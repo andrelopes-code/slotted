@@ -98,6 +98,7 @@ function Trigger({
   );
 }
 
+/** The button that goes to the first page. */
 export function PaginationFirst(props: PaginationTriggerProps) {
   const pagination = usePagination();
   return (
@@ -111,6 +112,7 @@ export function PaginationFirst(props: PaginationTriggerProps) {
   );
 }
 
+/** The button that goes to the previous page. */
 export function PaginationPrevious(props: PaginationTriggerProps) {
   const pagination = usePagination();
   return (
@@ -124,6 +126,7 @@ export function PaginationPrevious(props: PaginationTriggerProps) {
   );
 }
 
+/** The button that goes to the next page. */
 export function PaginationNext(props: PaginationTriggerProps) {
   const pagination = usePagination();
   return (
@@ -137,6 +140,7 @@ export function PaginationNext(props: PaginationTriggerProps) {
   );
 }
 
+/** The button that goes to the last page. */
 export function PaginationLast(props: PaginationTriggerProps) {
   const pagination = usePagination();
   return (

@@ -10,6 +10,10 @@ export interface LinkDefaults {
   visited?: boolean;
 }
 
+/**
+ * The injection token that holds the defaults of every link; set them with
+ * `provideLinkDefaults`.
+ */
 export const LINK_DEFAULTS_TOKEN = new InjectionToken<LinkDefaults>('slotted link defaults', {
   providedIn: 'root',
   factory: (): LinkDefaults => ({}),
@@ -33,6 +37,10 @@ export function provideLinkDefaults(defaults: LinkDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideLinkDefaults` set at this injector, for a
+ * component that wraps a link.
+ */
 export function injectLinkDefaults(): LinkDefaults {
   return inject(LINK_DEFAULTS_TOKEN);
 }

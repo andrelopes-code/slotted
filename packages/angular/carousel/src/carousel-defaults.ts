@@ -49,6 +49,10 @@ const FALLBACK: CarouselDefaults = {
   transition: 'slide',
 };
 
+/**
+ * The injection token that holds the defaults of every carousel; set them with
+ * `provideCarouselDefaults`.
+ */
 export const CAROUSEL_DEFAULTS = new InjectionToken<CarouselDefaults>('slotted carousel defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

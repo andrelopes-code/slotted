@@ -12,6 +12,10 @@ const FALLBACK: TimerDefaults = {
   format: 'digital',
 };
 
+/**
+ * The injection token that holds the defaults of every timer; set them with
+ * `provideTimerDefaults`.
+ */
 export const TIMER_DEFAULTS = new InjectionToken<TimerDefaults>('slotted timer defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

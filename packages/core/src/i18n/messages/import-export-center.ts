@@ -154,6 +154,10 @@ export const en: ImportExportCenterMessages = {
   },
 };
 
+/**
+ * The words `import-export-center` writes on its own; pass it to `useMessages`
+ * or `injectMessages` to write the same words in an element of your own.
+ */
 export const importExportCenterMessages: MessageFamily<
   'importExportCenter',
   ImportExportCenterMessages

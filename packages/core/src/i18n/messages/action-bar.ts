@@ -11,6 +11,10 @@ export const en: ActionBarMessages = {
   more: '{count, plural, one {# more action} other {# more actions}}',
 };
 
+/**
+ * The words `action-bar` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const actionBarMessages: MessageFamily<'actionBar', ActionBarMessages> = {
   name: 'actionBar',
   base: en,

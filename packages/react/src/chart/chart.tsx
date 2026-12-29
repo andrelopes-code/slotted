@@ -298,7 +298,9 @@ function assignRef<T>(
 /* ── The default tooltip, exported for a custom one to compose ─────────── */
 
 export interface ChartTooltipContentProps {
+  /** What the tooltip says at the point, as `renderTooltip` receives it. */
   readonly context: ChartTooltipContext;
+  /** The chart's model, as `renderTooltip` receives it. */
   readonly model: ChartModel;
   /** Defaults to the chart's own word for the total, `messages` overrides included. */
   readonly totalLabel?: string;

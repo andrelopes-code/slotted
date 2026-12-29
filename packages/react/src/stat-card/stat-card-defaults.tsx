@@ -4,6 +4,10 @@ import type { StatCardDefaults, StatCardDefaultsProviderProps } from './stat-car
 
 const StatCardDefaultsContext = createContext<StatCardDefaults>({});
 
+/**
+ * Reads the defaults `StatCardDefaultsProvider` set for this part of the page,
+ * for a component that wraps a stat card.
+ */
 export function useStatCardDefaults(): StatCardDefaults {
   return useContext(StatCardDefaultsContext);
 }

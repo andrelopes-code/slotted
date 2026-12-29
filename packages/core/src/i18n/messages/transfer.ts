@@ -54,6 +54,10 @@ export const en: TransferMessages = {
   target: 'Chosen',
 };
 
+/**
+ * The words `transfer` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const transferMessages: MessageFamily<'transfer', TransferMessages> = {
   name: 'transfer',
   base: en,

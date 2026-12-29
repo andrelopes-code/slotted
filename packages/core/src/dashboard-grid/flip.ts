@@ -13,6 +13,7 @@ export interface MeasuredTile {
   readonly height: number;
 }
 
+/** Reads where each widget is before a layout change, for the animation that moves it. */
 export function measureTiles(elements: ReadonlyMap<string, Element>): Map<string, MeasuredTile> {
   const measured = new Map<string, MeasuredTile>();
   for (const [key, element] of elements) {

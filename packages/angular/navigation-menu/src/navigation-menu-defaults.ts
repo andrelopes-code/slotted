@@ -35,6 +35,10 @@ export const NAVIGATION_MENU_FALLBACK: NavigationMenuDefaults = {
   size: 'md',
 };
 
+/**
+ * The injection token that holds the defaults of every navigation menu; set
+ * them with `provideNavigationMenuDefaults`.
+ */
 export const NAVIGATION_MENU_DEFAULTS = new InjectionToken<NavigationMenuDefaults>(
   'slotted navigation-menu defaults',
   { providedIn: 'root', factory: () => NAVIGATION_MENU_FALLBACK },

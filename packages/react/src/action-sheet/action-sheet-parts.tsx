@@ -157,6 +157,7 @@ export function ActionSheetContent({
   );
 }
 
+/** The top of an action sheet: the title and the line that says what the actions apply to. */
 export function ActionSheetHeader(props: ActionSheetHeaderProps) {
   return <header data-part="header" data-part-header="" {...props} />;
 }
@@ -271,6 +272,7 @@ export function ActionSheetList({ onFocus, onKeyDown, ref, ...nativeProps }: Act
   );
 }
 
+/** The heading of a group of actions in an action sheet. */
 export function ActionSheetGroupLabel(props: ActionSheetGroupLabelProps) {
   return <div data-part="group-label" data-part-group-label="" {...props} />;
 }
@@ -293,6 +295,7 @@ export function ActionSheetGroup({ children, label, ...nativeProps }: ActionShee
   );
 }
 
+/** A line between two groups of actions in an action sheet. */
 export function ActionSheetSeparator(props: ActionSheetSeparatorProps) {
   return <hr data-part="separator" data-part-separator="" role="separator" {...props} />;
 }

@@ -17,6 +17,10 @@ export interface CardDefaults {
 
 const FALLBACK: CardDefaults = { fill: 'outline', orientation: 'vertical', size: 'md' };
 
+/**
+ * The injection token that holds the defaults of every card; set them with
+ * `provideCardDefaults`.
+ */
 export const CARD_DEFAULTS = new InjectionToken<CardDefaults>('slotted card defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

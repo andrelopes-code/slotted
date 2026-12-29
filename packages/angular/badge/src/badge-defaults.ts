@@ -52,6 +52,10 @@ const FALLBACK: BadgeDefaults = {
   variant: 'soft',
 };
 
+/**
+ * The injection token that holds the defaults of every badge; set them with
+ * `provideBadgeDefaults`.
+ */
 export const BADGE_DEFAULTS = new InjectionToken<BadgeDefaults>('slotted badge defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

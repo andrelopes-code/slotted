@@ -59,7 +59,7 @@ function fragments(text: string): string[] {
 
 /** The code spans of a generated line and the text around them, when it has a known form. */
 function listed(line: string): string[] | undefined {
-  const names = new RegExp(`^(?:${EXPORTS_TEXT.undescribed}|${EXPORTS_TEXT.types}): (.+)\\.$`);
+  const names = new RegExp(`^${EXPORTS_TEXT.types}: (.+)\\.$`);
   const shared = /^Props of \[([a-z0-9-]+)\]\(\.\/\1\.md\) on (`[^`]+`): (.+)\.$/;
   const exported = /^- (`[^`]+`)(?:, selector (`[^`]+`))? — (.+)$/;
 

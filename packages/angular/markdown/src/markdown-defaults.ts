@@ -16,6 +16,10 @@ export interface MarkdownDefaults {
     ((url: string, kind: MarkdownUrlKind, node: MarkdownNode) => string | null) | undefined;
 }
 
+/**
+ * The injection token that holds the defaults of every markdown; set them with
+ * `provideMarkdownDefaults`.
+ */
 export const MARKDOWN_DEFAULTS = new InjectionToken<MarkdownDefaults>('slotted markdown defaults', {
   providedIn: 'root',
   factory: (): MarkdownDefaults => ({}),
@@ -34,6 +38,10 @@ export function provideMarkdownDefaults(defaults: MarkdownDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideMarkdownDefaults` set at this injector, for a
+ * component that wraps a markdown.
+ */
 export function injectMarkdownDefaults(): MarkdownDefaults {
   return inject(MARKDOWN_DEFAULTS);
 }

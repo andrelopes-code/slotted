@@ -24,6 +24,7 @@ export interface ScrollEdgesState {
   readonly inline: OverflowState;
 }
 
+/** The state of a scroll area in which nothing is hidden. */
 export const NO_SCROLL_EDGES: ScrollEdgesState = Object.freeze({
   block: NOT_OVERFLOWING,
   inline: NOT_OVERFLOWING,
@@ -105,6 +106,7 @@ function same(a: OverflowState, b: OverflowState): boolean {
   return a.overflowing === b.overflowing && a.atStart === b.atStart && a.atEnd === b.atEnd;
 }
 
+/** Reports which edges of a scroll area hide content, on both axes, for a fade or a shadow. */
 export function createScrollEdges(
   container: HTMLElement,
   options: ScrollEdgesOptions = {},

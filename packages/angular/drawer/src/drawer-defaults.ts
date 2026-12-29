@@ -24,7 +24,6 @@ export type DrawerSide = ExtentSide;
  */
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl' | 'full' | 'content';
 
-/** When the panel exists. */
 /**
  * What a hand moves an overlay sheet from the bottom by. `panel` lets a touch
  * anywhere on it move it and hand itself to the scroll of what it holds;
@@ -33,6 +32,7 @@ export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl' | 'full' | 'content';
  */
 export type DrawerDrag = 'panel' | 'resizer';
 
+/** When the panel exists. */
 export type DrawerMount = 'active' | 'lazy' | 'eager';
 
 /** Whether a dismissal source closes the drawer. */
@@ -71,8 +71,9 @@ export interface DrawerChangeRequest extends Request<boolean, DrawerOpenReason> 
   readonly result?: string | undefined;
 }
 
-/** The request the separator emits before the measure moves. */
 /**
+ * The request the separator emits before the measure moves.
+ *
  * `undefined` is a value of this state and not the absence of one: it is the
  * panel back on the measure its size step gives it, which is where it starts
  * and where a double click on the separator puts it again.
@@ -108,6 +109,10 @@ const FALLBACK: DrawerDefaults = {
   drag: 'panel',
 };
 
+/**
+ * The injection token that holds the defaults of every drawer; set them with
+ * `provideDrawerDefaults`.
+ */
 export const DRAWER_DEFAULTS = new InjectionToken<DrawerDefaults>('slotted drawer defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

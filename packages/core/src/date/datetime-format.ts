@@ -148,10 +148,12 @@ function isDateField(field: SegmentFieldName): field is DayFieldName {
   return (DATE_FIELDS as readonly string[]).includes(field);
 }
 
+/** Which half of a date and time a segment belongs to, `date` or `time`. */
 export function halfOfField(field: SegmentFieldName): DateTimeHalf {
   return isDateField(field) ? 'date' : 'time';
 }
 
+/** Builds the formatter and the parser of a date with its time in one locale. */
 export function createDateTimeFormat(options: DateTimeFormatOptions = {}): DateTimeFormat {
   const locale = options.locale ?? new Intl.DateTimeFormat().resolvedOptions().locale;
   const granularity = options.granularity ?? 'minute';

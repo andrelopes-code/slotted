@@ -40,6 +40,7 @@ function point(model: ChartModel, series: ChartModelSeries, index: number): Char
   return { series: series.id, key: model.categories[index]!.key };
 }
 
+/** The first point a visible series draws, or `null` when the chart draws none. */
 export function firstPoint(model: ChartModel): ChartPoint | null {
   for (const series of visibleSeries(model)) {
     for (let index = 0; index < model.categories.length; index += 1) {
@@ -129,8 +130,10 @@ export function movePoint(
   }
 }
 
+/** The zoom window that shows the whole domain, for a button that resets the zoom. */
 export const FULL_ZOOM: ChartZoom = { start: 0, end: 1 };
 
+/** Whether a zoom window shows the whole domain; no window counts as whole. */
 export function isFullZoom(zoom: ChartZoom | null | undefined) {
   return !zoom || (zoom.start <= 0 && zoom.end >= 1);
 }
@@ -141,6 +144,7 @@ export function minimumZoomSpan(model: ChartModel) {
   return count > 2 ? 1 / (count - 1) : 1;
 }
 
+/** Keeps a chart's zoom window inside the domain, 0 to 1, and at least `minimum` wide. */
 export function clampZoom(zoom: ChartZoom, minimum = 0): ChartZoom {
   const span = Math.min(1, Math.max(minimum, zoom.end - zoom.start));
   const start = Math.min(Math.max(0, zoom.start), 1 - span);

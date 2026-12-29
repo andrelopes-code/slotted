@@ -95,6 +95,7 @@ const UNITS: Record<TimeGranularity, readonly ('hour' | 'minute' | 'second')[]> 
 /** A day the calendar has everywhere, so no reference lands on a leap second. */
 const REFERENCE_DAY = [2026, 8, 10] as const;
 
+/** The lowest and highest hour a clock cycle writes, such as 1 and 12 for `h12`. */
 export function hourCycleRange(cycle: HourCycle): { min: number; max: number } {
   switch (cycle) {
     case 'h11':
@@ -156,6 +157,7 @@ function placeholderFor(locale: string, field: TimeFieldName, width: number): st
   return (letters[0] as string).toLowerCase().repeat(width);
 }
 
+/** Builds the formatter and the parser of times in one locale, in its 12 or 24 hour cycle. */
 export function createTimeFormat(options: TimeFormatOptions = {}): TimeFormat {
   const locale = options.locale ?? new Intl.DateTimeFormat().resolvedOptions().locale;
   const granularity = options.granularity ?? 'minute';

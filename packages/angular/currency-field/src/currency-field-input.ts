@@ -272,26 +272,21 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
   /** What the element is showing. Never a second copy of the amount. */
   private readonly text = signal('');
   private readonly formDisabled = signal<boolean | undefined>(undefined);
-  /**
-   * The sign, while the field holds nothing to carry it. Typing `-` into an
-   * empty amount and then a digit produces a debit, which a sign derived from
-   * the text alone could not express.
-   */
   /** Where the caret was before the edit, and whether it was a caret and not a selection. */
   private selected = { collapsed: true, right: 0 };
   /** The edit a controlled amount has not answered yet. */
   private pending: AmountEdit | null = null;
   /** A press is under way, so focus arrived with a place for the caret. */
   protected pressing = false;
+  /**
+   * The sign, while the field holds nothing to carry it. Typing `-` into an
+   * empty amount and then a digit produces a debit, which a sign derived from
+   * the text alone could not express.
+   */
   private pendingNegative = false;
   private onChangeFn: (value: number | null) => void = () => undefined;
   private onTouchedFn: () => void = () => undefined;
 
-  /**
-   * One formatter, rebuilt only when something it reads actually changes. The
-   * options object is read through a signal, so an inline object handed on
-   * every change detection does not rebuild the parser.
-   */
   /**
    * At the display appearance the mark is drawn apart from the digits, so the
    * frame can mute it at a smaller step: the text carries the amount alone,
@@ -308,6 +303,11 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
     });
   });
 
+  /**
+   * One formatter, rebuilt only when something it reads actually changes. The
+   * options object is read through a signal, so an inline object handed on
+   * every change detection does not rebuild the parser.
+   */
   private readonly formatter = computed<CurrencyFormat>(() => {
     const currency = this.currency() ?? this.defaults.currency;
     if (currency === undefined) {

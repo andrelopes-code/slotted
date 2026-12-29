@@ -478,6 +478,7 @@ export class SlStepperNext {
   readonly stepper = inject(SlStepper);
 }
 
+/** The button that goes to the previous step, disabled on the first. */
 @Directive({
   selector: 'button[slStepperPrevious]',
   standalone: true,

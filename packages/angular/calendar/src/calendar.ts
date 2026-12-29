@@ -100,22 +100,6 @@ const YEAR_PAGE = 12;
 /** The heading needs an identifier every grid can point `aria-labelledby` at. */
 let sequence = 0;
 
-/**
- * A month grid, and the two pages above it.
- *
- * **It is a real `table` with the `grid` role on it.** The APG's own note is
- * why nothing here writes `row`, `columnheader` or `gridcell`: those are
- * implied by `tr`, `th` and `td`, and writing them again would duplicate
- * semantics the platform already gives.
- *
- * **The date the reader is on and the date the reader has chosen are two
- * values**, and each has a model of its own — a product that pages a calendar
- * from outside it has nowhere else to say so.
- *
- * **A date the predicate refuses stays reachable.** It carries `aria-disabled`
- * rather than being taken out of the grid, so a reader can arrow onto it, hear
- * why it is out, and arrow past it.
- */
 /** What a day is, for the content a day template draws in it. */
 export interface CalendarDayState {
   readonly outside: boolean;
@@ -134,6 +118,7 @@ export class SlCalendarDay {
 /** The template of a day's tooltip, for the days `when` answers true for; every day unless stated. */
 @Directive({ selector: 'ng-template[slCalendarDayTooltip]', standalone: true })
 export class SlCalendarDayTooltip {
+  /** The days that have a tooltip; every day by default. */
   readonly when = input<(date: PlainDate) => boolean>(() => true);
 
   readonly template =
@@ -165,6 +150,7 @@ export class SlCalendarDayMarks {}
 export class SlCalendarDayMark {
   /** A tone or a data palette slot (`data-1` to `data-8`). Defaults to `accent`. */
   readonly tone = input<string | undefined>(undefined);
+  /** Draws the mark as a ring, for a record that is still open. */
   readonly hollow = input(false, { transform: booleanAttribute });
 }
 
@@ -179,6 +165,24 @@ export class SlCalendarDayMark {
 })
 export class SlCalendarDayValue {}
 
+/**
+ * A month grid in which the reader chooses a date, several dates or a range.
+ *
+ * A month grid, and the two pages above it.
+ *
+ * **It is a real `table` with the `grid` role on it.** The APG's own note is
+ * why nothing here writes `row`, `columnheader` or `gridcell`: those are
+ * implied by `tr`, `th` and `td`, and writing them again would duplicate
+ * semantics the platform already gives.
+ *
+ * **The date the reader is on and the date the reader has chosen are two
+ * values**, and each has a model of its own — a product that pages a calendar
+ * from outside it has nowhere else to say so.
+ *
+ * **A date the predicate refuses stays reachable.** It carries `aria-disabled`
+ * rather than being taken out of the grid, so a reader can arrow onto it, hear
+ * why it is out, and arrow past it.
+ */
 @Component({
   selector: '[slCalendar]',
   standalone: true,

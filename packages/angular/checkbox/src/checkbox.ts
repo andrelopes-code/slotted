@@ -50,7 +50,19 @@ function activationReason(event: Event): CheckboxCheckedReason {
   return event instanceof MouseEvent && event.detail === 0 ? 'keyboard' : 'pointer';
 }
 
+/** A label with content, all of it hidden text: nothing a sighted reader sees. */
+function showsNothing(label: HTMLElement): boolean {
+  if (label.childNodes.length === 0) return false;
+  return [...label.childNodes].every((node) =>
+    node.nodeType === Node.TEXT_NODE || node.nodeType === Node.COMMENT_NODE
+      ? node.nodeType === Node.COMMENT_NODE || (node.textContent ?? '').trim() === ''
+      : node instanceof Element && node.getAttribute('data-ui') === 'visually-hidden',
+  );
+}
+
 /**
+ * A box that turns one option on or off; `indeterminate` shows a group that is partly on.
+ *
  * One choice, ticked or not.
  *
  * **The control is the platform's.** The element holding the value is a native
@@ -72,16 +84,6 @@ function activationReason(event: Event): CheckboxCheckedReason {
  * `invalid` default to `undefined` rather than `false`, which is what makes
  * "not disabled" and "said nothing" different answers.
  */
-/** A label with content, all of it hidden text: nothing a sighted reader sees. */
-function showsNothing(label: HTMLElement): boolean {
-  if (label.childNodes.length === 0) return false;
-  return [...label.childNodes].every((node) =>
-    node.nodeType === Node.TEXT_NODE || node.nodeType === Node.COMMENT_NODE
-      ? node.nodeType === Node.COMMENT_NODE || (node.textContent ?? '').trim() === ''
-      : node instanceof Element && node.getAttribute('data-ui') === 'visually-hidden',
-  );
-}
-
 @Component({
   selector: '[slCheckbox]',
   standalone: true,

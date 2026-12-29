@@ -32,6 +32,10 @@ const FALLBACK: TextFieldDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every text field; set them
+ * with `provideTextFieldDefaults`.
+ */
 export const TEXT_FIELD_DEFAULTS = new InjectionToken<TextFieldDefaults>(
   'slotted text field defaults',
   { providedIn: 'root', factory: () => FALLBACK },

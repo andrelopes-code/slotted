@@ -31,6 +31,10 @@ export const en: AppShellMessages = {
   skipToNav: 'Skip to navigation',
 };
 
+/**
+ * The words `app-shell` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const appShellMessages: MessageFamily<'appShell', AppShellMessages> = {
   name: 'appShell',
   base: en,

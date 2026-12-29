@@ -59,18 +59,17 @@ pnpm --filter @slotted/core --filter @slotted/react --filter @slotted/angular bu
 pnpm --filter @slotted/agent-docs verify
 ```
 
-The suite fails when an export is absent from its page, a module is absent
-from the utilities, a site example has no section, or an example does not
-compile. It cannot judge the text. Read the built page of the family in
+The suite fails when an export is absent from its page or has no comment, a
+prop has no text, a module is absent from the utilities, a site example has no
+section, or an example does not compile. It cannot judge the text. Read the built page of the family in
 `packages/react/dist/docs/<family>.md` and answer from that page alone:
 
 1. Which line tells an agent the capability exists?
 2. Which line tells it when to use it, and when to use the neighbor?
 3. Which code would it copy?
 
-An answer missing is an artifact missing in step 2. A name that this change
-added and that stands under `Other props`, or after `Exported without a
-description`, has no row or no comment yet.
+An answer missing is an artifact missing in step 2. A prop that this change
+added and that stands under `Other props` has no row yet.
 
 ## Done
 

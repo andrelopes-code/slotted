@@ -37,6 +37,10 @@ const MINUS = '−';
  */
 const BIDI_MARKS = /^[\u061c\u200e\u200f]+$/;
 
+/**
+ * Splits a formatted number into the digits and symbols a rolling counter
+ * animates; `null` for a number that is not finite.
+ */
 export function formatRollingNumber(request: RollingNumberRequest): RollingNumberDisplay | null {
   if (!Number.isFinite(request.value)) return null;
 

@@ -260,5 +260,7 @@ export function progressWaveBarPath(wavelength: number, amplitude: number): stri
   return d.replaceAll(' -', '-');
 }
 
+/** The SVG path of the wave a progress bar with a value draws. */
 export const PROGRESS_WAVE_BAR_PATH = progressWaveBarPath(10, 1.5);
+/** The SVG path of the wave a progress bar draws while the end is unknown. */
 export const PROGRESS_WAVE_BAR_INDETERMINATE_PATH = progressWaveBarPath(5, 1.5);

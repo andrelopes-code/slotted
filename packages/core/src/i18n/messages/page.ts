@@ -10,4 +10,8 @@ export const en: PageMessages = {
   footer: 'Page actions',
 };
 
+/**
+ * The words `page` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const pageMessages: MessageFamily<'page', PageMessages> = { name: 'page', base: en };

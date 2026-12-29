@@ -133,4 +133,8 @@ export const en: ChartMessages = {
   zoomReset: 'Showing all data.',
 };
 
+/**
+ * The words `chart` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const chartMessages: MessageFamily<'chart', ChartMessages> = { name: 'chart', base: en };

@@ -104,4 +104,8 @@ export const en: KeysMessages = {
   then: 'then',
 };
 
+/**
+ * The words `keys` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const keysMessages: MessageFamily<'keys', KeysMessages> = { name: 'keys', base: en };

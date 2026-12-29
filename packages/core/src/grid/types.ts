@@ -195,9 +195,13 @@ export interface ResolvedGridColumn<Row = unknown> {
 /** The reserved rows the cursor can stand on besides a record. */
 export type GridCursorRow = string;
 
+/** The key of the header row for the grid cursor. */
 export const HEADER_ROW = 'header';
+/** The key of the filter row for the grid cursor. */
 export const FILTER_ROW = 'filter';
+/** The key of the summary row for the grid cursor. */
 export const SUMMARY_ROW = 'summary';
+/** What the key of a group header starts with for the grid cursor. */
 export const GROUP_ROW_PREFIX = 'group:';
 
 /** The virtual column the cursor stands on for a row's pop-in, after the last visible one. */

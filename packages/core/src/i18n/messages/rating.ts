@@ -50,4 +50,8 @@ export const en: RatingMessages = {
   summaryEmpty: 'No ratings yet',
 };
 
+/**
+ * The words `rating` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const ratingMessages: MessageFamily<'rating', RatingMessages> = { name: 'rating', base: en };

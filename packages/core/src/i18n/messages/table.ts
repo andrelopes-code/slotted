@@ -111,4 +111,8 @@ export const en: TableMessages = {
   true: 'Yes',
 };
 
+/**
+ * The words `table` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const tableMessages: MessageFamily<'table', TableMessages> = { name: 'table', base: en };

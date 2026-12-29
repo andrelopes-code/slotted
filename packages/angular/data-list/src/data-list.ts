@@ -167,6 +167,7 @@ function firstControl(item: Element | null): HTMLElement | null {
  */
 @Directive({ selector: '[slDataListPart]', standalone: true })
 export class SlDataListPart {
+  /** The name to write in `data-part`. */
   readonly part = input.required<string>({ alias: 'slDataListPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 

@@ -53,7 +53,8 @@ export type EntityPickerKeyAction =
 const NONE: EntityPickerKeyAction = { type: 'none' };
 
 /**
- * The key table of `specs/components/entity-picker/contract.json`, row for
+ * What a key does in an entity picker, given what is open and highlighted. It
+ * is the key table of `specs/components/entity-picker/contract.json`, row for
  * row. A returned action other than `none` means the binding prevents the
  * browser's default.
  */

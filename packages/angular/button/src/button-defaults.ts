@@ -24,6 +24,10 @@ export interface ButtonDefaults {
   variant?: ButtonVariant | undefined;
 }
 
+/**
+ * The injection token that holds the defaults of every button; set them with
+ * `provideButtonDefaults`.
+ */
 export const BUTTON_DEFAULTS_TOKEN = new InjectionToken<ButtonDefaults>('slotted button defaults', {
   providedIn: 'root',
   factory: (): ButtonDefaults => ({}),
@@ -47,6 +51,10 @@ export function provideButtonDefaults(defaults: ButtonDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideButtonDefaults` set at this injector, for a
+ * component that wraps a button.
+ */
 export function injectButtonDefaults(): ButtonDefaults {
   return inject(BUTTON_DEFAULTS_TOKEN);
 }

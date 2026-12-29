@@ -33,6 +33,10 @@ const FALLBACK: ToolbarDefaults = {
   variant: 'plain',
 };
 
+/**
+ * The injection token that holds the defaults of every toolbar; set them with
+ * `provideToolbarDefaults`.
+ */
 export const TOOLBAR_DEFAULTS = new InjectionToken<ToolbarDefaults>('slotted toolbar defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

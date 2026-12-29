@@ -9,10 +9,12 @@ import type {
   MediaViewerZoomProps,
 } from './media-viewer.types';
 
+/** The button that shows the previous file of the media viewer. */
 export function MediaViewerPrevious(props: MediaViewerStepProps) {
   return <MediaViewerStep {...props} direction="previous" />;
 }
 
+/** The button that shows the next file of the media viewer. */
 export function MediaViewerNext(props: MediaViewerStepProps) {
   return <MediaViewerStep {...props} direction="next" />;
 }

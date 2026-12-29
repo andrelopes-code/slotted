@@ -7,6 +7,10 @@ import type {
 
 const ProgressIndicatorDefaultsContext = createContext<ProgressIndicatorDefaults>({});
 
+/**
+ * Reads the defaults `ProgressIndicatorDefaultsProvider` set for this part of
+ * the page, for a component that wraps a progress indicator.
+ */
 export function useProgressIndicatorDefaults(): ProgressIndicatorDefaults {
   return useContext(ProgressIndicatorDefaultsContext);
 }

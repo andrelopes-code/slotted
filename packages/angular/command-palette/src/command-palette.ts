@@ -125,6 +125,7 @@ export class SlCommandPaletteEmpty {
   readonly template = inject<TemplateRef<unknown>>(TemplateRef);
 }
 
+/** A dialog that searches commands and destinations and runs the one chosen. */
 @Component({
   selector: 'sl-command-palette',
   standalone: true,

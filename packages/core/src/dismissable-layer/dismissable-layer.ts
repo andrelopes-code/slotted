@@ -693,6 +693,10 @@ export function createScrollLock(doc?: Document): ScrollLockHandle {
   };
 }
 
+/**
+ * Asks a layer to close on Escape, on a press outside and, when stated, on
+ * focus leaving it; only the topmost layer is asked.
+ */
 export function createDismissableLayer(
   node: HTMLElement,
   options: DismissableLayerOptions,

@@ -18,6 +18,7 @@ import {
 } from '../filter';
 import type { GridPage, GridQuery, GridQueryChange, SortDirection, SortKey } from './types';
 
+/** A grid query with no sort, filter, search or group. */
 export function emptyQuery(page: GridPage | null = null): GridQuery {
   return { sort: [], filter: null, search: '', page, group: [] };
 }
@@ -73,6 +74,7 @@ export function withSort(
   return { query: { ...query, sort, page: firstPage(query.page) }, change: 'sort' };
 }
 
+/** The query with no sort, back on its first page. */
 export function withoutSort(query: GridQuery): QueryMove {
   return { query: { ...query, sort: [], page: firstPage(query.page) }, change: 'sort' };
 }
@@ -95,19 +97,23 @@ export function withColumnFilter(
   return { query: { ...query, filter: normalized, page: firstPage(query.page) }, change: 'filter' };
 }
 
+/** The query with another search text, back on its first page. */
 export function withSearch(query: GridQuery, search: string): QueryMove {
   return { query: { ...query, search, page: firstPage(query.page) }, change: 'search' };
 }
 
+/** The query on another page. */
 export function withPage(query: GridQuery, page: GridPage | null): QueryMove {
   return { query: { ...query, page }, change: 'page' };
 }
 
+/** The query on the page of this index, 0 being the first. */
 export function withPageIndex(query: GridQuery, index: number): QueryMove {
   const size = query.page?.size ?? 0;
   return withPage(query, { index: Math.max(0, index), size });
 }
 
+/** The query with another number of rows per page, back on its first page. */
 export function withPageSize(query: GridQuery, size: number): QueryMove {
   return withPage(
     query,
@@ -115,11 +121,13 @@ export function withPageSize(query: GridQuery, size: number): QueryMove {
   );
 }
 
+/** The query moved to the page a server's cursor names; `null` is the first page. */
 export function withCursor(query: GridQuery, cursor: string | null): QueryMove {
   const size = query.page?.size ?? 0;
   return withPage(query, { cursor, size });
 }
 
+/** The query grouped by these columns, back on its first page. */
 export function withGroup(query: GridQuery, group: readonly string[]): QueryMove {
   return { query: { ...query, group: [...group], page: firstPage(query.page) }, change: 'group' };
 }
@@ -132,10 +140,12 @@ export function withoutFilters(query: GridQuery): QueryMove {
   };
 }
 
+/** Whether a filter or a search narrows the rows, to tell "no results" from "no data". */
 export function isQueryActive(query: GridQuery): boolean {
   return query.filter !== null || query.search.trim() !== '';
 }
 
+/** Whether two grid queries ask for the same rows, to skip a request. */
 export function sameQuery(a: GridQuery, b: GridQuery): boolean {
   return serializeQuery(a) === serializeQuery(b);
 }
@@ -220,14 +230,17 @@ export function fromGridParams(
   return { sort, filter: bar.filter, search: bar.query, page, group };
 }
 
+/** Writes a grid query as URL parameters, to keep it in the address or send it to a server. */
 export function serializeQuery(query: GridQuery): string {
   return toGridParams(query).toString();
 }
 
+/** Reads a grid query from the text `serializeQuery` wrote, such as the search of a URL. */
 export function parseQuery(text: string | null | undefined, defaultPageSize?: number): GridQuery {
   return fromGridParams(text ?? '', { defaultPageSize });
 }
 
 /** The tree as text, for a consumer storing it apart from the rest. */
 export const serializeGridFilter = serializeFilterGroup;
+/** Reads a filter tree from the text `serializeGridFilter` wrote. */
 export const parseGridFilter = parseFilterGroup;

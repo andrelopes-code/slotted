@@ -159,6 +159,10 @@ function writingDirection(floating: HTMLElement): WritingDirection {
   return computed === 'rtl' ? 'rtl' : 'ltr';
 }
 
+/**
+ * Places a floating layer beside its anchor and keeps it on screen: it flips,
+ * shifts and follows the scroll.
+ */
 export function createPositioner(
   anchor: PositionerAnchor,
   floating: HTMLElement,

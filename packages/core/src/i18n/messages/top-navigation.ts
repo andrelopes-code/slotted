@@ -27,6 +27,10 @@ export const en: TopNavigationMessages = {
   skip: 'Skip to content',
 };
 
+/**
+ * The words `top-navigation` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const topNavigationMessages: MessageFamily<'topNavigation', TopNavigationMessages> = {
   name: 'topNavigation',
   base: en,

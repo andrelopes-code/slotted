@@ -21,6 +21,10 @@ export const en: PageHeaderMessages = {
   unpin: 'Unpin header',
 };
 
+/**
+ * The words `page-header` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const pageHeaderMessages: MessageFamily<'pageHeader', PageHeaderMessages> = {
   name: 'pageHeader',
   base: en,

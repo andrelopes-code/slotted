@@ -104,6 +104,10 @@ function cached<F>(cache: Map<string, F>, key: string, create: () => F): F {
   return format;
 }
 
+/**
+ * Builds the function that writes a chart's numbers, from an `Intl` format or a
+ * formatter of your own; at most two fraction digits when given neither.
+ */
 export function createNumberFormatter(
   format: ChartNumberFormat | undefined,
   locale: string | undefined,

@@ -21,6 +21,10 @@ const FALLBACK: FullscreenDefaults = {
   variant: 'ghost',
 };
 
+/**
+ * The injection token that holds the defaults of every fullscreen; set them
+ * with `provideFullscreenDefaults`.
+ */
 export const FULLSCREEN_DEFAULTS = new InjectionToken<FullscreenDefaults>(
   'slotted fullscreen defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -43,6 +47,10 @@ export function provideFullscreenDefaults(defaults: Partial<FullscreenDefaults>)
   };
 }
 
+/**
+ * Reads the defaults `provideFullscreenDefaults` set at this injector, for a
+ * component that wraps a fullscreen.
+ */
 export function injectFullscreenDefaults(): FullscreenDefaults {
   return inject(FULLSCREEN_DEFAULTS);
 }

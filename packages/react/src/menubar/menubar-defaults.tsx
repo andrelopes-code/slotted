@@ -17,6 +17,10 @@ export const MENUBAR_FALLBACK: MenubarDefaults = {
 
 const MenubarDefaultsContext = createContext<MenubarDefaults>(MENUBAR_FALLBACK);
 
+/**
+ * Reads the defaults `MenubarDefaultsProvider` set for this part of the page,
+ * for a component that wraps a menubar.
+ */
 export function useMenubarDefaults(): MenubarDefaults {
   return useContext(MenubarDefaultsContext);
 }

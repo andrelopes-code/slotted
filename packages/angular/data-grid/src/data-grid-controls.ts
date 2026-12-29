@@ -77,6 +77,7 @@ const FILTER_KINDS: readonly string[] = [
   'set',
 ];
 
+/** The filter kind a column's `kind` names, or `null` for one the grid cannot filter. */
 export function filterKindOf(kind: string): FilterKind | null {
   return FILTER_KINDS.includes(kind) ? (kind as FilterKind) : null;
 }
@@ -238,15 +239,20 @@ function sameFilter(a: FilterDescriptor | null, b: FilterDescriptor | null) {
   host: { style: 'display: contents' },
 })
 export class SlDataGridOperand {
+  /** The kind of value the filter compares, which picks the field. */
   readonly kind = input.required<FilterKind>();
+  /** The column the filter is on. */
   readonly column = input.required<GridColumn<unknown>>();
   readonly value = input<unknown>(null);
+  /** What a screen reader calls the field. */
   readonly label = input.required<string>();
   /** The grid's words, in the language in force. */
   readonly t = input.required<FamilyTranslator<DataGridMessages>>();
   readonly variant = input<'plain' | 'outline'>('outline');
   readonly locale = input<string | undefined>(undefined);
+  /** How many rows each option of a `set` filter has. */
   readonly counts = input<ReadonlyMap<string, number> | undefined>(undefined);
+  /** What the empty field shows; its label by default. */
   readonly placeholder = input<string | undefined>(undefined);
   readonly valueChange = output<unknown>();
   readonly applyRequest = output<void>();
@@ -377,8 +383,11 @@ export function isRangeOperand(kind: FilterKind, operator: string) {
   host: { style: 'display: contents' },
 })
 export class SlDataGridRangeOperand {
+  /** The kind of value at each end, which picks the field. */
   readonly kind = input.required<FilterKind>();
+  /** The lower end of the range. */
   readonly start = input<unknown>(null);
+  /** The upper end of the range. */
   readonly end = input<unknown>(null);
   /** The grid's words, in the language in force. */
   readonly t = input.required<FamilyTranslator<DataGridMessages>>();
@@ -521,13 +530,18 @@ export class SlDataGridRangeOperand {
   host: { style: 'display: contents' },
 })
 export class SlDataGridFilterPanel {
+  /** The column the filter is on. */
   readonly column = input.required<ResolvedGridColumn<unknown>>();
+  /** The kind of value the filter compares, which picks its operators and its field. */
   readonly kind = input.required<FilterKind>();
+  /** The filter in force on the column, which the panel starts from. */
   readonly committed = input<FilterDescriptor | null>(null);
   /** The grid's words, in the language in force. */
   readonly t = input.required<FamilyTranslator<DataGridMessages>>();
   readonly locale = input<string | undefined>(undefined);
+  /** How many rows each option of a `set` filter has. */
   readonly counts = input<ReadonlyMap<string, number> | undefined>(undefined);
+  /** The application's own field for the value, in place of the one of the kind. */
   readonly customTemplate = input<TemplateRef<DataGridFilterOperandContext> | null>(null);
   /** The normalized descriptor, or null, with how it was applied. */
   readonly applyRequest = output<{
@@ -738,14 +752,20 @@ export class SlDataGridFilterPanel {
   host: { style: 'display: contents' },
 })
 export class SlDataGridFilterRowOperand {
+  /** The column the filter is on. */
   readonly column = input.required<ResolvedGridColumn<unknown>>();
+  /** The kind of value the filter compares, which picks its field. */
   readonly kind = input.required<FilterKind>();
+  /** The filter in force on the column, which the field shows. */
   readonly committed = input<FilterDescriptor | null>(null);
   /** The grid's words, in the language in force. */
   readonly t = input.required<FamilyTranslator<DataGridMessages>>();
   readonly locale = input<string | undefined>(undefined);
+  /** How many rows each option of a `set` filter has. */
   readonly counts = input<ReadonlyMap<string, number> | undefined>(undefined);
+  /** The milliseconds without a key before the text filters, 300 by default. */
   readonly debounce = input<number>(300);
+  /** The application's own field for the value, in place of the one of the kind. */
   readonly customTemplate = input<TemplateRef<DataGridFilterOperandContext> | null>(null);
   readonly filterChange = output<{
     filter: FilterDescriptor | null;
@@ -978,10 +998,14 @@ export class SlDataGridFilterRowOperand {
   host: { style: 'display: contents' },
 })
 export class SlDataGridEditor {
+  /** The column of the cell, whose kind picks the field. */
   readonly column = input.required<GridColumn<unknown>>();
+  /** The value being typed, which is not saved yet. */
   readonly draft = input<unknown>(null);
   readonly value = input<unknown>(null);
+  /** Whether the value being typed was refused. */
   readonly invalid = input(false);
+  /** Why the value being typed was refused. */
   readonly message = input<string | null>(null);
   /** The grid's words, in the language in force. */
   readonly t = input.required<FamilyTranslator<DataGridMessages>>();

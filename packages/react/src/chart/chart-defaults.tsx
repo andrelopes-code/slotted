@@ -4,6 +4,10 @@ import type { ChartDefaults, ChartDefaultsProviderProps } from './chart.types';
 
 const ChartDefaultsContext = createContext<ChartDefaults>({});
 
+/**
+ * Reads the defaults `ChartDefaultsProvider` set for this part of the page, for
+ * a component that wraps a chart.
+ */
 export function useChartDefaults(): ChartDefaults {
   return useContext(ChartDefaultsContext);
 }

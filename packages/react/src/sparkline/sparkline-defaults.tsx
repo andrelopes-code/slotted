@@ -4,6 +4,10 @@ import type { SparklineDefaults, SparklineDefaultsProviderProps } from './sparkl
 
 const SparklineDefaultsContext = createContext<SparklineDefaults>({});
 
+/**
+ * Reads the defaults `SparklineDefaultsProvider` set for this part of the page,
+ * for a component that wraps a sparkline.
+ */
 export function useSparklineDefaults(): SparklineDefaults {
   return useContext(SparklineDefaultsContext);
 }

@@ -37,6 +37,10 @@ const END_HEIGHTS = 3;
 /** What keeps a focused element clear of the bar (WCAG 2.4.11). */
 const SCROLL_PADDING = `var(${SIZE_PROPERTY}, 0px)`;
 
+/**
+ * Runs a tab bar at the foot of the screen: publishes the room it covers, and
+ * hides it on scroll and under the keyboard.
+ */
 export function createTabBar({ root, hideOnScroll }: TabBarOptions): TabBarHandle {
   const doc = root.ownerDocument;
   const view = doc.defaultView ?? window;

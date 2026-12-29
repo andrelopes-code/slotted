@@ -26,6 +26,10 @@ export const en: PhoneFieldMessages = {
   search: 'Search country or code',
 };
 
+/**
+ * The words `phone-field` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const phoneFieldMessages: MessageFamily<'phoneField', PhoneFieldMessages> = {
   name: 'phoneField',
   base: en,

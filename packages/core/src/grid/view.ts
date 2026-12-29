@@ -96,6 +96,7 @@ function withoutPins(state: GridColumnState): Partial<GridColumnState> {
   return { order: state.order, widths: state.widths, hidden: state.hidden };
 }
 
+/** The view of a grid the reader did not change: its columns, query and density. */
 export function emptyGridView(defaultPageSize?: number): GridView {
   return {
     columns: emptyColumnState(),

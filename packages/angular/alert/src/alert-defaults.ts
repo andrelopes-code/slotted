@@ -41,6 +41,10 @@ const FALLBACK: AlertDefaults = {
   variant: 'soft',
 };
 
+/**
+ * The injection token that holds the defaults of every alert; set them with
+ * `provideAlertDefaults`.
+ */
 export const ALERT_DEFAULTS = new InjectionToken<AlertDefaults>('slotted alert defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

@@ -106,6 +106,10 @@ const FALLBACK: TreeDefaults = {
   virtual: false,
 };
 
+/**
+ * The injection token that holds the defaults of every tree; set them with
+ * `provideTreeDefaults`.
+ */
 export const TREE_DEFAULTS = new InjectionToken<TreeDefaults>('slotted tree defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

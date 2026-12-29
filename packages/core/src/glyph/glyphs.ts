@@ -4,6 +4,7 @@
  */
 import type { GlyphDrawing } from './glyph';
 
+/** The drawing of every glyph the components show on their own, by name. */
 export const GLYPHS = {
   check: { paint: 'stroke', strokeWidth: 3, offset: [0, 0.5], paths: ['M20 6 9 17l-5-5'] },
   minus: { paint: 'stroke', strokeWidth: 3, offset: [0, 0], paths: ['M5 12h14'] },

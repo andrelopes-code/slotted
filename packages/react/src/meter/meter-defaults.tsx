@@ -4,6 +4,10 @@ import type { MeterDefaults, MeterDefaultsProviderProps } from './meter.types';
 
 const MeterDefaultsContext = createContext<MeterDefaults>({});
 
+/**
+ * Reads the defaults `MeterDefaultsProvider` set for this part of the page, for
+ * a component that wraps a meter.
+ */
 export function useMeterDefaults(): MeterDefaults {
   return useContext(MeterDefaultsContext);
 }

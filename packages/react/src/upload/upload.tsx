@@ -835,11 +835,6 @@ export function Upload({
 }
 
 /**
- * The half of `accept` a drag can answer. A token that names an extension says
- * nothing about an item whose name the platform has not given us yet, so it is
- * skipped rather than guessed at.
- */
-/**
  * Five marks chosen against each other, because they appear together on one
  * row. A cross means *stop this* and a bin means *take it away*: reusing the
  * cross for both would make two controls one control drawn twice.
@@ -854,6 +849,11 @@ const ACTION_GLYPH = {
 
 type UploadAction = keyof typeof ACTION_GLYPH;
 
+/**
+ * The half of `accept` a drag can answer. A token that names an extension says
+ * nothing about an item whose name the platform has not given us yet, so it is
+ * skipped rather than guessed at.
+ */
 function matchesTypeOnly(type: string, accept: string) {
   const tokens = accept
     .split(',')

@@ -16,4 +16,8 @@ export interface AvatarImageHost {
   reportStatus(status: AvatarStatus): void;
 }
 
+/**
+ * The avatar a picture reports its loading to; the family provides it, and an
+ * application has no use for it.
+ */
 export const AVATAR_IMAGE_HOST = new InjectionToken<AvatarImageHost>('slotted avatar image host');

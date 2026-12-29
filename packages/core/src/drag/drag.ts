@@ -62,10 +62,27 @@ import type {
   PickUpOptions,
 } from './types';
 
+/** The pixels a pointer travels before a press becomes a drag when `distance` is not stated: 5. */
 export const DEFAULT_DRAG_DISTANCE = 5;
+/**
+ * The milliseconds a finger rests on an item before it is picked up when
+ * `delay.touch` is not stated: 250.
+ */
 export const DEFAULT_TOUCH_DELAY = 250;
+/**
+ * The milliseconds an item is held over a target before the target opens when
+ * `dwellDelay` is not stated: 600.
+ */
 export const DEFAULT_DWELL_DELAY = 600;
+/**
+ * The pixels from a list's edge at which a dragged item scrolls it when
+ * `autoScroll.threshold` is not stated: 40.
+ */
 export const DEFAULT_AUTO_SCROLL_THRESHOLD = 40;
+/**
+ * How fast a list scrolls under an item dragged to its edge when
+ * `autoScroll.speed` is not stated: 12.
+ */
 export const DEFAULT_AUTO_SCROLL_SPEED = 12;
 /** Marks the element the pointer drags around; a stylesheet may dress it. */
 export const DRAG_PREVIEW_ATTRIBUTE = 'data-slotted-drag-preview';
@@ -135,6 +152,10 @@ function isScrollable(element: Element, axis: 'x' | 'y', view: Window): boolean 
     : element.scrollWidth > element.clientWidth;
 }
 
+/**
+ * Runs drag and drop within and between lists by pointer, touch and keyboard:
+ * pick up, move, scroll at the edges and drop.
+ */
 export function createDragController(options: DragControllerOptions = {}): DragController {
   const doc = options.document ?? (globalThis as { document?: Document }).document;
   const containers = new Map<string, DragContainerOptions>();

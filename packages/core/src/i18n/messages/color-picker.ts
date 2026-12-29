@@ -49,6 +49,10 @@ export const en: ColorPickerMessages = {
   trigger: 'Choose a color',
 };
 
+/**
+ * The words `color-picker` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const colorPickerMessages: MessageFamily<'colorPicker', ColorPickerMessages> = {
   name: 'colorPicker',
   base: en,

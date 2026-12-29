@@ -401,6 +401,7 @@ export function touchesDay(occurrence: EventOccurrence, date: PlainDate): boolea
   return meets(occurrence.start, occurrence.end, midnight(date), midnight(addDays(date, 1)));
 }
 
+/** The occurrences that touch a day, those that began before it or end after it included. */
 export function occurrencesOn<E extends CalendarEvent>(
   occurrences: readonly EventOccurrence<E>[],
   date: PlainDate,
@@ -763,6 +764,7 @@ export interface EventShift {
   readonly minutes: number;
 }
 
+/** The start, the end and the all-day flag of an occurrence, without the event's own data. */
 export function placementOf(occurrence: EventOccurrence): EventPlacement {
   return { start: occurrence.start, end: occurrence.end, allDay: occurrence.allDay };
 }

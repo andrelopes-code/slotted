@@ -46,6 +46,7 @@ import {
   },
 })
 export class SlImportExportControl {
+  /** What the control is called, on screen and by a screen reader. */
   readonly text = input.required<string>();
   /** The id of the element that says which job the control acts on. */
   readonly describedBy = input<string | undefined>(undefined);

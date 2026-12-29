@@ -111,6 +111,10 @@ function round(value: number) {
   return Math.round(value * 1000) / 1000;
 }
 
+/**
+ * The first, last, lowest and highest values of a sparkline and its trend, for
+ * the text that describes it.
+ */
 export function summarizeSparkline(data: readonly SparklineDatum[]): SparklineSummary {
   const real = data.filter(isReal);
   if (real.length === 0) {
@@ -227,6 +231,7 @@ function barPath(
   );
 }
 
+/** Computes the paths, points and bars of a sparkline for a box of a given size. */
 export function layoutSparkline(request: SparklineLayoutRequest): SparklineLayout {
   const {
     data,

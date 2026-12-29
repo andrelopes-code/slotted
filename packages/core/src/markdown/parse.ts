@@ -29,6 +29,7 @@ const QUOTE = /^ {0,3}> ?/;
 const ITEM = /^( {0,3})([-*+]|\d{1,9}[.)])(?:([ \t]+)(.*)|$)/;
 const DELIMITER = /^:?-+:?$/;
 
+/** Parses Markdown text into the tree `prepareMarkdown` takes, with no dependency. */
 export function parseMarkdown(source: string, options: ParseMarkdownOptions = {}): MarkdownNode {
   const allow = new Set(options.allow ?? MARKDOWN_TYPES);
   const allowed: Allowed = (type) => allow.has(type);

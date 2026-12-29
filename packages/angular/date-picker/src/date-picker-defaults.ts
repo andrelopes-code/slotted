@@ -37,6 +37,10 @@ const FALLBACK: DatePickerDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every date picker; set them
+ * with `provideDatePickerDefaults`.
+ */
 export const DATE_PICKER_DEFAULTS = new InjectionToken<DatePickerDefaults>(
   'slotted date picker defaults',
   { providedIn: 'root', factory: () => FALLBACK },

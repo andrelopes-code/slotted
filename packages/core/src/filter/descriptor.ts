@@ -170,6 +170,7 @@ export function activeConditions(
   return filter.conditions.filter((condition) => isConditionActive(filter.kind, condition));
 }
 
+/** Whether a filter has a complete condition, and so changes the results. */
 export function isFilterActive(filter: FilterDescriptor | null | undefined): boolean {
   return activeConditions(filter).length > 0;
 }
@@ -202,6 +203,7 @@ export function withCondition<Filter extends FilterDescriptor>(
   return { ...filter, conditions } as Filter;
 }
 
+/** The filter with its conditions joined by `and` or `or`. */
 export function withJoin<Filter extends FilterDescriptor>(
   filter: Filter,
   join: FilterJoin,

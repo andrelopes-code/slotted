@@ -19,6 +19,10 @@ export interface CodeBlockDefaults {
   copy?: boolean;
 }
 
+/**
+ * The injection token that holds the defaults of every code block; set them
+ * with `provideCodeBlockDefaults`.
+ */
 export const CODE_BLOCK_DEFAULTS_TOKEN = new InjectionToken<CodeBlockDefaults>(
   'slotted code-block defaults',
   { providedIn: 'root', factory: (): CodeBlockDefaults => ({}) },
@@ -42,6 +46,10 @@ export function provideCodeBlockDefaults(defaults: CodeBlockDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideCodeBlockDefaults` set at this injector, for a
+ * component that wraps a code block.
+ */
 export function injectCodeBlockDefaults(): CodeBlockDefaults {
   return inject(CODE_BLOCK_DEFAULTS_TOKEN);
 }

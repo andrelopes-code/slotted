@@ -28,6 +28,10 @@ const FALLBACK: TextareaDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every textarea; set them with
+ * `provideTextareaDefaults`.
+ */
 export const TEXTAREA_DEFAULTS = new InjectionToken<TextareaDefaults>('slotted textarea defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

@@ -39,6 +39,10 @@ const FALLBACK: AmountDefaults = {
   size: 'inherit',
 };
 
+/**
+ * The injection token that holds the defaults of every amount; set them with
+ * `provideAmountDefaults`.
+ */
 export const AMOUNT_DEFAULTS = new InjectionToken<AmountDefaults>('slotted amount defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

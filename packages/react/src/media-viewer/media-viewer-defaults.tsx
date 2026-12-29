@@ -23,6 +23,10 @@ const FALLBACK: ResolvedMediaViewerDefaults = {
 
 const MediaViewerDefaultsContext = createContext<ResolvedMediaViewerDefaults>(FALLBACK);
 
+/**
+ * Reads the defaults `MediaViewerDefaultsProvider` set for this part of the
+ * page, for a component that wraps a media viewer.
+ */
 export function useMediaViewerDefaults(): ResolvedMediaViewerDefaults {
   return useContext(MediaViewerDefaultsContext);
 }

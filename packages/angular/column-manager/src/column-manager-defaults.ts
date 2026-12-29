@@ -41,6 +41,10 @@ const FALLBACK: ColumnManagerDefaults = {
   apply: 'live',
 };
 
+/**
+ * The injection token that holds the defaults of every column manager; set them
+ * with `provideColumnManagerDefaults`.
+ */
 export const COLUMN_MANAGER_DEFAULTS = new InjectionToken<ColumnManagerDefaults>(
   'slotted column-manager defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -63,10 +67,18 @@ export function provideColumnManagerDefaults(defaults: Partial<ColumnManagerDefa
   };
 }
 
+/**
+ * Reads the defaults `provideColumnManagerDefaults` set at this injector, for a
+ * component that wraps a column manager.
+ */
 export function injectColumnManagerDefaults(): ColumnManagerDefaults {
   return inject(COLUMN_MANAGER_DEFAULTS);
 }
 
+/**
+ * Numbers the ids of a column manager; the family injects it, and an
+ * application has no use for it.
+ */
 @Injectable({ providedIn: 'root' })
 export class SlColumnManagerIdFactory {
   private count = 0;

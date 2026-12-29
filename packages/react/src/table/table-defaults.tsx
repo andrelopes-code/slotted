@@ -4,6 +4,10 @@ import type { TableDefaults, TableDefaultsProviderProps } from './table.types';
 
 const TableDefaultsContext = createContext<TableDefaults>({});
 
+/**
+ * Reads the defaults `TableDefaultsProvider` set for this part of the page, for
+ * a component that wraps a table.
+ */
 export function useTableDefaults(): TableDefaults {
   return useContext(TableDefaultsContext);
 }

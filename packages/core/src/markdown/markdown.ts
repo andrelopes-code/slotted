@@ -70,7 +70,9 @@ export const MARKDOWN_TYPES: readonly string[] = [
   'thematicBreak',
 ];
 
+/** The URL schemes a link in Markdown can point to. */
 export const LINK_PROTOCOLS: readonly string[] = ['http', 'https', 'mailto', 'tel'];
+/** The URL schemes an image in Markdown can load from. */
 export const IMAGE_PROTOCOLS: readonly string[] = ['http', 'https'];
 
 export type MarkdownAlertType = 'note' | 'tip' | 'important' | 'warning' | 'caution';
@@ -78,6 +80,7 @@ export type MarkdownTone = 'accent' | 'success' | 'secondary' | 'warning' | 'dan
 export type MarkdownAlign = 'start' | 'center' | 'end' | null;
 export type MarkdownUrlKind = 'link' | 'image';
 
+/** The tone each type of Markdown alert is drawn in, such as `success` for `tip`. */
 export const MARKDOWN_ALERT_TONES: Readonly<Record<MarkdownAlertType, MarkdownTone>> = {
   note: 'accent',
   tip: 'success',
@@ -204,6 +207,7 @@ export type MarkdownElement =
 
 export type MarkdownKind = MarkdownElement['kind'];
 
+/** Every kind of element a Markdown document can hold. */
 export const MARKDOWN_KINDS: readonly MarkdownKind[] = [
   'heading',
   'paragraph',
@@ -424,6 +428,10 @@ interface Definition {
   readonly title: string | null;
 }
 
+/**
+ * Turns a Markdown tree into the document `markdown` draws: allowed nodes only,
+ * with safe links and heading ids.
+ */
 export function prepareMarkdown(
   tree: MarkdownNode | null | undefined,
   options: MarkdownOptions = {},

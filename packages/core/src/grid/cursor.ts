@@ -33,6 +33,7 @@ export interface CursorGrid {
   readonly bodyEnd: number;
 }
 
+/** The row and column position of a cell in the grid, -1 for one that is not there. */
 export function cellIndex(grid: CursorGrid, cell: GridCell): { row: number; column: number } {
   return { row: grid.rows.indexOf(cell.row), column: grid.columns.indexOf(cell.column) };
 }
@@ -116,6 +117,7 @@ export function settleCursor(
   return { row: grid.rows[index]!, column };
 }
 
+/** Whether two cells are the same; two `null` are the same. */
 export function sameCell(a: GridCell | null | undefined, b: GridCell | null | undefined): boolean {
   if (!a || !b) return a === b;
   return a.row === b.row && a.column === b.column;
@@ -195,6 +197,7 @@ export function columnRange(grid: CursorGrid, column: string): GridRange | null 
   };
 }
 
+/** The range that covers one whole row, to select it. */
 export function rowRange(grid: CursorGrid, row: string): GridRange | null {
   if (grid.columns.length === 0) return null;
   return {
@@ -203,6 +206,7 @@ export function rowRange(grid: CursorGrid, row: string): GridRange | null {
   };
 }
 
+/** The range that covers every cell of the body, to select all; `null` when it is empty. */
 export function wholeRange(grid: CursorGrid): GridRange | null {
   if (grid.bodyEnd <= grid.bodyStart || grid.columns.length === 0) return null;
   return {

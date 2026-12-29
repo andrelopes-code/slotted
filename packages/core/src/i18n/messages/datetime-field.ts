@@ -27,6 +27,10 @@ export const en: DatetimeFieldMessages = {
   dayPeriod: 'AM/PM',
 };
 
+/**
+ * The words `datetime-field` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const datetimeFieldMessages: MessageFamily<'datetimeField', DatetimeFieldMessages> = {
   name: 'datetimeField',
   base: en,

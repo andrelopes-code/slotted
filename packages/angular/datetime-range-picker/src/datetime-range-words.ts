@@ -47,6 +47,7 @@ export function normalizeMoments(range: DateTimeRange | null): DateTimeRange | n
   return range === null || (range.start === null && range.end === null) ? null : range;
 }
 
+/** Whether two ranges of moments have the same start and the same end; two `null` are the same. */
 export function isSameDateTimeRange(a: DateTimeRange | null, b: DateTimeRange | null): boolean {
   if (a === null || b === null) return a === b;
 

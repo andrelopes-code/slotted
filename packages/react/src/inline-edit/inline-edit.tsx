@@ -9,6 +9,7 @@ import { InlineEditPreview } from './inline-edit-preview';
 import type { InlineEditField, InlineEditProps } from './inline-edit.types';
 import { useInlineEdit } from './use-inline-edit';
 
+/** A value that turns into a field where it stands, and saves on Enter or on leaving it. */
 export function InlineEdit<T = string>(props: InlineEditProps<T>) {
   const {
     children,

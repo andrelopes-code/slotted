@@ -26,6 +26,7 @@ import type {
   TableSortDescriptor,
 } from './table.types';
 
+/** The selector of the rows of a table that can be chosen. */
 export const TABLE_ROW_SELECTOR = '[data-part="body"] > [data-part="row"][data-value]';
 
 const TableContext = createContext<TableContextValue | undefined>(undefined);

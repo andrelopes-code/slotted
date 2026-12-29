@@ -9,7 +9,12 @@ import {
 
 import { SlListIdFactory } from './list-defaults';
 
+/** How a group heading is drawn. */
+export type ListSectionLabelVariant = 'caption' | 'ruled';
+
 /**
+ * A group of items in a list, named by its `slListSectionLabel`.
+ *
  * A group inside the set: the `li` holding a heading and a nested list, which
  * is the grouping HTML already has. MUI, Angular Material, Primer and React
  * Aria each leave the heading loose among the rows instead, so a reader hears a
@@ -21,9 +26,6 @@ import { SlListIdFactory } from './list-defaults';
  * heading element off a `level` input instead, because there the component owns
  * the tag; both reach the same accessibility tree.
  */
-/** How a group heading is drawn. */
-export type ListSectionLabelVariant = 'caption' | 'ruled';
-
 @Directive({
   selector: 'li[slListSection]',
   standalone: true,

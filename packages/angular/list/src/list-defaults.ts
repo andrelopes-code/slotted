@@ -57,6 +57,10 @@ const FALLBACK: ListDefaults = {
   variant: 'plain',
 };
 
+/**
+ * The injection token that holds the defaults of every list; set them with
+ * `provideListDefaults`.
+ */
 export const LIST_DEFAULTS = new InjectionToken<ListDefaults>('slotted list defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

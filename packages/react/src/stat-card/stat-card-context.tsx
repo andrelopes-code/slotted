@@ -11,6 +11,7 @@ const StatCardContext = createContext<StatCardContextValue | null>(null);
 
 export const StatCardProvider = StatCardContext.Provider;
 
+/** The state of the stat card around this component, for a part of your own. */
 export function useStatCard(): StatCardContextValue {
   const context = useContext(StatCardContext);
   if (context === null) {

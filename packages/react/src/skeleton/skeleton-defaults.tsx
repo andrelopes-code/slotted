@@ -4,6 +4,10 @@ import type { SkeletonDefaults, SkeletonDefaultsProviderProps } from './skeleton
 
 const SkeletonDefaultsContext = createContext<SkeletonDefaults>({});
 
+/**
+ * Reads the defaults `SkeletonDefaultsProvider` set for this part of the page,
+ * for a component that wraps a skeleton.
+ */
 export function useSkeletonDefaults(): SkeletonDefaults {
   return useContext(SkeletonDefaultsContext);
 }

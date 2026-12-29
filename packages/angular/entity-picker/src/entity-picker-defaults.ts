@@ -122,6 +122,10 @@ export const ENTITY_PICKER_FALLBACK: EntityPickerDefaults = {
   width: 'content',
 };
 
+/**
+ * The injection token that holds the defaults of every entity picker; set them
+ * with `provideEntityPickerDefaults`.
+ */
 export const ENTITY_PICKER_DEFAULTS = new InjectionToken<EntityPickerDefaults>(
   'slotted entity picker defaults',
   { providedIn: 'root', factory: () => ENTITY_PICKER_FALLBACK },
@@ -147,6 +151,10 @@ export function provideEntityPickerDefaults(defaults: Partial<EntityPickerDefaul
   };
 }
 
+/**
+ * Reads the defaults `provideEntityPickerDefaults` set at this injector, for a
+ * component that wraps an entity picker.
+ */
 export function injectEntityPickerDefaults(): EntityPickerDefaults {
   return inject(ENTITY_PICKER_DEFAULTS);
 }

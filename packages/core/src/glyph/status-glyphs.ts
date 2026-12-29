@@ -22,6 +22,7 @@ export interface StatusGlyphGrid {
   readonly strokes: readonly string[];
 }
 
+/** The sizes, in pixels, each status glyph is drawn for: 12, 14 and 16. */
 export const STATUS_GLYPH_GRIDS = [12, 14, 16] as const;
 export type StatusGlyphGridSize = (typeof STATUS_GLYPH_GRIDS)[number];
 
@@ -47,6 +48,7 @@ function circled(
   };
 }
 
+/** The drawing of each status glyph at each size of `STATUS_GLYPH_GRIDS`. */
 export const STATUS_GLYPHS = {
   'status-danger': {
     12: circled(12, { holes: [bar(5, 2, 5), bar(5, 8, 2)] }),
@@ -113,6 +115,7 @@ export const STATUS_GLYPHS = {
 
 export type StatusGlyphName = keyof typeof STATUS_GLYPHS;
 
+/** Whether a glyph is one of the status glyphs, which have a drawing per size. */
 export function isStatusGlyph(name: string): name is StatusGlyphName {
   return Object.hasOwn(STATUS_GLYPHS, name);
 }

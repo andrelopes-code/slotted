@@ -44,6 +44,7 @@ export interface OverflowState {
   atEnd: boolean;
 }
 
+/** The state of a row that shows all its content. */
 export const NOT_OVERFLOWING: OverflowState = Object.freeze({
   overflowing: false,
   atStart: true,
@@ -55,6 +56,7 @@ export const PAGE_FRACTION = 0.8;
 
 const DEFAULT_TOLERANCE = 1;
 
+/** Whether content overflows and which end it is at, from its sizes and its scroll position. */
 export function overflowState({
   clientSize,
   scrollSize,
@@ -112,6 +114,10 @@ export function scrollBehaviorFor(container: Element): ScrollBehavior {
   return prefersReducedMotion(container.ownerDocument?.defaultView ?? null) ? 'auto' : 'smooth';
 }
 
+/**
+ * Reports whether a row overflows and whether it is at its start or its end,
+ * for fades and arrows.
+ */
 export function createScrollAffordance(
   container: HTMLElement,
   options: ScrollAffordanceOptions = {},

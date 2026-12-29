@@ -193,6 +193,7 @@ export interface UploadViewingRequest {
 export class SlUploadViewer {
   readonly files = input<readonly UploadFile[]>([]);
   readonly viewing = input<string | null>(null);
+  /** The address of each file's preview, by the key of its entry. */
   readonly urls = input<ReadonlyMap<string, string>>(new Map());
   /** The upload's own `messages`, laid over the catalog of the language in force. */
   readonly messages = input<PartialMessages<UploadMessages> | undefined>(undefined);

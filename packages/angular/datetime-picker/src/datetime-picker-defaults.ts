@@ -50,6 +50,10 @@ const FALLBACK: DateTimePickerDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every datetime picker; set
+ * them with `provideDateTimePickerDefaults`.
+ */
 export const DATE_TIME_PICKER_DEFAULTS = new InjectionToken<DateTimePickerDefaults>(
   'slotted datetime picker defaults',
   { providedIn: 'root', factory: () => FALLBACK },

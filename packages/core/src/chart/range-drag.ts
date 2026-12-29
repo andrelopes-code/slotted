@@ -19,6 +19,7 @@ export interface ChartRangeDrag {
   cancel(): void;
 }
 
+/** Tracks a pointer drag across the plot and gives the range of categories to select. */
 export function createRangeDrag(): ChartRangeDrag {
   let under: string | null = null;
   let anchor: string | null = null;

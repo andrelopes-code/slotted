@@ -14,6 +14,10 @@ export interface SplitButtonDefaults {
   variant?: ButtonVariant | undefined;
 }
 
+/**
+ * The injection token that holds the defaults of every split button; set them
+ * with `provideSplitButtonDefaults`.
+ */
 export const SPLIT_BUTTON_DEFAULTS = new InjectionToken<SplitButtonDefaults>(
   'slotted split button defaults',
   { providedIn: 'root', factory: (): SplitButtonDefaults => ({}) },
@@ -36,6 +40,10 @@ export function provideSplitButtonDefaults(defaults: SplitButtonDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideSplitButtonDefaults` set at this injector, for a
+ * component that wraps a split button.
+ */
 export function injectSplitButtonDefaults(): SplitButtonDefaults {
   return inject(SPLIT_BUTTON_DEFAULTS);
 }

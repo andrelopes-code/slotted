@@ -38,6 +38,10 @@ const FALLBACK: TimeFieldDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every time field; set them
+ * with `provideTimeFieldDefaults`.
+ */
 export const TIME_FIELD_DEFAULTS = new InjectionToken<TimeFieldDefaults>(
   'slotted time field defaults',
   { providedIn: 'root', factory: () => FALLBACK },

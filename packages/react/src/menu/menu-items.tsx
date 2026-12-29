@@ -105,6 +105,7 @@ export function MenuItemIcon({ children, ...nativeProps }: MenuItemIconProps) {
 /** The prefix of the ids an item's label and description take, so the item can point at them. */
 const MenuItemPartsContext = createContext<string | null>(null);
 
+/** The name of a menu item, for one that also has a description. */
 export function MenuItemLabel({ children, ...nativeProps }: MenuItemLabelProps) {
   const ids = useContext(MenuItemPartsContext);
   const props = { ...(ids === null ? {} : { id: `${ids}label` }), ...nativeProps };
@@ -112,6 +113,7 @@ export function MenuItemLabel({ children, ...nativeProps }: MenuItemLabelProps) 
   return <span {...withSelectorKey(props, 'part', 'label')}>{children}</span>;
 }
 
+/** A second line under the label of a menu item. */
 export function MenuItemDescription({ children, ...nativeProps }: MenuItemDescriptionProps) {
   const ids = useContext(MenuItemPartsContext);
   const props = { ...(ids === null ? {} : { id: `${ids}description` }), ...nativeProps };
@@ -323,6 +325,7 @@ function Item({
   return <button type="button" {...rootProps} ref={ref} />;
 }
 
+/** An action in a menu, which runs `onSelect` and closes it. */
 export function MenuItem(props: MenuItemProps) {
   return <Item {...props} />;
 }
@@ -419,6 +422,7 @@ export function MenuRadioGroup({
   );
 }
 
+/** One choice of a `MenuRadioGroup`, of which only one is on. */
 export function MenuRadioItem({ value, ...props }: MenuRadioItemProps) {
   const group = useContext(MenuRadioContext);
   if (group === null) throw new Error('MenuRadioItem has to be inside a MenuRadioGroup.');
@@ -455,6 +459,7 @@ export function MenuGroup({ children, label, ...nativeProps }: MenuGroupProps) {
   );
 }
 
+/** The heading of a group of menu items. */
 export function MenuGroupLabel({ children, ...nativeProps }: MenuGroupLabelProps) {
   return <div {...withSelectorKey(nativeProps, 'part', 'group-label')}>{children}</div>;
 }

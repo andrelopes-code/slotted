@@ -64,6 +64,7 @@ export interface AmountDisplay {
 
 const MINUS = '−';
 
+/** Formats an amount of money in one locale, from major or minor units, standard or compact. */
 export function formatAmount(request: AmountDisplayRequest): AmountDisplay {
   const { currency, currencyDisplay, fractionDigits, locale } = request;
   const format = createCurrencyFormat({ currency, currencyDisplay, fractionDigits, locale });

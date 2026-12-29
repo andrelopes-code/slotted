@@ -100,6 +100,7 @@ import type {
 } from './filter-bar.types';
 import { SPINNER_RING } from '../button/spinner-ring';
 
+/** What a filter bar renders as when neither it nor the application's defaults state it. */
 export const FILTER_BAR_FALLBACK = {
   apply: 'live',
   chipLimit: 6,
@@ -212,6 +213,7 @@ function useSheet() {
   return sheet;
 }
 
+/** A search field and filter chips above a list or a table, which together build its query. */
 export function FilterBar({
   apply: applyProp,
   children,

@@ -58,6 +58,10 @@ export const en: SavedViewsMessages = {
   setDefault: 'Set as default',
 };
 
+/**
+ * The words `saved-views` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const savedViewsMessages: MessageFamily<'savedViews', SavedViewsMessages> = {
   name: 'savedViews',
   base: en,

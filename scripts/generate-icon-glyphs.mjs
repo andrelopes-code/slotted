@@ -224,6 +224,7 @@ export function renderGlyphModule(manifest, version) {
     ' */',
     "import type { GlyphDrawing } from './glyph';",
     '',
+    '/** The drawing of every glyph the components show on their own, by name. */',
     'export const GLYPHS = {',
     ...entries,
     '} as const satisfies Record<string, GlyphDrawing>;',

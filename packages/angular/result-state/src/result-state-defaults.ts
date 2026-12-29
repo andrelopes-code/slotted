@@ -57,6 +57,10 @@ const FALLBACK: ResultStateDefaults = {
   status: 'empty',
 };
 
+/**
+ * The injection token that holds the defaults of every result state; set them
+ * with `provideResultStateDefaults`.
+ */
 export const RESULT_STATE_DEFAULTS = new InjectionToken<ResultStateDefaults>(
   'slotted result-state defaults',
   { providedIn: 'root', factory: () => FALLBACK },

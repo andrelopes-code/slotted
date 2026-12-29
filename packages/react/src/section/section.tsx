@@ -24,7 +24,12 @@ export function useSection(): SectionContextValue {
   return context;
 }
 
+/** The measured height of a sticky section's header, written on the root. */
+export const HEADER_SIZE_PROPERTY = '--slotted-section-header-size';
+
 /**
+ * A block of a page under its own heading, whose level follows the sections around it.
+ *
  * One unit of content inside a page: a header — eyebrow, heading,
  * description, actions — and a body one outline step deeper.
  *
@@ -42,9 +47,6 @@ export function useSection(): SectionContextValue {
  * `useId` or the consumer's own, and a scroll margin the height of the page's
  * fixed chrome, so a hash link lands under the header rather than behind it.
  */
-/** The measured height of a sticky section's header, written on the root. */
-export const HEADER_SIZE_PROPERTY = '--slotted-section-header-size';
-
 export function Section({
   children,
   className,

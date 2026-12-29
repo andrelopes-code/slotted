@@ -37,6 +37,10 @@ export interface SavedViewApply {
   readonly request: SavedViewsRequest;
 }
 
+/**
+ * Numbers the ids of a saved views; the family injects it, and an application
+ * has no use for it.
+ */
 @Injectable({ providedIn: 'root' })
 export class SlSavedViewsIdFactory {
   private count = 0;

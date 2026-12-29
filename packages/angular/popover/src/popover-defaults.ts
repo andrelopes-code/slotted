@@ -103,6 +103,10 @@ export const POPOVER_FALLBACK: PopoverDefaults = {
   width: 'auto',
 };
 
+/**
+ * The injection token that holds the defaults of every popover; set them with
+ * `providePopoverDefaults`.
+ */
 export const POPOVER_DEFAULTS = new InjectionToken<PopoverDefaults>('slotted popover defaults', {
   providedIn: 'root',
   factory: () => POPOVER_FALLBACK,

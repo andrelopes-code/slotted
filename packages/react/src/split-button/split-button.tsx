@@ -15,6 +15,7 @@ import type {
 
 const SplitButtonContext = createContext<SplitButtonContextValue | null>(null);
 
+/** The state of the split button around this component, for a part of your own. */
 export function useSplitButton(): SplitButtonContextValue {
   const context = useContext(SplitButtonContext);
   if (context === null) {

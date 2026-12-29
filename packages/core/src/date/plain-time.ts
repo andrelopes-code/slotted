@@ -34,10 +34,15 @@ export interface TimeStep {
 /** How much of a time is written. The picker's own axis, and the field's. */
 export type TimeGranularity = 'hour' | 'minute' | 'second';
 
+/** The seconds in a day: 86400. */
 export const SECONDS_PER_DAY = 86_400;
 /** `HH:mm` or `HH:mm:ss`, and nothing after it. A fraction is refused. */
 const ISO_TIME = /^(\d{2}):(\d{2})(?::(\d{2}))?$/;
 
+/**
+ * Whether a value from outside has the shape of a `PlainTime`: integers for
+ * hour, minute and second, whose range it does not check.
+ */
 export function isPlainTime(value: unknown): value is PlainTime {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Partial<PlainTime>;
@@ -66,15 +71,18 @@ export function plainTime(hour: number, minute = 0, second = 0): PlainTime {
   return { hour, minute, second };
 }
 
+/** The seconds from `b` to `a`, to order times in `sort`: negative when `a` is earlier. */
 export function compareTime(a: PlainTime, b: PlainTime): number {
   return secondsOfDay(a) - secondsOfDay(b);
 }
 
+/** Whether two times are the same second of the day; two `null` are the same. */
 export function isSameTime(a: PlainTime | null, b: PlainTime | null): boolean {
   if (a === null || b === null) return a === b;
   return compareTime(a, b) === 0;
 }
 
+/** The seconds from midnight to a time. */
 export function secondsOfDay(time: PlainTime): number {
   return time.hour * 3600 + time.minute * 60 + time.second;
 }
@@ -101,6 +109,7 @@ export function addSeconds(time: PlainTime, seconds: number): TimeStep {
   return { time: timeOfSeconds(total), days: Math.floor(total / SECONDS_PER_DAY) };
 }
 
+/** The time itself, or the bound it is beyond. */
 export function clampTime(
   time: PlainTime,
   min: PlainTime | undefined,
@@ -111,6 +120,7 @@ export function clampTime(
   return time;
 }
 
+/** Whether a time is between two bounds, both included; a missing bound is open. */
 export function isTimeInRange(
   time: PlainTime,
   min: PlainTime | undefined,

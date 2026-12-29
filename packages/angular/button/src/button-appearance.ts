@@ -21,6 +21,10 @@ export function stateAttribute(active: boolean) {
   return active ? '' : null;
 }
 
+/**
+ * Stops a click from acting and from reaching any other listener, for a control
+ * that is disabled but focusable.
+ */
 export function blockActivation(event: Event) {
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -143,6 +147,10 @@ export interface ButtonWait {
   readonly hasStart: Signal<boolean>;
 }
 
+/**
+ * The loading state a button shares with its icon slots; the family provides
+ * it, and an application has no use for it.
+ */
 export const BUTTON_WAIT = new InjectionToken<ButtonWait>('slotted button wait');
 
 /**
@@ -183,6 +191,10 @@ export class SlButtonStart {
   protected readonly drawsRing = computed(() => this.wait?.waiting() ?? false);
 }
 
+/**
+ * The icon after the label of a button, which the loading ring replaces when
+ * there is none before it.
+ */
 @Component({
   selector: '[slButtonEnd]',
   standalone: true,

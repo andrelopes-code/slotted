@@ -55,6 +55,10 @@ export interface SlotGroup {
   readonly options: readonly TimeOption[];
 }
 
+/**
+ * The hours, minutes and seconds a clock offers under a step, two bounds and
+ * the times that are unavailable.
+ */
 export function clockModel(rules: ClockRules): ClockModel {
   const accepted = (at: number) => {
     const time = timeOfSeconds(at);
@@ -147,6 +151,7 @@ export function clockColumns(count: number): 4 | 6 | 10 {
   return count <= 12 ? 6 : 10;
 }
 
+/** The part of the day an hour is in: 0 night, 1 morning, 2 afternoon, 3 evening. */
 export function dayPeriod(hour: number): ClockPeriod {
   return Math.floor(hour / 6) as ClockPeriod;
 }

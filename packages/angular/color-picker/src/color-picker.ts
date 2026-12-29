@@ -312,6 +312,7 @@ export class SlColorPicker implements ControlValueAccessor {
   readonly defaultValue = input<string | undefined>(undefined);
   /** The notation the value is written in. */
   readonly format = input<ColorFormat | undefined>(undefined);
+  /** The notation the value starts in, when the application does not own it. */
   readonly defaultFormat = input<ColorFormat | undefined>(undefined);
   readonly alpha = input(true, { transform: booleanAttribute });
   readonly presets = input<readonly string[] | undefined>(undefined);

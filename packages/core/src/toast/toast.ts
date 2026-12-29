@@ -193,7 +193,9 @@ export interface ToastStore<Data> {
   destroy: () => void;
 }
 
+/** How many toasts are on screen at once when nothing states `limit`: 3. */
 export const DEFAULT_TOAST_LIMIT = 3;
+/** The milliseconds a toast stays when nothing states `duration`: 5000. */
 export const DEFAULT_TOAST_DURATION = 5000;
 
 let sequence = 0;
@@ -217,6 +219,7 @@ interface Clock {
   handle: ReturnType<typeof setTimeout> | null;
 }
 
+/** Holds the queue of a toast region: adds, updates and removes messages, and times each one. */
 export function createToastStore<Data = unknown>(
   options: ToastStoreOptions<Data> = {},
 ): ToastStore<Data> {

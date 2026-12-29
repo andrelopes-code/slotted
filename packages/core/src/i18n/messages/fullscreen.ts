@@ -16,6 +16,10 @@ export const en: FullscreenMessages = {
   exited: 'Exited full screen',
 };
 
+/**
+ * The words `fullscreen` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const fullscreenMessages: MessageFamily<'fullscreen', FullscreenMessages> = {
   name: 'fullscreen',
   base: en,

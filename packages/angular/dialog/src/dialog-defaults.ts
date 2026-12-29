@@ -138,6 +138,10 @@ const FALLBACK: DialogDefaults = {
   surface: 'panel',
 };
 
+/**
+ * The injection token that holds the defaults of every dialog; set them with
+ * `provideDialogDefaults`.
+ */
 export const DIALOG_DEFAULTS = new InjectionToken<DialogDefaults>('slotted dialog defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

@@ -12,6 +12,10 @@ export const en: DetailPanelMessages = {
   loading: 'Loading the record',
 };
 
+/**
+ * The words `detail-panel` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const detailPanelMessages: MessageFamily<'detailPanel', DetailPanelMessages> = {
   name: 'detailPanel',
   base: en,

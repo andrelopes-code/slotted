@@ -106,6 +106,7 @@ interface Row {
  */
 @Directive({ selector: '[slSavedViewsPart]', standalone: true })
 export class SlSavedViewsPart {
+  /** The name to write in `data-part`. */
   readonly slSavedViewsPart = input.required<string>();
 
   constructor() {
@@ -680,17 +681,17 @@ export class SlSavedViews {
     this.focusAfterRender({ id: state.views[index - 1]?.id ?? BUILT_IN_VIEW_ID, part: 'apply' });
   }
 
+  /** The name sheet closes as the form is cancelled: by Escape, the scrim, the hand or the way back. */
+  protected onNameSheetRequest(request: DialogChangeRequest) {
+    if (!request.value) this.cancelEditing();
+  }
+
   /**
    * The dismissable layer asks in the capture phase. The popover's own move is
    * always refused here and replayed as this family's request, so the layer
    * follows one open state; a form open inside is cancelled first and the
    * close is refused.
    */
-  /** The name sheet closes as the form is cancelled: by Escape, the scrim, the hand or the way back. */
-  protected onNameSheetRequest(request: DialogChangeRequest) {
-    if (!request.value) this.cancelEditing();
-  }
-
   protected onLayerRequest(request: ChangeRequest<boolean>) {
     request.cancel();
     if (!request.value && request.reason === 'escape' && this.editing() !== null) {

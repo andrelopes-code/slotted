@@ -37,6 +37,10 @@ function rootI18n(): SlottedI18n {
   return { locale, catalogs, resolve, translator };
 }
 
+/**
+ * The injection token that holds the language in force; set it with
+ * `provideSlotted` and read it with `injectMessages` or `injectLocale`.
+ */
 export const SL_I18N = new InjectionToken<SlottedI18n>('slotted i18n', {
   providedIn: 'root',
   factory: rootI18n,

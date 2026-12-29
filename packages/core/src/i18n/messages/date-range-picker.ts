@@ -93,6 +93,10 @@ export const en: DateRangePickerMessages = {
   },
 };
 
+/**
+ * The words `date-range-picker` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const dateRangePickerMessages: MessageFamily<'dateRangePicker', DateRangePickerMessages> = {
   name: 'dateRangePicker',
   base: en,

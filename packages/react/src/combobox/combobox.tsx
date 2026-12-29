@@ -132,6 +132,7 @@ export interface ComboboxContextValue {
 
 const ComboboxContext = createContext<ComboboxContextValue | undefined>(undefined);
 
+/** The state and the actions of the combobox around this component, for a part of your own. */
 export function useCombobox(): ComboboxContextValue {
   const context = useContext(ComboboxContext);
   if (context === undefined) {

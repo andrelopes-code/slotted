@@ -50,10 +50,12 @@ export function parseISOYearMonth(text: string): PlainYearMonth | null {
   }
 }
 
+/** Orders two months for `sort`: negative when `a` is earlier, 0 on the same month. */
 export function compareYearMonth(a: PlainYearMonth, b: PlainYearMonth): number {
   return a.year !== b.year ? a.year - b.year : a.month - b.month;
 }
 
+/** Whether two values are the same month; two `null` are the same. */
 export function isSameYearMonth(
   a: PlainYearMonth | null | undefined,
   b: PlainYearMonth | null | undefined,
@@ -62,6 +64,7 @@ export function isSameYearMonth(
   return compareYearMonth(a, b) === 0;
 }
 
+/** Whether a month is between two bounds, both included; a missing bound is open. */
 export function isYearMonthInRange(
   value: PlainYearMonth,
   min: PlainYearMonth | undefined,

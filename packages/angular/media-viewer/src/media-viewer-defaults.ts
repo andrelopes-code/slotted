@@ -35,6 +35,10 @@ export interface MediaViewerDefaults {
 
 const FALLBACK: MediaViewerDefaults = { minZoom: 1, maxZoom: 4, zoomStep: 0.25, loop: false };
 
+/**
+ * The injection token that holds the defaults of every media viewer; set them
+ * with `provideMediaViewerDefaults`.
+ */
 export const MEDIA_VIEWER_DEFAULTS = new InjectionToken<MediaViewerDefaults>(
   'slotted media-viewer defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -53,6 +57,10 @@ export function provideMediaViewerDefaults(defaults: Partial<MediaViewerDefaults
   };
 }
 
+/**
+ * Reads the defaults `provideMediaViewerDefaults` set at this injector, for a
+ * component that wraps a media viewer.
+ */
 export function injectMediaViewerDefaults(): MediaViewerDefaults {
   return inject(MEDIA_VIEWER_DEFAULTS);
 }

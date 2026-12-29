@@ -20,6 +20,10 @@ export const en: ComboboxMessages = {
   trigger: 'Show options',
 };
 
+/**
+ * The words `combobox` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const comboboxMessages: MessageFamily<'combobox', ComboboxMessages> = {
   name: 'combobox',
   base: en,

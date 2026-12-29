@@ -60,6 +60,10 @@ export const en: MediaViewerMessages = {
   announce: '{name}, {index} of {count}',
 };
 
+/**
+ * The words `media-viewer` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const mediaViewerMessages: MessageFamily<'mediaViewer', MediaViewerMessages> = {
   name: 'mediaViewer',
   base: en,

@@ -498,8 +498,7 @@ export class SlAppShell {
      *
      * No surveyed implementation inerts anything: Vaadin and PatternFly draw
      * the veil and leave what is under it operable.
-     */
-    /**
+     *
      * One layer per region, and the same three modules for both: the pane's
      * layer is the navigation's with the region, the trigger and the request
      * swapped. `@slotted/core/dismissable-layer` keeps one stack, so with both
@@ -931,15 +930,25 @@ export class SlAppShellProgress {
   protected readonly defaults = injectProgressIndicatorDefaults();
 
   readonly loading = input(true, { transform: booleanAttribute });
+  /** How much is done; without it the bar shows that the end is unknown. */
   readonly value = input<number | null | undefined>(undefined);
+  /** The value at which the bar is empty, 0 by default. */
   readonly min = input<number | undefined>(undefined);
+  /** The value at which the bar is full, 100 by default. */
   readonly max = input<number | undefined>(undefined);
+  /** How much is loaded ahead of `value`, drawn behind it. */
   readonly buffer = input<number | null | undefined>(undefined);
+  /** What a screen reader says in place of the percentage. */
   readonly valueText = input<string | undefined>(undefined);
+  /** What a screen reader calls the bar; the language in force names it by default. */
   readonly label = input<string | undefined>(undefined);
+  /** The color of the bar. */
   readonly tone = input<ProgressTone | undefined>(undefined);
+  /** The thickness of the bar, `sm` by default. */
   readonly size = input<ProgressSize | undefined>(undefined);
+  /** The milliseconds a wait lasts before the bar appears, 200 by default. */
   readonly delay = input<number | undefined>(undefined);
+  /** The milliseconds the bar stays once it appeared, 400 by default. */
   readonly minDuration = input<number | undefined>(undefined);
   /** The bar was painted and has been withdrawn. */
   readonly withdraw = output<void>();

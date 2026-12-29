@@ -30,6 +30,10 @@ export const en: CarouselMessages = {
   viewport: 'Slides',
 };
 
+/**
+ * The words `carousel` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const carouselMessages: MessageFamily<'carousel', CarouselMessages> = {
   name: 'carousel',
   base: en,

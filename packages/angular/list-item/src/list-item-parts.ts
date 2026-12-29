@@ -73,12 +73,6 @@ export class SlListItemDescription {
 }
 
 /**
- * Trailing metadata that is part of what the row says — a timestamp, a count, a
- * `slBadge`. It is inside the box, so it is part of the row's own name for a
- * reader and part of its target for a pointer. Anything that acts is
- * `slListItemActions`.
- */
-/**
  * The row's second line, under the title and the end together: a status
  * sentence that would wrap in the title's column keeps one line across the
  * row. It is a direct child of the box, beside `slListItemBody` and
@@ -96,6 +90,14 @@ export class SlListItemMeta {
   }
 }
 
+/**
+ * What stands at the end of a list item, such as a date, a count or an amount.
+ *
+ * Trailing metadata that is part of what the row says — a timestamp, a count, a
+ * `slBadge`. It is inside the box, so it is part of the row's own name for a
+ * reader and part of its target for a pointer. Anything that acts is
+ * `slListItemActions`.
+ */
 @Directive({
   selector: '[slListItemEnd]',
   standalone: true,
@@ -104,13 +106,6 @@ export class SlListItemMeta {
 })
 export class SlListItemEnd {}
 
-/**
- * Independent targets, and a **sibling** of the box rather than its child.
- * Interactive content may not nest inside `a` or `button`, so a row that
- * navigates and also deletes has to put its two controls side by side. Every
- * surveyed implementation lets a consumer nest them instead and produces HTML
- * no browser can make focusable.
- */
 /**
  * A leading control, a **sibling** of the box before it, for the reason
  * `slListItemActions` is one at the end: a row whose box is a link or a button
@@ -125,6 +120,15 @@ export class SlListItemEnd {}
 })
 export class SlListItemSelect {}
 
+/**
+ * The buttons at the end of a list item, outside the link or the button the item is.
+ *
+ * Independent targets, and a **sibling** of the box rather than its child.
+ * Interactive content may not nest inside `a` or `button`, so a row that
+ * navigates and also deletes has to put its two controls side by side. Every
+ * surveyed implementation lets a consumer nest them instead and produces HTML
+ * no browser can make focusable.
+ */
 @Directive({
   selector: '[slListItemActions]',
   standalone: true,

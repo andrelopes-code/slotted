@@ -39,6 +39,10 @@ const FALLBACK: SliderDefaults = {
   valueLabel: 'auto',
 };
 
+/**
+ * The injection token that holds the defaults of every slider; set them with
+ * `provideSliderDefaults`.
+ */
 export const SLIDER_DEFAULTS = new InjectionToken<SliderDefaults>('slotted slider defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

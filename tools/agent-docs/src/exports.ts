@@ -10,7 +10,6 @@ export const EXPORTS_TEXT = {
   props: 'Other props',
   exports: 'Other exports',
   header: ['Name', 'Type', 'Applies to', 'Description'],
-  undescribed: 'Exported without a description',
   types: 'Types',
 } as const;
 
@@ -59,16 +58,13 @@ export function unlistedProps(input: FamilyInput): string[] {
 export function unlistedExports(input: FamilyInput): string[] {
   const { exports } = namesOf(input);
   const missing = values(input).filter(({ name }) => !exports.has(name));
-  const described = missing.filter(({ summary }) => summary !== '');
-  const undescribed = missing.filter(({ summary }) => summary === '');
   const types = (input.exports ?? []).filter(({ isType, name }) => isType && !exports.has(name));
   if (missing.length === 0 && types.length === 0) return [];
 
   return [
     `## ${EXPORTS_TEXT.exports}`,
     '',
-    ...(described.length === 0 ? [] : [...described.map(exportLine), '']),
-    ...nameLine(EXPORTS_TEXT.undescribed, undescribed),
+    ...(missing.length === 0 ? [] : [...missing.map(exportLine), '']),
     ...typesLine(types),
   ];
 }
@@ -80,8 +76,10 @@ export function exportLine({ signature, selector, summary }: PackageExport): str
   return `- ${code(signature)}${directive}${summary === '' ? '' : ` — ${summary}`}`;
 }
 
-export function typesLine(types: readonly PackageExport[]): string[] {
-  return nameLine(EXPORTS_TEXT.types, types);
+function typesLine(types: readonly PackageExport[]): string[] {
+  return types.length === 0
+    ? []
+    : [`${EXPORTS_TEXT.types}: ${types.map(({ name }) => code(name)).join(', ')}.`, ''];
 }
 
 function values(input: FamilyInput): readonly PackageExport[] {
@@ -142,10 +140,4 @@ function sharedProps(rows: readonly PropRow[]): string[] {
     ({ from, owner, props }) =>
       `Props of [${from}](./${from}.md) on ${code(owner)}: ${props.map(code).join(', ')}.`,
   );
-}
-
-function nameLine(label: string, exports: readonly PackageExport[]): string[] {
-  return exports.length === 0
-    ? []
-    : [`${label}: ${exports.map(({ name }) => code(name)).join(', ')}.`, ''];
 }

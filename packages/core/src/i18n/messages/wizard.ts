@@ -44,4 +44,8 @@ export const en: WizardMessages = {
   submitFailed: 'The submission did not go through',
 };
 
+/**
+ * The words `wizard` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const wizardMessages: MessageFamily<'wizard', WizardMessages> = { name: 'wizard', base: en };

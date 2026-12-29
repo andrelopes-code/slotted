@@ -625,6 +625,7 @@ const LAYER_TEMPLATE = `
     </div>
   }`;
 
+/** A modal dialog, which holds the focus until the reader answers or closes it. */
 @Component({
   selector: 'sl-dialog',
   standalone: true,

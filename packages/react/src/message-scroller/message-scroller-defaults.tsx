@@ -14,6 +14,10 @@ const FALLBACK: MessageScrollerDefaults = {
 
 const DefaultsContext = createContext<MessageScrollerDefaults>(FALLBACK);
 
+/**
+ * Reads the defaults `MessageScrollerDefaultsProvider` set for this part of the
+ * page, for a component that wraps a message scroller.
+ */
 export function useMessageScrollerDefaults(): MessageScrollerDefaults {
   return useContext(DefaultsContext);
 }

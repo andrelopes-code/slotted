@@ -47,6 +47,10 @@ export const TOP_NAVIGATION_COLLAPSE_AT: Readonly<Record<TopNavigationPriority, 
   medium: COMPACT_BELOW,
 };
 
+/**
+ * The injection token that holds the defaults of every top navigation; set them
+ * with `provideTopNavigationDefaults`.
+ */
 export const TOP_NAVIGATION_DEFAULTS = new InjectionToken<TopNavigationDefaults>(
   'slotted top-navigation defaults',
   { providedIn: 'root', factory: () => TOP_NAVIGATION_FALLBACK },

@@ -27,4 +27,8 @@ export const en: SelectMessages = {
   summary: '{count} selected',
 };
 
+/**
+ * The words `select` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const selectMessages: MessageFamily<'select', SelectMessages> = { name: 'select', base: en };

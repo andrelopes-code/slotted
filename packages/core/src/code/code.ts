@@ -30,6 +30,7 @@ export type CodeScope =
   | 'attribute'
   | 'constant';
 
+/** Every syntax scope a highlighter can give a token of `code-block`. */
 export const CODE_SCOPES: readonly CodeScope[] = [
   'comment',
   'keyword',
@@ -249,6 +250,7 @@ function shikiScope(token: ShikiTokenLike): CodeScope | undefined {
 
 type ShikiLines = readonly (readonly ShikiTokenLike[])[];
 
+/** Turns the tokens Shiki returns into the lines `code-block` draws. */
 export function fromShikiTokens(result: { readonly tokens: ShikiLines } | ShikiLines): CodeLine[] {
   const lines: ShikiLines = 'tokens' in result ? result.tokens : result;
   return lines.map((line) =>

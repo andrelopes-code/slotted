@@ -68,6 +68,10 @@ const FALLBACK: ImageDefaults = {
   radius: 'none',
 };
 
+/**
+ * The injection token that holds the defaults of every image; set them with
+ * `provideImageDefaults`.
+ */
 export const IMAGE_DEFAULTS = new InjectionToken<ImageDefaults>('slotted image defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

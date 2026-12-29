@@ -11,15 +11,15 @@ export type TableVariant = 'plain' | 'ruled' | 'framed';
  */
 export type TableEdges = 'inset' | 'flush';
 
+/** The lines beside rows that fold their children, or `false` for none. */
+export type TableGuides = boolean | 'branch';
+/** Whether the room of an expander leads the marks of a table where no row folds. */
+export type TableExpanderRoom = 'auto' | 'always';
 /**
  * Whether the browser sizes the columns from their content or from what the
  * table states. `fixed` is what makes a stated width hold and a truncated cell
  * truncate at all.
  */
-/** The lines beside rows that fold their children, or `false` for none. */
-export type TableGuides = boolean | 'branch';
-/** Whether the room of an expander leads the marks of a table where no row folds. */
-export type TableExpanderRoom = 'auto' | 'always';
 export type TableLayout = 'auto' | 'fixed';
 
 export type TableSelectionMode = 'none' | 'single' | 'multiple';
@@ -85,6 +85,10 @@ const FALLBACK: TableDefaults = {
   variant: 'ruled',
 };
 
+/**
+ * The injection token that holds the defaults of every table; set them with
+ * `provideTableDefaults`.
+ */
 export const TABLE_DEFAULTS = new InjectionToken<TableDefaults>('slotted table defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,
@@ -108,6 +112,10 @@ export function provideTableDefaults(defaults: Partial<TableDefaults>) {
   };
 }
 
+/**
+ * Reads the defaults `provideTableDefaults` set at this injector, for a
+ * component that wraps a table.
+ */
 export function injectTableDefaults(): TableDefaults {
   return inject(TABLE_DEFAULTS);
 }

@@ -79,6 +79,7 @@ export interface CascaderDataProps<T> {
   getParent?: ((node: T) => string | null | undefined) | undefined;
   /** A branch whose children have not arrived says so, which is what lazy loading needs. */
   hasChildren?: ((node: T) => boolean) | undefined;
+  /** How many children a branch has, shown beside its name; `undefined` shows none. */
   getChildrenCount?: ((node: T) => number | undefined) | undefined;
   isNodeDisabled?: ((node: T) => boolean) | undefined;
   /** The children of this branch are on their way. */
@@ -87,6 +88,7 @@ export interface CascaderDataProps<T> {
   isNodeFailed?: ((node: T) => boolean) | undefined;
   /** The roots are on their way: the first level waits as rows. */
   loading?: boolean | undefined;
+  /** A second line under the name of a node. */
   getDescription?: ((node: T) => ReactNode) | undefined;
   /** The leading picture of a node, which the consumer owns. */
   renderIcon?: ((node: T) => ReactNode) | undefined;
@@ -177,6 +179,7 @@ export interface CascaderProps<T = unknown>
 
   /** Submits one hidden input per emitted key. */
   name?: string | undefined;
+  /** The id of the form the hidden inputs submit with, when the control stands outside it. */
   form?: string | undefined;
 
   'aria-label'?: string | undefined;

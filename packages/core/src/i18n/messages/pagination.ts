@@ -27,6 +27,10 @@ export const en: PaginationMessages = {
   summary: 'Page {page} of {pages}',
 };
 
+/**
+ * The words `pagination` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const paginationMessages: MessageFamily<'pagination', PaginationMessages> = {
   name: 'pagination',
   base: en,

@@ -89,13 +89,13 @@ function readExport(
     exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
   const summary = summaryOf(symbol, checker);
   const isType = (symbol.flags & ts.SymbolFlags.Value) === 0;
-  const declaration = symbol.valueDeclaration;
-  if (isType || declaration === undefined)
-    return { name, signature: name, summary, isType, props: [] };
+  const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
+  if (declaration === undefined) return { name, signature: name, summary, isType, props: [] };
+  if (isType)
+    return { name, signature: signatureOf(name, declaration), summary, isType, props: [] };
 
   if (ts.isClassDeclaration(declaration)) {
-    const metadata = directiveOf(declaration);
-    const members = checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(symbol));
+    const metadata = metadataOf(declaration);
 
     return {
       name,
@@ -103,10 +103,8 @@ function readExport(
       ...(metadata?.selector === undefined ? {} : { selector: metadata.selector }),
       summary,
       isType,
-      props: (metadata?.inputs ?? []).flatMap(({ member, alias }) =>
-        members
-          .filter((each) => each.name === member)
-          .map((input) => propOf(input, alias, checker, declaration, packageDir)),
+      props: [...inputsOf(declaration, checker)].map(([alias, input]) =>
+        propOf(input, alias, checker, declaration, packageDir),
       ),
     };
   }
@@ -131,32 +129,98 @@ function summaryOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
   return SENTENCE.exec(text)?.[0] ?? text;
 }
 
-/** The selector and the inputs the Angular compiler wrote into a class's declaration. */
-function directiveOf(
+/**
+ * Every input an application can bind on a directive, by the name it binds: the
+ * ones the class inherits, its own, and the ones its host directives expose.
+ */
+function inputsOf(
   declaration: ts.ClassDeclaration,
-): { selector?: string; inputs: { member: string; alias: string }[] } | undefined {
+  checker: ts.TypeChecker,
+): Map<string, ts.Symbol> {
+  const [base] =
+    declaration.heritageClauses?.find(({ token }) => token === ts.SyntaxKind.ExtendsKeyword)
+      ?.types ?? [];
+  const parent = base && classOf(checker.getTypeAtLocation(base));
+  const inputs = parent === undefined ? new Map<string, ts.Symbol>() : inputsOf(parent, checker);
+
+  const metadata = metadataOf(declaration);
+  const type = checker.getTypeAtLocation(declaration);
+  for (const { member, alias } of metadata?.inputs ?? []) {
+    const input = type.getProperty(member);
+    if (input !== undefined) inputs.set(alias, input);
+  }
+
+  for (const { directive, exposed } of metadata?.hosts ?? []) {
+    const host = classOf(
+      checker.getTypeAtLocation(directive.exprName).getConstructSignatures()[0]?.getReturnType(),
+    );
+    const own = host === undefined ? undefined : inputsOf(host, checker);
+    for (const [name, alias] of exposed) {
+      const input = own?.get(name);
+      if (input !== undefined) inputs.set(alias, input);
+    }
+  }
+
+  return inputs;
+}
+
+function classOf(type: ts.Type | undefined): ts.ClassDeclaration | undefined {
+  const declaration = type?.getSymbol()?.valueDeclaration;
+
+  return declaration !== undefined && ts.isClassDeclaration(declaration) ? declaration : undefined;
+}
+
+interface DirectiveMetadata {
+  selector?: string;
+  inputs: { member: string; alias: string }[];
+  /** The host directives, each with the inputs it exposes: its name for one, and the public name. */
+  hosts: { directive: ts.TypeQueryNode; exposed: [string, string][] }[];
+}
+
+/** What the Angular compiler wrote about a directive into the declaration of its class. */
+function metadataOf(declaration: ts.ClassDeclaration): DirectiveMetadata | undefined {
   for (const { type } of declaration.members.filter(ts.isPropertyDeclaration)) {
     if (type === undefined || !ts.isTypeReferenceNode(type)) continue;
     if (!/(?:Directive|Component)Declaration$/.test(type.typeName.getText())) continue;
 
-    const [, selector, , inputs] = type.typeArguments ?? [];
-    const members: readonly ts.TypeElement[] =
-      inputs !== undefined && ts.isTypeLiteralNode(inputs) ? inputs.members : [];
+    const { 1: selector, 3: inputs, 8: hosts } = type.typeArguments ?? [];
 
     return {
       ...(selector !== undefined && ts.isLiteralTypeNode(selector)
         ? { selector: unquoted(selector.getText()) }
         : {}),
-      inputs: members.filter(ts.isPropertySignature).map((input) => {
-        const member = unquoted(input.name.getText());
-        const alias = /"?alias"?: "([^"]+)"/.exec(input.type?.getText() ?? '')?.[1];
+      inputs: fieldsOf(inputs).map(([member, value]) => ({
+        member,
+        alias: /"?alias"?: "([^"]+)"/.exec(value.getText())?.[1] ?? member,
+      })),
+      hosts: (hosts !== undefined && ts.isTupleTypeNode(hosts) ? hosts.elements : []).flatMap(
+        (host) => {
+          const { directive, inputs: exposed } = Object.fromEntries(fieldsOf(host));
 
-        return { member, alias: alias ?? member };
-      }),
+          return directive !== undefined && ts.isTypeQueryNode(directive)
+            ? [{ directive, exposed: fieldsOf(exposed).map(pairOf) }]
+            : [];
+        },
+      ),
     };
   }
 
   return undefined;
+}
+
+function pairOf([name, value]: [string, ts.TypeNode]): [string, string] {
+  return [name, unquoted(value.getText())];
+}
+
+/** The fields of an object type, by name. */
+function fieldsOf(type: ts.TypeNode | undefined): [string, ts.TypeNode][] {
+  if (type === undefined || !ts.isTypeLiteralNode(type)) return [];
+
+  return type.members
+    .filter(ts.isPropertySignature)
+    .flatMap((field) =>
+      field.type === undefined ? [] : [[unquoted(field.name.getText()), field.type]],
+    );
 }
 
 /** The props a React component declares in a Slotted package, or nothing when it is no component. */
@@ -232,7 +296,10 @@ function familyOf(declaration: ts.Declaration | undefined, packageDir: string): 
 function signatureOf(name: string, declaration: ts.Declaration): string {
   const text = declaration.getText();
   const start = (declaration as ts.NamedDeclaration).name?.getStart() ?? declaration.getStart();
-  const signature = text.slice(start - declaration.getStart()).replace(/;$/, '');
+  const signature = text
+    .slice(start - declaration.getStart())
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/;$/, '');
 
   return withoutImports(oneLine(signature)) || name;
 }

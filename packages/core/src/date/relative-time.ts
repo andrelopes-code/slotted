@@ -58,6 +58,10 @@ const UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number, number])[]
   ['year', 365 * DAY, Infinity],
 ];
 
+/**
+ * Writes how far an instant is from now, such as "3 hours ago", in one locale;
+ * `null` for a value that is no instant.
+ */
 export function formatRelativeTime(request: RelativeTimeRequest): RelativeTimeDisplay | null {
   const instant = instantOf(request.value);
 

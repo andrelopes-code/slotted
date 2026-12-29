@@ -184,16 +184,16 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithRef<'header'>, '
    */
   loading?: boolean | undefined;
   /**
-   * Words laid over the catalog of the language in force, key by key: the
-   * toggle, the pin and the header area's name. A native `aria-label` on a
-   * part still wins.
-   */
-  /**
    * Stuck, the chrome is the theme's material — `--slotted-surface-material`
    * behind `--slotted-material-backdrop` — in every variant; at rest each
    * variant keeps its ground. Defaults to the provider, then `false`.
    */
   material?: boolean | undefined;
+  /**
+   * Words laid over the catalog of the language in force, key by key: the
+   * toggle, the pin and the header area's name. A native `aria-label` on a
+   * part still wins.
+   */
   messages?: PartialMessages<PageHeaderMessages> | undefined;
   /** Called before the header area moves, with the request that carries the reason. */
   onExpandedChange?: ((expanded: boolean, request: PageHeaderChangeRequest) => void) | undefined;

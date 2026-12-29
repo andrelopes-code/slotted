@@ -47,6 +47,10 @@ const FALLBACK: PromptComposerDefaults = {
   emphasis: 'none',
 };
 
+/**
+ * The injection token that holds the defaults of every prompt composer; set
+ * them with `providePromptComposerDefaults`.
+ */
 export const PROMPT_COMPOSER_DEFAULTS = new InjectionToken<PromptComposerDefaults>(
   'slotted prompt composer defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -69,6 +73,10 @@ export function providePromptComposerDefaults(defaults: Partial<PromptComposerDe
   };
 }
 
+/**
+ * Reads the defaults `providePromptComposerDefaults` set at this injector, for
+ * a component that wraps a prompt composer.
+ */
 export function injectPromptComposerDefaults(): PromptComposerDefaults {
   return inject(PROMPT_COMPOSER_DEFAULTS);
 }

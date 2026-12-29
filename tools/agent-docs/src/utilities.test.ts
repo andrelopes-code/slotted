@@ -22,7 +22,13 @@ describe('renderUtilities', () => {
           props: [],
         },
         { name: 'LIMIT', signature: 'LIMIT = 99', summary: '', isType: false, props: [] },
-        { name: 'CountOptions', signature: 'CountOptions', summary: '', isType: true, props: [] },
+        {
+          name: 'CountOptions',
+          signature: 'CountOptions { max?: number; }',
+          summary: '',
+          isType: true,
+          props: [],
+        },
       ],
     ],
   ]);
@@ -52,10 +58,29 @@ describe('renderUtilities', () => {
         '- `formatCount(count: number): string` — Writes a count.',
         '- `LIMIT = 99`',
         '',
-        'Types: `CountOptions`.',
+        '## Types',
+        '',
+        '- `CountOptions { max?: number; }`',
         '',
       ].join('\n'),
     );
+  });
+
+  it('moves the types of a module that exceeds the budget to a page of their own', () => {
+    const types = Array.from({ length: 400 }, (_, i) => ({
+      name: `Count${i}`,
+      signature: `Count${i} { value: number; max?: number; label?: string; locale?: string; }`,
+      summary: '',
+      isType: true,
+      props: [],
+    }));
+    const split = renderUtilities(catalog, new Map([['@slotted/core/count', types]]));
+
+    expect(split.get('core-count.md')).toContain(
+      'Types: [core-count.types.md](./core-count.types.md).',
+    );
+    expect(split.get('core-count.md')).not.toContain('Count7 {');
+    expect(split.get('core-count.types.md')).toContain('- `Count7 { value: number;');
   });
 
   it('indexes the modules the binding has, by task, and no group without one', () => {
@@ -87,10 +112,10 @@ describe.each(['react', 'angular'] as const)('the utilities of %s', (binding) =>
   it('name every export of their module', () => {
     const files = renderUtilities(loadUtilities(root), surface);
     const pages = [...surface].map(([specifier, exports]) => {
-      const page =
-        files.get(`${specifier.slice('@slotted/'.length).replaceAll('/', '-')}.md`) ?? '';
+      const name = specifier.slice('@slotted/'.length).replaceAll('/', '-');
+      const page = `${files.get(`${name}.md`)}${files.get(`${name}.types.md`)}`;
 
-      return exports.filter(({ name }) => !page.includes(name)).map(({ name }) => name);
+      return exports.filter((each) => !page.includes(each.name)).map((each) => each.name);
     });
 
     expect(pages.flat()).toEqual([]);

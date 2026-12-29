@@ -82,6 +82,7 @@ export function StatCardComparison({ children, render, ...nativeProps }: StatCar
   return render === undefined ? <p {...props} /> : render(props);
 }
 
+/** The period a stat card compares with, such as "last month". */
 export function StatCardPeriod({ render, ...nativeProps }: StatCardPeriodProps) {
   const props = keyedProps({ ...nativeProps, 'data-part': 'period' });
   return render === undefined ? <span {...props} /> : render(props);

@@ -136,6 +136,10 @@ export const SELECT_FALLBACK: SelectDefaults = {
   width: 'content',
 };
 
+/**
+ * The injection token that holds the defaults of every select; set them with
+ * `provideSelectDefaults`.
+ */
 export const SELECT_DEFAULTS = new InjectionToken<SelectDefaults>('SELECT_DEFAULTS', {
   providedIn: 'root',
   factory: () => SELECT_FALLBACK,
@@ -158,6 +162,10 @@ export function provideSelectDefaults(defaults: Partial<SelectDefaults>): Provid
   };
 }
 
+/**
+ * Reads the defaults `provideSelectDefaults` set at this injector, for a
+ * component that wraps a select.
+ */
 export function injectSelectDefaults(): SelectDefaults {
   return inject(SELECT_DEFAULTS);
 }

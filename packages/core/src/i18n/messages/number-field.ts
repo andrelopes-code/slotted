@@ -12,6 +12,10 @@ export const en: NumberFieldMessages = {
   increment: 'Increase',
 };
 
+/**
+ * The words `number-field` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const numberFieldMessages: MessageFamily<'numberField', NumberFieldMessages> = {
   name: 'numberField',
   base: en,

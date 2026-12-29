@@ -22,6 +22,7 @@ export interface ContainerFacts {
   readonly disabled?: boolean;
 }
 
+/** Whether two drop targets are the same place; two `null` are the same. */
 export function sameTarget(a: DropTarget | null, b: DropTarget | null): boolean {
   if (a === null || b === null) return a === b;
   if (a.kind !== b.kind || a.container !== b.container) return false;
@@ -81,8 +82,8 @@ export function containerPositions(container: ContainerFacts, drag: DragFacts): 
 
 /**
  * Where the reader will find the first item once it lands, one-based, and how
- * many items the container will then hold — the two numbers every surveyed
- * announcement says.
+ * many items the container will then hold — the two numbers an announcement
+ * says.
  */
 export function resultingPosition(
   target: DropTarget,

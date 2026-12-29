@@ -10,6 +10,10 @@ export interface SensitivePrivacy {
 /** Without a provider every value starts hidden, and there is no switch to change it. */
 const HIDDEN: SensitivePrivacy = { hidden: signal(true).asReadonly(), setHidden: () => undefined };
 
+/**
+ * The injection token that holds whether sensitive values are hidden; set it
+ * with `provideSensitivePrivacy` and read it with `injectSensitivePrivacy`.
+ */
 export const SENSITIVE_PRIVACY = new InjectionToken<SensitivePrivacy>('slotted sensitive privacy', {
   providedIn: 'root',
   factory: () => HIDDEN,

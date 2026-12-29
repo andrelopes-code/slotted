@@ -4,6 +4,10 @@ import type { PaginationDefaults, PaginationDefaultsProviderProps } from './pagi
 
 const PaginationDefaultsContext = createContext<PaginationDefaults>({});
 
+/**
+ * Reads the defaults `PaginationDefaultsProvider` set for this part of the
+ * page, for a component that wraps a pagination.
+ */
 export function usePaginationDefaults(): PaginationDefaults {
   return useContext(PaginationDefaultsContext);
 }

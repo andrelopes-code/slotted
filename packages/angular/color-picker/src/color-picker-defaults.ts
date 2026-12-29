@@ -17,6 +17,10 @@ const FALLBACK: ColorPickerDefaults = {
   size: 'md',
 };
 
+/**
+ * The injection token that holds the defaults of every color picker; set them
+ * with `provideColorPickerDefaults`.
+ */
 export const COLOR_PICKER_DEFAULTS = new InjectionToken<ColorPickerDefaults>(
   'slotted color picker defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -38,6 +42,10 @@ export function provideColorPickerDefaults(defaults: Partial<ColorPickerDefaults
   };
 }
 
+/**
+ * Reads the defaults `provideColorPickerDefaults` set at this injector, for a
+ * component that wraps a color picker.
+ */
 export function injectColorPickerDefaults(): ColorPickerDefaults {
   return inject(COLOR_PICKER_DEFAULTS);
 }

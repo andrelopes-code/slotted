@@ -103,6 +103,7 @@ export class SlTableCaption {
   readonly visuallyHidden = input(false, { transform: booleanAttribute });
 }
 
+/** The header rows of a table. */
 @Directive({
   selector: 'thead[slTableHead]',
   standalone: true,
@@ -111,6 +112,7 @@ export class SlTableCaption {
 })
 export class SlTableHead {}
 
+/** The rows of records of a table. */
 @Directive({
   selector: 'tbody[slTableBody]',
   standalone: true,
@@ -309,6 +311,7 @@ export class SlTableRow implements AfterViewInit {
 export class SlTableColumnHeader {
   /** The column's own key, which the sort descriptor names. */
   readonly column = input<string | undefined>(undefined);
+  /** Which cells the header names; `col` by default, `colgroup` for one over several columns. */
   readonly scope = input<string | undefined>(undefined);
 
   private readonly table = inject(SlTable);
@@ -348,9 +351,11 @@ export class SlTableColumnHeader {
   },
 })
 export class SlTableRowHeader {
+  /** Which cells the header names; `row` by default, `rowgroup` for one beside several rows. */
   readonly scope = input<string | undefined>(undefined);
 }
 
+/** A cell of a table, with its alignment, its number style and whether it sticks to an edge. */
 @Directive({
   selector: 'td[slTableCell]',
   standalone: true,

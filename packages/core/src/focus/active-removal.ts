@@ -28,6 +28,7 @@ interface Neighbors {
   candidates: readonly string[];
 }
 
+/** Moves the active position of a tree to a sibling or the parent when its node is removed. */
 export function createActiveRemoval(
   container: HTMLElement,
   options: ActiveRemovalOptions,

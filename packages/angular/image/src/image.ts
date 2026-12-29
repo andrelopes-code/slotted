@@ -174,7 +174,9 @@ export class SlImage {
   /** The intrinsic width, which with `height` reserves the ratio before the picture loads. */
   readonly width = input<number | string | undefined>(undefined);
   readonly height = input<number | string | undefined>(undefined);
+  /** The `crossorigin` of the picture, for one a canvas will read. */
   readonly crossOrigin = input<'anonymous' | 'use-credentials' | undefined>(undefined);
+  /** The `referrerpolicy` of the picture's request. */
   readonly referrerPolicy = input<string | undefined>(undefined);
   /**
    * The proportion the box holds before the picture arrives. Renders an

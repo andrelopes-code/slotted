@@ -64,6 +64,20 @@ const TONE_GLYPH: Record<AlertTone, GlyphName | null> = {
 export type AlertCloseReason = 'dismiss' | 'programmatic';
 
 /**
+ * A mark the page supplies instead of the tone's own. It is projected into the
+ * box the family draws, so it keeps the size, the color and the place on the
+ * message's first line that the tone's own mark would have had.
+ */
+@Directive({
+  selector: '[slAlertIcon]',
+  standalone: true,
+  exportAs: 'slAlertIcon',
+})
+export class SlAlertIcon {}
+
+/**
+ * A framed message above a page or a section: what happened, and the action that answers it.
+ *
  * A message about the page, a section, or the thing beside it.
  *
  * The directive is written on the consumer's own element, and the element it
@@ -82,18 +96,6 @@ export type AlertCloseReason = 'dismiss' | 'programmatic';
  * announce the second time the message arrived — and `data-open` is only a
  * state a consumer can style if the element is there to carry it.
  */
-/**
- * A mark the page supplies instead of the tone's own. It is projected into the
- * box the family draws, so it keeps the size, the color and the place on the
- * message's first line that the tone's own mark would have had.
- */
-@Directive({
-  selector: '[slAlertIcon]',
-  standalone: true,
-  exportAs: 'slAlertIcon',
-})
-export class SlAlertIcon {}
-
 @Component({
   selector: '[slAlert]',
   standalone: true,

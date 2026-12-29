@@ -370,12 +370,6 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
   readonly name = input<string | undefined>(undefined);
 
   /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the segments, the half that is still missing, the reason, the originating
-   * event and `cancel()`. There is no `[(value)]`, because a two-way binding
-   * has one slot and can carry none of those.
-   */
-  /**
    * The accessible name, when it is bound rather than written: a static
    * `aria-label` is read once from the host, and a family naming this field
    * from its own input — `datetime-range-picker` names its two ends — has no
@@ -383,6 +377,12 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
    */
   readonly label = input<string | undefined>(undefined);
 
+  /**
+   * One output for one transition, carrying the value, the value it replaces,
+   * the segments, the half that is still missing, the reason, the originating
+   * event and `cancel()`. There is no `[(value)]`, because a two-way binding
+   * has one slot and can carry none of those.
+   */
   readonly valueChange = output<DateTimeFieldChangeRequest>();
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

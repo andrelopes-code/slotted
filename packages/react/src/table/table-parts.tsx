@@ -125,10 +125,12 @@ export function TableCaption({ ref, visuallyHidden = false, ...props }: TableCap
   );
 }
 
+/** The header rows of a table. */
 export function TableHead({ ref, ...props }: TableHeadProps) {
   return <thead {...withSelectorKey(props, 'part', 'head')} ref={ref} />;
 }
 
+/** The rows of records of a table. */
 export function TableBody({ ref, ...props }: TableBodyProps) {
   return <tbody {...withSelectorKey(props, 'part', 'body')} ref={ref} />;
 }
@@ -349,6 +351,7 @@ export function TableRowHeader({
   );
 }
 
+/** A cell of a table, with its alignment, its number style and whether it sticks to an edge. */
 export function TableCell({
   align,
   blockAlign,

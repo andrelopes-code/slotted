@@ -49,6 +49,7 @@ export interface IndicatorHandle {
   destroy: () => void;
 }
 
+/** Moves one mark under the selected item of a row, as the line under a tab. */
 export function createIndicator(
   container: HTMLElement,
   options: IndicatorOptions,

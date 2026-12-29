@@ -25,6 +25,10 @@ const FALLBACK: RelativeTimeDefaults = {
   timeZone: undefined,
 };
 
+/**
+ * The injection token that holds the defaults of every relative time; set them
+ * with `provideRelativeTimeDefaults`.
+ */
 export const RELATIVE_TIME_DEFAULTS = new InjectionToken<RelativeTimeDefaults>(
   'slotted relative-time defaults',
   { providedIn: 'root', factory: () => FALLBACK },

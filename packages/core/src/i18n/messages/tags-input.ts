@@ -42,6 +42,10 @@ export const en: TagsInputMessages = {
   suggestions: 'Suggestions',
 };
 
+/**
+ * The words `tags-input` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const tagsInputMessages: MessageFamily<'tagsInput', TagsInputMessages> = {
   name: 'tagsInput',
   base: en,

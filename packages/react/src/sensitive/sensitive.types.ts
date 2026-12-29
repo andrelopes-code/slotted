@@ -22,7 +22,12 @@ export interface SensitiveDefaultsProviderProps extends Partial<SensitiveDefault
 export interface SensitivePrivacyProviderProps {
   /** Whether every sensitive value inside starts hidden. Passing it makes the mode controlled. */
   hidden?: boolean | undefined;
+  /**
+   * Whether the values start hidden, when the application does not own the
+   * mode; `true` by default.
+   */
   defaultHidden?: boolean | undefined;
+  /** Called when a switch asks to hide or show every value. */
   onHiddenChange?: ((hidden: boolean) => void) | undefined;
   children?: ReactNode;
 }

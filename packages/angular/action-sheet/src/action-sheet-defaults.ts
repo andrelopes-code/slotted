@@ -66,6 +66,10 @@ const FALLBACK: ActionSheetDefaults = {
   outsidePress: 'close',
 };
 
+/**
+ * The injection token that holds the defaults of every action sheet; set them
+ * with `provideActionSheetDefaults`.
+ */
 export const ACTION_SHEET_DEFAULTS = new InjectionToken<ActionSheetDefaults>(
   'slotted action sheet defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -88,6 +92,10 @@ export function provideActionSheetDefaults(defaults: Partial<ActionSheetDefaults
   };
 }
 
+/**
+ * Reads the defaults `provideActionSheetDefaults` set at this injector, for a
+ * component that wraps an action sheet.
+ */
 export function injectActionSheetDefaults(): ActionSheetDefaults {
   return inject(ACTION_SHEET_DEFAULTS);
 }

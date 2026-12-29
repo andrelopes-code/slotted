@@ -42,10 +42,12 @@ export function toISOYearWeek(value: PlainYearWeek): string {
   return `${String(value.year).padStart(4, '0')}-W${String(value.week).padStart(2, '0')}`;
 }
 
+/** Orders two weeks for `sort`: negative when `a` is earlier, 0 on the same week. */
 export function compareYearWeek(a: PlainYearWeek, b: PlainYearWeek): number {
   return a.year !== b.year ? a.year - b.year : a.week - b.week;
 }
 
+/** Whether two values are the same week; two `null` are the same. */
 export function isSameYearWeek(
   a: PlainYearWeek | null | undefined,
   b: PlainYearWeek | null | undefined,

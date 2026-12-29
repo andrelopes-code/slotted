@@ -185,11 +185,7 @@ describe('buildDocs', () => {
       const surface = readSurface(PACKAGE_DIR(root, binding));
 
       const missing = contracts.flatMap((family) => {
-        const page = ['', '.props', '.events', '.anatomy', '.exports']
-          .map((part) => join(out, `${family}${part}.md`))
-          .filter((path) => existsSync(path))
-          .map((path) => readFileSync(path, 'utf8'))
-          .join('\n');
+        const page = pageOf(out, family);
 
         return surface
           .get(`@slotted/${binding}/${family}`)!
@@ -200,6 +196,23 @@ describe('buildDocs', () => {
       expect(missing).toEqual([]);
     },
   );
+  it.each(['react', 'angular'] as const)(
+    'says what every prop of every %s family is for, on its page or on the one it links',
+    async (binding) => {
+      const { out } = await docsOf(binding);
+      const pages = new Map(contracts.map((family) => [family, pageOf(out, family)]));
+
+      const undescribed = [...pages].flatMap(([family, page]) => [
+        ...propsWithoutText(page).map((prop) => `${family}: ${prop}`),
+        ...linkedProps(page)
+          .filter(({ from, prop }) => !pages.get(from)?.includes(`\`${prop}\``))
+          .map(({ from, prop }) => `${family}: ${prop} of ${from}`),
+      ]);
+
+      expect(undescribed).toEqual([]);
+    },
+  );
+
   it('names the utilities, the foundations and the choosing guide in the index and the snippet', async () => {
     const { out } = await docsOf('react');
     const [index, snippet] = ['index.md', 'AGENTS.snippet.md'].map((file) =>
@@ -292,6 +305,28 @@ describe('the reference docs of every family', () => {
 
 /** One build of each binding, shared by the tests that only read it. */
 const built = new Map<Binding, ReturnType<typeof freshDocs>>();
+
+/** The text of a family's page and of the files it moves its long sections to. */
+function pageOf(out: string, family: string): string {
+  return ['', '.props', '.events', '.anatomy', '.exports']
+    .map((part) => join(out, `${family}${part}.md`))
+    .filter((path) => existsSync(path))
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('\n');
+}
+
+function propsWithoutText(page: string): string[] {
+  const section = page.split(/^## /m).find((text) => text.startsWith('Other props\n')) ?? '';
+
+  return [...section.matchAll(/^\| `([^`]+)` \|.* \| — \|$/gm)].map(([, prop]) => prop!);
+}
+
+/** The props a page names and leaves to the page of the family that declares them. */
+function linkedProps(page: string): { from: string; prop: string }[] {
+  return [...page.matchAll(/^Props of \[([^\]]+)\][^:]+: (.+)\.$/gm)].flatMap(([, from, names]) =>
+    [...names!.matchAll(/`([^`]+)`/g)].map(([, prop]) => ({ from: from!, prop: prop! })),
+  );
+}
 
 function docsOf(binding: Binding): ReturnType<typeof freshDocs> {
   const docs = built.get(binding) ?? freshDocs(binding);

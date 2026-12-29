@@ -33,6 +33,10 @@ const FALLBACK: SectionDefaults = {
   sticky: false,
 };
 
+/**
+ * The injection token that holds the defaults of every section; set them with
+ * `provideSectionDefaults`.
+ */
 export const SECTION_DEFAULTS = new InjectionToken<SectionDefaults>('slotted section defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

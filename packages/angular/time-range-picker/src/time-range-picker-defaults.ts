@@ -56,6 +56,10 @@ const FALLBACK: TimeRangePickerDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every time range picker; set
+ * them with `provideTimeRangePickerDefaults`.
+ */
 export const TIME_RANGE_PICKER_DEFAULTS = new InjectionToken<TimeRangePickerDefaults>(
   'slotted time range picker defaults',
   { providedIn: 'root', factory: () => FALLBACK },

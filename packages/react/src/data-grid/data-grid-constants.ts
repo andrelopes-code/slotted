@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 
 /** The two gutter columns the family adds before the model's own. */
 export const SELECTION_COLUMN = '__selection';
+/** The id of the column that opens a row's detail, for a cursor or a cell that names it. */
 export const EXPANDER_COLUMN = '__expander';
 /** The reserved column that carries a row's drag handle. */
 export const DRAG_COLUMN = '__drag';

@@ -38,7 +38,6 @@ export interface FormSubmitRequest {
   values: Record<string, FormDataEntryValue | FormDataEntryValue[]>;
 }
 
-/** The four actions a consumer cannot express by passing a value. */
 /**
  * A router's blocker: React Router's `useBlocker` names its state `state`,
  * TanStack Router's names it `status`; both hold `proceed` and `reset` while
@@ -54,6 +53,7 @@ export interface FormLeaveBlocker {
 /** How a save asked for by the leave dialog ended. */
 export type FormSaveOutcome = 'saved' | 'invalid' | 'failed';
 
+/** The four actions a consumer cannot express by passing a value. */
 export interface FormHandle {
   /** Runs constraint validation now and publishes what it found. */
   validate(): FormErrors;

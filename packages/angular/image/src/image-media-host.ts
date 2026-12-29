@@ -18,4 +18,8 @@ export interface ImageMediaHost {
   reportError(): void;
 }
 
+/**
+ * The image a picture reports its loading to; the family provides it, and an
+ * application has no use for it.
+ */
 export const IMAGE_MEDIA_HOST = new InjectionToken<ImageMediaHost>('slotted image media host');

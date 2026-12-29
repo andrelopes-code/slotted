@@ -8,6 +8,7 @@
 import { serializeGridView, type GridView, type GridViewOptions } from './view';
 import type { GridColumn } from './types';
 
+/** The id of the view that is the application's defaults, which is not in the saved list. */
 export const BUILT_IN_VIEW_ID = '__default';
 
 /**
@@ -58,6 +59,7 @@ export interface SavedViewsState {
   readonly activeId: string | null;
 }
 
+/** A list of saved views with none in it. */
 export function emptySavedViews(): SavedViewsState {
   return { views: [], defaultId: null, activeId: null };
 }
@@ -66,6 +68,7 @@ function known(state: SavedViewsState, id: string | null): string | null {
   return id !== null && state.views.some((entry) => entry.id === id) ? id : null;
 }
 
+/** The saved views with a new one, in use; an id already taken changes nothing. */
 export function withViewCreated(
   state: SavedViewsState,
   name: string,
@@ -76,6 +79,7 @@ export function withViewCreated(
   return { ...state, views: [...state.views, { id, name: name.trim(), view }], activeId: id };
 }
 
+/** The saved views with the present state of the grid written over one of them. */
 export function withViewSaved(state: SavedViewsState, id: string, view: string): SavedViewsState {
   if (known(state, id) === null) return state;
   return {
@@ -84,6 +88,7 @@ export function withViewSaved(state: SavedViewsState, id: string, view: string):
   };
 }
 
+/** The saved views with one renamed; an empty name changes nothing. */
 export function withViewRenamed(state: SavedViewsState, id: string, name: string): SavedViewsState {
   if (known(state, id) === null || name.trim() === '') return state;
   return {
@@ -107,6 +112,7 @@ export function withDefaultView(state: SavedViewsState, id: string | null): Save
   return { ...state, defaultId: known(state, id) };
 }
 
+/** The saved views with one of them in use; `null` or an unknown id is the built-in view. */
 export function withActiveView(state: SavedViewsState, id: string | null): SavedViewsState {
   return { ...state, activeId: known(state, id) };
 }
@@ -123,6 +129,7 @@ export function isViewNameTaken(
   );
 }
 
+/** Writes the saved views as text, for storage. */
 export function serializeSavedViews(state: SavedViewsState): string {
   return JSON.stringify({ v: SAVED_VIEWS_VERSION, ...state });
 }

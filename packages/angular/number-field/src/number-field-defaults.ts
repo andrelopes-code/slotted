@@ -59,6 +59,10 @@ const FALLBACK: NumberFieldDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every number field; set them
+ * with `provideNumberFieldDefaults`.
+ */
 export const NUMBER_FIELD_DEFAULTS = new InjectionToken<NumberFieldDefaults>(
   'slotted number field defaults',
   { providedIn: 'root', factory: () => FALLBACK },

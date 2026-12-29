@@ -56,6 +56,10 @@ export const TABLE_OF_CONTENTS_FALLBACK: TableOfContentsDefaults = {
   sticky: false,
 };
 
+/**
+ * The injection token that holds the defaults of every table of contents; set
+ * them with `provideTableOfContentsDefaults`.
+ */
 export const TABLE_OF_CONTENTS_DEFAULTS = new InjectionToken<TableOfContentsDefaults>(
   'slotted table-of-contents defaults',
   { providedIn: 'root', factory: () => TABLE_OF_CONTENTS_FALLBACK },
@@ -79,10 +83,18 @@ export function provideTableOfContentsDefaults(defaults: Partial<TableOfContents
   };
 }
 
+/**
+ * Reads the defaults `provideTableOfContentsDefaults` set at this injector, for
+ * a component that wraps a table of contents.
+ */
 export function injectTableOfContentsDefaults(): TableOfContentsDefaults {
   return inject(TABLE_OF_CONTENTS_DEFAULTS);
 }
 
+/**
+ * Numbers the ids of a table of contents; the family injects it, and an
+ * application has no use for it.
+ */
 @Injectable({ providedIn: 'root' })
 export class SlTableOfContentsIdFactory {
   private count = 0;

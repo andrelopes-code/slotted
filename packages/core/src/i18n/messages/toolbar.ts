@@ -11,6 +11,10 @@ export const en: ToolbarMessages = {
   more: '{count, plural, one {# more action} other {# more actions}}',
 };
 
+/**
+ * The words `toolbar` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const toolbarMessages: MessageFamily<'toolbar', ToolbarMessages> = {
   name: 'toolbar',
   base: en,

@@ -23,6 +23,10 @@ export const en: InlineEditMessages = {
   failed: 'Could not save. Try again.',
 };
 
+/**
+ * The words `inline-edit` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const inlineEditMessages: MessageFamily<'inlineEdit', InlineEditMessages> = {
   name: 'inlineEdit',
   base: en,

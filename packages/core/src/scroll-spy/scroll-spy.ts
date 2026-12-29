@@ -146,6 +146,7 @@ export function currentTarget(
   return atStart ? (visible[0] as HTMLElement) : null;
 }
 
+/** Tells which section the reader is at while the page scrolls, for a table of contents. */
 export function createScrollSpy(options: ScrollSpyOptions): ScrollSpyHandle {
   const initial = options.targets();
   const doc = (initial[0] ?? document).ownerDocument ?? document;

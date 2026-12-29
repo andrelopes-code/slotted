@@ -100,6 +100,10 @@ const FALLBACK: MenuDefaults = {
   typeaheadTimeout: 500,
 };
 
+/**
+ * The injection token that holds the defaults of every menu; set them with
+ * `provideMenuDefaults`.
+ */
 export const MENU_DEFAULTS = new InjectionToken<MenuDefaults>('slotted menu defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

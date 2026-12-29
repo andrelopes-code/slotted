@@ -65,6 +65,10 @@ const FALLBACK: CollapsibleDefaults = {
   variant: 'plain',
 };
 
+/**
+ * The injection token that holds the defaults of every collapsible; set them
+ * with `provideCollapsibleDefaults`.
+ */
 export const COLLAPSIBLE_DEFAULTS = new InjectionToken<CollapsibleDefaults>(
   'slotted collapsible defaults',
   { providedIn: 'root', factory: () => FALLBACK },

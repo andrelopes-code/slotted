@@ -18,6 +18,10 @@ export interface StatusIndicatorDefaults {
   size?: StatusIndicatorSize;
 }
 
+/**
+ * The injection token that holds the defaults of every status indicator; set
+ * them with `provideStatusIndicatorDefaults`.
+ */
 export const STATUS_INDICATOR_DEFAULTS_TOKEN = new InjectionToken<StatusIndicatorDefaults>(
   'slotted status indicator defaults',
   { providedIn: 'root', factory: (): StatusIndicatorDefaults => ({}) },
@@ -40,6 +44,10 @@ export function provideStatusIndicatorDefaults(defaults: StatusIndicatorDefaults
   };
 }
 
+/**
+ * Reads the defaults `provideStatusIndicatorDefaults` set at this injector, for
+ * a component that wraps a status indicator.
+ */
 export function injectStatusIndicatorDefaults(): StatusIndicatorDefaults {
   return inject(STATUS_INDICATOR_DEFAULTS_TOKEN);
 }

@@ -204,6 +204,10 @@ const FALLBACK: DataGridDefaults = {
   skeletonRows: 8,
 };
 
+/**
+ * The injection token that holds the defaults of every data grid; set them with
+ * `provideDataGridDefaults`.
+ */
 export const DATA_GRID_DEFAULTS = new InjectionToken<DataGridDefaults>(
   'slotted data-grid defaults',
   {
@@ -229,6 +233,10 @@ export function provideDataGridDefaults(defaults: Partial<DataGridDefaults>) {
   };
 }
 
+/**
+ * Reads the defaults `provideDataGridDefaults` set at this injector, for a
+ * component that wraps a data grid.
+ */
 export function injectDataGridDefaults(): DataGridDefaults {
   return inject(DATA_GRID_DEFAULTS);
 }

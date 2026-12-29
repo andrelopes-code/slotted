@@ -886,8 +886,7 @@ export class SlTour implements TourContext {
    * One layer in the single stack. A modal step makes everything outside it
    * `inert` and holds a history entry for the way back; the target of an
    * interactive step is a branch, so pressing it is not a press outside.
-   */
-  /**
+   *
    * The layer is made again only when something that defines it changes —
    * whether it is modal, and the two dismissals. A modal layer holds a history
    * entry for the way back, and one made again on every step gave its entry

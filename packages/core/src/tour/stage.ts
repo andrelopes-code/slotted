@@ -76,6 +76,7 @@ export interface StageStepOptions {
   card: (phase: 'leave' | 'enter') => void;
 }
 
+/** Plays the change from one step of a tour to the next: scroll, spotlight and card. */
 export async function stageStep(options: StageStepOptions): Promise<void> {
   const { from, root, signal, to } = options;
   const opening = from === undefined;

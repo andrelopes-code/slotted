@@ -38,6 +38,7 @@ export interface CascaderDefaults {
   maxCrumbs: number;
 }
 
+/** What a cascader renders as when neither it nor the application's defaults state it. */
 export const CASCADER_FALLBACK: CascaderDefaults = {
   size: 'md',
   variant: 'outline',
@@ -62,6 +63,10 @@ export const CASCADER_FALLBACK: CascaderDefaults = {
   maxCrumbs: 4,
 };
 
+/**
+ * The injection token that holds the defaults of every cascader; set them with
+ * `provideCascaderDefaults`.
+ */
 export const CASCADER_DEFAULTS = new InjectionToken<CascaderDefaults>('CASCADER_DEFAULTS', {
   providedIn: 'root',
   factory: () => CASCADER_FALLBACK,
@@ -83,6 +88,10 @@ export function provideCascaderDefaults(defaults: Partial<CascaderDefaults>): Pr
   };
 }
 
+/**
+ * Reads the defaults `provideCascaderDefaults` set at this injector, for a
+ * component that wraps a cascader.
+ */
 export function injectCascaderDefaults(): CascaderDefaults {
   return inject(CASCADER_DEFAULTS);
 }

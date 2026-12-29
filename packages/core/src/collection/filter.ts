@@ -50,6 +50,10 @@ export interface Filter {
 const scan = (collator: Intl.Collator, label: string, query: string, anchored: boolean) =>
   findMatch(collator, label, query, anchored);
 
+/**
+ * Builds the text match of a search field in one locale: `contains`,
+ * `startsWith` and `equals`, which ignore case and accents by default.
+ */
 export function createFilter({ locale, sensitivity = 'base' }: FilterOptions = {}): Filter {
   const collator = new Intl.Collator(locale, { sensitivity, usage: 'search' });
 
@@ -116,10 +120,15 @@ export function splitByMatch(
  */
 export type Ranker = (query: string, label: string, keywords: readonly string[]) => number | null;
 
+/** The score of a label equal to the query, the highest `createRanker` gives. */
 export const RANK_EXACT = 5;
+/** The score of a label that starts with the query. */
 export const RANK_PREFIX = 4;
+/** The score of a label with a later word that starts with the query. */
 export const RANK_WORD = 3;
+/** The score of a label that holds the query inside a word. */
 export const RANK_SUBSTRING = 2;
+/** The score of an item only a keyword of which answers the query, the lowest. */
 export const RANK_KEYWORD = 1;
 
 const WORD_START = /[\p{Letter}\p{Number}]+/gu;
@@ -135,6 +144,10 @@ function strength(collator: Intl.Collator, text: string, query: string): number 
   return RANK_SUBSTRING;
 }
 
+/**
+ * Builds the function that scores how well a label and its keywords answer a
+ * query, to sort search results; `null` is no match.
+ */
 export function createRanker({ locale, sensitivity = 'base' }: FilterOptions = {}): Ranker {
   const collator = new Intl.Collator(locale, { sensitivity, usage: 'search' });
 

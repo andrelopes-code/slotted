@@ -68,6 +68,7 @@ export function dayTimes(date: PlainDate | null, rules: MomentRules): DayTimes {
   };
 }
 
+/** Starts the pick of a date and time from a value; both halves are empty for `null`. */
 export function momentDraft(value: PlainDateTime | null): MomentDraft {
   return { date: value?.date ?? null, time: value?.time ?? null };
 }
@@ -77,6 +78,7 @@ export function momentOf({ date, time }: MomentDraft): PlainDateTime | null {
   return date === null || time === null ? null : { date, time };
 }
 
+/** Whether two unfinished picks hold the same date and the same time. */
 export function isSameMomentDraft(a: MomentDraft, b: MomentDraft): boolean {
   return isSameDate(a.date, b.date) && isSameTime(a.time, b.time);
 }

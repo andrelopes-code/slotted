@@ -88,6 +88,10 @@ interface Pinch {
   readonly zoom: number;
 }
 
+/**
+ * Turns the wheel, a pinch, a drag and the keys over a picture into requests to
+ * zoom, turn, step or close.
+ */
 export function createMediaStage(options: MediaStageOptions): MediaStageHandle {
   const { stage, keys } = options;
   const presses = new Map<number, Press>();

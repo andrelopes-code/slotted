@@ -147,6 +147,7 @@ export function setPortalContainer(container: Element | null, doc?: Document): v
   else containers.delete(target);
 }
 
+/** The element layers are rendered in: the application's container, or the body. */
 export function getPortalContainer(doc?: Document): Element | null {
   const target = doc ?? (globalThis as { document?: Document }).document;
   if (!target) return null;
@@ -306,6 +307,10 @@ function release(doc: Document, layer: Element, wasShared: boolean) {
   portals.delete(doc);
 }
 
+/**
+ * Creates the element a layer is rendered in, with the theme and the direction
+ * of the place it was written.
+ */
 export function createPortalRoot(options: PortalRootOptions = {}): PortalRootHandle {
   const doc = ownerDocument(options);
   if (options.disabled || !doc) {

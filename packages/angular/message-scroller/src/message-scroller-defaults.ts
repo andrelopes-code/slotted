@@ -16,6 +16,10 @@ const FALLBACK: MessageScrollerDefaults = {
   scrollMargin: 0,
 };
 
+/**
+ * The injection token that holds the defaults of every message scroller; set
+ * them with `provideMessageScrollerDefaults`.
+ */
 export const MESSAGE_SCROLLER_DEFAULTS = new InjectionToken<MessageScrollerDefaults>(
   'slotted message-scroller defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -39,6 +43,10 @@ export function provideMessageScrollerDefaults(defaults: Partial<MessageScroller
   };
 }
 
+/**
+ * Reads the defaults `provideMessageScrollerDefaults` set at this injector, for
+ * a component that wraps a message scroller.
+ */
 export function injectMessageScrollerDefaults(): MessageScrollerDefaults {
   return inject(MESSAGE_SCROLLER_DEFAULTS);
 }

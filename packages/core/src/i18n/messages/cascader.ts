@@ -41,6 +41,10 @@ export const en: CascaderMessages = {
   summary: '{count} selected',
 };
 
+/**
+ * The words `cascader` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const cascaderMessages: MessageFamily<'cascader', CascaderMessages> = {
   name: 'cascader',
   base: en,

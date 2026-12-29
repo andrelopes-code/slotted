@@ -11,6 +11,10 @@ export const en: SensitiveMessages = {
   reveal: 'Show {label}',
 };
 
+/**
+ * The words `sensitive` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const sensitiveMessages: MessageFamily<'sensitive', SensitiveMessages> = {
   name: 'sensitive',
   base: en,

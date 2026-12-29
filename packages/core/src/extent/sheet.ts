@@ -189,6 +189,7 @@ export interface ContentSheetOptions {
   readonly onHidden: () => void;
 }
 
+/** Makes a panel a bottom sheet the reader pulls between snap points, or down to close it. */
 export function attachSheet(layer: HTMLElement, panel: HTMLElement, options: SheetOptions): Sheet {
   return new SheetController(layer, panel, options);
 }
@@ -1194,13 +1195,6 @@ class SheetController implements Sheet {
   };
 
   /**
-   * The layer or the panel changed size. The first report, and any before the
-   * opening has laid out, is the opening's. Content scrolled past the top
-   * keeps its place; a sheet on a stop keeps its stop, and a sheet at the
-   * height of its content follows the content. A scroll in flight — an
-   * opening, a close, a fling — keeps going.
-   */
-  /**
    * A resize of the panel's content relays the stops on the next frame, once
    * for every part that resized in this one. Laid out inside the observer's
    * delivery, the panel's new height resized what it observes again, and
@@ -1250,6 +1244,13 @@ class SheetController implements Sheet {
     if (this.layer.clientHeight > 0) this.followLayer();
   };
 
+  /**
+   * The layer or the panel changed size. The first report, and any before the
+   * opening has laid out, is the opening's. Content scrolled past the top
+   * keeps its place; a sheet on a stop keeps its stop, and a sheet at the
+   * height of its content follows the content. A scroll in flight — an
+   * opening, a close, a fling — keeps going.
+   */
   private relayout(flung: boolean) {
     if (!this.laidOut) return;
 

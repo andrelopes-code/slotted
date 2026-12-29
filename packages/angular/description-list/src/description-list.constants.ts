@@ -48,10 +48,15 @@ export interface DescriptionListDefaults {
   variant?: DescriptionListVariant;
 }
 
+/** The `layout` of a description list when nothing states it: `'row'`. */
 export const DESCRIPTION_LIST_DEFAULT_LAYOUT: DescriptionListLayout = 'row';
+/** The `columns` of a description list when nothing states it: 1. */
 export const DESCRIPTION_LIST_DEFAULT_COLUMNS: DescriptionListColumns = 1;
+/** The `minColumnWidth` of a description list when nothing states it: `'md'`. */
 export const DESCRIPTION_LIST_DEFAULT_MIN_COLUMN_WIDTH: DescriptionListMinColumnWidth = 'md';
+/** The `valueAlign` of a description list when nothing states it: `'start'`. */
 export const DESCRIPTION_LIST_DEFAULT_VALUE_ALIGN: DescriptionListValueAlign = 'start';
+/** The `variant` of a description list when nothing states it: `'plain'`. */
 export const DESCRIPTION_LIST_DEFAULT_VARIANT: DescriptionListVariant = 'plain';
 
 /**
@@ -66,6 +71,10 @@ export const DESCRIPTION_LIST_EMPTY_VALUE_MARK = '\u2014';
 /** How long the copy control says it succeeded before returning to rest. */
 export const COPIED_FOR = 1500;
 
+/**
+ * The injection token that holds the defaults of every description list; set
+ * them with `provideDescriptionListDefaults`.
+ */
 export const DESCRIPTION_LIST_DEFAULTS_TOKEN = new InjectionToken<DescriptionListDefaults>(
   'slotted description list defaults',
   { providedIn: 'root', factory: (): DescriptionListDefaults => ({}) },
@@ -89,6 +98,10 @@ export function provideDescriptionListDefaults(defaults: DescriptionListDefaults
   };
 }
 
+/**
+ * Reads the defaults `provideDescriptionListDefaults` set at this injector, for
+ * a component that wraps a description list.
+ */
 export function injectDescriptionListDefaults(): DescriptionListDefaults {
   return inject(DESCRIPTION_LIST_DEFAULTS_TOKEN);
 }

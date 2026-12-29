@@ -67,6 +67,7 @@ function mediaType(type: string) {
   return (type.split(';')[0] ?? '').trim().toLowerCase();
 }
 
+/** The kind of a file, from its media type or else its extension, to pick an icon. */
 export function fileKind(file: { name: string; type: string }): FileKind {
   const type = mediaType(file.type);
   if (type !== '') {

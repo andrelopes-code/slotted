@@ -177,6 +177,7 @@ export function TourTitle({ children, ref, render, ...nativeProps }: TourTitlePr
   return <h2 {...rootProps} ref={setNode} />;
 }
 
+/** The text of a tour step: its `description`, or the part's own children. */
 export function TourDescription({ children, ref, render, ...nativeProps }: TourDescriptionProps) {
   const tour = useTourContext();
   const content: ReactNode = children ?? tour.step.description;

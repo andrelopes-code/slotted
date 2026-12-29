@@ -55,7 +55,12 @@ const LIVE_ROLE: Record<InlineMessageLive, string | null> = {
   assertive: 'alert',
 };
 
+/** What the message queries for, declared before the directive it stands for. */
+export abstract class SlInlineMessageActionsRef {}
+
 /**
+ * A short message under one field or beside one item: a hint, an error, a warning or a success.
+ *
  * One sentence about one field or one control; a message about a section is
  * an alert. Help, an error, a warning, a confirmation, or a wait.
  *
@@ -74,9 +79,6 @@ const LIVE_ROLE: Record<InlineMessageLive, string | null> = {
  * and MDN's `alert` role reference is explicit that the role is for text
  * content alone. This family has no controls, so there is nothing to keep out.
  */
-/** What the message queries for, declared before the directive it stands for. */
-export abstract class SlInlineMessageActionsRef {}
-
 @Component({
   selector: '[slInlineMessage]',
   standalone: true,

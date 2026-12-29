@@ -107,6 +107,10 @@ interface ChartLayoutInternals {
   };
 }
 
+/**
+ * Draws a chart with ECharts inside an element and returns the handle that
+ * updates, exports and disposes it.
+ */
 export function mountChartEngine(
   element: HTMLElement,
   callbacks: ChartEngineCallbacks = {},

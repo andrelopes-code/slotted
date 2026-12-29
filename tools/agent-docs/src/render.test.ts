@@ -165,7 +165,6 @@ describe('renderFamily', () => {
           ],
         },
         { ...hook, name: 'useField', signature: 'useField(): FieldState', summary: 'Its state.' },
-        { ...hook, name: 'FIELD_GAP', signature: 'FIELD_GAP = 4', summary: '' },
         { ...hook, name: 'FieldSize', signature: 'FieldSize', summary: '', isType: true },
       ],
     };
@@ -189,8 +188,6 @@ describe('renderFamily', () => {
         '',
         '- `FieldNote`, selector `[slFieldNote]` — A line under the control.',
         '- `useField(): FieldState` — Its state.',
-        '',
-        'Exported without a description: `FIELD_GAP`.',
         '',
         'Types: `FieldSize`.',
       ].join('\n'),

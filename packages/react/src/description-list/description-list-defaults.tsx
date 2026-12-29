@@ -7,6 +7,10 @@ import type {
 
 const DescriptionListDefaultsContext = createContext<DescriptionListDefaults>({});
 
+/**
+ * Reads the defaults `DescriptionListDefaultsProvider` set for this part of the
+ * page, for a component that wraps a description list.
+ */
 export function useDescriptionListDefaults(): DescriptionListDefaults {
   return useContext(DescriptionListDefaultsContext);
 }

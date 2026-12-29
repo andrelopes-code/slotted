@@ -98,6 +98,7 @@ function roomTaken(sizes: number, boxes: number, gap: number) {
   return boxes === 0 ? 0 : sizes + gap * (boxes - 1);
 }
 
+/** Which items of a bar move into its overflow menu for the rest to fit. */
 export function collapseState({
   available,
   gap,

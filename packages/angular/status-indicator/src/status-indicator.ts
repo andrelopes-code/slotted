@@ -32,6 +32,20 @@ import {
 } from './status-indicator.constants';
 
 /**
+ * A second, quieter line under the words — “62% · build”, “4 minutes ago” —
+ * hanging under the first word. It is projected into the label, so it is read
+ * with the words and belongs to their accessible name.
+ */
+@Directive({
+  selector: '[slStatusIndicatorDetail]',
+  standalone: true,
+  host: { 'data-part': 'detail', 'data-part-detail': '' },
+})
+export class SlStatusIndicatorDetail {}
+
+/**
+ * A colored mark with a label that says the state of something, such as online or failed.
+ *
  * The operational state of something the application observes.
  *
  * The family reports; it never moves the value. That is why there is no
@@ -51,18 +65,6 @@ import {
  * is, and wrapping it in a second element would change their layout to carry
  * an attribute.
  */
-/**
- * A second, quieter line under the words — “62% · build”, “4 minutes ago” —
- * hanging under the first word. It is projected into the label, so it is read
- * with the words and belongs to their accessible name.
- */
-@Directive({
-  selector: '[slStatusIndicatorDetail]',
-  standalone: true,
-  host: { 'data-part': 'detail', 'data-part-detail': '' },
-})
-export class SlStatusIndicatorDetail {}
-
 @Component({
   selector: '[slStatusIndicator]',
   standalone: true,

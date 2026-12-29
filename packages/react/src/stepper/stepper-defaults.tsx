@@ -4,6 +4,10 @@ import type { StepperDefaults, StepperDefaultsProviderProps } from './stepper.ty
 
 const StepperDefaultsContext = createContext<StepperDefaults>({});
 
+/**
+ * Reads the defaults `StepperDefaultsProvider` set for this part of the page,
+ * for a component that wraps a stepper.
+ */
 export function useStepperDefaults(): StepperDefaults {
   return useContext(StepperDefaultsContext);
 }

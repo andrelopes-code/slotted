@@ -59,8 +59,10 @@ export interface StreamStepOptions {
  * one long transition of its arrival.
  */
 export const STREAM_STAGGER = 28;
+/** The most milliseconds a streamed word waits to enter when `spread` is not stated: 320. */
 export const STREAM_SPREAD = 320;
 
+/** The state of a streamed text before its first word. */
 export const EMPTY_STREAM: StreamState = {
   text: '',
   settled: '',

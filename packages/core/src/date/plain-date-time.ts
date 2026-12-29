@@ -45,6 +45,7 @@ export const END_OF_DAY: PlainTime = { hour: 23, minute: 59, second: 59 };
 /** Midnight, which is what an unstated lower time bound means. */
 export const START_OF_DAY: PlainTime = { hour: 0, minute: 0, second: 0 };
 
+/** Builds a date and time from its two halves, and throws when either does not exist. */
 export function plainDateTime(date: PlainDate, time: PlainTime): PlainDateTime {
   return {
     date: plainDate(date.year, date.month, date.day),
@@ -52,6 +53,7 @@ export function plainDateTime(date: PlainDate, time: PlainTime): PlainDateTime {
   };
 }
 
+/** Whether a value from outside has the shape of a `PlainDateTime`: a date and a time. */
 export function isPlainDateTime(value: unknown): value is PlainDateTime {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as { date?: unknown; time?: unknown };
@@ -77,11 +79,13 @@ export function compareDateTime(a: PlainDateTime, b: PlainDateTime): number {
   return days !== 0 ? days : compareTime(a.time, b.time);
 }
 
+/** Whether two values are the same date and time; two `null` are the same. */
 export function isSameDateTime(a: PlainDateTime | null, b: PlainDateTime | null): boolean {
   if (a === null || b === null) return a === b;
   return compareDateTime(a, b) === 0;
 }
 
+/** Whether a date and time is between two bounds, both included; a missing bound is open. */
 export function isDateTimeInRange(
   value: PlainDateTime,
   min?: PlainDateTime | undefined,
@@ -92,6 +96,7 @@ export function isDateTimeInRange(
   return true;
 }
 
+/** Reads `YYYY-MM-DDTHH:MM`, with or without seconds; `null` for other text, an offset included. */
 export function parseISODateTime(text: string): PlainDateTime | null {
   const match = ISO_DATE_TIME.exec(text.trim());
   if (match === null) return null;

@@ -102,6 +102,7 @@ import { ptBR as tree } from './pt-BR/tree';
 import { ptBR as upload } from './pt-BR/upload';
 import { ptBR as wizard } from './pt-BR/wizard';
 
+/** The Brazilian Portuguese text of every component, for the `catalogs` of the provider. */
 export const PT_BR: SlottedMessages = {
   actionBar,
   actionSheet,

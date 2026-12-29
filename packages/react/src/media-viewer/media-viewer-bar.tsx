@@ -42,6 +42,7 @@ export function MediaViewerHeading({ children, ...props }: MediaViewerHeadingPro
   );
 }
 
+/** The button that closes the media viewer. */
 export function MediaViewerClose({ children, onClick, render, ...props }: MediaViewerCloseProps) {
   const viewer = useMediaViewer();
   const rootProps = {

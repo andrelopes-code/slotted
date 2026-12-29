@@ -25,12 +25,14 @@ export interface CsvOptions extends FormatOptions {
 
 const NEEDS_QUOTES = /["\r\n]/;
 
+/** Quotes a CSV field that holds the delimiter, a quote or a line break. */
 export function csvField(text: string, delimiter: string): string {
   return NEEDS_QUOTES.test(text) || text.includes(delimiter)
     ? `"${text.replace(/"/g, '""')}"`
     : text;
 }
 
+/** Writes rows as CSV with the columns of a grid, for a download. */
 export function toCsv<Row>(
   rows: readonly Row[],
   columns: readonly GridColumn<Row>[],

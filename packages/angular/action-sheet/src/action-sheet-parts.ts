@@ -117,6 +117,7 @@ export class SlActionSheetTrigger implements AfterViewInit, OnDestroy, OnInit {
   }
 }
 
+/** The top of an action sheet: the title and the line that says what the actions apply to. */
 @Directive({
   selector: '[slActionSheetHeader]',
   standalone: true,
@@ -234,6 +235,7 @@ export class SlActionSheetList implements OnInit, AfterContentChecked {
   }
 }
 
+/** The heading of a group of actions in an action sheet. */
 @Directive({
   selector: '[slActionSheetGroupLabel]',
   standalone: true,
@@ -258,6 +260,7 @@ export class SlActionSheetGroup {
   protected readonly label = contentChild(SlActionSheetGroupLabel);
 }
 
+/** A line between two groups of actions in an action sheet. */
 @Directive({
   selector: 'hr[slActionSheetSeparator]',
   standalone: true,

@@ -24,6 +24,10 @@ export const en: PromptComposerMessages = {
   stopped: 'Stopped',
 };
 
+/**
+ * The words `prompt-composer` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const promptComposerMessages: MessageFamily<'promptComposer', PromptComposerMessages> = {
   name: 'promptComposer',
   base: en,

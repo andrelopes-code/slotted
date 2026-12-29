@@ -19,7 +19,6 @@ import type {
   StepperStepRootProps,
 } from './stepper.types';
 
-/** What a step declares about itself, read from the element the consumer wrote. */
 /**
  * The steps of a list written directly inside the root, read from the children:
  * the root's first render, the server's included, counts them before the list
@@ -36,6 +35,7 @@ export function listedSteps(children: ReactNode): readonly StepperRegistration[]
     .map(registrationOf);
 }
 
+/** What a step declares about itself, read from the element the consumer wrote. */
 function registrationOf(child: unknown): StepperRegistration {
   const props =
     typeof child === 'object' && child !== null
@@ -328,6 +328,7 @@ function advance(run: () => void, own: ((event: never) => void) | undefined) {
 export type StepperAdvanceProps = {
   children?: ReactNode;
   disabled?: boolean;
+  /** Runs before the move; `preventDefault()` on its event stops it. */
   onClick?: ((event: never) => void) | undefined;
   render: (props: { disabled: boolean; onClick: (event: never) => void }) => ReactNode;
 };
@@ -346,6 +347,7 @@ export function StepperNext({ disabled, onClick, render }: StepperAdvanceProps) 
   });
 }
 
+/** Hands your own button the move to the previous step, and whether there is one. */
 export function StepperPrevious({ disabled, onClick, render }: StepperAdvanceProps) {
   const stepper = useStepper();
   return render({

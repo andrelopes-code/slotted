@@ -7,6 +7,10 @@ import type {
 
 const LoadingOverlayDefaultsContext = createContext<LoadingOverlayDefaults>({});
 
+/**
+ * Reads the defaults `LoadingOverlayDefaultsProvider` set for this part of the
+ * page, for a component that wraps a loading overlay.
+ */
 export function useLoadingOverlayDefaults(): LoadingOverlayDefaults {
   return useContext(LoadingOverlayDefaultsContext);
 }

@@ -47,7 +47,9 @@ const SHOWN = 4;
   },
 })
 export class SlFormLeaveChange {
+  /** The field that changed, with its value before and after. */
   readonly change = input.required<FormChange>();
+  /** The form's words, in the language in force. */
   readonly t = input.required<FamilyTranslator<FormMessages>>();
 
   protected readonly text = computed(() => leaveChangeText(this.change(), this.t()));
@@ -115,7 +117,9 @@ export class SlFormLeaveChange {
   host: { style: 'display: contents' },
 })
 export class SlFormLeaveDialog {
+  /** The navigation being held, with what would be lost and the ways to answer. */
   readonly leave = input.required<FormLeave>();
+  /** The form's words, in the language in force. */
   readonly t = input.required<FamilyTranslator<FormMessages>>();
 
   protected readonly shown = computed(() => this.leave().changes().slice(0, SHOWN));

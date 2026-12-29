@@ -111,10 +111,15 @@ export interface Controllable<T> {
   sync(controlled: T | undefined): void;
 }
 
+/** Whether a prop was given a value, and so the parent owns the state. */
 export function isControlled<T>(value: T | undefined): boolean {
   return value !== undefined;
 }
 
+/**
+ * Holds a value the parent may own: the parent's when it gives one, its own
+ * otherwise, with a request before each change.
+ */
 export function createControllable<T>({
   controlled,
   initial,

@@ -20,6 +20,10 @@ export const en: TextFieldMessages = {
   reveal: 'Show password',
 };
 
+/**
+ * The words `text-field` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const textFieldMessages: MessageFamily<'textField', TextFieldMessages> = {
   name: 'textField',
   base: en,

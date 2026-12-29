@@ -7,6 +7,10 @@ import type {
 
 const StatusIndicatorDefaultsContext = createContext<StatusIndicatorDefaults>({});
 
+/**
+ * Reads the defaults `StatusIndicatorDefaultsProvider` set for this part of the
+ * page, for a component that wraps a status indicator.
+ */
 export function useStatusIndicatorDefaults(): StatusIndicatorDefaults {
   return useContext(StatusIndicatorDefaultsContext);
 }

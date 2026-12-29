@@ -108,6 +108,7 @@ function buildChannel(doc: Document, politeness: Politeness): Channel {
   };
 }
 
+/** Speaks messages to screen readers, for a change the page shows without moving focus. */
 export function createLiveAnnouncer(doc?: Document): LiveAnnouncerHandle {
   const target = doc ?? (globalThis as { document?: Document }).document;
   /* A server document has a body and no window: nobody listens, and its DOM cannot build regions. */

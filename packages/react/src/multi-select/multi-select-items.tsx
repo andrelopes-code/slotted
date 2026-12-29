@@ -189,6 +189,7 @@ export function MultiSelectGroup({ children, label, ...nativeProps }: MultiSelec
   );
 }
 
+/** A line between two groups of options in a multi-select. */
 export function MultiSelectSeparator(props: { ref?: Ref<HTMLDivElement> }) {
   return <div data-part="separator" data-part-separator="" ref={props.ref} role="separator" />;
 }

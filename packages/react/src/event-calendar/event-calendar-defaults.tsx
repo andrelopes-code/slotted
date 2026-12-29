@@ -5,6 +5,7 @@ import type {
   EventCalendarDefaultsProviderProps,
 } from './event-calendar.types';
 
+/** What an event calendar renders as when neither it nor the application's defaults state it. */
 export const EVENT_CALENDAR_FALLBACK: EventCalendarDefaults = {
   compact: 'list',
   dayHours: [0, 24],

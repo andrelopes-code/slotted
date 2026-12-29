@@ -96,7 +96,9 @@ const SIGNIFICANT_DIGIT_CEILING = 100;
  * that could retune this could make a stepper unusable.
  */
 export const STEP_REPEAT_DELAY = 400;
+/** The milliseconds a finger holds a step button before the value repeats: 600. */
 export const STEP_REPEAT_DELAY_COARSE = 600;
+/** The milliseconds between two steps while a step button is held: 60. */
 export const STEP_REPEAT_INTERVAL = 60;
 
 /**
@@ -175,6 +177,7 @@ function partValue(formatter: Intl.NumberFormat, sample: number, type: string) {
   return formatter.formatToParts(sample).find((part) => part.type === type)?.value;
 }
 
+/** Builds the formatter and the parser of numbers in one locale, for a number the reader types. */
 export function createNumberFormat({ locale, options }: NumberFormatRequest = {}): NumberFormat {
   const formatter = new Intl.NumberFormat(locale, options);
   const resolved = formatter.resolvedOptions();

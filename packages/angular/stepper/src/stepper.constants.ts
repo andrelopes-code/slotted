@@ -8,8 +8,11 @@ export type StepperLabelPlacement = 'end' | 'bottom';
 export type StepperNavigation = 'button' | 'link' | 'none';
 export type StepperStepReason = 'pointer' | 'keyboard' | 'programmatic';
 
+/** The `orientation` of a stepper when nothing states it: `'horizontal'`. */
 export const STEPPER_DEFAULT_ORIENTATION: StepperOrientation = 'horizontal';
+/** The `labelPlacement` of a stepper when nothing states it: `'end'`. */
 export const STEPPER_DEFAULT_LABEL_PLACEMENT: StepperLabelPlacement = 'end';
+/** The `navigation` of a stepper when nothing states it: `'button'`. */
 export const STEPPER_DEFAULT_NAVIGATION: StepperNavigation = 'button';
 
 export interface StepperDefaults {
@@ -19,6 +22,10 @@ export interface StepperDefaults {
   orientation?: StepperOrientation;
 }
 
+/**
+ * The injection token that holds the defaults of every stepper; set them with
+ * `provideStepperDefaults`.
+ */
 export const STEPPER_DEFAULTS_TOKEN = new InjectionToken<StepperDefaults>(
   'slotted stepper defaults',
   { providedIn: 'root', factory: (): StepperDefaults => ({}) },
@@ -43,6 +50,10 @@ export function provideStepperDefaults(defaults: StepperDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideStepperDefaults` set at this injector, for a
+ * component that wraps a stepper.
+ */
 export function injectStepperDefaults(): StepperDefaults {
   return inject(STEPPER_DEFAULTS_TOKEN);
 }

@@ -335,7 +335,6 @@ export function OrderFacts() {
   );
 }
 
-/** The order's lines, as a table whose header sticks under the page chrome. */
 /**
  * The order's lines, in three column sets. `compact` keeps a short description
  * and the quantity, for a column too narrow for more. `sticky` holds the

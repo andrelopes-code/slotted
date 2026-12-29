@@ -10,6 +10,10 @@ export const en: ScrollAreaMessages = {
   label: 'Scrollable content',
 };
 
+/**
+ * The words `scroll-area` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const scrollAreaMessages: MessageFamily<'scrollArea', ScrollAreaMessages> = {
   name: 'scrollArea',
   base: en,

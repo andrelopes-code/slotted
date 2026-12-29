@@ -79,6 +79,10 @@ const FALLBACK: CalendarDefaults = {
   weekNumbers: false,
 };
 
+/**
+ * The injection token that holds the defaults of every calendar; set them with
+ * `provideCalendarDefaults`.
+ */
 export const CALENDAR_DEFAULTS = new InjectionToken<CalendarDefaults>('slotted calendar defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

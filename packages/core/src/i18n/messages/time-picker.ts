@@ -20,6 +20,10 @@ export const en: TimePickerMessages = {
   refused: 'Not an accepted time',
 };
 
+/**
+ * The words `time-picker` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const timePickerMessages: MessageFamily<'timePicker', TimePickerMessages> = {
   name: 'timePicker',
   base: en,

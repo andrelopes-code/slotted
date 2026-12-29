@@ -120,6 +120,7 @@ export interface ToastDefaults {
   pauseWhenHidden: boolean;
   limit: number;
   duration: number;
+  /** The pixels a toast travels under the finger before its release dismisses it; 48 by default. */
   swipeThreshold: number;
   hotkey: string;
 }
@@ -170,6 +171,7 @@ export interface ToastRegionProps extends Omit<ComponentPropsWithRef<'section'>,
 }
 
 export interface ToastProps extends Omit<ComponentPropsWithRef<'li'>, 'children'> {
+  /** The message this toast draws, from the toaster's queue. */
   message: ToastMessage<ToastContent>;
   /** How far this message is from the front of the pile. The stylesheet reads it. */
   index?: number | undefined;

@@ -177,6 +177,10 @@ export interface ChartModelOptions {
   readonly hidden?: readonly string[] | undefined;
 }
 
+/**
+ * Computes what a chart draws from its spec: categories, series with their
+ * colors, axes, legend and formatted values.
+ */
 export function createChartModel(spec: ChartSpec, options: ChartModelOptions = {}): ChartModel {
   const hidden = new Set(options.hidden ?? []);
   const locale = spec.locale;
@@ -532,10 +536,12 @@ export function pointText(series: ChartModelSeries, index: number): string {
     : `${series.format(lower)} – ${series.format(value)}`;
 }
 
+/** Finds a series of a chart by its id, or `undefined`. */
 export function seriesOf(model: ChartModel, id: string) {
   return model.series.find((series) => series.id === id);
 }
 
+/** The position of a category on the axis by its key, or -1 when the chart has no such key. */
 export function categoryIndex(model: ChartModel, key: string) {
   return model.categories.findIndex((category) => category.key === key);
 }

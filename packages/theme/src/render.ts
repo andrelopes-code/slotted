@@ -14,10 +14,10 @@ import { derivationCss, SCHEMES, SEED_NAMES, type Scheme } from './recipe';
 import { processRules } from './rules';
 import { rereadTokens } from './theme-tokens';
 
-/** `high-contrast` paints black on white, so the light user-agent style matches it. */
 /** A grown control's side as a share of its height: the comfortable density draws 13 px on 34 and 16 on 38. */
 const COARSE_SIDE_RATIO = 0.4;
 
+/** `high-contrast` paints black on white, so the light user-agent style matches it. */
 const UA_SCHEME: Readonly<Record<Scheme, 'light' | 'dark'>> = {
   light: 'light',
   dark: 'dark',

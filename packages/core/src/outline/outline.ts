@@ -38,6 +38,7 @@ export interface CollectOutlineOptions {
   exclude?: string;
 }
 
+/** The heading levels an outline keeps when `levels` is not stated: 2 and 3. */
 export const DEFAULT_LEVELS: readonly [number, number] = [2, 3];
 
 /** The longest id derived from a heading's text. */

@@ -358,6 +358,7 @@ export class SlFilterBarSheetEditor {
  */
 @Directive({ selector: '[slFilterBarPart]', standalone: true })
 export class SlFilterBarPart implements OnInit {
+  /** The name to write in `data-part`. */
   readonly part = input.required<string>({ alias: 'slFilterBarPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -532,11 +533,14 @@ export interface FilterBarEnvironment {
   host: { style: 'display: contents' },
 })
 export class SlFilterBarCondition {
+  /** The field the condition is on. */
   readonly field = input.required<FilterBarField>();
+  /** The operator and the values being edited. */
   readonly condition = input.required<Condition>();
   /** The bar's words, which the condition speaks in. */
   readonly translator = input.required<FilterBarTranslator>();
   readonly size = input.required<FilterBarSize>();
+  /** The application's own editors for a field's value. */
   readonly operandTemplates = input<readonly SlFilterBarOperand[]>([]);
   /** Draws the operator control. A chip's value popover leaves it to the chip's operator segment. */
   readonly withOperator = input(true, { transform: booleanAttribute });
@@ -731,13 +735,17 @@ export class SlFilterBarCondition {
   },
 })
 export class SlFilterBarRule {
+  /** The rule the card shows: a field and its filter. */
   readonly rule = input.required<FilterRule>();
   readonly fields = input.required<readonly FilterBarField[]>();
   /** The bar's words, which the rule speaks in. */
   readonly translator = input.required<FilterBarTranslator>();
   readonly size = input.required<FilterBarSize>();
+  /** The application's own editors for a field's value. */
   readonly operandTemplates = input<readonly SlFilterBarOperand[]>([]);
+  /** Whether the card has a button that removes the rule; it does by default. */
   readonly removable = input(true, { transform: booleanAttribute });
+  /** Whether the rule is refused as it stands, such as one with no value. */
   readonly invalid = input(false, { transform: booleanAttribute });
   /** The rule's path inside the root, which names its card. */
   readonly path = input<FilterPath>([]);
@@ -930,13 +938,17 @@ export class SlFilterBarRule {
   },
 })
 export class SlFilterBarGroup {
+  /** The group of rules this part shows. */
   readonly group = input.required<FilterGroup>();
+  /** Where the group is inside `root`; empty for the root itself. */
   readonly path = input<FilterPath>([]);
+  /** The whole filter, which every change returns. */
   readonly root = input.required<FilterGroup>();
   readonly fields = input.required<readonly FilterBarField[]>();
   /** The bar's words, which the group speaks in. */
   readonly translator = input.required<FilterBarTranslator>();
   readonly size = input.required<FilterBarSize>();
+  /** The application's own editors for a field's value. */
   readonly operandTemplates = input<readonly SlFilterBarOperand[]>([]);
   /** The one rule card open in the builder, by its path joined with dots. */
   readonly expanded = input<string | null>(null);
@@ -1045,13 +1057,17 @@ export class SlFilterBarGroup {
   },
 })
 export class SlFilterBarRuleEditor {
+  /** The field the rule is on. */
   readonly field = input.required<FilterBarField>();
+  /** The filter in force on the field, which the editor starts from. */
   readonly current = input<FilterDescriptor | undefined>(undefined);
   /** The bar's words, which the editor speaks in. */
   readonly translator = input.required<FilterBarTranslator>();
   readonly size = input.required<FilterBarSize>();
+  /** The application's own editors for a field's value. */
   readonly operandTemplates = input<readonly SlFilterBarOperand[]>([]);
   readonly queryDelay = input(0);
+  /** Whether the rule is refused as it stands, such as one with no value. */
   readonly invalid = input(false, { transform: booleanAttribute });
   /** Draws the operator control: a chip's value popover leaves it to the chip. */
   readonly withOperator = input(true, { transform: booleanAttribute });

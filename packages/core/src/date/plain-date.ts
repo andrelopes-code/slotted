@@ -44,14 +44,20 @@ const MONTH_LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /** `YYYY-MM-DD` and nothing after it. An instant is refused, not truncated. */
 const ISO_DATE = /^(\d{4,6})-(\d{2})-(\d{2})$/;
 
+/** Whether a year has a February 29. */
 export function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
+/** How many days a month has, 1 being January, leap years included. */
 export function daysInMonth(year: number, month: number): number {
   return month === 2 && isLeapYear(year) ? 29 : (MONTH_LENGTHS[month - 1] ?? 0);
 }
 
+/**
+ * Whether a value from outside has the shape of a `PlainDate`: integers for
+ * year, month and day, whose range it does not check.
+ */
 export function isPlainDate(value: unknown): value is PlainDate {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Partial<PlainDate>;
@@ -99,6 +105,7 @@ function fromEpochDay(days: number): PlainDate {
   return { year: at.getUTCFullYear(), month: at.getUTCMonth() + 1, day: at.getUTCDate() };
 }
 
+/** Writes a date as `YYYY-MM-DD`, for an API or a `datetime` attribute. */
 export function toISODate(date: PlainDate): string {
   const year = String(date.year).padStart(4, '0');
   const month = String(date.month).padStart(2, '0');
@@ -124,17 +131,20 @@ export function parseISODate(text: string): PlainDate | null {
   }
 }
 
+/** Orders two dates for `sort`: negative when `a` is earlier, 0 on the same day. */
 export function compareDate(a: PlainDate, b: PlainDate): number {
   if (a.year !== b.year) return a.year - b.year;
   if (a.month !== b.month) return a.month - b.month;
   return a.day - b.day;
 }
 
+/** Whether two dates are the same day; two `null` are the same. */
 export function isSameDate(a: PlainDate | null, b: PlainDate | null): boolean {
   if (a === null || b === null) return a === b;
   return compareDate(a, b) === 0;
 }
 
+/** The date itself, or the bound it is beyond. */
 export function clampDate(
   date: PlainDate,
   min: PlainDate | undefined,
@@ -145,6 +155,7 @@ export function clampDate(
   return date;
 }
 
+/** Whether a date is between two bounds, both included; a missing bound is open. */
 export function isDateInRange(
   date: PlainDate,
   min: PlainDate | undefined,
@@ -159,27 +170,33 @@ export function dayOfWeek(date: PlainDate): number {
   return (((epochDay(date) + 4) % 7) + 7) % 7;
 }
 
+/** Moves a date by a number of days, back when it is negative. */
 export function addDays(date: PlainDate, days: number): PlainDate {
   return fromEpochDay(epochDay(date) + days);
 }
 
+/** How many days `to` is after `from`, negative when it is before. */
 export function daysBetween(from: PlainDate, to: PlainDate): number {
   return epochDay(to) - epochDay(from);
 }
 
+/** The first day of the date's month. */
 export function startOfMonth(date: PlainDate): PlainDate {
   return { year: date.year, month: date.month, day: 1 };
 }
 
+/** The last day of the date's month. */
 export function endOfMonth(date: PlainDate): PlainDate {
   return { year: date.year, month: date.month, day: daysInMonth(date.year, date.month) };
 }
 
+/** The first day of the date's week, for weeks that start on `firstDayOfWeek`, 0 being Sunday. */
 export function startOfWeek(date: PlainDate, firstDayOfWeek: number): PlainDate {
   const offset = (dayOfWeek(date) - firstDayOfWeek + 7) % 7;
   return addDays(date, -offset);
 }
 
+/** The last day of the date's week, for weeks that start on `firstDayOfWeek`, 0 being Sunday. */
 export function endOfWeek(date: PlainDate, firstDayOfWeek: number): PlainDate {
   return addDays(startOfWeek(date, firstDayOfWeek), 6);
 }

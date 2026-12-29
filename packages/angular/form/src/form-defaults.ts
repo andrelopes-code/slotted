@@ -38,6 +38,10 @@ const FALLBACK: FormDefaults = {
   validate: 'submit',
 };
 
+/**
+ * The injection token that holds the defaults of every form; set them with
+ * `provideFormDefaults`.
+ */
 export const FORM_DEFAULTS = new InjectionToken<FormDefaults>('slotted form defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,
@@ -61,6 +65,10 @@ export function provideFormDefaults(defaults: Partial<FormDefaults>) {
   };
 }
 
+/**
+ * Reads the defaults `provideFormDefaults` set at this injector, for a
+ * component that wraps a form.
+ */
 export function injectFormDefaults(): FormDefaults {
   return inject(FORM_DEFAULTS);
 }
@@ -88,6 +96,10 @@ export interface FormErrorMessageContext {
  */
 export type FormErrorMessages = Record<string, (context: FormErrorMessageContext) => string>;
 
+/**
+ * The injection token that holds the sentences of the application's own
+ * validators; set them with `provideFormErrorMessages`.
+ */
 export const SL_FORM_ERROR_MESSAGES = new InjectionToken<FormErrorMessages>(
   'slotted form error messages',
   { providedIn: 'root', factory: () => ({}) },
@@ -98,6 +110,10 @@ export function provideFormErrorMessages(messages: FormErrorMessages) {
   return { provide: SL_FORM_ERROR_MESSAGES, useValue: messages };
 }
 
+/**
+ * Reads the sentences of `provideFormErrorMessages`, for a form control of your
+ * own that shows its errors.
+ */
 export function injectFormErrorMessages(): FormErrorMessages {
   return inject(SL_FORM_ERROR_MESSAGES);
 }

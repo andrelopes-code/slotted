@@ -54,6 +54,10 @@ const FALLBACK: DashboardGridDefaults = {
   headingLevel: 'auto',
 };
 
+/**
+ * The injection token that holds the defaults of every dashboard grid; set them
+ * with `provideDashboardGridDefaults`.
+ */
 export const DASHBOARD_GRID_DEFAULTS = new InjectionToken<DashboardGridDefaults>(
   'slotted dashboard-grid defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -77,10 +81,18 @@ export function provideDashboardGridDefaults(defaults: Partial<DashboardGridDefa
   };
 }
 
+/**
+ * Reads the defaults `provideDashboardGridDefaults` set at this injector, for a
+ * component that wraps a dashboard grid.
+ */
 export function injectDashboardGridDefaults(): DashboardGridDefaults {
   return inject(DASHBOARD_GRID_DEFAULTS);
 }
 
+/**
+ * Numbers the ids of a dashboard grid; the family injects it, and an
+ * application has no use for it.
+ */
 @Injectable({ providedIn: 'root' })
 export class SlDashboardGridIdFactory {
   private count = 0;

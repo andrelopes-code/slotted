@@ -69,6 +69,10 @@ export interface FilterOperatorsByKind {
   set: readonly SetOperator[];
 }
 
+/**
+ * Every kind of value a filter can compare: text, number, date, time, datetime,
+ * boolean and set.
+ */
 export const FILTER_KINDS = [
   'text',
   'number',
@@ -154,14 +158,17 @@ const OPERANDS: Readonly<Record<FilterOperator, 0 | 1 | 2>> = {
   notEmpty: 0,
 };
 
+/** The operators a kind of field offers, in the order a menu lists them. */
 export function operatorsFor<Kind extends FilterKind>(kind: Kind): FilterOperatorsByKind[Kind] {
   return OPERATORS[kind];
 }
 
+/** The operator a new condition of a kind starts with. */
 export function defaultOperator<Kind extends FilterKind>(kind: Kind): (typeof DEFAULTS)[Kind] {
   return DEFAULTS[kind];
 }
 
+/** How many values an operator compares with: 0 for `empty`, 2 for `between`, 1 for the rest. */
 export function operandCount(operator: FilterOperator): 0 | 1 | 2 {
   return OPERANDS[operator];
 }
@@ -171,6 +178,7 @@ export function isOperatorOf(kind: FilterKind, operator: string): operator is Fi
   return (OPERATORS[kind] as readonly string[]).includes(operator);
 }
 
+/** Whether a text names a filter kind, for one read from a URL or from storage. */
 export function isFilterKind(value: string): value is FilterKind {
   return (FILTER_KINDS as readonly string[]).includes(value);
 }

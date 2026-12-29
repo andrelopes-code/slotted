@@ -133,6 +133,10 @@ export const TOUR_FALLBACK: TourDefaults = {
   targetTimeout: 0,
 };
 
+/**
+ * The injection token that holds the defaults of every tour; set them with
+ * `provideTourDefaults`.
+ */
 export const TOUR_DEFAULTS = new InjectionToken<TourDefaults>('slotted tour defaults', {
   providedIn: 'root',
   factory: () => TOUR_FALLBACK,

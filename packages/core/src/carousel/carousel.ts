@@ -52,6 +52,7 @@ export interface CarouselPages {
   pageOfSlide: number[];
 }
 
+/** The pages of a carousel before it is measured. */
 export const EMPTY_PAGES: CarouselPages = { positions: [], starts: [], pageOfSlide: [] };
 
 /** A slide the engine and both stylesheets recognize. */

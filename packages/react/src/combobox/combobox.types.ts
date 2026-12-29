@@ -98,6 +98,7 @@ export interface ComboboxDefaults {
 
 export interface ComboboxDefaultsProviderProps extends Partial<ComboboxDefaults> {
   children?: ReactNode;
+  /** The element every layer of the page is rendered in, in place of the body. */
   container?: Element | null;
 }
 

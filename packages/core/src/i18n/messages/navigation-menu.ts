@@ -11,6 +11,10 @@ export const en: NavigationMenuMessages = {
   navigation: 'Navigation',
 };
 
+/**
+ * The words `navigation-menu` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const navigationMenuMessages: MessageFamily<'navigationMenu', NavigationMenuMessages> = {
   name: 'navigationMenu',
   base: en,

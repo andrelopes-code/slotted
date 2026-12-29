@@ -238,6 +238,10 @@ export const en: DataGridMessages = {
   unpin: 'Unpin',
 };
 
+/**
+ * The words `data-grid` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const dataGridMessages: MessageFamily<'dataGrid', DataGridMessages> = {
   name: 'dataGrid',
   base: en,

@@ -39,6 +39,10 @@ const FALLBACK: SegmentedControlDefaults = {
   variant: 'track',
 };
 
+/**
+ * The injection token that holds the defaults of every segmented control; set
+ * them with `provideSegmentedControlDefaults`.
+ */
 export const SEGMENTED_CONTROL_DEFAULTS = new InjectionToken<SegmentedControlDefaults>(
   'slotted segmented control defaults',
   { providedIn: 'root', factory: () => FALLBACK },

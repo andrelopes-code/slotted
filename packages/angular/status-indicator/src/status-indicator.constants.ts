@@ -13,6 +13,7 @@ export type StatusIndicatorMark = 'dot' | 'icon';
 export type StatusIndicatorSize = 'sm' | 'md' | 'lg';
 export type StatusIndicatorLive = 'off' | 'polite' | 'assertive';
 
+/** The `status` of a status indicator when nothing states it: `'neutral'`. */
 export const STATUS_INDICATOR_DEFAULT_STATUS: StatusIndicatorStatus = 'neutral';
 
 /**
@@ -28,8 +29,11 @@ export const STATUS_INDICATOR_GLYPHS: Record<StatusIndicatorStatus, GlyphName> =
   danger: 'status-failed',
   unknown: 'status-unknown',
 };
+/** The `mark` of a status indicator when nothing states it: `'dot'`. */
 export const STATUS_INDICATOR_DEFAULT_MARK: StatusIndicatorMark = 'dot';
+/** The `size` of a status indicator when nothing states it: `'md'`. */
 export const STATUS_INDICATOR_DEFAULT_SIZE: StatusIndicatorSize = 'md';
+/** The `live` of a status indicator when nothing states it: `'off'`. */
 export const STATUS_INDICATOR_DEFAULT_LIVE: StatusIndicatorLive = 'off';
 
 /**

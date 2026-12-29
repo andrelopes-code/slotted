@@ -39,6 +39,10 @@ export const en: CalendarMessages = {
   quarterName: 'Q{quarter} {year}, {months}',
 };
 
+/**
+ * The words `calendar` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const calendarMessages: MessageFamily<'calendar', CalendarMessages> = {
   name: 'calendar',
   base: en,

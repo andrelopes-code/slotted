@@ -51,6 +51,10 @@ export interface TourController<Step extends TourStepShape> {
   destroy: () => void;
 }
 
+/**
+ * Runs a guided tour: finds the target of each step, waits for it, and moves
+ * forward, back or out.
+ */
 export function createTourController<Step extends TourStepShape>(
   options: TourControllerOptions<Step>,
 ): TourController<Step> {

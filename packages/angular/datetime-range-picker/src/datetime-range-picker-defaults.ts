@@ -68,6 +68,10 @@ const FALLBACK: DateTimeRangePickerDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every datetime range picker;
+ * set them with `provideDateTimeRangePickerDefaults`.
+ */
 export const DATETIME_RANGE_PICKER_DEFAULTS = new InjectionToken<DateTimeRangePickerDefaults>(
   'slotted datetime range picker defaults',
   { providedIn: 'root', factory: () => FALLBACK },

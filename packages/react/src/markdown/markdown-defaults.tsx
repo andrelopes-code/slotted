@@ -4,6 +4,10 @@ import type { MarkdownDefaults, MarkdownDefaultsProviderProps } from './markdown
 
 const MarkdownDefaultsContext = createContext<MarkdownDefaults>({});
 
+/**
+ * Reads the defaults `MarkdownDefaultsProvider` set for this part of the page,
+ * for a component that wraps a markdown.
+ */
 export function useMarkdownDefaults(): MarkdownDefaults {
   return useContext(MarkdownDefaultsContext);
 }

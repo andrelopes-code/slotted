@@ -37,6 +37,7 @@ export function normalizeTimes(range: TimeRange | null): TimeRange | null {
   return range === null || (range.start === null && range.end === null) ? null : range;
 }
 
+/** Whether two ranges of times have the same start and the same end; two `null` are the same. */
 export function isSameTimeRange(a: TimeRange | null, b: TimeRange | null): boolean {
   if (a === null || b === null) return a === b;
 

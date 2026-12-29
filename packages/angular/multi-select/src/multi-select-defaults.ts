@@ -166,6 +166,10 @@ export const MULTI_SELECT_FALLBACK: MultiSelectDefaults = {
   width: 'content',
 };
 
+/**
+ * The injection token that holds the defaults of every multi select; set them
+ * with `provideMultiSelectDefaults`.
+ */
 export const MULTI_SELECT_DEFAULTS = new InjectionToken<MultiSelectDefaults>(
   'MULTI_SELECT_DEFAULTS',
   { providedIn: 'root', factory: () => MULTI_SELECT_FALLBACK },
@@ -187,6 +191,10 @@ export function provideMultiSelectDefaults(defaults: Partial<MultiSelectDefaults
   };
 }
 
+/**
+ * Reads the defaults `provideMultiSelectDefaults` set at this injector, for a
+ * component that wraps a multi select.
+ */
 export function injectMultiSelectDefaults(): MultiSelectDefaults {
   return inject(MULTI_SELECT_DEFAULTS);
 }

@@ -9,8 +9,7 @@ export type ToggleGroupSize = 'sm' | 'md' | 'lg';
  * something already framed — a toolbar, a card header. There is no tone axis:
  * "on" is one color across the system, and a bar that wants the whole palette
  * is `button-group` around ToggleButtons.
- */
-/**
+ *
  * How the items are drawn. `outline` and `ghost` are toggle buttons, joined
  * into one bar when `attached`; `chips` are separate rounded items that wrap,
  * the pressed one in the neutral tone's ink, and never join.

@@ -63,6 +63,7 @@ export interface ExtentStepRequest {
  * converted against the measured layer at the moment of the press.
  */
 export const EXTENT_STEP_PX = 16;
+/** The pixels Shift with an arrow key moves the edge of a pane or a drawer: 64. */
 export const EXTENT_LARGE_STEP_PX = 64;
 
 /**
@@ -179,12 +180,6 @@ export function stepExtent({
 }
 
 /**
- * Where `Home` and `End` land, and where `Enter` collapses to and restores
- * from. The limits are the first and last stop when there are stops, because a
- * range whose ends are not reachable is a range with two values nothing can
- * produce.
- */
-/**
  * A limit expressed as a length, as a fraction of the span it limits.
  *
  * `splitter` is why this exists. Every surveyed implementation of that pattern
@@ -293,6 +288,15 @@ export function extentVelocity(samples: readonly ExtentSample[], releasedAt?: nu
   return ((last.fraction - first.fraction) / elapsed) * 1000;
 }
 
+/**
+ * The smallest and the largest size a pane takes: its first and last snap
+ * point, or `min` and `max` without any.
+ *
+ * Where `Home` and `End` land, and where `Enter` collapses to and restores
+ * from. The limits are the first and last stop when there are stops, because a
+ * range whose ends are not reachable is a range with two values nothing can
+ * produce.
+ */
 export function extentBounds(
   snapPoints: readonly number[],
   min: number,

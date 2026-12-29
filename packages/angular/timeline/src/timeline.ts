@@ -799,6 +799,7 @@ export class SlTimelineTime {
   private readonly runtimeLocale = injectLocale();
 
   readonly value = input.required<TimestampValue>();
+  /** Whether the time reads as a distance from now or as a date; the timeline's own by default. */
   readonly format = input<TimelineTimeFormat | undefined>(undefined);
   readonly locale = input<string | undefined>(undefined);
   readonly timeZone = input<string | undefined>(undefined);
@@ -829,6 +830,7 @@ export class SlTimelineTitle {
   readonly item = inject(SlTimelineItem);
 }
 
+/** Who did what a timeline event tells. */
 @Directive({
   selector: '[slTimelineActor]',
   standalone: true,
@@ -838,6 +840,7 @@ export class SlTimelineActor {
   readonly item = inject(SlTimelineItem);
 }
 
+/** The text of a timeline event, under its title. */
 @Directive({
   selector: '[slTimelineDescription]',
   standalone: true,
@@ -851,6 +854,7 @@ export class SlTimelineDescription {
   readonly item = inject(SlTimelineItem);
 }
 
+/** The buttons of a timeline event. */
 @Directive({
   selector: '[slTimelineActions]',
   standalone: true,
@@ -858,6 +862,7 @@ export class SlTimelineDescription {
 })
 export class SlTimelineActions {}
 
+/** What stands across the line from a timeline event, such as its time. */
 @Directive({
   selector: '[slTimelineOpposite]',
   standalone: true,

@@ -115,9 +115,13 @@ export interface FilterBarPreset {
   value: FilterGroup | null;
 }
 
+/** The `apply` of a filter bar when nothing states it: `'live'`. */
 export const FILTER_BAR_DEFAULT_APPLY: FilterBarApply = 'live';
+/** The `size` of a filter bar when nothing states it: `'md'`. */
 export const FILTER_BAR_DEFAULT_SIZE: FilterBarSize = 'md';
+/** The `queryDelay` of a filter bar when nothing states it: 320. */
 export const FILTER_BAR_DEFAULT_QUERY_DELAY = 320;
+/** The `chipLimit` of a filter bar when nothing states it: 6. */
 export const FILTER_BAR_DEFAULT_CHIP_LIMIT = 6;
 
 export interface FilterBarDefaults {
@@ -128,6 +132,10 @@ export interface FilterBarDefaults {
   size?: FilterBarSize;
 }
 
+/**
+ * The injection token that holds the defaults of every filter bar; set them
+ * with `provideFilterBarDefaults`.
+ */
 export const FILTER_BAR_DEFAULTS_TOKEN = new InjectionToken<FilterBarDefaults>(
   'slotted filter-bar defaults',
   { providedIn: 'root', factory: (): FilterBarDefaults => ({}) },
@@ -151,6 +159,10 @@ export function provideFilterBarDefaults(defaults: FilterBarDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideFilterBarDefaults` set at this injector, for a
+ * component that wraps a filter bar.
+ */
 export function injectFilterBarDefaults(): FilterBarDefaults {
   return inject(FILTER_BAR_DEFAULTS_TOKEN);
 }

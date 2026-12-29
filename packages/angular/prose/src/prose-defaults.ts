@@ -36,6 +36,10 @@ const FALLBACK: ProseDefaults = {
   size: 'lg',
 };
 
+/**
+ * The injection token that holds the defaults of every prose; set them with
+ * `provideProseDefaults`.
+ */
 export const PROSE_DEFAULTS = new InjectionToken<ProseDefaults>('slotted prose defaults', {
   providedIn: 'root',
   factory: (): ProseDefaults => ({ ...FALLBACK }),

@@ -159,6 +159,7 @@ export interface TableFilterSharedProps extends Pick<
   open?: boolean | undefined;
   /** The panel's starting state when nobody owns it. */
   defaultOpen?: boolean | undefined;
+  /** Called when the panel opens or closes, with what caused it. */
   onOpenChange?: ((open: boolean, request: PopoverChangeRequest) => void) | undefined;
   /**
    * The trigger's whole accessible name, replacing the one the catalog writes.

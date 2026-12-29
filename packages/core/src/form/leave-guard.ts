@@ -51,6 +51,7 @@ interface NavigationLike extends EventTarget {
   traverseTo(key: string): unknown;
 }
 
+/** Holds a navigation, and the closing of the tab, while a form has changes to lose. */
 export function createLeaveGuard({
   isDirty,
   onLeave,

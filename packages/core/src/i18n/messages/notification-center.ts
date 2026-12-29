@@ -36,6 +36,10 @@ export const en: NotificationCenterMessages = {
   views: 'Views',
 };
 
+/**
+ * The words `notification-center` writes on its own; pass it to `useMessages`
+ * or `injectMessages` to write the same words in an element of your own.
+ */
 export const notificationCenterMessages: MessageFamily<
   'notificationCenter',
   NotificationCenterMessages

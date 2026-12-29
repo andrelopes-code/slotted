@@ -26,6 +26,10 @@ export const en: MentionsMessages = {
   results: '{count, plural, =0 {No suggestions} one {# suggestion} other {# suggestions}}',
 };
 
+/**
+ * The words `mentions` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const mentionsMessages: MessageFamily<'mentions', MentionsMessages> = {
   name: 'mentions',
   base: en,

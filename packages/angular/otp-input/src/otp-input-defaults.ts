@@ -33,6 +33,10 @@ const FALLBACK: OtpInputDefaults = {
   variant: 'outline',
 };
 
+/**
+ * The injection token that holds the defaults of every otp input; set them with
+ * `provideOtpInputDefaults`.
+ */
 export const OTP_INPUT_DEFAULTS = new InjectionToken<OtpInputDefaults>(
   'slotted otp input defaults',
   { providedIn: 'root', factory: () => FALLBACK },

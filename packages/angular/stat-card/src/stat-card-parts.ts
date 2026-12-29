@@ -77,6 +77,7 @@ export class SlStatCardFigure {}
 })
 export class SlStatCardUnit {}
 
+/** The period a stat card compares with, such as "last month". */
 @Directive({
   selector: '[slStatCardPeriod]',
   standalone: true,

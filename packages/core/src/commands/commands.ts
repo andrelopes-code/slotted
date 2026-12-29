@@ -125,6 +125,10 @@ interface Scored<T> {
   index: number;
 }
 
+/**
+ * The commands to draw for a query: filtered, ranked, grouped and cut at
+ * `limit`, with the trail of the pages open.
+ */
 export function resolveCommands<T extends CommandItem>({
   items,
   query,

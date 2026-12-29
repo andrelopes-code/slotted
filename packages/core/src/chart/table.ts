@@ -2,9 +2,11 @@ import type { ChartTranslator } from './describe';
 import type { ChartModel } from './model';
 
 /**
- * The chart as a table: the alternative `docs/component-features.md` §13 asks
- * every chart for, and the one Highcharts' `export-data` module draws under
- * its charts. One row per category, one column per visible series: the table
+ * One column of a chart shown as a table: the category, or a visible series.
+ *
+ * The table is the alternative `docs/component-features.md` §13 asks every
+ * chart for, and the one Highcharts' `export-data` module draws under its
+ * charts. One row per category, one column per visible series: the table
  * is a view of the same chart, shown in the plot's own box, and the legend
  * beside it hides and shows its columns as it does the marks. The CSV holds
  * every series, because a file leaves the view behind.
@@ -27,6 +29,10 @@ export interface ChartTable {
   readonly omitted: number;
 }
 
+/**
+ * The data of a chart as the header and rows of a table, formatted, for the
+ * readers who cannot use the drawing.
+ */
 export function chartTable(
   model: ChartModel,
   t: ChartTranslator,

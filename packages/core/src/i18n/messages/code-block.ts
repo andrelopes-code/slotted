@@ -26,6 +26,10 @@ export const en: CodeBlockMessages = {
   wrap: 'Wrap lines',
 };
 
+/**
+ * The words `code-block` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const codeBlockMessages: MessageFamily<'codeBlock', CodeBlockMessages> = {
   name: 'codeBlock',
   base: en,

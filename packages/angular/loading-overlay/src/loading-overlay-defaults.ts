@@ -26,6 +26,10 @@ export interface LoadingOverlayDefaults {
   veil?: LoadingOverlayVeil;
 }
 
+/**
+ * The injection token that holds the defaults of every loading overlay; set
+ * them with `provideLoadingOverlayDefaults`.
+ */
 export const LOADING_OVERLAY_DEFAULTS_TOKEN = new InjectionToken<LoadingOverlayDefaults>(
   'slotted loading overlay defaults',
   { providedIn: 'root', factory: (): LoadingOverlayDefaults => ({}) },
@@ -48,6 +52,10 @@ export function provideLoadingOverlayDefaults(defaults: LoadingOverlayDefaults) 
   };
 }
 
+/**
+ * Reads the defaults `provideLoadingOverlayDefaults` set at this injector, for
+ * a component that wraps a loading overlay.
+ */
 export function injectLoadingOverlayDefaults(): LoadingOverlayDefaults {
   return inject(LOADING_OVERLAY_DEFAULTS_TOKEN);
 }

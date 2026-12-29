@@ -29,7 +29,8 @@ material published with it: guidelines, product skills and the token page.
 - `guidelines/index.md` of each binding, from the topics.
 - `skills/index.md` of each binding, from the skills' descriptions.
 - `Other props` and `Other exports` of each family page, and every page of
-  `utilities/`, from the declarations the packages publish.
+  `utilities/`, from the declarations the packages publish and the first
+  sentence of their comments. A value without a comment fails the suite.
 - `Usage` of each family page, the titles and notes of its examples, and
   `foundations/`, from the MDX of `apps/docs`.
 - `tokens.md`, from the groups of `packages/theme/src/contract.json` and the

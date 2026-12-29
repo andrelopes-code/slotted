@@ -197,6 +197,10 @@ export const en: FilterBarMessages = {
   where: 'Where',
 };
 
+/**
+ * The words `filter-bar` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const filterBarMessages: MessageFamily<'filterBar', FilterBarMessages> = {
   name: 'filterBar',
   base: en,

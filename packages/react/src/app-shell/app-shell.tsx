@@ -406,8 +406,7 @@ export function AppShell({
    * product persisting the reader's own choice writes
    * `if (reason !== 'resize') persist(next)` and keeps the wide preference
    * through every narrow window the reader ever opens.
-   */
-  /**
+   *
    * Crossing back out restores what the crossing in closed, and says `resize`
    * again. The flag records only a close the width made: a region the reader
    * closed while wide stays closed through a narrow window and back.
@@ -450,6 +449,15 @@ export function AppShell({
   }, [resolvedAsideMode]);
 
   /**
+   * A region nobody rendered has no open state to draw: no `data-open`, no
+   * layer and no veil. Until the regions have registered — the server render
+   * and the render hydration compares against — `data-open` takes the region
+   * as present, so a navigation a component of the page renders is not drawn
+   * closed for one frame; the layer and the veil read the regions written
+   * among the children, so a veil is never mounted for a region that is not.
+   */
+  const navShownOpen = currentOpen && (!registered || registeredRegions.nav);
+  /**
    * The overlaid region is a dismissable layer with a focus scope over it.
    * `@slotted/core/dismissable-layer` inerts every sibling of the layer while
    * it is modal, which is the whole of the modal contract: the reader is in the
@@ -462,15 +470,6 @@ export function AppShell({
    * No surveyed implementation inerts anything: Vaadin and PatternFly draw the
    * veil and leave what is under it operable.
    */
-  /**
-   * A region nobody rendered has no open state to draw: no `data-open`, no
-   * layer and no veil. Until the regions have registered — the server render
-   * and the render hydration compares against — `data-open` takes the region
-   * as present, so a navigation a component of the page renders is not drawn
-   * closed for one frame; the layer and the veil read the regions written
-   * among the children, so a veil is never mounted for a region that is not.
-   */
-  const navShownOpen = currentOpen && (!registered || registeredRegions.nav);
   const overlay = resolvedMode === 'overlay' && currentOpen && regions.nav;
   const asideOverlay = resolvedAsideMode === 'overlay' && currentAsideOpen && regions.aside;
 

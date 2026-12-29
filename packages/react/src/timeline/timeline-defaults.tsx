@@ -4,6 +4,10 @@ import type { TimelineDefaults, TimelineDefaultsProviderProps } from './timeline
 
 const TimelineDefaultsContext = createContext<TimelineDefaults>({});
 
+/**
+ * Reads the defaults `TimelineDefaultsProvider` set for this part of the page,
+ * for a component that wraps a timeline.
+ */
 export function useTimelineDefaults(): TimelineDefaults {
   return useContext(TimelineDefaultsContext);
 }

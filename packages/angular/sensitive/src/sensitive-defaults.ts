@@ -20,6 +20,10 @@ const FALLBACK: SensitiveDefaults = {
   hideAfter: null,
 };
 
+/**
+ * The injection token that holds the defaults of every sensitive; set them with
+ * `provideSensitiveDefaults`.
+ */
 export const SENSITIVE_DEFAULTS = new InjectionToken<SensitiveDefaults>(
   'slotted sensitive defaults',
   { providedIn: 'root', factory: () => FALLBACK },

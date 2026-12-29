@@ -127,6 +127,10 @@ const FALLBACK: ToastDefaults = {
   hotkey: TOAST_HOTKEY,
 };
 
+/**
+ * The injection token that holds the defaults of every toast; set them with
+ * `provideToastDefaults`.
+ */
 export const TOAST_DEFAULTS = new InjectionToken<ToastDefaults>('slotted toast defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

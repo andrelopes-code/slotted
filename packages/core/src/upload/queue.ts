@@ -74,6 +74,7 @@ interface Task {
   running: boolean;
 }
 
+/** Runs a queue of uploads: a few at a time, with retries and a check for ones that stall. */
 export function createUploadRunner({
   adapter,
   concurrency = 3,

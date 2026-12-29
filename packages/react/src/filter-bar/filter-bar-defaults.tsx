@@ -4,6 +4,10 @@ import type { FilterBarDefaults, FilterBarDefaultsProviderProps } from './filter
 
 const FilterBarDefaultsContext = createContext<FilterBarDefaults>({});
 
+/**
+ * Reads the defaults `FilterBarDefaultsProvider` set for this part of the page,
+ * for a component that wraps a filter bar.
+ */
 export function useFilterBarDefaults(): FilterBarDefaults {
   return useContext(FilterBarDefaultsContext);
 }

@@ -54,6 +54,10 @@ export interface MonthGridOptions {
 /** Six rows is the most any month needs; a 31-day month opening on the last day of the week fills them. */
 const MAX_WEEKS = 6;
 
+/**
+ * The weeks of a month as a calendar draws them, with the days of the
+ * neighboring months that fill the first and the last.
+ */
 export function monthGrid({
   year,
   month,

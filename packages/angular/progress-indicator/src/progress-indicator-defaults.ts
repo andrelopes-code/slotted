@@ -22,6 +22,10 @@ export interface ProgressIndicatorDefaults {
   tone?: ProgressTone;
 }
 
+/**
+ * The injection token that holds the defaults of every progress indicator; set
+ * them with `provideProgressIndicatorDefaults`.
+ */
 export const PROGRESS_INDICATOR_DEFAULTS_TOKEN = new InjectionToken<ProgressIndicatorDefaults>(
   'slotted progress indicator defaults',
   { providedIn: 'root', factory: (): ProgressIndicatorDefaults => ({}) },
@@ -45,6 +49,10 @@ export function provideProgressIndicatorDefaults(defaults: ProgressIndicatorDefa
   };
 }
 
+/**
+ * Reads the defaults `provideProgressIndicatorDefaults` set at this injector,
+ * for a component that wraps a progress indicator.
+ */
 export function injectProgressIndicatorDefaults(): ProgressIndicatorDefaults {
   return inject(PROGRESS_INDICATOR_DEFAULTS_TOKEN);
 }

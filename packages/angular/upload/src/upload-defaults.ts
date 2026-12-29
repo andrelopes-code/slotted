@@ -69,6 +69,10 @@ const FALLBACK: UploadDefaults = {
   fileKey: undefined,
 };
 
+/**
+ * The injection token that holds the defaults of every upload; set them with
+ * `provideUploadDefaults`.
+ */
 export const UPLOAD_DEFAULTS = new InjectionToken<UploadDefaults>('slotted upload defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,
@@ -99,6 +103,10 @@ export function provideUploadDefaults(defaults: UploadDefaultsInput) {
   };
 }
 
+/**
+ * Reads the defaults `provideUploadDefaults` set at this injector, for a
+ * component that wraps an upload.
+ */
 export function injectUploadDefaults(): UploadDefaults {
   return inject(UPLOAD_DEFAULTS);
 }

@@ -81,6 +81,7 @@ export interface EventCalendarDefaults {
   weekNumbers: boolean;
 }
 
+/** What an event calendar renders as when neither it nor the application's defaults state it. */
 export const EVENT_CALENDAR_FALLBACK: EventCalendarDefaults = {
   compact: 'list',
   dayHours: [0, 24],
@@ -99,6 +100,10 @@ export const EVENT_CALENDAR_FALLBACK: EventCalendarDefaults = {
   weekNumbers: false,
 };
 
+/**
+ * The injection token that holds the defaults of every event calendar; set them
+ * with `provideEventCalendarDefaults`.
+ */
 export const EVENT_CALENDAR_DEFAULTS = new InjectionToken<EventCalendarDefaults>(
   'slotted event calendar defaults',
   { providedIn: 'root', factory: () => EVENT_CALENDAR_FALLBACK },
@@ -121,6 +126,10 @@ export function provideEventCalendarDefaults(defaults: Partial<EventCalendarDefa
   };
 }
 
+/**
+ * Reads the defaults `provideEventCalendarDefaults` set at this injector, for a
+ * component that wraps an event calendar.
+ */
 export function injectEventCalendarDefaults(): EventCalendarDefaults {
   return inject(EVENT_CALENDAR_DEFAULTS);
 }

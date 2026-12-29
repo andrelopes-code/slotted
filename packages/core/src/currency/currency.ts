@@ -251,6 +251,10 @@ export function currencyAffix({
   return { text: parts[mark]!.value, position: mark < amount ? 'start' : 'end' };
 }
 
+/**
+ * Builds the formatter and the parser of one currency in one locale, for an
+ * amount the reader types.
+ */
 export function createCurrencyFormat({
   currency,
   currencyDisplay,

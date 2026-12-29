@@ -146,6 +146,7 @@ interface DragView {
 
 const NO_DRAG: DragView = { items: EMPTY, over: null, index: null, from: null };
 
+/** Two lists side by side, between which the reader moves the chosen items. */
 export function Transfer<T = TransferItem>({
   items,
   getKey = defaultGetKey,

@@ -27,6 +27,7 @@ const FALLBACK: TagDefaults = {
   variant: 'soft',
 };
 
+/** The injection token that holds the defaults of every tag; set them with `provideTagDefaults`. */
 export const TAG_DEFAULTS = new InjectionToken<TagDefaults>('slotted tag defaults', {
   providedIn: 'root',
   factory: () => FALLBACK,

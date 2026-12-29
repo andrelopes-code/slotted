@@ -52,6 +52,7 @@ export interface LoadingVisibility {
   readonly wait: number | null;
 }
 
+/** The state `nextLoadingVisibility` starts from: nothing loading and nothing shown. */
 export const initialLoadingVisibility: LoadingVisibilityState = {
   visible: false,
   shownAt: null,

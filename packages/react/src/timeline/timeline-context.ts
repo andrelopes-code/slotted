@@ -25,10 +25,12 @@ export function useTimeline(): TimelineContextValue {
   return context;
 }
 
+/** How many events the list around this component holds, and which one is current. */
 export function useTimelineList(): TimelineListContextValue {
   return useContext(TimelineListContext);
 }
 
+/** The timeline event around this component, or `undefined` outside one. */
 export function useTimelineItem(): TimelineItemContextValue | undefined {
   return useContext(TimelineItemContext);
 }

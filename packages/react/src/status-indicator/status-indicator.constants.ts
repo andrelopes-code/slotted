@@ -1,6 +1,7 @@
 import type { GlyphName } from '../icon';
 import type { StatusIndicatorStatus } from './status-indicator.types';
 
+/** The `status` of a status indicator when nothing states it: `'neutral'`. */
 export const STATUS_INDICATOR_DEFAULT_STATUS: StatusIndicatorStatus = 'neutral';
 
 /**

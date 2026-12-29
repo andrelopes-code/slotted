@@ -25,6 +25,7 @@ export interface Roller {
   stop(): void;
 }
 
+/** Rolls the digits of a number from the value shown before to the new one. */
 export function createRoller(root: Element): Roller {
   const shown = new Map<string, number>();
   const running = new Map<Element, Animation>();

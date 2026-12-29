@@ -38,6 +38,10 @@ export const en: MultiSelectMessages = {
   trigger: 'Show options',
 };
 
+/**
+ * The words `multi-select` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const multiSelectMessages: MessageFamily<'multiSelect', MultiSelectMessages> = {
   name: 'multiSelect',
   base: en,

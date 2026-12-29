@@ -17,4 +17,8 @@ export interface AvatarGroupHost {
   isHiddenMember(member: AvatarGroupMember): boolean;
 }
 
+/**
+ * The group an avatar asks whether it is beyond the limit; the family provides
+ * it, and an application has no use for it.
+ */
 export const AVATAR_GROUP = new InjectionToken<AvatarGroupHost>('slotted avatar group');

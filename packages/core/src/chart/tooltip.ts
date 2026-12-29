@@ -58,6 +58,10 @@ export function defaultTrigger(model: ChartModel): Exclude<ChartTrigger, 'none'>
   return visibleSeries(model).every((series) => series.kind === 'scatter') ? 'item' : 'axis';
 }
 
+/**
+ * What a chart's tooltip says at a point: the title, one item per series, the
+ * total of a stack; `null` with no point or no tooltip.
+ */
 export function tooltipContext(
   model: ChartModel,
   point: ChartPoint | null,

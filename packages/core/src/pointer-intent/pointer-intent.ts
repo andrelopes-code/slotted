@@ -108,6 +108,10 @@ export interface PointerIntentHandle {
   destroy: () => void;
 }
 
+/**
+ * Tells when the pointer stopped traveling toward a layer, so a submenu stays
+ * open on the way to it.
+ */
 export function createPointerIntent(options: PointerIntentOptions): PointerIntentHandle {
   const timeout = options.timeout ?? DEFAULT_INTENT_TIMEOUT;
   const doc = options.document ?? globalThis.document;

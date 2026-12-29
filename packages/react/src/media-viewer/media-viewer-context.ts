@@ -27,6 +27,10 @@ export interface MediaViewerContextValue extends MediaViewerState {
 
 export const MediaViewerContext = createContext<MediaViewerContextValue | null>(null);
 
+/**
+ * The file, the zoom and the actions of the media viewer around this component,
+ * for a control of your own.
+ */
 export function useMediaViewer(): MediaViewerContextValue {
   const context = useContext(MediaViewerContext);
   if (context === null) throw new Error('A media-viewer part is rendered outside <MediaViewer>.');

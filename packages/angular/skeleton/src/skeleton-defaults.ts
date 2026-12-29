@@ -19,6 +19,10 @@ export interface SkeletonDefaults {
   minDuration?: number;
 }
 
+/**
+ * The injection token that holds the defaults of every skeleton; set them with
+ * `provideSkeletonDefaults`.
+ */
 export const SKELETON_DEFAULTS_TOKEN = new InjectionToken<SkeletonDefaults>(
   'slotted skeleton defaults',
   { providedIn: 'root', factory: (): SkeletonDefaults => ({}) },
@@ -44,6 +48,10 @@ export function provideSkeletonDefaults(defaults: SkeletonDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideSkeletonDefaults` set at this injector, for a
+ * component that wraps a skeleton.
+ */
 export function injectSkeletonDefaults(): SkeletonDefaults {
   return inject(SKELETON_DEFAULTS_TOKEN);
 }

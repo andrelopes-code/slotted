@@ -44,6 +44,10 @@ export interface ChartTheme {
   readonly forcedColors: boolean;
 }
 
+/**
+ * The CSS custom properties a chart reads its text, grid, axis and surface
+ * colors from, by role.
+ */
 export const CHART_THEME_PROPERTIES = {
   text: '--_chart-text',
   label: '--_chart-label',
@@ -92,10 +96,12 @@ const LENGTH_FALLBACKS = {
   inset: 8,
 } as const;
 
+/** The CSS custom property that holds the color of a data palette slot in a chart. */
 export function slotProperty(slot: ChartSlot | number) {
   return `--_chart-slot-${slot}`;
 }
 
+/** The CSS custom property that holds the color of a tone in a chart. */
 export function toneProperty(tone: ChartTone) {
   return `--_chart-tone-${tone}`;
 }
@@ -318,6 +324,7 @@ export function cachedChartTheme(element: Element): ChartTheme | null {
 const GEOMETRY =
   /^(?:translate|transform|transform-origin|rotate|scale|inset(?:-.+)?|top|right|bottom|left|(?:min-|max-)?(?:width|height|inline-size|block-size)|grid-(?:area|row|column)(?:-start|-end)?|order|z-index|will-change)$/;
 
+/** Whether two chart themes hold the same values, to skip a redraw. */
 export function sameTheme(a: ChartTheme | null, b: ChartTheme | null) {
   return JSON.stringify(a) === JSON.stringify(b);
 }

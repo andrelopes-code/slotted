@@ -16,6 +16,10 @@ export const en: SparklineMessages = {
   up: '{last}, up {change} since {first}',
 };
 
+/**
+ * The words `sparkline` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const sparklineMessages: MessageFamily<'sparkline', SparklineMessages> = {
   name: 'sparkline',
   base: en,

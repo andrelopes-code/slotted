@@ -16,6 +16,10 @@ export interface SparklineDefaults {
   marker?: boolean;
 }
 
+/**
+ * The injection token that holds the defaults of every sparkline; set them with
+ * `provideSparklineDefaults`.
+ */
 export const SPARKLINE_DEFAULTS_TOKEN = new InjectionToken<SparklineDefaults>(
   'slotted sparkline defaults',
   { providedIn: 'root', factory: (): SparklineDefaults => ({}) },
@@ -38,6 +42,10 @@ export function provideSparklineDefaults(defaults: SparklineDefaults) {
   };
 }
 
+/**
+ * Reads the defaults `provideSparklineDefaults` set at this injector, for a
+ * component that wraps a sparkline.
+ */
 export function injectSparklineDefaults(): SparklineDefaults {
   return inject(SPARKLINE_DEFAULTS_TOKEN);
 }

@@ -1448,6 +1448,7 @@ export class SlWizardNext implements AfterViewInit {
   }
 }
 
+/** The button that goes back one step and keeps what was typed. */
 @Directive({
   selector: 'button[slWizardPrevious]',
   standalone: true,
@@ -1479,6 +1480,7 @@ export class SlWizardPrevious implements AfterViewInit {
   }
 }
 
+/** The button that leaves a wizard, and says whether anything is unsaved. */
 @Directive({
   selector: 'button[slWizardCancel]',
   standalone: true,
@@ -1510,6 +1512,7 @@ export class SlWizardCancel implements AfterViewInit {
   }
 }
 
+/** The button that saves a wizard's draft. */
 @Directive({
   selector: 'button[slWizardSaveDraft]',
   standalone: true,
@@ -1541,6 +1544,7 @@ export class SlWizardSaveDraft implements AfterViewInit {
   }
 }
 
+/** The button that passes an optional step with no answers. */
 @Directive({
   selector: 'button[slWizardSkip]',
   standalone: true,

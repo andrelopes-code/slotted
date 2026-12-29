@@ -72,10 +72,12 @@ export function withoutError(errors: FormErrors, name: string): FormErrors {
   return Object.fromEntries(Object.entries(errors).filter(([key]) => key !== name));
 }
 
+/** Whether any field of a form has an error. */
 export function hasErrors(errors: FormErrors): boolean {
   return Object.keys(errors).length > 0;
 }
 
+/** How many messages the errors of a form hold in all. */
 export function errorCount(errors: FormErrors): number {
   return Object.values(errors).reduce((total, messages) => total + messages.length, 0);
 }

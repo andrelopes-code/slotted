@@ -12,4 +12,8 @@ export const en: ToastMessages = {
   label: 'Notifications',
 };
 
+/**
+ * The words `toast` writes on its own; pass it to `useMessages` or
+ * `injectMessages` to write the same words in an element of your own.
+ */
 export const toastMessages: MessageFamily<'toast', ToastMessages> = { name: 'toast', base: en };

@@ -26,6 +26,10 @@ const FALLBACK: HoverCardDefaults = {
   openDelay: 600,
 };
 
+/**
+ * The injection token that holds the defaults of every hover card; set them
+ * with `provideHoverCardDefaults`.
+ */
 export const HOVER_CARD_DEFAULTS = new InjectionToken<HoverCardDefaults>(
   'slotted hover-card defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -44,6 +48,10 @@ export function provideHoverCardDefaults(defaults: Partial<HoverCardDefaults>) {
   };
 }
 
+/**
+ * Reads the defaults `provideHoverCardDefaults` set at this injector, for a
+ * component that wraps a hover card.
+ */
 export function injectHoverCardDefaults(): HoverCardDefaults {
   return inject(HOVER_CARD_DEFAULTS);
 }

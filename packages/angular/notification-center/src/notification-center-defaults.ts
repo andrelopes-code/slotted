@@ -109,6 +109,10 @@ const FALLBACK: NotificationCenterDefaults = {
   timeFormat: 'relative',
 };
 
+/**
+ * The injection token that holds the defaults of every notification center; set
+ * them with `provideNotificationCenterDefaults`.
+ */
 export const NOTIFICATION_CENTER_DEFAULTS = new InjectionToken<NotificationCenterDefaults>(
   'slotted notification-center defaults',
   { providedIn: 'root', factory: () => FALLBACK },
@@ -133,10 +137,18 @@ export function provideNotificationCenterDefaults(defaults: Partial<Notification
   };
 }
 
+/**
+ * Reads the defaults `provideNotificationCenterDefaults` set at this injector,
+ * for a component that wraps a notification center.
+ */
 export function injectNotificationCenterDefaults(): NotificationCenterDefaults {
   return inject(NOTIFICATION_CENTER_DEFAULTS);
 }
 
+/**
+ * Numbers the ids of a notification center; the family injects it, and an
+ * application has no use for it.
+ */
 @Injectable({ providedIn: 'root' })
 export class SlNotificationCenterIdFactory {
   private count = 0;

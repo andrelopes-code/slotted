@@ -196,6 +196,7 @@ export function ComboboxGroup({ children, label, ...nativeProps }: ComboboxGroup
   );
 }
 
+/** A line between two groups of options in a combobox. */
 export function ComboboxSeparator(props: { ref?: Ref<HTMLDivElement> }) {
   return <div data-part="separator" data-part-separator="" ref={props.ref} role="separator" />;
 }

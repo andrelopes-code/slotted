@@ -24,4 +24,8 @@ export interface MenubarSurface {
   readonly size: () => MenuSize;
 }
 
+/**
+ * The bar a menu trigger belongs to; `SlMenubar` provides it, and an
+ * application has no use for it.
+ */
 export const MENUBAR_SURFACE = new InjectionToken<MenubarSurface>('slotted menubar surface');

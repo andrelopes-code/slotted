@@ -16,11 +16,17 @@ import type {
   ResolvedGridColumn,
 } from './types';
 
+/** The width of a grid column that does not state one: 150 pixels. */
 export const DEFAULT_COLUMN_WIDTH = 150;
+/** The narrowest a grid column gets when it does not state `minWidth`: 48 pixels. */
 export const DEFAULT_COLUMN_MIN_WIDTH = 48;
 /** Pixels a keyboard resize moves by. */
 export const RESIZE_STEP = 8;
 
+/**
+ * The column state of a grid the reader did not change: nothing moved, resized,
+ * hidden or pinned.
+ */
 export function emptyColumnState(): GridColumnState {
   return { order: [], widths: {}, hidden: [], pinned: { start: [], end: [] } };
 }
@@ -84,6 +90,7 @@ export function normalizeColumnState<Row>(
   return { order: merged, widths, hidden: keep(state?.hidden), pinned: { start, end } };
 }
 
+/** Keeps the width of a column between its `minWidth` and its `maxWidth`, in whole pixels. */
 export function clampWidth<Row>(column: GridColumn<Row>, width: number): number {
   const min = column.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH;
   const max = column.maxWidth ?? Number.POSITIVE_INFINITY;
@@ -102,6 +109,10 @@ export interface ResolveColumnsOptions {
   readonly leading?: number | undefined;
 }
 
+/**
+ * The columns a grid draws, in order, with their widths and pins, after what
+ * the reader changed.
+ */
 export function resolveColumns<Row>(
   columns: readonly GridColumn<Row>[],
   state: GridColumnState,
@@ -225,6 +236,7 @@ export function withColumnMoved(
   return { ...state, order, pinned };
 }
 
+/** The column state with one column hidden, or shown again. */
 export function withColumnHidden(
   state: GridColumnState,
   id: string,
@@ -234,6 +246,7 @@ export function withColumnHidden(
   return { ...state, hidden: hidden ? [...rest, id] : rest };
 }
 
+/** The column state with one column pinned to the start or the end, or released. */
 export function withColumnPinned(
   state: GridColumnState,
   id: string,

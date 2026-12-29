@@ -54,6 +54,10 @@ export function spokenOperator(
   return values.length === 1 ? (SINGULAR[operator] ?? operator) : operator;
 }
 
+/**
+ * Writes a filter as one sentence, for a chip or a screen reader; empty when no
+ * condition is complete.
+ */
 export function describeFilter(
   filter: FilterDescriptor | null | undefined,
   format: FilterDescriptionFormat,

@@ -17,6 +17,10 @@ export const HOVER_CARD_FALLBACK: HoverCardDefaults = {
 
 const HoverCardDefaultsContext = createContext<HoverCardDefaults>(HOVER_CARD_FALLBACK);
 
+/**
+ * Reads the defaults `HoverCardDefaultsProvider` set for this part of the page,
+ * for a component that wraps a hover card.
+ */
 export function useHoverCardDefaults(): HoverCardDefaults {
   return useContext(HoverCardDefaultsContext);
 }

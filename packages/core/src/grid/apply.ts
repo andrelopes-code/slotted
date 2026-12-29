@@ -93,6 +93,7 @@ export function cellText<Row>(column: GridColumn<Row>, row: Row, options: Format
   return formatValue(column.kind ?? 'text', value, column, options);
 }
 
+/** Writes the value of a cell as text by the kind of its column, as a grid shows it. */
 export function formatValue<Row>(
   kind: string,
   value: unknown,
@@ -168,6 +169,7 @@ export function compareValues(kind: string, a: unknown, b: unknown, locale?: str
   }
 }
 
+/** Builds the comparator that sorts rows by the sort keys of a grid; `null` when there is none. */
 export function createComparator<Row>(
   columns: readonly GridColumn<Row>[],
   sort: readonly SortKey[],
@@ -200,6 +202,10 @@ export function createComparator<Row>(
 
 /* ── Aggregates ──────────────────────────────────────────────────────── */
 
+/**
+ * Computes the summary of a column over its values: `sum`, `avg`, `min`, `max`,
+ * `count` or a function of your own.
+ */
 export function aggregate(
   fn: GridAggregate | ((values: readonly unknown[]) => unknown),
   values: readonly unknown[],
@@ -274,6 +280,7 @@ export function groupKey(path: readonly { column: string; text: string }[]): str
   return path.map((step) => `${step.column}=${step.text}`).join('/');
 }
 
+/** Whether a row the grid cursor stands on is the header of a group rather than a record. */
 export function isGroupCursorRow(row: string): boolean {
   return row.startsWith(GROUP_ROW_PREFIX);
 }

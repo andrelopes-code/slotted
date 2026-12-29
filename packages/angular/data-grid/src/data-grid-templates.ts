@@ -13,12 +13,17 @@ export class SlDataGridCellTemplate {
   readonly template = inject(TemplateRef);
 }
 
+/**
+ * The template of the field that edits a cell; name a column, or leave it empty
+ * for every column.
+ */
 @Directive({ selector: 'ng-template[slDataGridEditor]', standalone: true })
 export class SlDataGridEditorTemplate {
   readonly slDataGridEditor = input<string>('');
   readonly template = inject(TemplateRef);
 }
 
+/** The template of a column's header; name a column, or leave it empty for every column. */
 @Directive({ selector: 'ng-template[slDataGridHeader]', standalone: true })
 export class SlDataGridHeaderTemplate {
   readonly slDataGridHeader = input<string>('');
@@ -37,6 +42,10 @@ export class SlDataGridColumnHelp {
   readonly template = inject(TemplateRef);
 }
 
+/**
+ * The template of the value of a column's filter; name a column, or leave it
+ * empty for every column.
+ */
 @Directive({ selector: 'ng-template[slDataGridFilter]', standalone: true })
 export class SlDataGridFilterTemplate {
   readonly slDataGridFilter = input<string>('');
@@ -49,6 +58,7 @@ export class SlDataGridDetailTemplate {
   readonly template = inject(TemplateRef);
 }
 
+/** The template of the header of a group of rows. */
 @Directive({ selector: 'ng-template[slDataGridGroup]', standalone: true })
 export class SlDataGridGroupTemplate {
   readonly template = inject(TemplateRef);

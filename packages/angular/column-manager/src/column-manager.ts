@@ -136,6 +136,7 @@ interface SectionView {
  */
 @Directive({ selector: '[slColumnManagerPart]', standalone: true })
 export class SlColumnManagerPart implements AfterViewInit {
+  /** The name to write in `data-part`. */
   readonly part = input.required<string>({ alias: 'slColumnManagerPart' });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
