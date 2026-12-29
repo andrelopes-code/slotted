@@ -1224,6 +1224,23 @@
     padding-inline: var(--_pad-inline);
   }
 
+  /* The controls beside the content end, or start, on the same edge. */
+  [data-ui-list-item][data-fill='inset'][data-inset]:is(
+      [data-variant='plain'],
+      [data-variant='ruled']
+    )
+    > [data-part-actions] {
+    padding-inline-end: var(--_pad-inline);
+  }
+
+  [data-ui-list-item][data-fill='inset'][data-inset]:is(
+      [data-variant='plain'],
+      [data-variant='ruled']
+    )
+    > [data-part-select] {
+    padding-inline-start: var(--_pad-inline);
+  }
+
   [data-ui-list-item][data-fill='inset'][data-variant='ruled']:not(:first-child)::after {
     --_list-item-rule-shadow: inherit;
 

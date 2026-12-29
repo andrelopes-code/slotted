@@ -5,10 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { Glyph, Icon } from '../icon';
 import {
   ListItem,
+  ListItemActions,
   ListItemBody,
   ListItemButton,
   ListItemEnd,
   ListItemLabel,
+  ListItemSelect,
   ListItemStart,
 } from '../list-item';
 import { List, ListSection } from './index';
@@ -125,6 +127,35 @@ describe('a list with the inset fill in a page container', () => {
     const name = document.createRange();
     name.selectNodeContents(document.querySelector('[data-part="section-label"]')!);
     expect(name.getBoundingClientRect().left).toBeCloseTo(text.left, 1);
+  });
+
+  /* The content got the reach back and the parts beside it did not: a switch at the end of a row
+     stood past the rule and the page text. */
+  it('keeps the controls beside the content on the same edges', () => {
+    const { container } = render(
+      <div style={{ inlineSize: 390, paddingInline: 16 }}>
+        <p>Page text</p>
+        <List fill="inset" inset>
+          <ListItem>
+            <ListItemSelect>
+              <button type="button">Choose</button>
+            </ListItemSelect>
+            <ListItemButton>
+              <ListItemBody>
+                <ListItemLabel>First</ListItemLabel>
+              </ListItemBody>
+            </ListItemButton>
+            <ListItemActions>
+              <button type="button">Add</button>
+            </ListItemActions>
+          </ListItem>
+        </List>
+      </div>,
+    );
+    const box = (selector: string) => container.querySelector(selector)!.getBoundingClientRect();
+
+    expect(box('[data-part="actions"] button').right).toBeCloseTo(box('p').right, 1);
+    expect(box('[data-part="select"] button').left).toBeCloseTo(box('p').left, 1);
   });
 
   it('starts the pressed tile the token before the text, with the row radius, and presses there', async () => {
