@@ -33,7 +33,8 @@ interface System {
   description: string;
 }
 
-const SCHEMES = ['light', 'dark', 'high-contrast', 'system'];
+/** The schemes an artboard states. The fourth, `system`, follows the device of a reader. */
+const SCHEMES = ['light', 'dark', 'high-contrast'];
 const FONTS: readonly { from: string; font: FontFile }[] = [
   {
     from: 'apps/docs/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
@@ -161,7 +162,23 @@ export async function buildDesignSystem({
  * without a theme: neither has a use here, where the two are always together.
  */
 export function bundle(theme: string, styles: string): string {
-  return [theme.replace(/\n\s+/g, '\n'), withoutFallbacks(styles, heldNames(theme))].join('\n');
+  return [
+    withoutSystemScheme(theme).replace(/\n\s+/g, '\n'),
+    withoutFallbacks(styles, heldNames(theme)),
+  ].join('\n');
+}
+
+function withoutSystemScheme(theme: string): string {
+  let out = '';
+  let at = 0;
+  for (const { 0: opening, index } of theme.matchAll(/@scope \([^{]*\{/g)) {
+    if (!opening.includes('[data-slotted-scheme="system"]')) continue;
+
+    out += theme.slice(at, index);
+    at = afterClosing(theme, index + opening.length, '{', '}');
+  }
+
+  return out + theme.slice(at);
 }
 
 /**
@@ -199,13 +216,13 @@ function withoutFallbacks(css: string, held: ReadonlySet<string>): string {
   return out + css.slice(at);
 }
 
-/** The index after the parenthesis that closes the function `from` stands in. */
-function afterClosing(css: string, from: number): number {
+/** The index after the bracket that closes the function or the block `from` stands in. */
+function afterClosing(css: string, from: number, open = '(', close = ')'): number {
   let depth = 1;
   let at = from;
   while (depth > 0 && at < css.length) {
-    if (css[at] === '(') depth += 1;
-    if (css[at] === ')') depth -= 1;
+    if (css[at] === open) depth += 1;
+    if (css[at] === close) depth -= 1;
     at += 1;
   }
 
@@ -228,7 +245,7 @@ function consumingSection(namespace: string): string {
     '',
     `The namespace \`${namespace}\` names no script: a family is drawn as the markup of its preview, styled by the stylesheet of the library.`,
     '',
-    '- Copy `components/bundle.css` and link it in every artboard. It holds every `--slotted-*` variable in the three schemes and the stylesheet of every family.',
+    '- Copy `components/bundle.css` and link it in every artboard. It holds every `--slotted-*` variable in `light`, `dark` and `high-contrast`, without the `system` scheme, and the stylesheet of every family.',
     '- Copy the two font files and declare each one in the artboard:',
     ...fonts.map((line) => `  ${line}`),
     '- Put `data-slotted-theme="default"` and `data-slotted-scheme="light"` (or `dark`, `high-contrast`) on the root element of the artboard. No variable resolves outside that element.',

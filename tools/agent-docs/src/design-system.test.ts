@@ -124,4 +124,18 @@ describe('the bundle of the design system', () => {
     expect(css).toContain('fill:var(--slotted-tag-color,var(--slotted-text));');
     expect(css).toContain('stroke:var(--slotted-glow,none)');
   });
+
+  it('leaves out the scheme that follows the device, because an artboard states one of the three', () => {
+    const scope = (name: string) =>
+      `@scope ([data-slotted-theme="default"][data-slotted-scheme="${name}"]) to ([x]) {\n:scope {\n--slotted-text: ${name};\n}\n}\n`;
+    const css = bundle(
+      `${scope('light')}${scope('system')}@media (prefers-color-scheme: dark) {\n${scope('system')}}\n${scope('dark')}`,
+      'a{color:red}',
+    );
+
+    expect(css).toContain('--slotted-text: light;');
+    expect(css).toContain('--slotted-text: dark;');
+    expect(css).not.toContain('system');
+    expect(css.split('{')).toHaveLength(css.split('}').length);
+  });
 });
