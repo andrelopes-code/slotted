@@ -77,14 +77,19 @@
 
     /**
      * What the screen itself covers at each edge: the notch, the home
-     * indicator or the gesture bar, and at the block end the virtual keyboard
-     * (`--slotted-keyboard-inset`, written by the binding) — whichever is
-     * taller, because the keys cover the bar. The inline edge takes the larger
+     * indicator or the gesture bar, and at the block end the application's tab
+     * bar and the virtual keyboard (`--slotted-tab-bar-block-size` and
+     * `--slotted-keyboard-inset`, written by the bindings) — whichever is
+     * tallest, because each covers the one before. The inline edge takes the larger
      * of the two sides on both: the notch of a phone held sideways is on one
      * side, and which one is a physical fact a logical property cannot name.
      */
     --_safe-start: env(safe-area-inset-top, 0px);
-    --_safe-end: max(env(safe-area-inset-bottom, 0px), var(--slotted-keyboard-inset, 0px));
+    --_safe-end: max(
+      env(safe-area-inset-bottom, 0px),
+      var(--slotted-tab-bar-block-size, 0px),
+      var(--slotted-keyboard-inset, 0px)
+    );
     --_safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 
     box-sizing: border-box;

@@ -273,15 +273,15 @@ test('breaks an unbreakable title inside the message rather than growing it', ()
 });
 
 /**
- * Every edge adds what the screen covers there, the block end takes the
- * keyboard when it is taller, and a region inside a panel adds nothing.
+ * Every edge adds what the screen covers there, the block end takes a tab bar
+ * or the keyboard when it is taller, and a region inside a panel adds nothing.
  */
-test('stands clear of the notch, the gesture bar and the keyboard', () => {
+test('stands clear of the notch, the gesture bar, a tab bar and the keyboard', () => {
   const region = rule(root);
   assert.match(region, /--_safe-start:env\(safe-area-inset-top,0px\)/);
   assert.match(
     region,
-    /--_safe-end:max\(env\(safe-area-inset-bottom,0px\),var\(--slotted-keyboard-inset,0px\)\)/,
+    /--_safe-end:max\(env\(safe-area-inset-bottom,0px\),var\(--slotted-tab-bar-block-size,0px\),var\(--slotted-keyboard-inset,0px\)\)/,
   );
   assert.match(
     rule(`${root}[data-placement^='bottom']`),
