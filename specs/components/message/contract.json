@@ -4,7 +4,7 @@
   "ui": "message",
   "catalog": {
     "group": "Data display",
-    "summary": "Chat message with author, bubble and actions."
+    "summary": "Chat message with author and actions."
   },
   "pattern": null,
   "patternAbsent": {

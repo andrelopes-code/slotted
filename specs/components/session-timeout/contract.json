@@ -4,7 +4,7 @@
   "ui": "session-timeout",
   "catalog": {
     "group": "Feedback",
-    "summary": "Warns before an idle session ends; extends it."
+    "summary": "Warns before an idle session ends."
   },
   "messages": [
     "title",

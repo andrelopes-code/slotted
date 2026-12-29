@@ -4,7 +4,7 @@
   "ui": "meter",
   "catalog": {
     "group": "Data display",
-    "summary": "A value in a known range, drawn as a length."
+    "summary": "Value in a known range, as a length."
   },
   "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/meter/",
   "rootRole": "meter",

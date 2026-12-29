@@ -144,6 +144,10 @@
       "types": "./dist/types/mask/index.d.ts",
       "import": "./dist/mask.js"
     },
+    "./image-cropper": {
+      "types": "./dist/types/image-cropper/index.d.ts",
+      "import": "./dist/image-cropper.js"
+    },
     "./inline-edit": {
       "types": "./dist/types/inline-edit/index.d.ts",
       "import": "./dist/inline-edit.js"

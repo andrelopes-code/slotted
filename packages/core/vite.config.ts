@@ -34,6 +34,7 @@ export default defineConfig({
         focus: resolve(import.meta.dirname, 'src/focus/index.ts'),
         'floating-panel': resolve(import.meta.dirname, 'src/floating-panel/index.ts'),
         fullscreen: resolve(import.meta.dirname, 'src/fullscreen/index.ts'),
+        'image-cropper': resolve(import.meta.dirname, 'src/image-cropper/index.ts'),
         'inline-edit': resolve(import.meta.dirname, 'src/inline-edit/index.ts'),
         mentions: resolve(import.meta.dirname, 'src/mentions/index.ts'),
         mask: resolve(import.meta.dirname, 'src/mask/index.ts'),

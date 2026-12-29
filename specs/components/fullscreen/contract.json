@@ -4,7 +4,7 @@
   "ui": "fullscreen",
   "catalog": {
     "group": "Actions",
-    "summary": "Enters and leaves fullscreen for an element."
+    "summary": "Puts one element in fullscreen."
   },
   "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
   "patternStatus": "No APG pattern describes full screen. The trigger answers the Button pattern, read on 2026-09-24, and the region answers the WHATWG Fullscreen API Living Standard of 17 July 2026; both are transcribed item by item",

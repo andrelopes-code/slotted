@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 5,
+  "family": "image-cropper",
+  "ui": "image-cropper",
+  "catalog": {
+    "group": "Forms",
+    "summary": "Crops a picture by zoom, turn and ratio."
+  },
+  "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+  "patternStatus": "No APG pattern names a cropper. The slider pattern answers each value the reader moves with the arrows: the position of the crop is one thumb over two axes, as the area of color-picker, and the free size is one slider per axis. aria-valuetext says both axes in words, because one aria-valuenow cannot. Read on 2026-12-29.",
+  "nativeElement": {
+    "considered": "input type=range",
+    "refused": true,
+    "reason": "A range holds one axis, and the position of a crop has two. The zoom and the angle hold one axis each and are native ranges."
+  },
+  "composes": ["button", "icon", "live-announcer", "progress-indicator", "slider"],
+  "composedFamilies": {
+    "slider": "the zoom: its rail, its thumb, its keys and its value text",
+    "button": "every action of the controls row, as an icon button",
+    "icon": "minus, plus, the turn, the mirror and the picture that did not open"
+  },
+  "value": {
+    "fields": ["x", "y", "width", "height", "rotation", "flipX", "flipY"],
+    "space": "pixels of the picture once it is mirrored, then turned clockwise by rotation: x and y are measured from the corner of the box that holds the turned picture. An image library reproduces it as flop, flip, rotate, extract.",
+    "orientation": "the size is the one the browser reports once the EXIF orientation is applied",
+    "rotation": "clockwise degrees, more than -180 and at most 180",
+    "null": "no picture is open yet, or it did not open",
+    "derived": "the zoom is the largest width the ratio allows over the width of the value: one number less to hold, and it cannot disagree with the value"
+  },
+  "geometry": {
+    "frame": "stands still at the center of the stage; the picture moves under it",
+    "stage": "the frame is the largest of its ratio in the content box of the stage, which an observer reads: a stage that opens inside an animated dialog, or changes size, is right without a word from the application",
+    "cover": "every corner of the frame is over the picture, at every angle",
+    "contain": "the picture may stand whole inside the frame; what it leaves is the background",
+    "turn": "a turn keeps the zoom and the spot at the center of the frame; an angle that comes back brings the crop back while nothing else moved",
+    "resize": "a handle moves its edges over a picture that stands still; on release the area chosen grows to the size of the stage",
+    "minimum": "the crop is never smaller than minWidth by minHeight pixels of the picture; a picture smaller than that is undersized and stays whole"
+  },
+  "gestures": {
+    "drag": "moves the picture; past its edge it follows the pointer with a growing resistance and springs back",
+    "pinch": "zooms around the point between the fingers and moves with it",
+    "wheel": "zooms around the pointer; a wheel that has nothing left to zoom scrolls the page",
+    "doubleClick": "toggles between the whole crop and twice the zoom, around the point",
+    "touch": "the stage takes the touch: the page neither scrolls nor reloads under a drag"
+  },
+  "keyboard": [
+    {
+      "key": "ArrowLeft",
+      "effect": "moves the crop to the left over the picture",
+      "focus": "unchanged"
+    },
+    {
+      "key": "ArrowRight",
+      "effect": "moves the crop to the right over the picture",
+      "focus": "unchanged"
+    },
+    { "key": "ArrowUp", "effect": "moves the crop up over the picture", "focus": "unchanged" },
+    { "key": "ArrowDown", "effect": "moves the crop down over the picture", "focus": "unchanged" },
+    { "key": "Shift+Arrows", "effect": "moves ten times as far", "focus": "unchanged" },
+    { "key": "+", "effect": "zooms in by zoomStep; = does the same", "focus": "unchanged" },
+    { "key": "-", "effect": "zooms out by zoomStep", "focus": "unchanged" },
+    { "key": "0", "effect": "back to the largest crop", "focus": "unchanged" },
+    {
+      "key": "Arrows on a size handle",
+      "when": "the ratio is free",
+      "effect": "moves that edge",
+      "focus": "unchanged"
+    }
+  ],
+  "keyboardScope": "the stage: the frame and the two size handles. The zoom and the angle keep the keys of a native range",
+  "direction": {
+    "rtl": "a picture has no reading direction: ArrowRight moves right and x is measured from the left in both. The controls row follows the page"
+  },
+  "announce": "a quarter turn is announced politely with the angle; a mirror is the pressed state of its button; the position, the size and the zoom are read from their value text",
+  "output": {
+    "type": "JPEG and WebP keep their type; PNG, SVG, GIF and AVIF are written as PNG; anything else as JPEG",
+    "background": "white under a picture written as JPEG with transparent parts",
+    "maximum": 16777216,
+    "maximumReason": "the largest canvas area every engine draws; a larger crop is reduced to it",
+    "tainted": "a picture of another origin served without CORS cannot be read back: the promise is refused with the remedy in the message"
+  },
+  "responsive": "the stage takes the inline size of its container and the controls wrap under it",
+  "motion": "every change moves the frame, the zoom, the spot and the angle on one spring that lasts the long duration of the theme. What lands in the middle of a movement goes on from what is drawn, at the speed it has; a throw starts at the speed of the hand. A gesture is followed at once. Under reduced motion everything snaps",
+  "fidelity": "what is drawn comes from the crop before it is rounded to whole pixels, and the file holds what the frame shows, at every angle, zoom, mirror and ratio, to less than a hundredth of the frame",
+  "declined": {
+    "video": "one surveyed implementation crops video",
+    "dialog": "dialog owns the layer; the page of the family shows the recipe"
+  },
+  "messages": [
+    "label",
+    "position",
+    "positionRole",
+    "positionValue",
+    "cropWidth",
+    "cropHeight",
+    "pixels",
+    "dimensions",
+    "zoom",
+    "zoomIn",
+    "zoomOut",
+    "straighten",
+    "angle",
+    "rotateClockwise",
+    "rotateCounterclockwise",
+    "flipHorizontal",
+    "flipVertical",
+    "reset",
+    "turned",
+    "loading",
+    "error"
+  ],
+  "dataAttributes": {
+    "data-shape": "rect or circle, on the root, the frame and the preview",
+    "data-fit": "cover or contain, on the root",
+    "data-grid": "auto, always or none, on the stage",
+    "data-interacting": "on the root while a pointer, a wheel or a drag of a control moves the crop",
+    "data-resizable": "on the stage while the handles are drawn",
+    "data-error": "on the root when the picture did not open",
+    "data-handle": "the edge or the corner a handle moves: n, ne, e, se, s, sw, w, nw",
+    "data-ready": "on the root once the picture is drawn",
+    "data-undersized": "on the root when the picture is smaller than minWidth by minHeight",
+    "data-axis": "horizontal or vertical, on the mirror",
+    "data-leaning": "on the straighten part while the angle is not 0"
+  },
+  "stateAttributes": {
+    "disabled": "data-disabled",
+    "loading": "data-loading",
+    "dragging": "data-dragging"
+  },
+  "stateModel": {
+    "value": {
+      "controlled": "value",
+      "uncontrolled": "defaultValue",
+      "request": "onValueChange",
+      "reasons": ["pointer", "keyboard", "programmatic"]
+    }
+  },
+  "members": {
+    "imageCropper": {
+      "nativeElement": "div",
+      "defaults": {
+        "shape": "rect",
+        "fit": "cover",
+        "grid": "auto",
+        "maxZoom": 4,
+        "zoomStep": 0.25,
+        "minWidth": 1,
+        "minHeight": 1
+      },
+      "capabilities": ["value", "shape", "disabled", "content", "wiring"],
+      "states": ["default", "hover", "active", "focus-visible", "disabled", "loading", "dragging"],
+      "parts": [
+        "root",
+        "stage",
+        "viewport",
+        "picture",
+        "frame",
+        "grid",
+        "handle",
+        "size",
+        "status",
+        "controls",
+        "zoom",
+        "straighten",
+        "ruler",
+        "angle",
+        "rotate",
+        "flip",
+        "reset",
+        "preview"
+      ]
+    }
+  },
+  "scenarios": {
+    "imageCropper": [
+      "avatar",
+      "ratio",
+      "free",
+      "straighten",
+      "contain",
+      "preview",
+      "upload",
+      "controlled",
+      "minimum",
+      "custom-control",
+      "states",
+      "custom",
+      "defaults"
+    ]
+  },
+  "parts": {
+    "stage": "the ground the picture is worked on; it clips",
+    "viewport": "the box the crop is drawn at, on whole pixels of the screen; it holds the frame and the handles, over the picture",
+    "picture": "the img itself, of one layout size, placed by a transform alone on a layer of its own",
+    "frame": "the edge of the crop, the shade outside it and the thumb of the position",
+    "handle": "eight, while the ratio is free; the end edge and the bottom edge are the sliders of the size",
+    "size": "width by height of a free crop in pixels of the picture, drawn while it changes; the two sliders say it in words",
+    "status": "the picture is opening, or did not open",
+    "ruler": "the scale of the angle; it moves under a needle that stands still",
+    "preview": "the crop as the application will draw it, at any size, with no copy of the pixels"
+  }
+}

@@ -4,7 +4,7 @@
   "ui": "visually-hidden",
   "catalog": {
     "group": "Layout",
-    "summary": "Hides content visually, keeps it for readers."
+    "summary": "Text for screen readers only."
   },
   "members": {
     "visuallyHidden": {

@@ -1,0 +1,25 @@
+import type { ImageCropperMessages } from '../../messages/image-cropper';
+
+export const ptBR: ImageCropperMessages = {
+  label: 'Recortar imagem',
+  position: 'Posição do recorte',
+  positionRole: 'Controle deslizante 2D',
+  positionValue: '{x}% na horizontal, {y}% na vertical',
+  cropWidth: 'Largura do recorte',
+  cropHeight: 'Altura do recorte',
+  pixels: '{count, plural, one {# pixel} other {# pixels}}',
+  dimensions: '{width} × {height}',
+  zoom: 'Zoom',
+  zoomIn: 'Aumentar zoom',
+  zoomOut: 'Diminuir zoom',
+  straighten: 'Nivelar',
+  angle: '{degrees}°',
+  rotateClockwise: 'Girar para a direita',
+  rotateCounterclockwise: 'Girar para a esquerda',
+  flipHorizontal: 'Espelhar na horizontal',
+  flipVertical: 'Espelhar na vertical',
+  reset: 'Redefinir',
+  turned: 'Imagem girada para {degrees}°',
+  loading: 'Abrindo a imagem',
+  error: 'Não foi possível abrir a imagem',
+};
