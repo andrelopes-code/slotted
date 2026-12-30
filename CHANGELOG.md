@@ -2,6 +2,12 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.53 — 2026-12-30
+
+- docs: the README and the home page link the public demo
+- feat(docs): the foundation pages are served as Markdown and listed in llms.txt
+- feat(mentions): commands behind a slash
+
 ## 0.1.0-beta.52 — 2026-12-30
 
 - test(description-list): the ink of a word is not read from the live region
