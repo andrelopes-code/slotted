@@ -41,7 +41,7 @@ const PROGRESS: readonly WizardProgress[] = ['start', 'top', 'none'];
         slRadioGroup
         aria-label="Progress placement"
         [value]="progress()"
-        (valueChange)="pick($event.value)"
+        (valueChange)="pick($event)"
       >
         <label slRadio value="start">Beside the step</label>
         <label slRadio value="top">Above the step</label>

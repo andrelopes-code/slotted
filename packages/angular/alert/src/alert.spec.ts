@@ -243,7 +243,7 @@ describe('SlAlert', () => {
 
     it('carries the reason and the event, and can be refused', () => {
       const fixture = renderTemplate(
-        `<section slAlert dismissible (openChange)="requests.push($any($event)); $any($event).cancel()">${MESSAGE}</section>`,
+        `<section slAlert dismissible (openChangeRequest)="requests.push($any($event)); $any($event).cancel()">${MESSAGE}</section>`,
       );
       const component = fixture.componentInstance as unknown as {
         requests: { reason: string; source: unknown; value: boolean }[];
@@ -282,7 +282,7 @@ describe('SlAlert', () => {
      */
     it('lets a template close the message through the instance', () => {
       const fixture = renderTemplate(
-        `<section slAlert #alert="slAlert" (openChange)="requests.push($any($event))">${MESSAGE}</section>
+        `<section slAlert #alert="slAlert" (openChangeRequest)="requests.push($any($event))">${MESSAGE}</section>
          <button type="button" (click)="alert.setOpen(false)">Close</button>`,
       );
       const component = fixture.componentInstance as unknown as {

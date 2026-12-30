@@ -26,14 +26,12 @@ const wait = (ms: number, signal: AbortSignal) =>
               [attr.aria-describedby]="field.describedBy"
               [invalid]="field.invalid"
               [value]="field.value"
-              (valueChange)="field.setValue($event.value)"
+              (valueChange)="field.setValue($event)"
             />
           </div>
         </ng-template>
       </sl-inline-edit>
-      <span slSwitch [checked]="offline()" (checkedChange)="offline.set($event.value)">
-        Catalog offline
-      </span>
+      <span slSwitch [(checked)]="offline"> Catalog offline </span>
     </div>
   `,
 })

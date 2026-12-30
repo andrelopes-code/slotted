@@ -142,7 +142,7 @@ const TASKS: Task[] = [
                   <span
                     slCheckbox
                     [checked]="done().includes(task.id)"
-                    (checkedChange)="check(task.id, $event.value)"
+                    (checkedChange)="check(task.id, $event)"
                   >
                     <span slVisuallyHidden>Finish {{ task.title }}</span>
                   </span>

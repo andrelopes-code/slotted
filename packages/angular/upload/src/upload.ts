@@ -240,7 +240,7 @@ import { KIND_GLYPH, SlUploadViewer } from './upload-viewer';
     <ng-content />
 
     <div
-      (viewingChange)="setViewing($event.key, $event.reason, $event.source)"
+      (viewingRequest)="setViewing($event.key, $event.reason, $event.source)"
       [files]="files()"
       [locale]="resolvedLocale()"
       [messages]="messages()"

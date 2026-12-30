@@ -370,13 +370,9 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
   /** The name a plain form post carries the ISO string under. */
   readonly name = input<string | undefined>(undefined);
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the segments, the half that is still missing, the reason, the originating
-   * event and `cancel()`. There is no `[(value)]`, because a two-way binding
-   * has one slot and can carry none of those.
-   */
-  readonly valueChange = output<DateTimeFieldChangeRequest>();
+  readonly valueChange = output<PlainDateTime | null>();
+  /** Asked before the value moves, with the segments and the half that is still missing. */
+  readonly valueChangeRequest = output<DateTimeFieldChangeRequest>();
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly defaults = injectDateTimeFieldDefaults();
@@ -1064,13 +1060,15 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
       initial: previous,
       equals: isSameDateTime,
       onRequest: (request) => {
-        this.valueChange.emit({
-          ...request,
-          incomplete: incompleteHalf(next, this.format()),
-          segments: next,
-        });
+        this.valueChangeRequest.emit(
+          Object.assign(request, {
+            incomplete: incompleteHalf(next, this.format()),
+            segments: next,
+          }),
+        );
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value),
     });
     state.request(nextValue, reason, source);
 

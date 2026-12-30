@@ -15,7 +15,7 @@ import type { PlainTime } from '@slotted/core/date';
         slClock
         aria-label="Cross-dock cutoff"
         [value]="time()"
-        (valueChange)="onValueChange($event)"
+        (valueChangeRequest)="onValueChange($event)"
       ></div>
       <p slText size="sm" tone="muted">
         Cutoff {{ label() }}. Last press in the grid of: {{ unit() }}.

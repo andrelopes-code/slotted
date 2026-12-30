@@ -25,12 +25,7 @@ import { SlText } from '@slotted/angular/typography';
   ],
   template: `
     <div slStack [gap]="5">
-      <div
-        slSegmentedControl
-        aria-label="Validation policy"
-        [value]="validate()"
-        (valueChange)="change($event)"
-      >
+      <div slSegmentedControl aria-label="Validation policy" [(value)]="validate">
         <label slSegment value="submit">submit</label>
         <label slSegment value="blur">blur</label>
         <label slSegment value="change">change</label>
@@ -58,8 +53,4 @@ import { SlText } from '@slotted/angular/typography';
 export class FormValidation {
   protected readonly validate = signal<FormValidate>('submit');
   protected readonly created = signal(false);
-
-  protected change(request: { value: string | undefined }) {
-    this.validate.set((request.value ?? 'submit') as FormValidate);
-  }
 }

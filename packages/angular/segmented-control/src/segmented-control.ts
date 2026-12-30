@@ -12,6 +12,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   output,
   PLATFORM_ID,
   signal,
@@ -129,9 +130,11 @@ export interface SlSegmentedControlSegment {
     '[style.--slotted-segmented-control-index]': 'indexProperty()',
   },
 })
-export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validator {
+export class SlSegmentedControl<V extends string = string>
+  implements ControlValueAccessor, OnInit, Validator
+{
   /** Present means the consumer owns the choice. */
-  readonly value = input<string | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   /** The value an uncontrolled control starts from, read once. */
   readonly defaultValue = input<string | undefined>(undefined);
   /**
@@ -162,11 +165,9 @@ export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validat
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
 
-  /**
-   * One output for one transition. Its `previous` is `undefined` while nothing
-   * has been chosen, which a request typed over `string` alone could not say.
-   */
-  readonly valueChange = output<ChangeRequest<string | undefined>>();
+  readonly valueChange = output<V>();
+  /** Asked before the choice moves. Its `previous` is `undefined` while nothing is chosen. */
+  readonly valueChangeRequest = output<ChangeRequest<string | undefined>>();
 
   private readonly field = inject(SlField, { optional: true });
   private readonly fieldGroup = inject(SlFieldGroup, { optional: true });
@@ -188,7 +189,10 @@ export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validat
   private readonly writtenDescribedBy = injectWritten('aria-describedby');
 
   private readonly segments = signal<readonly SlSegmentedControlSegment[]>([]);
-  private readonly own = signal<string | undefined>(undefined);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): string | undefined => undefined,
+  });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   private onChangeFn: (value: string) => void = () => undefined;
   private onTouchedFn: () => void = () => undefined;
@@ -325,9 +329,10 @@ export class SlSegmentedControl implements ControlValueAccessor, OnInit, Validat
       controlled: this.value(),
       initial: this.selection(),
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        this.valueChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: () => this.valueChange.emit(value as V),
     });
     const moved = state.request(value, reason, source);
     if (cancelled || !moved) return false;

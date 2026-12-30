@@ -163,7 +163,7 @@ describe('what the trigger says', () => {
 describe('choosing a run', () => {
   it('empties both ends from one clear', () => {
     const fixture = renderTemplate(
-      `<div slDateRangePicker clearable locale="pt-BR" [defaultValue]="run" (valueChange)="onValue($event)"></div>`,
+      `<div slDateRangePicker clearable locale="pt-BR" [defaultValue]="run" (valueChangeRequest)="onValue($event)"></div>`,
     );
     expect(fixture.nativeElement.querySelectorAll('[data-part="clear"]')).toHaveLength(1);
     click(fixture, part(fixture, 'clear'));
@@ -214,7 +214,7 @@ describe('what the frame says', () => {
 
   it('follows the field the reader focuses', () => {
     const fixture = renderTemplate(
-      `<div slDateRangePicker locale="pt-BR" (positionChange)="onPosition($event)"></div>`,
+      `<div slDateRangePicker locale="pt-BR" (positionChangeRequest)="onPosition($event)"></div>`,
     );
     expect(part(fixture, 'start').hasAttribute('data-current')).toBe(true);
     (segments(fixture)[3] as HTMLElement).focus();
@@ -239,7 +239,7 @@ describe('what the frame says', () => {
 describe('opening and closing', () => {
   it('opens and closes from the trigger, and opens from either field with the chord', () => {
     const fixture = renderTemplate(
-      `<div slDateRangePicker locale="pt-BR" (openChange)="onOpen($event)"></div>`,
+      `<div slDateRangePicker locale="pt-BR" (openChangeRequest)="onOpen($event)"></div>`,
     );
     click(fixture, trigger(fixture));
     expect(surface(fixture)).not.toBeNull();
@@ -256,7 +256,7 @@ describe('opening and closing', () => {
 
   it('closes on Escape, walking the calendar down a view first', () => {
     const fixture = renderTemplate(
-      `<div slDateRangePicker defaultOpen locale="pt-BR" [defaultValue]="run" (openChange)="onOpen($event)"></div>`,
+      `<div slDateRangePicker defaultOpen locale="pt-BR" [defaultValue]="run" (openChangeRequest)="onOpen($event)"></div>`,
     );
     const calendar = fixture.nativeElement.querySelector('[data-ui="calendar"]') as HTMLElement;
     click(fixture, part(fixture, 'heading'));
@@ -301,7 +301,7 @@ describe('what a form sees', () => {
   it('returns to its default value when its form is reset', () => {
     const fixture = renderTemplate(
       `<form>
-         <div slDateRangePicker clearable locale="pt-BR" [defaultValue]="run" startName="start" endName="end" (valueChange)="onValue($event)"></div>
+         <div slDateRangePicker clearable locale="pt-BR" [defaultValue]="run" startName="start" endName="end" (valueChangeRequest)="onValue($event)"></div>
        </form>`,
     );
     const input = (name: string) =>
@@ -390,7 +390,7 @@ describe('the composition surface', () => {
    */
   it('reports the handle’s open and close with a reason its contract lists', () => {
     const fixture = renderTemplate(
-      `<div slDateRangePicker locale="pt-BR" (openChange)="onOpen($event)"></div>`,
+      `<div slDateRangePicker locale="pt-BR" (openChangeRequest)="onOpen($event)"></div>`,
     );
     const picker = fixture.debugElement
       .query(By.directive(SlDateRangePicker))
@@ -677,7 +677,7 @@ describe('what the application states once', () => {
 });
 
 function picker(attributes: string, content = '') {
-  return `<div slDateRangePicker locale="en-US" ${attributes} (valueChange)="onValue($event)">${content}</div>`;
+  return `<div slDateRangePicker locale="en-US" ${attributes} (valueChangeRequest)="onValue($event)">${content}</div>`;
 }
 
 function halves(fixture: Fixture) {
@@ -705,7 +705,7 @@ describe('periods', () => {
   it('chooses a run of quarters and reports it as quarters', () => {
     const fixture = renderTemplate(
       `<div slDateRangePicker defaultOpen granularity="quarter" locale="en-US"
-         (valueChange)="onPeriods($event)"></div>`,
+         (valueChangeRequest)="onPeriods($event)"></div>`,
     );
 
     expect(document.querySelector('[data-ui="calendar"]')?.getAttribute('data-view')).toBe(
@@ -727,7 +727,7 @@ describe('periods', () => {
     const fixture = renderTemplate(
       `<div slDateRangePicker defaultOpen granularity="week" locale="en-US" [maxLength]="3"
          [defaultValue]="{ start: { year: 2026, week: 49 }, end: { year: 2026, week: 50 } }"
-         (valueChange)="onPeriods($event)"></div>`,
+         (valueChangeRequest)="onPeriods($event)"></div>`,
     );
 
     expect(document.querySelector('[data-part="span"]')?.textContent).toContain('2 weeks');

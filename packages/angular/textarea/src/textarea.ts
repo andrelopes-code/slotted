@@ -139,8 +139,9 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
       value === undefined || value === null ? undefined : numberAttribute(value),
   });
 
-  /** One output for one transition, carrying the reason and `cancel()`. */
-  readonly valueChange = output<ChangeRequest<string>>();
+  readonly valueChange = output<string>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
 
   private readonly element = inject<ElementRef<HTMLTextAreaElement>>(ElementRef).nativeElement;
   private readonly defaults = injectTextareaDefaults();
@@ -218,9 +219,13 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
   constructor() {
     this.field?.carry('control', this.writtenId);
 
+    let bound = false;
     effect(() => {
-      const next = this.value();
-      if (next === undefined || next === this.element.value) return;
+      const value = this.value();
+      bound ||= value !== undefined;
+      /* A value the application takes back leaves the text empty. */
+      const next = value ?? '';
+      if (!bound || next === this.element.value) return;
       this.element.value = next;
       this.mirror.set(next);
     });
@@ -277,9 +282,10 @@ export class SlTextarea implements ControlValueAccessor, OnInit {
       controlled: undefined,
       initial: this.mirror(),
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        this.valueChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value),
     });
     state.request(next, 'keyboard', event);
     if (cancelled) return;

@@ -195,13 +195,18 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: '(valueChange)',
+    payload: 'string',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest)',
     payload: 'ChangeRequest<string>',
     when: 'Before the value moves. request.value is the new value and request.previous the value it replaces. request.reason is always keyboard, because only an edit in the textarea moves the value, and request.source is the originating event. request.cancel() refuses the change: the form control and the count do not move, and the element keeps what was typed.',
   },
   {
     name: 'ControlValueAccessor',
     payload: 'the form’s own value and touched state',
-    when: 'Whenever the value moves and the request was not cancelled, and on blur for touched. It is the two-way binding Angular forms expect, which is why there is no [(value)]: a two-way binding carries neither a reason nor cancel().',
+    when: 'Whenever the value moves and the request was not cancelled, and on blur for touched.',
   },
 ];
 

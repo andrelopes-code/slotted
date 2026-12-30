@@ -151,7 +151,7 @@ describe('SlOtpInput', () => {
 
   it('asks to move with reason keyboard and paints the value', () => {
     const fixture = renderTemplate(
-      `<div slOtpInput><input slOtpInputControl (valueChange)="record($event)" /></div>`,
+      `<div slOtpInput><input slOtpInputControl (valueChangeRequest)="record($event)" /></div>`,
     );
     type(fixture, '4');
     expect(fixture.componentInstance.requests[0]).toMatchObject({
@@ -164,7 +164,7 @@ describe('SlOtpInput', () => {
 
   it('puts the element back when the request is cancelled', () => {
     const fixture = renderTemplate(
-      `<div slOtpInput><input slOtpInputControl (valueChange)="record($event)" /></div>`,
+      `<div slOtpInput><input slOtpInputControl (valueChangeRequest)="record($event)" /></div>`,
     );
     fixture.componentInstance.cancelNext = true;
     type(fixture, '4');
@@ -397,7 +397,7 @@ describe('SlOtpInput', () => {
     Object.defineProperty(window, 'OTPCredential', { configurable: true, value: class {} });
     Object.defineProperty(navigator, 'credentials', { configurable: true, value: { get } });
     const fixture = renderTemplate(
-      `<div slOtpInput><input slOtpInputControl webOtp (valueChange)="record($event)" /></div>`,
+      `<div slOtpInput><input slOtpInputControl webOtp (valueChangeRequest)="record($event)" /></div>`,
     );
     expect(get).toHaveBeenCalledWith(expect.objectContaining({ otp: { transport: ['sms'] } }));
     await Promise.resolve();

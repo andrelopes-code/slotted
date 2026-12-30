@@ -202,7 +202,7 @@ export class SlUploadViewer {
   /** The family's size, restated on the layer: it is portalled out of the root. */
   readonly size = input<UploadSize>('md');
 
-  readonly viewingChange = output<UploadViewingRequest>();
+  readonly viewingRequest = output<UploadViewingRequest>();
 
   protected readonly kindGlyph = KIND_GLYPH;
   private readonly contextLocale = injectLocale();
@@ -342,6 +342,6 @@ export class SlUploadViewer {
   }
 
   private emit(key: string | null, reason: UploadViewingReason, source: unknown) {
-    this.viewingChange.emit({ key, reason, source });
+    this.viewingRequest.emit({ key, reason, source });
   }
 }

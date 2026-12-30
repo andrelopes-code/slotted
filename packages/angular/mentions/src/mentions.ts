@@ -212,7 +212,9 @@ export class SlMentions implements ControlValueAccessor {
   readonly name = input<string | undefined>(undefined);
   readonly messages = input<PartialMessages<MentionsMessages> | undefined>(undefined);
 
-  readonly valueChange = output<ChangeRequest<string>>();
+  readonly valueChange = output<string>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
 
   protected readonly t = injectMessages(mentionsMessages, this.messages);
   protected readonly itemTemplate = contentChild(SlMentionsItem);
@@ -246,13 +248,16 @@ export class SlMentions implements ControlValueAccessor {
       untracked(() => this.controller?.setSources(sources));
     });
 
+    let bound = false;
     effect(() => {
       const value = this.value();
-      if (value === undefined) return;
+      bound ||= value !== undefined;
+      if (!bound) return;
 
+      /* A value the application takes back leaves the text empty. */
       untracked(() => {
-        this.held.set(value);
-        this.controller?.setValue(value);
+        this.held.set(value ?? '');
+        this.controller?.setValue(value ?? '');
       });
     });
 
@@ -358,9 +363,10 @@ export class SlMentions implements ControlValueAccessor {
     const controllable = createControllable<string>({
       controlled: this.value(),
       initial: this.held(),
-      onRequest: (request) => {
-        this.valueChange.emit(request);
-        if (!request.cancelled) this.onChangeFn(request.value);
+      onRequest: (request) => this.valueChangeRequest.emit(request),
+      onChange: (value) => {
+        this.valueChange.emit(value);
+        this.onChangeFn(value);
       },
     });
     if (controllable.request(next, reason, source)) this.held.set(next);

@@ -16,7 +16,7 @@ import { SlTextarea } from '@slotted/angular/textarea';
           [invalid]="field.invalid"
           [size]="field.size"
           [value]="field.value"
-          (valueChange)="field.setValue($event.value)"
+          (valueChange)="field.setValue($event)"
         ></textarea>
       </ng-template>
     </sl-inline-edit>

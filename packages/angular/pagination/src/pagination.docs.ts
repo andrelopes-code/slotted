@@ -133,7 +133,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A numbered paginator',
       source:
-        '<nav slPagination [count]="482" (pageChange)="load($event.value)">\n  <button slPaginationPrevious type="button"></button>\n  <sl-pagination-items />\n  <button slPaginationNext type="button"></button>\n</nav>',
+        '<nav slPagination [count]="482" (pageChange)="load($event)">\n  <button slPaginationPrevious type="button"></button>\n  <sl-pagination-items />\n  <button slPaginationNext type="button"></button>\n</nav>',
     }),
   },
   {
@@ -157,7 +157,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Previous and next only',
       source:
-        '<nav slPagination (pageChange)="fetch($event.value)">\n  <button slPaginationPrevious type="button"></button>\n  <p slPaginationStatus>Showing the first 20 results</p>\n  <button slPaginationNext type="button"></button>\n</nav>',
+        '<nav slPagination (pageChange)="fetch($event)">\n  <button slPaginationPrevious type="button"></button>\n  <p slPaginationStatus>Showing the first 20 results</p>\n  <button slPaginationNext type="button"></button>\n</nav>',
     }),
   },
   {
@@ -261,13 +261,23 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'pageChange',
+    payload: 'number',
+    when: 'The new page. Emitted after the request, unless a listener cancelled it. [(page)] binds to it.',
+  },
+  {
+    name: 'pageChangeRequest',
     payload: 'ChangeRequest<number>',
     when: 'Before the page moves. The request carries the page it replaces, the reason — pointer, keyboard or programmatic — and the originating event, and cancelling it commits nothing. programmatic is a move Pagination makes on its own: the collection shrank under a reader who was past its new end, or the page size changed and the page followed the reader’s first item.',
   },
   {
     name: 'pageSizeChange',
+    payload: 'number',
+    when: 'The new page size. Emitted after the request, unless a listener cancelled it. [(pageSize)] binds to it.',
+  },
+  {
+    name: 'pageSizeChangeRequest',
     payload: 'ChangeRequest<number>',
-    when: 'Before the page size moves, with the reason select. The page that follows arrives as a second pageChange carrying programmatic, because nobody asked for it directly and a consumer holding both values has to be told about both.',
+    when: 'Before the page size moves, with the reason select. The page that follows arrives as a pageChangeRequest carrying programmatic, because nobody asked for it directly and a consumer holding both values has to be told about both.',
   },
 ];
 

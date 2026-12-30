@@ -175,7 +175,7 @@ function optionalBoolean(value: boolean | string | undefined): boolean | undefin
         [invalid]="invalid()"
         [required]="required()"
         [value]="state.held()"
-        (valueChange)="request($event.value, $event.reason, $event.source)"
+        (valueChangeRequest)="request($event.value, $event.reason, $event.source)"
         (focusout)="onControlFocusOut($event)"
       >
         <span slDateTimeFieldEnd>
@@ -249,10 +249,10 @@ function optionalBoolean(value: boolean | string | undefined): boolean | undefin
               [readOnly]="!editable()"
               [value]="draft().date"
               [view]="view()"
-              (focusedDateChange)="focused.set($event.value)"
+              (focusedDateChange)="focused.set($event)"
               (pageChange)="page.set($event)"
               (viewChange)="view.set($event)"
-              (valueChange)="takeDay($event)"
+              (valueChangeRequest)="takeDay($event)"
             ></div>
           </div>
 
@@ -275,7 +275,7 @@ function optionalBoolean(value: boolean | string | undefined): boolean | undefin
                 [granularity]="resolvedGranularity()"
                 [readOnly]="!editable()"
                 [value]="draft().time"
-                (valueChange)="typeTime($event.value, $event.source)"
+                (valueChangeRequest)="typeTime($event.value, $event.source)"
               ></div>
             </div>
 
@@ -294,7 +294,7 @@ function optionalBoolean(value: boolean | string | undefined): boolean | undefin
                 [readOnly]="!editable()"
                 [step]="resolvedStep()"
                 [value]="draft().time"
-                (valueChange)="takeTime($event)"
+                (valueChangeRequest)="takeTime($event)"
               >
                 @if (slot(); as slot) {
                   <ng-template slClockSlot let-time let-state="state">
@@ -453,8 +453,12 @@ export class SlDateTimePicker implements AfterViewInit, ControlValueAccessor, Va
    */
   readonly messages = input<PartialMessages<DatetimePickerMessages> | undefined>(undefined);
 
-  readonly valueChange = output<ChangeRequest<PlainDateTime | null>>();
-  readonly openChange = output<ChangeRequest<boolean>>();
+  readonly valueChange = output<PlainDateTime | null>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<PlainDateTime | null>>();
+  readonly openChange = output<boolean>();
+  /** Asked before it opens or closes, with the reason and the event. Can be cancelled. */
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
 
   /** What one whole time of `options` draws. The button around it is the clock's. */
   protected readonly slot = contentChild(SlClockSlot);
@@ -533,7 +537,8 @@ export class SlDateTimePicker implements AfterViewInit, ControlValueAccessor, Va
     this.value,
     null,
     isSameDateTime,
-    (request) => this.valueChange.emit(request),
+    (request) => this.valueChangeRequest.emit(request),
+    (value) => this.valueChange.emit(value),
   );
   protected readonly layer = new PickerLayer({
     focusPanel: (panel) => this.focusDay(panel),
@@ -545,7 +550,8 @@ export class SlDateTimePicker implements AfterViewInit, ControlValueAccessor, Va
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
     presentation: computed(() => this.presentation() ?? this.defaults.presentation),
-    requested: (request) => this.openChange.emit(request),
+    requested: (request) => this.openChangeRequest.emit(request),
+    changed: (value) => this.openChange.emit(value),
     root: this.element,
     trigger: () => this.trigger()?.nativeElement,
   });

@@ -204,7 +204,12 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'clock-angular-composition',
       label: 'Controlled',
       language: 'angular',
-      source: `<div slClock aria-label="Departure time" [value]="time()" (valueChange)="onTime($event)"></div>`,
+      source: `<div
+  slClock
+  aria-label="Departure time"
+  [value]="time()"
+  (valueChangeRequest)="onTime($event)"
+></div>`,
     }),
   },
   {
@@ -305,6 +310,11 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'PlainTime | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ClockChangeRequest',
     when: 'Before the value moves, and cancellable. The request carries the new time, the one it replaces, the reason — pointer or keyboard — the originating event, and the unit the press was in: hour, minute, second or slot.',
   },

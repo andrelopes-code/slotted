@@ -413,7 +413,7 @@ function contentWidth(cell: HTMLElement): number {
                   [checked]="allState() === 'all'"
                   [indeterminate]="allState() === 'some'"
                   [tabIndex]="isCurrent(HEADER, SELECTION) ? 0 : -1"
-                  (checkedChange)="toggleAll($event.source)"
+                  (checkedChangeRequest)="toggleAll($event.source)"
                 >
                   <span
                     data-ui="visually-hidden"
@@ -909,7 +909,7 @@ function contentWidth(cell: HTMLElement): number {
                   isDisabled(entry.node.key) || isUnselectable(entry.node.key) || undefined
                 "
                 [tabIndex]="isCurrent(entry.node.key, SELECTION) ? 0 : -1"
-                (checkedChange)="
+                (checkedChangeRequest)="
                   toggleSelected(entry.node.key, {
                     range: shiftHeld($event.source),
                     source: $event.source,

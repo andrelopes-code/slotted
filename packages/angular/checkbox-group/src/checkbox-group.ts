@@ -9,6 +9,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   ViewEncapsulation,
@@ -96,9 +97,11 @@ function sameSelection(a: readonly string[], b: readonly string[]): boolean {
     '[attr.aria-required]': 'ariaRequired()',
   },
 })
-export class SlCheckboxGroup implements ControlValueAccessor, OnInit, Validator {
+export class SlCheckboxGroup<V extends readonly string[] = readonly string[]>
+  implements ControlValueAccessor, OnInit, Validator
+{
   /** Present means the consumer owns the selection. */
-  readonly value = input<readonly string[] | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   /** The selection an uncontrolled group starts from, read once. */
   readonly defaultValue = input<readonly string[] | undefined>(undefined);
   /**
@@ -128,13 +131,9 @@ export class SlCheckboxGroup implements ControlValueAccessor, OnInit, Validator 
   /** Publishes how many of `allValues` are selected to the field around the group. */
   readonly showCount = input(false, { transform: booleanAttribute });
 
-  /**
-   * One output for one transition, carrying the new array, the array it
-   * replaces, the reason, the originating event and `cancel()`. There is no
-   * `[(value)]`, because a two-way binding has one slot and can carry none of
-   * those; a form gets the same movement through `ControlValueAccessor`.
-   */
-  readonly valueChange = output<ChangeRequest<readonly string[]>>();
+  readonly valueChange = output<V>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<readonly string[]>>();
 
   private readonly field = inject(SlField, { optional: true });
   private readonly fieldGroup = inject(SlFieldGroup, { optional: true });
@@ -154,7 +153,10 @@ export class SlCheckboxGroup implements ControlValueAccessor, OnInit, Validator 
   private readonly writtenLabel = injectWritten('aria-label');
   private readonly writtenLabelledBy = injectWritten('aria-labelledby');
 
-  private readonly own = signal<readonly string[]>([]);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): readonly string[] => [],
+  });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   private onChangeFn: (value: readonly string[]) => void = () => undefined;
   private onTouchedFn: () => void = () => undefined;
@@ -305,9 +307,10 @@ export class SlCheckboxGroup implements ControlValueAccessor, OnInit, Validator 
       equals: sameSelection,
       initial: this.selection(),
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        this.valueChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value as V),
     });
     const moved = state.request(next, reason, source);
     if (cancelled || !moved) return false;

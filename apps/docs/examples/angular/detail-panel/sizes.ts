@@ -52,12 +52,7 @@ import { SlText } from '@slotted/angular/typography';
   ],
   template: `
     <div slStack [gap]="5">
-      <div
-        slSegmentedControl
-        aria-label="Panel size"
-        [value]="size()"
-        (valueChange)="change($event)"
-      >
+      <div slSegmentedControl aria-label="Panel size" [(value)]="size">
         <label slSegment value="sm">Small</label>
         <label slSegment value="md">Medium</label>
         <label slSegment value="lg">Large</label>
@@ -120,8 +115,4 @@ export class DetailPanelSizesExample {
     { term: 'VC-40 control valve', value: '4 × $392.00' },
     { term: 'Calibration kit', value: '1 × $504.00' },
   ];
-
-  protected change(request: { value: string | undefined }) {
-    this.size.set(request.value as 'sm' | 'md' | 'lg');
-  }
 }

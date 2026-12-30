@@ -347,7 +347,7 @@ export class SlSavedViewsPart {
             slTextFieldInput
             autocomplete="off"
             [value]="draft()"
-            (valueChange)="onDraft($event.value)"
+            (valueChange)="onDraft($event)"
           />
         </div>
         @if (error(); as reason) {

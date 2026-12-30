@@ -255,6 +255,11 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'readonly string[]',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<readonly string[]>',
     when: 'Before the value moves. The request carries the new array, the array it replaces, the reason — pointer or keyboard — the originating event, and cancel(), which refuses the move before anything commits. Nothing is emitted for a value equal to the one the group already holds.',
   },

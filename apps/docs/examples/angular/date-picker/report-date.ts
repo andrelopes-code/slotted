@@ -23,7 +23,7 @@ const words = createDateFormat({ locale: 'en-US' });
         [max]="today"
         [presets]="presets"
         [value]="asOf()"
-        (valueChange)="set($event.value)"
+        (valueChange)="set($event)"
       ></div>
       <span slFieldDescription>{{ summary() }}</span>
     </div>

@@ -9,7 +9,7 @@ import * as flags from 'country-flag-icons/string/3x2';
   template: `
     <div slField>
       <label slFieldLabel>Driver phone</label>
-      <sl-phone-field [flags]="flags" [value]="phone()" (valueChange)="phone.set($event.value)" />
+      <sl-phone-field [flags]="flags" [(value)]="phone" />
       <span slFieldDescription>Saved as {{ phone() || 'nothing' }}.</span>
     </div>
   `,

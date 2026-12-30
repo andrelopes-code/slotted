@@ -18,6 +18,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -154,9 +155,9 @@ export function escapeTabValue(value: string): string {
     '[attr.data-overflowing]': "overflow().overflowing ? '' : null",
   },
 })
-export class SlTabs implements OnInit {
+export class SlTabs<V extends string = string> implements OnInit {
   /** Present means the consumer owns the selection. */
-  readonly value = input<string | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   /** The value an uncontrolled family starts from, read once. */
   readonly defaultValue = input<string | undefined>(undefined);
   readonly activation = input<TabsActivation | undefined>(undefined);
@@ -188,8 +189,9 @@ export class SlTabs implements OnInit {
    */
   readonly swipeTarget = input<HTMLElement | null | undefined>(undefined);
 
-  /** One output for one transition, carrying the reason and the event. */
-  readonly valueChange = output<ChangeRequest<string | undefined>>();
+  readonly valueChange = output<V>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string | undefined>>();
   /**
    * Asked before a tab is dismissed. The family removes nothing: the consumer
    * owns the collection, and a component that removed itself would render
@@ -202,7 +204,10 @@ export class SlTabs implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
 
-  private readonly own = signal<string | undefined>(undefined);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): string | undefined => undefined,
+  });
   private readonly listElement = signal<HTMLElement | null>(null);
   private readonly seen = new Set<string>();
   private roving: RovingTabindexHandle | null = null;
@@ -327,9 +332,10 @@ export class SlTabs implements OnInit {
       controlled: this.value(),
       initial: this.selection(),
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        this.valueChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: () => this.valueChange.emit(next as V),
     });
     const moved = state.request(next, reason, source);
     if (cancelled) return false;

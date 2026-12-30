@@ -8,6 +8,7 @@ import {
   ElementRef,
   forwardRef,
   inject,
+  linkedSignal,
   input,
   output,
   PLATFORM_ID,
@@ -236,8 +237,9 @@ export class SlForm implements SlFormOwner, OnInit {
    */
   readonly guardUnsaved = input(false, { transform: booleanAttribute });
 
-  /** One output for one transition, carrying the reason and `cancel()`. */
-  readonly errorsChange = output<ChangeRequest<FormErrors>>();
+  readonly errorsChange = output<FormErrors>();
+  /** Asked before the errors move, with the reason and the event. Can be cancelled. */
+  readonly errorsChangeRequest = output<ChangeRequest<FormErrors>>();
   /**
    * Emitted when the form submits and nothing is wrong with it. The values are
    * read from `FormData`, and `errors` is how a handler publishes what a server
@@ -261,7 +263,10 @@ export class SlForm implements SlFormOwner, OnInit {
   private readonly container = inject(ControlContainer, { optional: true, self: true });
   private readonly writtenNoValidate = injectWritten('novalidate');
 
-  private readonly own = signal<FormErrors>({});
+  private readonly own = linkedSignal({
+    source: this.errorsInput,
+    computation: (): FormErrors => ({}),
+  });
   private readonly controls = signal<{ name: string; id: string | undefined }[]>([]);
   private summaryElement: HTMLElement | null = null;
   /** Set when a publish should be followed by the focus a failed submit moves. */
@@ -554,9 +559,10 @@ export class SlForm implements SlFormOwner, OnInit {
       initial: this.errors(),
       equals: sameErrors,
       onRequest: (pending) => {
-        this.errorsChange.emit(pending);
+        this.errorsChangeRequest.emit(pending);
         cancelled = pending.cancelled;
       },
+      onChange: (value) => this.errorsChange.emit(value),
     });
     state.request(next, reason, source);
     if (cancelled) return;

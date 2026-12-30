@@ -98,29 +98,14 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
             <h1 slHeading size="md">Shipments</h1>
             <p slText tone="muted">23 in transit, 4 late.</p>
           </div>
-          <div
-            slSegmentedControl
-            aria-label="Navigation side"
-            [value]="navSide()"
-            (valueChange)="setNavSide($event)"
-          >
+          <div slSegmentedControl aria-label="Navigation side" [(value)]="navSide">
             <label slSegment value="start">Start</label><label slSegment value="end">End</label>
           </div>
-          <div
-            slSegmentedControl
-            aria-label="Navigation size"
-            [value]="navSize()"
-            (valueChange)="setNavSize($event)"
-          >
+          <div slSegmentedControl aria-label="Navigation size" [(value)]="navSize">
             <label slSegment value="sm">SM</label><label slSegment value="md">MD</label
             ><label slSegment value="lg">LG</label>
           </div>
-          <div
-            slSegmentedControl
-            aria-label="Pane size"
-            [value]="asideSize()"
-            (valueChange)="setAsideSize($event)"
-          >
+          <div slSegmentedControl aria-label="Pane size" [(value)]="asideSize">
             <label slSegment value="sm">SM</label><label slSegment value="md">MD</label
             ><label slSegment value="lg">LG</label>
           </div>
@@ -141,16 +126,4 @@ export class AppShellSidesExample {
   protected readonly navSide = signal<AppShellNavSide>('start');
   protected readonly navSize = signal<AppShellSize>('md');
   protected readonly asideSize = signal<AppShellSize>('md');
-
-  protected setNavSide(request: { value: string | undefined }) {
-    this.navSide.set(request.value as AppShellNavSide);
-  }
-
-  protected setNavSize(request: { value: string | undefined }) {
-    this.navSize.set(request.value as AppShellSize);
-  }
-
-  protected setAsideSize(request: { value: string | undefined }) {
-    this.asideSize.set(request.value as AppShellSize);
-  }
 }

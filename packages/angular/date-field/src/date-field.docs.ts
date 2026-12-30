@@ -237,7 +237,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'date-field-angular-content',
       label: 'A half-typed date',
       language: 'angular',
-      source: `<div slDateField (valueChange)="onRequest($event)"></div>`,
+      source: `<div slDateField (valueChangeRequest)="onRequest($event)"></div>`,
     }),
   },
   {
@@ -417,8 +417,13 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'PlainDate | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'DateFieldChangeRequest',
-    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the segments, the reason and the originating event. It arrives when a run of typed digits ends — on the digit that fills a field, on the key that leaves it, or on blur — never on every keystroke inside one, because typing 2026 into a year passes through 2, 20 and 202 on the way. There is no two-way [(value)]: one slot could carry none of that.',
+    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the segments, the reason and the originating event. It arrives when a run of typed digits ends — on the digit that fills a field, on the key that leaves it, or on blur — never on every keystroke inside one, because typing 2026 into a year passes through 2, 20 and 202 on the way.',
   },
 ];
 

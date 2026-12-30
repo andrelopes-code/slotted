@@ -234,7 +234,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Clamping to two lines',
       source:
-        '<dd slDescriptionListDescription [clamp]="2">{{ note }}</dd>\n\n<dd\n  slDescriptionListDescription\n  [clamp]="2"\n  [revealed]="revealed()"\n  (revealedChange)="revealed.set($event.value)"\n>\n  {{ note }}\n</dd>',
+        '<dd slDescriptionListDescription [clamp]="2">{{ note }}</dd>\n\n<dd slDescriptionListDescription [clamp]="2" [(revealed)]="revealed">\n  {{ note }}\n</dd>',
     }),
   },
   {
@@ -270,7 +270,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'What each control announces',
       source:
-        '<dd slDescriptionListDescription copy [clamp]="2" (revealedChange)="log($event.reason)">\n  {{ note }}\n</dd>',
+        '<dd slDescriptionListDescription copy [clamp]="2" (revealedChangeRequest)="log($event.reason)">\n  {{ note }}\n</dd>',
     }),
   },
 ];
@@ -278,8 +278,13 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'revealedChange',
+    payload: 'boolean',
+    when: 'Whether the value shows now. Emitted after the request, unless a listener cancelled it. [(revealed)] binds to it.',
+  },
+  {
+    name: 'revealedChangeRequest',
     payload: 'ChangeRequest<boolean>',
-    when: 'Before a clamped value is revealed or clamped again. The request carries the value, the value it replaces, the reason — pointer, keyboard or programmatic — and the originating event, and cancelling it commits nothing. It is not the second half of a two-way binding: one slot could carry none of those.',
+    when: 'Before a clamped value is revealed or clamped again. The request carries the value, the value it replaces, the reason — pointer, keyboard or programmatic — and the originating event, and cancelling it commits nothing.',
   },
   {
     name: 'copied',

@@ -9,6 +9,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -80,10 +81,10 @@ export interface ScrollWheelOption {
     '(blur)': 'onTouched()',
   },
 })
-export class SlScrollWheelColumn implements ControlValueAccessor {
+export class SlScrollWheelColumn<V extends string = string> implements ControlValueAccessor {
   readonly options = input.required<readonly ScrollWheelOption[]>();
   /** Present means the consumer owns the value. */
-  readonly value = input<string | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   /** The first enabled option when absent; read once. */
   readonly defaultValue = input<string | undefined>(undefined);
   /** The column wraps from its last option to its first, as minutes do. */
@@ -94,16 +95,16 @@ export class SlScrollWheelColumn implements ControlValueAccessor {
   /** Posts the value under this name with the form around the wheel. */
   readonly name = input<string | undefined>(undefined);
 
-  /**
-   * One output for one transition: the value, the value it replaces, the
-   * reason, the originating event and `cancel()`. A form gets the same
-   * movement through `ControlValueAccessor`.
-   */
-  readonly valueChange = output<ChangeRequest<string>>();
+  readonly valueChange = output<V>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
 
   private readonly wheel = inject(SlScrollWheel);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly own = signal<string | null>(null);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): string | null => null,
+  });
   private readonly formValue = signal<string | null>(null);
   private readonly formDisabled = signal(false);
   private formBound = false;
@@ -218,9 +219,10 @@ export class SlScrollWheelColumn implements ControlValueAccessor {
       initial: this.held(),
       equals: Object.is,
       onRequest: (pending) => {
-        this.valueChange.emit(pending);
+        this.valueChangeRequest.emit(pending);
         cancelled = pending.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value as V),
     });
     state.request(next, reason, source);
     if (cancelled) return;

@@ -5,6 +5,7 @@ import {
   computed,
   forwardRef,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -97,7 +98,7 @@ function sameColor(a: string, b: string): boolean {
           [invalid]="invalid() ?? (draftValid() ? undefined : true)"
           [attr.required]="required() ? '' : null"
           [value]="draft() ?? current()"
-          (valueChange)="draft.set($event.value)"
+          (valueChange)="draft.set($event)"
           (keydown.enter)="$event.preventDefault(); commit($event)"
           (blur)="commit($event); onTouched()"
         />
@@ -113,8 +114,9 @@ function sameColor(a: string, b: string): boolean {
               [presets]="presets()"
               [contrastWith]="contrastWith()"
               [messages]="messages()"
-              (valueChange)="request($event.value, $event.reason, $event.source)"
-              (formatChange)="ownFormat.set($event.value); formatChange.emit($event)"
+              (valueChangeRequest)="request($event.value, $event.reason, $event.source)"
+              (formatChange)="ownFormat.set($event); formatChange.emit($event)"
+              (formatChangeRequest)="formatChangeRequest.emit($event)"
             ></div>
           </div>
         </div>
@@ -153,8 +155,12 @@ export class SlColorField implements ControlValueAccessor {
   /** Whether the panel is open. */
   readonly open = model(false);
 
-  readonly valueChange = output<ChangeRequest<string>>();
-  readonly formatChange = output<ChangeRequest<ColorFormat>>();
+  readonly valueChange = output<string>();
+  /** Asked before the color moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
+  readonly formatChange = output<ColorFormat>();
+  /** Asked before the notation moves, with the reason and the event. Can be cancelled. */
+  readonly formatChangeRequest = output<ChangeRequest<ColorFormat>>();
 
   protected readonly defaults = injectColorPickerDefaults();
   /** The family's words in the language in force, with this field's `messages` laid over them. */
@@ -162,8 +168,14 @@ export class SlColorField implements ControlValueAccessor {
   /** The consumer's name for the field, moved onto the text it names. */
   protected readonly label = injectForwarded('aria-label');
 
-  private readonly own = signal<string | undefined>(undefined);
-  protected readonly ownFormat = signal<ColorFormat | undefined>(undefined);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): string | undefined => undefined,
+  });
+  protected readonly ownFormat = linkedSignal({
+    source: this.format,
+    computation: (): ColorFormat | undefined => undefined,
+  });
   private readonly formDisabled = signal(false);
   protected readonly draft = signal<string | null>(null);
   private onChangeFn: (value: string) => void = () => undefined;
@@ -206,7 +218,8 @@ export class SlColorField implements ControlValueAccessor {
     const state = createControllable<string>({
       controlled: this.value(),
       initial: this.current(),
-      onRequest: (change) => this.valueChange.emit(change),
+      onRequest: (change) => this.valueChangeRequest.emit(change),
+      onChange: (value) => this.valueChange.emit(value),
     });
     if (state.request(next, reason, source)) {
       this.own.set(next);

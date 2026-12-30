@@ -19,7 +19,7 @@ interface Time {
     <div slStack [gap]="4">
       <div slField>
         <label slFieldLabel>Pickup time</label>
-        <div slTimeField [value]="time()" (valueChange)="time.set($event.value)"></div>
+        <div slTimeField [(value)]="time"></div>
       </div>
       <div slInline [gap]="3" align="center">
         <button slButton tone="secondary" variant="outline" (click)="setOpening()">

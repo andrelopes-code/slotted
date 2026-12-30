@@ -402,7 +402,7 @@ export const Composition: Story = {
       scene(
         'An owned value',
         'The picker asks.',
-        `<div slDateTimePicker [value]="moment()" (valueChange)="moment.set($event.value)"><span slDateTimePickerFooter>Doors close at 6</span></div>`,
+        `<div slDateTimePicker [(value)]="moment"><span slDateTimePickerFooter>Doors close at 6</span></div>`,
       ) +
         scene(
           'A provider',

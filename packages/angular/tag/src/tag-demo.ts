@@ -88,7 +88,7 @@ export class SlTagRemovalDemo {
             <button
               slTagToggle
               [selected]="chosen().includes(facet)"
-              (selectedChange)="choose(facet, $event.value)"
+              (selectedChange)="choose(facet, $event)"
             >
               {{ facet }}
             </button>
@@ -127,7 +127,7 @@ export class SlTagSelectionDemo {
         </span>
       }
       <span slTag size="sm" tone="accent">
-        <button slTagToggle [selected]="onlyMine()" (selectedChange)="onlyMine.set($event.value)">
+        <button slTagToggle [selected]="onlyMine()" (selectedChange)="onlyMine.set($event)">
           Somente meus
         </button>
       </span>

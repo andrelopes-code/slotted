@@ -363,6 +363,13 @@ export const ANGULAR_BUTTON_DOCS = {
       ],
       [
         'pressedChange',
+        'boolean',
+        '—',
+        'SlIconButton',
+        'The new state. Emitted after the request, unless a listener cancelled it. [(pressed)] binds to it.',
+      ],
+      [
+        'pressedChangeRequest',
         'ChangeRequest<boolean>',
         '—',
         'SlIconButton',
@@ -397,7 +404,7 @@ export const ANGULAR_BUTTON_DOCS = {
         label: 'An icon toggle in a toolbar',
         language: 'angular',
         source:
-          '<button slIconButton aria-label="Bold" [pressed]="bold()" (pressedChange)="bold.set($event.value)">\n  <ng-icon aria-hidden="true" name="lucideBold" />\n</button>',
+          '<button slIconButton aria-label="Bold" [(pressed)]="bold">\n  <ng-icon aria-hidden="true" name="lucideBold" />\n</button>',
       }),
     ],
   },
@@ -511,6 +518,13 @@ export const ANGULAR_BUTTON_DOCS = {
       ],
       [
         'pressedChange',
+        'boolean',
+        '—',
+        'SlToggleButton',
+        'The new state. Emitted after the request, unless a listener cancelled it. [(pressed)] binds to it.',
+      ],
+      [
+        'pressedChangeRequest',
         'ChangeRequest<boolean>',
         '—',
         'SlToggleButton',
@@ -527,7 +541,7 @@ export const ANGULAR_BUTTON_DOCS = {
     accessibility: [
       'SlToggleButton applies to a native button and sets aria-pressed, so it is announced as a toggle button and activates on Space and Enter.',
       'Keep the label the same in both states: "Mute" stays "Mute" and the state is announced beside it. When the label has to change, use SlButton.',
-      'There is no [(pressed)]: a two-way binding carries only the value, and the change request also carries the reason and cancel(). One output, pressedChange, carries the whole request.',
+      '[(pressed)] keeps a signal in step with the toggle. pressedChangeRequest comes first and carries the reason and cancel().',
       'The reason is pointer when the click reports a click count and keyboard when it reports none, because a native button fires the same click for a pointer, Space and Enter.',
       'Calling preventDefault on the click refuses the activation, and the pressed state does not change.',
       'Use a checkbox, not SlToggleButton, for a value a form submits.',
@@ -544,7 +558,7 @@ export const ANGULAR_BUTTON_DOCS = {
         label: 'A toggle the consumer owns, with the reason',
         language: 'angular',
         source:
-          '<button slToggleButton [pressed]="pinned()" (pressedChange)="onPinnedChange($event)">Pin</button>',
+          '<button slToggleButton [pressed]="pinned()" (pressedChangeRequest)="onPinnedChange($event)">\n  Pin\n</button>',
       }),
     ],
   },

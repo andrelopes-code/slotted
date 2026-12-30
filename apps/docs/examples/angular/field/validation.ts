@@ -29,12 +29,7 @@ function emailError(value: string): string {
         <div slField required [invalid]="error() !== '' ? true : undefined">
           <label slFieldLabel>Billing email</label>
           <div slTextField>
-            <input
-              slTextFieldInput
-              type="email"
-              [value]="email()"
-              (valueChange)="edit($event.value)"
-            />
+            <input slTextFieldInput type="email" [value]="email()" (valueChange)="edit($event)" />
           </div>
           <span slFieldError live="polite" reserve>{{ error() }}</span>
         </div>

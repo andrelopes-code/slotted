@@ -8,6 +8,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   ViewEncapsulation,
@@ -334,9 +335,12 @@ export class SlColorPicker implements ControlValueAccessor {
    */
   readonly messages = input<PartialMessages<ColorPickerMessages> | undefined>(undefined);
 
-  /** Before the color moves: `pointer`, `keyboard`, `select` or `programmatic` (the eyedropper). */
-  readonly valueChange = output<ChangeRequest<string>>();
-  readonly formatChange = output<ChangeRequest<ColorFormat>>();
+  readonly valueChange = output<string>();
+  /** Asked before the color moves: `pointer`, `keyboard`, `select` or `programmatic` (the eyedropper). */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
+  readonly formatChange = output<ColorFormat>();
+  /** Asked before the notation moves, with the reason and the event. Can be cancelled. */
+  readonly formatChangeRequest = output<ChangeRequest<ColorFormat>>();
 
   protected readonly defaults = injectColorPickerDefaults();
   /** The family's words in the language in force, with this picker's `messages` laid over them. */
@@ -345,8 +349,14 @@ export class SlColorPicker implements ControlValueAccessor {
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly formatNames = COLOR_FORMATS;
 
-  private readonly own = signal<string | undefined>(undefined);
-  private readonly ownFormat = signal<ColorFormat | undefined>(undefined);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): string | undefined => undefined,
+  });
+  private readonly ownFormat = linkedSignal({
+    source: this.format,
+    computation: (): ColorFormat | undefined => undefined,
+  });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   private readonly memory = { h: 0, s: 0 };
   protected readonly dragging = signal<'area' | 'hue' | 'alpha' | null>(null);
@@ -471,7 +481,8 @@ export class SlColorPicker implements ControlValueAccessor {
     const state = createControllable<string>({
       controlled: this.value(),
       initial: this.current(),
-      onRequest: (change) => this.valueChange.emit(change),
+      onRequest: (change) => this.valueChangeRequest.emit(change),
+      onChange: (value) => this.valueChange.emit(value),
     });
     if (state.request(next, reason, source ?? undefined)) {
       this.own.set(next);
@@ -490,7 +501,8 @@ export class SlColorPicker implements ControlValueAccessor {
     const state = createControllable<ColorFormat>({
       controlled: this.format(),
       initial: this.resolvedFormat(),
-      onRequest: (change) => this.formatChange.emit(change),
+      onRequest: (change) => this.formatChangeRequest.emit(change),
+      onChange: (value) => this.formatChange.emit(value),
     });
     if (state.request(next, 'select', source ?? undefined) && this.format() === undefined) {
       this.ownFormat.set(next);

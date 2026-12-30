@@ -43,12 +43,7 @@ import { SlText } from '@slotted/angular/typography';
               <div slPopoverTitle>Show orders that are</div>
             </div>
             <div slPopoverBody>
-              <div
-                slCheckboxGroup
-                aria-label="Status"
-                [value]="shown()"
-                (valueChange)="shown.set($event.value)"
-              >
+              <div slCheckboxGroup aria-label="Status" [(value)]="shown">
                 @for (status of statuses; track status.value) {
                   <div slCheckbox [value]="status.value">{{ status.label }}</div>
                 }

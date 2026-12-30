@@ -47,12 +47,7 @@ import { SlText } from '@slotted/angular/typography';
               <div slField>
                 <label slFieldLabel>Company name</label>
                 <div slTextField>
-                  <input
-                    slTextFieldInput
-                    type="search"
-                    [value]="query()"
-                    (valueChange)="query.set($event.value)"
-                  />
+                  <input slTextFieldInput type="search" [(value)]="query" />
                 </div>
               </div>
               <span slText size="sm" tone="muted">{{ summary() }}</span>

@@ -18,12 +18,7 @@ const PRESETS = [
   template: `
     <div slField>
       <label slFieldLabel>Dispatch date</label>
-      <div
-        slDatePicker
-        [presets]="presets"
-        [value]="date()"
-        (valueChange)="set($event.value)"
-      ></div>
+      <div slDatePicker [presets]="presets" [value]="date()" (valueChange)="set($event)"></div>
     </div>
   `,
 })

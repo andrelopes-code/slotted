@@ -423,7 +423,7 @@ export const Content: Story = {
         'Type a day and a month and stop. The value stays null and the segments say what is already there — the state every surveyed implementation collapses into an empty one.',
         `<div slField>
            <label slFieldLabel>Nascimento</label>
-           <div slDateField locale="pt-BR" (valueChange)="request = $event"></div>
+           <div slDateField locale="pt-BR" (valueChangeRequest)="request = $event"></div>
            <span slFieldDescription>
              valor: {{ request?.value | json }} · segmentos: {{ request?.segments | json }}
            </span>

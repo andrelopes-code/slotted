@@ -247,12 +247,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'tabs-angular-dismissible',
       language: 'angular',
       label: 'The consumer owns the collection',
-      source: `<div
-  slTabs
-  [value]="active()"
-  (valueChange)="active.set($event.value)"
-  (tabDismiss)="queries.set(queries().filter(close($event.value)))"
->
+      source: `<div slTabs [(value)]="active" (tabDismiss)="queries.set(queries().filter(close($event.value)))">
   <div slTabList aria-label="Queries">
     @for (query of queries(); track query) {
       <div slTab [value]="query" dismissible [dismissLabel]="'Close ' + query">{{ query }}</div>
@@ -288,7 +283,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'tabs-angular-links',
       language: 'angular',
       label: 'Selection and navigation in one control',
-      source: `<div slTabs [value]="view()" (valueChange)="navigate($event.value)">
+      source: `<div slTabs [value]="view()" (valueChange)="navigate($event)">
   <div slTabList aria-label="Order">
     <div slTab value="summary" href="/order/summary">Summary</div>
     <div slTab value="items" href="/order/items">Items</div>
@@ -352,6 +347,11 @@ bootstrapApplication(App, {
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'string',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<string | undefined>',
     when: 'Before the selection moves. The request carries the new value, the previous value (undefined while no tab is selected), the reason (pointer, keyboard, remove, programmatic or swipe), the originating event, and cancel(), which keeps the current tab.',
   },

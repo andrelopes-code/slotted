@@ -394,11 +394,21 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: '(valueChange)',
+    payload: 'string',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest)',
     payload: 'ChangeRequest<string>',
     when: 'Emitted by slTextFieldInput before the value changes. The request carries the new value, the value it replaces, the reason ("keyboard" for an edit in the input, "clear" for the clear button), the originating event, and cancel(), which refuses the change before it commits.',
   },
   {
     name: '(revealedChange)',
+    payload: 'boolean',
+    when: 'Whether the value shows now. Emitted after the request, unless a listener cancelled it. [(revealed)] binds to it.',
+  },
+  {
+    name: '(revealedChangeRequest)',
     payload: 'ChangeRequest<boolean>',
     when: 'Emitted by slTextFieldInput before the password toggle changes, with reason "pointer" or "keyboard" read from the click. A form that hides the password again on blur binds [revealed] and listens here.',
   },
@@ -410,7 +420,7 @@ const events: EventRow[] = [
   {
     name: 'ControlValueAccessor',
     payload: 'the form’s own value and touched state',
-    when: 'The form receives the value whenever it changes and the request was not cancelled, and the touched state on blur. There is no [(value)], because a two-way binding carries only the value, neither the reason nor cancel().',
+    when: 'The form receives the value whenever it changes and the request was not cancelled, and the touched state on blur.',
   },
 ];
 

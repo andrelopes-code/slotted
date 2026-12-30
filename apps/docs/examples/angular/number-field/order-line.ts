@@ -35,7 +35,7 @@ const LINES = [
                   [attr.aria-label]="'Quantity of ' + line.product"
                   [max]="line.stock"
                   [value]="quantities()[line.id] ?? null"
-                  (valueChange)="set(line.id, $event.value)"
+                  (valueChange)="set(line.id, $event)"
                 />
               </div>
             </div>

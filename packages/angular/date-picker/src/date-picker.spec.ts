@@ -165,7 +165,7 @@ describe('what the trigger says', () => {
 describe('opening and closing', () => {
   it('opens and closes from the trigger', () => {
     const fixture = renderTemplate(
-      `<div slDatePicker locale="pt-BR" (openChange)="onOpen($event)"></div>`,
+      `<div slDatePicker locale="pt-BR" (openChangeRequest)="onOpen($event)"></div>`,
     );
 
     expect(surface(fixture)).toBeNull();
@@ -222,7 +222,7 @@ describe('choosing a date', () => {
          locale="pt-BR"
          name="data"
          [defaultValue]="ninth"
-         (valueChange)="onValue($event)"
+         (valueChangeRequest)="onValue($event)"
        ></div>`,
     );
 
@@ -250,7 +250,7 @@ describe('choosing a date', () => {
 
   it('keeps a draft for one date when a product asks', () => {
     const fixture = renderTemplate(
-      `<div slDatePicker confirm defaultOpen locale="en-US" [defaultValue]="ninth" (valueChange)="onValue($event)"></div>`,
+      `<div slDatePicker confirm defaultOpen locale="en-US" [defaultValue]="ninth" (valueChangeRequest)="onValue($event)"></div>`,
     );
 
     click(fixture, dayFor(fixture, 17));
@@ -265,7 +265,7 @@ describe('choosing a date', () => {
 describe('the keyboard', () => {
   it('closes on Escape and returns focus to the trigger', () => {
     const fixture = renderTemplate(
-      `<div slDatePicker defaultOpen locale="pt-BR" [defaultValue]="ninth" (openChange)="onOpen($event)"></div>`,
+      `<div slDatePicker defaultOpen locale="pt-BR" [defaultValue]="ninth" (openChangeRequest)="onOpen($event)"></div>`,
     );
 
     escape(fixture);
@@ -372,7 +372,7 @@ describe('the composition surface', () => {
    */
   it('reports the handle’s open and close with a reason its contract lists', () => {
     const fixture = renderTemplate(
-      `<div slDatePicker locale="pt-BR" (openChange)="onOpen($event)"></div>`,
+      `<div slDatePicker locale="pt-BR" (openChangeRequest)="onOpen($event)"></div>`,
     );
     const picker = fixture.debugElement
       .query(By.directive(SlDatePicker))
@@ -411,7 +411,7 @@ describe('the composition surface', () => {
 
   it('writes a shortcut and closes, and refuses one out of bounds', () => {
     const fixture = renderTemplate(
-      `<div slDatePicker defaultOpen locale="en-US" [max]="lastDay" [presets]="presets" (valueChange)="onValue($event)"></div>`,
+      `<div slDatePicker defaultOpen locale="en-US" [max]="lastDay" [presets]="presets" (valueChangeRequest)="onValue($event)"></div>`,
     );
     const presets = [
       ...fixture.nativeElement.querySelectorAll('[data-part="preset"]'),
@@ -425,7 +425,7 @@ describe('the composition surface', () => {
 
   it('jumps to a month of the year, and steps the date over the days it refuses', () => {
     const fixture = renderTemplate(
-      `<div slDatePicker defaultOpen locale="en-US" [defaultValue]="ninth" [isDateUnavailable]="refuseTenth" [presets]="presets" (valueChange)="onValue($event)"></div>`,
+      `<div slDatePicker defaultOpen locale="en-US" [defaultValue]="ninth" [isDateUnavailable]="refuseTenth" [presets]="presets" (valueChangeRequest)="onValue($event)"></div>`,
     );
     const query = (selector: string) =>
       fixture.nativeElement.querySelector(selector) as HTMLElement;
@@ -441,7 +441,7 @@ describe('the composition surface', () => {
 
   it('drops the draft of a run on Escape, and empties the value from the footer', () => {
     const fixture = renderTemplate(
-      `<div slDatePicker clearable defaultOpen locale="en-US" selectionMode="range" [defaultValue]="run" (valueChange)="onValue($event)"></div>`,
+      `<div slDatePicker clearable defaultOpen locale="en-US" selectionMode="range" [defaultValue]="run" (valueChangeRequest)="onValue($event)"></div>`,
     );
     const head = () => fixture.nativeElement.querySelector('[data-part="value"]').textContent;
     click(fixture, dayFor(fixture, 14));
@@ -520,7 +520,7 @@ describe('in an Angular form', () => {
   it('returns to its default value when its form is reset', () => {
     const fixture = renderTemplate(
       `<form>
-         <div slDatePicker defaultOpen locale="pt-BR" name="data" [defaultValue]="ninth" (valueChange)="onValue($event)"></div>
+         <div slDatePicker defaultOpen locale="pt-BR" name="data" [defaultValue]="ninth" (valueChangeRequest)="onValue($event)"></div>
        </form>`,
     );
 
@@ -623,7 +623,7 @@ describe('month granularity', () => {
   it('chooses a month cell and reports the month, and submits YYYY-MM', () => {
     const fixture = renderTemplate(
       `<form><div slDatePicker granularity="month" locale="en-US" name="statement"
-        [defaultValue]="october" (valueChange)="onValue($event)"></div></form>`,
+        [defaultValue]="october" (valueChangeRequest)="onValue($event)"></div></form>`,
     );
     const segments = [...fixture.nativeElement.querySelectorAll('[data-part="segment"]')].map(
       (segment: Element) => segment.getAttribute('data-field'),
@@ -719,7 +719,7 @@ describe('as a sheet', () => {
       removeEventListener: () => undefined,
     }));
     const fixture = renderTemplate(
-      `<div slDatePicker locale="pt-BR" (openChange)="onOpen($event)"></div>`,
+      `<div slDatePicker locale="pt-BR" (openChangeRequest)="onOpen($event)"></div>`,
     );
     click(fixture, trigger(fixture));
     await fixture.whenStable();
@@ -748,7 +748,7 @@ describe('as a sheet', () => {
     }));
     const fixture = renderTemplate(
       `<button type="button" data-testid="page">On the page</button>
-       <div slDatePicker locale="en-US" (openChange)="onOpen($event)"></div>`,
+       <div slDatePicker locale="en-US" (openChangeRequest)="onOpen($event)"></div>`,
     );
     await fixture.whenStable();
     click(fixture, trigger(fixture));
@@ -788,7 +788,7 @@ describe('as a sheet', () => {
 
 describe('the day it is, stated by the application', () => {
   const template = (attributes: string) =>
-    `<div slDatePicker defaultOpen locale="en-US" ${attributes} [presets]="yesterday" (valueChange)="onValue($event)"></div>`;
+    `<div slDatePicker defaultOpen locale="en-US" ${attributes} [presets]="yesterday" (valueChangeRequest)="onValue($event)"></div>`;
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -830,7 +830,7 @@ describe('periods', () => {
   it('holds a week, chosen from a week number, and names it on the trigger', () => {
     const fixture = renderTemplate(
       `<div slDatePicker granularity="week" locale="de-DE" name="sprint"
-         [defaultValue]="{ year: 2026, week: 49 }" (valueChange)="onPeriod($event)"></div>`,
+         [defaultValue]="{ year: 2026, week: 49 }" (valueChangeRequest)="onPeriod($event)"></div>`,
     );
 
     expect(hidden(fixture)).toBe('2026-W49');
@@ -846,7 +846,7 @@ describe('periods', () => {
     const fixture = renderTemplate(
       `<div slDatePicker defaultOpen granularity="quarter" locale="en-US"
          [defaultValue]="{ year: 2026, quarter: 2 }" [max]="{ year: 2026, quarter: 3 }"
-         (valueChange)="onPeriod($event)"></div>`,
+         (valueChangeRequest)="onPeriod($event)"></div>`,
     );
 
     expect(document.querySelector('[data-ui="calendar"]')?.getAttribute('data-view')).toBe(
@@ -862,7 +862,7 @@ describe('periods', () => {
   it('holds a year as a number', () => {
     const fixture = renderTemplate(
       `<div slDatePicker defaultOpen granularity="year" locale="en-US" name="fy"
-         [defaultValue]="2026" (valueChange)="onPeriod($event)"></div>`,
+         [defaultValue]="2026" (valueChangeRequest)="onPeriod($event)"></div>`,
     );
 
     expect(hidden(fixture)).toBe('2026');
@@ -900,7 +900,7 @@ describe('multiple', () => {
   it('takes a date out from its chip', () => {
     const fixture = renderTemplate(
       `<div slDatePicker locale="en-US" selectionMode="multiple"
-         [defaultValue]="leave" [today]="decSixth" (valueChange)="onValue($event)"></div>`,
+         [defaultValue]="leave" [today]="decSixth" (valueChangeRequest)="onValue($event)"></div>`,
     );
     const remove = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
       '[aria-label="Remove Dec 16"]',
@@ -915,7 +915,7 @@ describe('multiple', () => {
   it('refuses a press past the limit, says so in the head, and applies a removal', () => {
     const fixture = renderTemplate(
       `<div slDatePicker defaultOpen locale="en-US" selectionMode="multiple" [maxValues]="2"
-         [defaultValue]="leave.slice(0, 2)" [today]="decSixth" (valueChange)="onValue($event)"></div>`,
+         [defaultValue]="leave.slice(0, 2)" [today]="decSixth" (valueChangeRequest)="onValue($event)"></div>`,
     );
     const host = fixture.componentInstance;
 

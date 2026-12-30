@@ -14,13 +14,7 @@ import type { PlainTime } from '@slotted/core/date';
     <div slStack [gap]="4">
       <div slField>
         <label slFieldLabel>Pickup time</label>
-        <div
-          slTimePicker
-          clearable
-          [referenceTime]="now"
-          [value]="pickup()"
-          (valueChange)="pickup.set($event.value)"
-        ></div>
+        <div slTimePicker clearable [referenceTime]="now" [(value)]="pickup"></div>
         <span slFieldDescription>{{ summary() }}</span>
       </div>
       <div slInline [gap]="2">

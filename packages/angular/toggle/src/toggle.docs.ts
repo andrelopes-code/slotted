@@ -77,7 +77,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toggle-angular-pressed',
       language: 'angular',
       label: 'The controlled pair',
-      source: `<button slToggle [pressed]="wrap()" (pressedChange)="wrap.set($event.value)">
+      source: `<button slToggle [(pressed)]="wrap">
   <ng-icon slToggleIcon name="lucideWrapText" />
   Wrap lines
 </button>`,
@@ -198,7 +198,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'toggle-angular-keyboard',
       language: 'angular',
       label: 'Reading the reason',
-      source: `<button slToggle (pressedChange)="log($event.reason)">
+      source: `<button slToggle (pressedChangeRequest)="log($event.reason)">
   <ng-icon slToggleIcon name="lucideWrapText" />
   Wrap lines
 </button>`,
@@ -220,7 +220,7 @@ const scenes: ReferenceSceneMeta[] = [
   slToggleButton
   [loading]="following()"
   [pressed]="followed()"
-  (pressedChange)="follow($event)"
+  (pressedChangeRequest)="follow($event)"
 >
   Follow
 </button>`,
@@ -231,6 +231,11 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'pressedChange',
+    payload: 'boolean',
+    when: 'The new state. Emitted after the request, unless a listener cancelled it. [(pressed)] binds to it.',
+  },
+  {
+    name: 'pressedChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the state moves. The request carries the new value, the value it replaces, the reason — pointer or keyboard — the originating event, and cancel(), which refuses the move before anything commits. Nothing is emitted for a value equal to the one the toggle already holds.',
   },

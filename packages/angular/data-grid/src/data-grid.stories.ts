@@ -17,7 +17,6 @@ import {
   type GridQuery,
   type GridRange,
 } from '@slotted/core/grid';
-import type { ChangeRequest } from '@slotted/core/state';
 import { Component, inject, signal, viewChild, type TemplateRef } from '@angular/core';
 import { SlAvatar } from '@slotted/angular/avatar';
 import { SlBadge } from '@slotted/angular/badge';
@@ -690,8 +689,7 @@ export const Search: Story = {
       props: {
         ...base(),
         query,
-        setSearch: (request: ChangeRequest<string>) =>
-          query.set(withSearch(query(), request.value).query),
+        setSearch: (text: string) => query.set(withSearch(query(), text).query),
       },
       template: screen(grid('[rows]="rows" [(query)]="query"'), {
         size: 'tall',
@@ -1179,8 +1177,7 @@ export const DataSource: Story = {
           const held = query().page;
           return (held && 'index' in held ? held.index : 0) + 1;
         },
-        setPage: (request: ChangeRequest<number>) =>
-          query.set(withPageIndex(query(), request.value - 1).query),
+        setPage: (page: number) => query.set(withPageIndex(query(), page - 1).query),
       },
       template: screen(
         grid(
@@ -1222,10 +1219,8 @@ export const PaginationScene: Story = {
           const held = query().page;
           return held && 'index' in held ? held.size : 8;
         },
-        setPage: (request: ChangeRequest<number>) =>
-          query.set(withPageIndex(query(), request.value - 1).query),
-        setPageSize: (request: ChangeRequest<number>) =>
-          query.set(withPageSize(query(), request.value).query),
+        setPage: (page: number) => query.set(withPageIndex(query(), page - 1).query),
+        setPageSize: (pageSize: number) => query.set(withPageSize(query(), pageSize).query),
       },
       /* The bar a table carries: a page size, the range and the two
          triggers, at the inline end. The status states the range, so the

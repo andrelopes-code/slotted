@@ -14,7 +14,7 @@ import type { ChangeRequest } from '@slotted/core/state';
         slDatePicker
         [defaultValue]="dispatch"
         [messages]="messages"
-        (openChange)="record($event)"
+        (openChangeRequest)="record($event)"
       ></div>
       <span slFieldDescription>{{ last() }}</span>
     </div>

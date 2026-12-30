@@ -306,7 +306,7 @@ describe('cents-first entry', () => {
 
   it.each([
     ['uncontrolled', '[defaultValue]="10000"'],
-    ['controlled', '[value]="amount()" (valueChange)="amount.set($event.value)"'],
+    ['controlled', '[value]="amount()" (valueChange)="amount.set($event)"'],
   ])('keeps the zeros on the right of the caret until blur, %s', (_name, binding) => {
     const fixture = renderTemplate(`
       <div slCurrencyField>
@@ -575,7 +575,7 @@ describe('an amount held in minor units', () => {
           currency="BRL"
           locale="pt-BR"
           unit="minor"
-          (valueChange)="record($event)"
+          (valueChangeRequest)="record($event)"
         />
       </div>`);
 
@@ -600,7 +600,7 @@ describe('an amount held in minor units', () => {
           step="50"
           unit="minor"
           [formControl]="control"
-          (valueChange)="record($event)"
+          (valueChangeRequest)="record($event)"
         />
       </div>`);
     fixture.componentInstance.control.setValue(12345);
@@ -624,7 +624,7 @@ describe('an amount held in minor units', () => {
           fractionDigits="3"
           locale="pt-BR"
           unit="minor"
-          (valueChange)="record($event)"
+          (valueChangeRequest)="record($event)"
         />
       </div>`);
 
@@ -643,7 +643,7 @@ describe('the request an amount carries', () => {
           slCurrencyFieldInput
           currency="BRL"
           locale="pt-BR"
-          (valueChange)="record($event)"
+          (valueChangeRequest)="record($event)"
         />
       </div>`);
 
@@ -663,7 +663,7 @@ describe('the request an amount carries', () => {
           slCurrencyFieldInput
           currency="BRL"
           locale="pt-BR"
-          (valueChange)="refuse($event)"
+          (valueChangeRequest)="refuse($event)"
         />
       </div>`);
 
@@ -949,7 +949,7 @@ describe('slCurrencyFieldScrub', () => {
          currencyDisplay="none"
          locale="pt-BR"
          ${attributes}
-         (valueChange)="record($event)"
+         (valueChangeRequest)="record($event)"
        />
      </div>`;
   const pointer = (type: string, init: PointerEventInit = {}) =>

@@ -10,13 +10,7 @@ import { cpfMask, isValidCpf } from '@slotted/core/mask';
     <div slField [invalid]="invalid() || undefined">
       <label slFieldLabel>Taxpayer CPF</label>
       <div slTextField mono>
-        <input
-          slTextFieldInput
-          maskGuide
-          [mask]="cpfMask"
-          [value]="cpf()"
-          (valueChange)="cpf.set($event.value)"
-        />
+        <input slTextFieldInput maskGuide [mask]="cpfMask" [(value)]="cpf" />
       </div>
       <span slFieldDescription>11 digits, as 000.000.000-00.</span>
       <span slFieldError live="polite" reserve>{{

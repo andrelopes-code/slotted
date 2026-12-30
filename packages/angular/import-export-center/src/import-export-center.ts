@@ -356,7 +356,7 @@ export class SlImportExportCenterFooter {}
           track="none"
           [size]="sizeValue()"
           [value]="currentView()"
-          (valueChange)="forwardView($event)"
+          (valueChangeRequest)="forwardView($event)"
         >
           <div slTabList [attr.aria-label]="t('views')">
             @for (entry of viewList(); track entry.value) {

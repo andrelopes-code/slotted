@@ -257,7 +257,7 @@ export const Dismissal: Story = {
         scene(
           'The application owns it',
           'Passing open decides the mode for good, and the family then only asks — which is what lets the same message be brought back.',
-          `<section slAlert tone="success" dismissible [open]="open" (openChange)="open = $any($event).value">
+          `<section slAlert tone="success" dismissible [(open)]="open">
              <div slAlertContent>
                <div slAlertTitle>Report ready</div>
                <p slAlertDescription>The application is what removes this message from the screen.</p>
@@ -270,7 +270,7 @@ export const Dismissal: Story = {
         scene(
           'The request is refused',
           'cancel() stops the change before it commits, so a confirmation flow keeps the message and the keyboard exactly where they were.',
-          `<section slAlert tone="danger" dismissible (openChange)="confirmed || $any($event).cancel()">
+          `<section slAlert tone="danger" dismissible (openChangeRequest)="confirmed || $any($event).cancel()">
              <div slAlertContent>
                <div slAlertTitle>Three unsaved changes</div>
                <p slAlertDescription>The X asks, and the application refuses until the exit is confirmed.</p>

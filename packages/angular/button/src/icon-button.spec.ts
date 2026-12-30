@@ -20,7 +20,7 @@ const defaults = contract.members.iconButton.defaults;
     [loading]="loading()"
     [pressed]="pressed()"
     [defaultPressed]="defaultPressed()"
-    (pressedChange)="onPressedChange($event)"
+    (pressedChangeRequest)="onPressedChange($event)"
   >
     <svg></svg>
   </button>`,

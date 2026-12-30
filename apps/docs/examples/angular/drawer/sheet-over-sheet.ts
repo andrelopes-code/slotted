@@ -86,7 +86,7 @@ const CARRIERS = ['UPS Ground', 'FedEx Express Saver', 'USPS Priority Mail'];
                   slRadioGroup
                   aria-label="Carrier"
                   [value]="draft()"
-                  (valueChange)="draft.set($event.value ?? draft())"
+                  (valueChange)="draft.set($event ?? draft())"
                 >
                   @for (name of carriers; track name) {
                     <div slRadio [value]="name">{{ name }}</div>

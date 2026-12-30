@@ -39,6 +39,7 @@ import {
   Injector,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -168,7 +169,7 @@ import type {
           [invalid]="invalid()"
           [required]="required()"
           [value]="singleValue()"
-          (valueChange)="onFieldValue($event)"
+          (valueChangeRequest)="onFieldValue($event)"
           (focusout)="onControlFocusOut($event)"
         >
           @if (chipDates().length > 0) {
@@ -261,10 +262,10 @@ import type {
               [focusedDate]="focused()"
               [value]="draft()"
               [view]="view()"
-              (focusedDateChange)="focused.set($event.value)"
+              (focusedDateChange)="focused.set($event)"
               (pageChange)="page.set($event)"
               (viewChange)="view.set($event)"
-              (valueChange)="take($event)"
+              (valueChangeRequest)="take($event)"
             ></div>
           </div>
 
@@ -418,8 +419,12 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
   /** The consumer's own shortcuts. The panel writes what each one is. */
   readonly presets = input<readonly PickerPreset<CalendarValue | PeriodValue>[]>([]);
 
-  readonly valueChange = output<ChangeRequest<V | null>>();
-  readonly openChange = output<ChangeRequest<boolean>>();
+  readonly valueChange = output<V | null>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<V | null>>();
+  readonly openChange = output<boolean>();
+  /** Asked before it opens or closes, with the reason and the event. Can be cancelled. */
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
 
   @ViewChild('trigger', { read: ElementRef }) protected triggerRef?: ElementRef<HTMLButtonElement>;
   @ViewChild('field') protected field?: SlDateField;
@@ -433,7 +438,10 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
   private readonly destroyRef = inject(DestroyRef);
   private readonly enclosing = inject(SlField, { optional: true });
 
-  private readonly ownValue = signal<CalendarValue>(null);
+  private readonly ownValue = linkedSignal({
+    source: this.value,
+    computation: (): CalendarValue => null,
+  });
   protected readonly view = signal<CalendarView>('day');
   protected readonly focused = signal<PlainDate | undefined>(undefined);
   protected readonly page = signal<PlainYearMonth | null>(null);
@@ -465,7 +473,8 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
     presentation: computed(() => this.presentation() ?? this.defaults.presentation),
-    requested: (request) => this.openChange.emit(request),
+    requested: (request) => this.openChangeRequest.emit(request),
+    changed: (value) => this.openChange.emit(value),
     root: this.element,
     trigger: () => this.triggerRef?.nativeElement,
   });
@@ -732,7 +741,7 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
 
     /* A native reset restores the hidden input and tells nothing, so the
        picker would keep the last date chosen in a form that had been reset.
-       The value returns to `defaultValue` through `valueChange`, reason
+       The value returns to `defaultValue` through `valueChangeRequest`, reason
        `programmatic`. A picker bound to a form model takes the model's reset
        value through `writeValue` instead. */
     const form = this.element.closest('form');
@@ -894,9 +903,10 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
                 value: { enumerable: true, value: this.outward(request.value) },
               }) as ChangeRequest<V | null>)
             : (request as ChangeRequest<V | null>);
-        this.valueChange.emit(asked);
+        this.valueChangeRequest.emit(asked);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(this.outward(value)),
     });
     state.request(next, reason, source);
     if (cancelled) return;

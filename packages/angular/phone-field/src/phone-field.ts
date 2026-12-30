@@ -117,10 +117,12 @@ export class SlPhoneField implements ControlValueAccessor, OnInit {
   readonly name = input<string | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
 
-  /** Asked for each change of the number, in E.164. */
-  readonly valueChange = output<ChangeRequest<string>>();
+  readonly valueChange = output<string>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
+  readonly countryChange = output<CountryCode>();
   /** Asked when the reader picks a country, or a pasted number moves the field to its own. */
-  readonly countryChange = output<ChangeRequest<CountryCode>>();
+  readonly countryChangeRequest = output<ChangeRequest<CountryCode>>();
 
   private readonly field = inject(SlField, { optional: true });
   private readonly document = inject(DOCUMENT);
@@ -137,11 +139,13 @@ export class SlPhoneField implements ControlValueAccessor, OnInit {
     value: this.value,
     locale: this.resolvedLocale,
     detected: (name, dial) => this.t('countryDetected', { dial, name }),
-    emitValue: (request) => {
-      this.valueChange.emit(request);
-      if (!request.cancelled) this.onChangeFn(request.value);
+    emitValue: (request) => this.valueChangeRequest.emit(request),
+    valueChanged: (value) => {
+      this.valueChange.emit(value);
+      this.onChangeFn(value);
     },
-    emitCountry: (request) => this.countryChange.emit(request),
+    emitCountry: (request) => this.countryChangeRequest.emit(request),
+    countryChanged: (value) => this.countryChange.emit(value),
   });
 
   protected readonly resolvedDisabled = computed(

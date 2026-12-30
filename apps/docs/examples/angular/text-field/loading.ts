@@ -26,7 +26,7 @@ const TAKEN = new Set(['admin', 'northwind', 'support']);
           autocomplete="username"
           spellcheck="false"
           [value]="handle()"
-          (valueChange)="change($event.value)"
+          (valueChange)="change($event)"
         />
       </div>
       <span slFieldDescription>Lowercase letters, digits and hyphens.</span>

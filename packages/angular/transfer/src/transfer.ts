@@ -217,7 +217,7 @@ export class SlTransferPart implements AfterViewInit {
         [fullWidth]="true"
         [size]="resolvedSize()"
         [value]="currentPane()"
-        (valueChange)="onSwitch($event)"
+        (valueChangeRequest)="onSwitch($event)"
       >
         @for (side of sides; track side) {
           <label slSegment [value]="side">{{ paneCount(side) }}</label>
@@ -360,7 +360,7 @@ export class SlTransferPart implements AfterViewInit {
                 [checked]="selectAllState(side) === 'all'"
                 [indeterminate]="selectAllState(side) === 'some'"
                 [disabled]="isDisabled() || enabledVisible(side).length === 0"
-                (checkedChange)="onSelectAll(side, $event)"
+                (checkedChangeRequest)="onSelectAll(side, $event)"
               ></div>
             </span>
           }
@@ -383,7 +383,7 @@ export class SlTransferPart implements AfterViewInit {
                 [value]="queryOf(side)"
                 [attr.aria-label]="t('search', { pane: title(side) })"
                 [attr.placeholder]="t('search', { pane: title(side) })"
-                (valueChange)="onQuery(side, $event)"
+                (valueChangeRequest)="onQuery(side, $event)"
               />
             </div>
           </div>
@@ -416,8 +416,8 @@ export class SlTransferPart implements AfterViewInit {
             [loading]="side === 'source' && loading()"
             [hasMore]="side === 'source' && hasMore()"
             (loadMore)="loadMore.emit()"
-            (activeKeyChange)="setActive(side, $event.value)"
-            (valueChange)="onPaneSelection(side, $event)"
+            (activeKeyChange)="setActive(side, $event)"
+            (valueChangeRequest)="onPaneSelection(side, $event)"
           >
             <ng-template slListboxOptionContent let-entry>
               <span

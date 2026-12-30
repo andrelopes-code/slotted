@@ -61,13 +61,7 @@ const ordersBetween = (start: PlainDate, end: PlainDate) => {
     <div slStack [gap]="5">
       <div slField size="sm">
         <label slFieldLabel>Period</label>
-        <div
-          slDateRangePicker
-          [max]="today"
-          [presets]="presets"
-          [value]="period()"
-          (valueChange)="period.set($event.value)"
-        ></div>
+        <div slDateRangePicker [max]="today" [presets]="presets" [(value)]="period"></div>
       </div>
       <div slGrid [gap]="4" minItemWidth="sm">
         <div slStatCard goodWhen="up" [delta]="figures().delta">

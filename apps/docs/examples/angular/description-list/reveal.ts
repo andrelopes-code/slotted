@@ -32,12 +32,7 @@ import { SlText } from '@slotted/angular/typography';
 
         <div slDescriptionListItem>
           <dt slDescriptionListTerm>Receiving note</dt>
-          <dd
-            slDescriptionListDescription
-            [clamp]="2"
-            [revealed]="open()"
-            (revealedChange)="open.set($event.value)"
-          >
+          <dd slDescriptionListDescription [clamp]="2" [(revealed)]="open">
             {{ receiving }}
           </dd>
         </div>

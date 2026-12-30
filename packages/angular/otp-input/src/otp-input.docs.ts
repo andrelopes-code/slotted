@@ -291,6 +291,11 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: '(valueChange)',
+    payload: 'string',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest)',
     payload: 'ChangeRequest<string>',
     when: 'Before the value moves, on slOtpInputControl. The request carries the new value, the value it replaces, the reason — "keyboard" for an edit made in the control, including a paste and the keyboard’s own autofill; "programmatic" for a code the WebOTP API delivered — the originating event, and cancel(), which refuses the move before anything commits.',
   },
@@ -307,7 +312,7 @@ const events: EventRow[] = [
   {
     name: 'ControlValueAccessor',
     payload: 'the form’s own value and touched state',
-    when: 'Whenever the value moves and the request was not cancelled, and on blur for touched. It is the two-way binding the ecosystem expects, and the reason there is no [(value)]: a two-way binding has one slot and can carry neither a reason nor cancel().',
+    when: 'Whenever the value moves and the request was not cancelled, and on blur for touched.',
   },
 ];
 

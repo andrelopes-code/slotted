@@ -18,7 +18,7 @@ const ERRORS = {
   template: `
     <div slField [invalid]="error() !== '' || undefined">
       <label slFieldLabel>Billing contact</label>
-      <sl-phone-field [flags]="flags" [value]="phone()" (valueChange)="phone.set($event.value)" />
+      <sl-phone-field [flags]="flags" [(value)]="phone" />
       <span slFieldDescription>Checked against the numbering plan: {{ validity() }}.</span>
       <span slFieldError live="polite" reserve>{{ error() }}</span>
     </div>

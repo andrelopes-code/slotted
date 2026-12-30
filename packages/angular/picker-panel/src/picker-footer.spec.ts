@@ -71,7 +71,7 @@ function draw(attributes: string) {
   TestBed.resetTestingModule();
   TestBed.overrideComponent(Host, {
     set: {
-      template: `<div ${attributes} defaultOpen (valueChange)="values.push($event.value)"></div>`,
+      template: `<div ${attributes} defaultOpen (valueChange)="values.push($event)"></div>`,
     },
   });
   const fixture = TestBed.createComponent(Host);

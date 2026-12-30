@@ -310,7 +310,7 @@ export const Dismissible: Story = {
         `<div
           slTabs
           [value]="active"
-          (valueChange)="select($event.value)"
+          (valueChange)="select($event)"
           (tabDismiss)="close($event.value)"
         >
           <div slTabList aria-label="Open queries">
@@ -486,7 +486,7 @@ export const Keyboard: Story = {
         scene(
           'Which device asked',
           'A click synthesised by the keyboard reports no detail and a real one reports the click count, which is how the reason is recovered without a key listener anywhere.',
-          `<div slTabs defaultValue="a" (valueChange)="reason = $event.reason">
+          `<div slTabs defaultValue="a" (valueChangeRequest)="reason = $event.reason">
             <div slTabList aria-label="Which device asked">
               <div slTab value="a">With the pointer</div>
               <div slTab value="b">Then with the arrows</div>

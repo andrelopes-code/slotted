@@ -10,12 +10,7 @@ import { SlTour, type TourStep } from '@slotted/angular/tour';
   imports: [SlButton, SlInline, SlStack, SlSwitch, SlTour],
   template: `
     <div slStack [gap]="4">
-      <span
-        slSwitch
-        labelPlacement="start"
-        [checked]="owner()"
-        (checkedChange)="owner.set($event.value)"
-      >
+      <span slSwitch labelPlacement="start" [(checked)]="owner">
         Signed in as the account owner
       </span>
       <div slInline [gap]="3">

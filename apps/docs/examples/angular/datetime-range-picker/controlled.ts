@@ -33,11 +33,9 @@ const at = (day: number, hour: number, minute = 0) =>
           slDateTimeRangePicker
           [hourCycle]="24"
           locale="en-US"
-          [position]="position()"
+          [(position)]="position"
           [today]="today"
-          [value]="run()"
-          (positionChange)="position.set($event.value)"
-          (valueChange)="run.set($event.value)"
+          [(value)]="run"
         ></div>
         <span slFieldDescription>{{ summary() }}</span>
       </div>

@@ -13,6 +13,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   ViewEncapsulation,
@@ -177,12 +178,9 @@ export class SlAlert {
    */
   readonly restoreFocus = input(true, { transform: booleanAttribute });
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no `[(open)]`
-   * because a two-way binding has one slot and cannot carry any of those.
-   */
-  readonly openChange = output<ChangeRequest<boolean>>();
+  readonly openChange = output<boolean>();
+  /** Asked before it opens or closes, with the reason and the event. Can be cancelled. */
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly defaults = injectAlertDefaults();
   /** The family's words in the language in force, with this alert's `messages` laid over them. */
@@ -194,7 +192,10 @@ export class SlAlert {
   /** The identifier the title writes, and the box is named by. */
   readonly titleId = `${inject(SlAlertIdFactory).next()}-title`;
 
-  private readonly own = signal<boolean | undefined>(undefined);
+  private readonly own = linkedSignal({
+    source: this.open,
+    computation: (): boolean | undefined => undefined,
+  });
   private readonly titlePresent = signal(false);
 
   /**
@@ -282,7 +283,8 @@ export class SlAlert {
     const state = createControllable<boolean>({
       controlled: this.open(),
       initial: this.isOpen(),
-      onRequest: (request) => this.openChange.emit(request),
+      onRequest: (request) => this.openChangeRequest.emit(request),
+      onChange: (value) => this.openChange.emit(value),
     });
 
     if (state.request(next, reason, source)) this.own.set(next);

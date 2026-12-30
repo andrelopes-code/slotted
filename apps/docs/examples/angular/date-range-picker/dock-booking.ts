@@ -29,8 +29,7 @@ const isClosed = (date: PlainDate) =>
         [max]="latest"
         [maxLength]="3"
         [min]="earliest"
-        [value]="slot()"
-        (valueChange)="slot.set($event.value)"
+        [(value)]="slot"
       ></div>
       <span slFieldDescription>{{ summary() }}</span>
     </div>

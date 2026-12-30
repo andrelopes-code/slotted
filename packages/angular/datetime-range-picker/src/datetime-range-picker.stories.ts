@@ -430,7 +430,7 @@ export const Composition: Story = {
       scene(
         'An owned value',
         'The picker asks.',
-        `<div slDateTimeRangePicker [value]="run()" (valueChange)="run.set($event.value)"><span slDateTimeRangePickerFooter>Keys at the desk</span></div>`,
+        `<div slDateTimeRangePicker [(value)]="run"><span slDateTimeRangePickerFooter>Keys at the desk</span></div>`,
       ) +
         scene(
           'A provider',

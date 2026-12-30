@@ -353,7 +353,7 @@ class ViewsDemo {
             aria-label="Formato"
             orientation="horizontal"
             [value]="format()"
-            (valueChange)="format.set($event.value ?? 'csv')"
+            (valueChange)="format.set($event ?? 'csv')"
           >
             <div slRadio value="csv">CSV</div>
             <div slRadio value="xlsx">XLSX</div>

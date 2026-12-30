@@ -98,7 +98,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A 24-hour time',
       source:
-        '<div slScrollWheel aria-label="Departure time">\n  <div\n    slScrollWheelColumn\n    aria-label="Hour"\n    [options]="hours"\n    [value]="hour()"\n    (valueChange)="hour.set($event.value)"\n  ></div>\n  <span slScrollWheelSeparator>:</span>\n  <div slScrollWheelColumn aria-label="Minute" loop [options]="minutes"></div>\n</div>',
+        '<div slScrollWheel aria-label="Departure time">\n  <div slScrollWheelColumn aria-label="Hour" [options]="hours" [(value)]="hour"></div>\n  <span slScrollWheelSeparator>:</span>\n  <div slScrollWheelColumn aria-label="Minute" loop [options]="minutes"></div>\n</div>',
     }),
   },
   {
@@ -241,6 +241,13 @@ export const ANGULAR_SCROLL_WHEEL_DOCS = {
       ],
       [
         'valueChange',
+        'output<string>',
+        '—',
+        'SlScrollWheelColumn',
+        'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+      ],
+      [
+        'valueChangeRequest',
         'output<ChangeRequest<string>>',
         '—',
         'SlScrollWheelColumn',

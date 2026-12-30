@@ -36,16 +36,11 @@ const shortcutsOf = (period: DateRange | null): PickerPreset<DateRange>[] => {
     <div slStack [gap]="5">
       <div slField>
         <label slFieldLabel>Period</label>
-        <div slDateRangePicker [value]="period()" (valueChange)="period.set($event.value)"></div>
+        <div slDateRangePicker [(value)]="period"></div>
       </div>
       <div slField>
         <label slFieldLabel>Compare to</label>
-        <div
-          slDateRangePicker
-          [presets]="shortcuts()"
-          [value]="baseline()"
-          (valueChange)="baseline.set($event.value)"
-        ></div>
+        <div slDateRangePicker [presets]="shortcuts()" [(value)]="baseline"></div>
         <span slFieldDescription>Shortcuts follow the period above.</span>
       </div>
     </div>

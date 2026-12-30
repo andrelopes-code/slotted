@@ -80,7 +80,7 @@ describe('SlToggle', () => {
 
   it('starts from defaultPressed and moves on its own when uncontrolled', () => {
     const fixture = renderTemplate(
-      `<button slToggle defaultPressed (pressedChange)="record($event)">Wrap</button>`,
+      `<button slToggle defaultPressed (pressedChangeRequest)="record($event)">Wrap</button>`,
     );
 
     expect(control(fixture).getAttribute('aria-pressed')).toBe('true');
@@ -94,7 +94,7 @@ describe('SlToggle', () => {
 
   it('asks and waits when controlled, and follows the consumer’s next value', () => {
     const fixture = renderTemplate(
-      `<button slToggle [pressed]="pressed" (pressedChange)="record($event); follow($event)">Wrap</button>`,
+      `<button slToggle [pressed]="pressed" (pressedChangeRequest)="record($event); follow($event)">Wrap</button>`,
     );
 
     click(control(fixture));
@@ -107,7 +107,7 @@ describe('SlToggle', () => {
 
   it('moves nothing when the consumer cancels the request', () => {
     const fixture = renderTemplate(
-      `<button slToggle (pressedChange)="record($event)">Wrap</button>`,
+      `<button slToggle (pressedChangeRequest)="record($event)">Wrap</button>`,
     );
     fixture.componentInstance.cancel = true;
 
@@ -118,7 +118,7 @@ describe('SlToggle', () => {
 
   it('tells a keyboard activation from a pointer one', () => {
     const fixture = renderTemplate(
-      `<button slToggle (pressedChange)="record($event)">Wrap</button>`,
+      `<button slToggle (pressedChangeRequest)="record($event)">Wrap</button>`,
     );
 
     click(control(fixture), 0);
@@ -131,7 +131,7 @@ describe('SlToggle', () => {
 
   it('runs the consumer’s handler first and moves nothing when it prevents default', () => {
     const fixture = renderTemplate(
-      `<button slToggle (click)="$event.preventDefault()" (pressedChange)="record($event)">Wrap</button>`,
+      `<button slToggle (click)="$event.preventDefault()" (pressedChangeRequest)="record($event)">Wrap</button>`,
     );
 
     click(control(fixture));
@@ -142,7 +142,7 @@ describe('SlToggle', () => {
 
   it('is disabled natively, and says so in the DOM', () => {
     const fixture = renderTemplate(
-      `<button slToggle disabled (pressedChange)="record($event)">Wrap</button>`,
+      `<button slToggle disabled (pressedChangeRequest)="record($event)">Wrap</button>`,
     );
 
     expect(control(fixture).disabled).toBe(true);

@@ -16,22 +16,15 @@ function lengthOf(month: string, year: string) {
         loop
         [options]="months"
         [value]="month()"
-        (valueChange)="changeMonth($event.value)"
+        (valueChange)="changeMonth($event)"
       ></div>
-      <div
-        slScrollWheelColumn
-        aria-label="Day"
-        loop
-        [options]="days()"
-        [value]="day()"
-        (valueChange)="day.set($event.value)"
-      ></div>
+      <div slScrollWheelColumn aria-label="Day" loop [options]="days()" [(value)]="day"></div>
       <div
         slScrollWheelColumn
         aria-label="Year"
         [options]="years"
         [value]="year()"
-        (valueChange)="changeYear($event.value)"
+        (valueChange)="changeYear($event)"
       ></div>
     </div>
   `,

@@ -94,8 +94,9 @@ export class SlPromptComposerInput
   /** Publishes the length of the value to the field, which draws the count. */
   readonly showCount = input(false, { transform: booleanAttribute });
 
-  /** Before the value moves: `keyboard` for an edit, `submit` for the clearing after a send. */
-  readonly valueChange = output<ChangeRequest<string>>();
+  readonly valueChange = output<string>();
+  /** Asked before the value moves: `keyboard` for an edit, `submit` for the clearing after a send. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
 
   private readonly element: HTMLTextAreaElement = inject(ElementRef).nativeElement;
   private readonly composer = inject(SlPromptComposer);
@@ -124,9 +125,13 @@ export class SlPromptComposerInput
   constructor() {
     this.field?.carry('control', this.writtenId);
 
+    let bound = false;
     effect(() => {
-      const next = this.value();
-      if (next === undefined || next === this.element.value) return;
+      const value = this.value();
+      bound ||= value !== undefined;
+      /* A value the application takes back leaves the text empty. */
+      const next = value ?? '';
+      if (!bound || next === this.element.value) return;
       this.element.value = next;
       this.mirror.set(next);
     });
@@ -222,9 +227,10 @@ export class SlPromptComposerInput
       controlled: undefined,
       initial: this.mirror(),
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        this.valueChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value),
     });
     state.request(next, reason, source);
     return !cancelled;

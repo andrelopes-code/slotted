@@ -45,6 +45,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -559,9 +560,9 @@ export class SlCalendarDayValue {}
     '(keydown)': 'onKeyDown($event)',
   },
 })
-export class SlCalendar implements OnInit {
+export class SlCalendar<V extends CalendarValue = CalendarValue> implements OnInit {
   /** Present means the consumer owns the value. */
-  readonly value = input<CalendarValue | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   readonly defaultValue = input<CalendarValue | undefined>(undefined);
   /** The date the reader is on. Present means the consumer owns it. */
   readonly focusedDate = input<PlainDate | undefined>(undefined);
@@ -694,8 +695,12 @@ export class SlCalendar implements OnInit {
    */
   readonly messages = input<PartialMessages<CalendarMessages> | undefined>(undefined);
 
-  readonly valueChange = output<ChangeRequest<CalendarValue>>();
-  readonly focusedDateChange = output<ChangeRequest<PlainDate>>();
+  readonly valueChange = output<V>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<CalendarValue>>();
+  readonly focusedDateChange = output<PlainDate>();
+  /** Asked before the date the keyboard is on moves, with the reason and the event. Can be cancelled. */
+  readonly focusedDateChangeRequest = output<ChangeRequest<PlainDate>>();
   readonly viewChange = output<CalendarView>();
   /**
    * The pending end of an open run: the day under the pointer, or the focused
@@ -729,8 +734,15 @@ export class SlCalendar implements OnInit {
 
   protected readonly headingId = `sl-calendar-${String((sequence += 1))}`;
 
-  private readonly ownValue = signal<CalendarValue>(null);
-  private readonly ownFocused = signal<PlainDate>(plainDate(2026, 1, 1));
+  private readonly ownValue = linkedSignal({
+    source: this.value,
+    computation: (): CalendarValue => null,
+  });
+  /** A bound date taken back leaves the reader on it. */
+  private readonly ownFocused = linkedSignal<PlainDate | undefined, PlainDate>({
+    source: this.focusedDate,
+    computation: (_, previous) => previous?.source ?? plainDate(2026, 1, 1),
+  });
   private readonly ownView = signal<CalendarView>('day');
   /**
    * The first month on screen, which is **not** the month the reader is on.
@@ -749,7 +761,7 @@ export class SlCalendar implements OnInit {
   /** Focus is only moved into the DOM after a key, never on a render. */
   private restoreFocus = false;
 
-  protected readonly held = computed(() => this.value() ?? this.ownValue());
+  protected readonly held = computed<CalendarValue>(() => this.value() ?? this.ownValue());
   protected readonly focused = computed(() => this.focusedDate() ?? this.ownFocused());
   protected readonly period = computed(() => this.granularity() ?? 'day');
   private readonly weekly = computed(() => this.period() === 'week');
@@ -1308,7 +1320,8 @@ export class SlCalendar implements OnInit {
       controlled: this.value(),
       initial: this.held(),
       equals: isSameValue,
-      onRequest: (request) => this.valueChange.emit(request),
+      onRequest: (request) => this.valueChangeRequest.emit(request),
+      onChange: (value) => this.valueChange.emit(value as V),
     });
     if (state.request(next, reason, source)) this.ownValue.set(next);
   }
@@ -1319,7 +1332,8 @@ export class SlCalendar implements OnInit {
       controlled: this.focusedDate(),
       initial: this.focused(),
       equals: (a, b) => isSameDate(a, b),
-      onRequest: (request) => this.focusedDateChange.emit(request),
+      onRequest: (request) => this.focusedDateChangeRequest.emit(request),
+      onChange: (value) => this.focusedDateChange.emit(value),
     });
     this.restoreFocus = reason === 'keyboard';
     if (state.request(bounded, reason, source)) this.ownFocused.set(bounded);

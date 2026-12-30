@@ -25,7 +25,7 @@ import { collapsedRange, provideBreadcrumbDefaults } from './breadcrumb.constant
     [maxItems]="maxItems()"
     [expanded]="expanded()"
     [defaultExpanded]="defaultExpanded()"
-    (expandedChange)="onExpandedChange($event)"
+    (expandedChangeRequest)="onExpandedChange($event)"
   >
     <ol slBreadcrumbList>
       @for (level of levels(); track level) {

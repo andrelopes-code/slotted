@@ -121,7 +121,7 @@ describe('SlSwitch', () => {
 
   it('starts an uncontrolled switch where it was told to, and moves its own state', () => {
     const fixture = renderTemplate(
-      `<span slSwitch defaultChecked (checkedChange)="record($event.reason, $event.cancel)">Alertas</span>`,
+      `<span slSwitch defaultChecked (checkedChangeRequest)="record($event.reason, $event.cancel)">Alertas</span>`,
     );
 
     expect(control(fixture).checked).toBe(true);
@@ -145,7 +145,7 @@ describe('SlSwitch', () => {
     expect(activationReason({ detail: 0, isTrusted: false })).toBe('programmatic');
 
     const fixture = renderTemplate(
-      `<span slSwitch (checkedChange)="record($event.reason, $event.cancel)">Alertas</span>`,
+      `<span slSwitch (checkedChangeRequest)="record($event.reason, $event.cancel)">Alertas</span>`,
     );
 
     control(fixture).click();
@@ -157,7 +157,7 @@ describe('SlSwitch', () => {
 
   it('never moves state the consumer owns', async () => {
     const fixture = renderTemplate(
-      `<span slSwitch [checked]="checked()" (checkedChange)="record($event.reason, $event.cancel)">Alertas</span>`,
+      `<span slSwitch [checked]="checked()" (checkedChangeRequest)="record($event.reason, $event.cancel)">Alertas</span>`,
     );
     fixture.componentInstance.checked.set(false);
     fixture.detectChanges();
@@ -172,7 +172,7 @@ describe('SlSwitch', () => {
 
   it('commits nothing when the request is cancelled', async () => {
     const fixture = renderTemplate(
-      `<span slSwitch (checkedChange)="record($event.reason, $event.cancel)">Alertas</span>`,
+      `<span slSwitch (checkedChangeRequest)="record($event.reason, $event.cancel)">Alertas</span>`,
     );
     fixture.componentInstance.cancel.set(true);
 
@@ -190,7 +190,7 @@ describe('SlSwitch', () => {
    */
   it('implements read-only rather than declaring it unsupported', () => {
     const fixture = renderTemplate(
-      `<span slSwitch defaultChecked readOnly (checkedChange)="record($event.reason, $event.cancel)">Production key</span>`,
+      `<span slSwitch defaultChecked readOnly (checkedChangeRequest)="record($event.reason, $event.cancel)">Production key</span>`,
     );
 
     press(control(fixture));
@@ -205,7 +205,7 @@ describe('SlSwitch', () => {
 
   it('refuses a second toggle while the first is in flight', () => {
     const fixture = renderTemplate(
-      `<span slSwitch [loading]="loading()" (checkedChange)="record($event.reason, $event.cancel)">Daily backup</span>`,
+      `<span slSwitch [loading]="loading()" (checkedChangeRequest)="record($event.reason, $event.cancel)">Daily backup</span>`,
     );
     fixture.componentInstance.loading.set(true);
     fixture.detectChanges();
@@ -223,7 +223,7 @@ describe('SlSwitch', () => {
     vi.useFakeTimers();
     try {
       const fixture = renderTemplate(
-        `<span slSwitch [loading]="loading()" [loadingDelay]="loadingDelay()" (checkedChange)="record($event.reason, $event.cancel)">Daily backup</span>`,
+        `<span slSwitch [loading]="loading()" [loadingDelay]="loadingDelay()" (checkedChangeRequest)="record($event.reason, $event.cancel)">Daily backup</span>`,
         [provideSwitchDefaults({ loadingDelay: 300 })],
       );
       fixture.componentInstance.loading.set(true);
@@ -276,7 +276,7 @@ describe('SlSwitch', () => {
 
   it('is disabled natively, and answers nothing when it is', () => {
     const fixture = renderTemplate(
-      `<span slSwitch disabled (checkedChange)="record($event.reason, $event.cancel)">Unavailable</span>`,
+      `<span slSwitch disabled (checkedChangeRequest)="record($event.reason, $event.cancel)">Unavailable</span>`,
     );
 
     press(control(fixture));
@@ -413,7 +413,7 @@ describe('SlSwitch', () => {
 
   it('reaches the instance, the element and the imperative toggle from a template', () => {
     const fixture = renderTemplate(
-      `<span slSwitch (checkedChange)="record($event.reason, $event.cancel)">Alertas</span>`,
+      `<span slSwitch (checkedChangeRequest)="record($event.reason, $event.cancel)">Alertas</span>`,
     );
     const directive = fixture.debugElement
       .query((node) => node.attributes['slSwitch'] !== undefined)

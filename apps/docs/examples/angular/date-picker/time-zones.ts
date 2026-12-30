@@ -17,7 +17,7 @@ import { isPlainDate, plainDate, toISODate, type PlainDate } from '@slotted/core
           slDatePicker
           timeZone="Pacific/Auckland"
           [value]="date()"
-          (valueChange)="set($event.value)"
+          (valueChange)="set($event)"
         ></div>
         <span slFieldDescription>Today is marked by the date in Auckland.</span>
       </div>

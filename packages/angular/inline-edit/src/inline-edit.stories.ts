@@ -64,7 +64,7 @@ const editor = (variant = '') => `<ng-template slInlineEditEditor let-field>
       [attr.aria-describedby]="field.describedBy"
       [invalid]="field.invalid"
       [value]="field.value"
-      (valueChange)="field.setValue($event.value)"
+      (valueChange)="field.setValue($event)"
     />
   </div>
 </ng-template>`;
@@ -181,7 +181,7 @@ export const Details: Story = {
                   [attr.aria-describedby]="field.describedBy"
                   [invalid]="field.invalid"
                   [value]="field.value"
-                  (valueChange)="field.setValue($event.value)"
+                  (valueChange)="field.setValue($event)"
                 />
               </div>
             </ng-template>
@@ -212,7 +212,7 @@ export const Multiline: Story = {
           [invalid]="field.invalid"
           [size]="field.size"
           [value]="field.value"
-          (valueChange)="field.setValue($event.value)"
+          (valueChange)="field.setValue($event)"
         ></textarea>
       </ng-template>
     </sl-inline-edit>`),
@@ -256,7 +256,7 @@ export const Failure: Story = {
     return story(
       `<div slStack [gap]="4">
         <sl-inline-edit label="Product name" value="Ikura" [commit]="saveName">${editor()}</sl-inline-edit>
-        <span slSwitch [checked]="offline()" (checkedChange)="offline.set($event.value)">
+        <span slSwitch [(checked)]="offline">
           Catalog offline
         </span>
       </div>`,

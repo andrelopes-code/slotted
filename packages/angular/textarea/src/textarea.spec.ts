@@ -103,7 +103,7 @@ describe('SlTextarea', () => {
     const directive = fixture.debugElement
       .query((node: { nativeElement: Element }) => node.nativeElement.matches?.('textarea'))
       .injector.get(SlTextarea);
-    directive.valueChange.subscribe((request) =>
+    directive.valueChangeRequest.subscribe((request) =>
       requests.push({ value: request.value, reason: request.reason }),
     );
 

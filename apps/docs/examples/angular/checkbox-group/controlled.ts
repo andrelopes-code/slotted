@@ -13,12 +13,7 @@ const ORDERS: Record<string, number> = { card: 812, transfer: 145, paypal: 96 };
     <div slStack [gap]="4">
       <fieldset slFieldGroup>
         <legend slFieldGroupLegend>Payment method</legend>
-        <div
-          slCheckboxGroup
-          orientation="horizontal"
-          [value]="methods()"
-          (valueChange)="methods.set($event.value)"
-        >
+        <div slCheckboxGroup orientation="horizontal" [(value)]="methods">
           <div slCheckbox value="card">Card</div>
           <div slCheckbox value="transfer">Bank transfer</div>
           <div slCheckbox value="paypal">PayPal</div>

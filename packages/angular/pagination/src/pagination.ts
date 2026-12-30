@@ -8,9 +8,9 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
-  signal,
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
@@ -97,16 +97,21 @@ export class SlPagination {
   /** Turns every page and every trigger into an anchor with a destination. */
   readonly itemHref = input<((page: number) => string) | undefined>(undefined);
 
-  /**
-   * Emitted before either value moves, carrying what it replaces, the reason
-   * and the event. Neither is the second half of a two-way binding: one slot
-   * can carry none of those.
-   */
-  readonly pageChange = output<ChangeRequest<number>>();
-  readonly pageSizeChange = output<ChangeRequest<number>>();
+  readonly pageChange = output<number>();
+  /** Asked before the page moves, with the reason and the event. Can be cancelled. */
+  readonly pageChangeRequest = output<ChangeRequest<number>>();
+  readonly pageSizeChange = output<number>();
+  /** Asked before the page size moves, with the reason and the event. Can be cancelled. */
+  readonly pageSizeChangeRequest = output<ChangeRequest<number>>();
 
-  private readonly ownPage = signal<number | undefined>(undefined);
-  private readonly ownSize = signal<number | undefined>(undefined);
+  private readonly ownPage = linkedSignal({
+    source: this.pageValue,
+    computation: (): number | undefined => undefined,
+  });
+  private readonly ownSize = linkedSignal({
+    source: this.pageSizeValue,
+    computation: (): number | undefined => undefined,
+  });
 
   readonly page = computed(() => this.pageValue() ?? this.ownPage() ?? this.defaultPage());
   readonly pageSize = computed(
@@ -219,7 +224,8 @@ export class SlPagination {
     const state = createControllable<number>({
       controlled: this.pageSizeValue(),
       initial: previous,
-      onRequest: (request) => this.pageSizeChange.emit(request),
+      onRequest: (request) => this.pageSizeChangeRequest.emit(request),
+      onChange: (value) => this.pageSizeChange.emit(value),
     });
     if (!state.request(size, reason, source)) return;
     this.ownSize.set(size);
@@ -235,7 +241,8 @@ export class SlPagination {
     const state = createControllable<number>({
       controlled: untracked(() => this.pageValue()),
       initial: previous,
-      onRequest: (request) => this.pageChange.emit(request),
+      onRequest: (request) => this.pageChangeRequest.emit(request),
+      onChange: (value) => this.pageChange.emit(value),
     });
     if (state.request(next, reason, source)) this.ownPage.set(next);
   }

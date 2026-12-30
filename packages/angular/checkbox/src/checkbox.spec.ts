@@ -149,7 +149,7 @@ describe('SlCheckbox', () => {
 
   it('asks before it moves, and says whether the pointer or the keyboard asked', () => {
     const fixture = renderTemplate(
-      `<div slCheckbox (checkedChange)="requests.push($event)">Aceito</div>`,
+      `<div slCheckbox (checkedChangeRequest)="requests.push($event)">Aceito</div>`,
     );
 
     click(control(fixture), 1);
@@ -171,7 +171,7 @@ describe('SlCheckbox', () => {
 
   it('keeps the state a controlled box was given until the consumer moves it', () => {
     const fixture = renderTemplate(
-      `<div slCheckbox [checked]="false" (checkedChange)="requests.push($event)">Aceito</div>`,
+      `<div slCheckbox [checked]="false" (checkedChangeRequest)="requests.push($event)">Aceito</div>`,
     );
 
     click(control(fixture));
@@ -234,7 +234,9 @@ describe('SlCheckbox', () => {
   });
 
   it('commits nothing when the request is cancelled', () => {
-    const fixture = renderTemplate(`<div slCheckbox (checkedChange)="$event.cancel()">A</div>`);
+    const fixture = renderTemplate(
+      `<div slCheckbox (checkedChangeRequest)="$event.cancel()">A</div>`,
+    );
 
     click(control(fixture));
     fixture.detectChanges();
@@ -256,7 +258,7 @@ describe('SlCheckbox', () => {
 
   it('refuses every change while it is read-only, and stays reachable', () => {
     const fixture = renderTemplate(
-      `<div slCheckbox readOnly (checkedChange)="requests.push($event)">Contratado</div>`,
+      `<div slCheckbox readOnly (checkedChangeRequest)="requests.push($event)">Contratado</div>`,
     );
 
     click(control(fixture));

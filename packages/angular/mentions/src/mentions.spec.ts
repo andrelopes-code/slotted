@@ -49,7 +49,7 @@ function renderTemplate(template: string) {
 describe('SlMentions', () => {
   it('opens a list at the trigger, marks the query, and inserts the picked name', async () => {
     const fixture = renderTemplate(`
-      <sl-mentions [sources]="people" (valueChange)="record($event)">
+      <sl-mentions [sources]="people" (valueChangeRequest)="record($event)">
         <textarea slTextarea aria-label="Comment"></textarea>
       </sl-mentions>
     `);
@@ -93,7 +93,7 @@ describe('SlMentions', () => {
 
   it('follows a value the consumer owns', async () => {
     const fixture = renderTemplate(`
-      <sl-mentions [sources]="people" [value]="value()" (valueChange)="record($event)">
+      <sl-mentions [sources]="people" [value]="value()" (valueChangeRequest)="record($event)">
         <textarea slTextarea aria-label="Comment"></textarea>
       </sl-mentions>
     `);

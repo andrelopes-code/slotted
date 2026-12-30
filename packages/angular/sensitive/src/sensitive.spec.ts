@@ -62,7 +62,7 @@ describe('SlSensitive', () => {
 
   it('reveals on a press of the mask and hides on the next, reporting the reason', () => {
     const { fixture, mask, root } = renderTemplate(
-      `<span slSensitive label="balance" (revealedChange)="changes.push($event)">$12,480.00</span>`,
+      `<span slSensitive label="balance" (revealedChangeRequest)="changes.push($event)">$12,480.00</span>`,
     );
 
     mask().dispatchEvent(new MouseEvent('click', { detail: 1 }));
@@ -108,7 +108,7 @@ describe('SlSensitive', () => {
   it('hides again after hideAfter, with the reason timeout', () => {
     vi.useFakeTimers();
     const { fixture, root } = renderTemplate(
-      `<span slSensitive label="balance" [defaultRevealed]="true" [hideAfter]="10000" (revealedChange)="changes.push($event)">$12,480.00</span>`,
+      `<span slSensitive label="balance" [defaultRevealed]="true" [hideAfter]="10000" (revealedChangeRequest)="changes.push($event)">$12,480.00</span>`,
     );
 
     vi.advanceTimersByTime(10_000);
@@ -120,7 +120,7 @@ describe('SlSensitive', () => {
 
   it('obeys a controlled value and only asks', () => {
     const { fixture, mask, root } = renderTemplate(
-      `<span slSensitive label="balance" [revealed]="false" (revealedChange)="changes.push($event)">$12,480.00</span>`,
+      `<span slSensitive label="balance" [revealed]="false" (revealedChangeRequest)="changes.push($event)">$12,480.00</span>`,
     );
 
     mask().dispatchEvent(new MouseEvent('click', { detail: 1 }));

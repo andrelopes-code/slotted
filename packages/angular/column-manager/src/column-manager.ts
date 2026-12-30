@@ -247,7 +247,7 @@ export class SlColumnManagerPart implements AfterViewInit {
               [value]="query()"
               [attr.aria-label]="t('search')"
               [attr.placeholder]="t('search')"
-              (valueChange)="query.set($event.value)"
+              (valueChange)="query.set($event)"
             />
           </div>
         </div>
@@ -308,7 +308,7 @@ export class SlColumnManagerPart implements AfterViewInit {
                       slCheckbox
                       [checked]="!item.hidden"
                       [disabled]="(item.locked && !item.hidden) || item.lastVisible"
-                      (checkedChange)="toggle(item.id, $event)"
+                      (checkedChangeRequest)="toggle(item.id, $event)"
                     >
                       {{ item.column.label }}
                       @if (item.status) {

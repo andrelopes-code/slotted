@@ -445,7 +445,7 @@ export interface FilterBarEnvironment {
                   [attr.min]="numberBound(field().min)"
                   [attr.max]="numberBound(field().max)"
                   [attr.step]="field().step ?? null"
-                  (valueChange)="setOperand(slot, $event.value)"
+                  (valueChange)="setOperand(slot, $event)"
                   (keydown.enter)="apply()"
                 />
               </div>
@@ -458,7 +458,7 @@ export interface FilterBarEnvironment {
                 [min]="day(field().min) ?? undefined"
                 [max]="day(field().max) ?? undefined"
                 [attr.aria-label]="operandLabel(slot)"
-                (valueChange)="setOperand(slot, isoDay($event.value))"
+                (valueChange)="setOperand(slot, isoDay($event))"
                 (keydown.enter)="apply()"
               ></div>
             }
@@ -469,7 +469,7 @@ export interface FilterBarEnvironment {
                 [size]="size()"
                 [value]="time(operand(slot))"
                 [attr.aria-label]="operandLabel(slot)"
-                (valueChange)="setOperand(slot, isoTime($event.value))"
+                (valueChange)="setOperand(slot, isoTime($event))"
                 (keydown.enter)="apply()"
               ></div>
             }
@@ -480,7 +480,7 @@ export interface FilterBarEnvironment {
                 [size]="size()"
                 [value]="dateTime(operand(slot))"
                 [attr.aria-label]="operandLabel(slot)"
-                (valueChange)="setOperand(slot, isoDateTime($event.value))"
+                (valueChange)="setOperand(slot, isoDateTime($event))"
                 (keydown.enter)="apply()"
               ></div>
             }
@@ -518,7 +518,7 @@ export interface FilterBarEnvironment {
                   [value]="$any(operand(slot)) ?? ''"
                   [attr.aria-label]="operandLabel(slot)"
                   [attr.placeholder]="operandLabel(slot)"
-                  (valueChange)="setOperand(slot, $event.value)"
+                  (valueChange)="setOperand(slot, $event)"
                   (keydown.enter)="apply()"
                 />
               </div>
@@ -830,7 +830,7 @@ export class SlFilterBarRule {
         [size]="size()"
         [attr.aria-label]="t('match')"
         [value]="group().join"
-        (valueChange)="setJoin($event.value ?? 'and')"
+        (valueChange)="setJoin($event ?? 'and')"
       >
         <label slSegment value="and">{{ t('matchAll') }}</label>
         <label slSegment value="or">{{ t('matchAny') }}</label>
@@ -1267,7 +1267,7 @@ interface PendingRule {
             [attr.aria-label]="t('search')"
             [attr.placeholder]="t('search')"
             [disabled]="disabled()"
-            (valueChange)="typeQuery($event)"
+            (valueChangeRequest)="typeQuery($event)"
             (keydown)="onSearchKeyDown($event)"
           />
           @if (shortcutValue(); as key) {

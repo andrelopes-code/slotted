@@ -129,7 +129,7 @@ describe('SlTextField', () => {
     const directive = fixture.debugElement
       .query((node: { nativeElement: Element }) => node.nativeElement.matches?.('input'))
       .injector.get(SlTextFieldInput);
-    directive.valueChange.subscribe((request) =>
+    directive.valueChangeRequest.subscribe((request) =>
       requests.push({ value: request.value, reason: request.reason, previous: request.previous }),
     );
 

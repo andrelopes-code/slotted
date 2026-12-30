@@ -53,7 +53,7 @@ const matching = (filter: string) =>
   ],
   template: `
     <div slStack [gap]="4">
-      <div slTabs size="sm" [value]="filter()" (valueChange)="filter.set($event.value ?? filter())">
+      <div slTabs size="sm" [value]="filter()" (valueChange)="filter.set($event ?? filter())">
         <div slTabList aria-label="Orders by status">
           @for (item of filters; track item.value) {
             <div slTab controls="orders-by-status" [value]="item.value">

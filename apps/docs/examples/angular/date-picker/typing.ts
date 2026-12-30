@@ -18,7 +18,7 @@ const REASONS: Record<string, string> = {
   template: `
     <div slField>
       <label slFieldLabel>Goods received on</label>
-      <div slDatePicker [defaultValue]="received" (valueChange)="record($event)"></div>
+      <div slDatePicker [defaultValue]="received" (valueChangeRequest)="record($event)"></div>
       <span slFieldDescription>{{ change() }}</span>
     </div>
   `,

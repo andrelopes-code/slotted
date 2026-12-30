@@ -10,12 +10,7 @@ import { cpfCnpjMask, isValidCnpj, isValidCpf } from '@slotted/core/mask';
     <div slField [invalid]="(complete() && !valid()) || undefined">
       <label slFieldLabel>Customer document</label>
       <div slTextField mono>
-        <input
-          slTextFieldInput
-          [mask]="cpfCnpjMask"
-          [value]="taxId()"
-          (valueChange)="taxId.set($event.value)"
-        />
+        <input slTextFieldInput [mask]="cpfCnpjMask" [(value)]="taxId" />
       </div>
       <span slFieldDescription>CPF or CNPJ, letters included. Reading as {{ kind() }}.</span>
       <span slFieldError live="polite" reserve>{{

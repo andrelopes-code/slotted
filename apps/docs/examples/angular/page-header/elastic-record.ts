@@ -79,7 +79,7 @@ import { SlTab, SlTabList, SlTabs } from '@slotted/angular/tabs';
           <button slPageHeaderToggle></button>
         </div>
         <div slPageHeaderTabs>
-          <div slTabs [value]="tab()" (valueChange)="tab.set($event.value ?? tab())">
+          <div slTabs [value]="tab()" (valueChange)="tab.set($event ?? tab())">
             <div slTabList aria-label="Customer sections">
               <div slTab controls="customer-invoices" value="orders">Orders</div>
               <div slTab controls="customer-invoices" value="invoices">Invoices</div>

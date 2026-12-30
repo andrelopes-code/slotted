@@ -19,12 +19,7 @@ import { SlText } from '@slotted/angular/typography';
     SlTextFieldInput,
   ],
   template: `
-    <form
-      slForm
-      [errors]="errors()"
-      (errorsChange)="errors.set($event.value)"
-      (formSubmit)="submit($event)"
-    >
+    <form slForm [(errors)]="errors" (formSubmit)="submit($event)">
       <div slField>
         <label slFieldLabel>Product</label>
         <div slTextField>

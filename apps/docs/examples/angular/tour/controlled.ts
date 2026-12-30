@@ -43,9 +43,7 @@ const STEPS: TourStep[] = [
           Search
         </button>
         <div id="tour-controlled-filters">
-          <span slSwitch [checked]="filtered()" (checkedChange)="filtered.set($event.value)">
-            Open orders only
-          </span>
+          <span slSwitch [(checked)]="filtered"> Open orders only </span>
         </div>
         <button slButton id="tour-controlled-export" tone="secondary" variant="outline">
           Export

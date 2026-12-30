@@ -10,12 +10,7 @@ type Phase = 'loading' | 'loaded' | 'empty';
   imports: [SlSegment, SlSegmentedControl, SlStack, SlTableOfContents],
   template: `
     <div slStack [gap]="4">
-      <div
-        slSegmentedControl
-        aria-label="Document state"
-        [value]="phase()"
-        (valueChange)="change($event)"
-      >
+      <div slSegmentedControl aria-label="Document state" [(value)]="phase">
         <label slSegment value="loading">Loading</label>
         <label slSegment value="loaded">Loaded</label>
         <label slSegment value="empty">Empty</label>
@@ -41,9 +36,4 @@ export class TableOfContentsStates {
   ];
 
   protected readonly shown = computed(() => (this.phase() === 'loaded' ? this.items : []));
-
-  protected change(request: { value: string | undefined }) {
-    const next = request.value;
-    if (next === 'loading' || next === 'loaded' || next === 'empty') this.phase.set(next);
-  }
 }

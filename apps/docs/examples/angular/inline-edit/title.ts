@@ -15,7 +15,7 @@ import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
             [attr.aria-describedby]="field.describedBy"
             [invalid]="field.invalid"
             [value]="field.value"
-            (valueChange)="field.setValue($event.value)"
+            (valueChange)="field.setValue($event)"
           />
         </div>
       </ng-template>

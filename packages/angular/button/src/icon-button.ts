@@ -122,12 +122,9 @@ export class SlIconButton implements AfterViewInit {
   readonly defaultPressed = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
   });
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no `[(pressed)]`
-   * because a two-way binding has one slot and can carry none of those.
-   */
-  readonly pressedChange = output<ChangeRequest<boolean>>();
+  readonly pressedChange = output<boolean>();
+  /** Asked before it is pressed or released, with the reason and the event. Can be cancelled. */
+  readonly pressedChangeRequest = output<ChangeRequest<boolean>>();
 
   readonly stateAttribute = stateAttribute;
   protected readonly appearance = resolveAppearance(this, ICON_BUTTON_DEFAULTS);
@@ -137,7 +134,8 @@ export class SlIconButton implements AfterViewInit {
   private readonly state = new PressedState({
     pressed: this.pressed,
     defaultPressed: this.defaultPressed,
-    emit: (request) => this.pressedChange.emit(request),
+    emit: (request) => this.pressedChangeRequest.emit(request),
+    changed: (value) => this.pressedChange.emit(value),
   });
   readonly isPressed = computed(() => this.state.value());
   /**

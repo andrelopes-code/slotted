@@ -55,9 +55,7 @@ import { SlText } from '@slotted/angular/typography';
   ],
   template: `
     <div slStack [gap]="5">
-      <span slSwitch [checked]="tabs()" (checkedChange)="tabs.set($event.value)"
-        >Show the sections as tabs</span
-      >
+      <span slSwitch [(checked)]="tabs">Show the sections as tabs</span>
       <ng-template #exportActions>
         <button slButton size="sm" variant="outline">Export lines</button>
       </ng-template>

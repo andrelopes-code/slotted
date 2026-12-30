@@ -274,7 +274,7 @@ export class SlDetailPanelBody {
   hostDirectives: [SlPageHeaderTabs],
   imports: [SlBadge, SlTab, SlTabEnd, SlTabList, SlTabs],
   template: `@if (panel.resolvedLayout() === 'tabs') {
-    <div slTabs track="none" [value]="panel.current()" (valueChange)="forward($event)">
+    <div slTabs track="none" [value]="panel.current()" (valueChangeRequest)="forward($event)">
       <div slTabList [attr.aria-label]="label()">
         @for (section of panel.sections(); track section.name()) {
           <div slTab [value]="section.name()" [disabled]="section.disabled()">

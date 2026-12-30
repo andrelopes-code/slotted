@@ -134,14 +134,9 @@ export class SlToggleButton implements AfterViewInit, ButtonWait {
     transform: optionalBoolean,
   });
   readonly defaultPressed = input(false, { transform: booleanAttribute });
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no
-   * `[(pressed)]` because a two-way binding has one slot and cannot carry any
-   * of those, and a second output for the same transition would be the same
-   * failure stated twice.
-   */
-  readonly pressedChange = output<ChangeRequest<boolean>>();
+  readonly pressedChange = output<boolean>();
+  /** Asked before it is pressed or released, with the reason and the event. Can be cancelled. */
+  readonly pressedChangeRequest = output<ChangeRequest<boolean>>();
 
   readonly stateAttribute = stateAttribute;
   protected readonly appearance = resolveAppearance(this, TOGGLE_BUTTON_DEFAULTS);
@@ -158,7 +153,8 @@ export class SlToggleButton implements AfterViewInit, ButtonWait {
   private readonly state = new PressedState({
     pressed: this.pressed,
     defaultPressed: this.defaultPressed,
-    emit: (request) => this.pressedChange.emit(request),
+    emit: (request) => this.pressedChangeRequest.emit(request),
+    changed: (value) => this.pressedChange.emit(value),
   });
   readonly isPressed = computed(() => this.state.value());
 

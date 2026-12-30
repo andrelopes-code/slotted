@@ -83,7 +83,7 @@ describe('SlScrollWheel', () => {
     const fixture = renderTemplate(`
       <div slScrollWheel>
         <div slScrollWheelColumn aria-label="Minute" defaultValue="59" loop [options]="minutes"
-          (valueChange)="record($event)"></div>
+          (valueChangeRequest)="record($event)"></div>
       </div>
     `);
     const minute = column(fixture, 'Minute');

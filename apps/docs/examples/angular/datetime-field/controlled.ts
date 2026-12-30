@@ -32,7 +32,7 @@ import {
           slDateTimeField
           locale="en-US"
           [value]="dispatch()"
-          (valueChange)="change($event)"
+          (valueChangeRequest)="change($event)"
         ></div>
         <span slFieldDescription>{{ summary() }}</span>
       </div>

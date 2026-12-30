@@ -20,9 +20,9 @@ import { SlText } from '@slotted/angular/typography';
         aria-label="Receiving zones"
         selectionMode="multiple"
         [value]="value()"
-        (valueChange)="handleValueChange($event)"
+        (valueChangeRequest)="handleValueChange($event)"
         [activeKey]="active()"
-        (activeKeyChange)="handleActiveChange($event)"
+        (activeKeyChangeRequest)="handleActiveChange($event)"
       >
         @for (zone of zones; track zone) {
           <div slListboxOption [value]="zone">

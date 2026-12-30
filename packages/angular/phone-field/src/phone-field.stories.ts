@@ -27,7 +27,7 @@ const DATA = {
   template: `
     <div slField [invalid]="wrong() || undefined">
       <label slFieldLabel>Billing contact</label>
-      <sl-phone-field [flags]="flags" [value]="phone()" (valueChange)="phone.set($event.value)" />
+      <sl-phone-field [flags]="flags" [(value)]="phone" />
       <span slFieldDescription>Checked against the numbering plan: {{ validity() }}.</span>
       <span slFieldError live="polite" reserve>{{
         wrong() ? 'No carrier uses numbers that start like this.' : ''
@@ -122,7 +122,7 @@ export const Brazil: Story = {
     story(
       `<div slField>
         <label slFieldLabel>Driver phone</label>
-        <sl-phone-field [flags]="flags" [value]="phone()" (valueChange)="phone.set($event.value)" />
+        <sl-phone-field [flags]="flags" [(value)]="phone" />
         <span slFieldDescription>Saved as {{ phone() || 'nothing' }}.</span>
       </div>`,
       { phone: signal('+5511987654321') },
@@ -144,7 +144,7 @@ export const Paste: Story = {
     story(
       `<div slField>
         <label slFieldLabel>Supplier phone</label>
-        <sl-phone-field defaultCountry="BR" [flags]="flags" [value]="phone()" (valueChange)="phone.set($event.value)" />
+        <sl-phone-field defaultCountry="BR" [flags]="flags" [(value)]="phone" />
         <span slFieldDescription>Paste +44 20 7946 0958. Now {{ phone() || 'no number' }}.</span>
       </div>`,
       { phone: signal('') },

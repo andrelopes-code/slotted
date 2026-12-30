@@ -140,7 +140,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Uncontrolled, controlled, and refused',
       source:
-        '<section slAlert dismissible></section>\n\n<section slAlert dismissible [open]="open()" (openChange)="open.set($event.value)"></section>\n\n<section slAlert dismissible (openChange)="confirmed() ? null : $event.cancel()"></section>',
+        '<section slAlert dismissible></section>\n\n<section slAlert dismissible [(open)]="open"></section>\n\n<section slAlert dismissible (openChangeRequest)="confirmed() ? null : $event.cancel()"></section>',
     }),
   },
   {
@@ -208,6 +208,11 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: '(openChange)',
+    payload: 'boolean',
+    when: 'Whether it is open now. Emitted after the request, unless a listener cancelled it. [(open)] binds to it.',
+  },
+  {
+    name: '(openChangeRequest)',
     payload: 'ChangeRequest<boolean> — value, previous, reason, source, cancel()',
     when: 'The dismiss control is activated, or a template calls setOpen(). reason is dismiss or programmatic, source is the originating event, and $event.cancel() refuses the change — the message stays open and the keyboard stays where it is. Nothing is emitted when the consumer moves open itself.',
   },

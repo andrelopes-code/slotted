@@ -242,7 +242,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'date-range-picker-angular-composition',
       label: 'Composition and escape hatches',
       language: 'angular',
-      source: `<div slDateRangePicker [value]="run()" (valueChange)="run.set($event.value)">
+      source: `<div slDateRangePicker [(value)]="run">
   <span slDateRangePickerFooter>Returns by noon</span>
 </div>`,
     }),
@@ -436,16 +436,31 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'DateRange | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<DateRange | null>',
     when: 'Before the value moves, and cancellable: from a key in a field, from Apply, from Clear.',
   },
   {
     name: 'openChange',
+    payload: 'boolean',
+    when: 'Whether it is open now. Emitted after the request, unless a listener cancelled it. [(open)] binds to it.',
+  },
+  {
+    name: 'openChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the panel opens or closes, with the reason.',
   },
   {
     name: 'positionChange',
+    payload: 'DateRangePickerPosition',
+    when: 'The end being edited now. Emitted after the request, unless a listener cancelled it. [(position)] binds to it.',
+  },
+  {
+    name: 'positionChangeRequest',
     payload: 'ChangeRequest<DateRangePickerPosition>',
     when: 'Before the end being edited moves.',
   },

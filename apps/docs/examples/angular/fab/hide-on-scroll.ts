@@ -79,7 +79,7 @@ const ALERTS = Array.from({ length: 30 }, (_, index) => ({
                   slSwitch
                   [aria-label]="'Alert for ' + alert.product + ', ' + alert.id"
                   [checked]="!muted().includes(alert.id)"
-                  (checkedChange)="change(alert.id, $event.value)"
+                  (checkedChange)="change(alert.id, $event)"
                 ></span>
               </div>
             </li>

@@ -473,7 +473,7 @@ describe('SlListbox, disabled and read-only', () => {
 describe('SlListbox, the controlled and uncontrolled pair', () => {
   it('waits for the consumer while it is controlled', () => {
     const fixture = renderTemplate(
-      `<div slListbox aria-label="Region" [value]="'africa'" (valueChange)="record($event)">${OPTIONS}</div>`,
+      `<div slListbox aria-label="Region" [value]="'africa'" (valueChangeRequest)="record($event)">${OPTIONS}</div>`,
     );
 
     press(byKey(fixture, 'asia'));
@@ -485,7 +485,7 @@ describe('SlListbox, the controlled and uncontrolled pair', () => {
 
   it('carries the reason, the value it replaces, and one key rather than a set', () => {
     const fixture = renderTemplate(
-      `<div slListbox aria-label="Region" defaultValue="africa" (valueChange)="record($event)">${OPTIONS}</div>`,
+      `<div slListbox aria-label="Region" defaultValue="africa" (valueChangeRequest)="record($event)">${OPTIONS}</div>`,
     );
 
     press(byKey(fixture, 'asia'));
@@ -498,7 +498,7 @@ describe('SlListbox, the controlled and uncontrolled pair', () => {
 
   it('reports the set in the collection order in multiple selection', () => {
     const fixture = renderTemplate(
-      `<div slListbox aria-label="Region" selectionMode="multiple" (valueChange)="record($event)">${OPTIONS}</div>`,
+      `<div slListbox aria-label="Region" selectionMode="multiple" (valueChangeRequest)="record($event)">${OPTIONS}</div>`,
     );
 
     press(byKey(fixture, 'oceania'));
@@ -510,7 +510,7 @@ describe('SlListbox, the controlled and uncontrolled pair', () => {
 
   it('holds the active option as a value of its own', () => {
     const fixture = renderTemplate(
-      `<div slListbox aria-label="Region" [activeKey]="'europe'" (activeKeyChange)="recordActive($event)">${OPTIONS}</div>`,
+      `<div slListbox aria-label="Region" [activeKey]="'europe'" (activeKeyChangeRequest)="recordActive($event)">${OPTIONS}</div>`,
     );
 
     expect(byKey(fixture, 'europe').hasAttribute('data-current')).toBe(true);

@@ -265,6 +265,11 @@ export const ANGULAR_TIMER_DOCS = {
     events: [
       {
         name: 'runningChange',
+        payload: 'boolean',
+        when: 'Whether it runs now. Emitted after the request, unless a listener cancelled it. [(running)] binds to it.',
+      },
+      {
+        name: 'runningChangeRequest',
         payload: 'ChangeRequest<boolean>',
         when: 'Before the timer runs or stops. $event.reason is timeout when a countdown ends; $event.cancel() refuses the change.',
       },

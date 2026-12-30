@@ -43,7 +43,7 @@ const MAX_TAGS = 5;
           <span slFieldCounter [invalid]="over()">{{ count() }}/{{ max }} tags</span>
         </div>
         <div slTextField>
-          <input slTextFieldInput [value]="tags()" (valueChange)="tags.set($event.value)" />
+          <input slTextFieldInput [(value)]="tags" />
         </div>
         <span slFieldDescription>Separate tags with commas.</span>
       </div>

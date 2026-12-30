@@ -52,12 +52,7 @@ import { SlText } from '@slotted/angular/typography';
           <div slField>
             <label slFieldLabel>Email</label>
             <div slTextField>
-              <input
-                slTextFieldInput
-                type="email"
-                [value]="draft()"
-                (valueChange)="draft.set($event.value)"
-              />
+              <input slTextFieldInput type="email" [(value)]="draft" />
             </div>
           </div>
         </div>

@@ -20,13 +20,7 @@ import { SlStack } from '@slotted/angular/stack';
           Show import summary
         </button>
       </div>
-      <section
-        slAlert
-        dismissible
-        tone="success"
-        [open]="open()"
-        (openChange)="open.set($event.value)"
-      >
+      <section slAlert dismissible tone="success" [(open)]="open">
         <div slAlertContent>
           <div slAlertTitle>Import finished</div>
           <p slAlertDescription>412 of 415 rows were added to the catalog.</p>

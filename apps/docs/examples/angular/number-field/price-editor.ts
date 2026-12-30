@@ -11,14 +11,7 @@ import { SlNumberField, SlNumberFieldInput } from '@slotted/angular/number-field
       <div slField required>
         <label slFieldLabel>Unit cost</label>
         <div slNumberField>
-          <input
-            slNumberFieldInput
-            min="0"
-            step="0.5"
-            [format]="currency"
-            [value]="cost()"
-            (valueChange)="cost.set($event.value)"
-          />
+          <input slNumberFieldInput min="0" step="0.5" [format]="currency" [(value)]="cost" />
         </div>
       </div>
       <div slField required>
@@ -31,8 +24,7 @@ import { SlNumberField, SlNumberFieldInput } from '@slotted/angular/number-field
             step="0.01"
             largeStep="0.1"
             [format]="{ style: 'percent' }"
-            [value]="markup()"
-            (valueChange)="markup.set($event.value)"
+            [(value)]="markup"
           />
         </div>
       </div>

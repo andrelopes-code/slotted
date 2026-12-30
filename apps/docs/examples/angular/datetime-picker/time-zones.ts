@@ -15,12 +15,7 @@ const STORED = Date.UTC(2026, 8, 30, 19, 0);
     <div slStack [gap]="4">
       <div slField>
         <label slFieldLabel>Pickup, Chicago terminal</label>
-        <div
-          slDateTimePicker
-          timeZone="America/Chicago"
-          [value]="pickup()"
-          (valueChange)="pickup.set($event.value)"
-        ></div>
+        <div slDateTimePicker timeZone="America/Chicago" [(value)]="pickup"></div>
         <span slFieldDescription>Today and Now follow the clock in Chicago.</span>
       </div>
       <span slText size="sm" tone="muted">{{ readout() }}</span>

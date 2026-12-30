@@ -10,13 +10,7 @@ import * as flags from 'country-flag-icons/string/3x2';
   template: `
     <div slField>
       <label slFieldLabel>Supplier phone</label>
-      <sl-phone-field
-        [country]="country()"
-        [flags]="flags"
-        [value]="phone()"
-        (countryChange)="country.set($event.value)"
-        (valueChange)="phone.set($event.value)"
-      />
+      <sl-phone-field [(country)]="country" [flags]="flags" [(value)]="phone" />
       <span slFieldDescription>
         Paste +44 20 7946 0958 or 0049 30 123456. Now {{ country() }}, {{ phone() || 'no number' }}.
       </span>

@@ -38,7 +38,7 @@ const RATIOS: Record<string, number> = { cover: 16 / 9, post: 1, story: 9 / 16 }
         aria-label="Format"
         fullWidth
         [value]="format()"
-        (valueChange)="format.set($event.value ?? 'cover')"
+        (valueChange)="format.set($event ?? 'cover')"
       >
         <label slSegment value="cover">Cover 16:9</label>
         <label slSegment value="post">Post 1:1</label>

@@ -8,7 +8,7 @@ import { SlSwitch, SlSwitchDescription } from '@slotted/angular/switch';
   template: `
     <div slStack [gap]="5">
       <span slSwitch defaultChecked>Accept backorders</span>
-      <span slSwitch [checked]="open()" indicator="none" (checkedChange)="open.set($event.value)">
+      <span slSwitch [(checked)]="open" indicator="none">
         Storefront
         <p slSwitchDescription>
           {{

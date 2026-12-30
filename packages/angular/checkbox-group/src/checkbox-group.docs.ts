@@ -217,8 +217,13 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: '(valueChange)',
+    payload: 'readonly string[]',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest)',
     payload: 'ChangeRequest<readonly string[]>',
-    when: 'Before the selection moves. $event.value is the new array and $event.previous the array it replaces. $event.reason is pointer or keyboard, recovered from the box’s click; $event.source is the originating event; $event.cancel() refuses the move before anything commits. There is no [(value)], because a two-way binding carries only the value and none of the rest.',
+    when: 'Before the selection moves. $event.value is the new array and $event.previous the array it replaces. $event.reason is pointer or keyboard, recovered from the box’s click; $event.source is the originating event; $event.cancel() refuses the move before anything commits.',
   },
   {
     name: 'ControlValueAccessor and Validator',

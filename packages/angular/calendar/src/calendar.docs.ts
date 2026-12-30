@@ -213,7 +213,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'calendar-angular-playground',
       label: 'Usage',
       language: 'angular',
-      source: `<div slCalendar locale="pt-BR" (valueChange)="onValue($event)"></div>`,
+      source: `<div slCalendar locale="pt-BR" (valueChangeRequest)="onValue($event)"></div>`,
     }),
   },
   {
@@ -224,7 +224,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'calendar-angular-selection',
       label: 'Single',
       language: 'angular',
-      source: `<div slCalendar selectionMode="single" [value]="value" (valueChange)="onValue($event)"></div>`,
+      source: `<div slCalendar selectionMode="single" [value]="value" (valueChangeRequest)="onValue($event)"></div>`,
     }),
   },
   {
@@ -351,7 +351,12 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'calendar-angular-composition',
       label: 'exportAs and the handle',
       language: 'angular',
-      source: `<div slCalendar #cal="slCalendar" locale="pt-BR" (focusedDateChange)="onFocused($event)"></div>
+      source: `<div
+  slCalendar
+  #cal="slCalendar"
+  locale="pt-BR"
+  (focusedDateChangeRequest)="onFocused($event)"
+></div>
 <button type="button" (click)="cal.focusDate(christmas)">Go to Christmas</button>`,
     }),
   },
@@ -602,11 +607,21 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'CalendarValue',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<CalendarValue>',
-    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the reason (pointer, keyboard, clear or programmatic) and the originating event. There is no two-way [(value)]: one slot could carry none of that.',
+    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the reason (pointer, keyboard, clear or programmatic) and the originating event.',
   },
   {
     name: 'focusedDateChange',
+    payload: 'PlainDate',
+    when: 'The date the reader is on now. Emitted after the request, unless a listener cancelled it. [(focusedDate)] binds to it.',
+  },
+  {
+    name: 'focusedDateChangeRequest',
     payload: 'ChangeRequest<PlainDate>',
     when: 'Before the date the reader is on moves, and cancellable. It fires for every arrow and every page, which is what lets a consumer load a month before it is shown.',
   },

@@ -172,7 +172,7 @@ import { SlText } from '@slotted/angular/typography';
           <button slPageHeaderPin></button>
         </div>
         <div slPageHeaderTabs>
-          <div slTabs [value]="tab()" (valueChange)="tab.set($event.value ?? tab())">
+          <div slTabs [value]="tab()" (valueChange)="tab.set($event ?? tab())">
             <div slTabList aria-label="Order sections">
               <div slTab controls="order-section" value="summary">Summary</div>
               <div slTab controls="order-section" value="items">Items</div>

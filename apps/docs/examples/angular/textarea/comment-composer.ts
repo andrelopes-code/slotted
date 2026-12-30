@@ -54,8 +54,7 @@ const THREAD: Comment[] = [
               [rows]="2"
               [maxRows]="8"
               placeholder="Write an update for the team"
-              [value]="draft()"
-              (valueChange)="draft.set($event.value)"
+              [(value)]="draft"
             ></textarea>
           </div>
           <div slInline justify="end">

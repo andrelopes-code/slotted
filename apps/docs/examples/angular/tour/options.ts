@@ -59,7 +59,7 @@ const STEPS: TourStep[] = [
             slSwitch
             labelPlacement="start"
             [checked]="options()[option.key]"
-            (checkedChange)="set(option.key, $event.value)"
+            (checkedChange)="set(option.key, $event)"
           >
             {{ option.label }}
           </span>

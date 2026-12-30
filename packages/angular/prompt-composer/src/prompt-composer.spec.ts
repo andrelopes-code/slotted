@@ -24,7 +24,7 @@ const COMPOSER = `
   <form slPromptComposer [status]="status()" [submitOn]="submitOn()" accept="image/*"
         (valueSubmit)="sent.push($event)" (stop)="stops.push($event)" (attach)="attached.push($event)">
     <div slPromptComposerHeader></div>
-    <textarea slPromptComposerInput aria-label="Message" (valueChange)="changes.push($event)"></textarea>
+    <textarea slPromptComposerInput aria-label="Message" (valueChangeRequest)="changes.push($event)"></textarea>
     <div slPromptComposerFooter>
       <button slPromptComposerAttach></button>
       <button slPromptComposerAction>Claude Opus</button>
@@ -109,7 +109,7 @@ describe('slPromptComposerDictate', () => {
   const DICTATE = `
     <div lang="pt-BR">
       <form slPromptComposer>
-        <textarea slPromptComposerInput aria-label="Message" (valueChange)="changes.push($event)"></textarea>
+        <textarea slPromptComposerInput aria-label="Message" (valueChangeRequest)="changes.push($event)"></textarea>
         <div slPromptComposerFooter><button slPromptComposerDictate></button></div>
       </form>
     </div>`;

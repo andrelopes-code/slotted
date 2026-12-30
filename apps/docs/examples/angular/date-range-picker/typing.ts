@@ -20,7 +20,7 @@ const iso = (date: PlainDate | null) => (date === null ? 'open' : toISODate(date
   template: `
     <div slField>
       <label slFieldLabel>Audit window</label>
-      <div slDateRangePicker [value]="period()" (valueChange)="record($event)"></div>
+      <div slDateRangePicker [value]="period()" (valueChangeRequest)="record($event)"></div>
       <span slFieldDescription>{{ last() }}</span>
     </div>
   `,

@@ -1,6 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
 import { parseMentions } from '@slotted/core/mentions';
-import type { ChangeRequest } from '@slotted/core/state';
 import { SlCodeBlock } from '@slotted/angular/code-block';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
 import { SlMentions } from '@slotted/angular/mentions';
@@ -21,7 +20,7 @@ const team = [
     <div slStack [gap]="3">
       <div slField>
         <label slFieldLabel>Reply</label>
-        <sl-mentions [sources]="sources" [value]="value()" (valueChange)="change($event)">
+        <sl-mentions [sources]="sources" [(value)]="value">
           <textarea slTextarea rows="3"></textarea>
         </sl-mentions>
       </div>
@@ -42,8 +41,4 @@ export class MentionsValue {
       part.kind === 'mention' ? [part.id] : [],
     ),
   );
-
-  protected change(request: ChangeRequest<string>) {
-    this.value.set(request.value);
-  }
 }

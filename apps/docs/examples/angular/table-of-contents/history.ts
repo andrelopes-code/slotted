@@ -10,12 +10,7 @@ type History = 'push' | 'replace' | 'none';
   imports: [SlSegment, SlSegmentedControl, SlStack, SlTableOfContents],
   template: `
     <div slStack [gap]="4">
-      <div
-        slSegmentedControl
-        aria-label="URL update"
-        [value]="history()"
-        (valueChange)="change($event)"
-      >
+      <div slSegmentedControl aria-label="URL update" [(value)]="history">
         <label slSegment value="push">push</label>
         <label slSegment value="replace">replace</label>
         <label slSegment value="none">none</label>
@@ -32,9 +27,4 @@ export class TableOfContentsHistory {
     { id: 'route-invoices', label: 'Invoices' },
     { id: 'route-payments', label: 'Payments' },
   ];
-
-  protected change(request: { value: string | undefined }) {
-    const next = request.value;
-    if (next === 'push' || next === 'replace' || next === 'none') this.history.set(next);
-  }
 }

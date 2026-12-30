@@ -64,12 +64,7 @@ const ATTACHMENTS: { label: string; glyph: GlyphName }[] = [
 
       <div slContainer>
         <div slStack style="padding-block: var(--slotted-space-6)" [gap]="4">
-          <div
-            slSegmentedControl
-            aria-label="Where the actions open"
-            [value]="direction()"
-            (valueChange)="direction.set($any($event.value))"
-          >
+          <div slSegmentedControl aria-label="Where the actions open" [(value)]="direction">
             <label slSegment value="start">In a row</label>
             <label slSegment value="up">In a column</label>
           </div>

@@ -23,7 +23,7 @@ import { SlSlider } from './slider';
     [minStepsBetween]="gap"
     [thumbLabels]="labels"
     [readOnly]="readOnly"
-    (valueChange)="requests.push($event)"
+    (valueChangeRequest)="requests.push($event)"
     (valueCommit)="commits.push($event)"
     aria-label="Volume"
   ></div>`,
@@ -404,7 +404,7 @@ describe('SlSlider under a controlled value', () => {
     @Component({
       standalone: true,
       imports: [SlSlider],
-      template: `<div slSlider [value]="held()" (valueChange)="seen.push($event)"></div>`,
+      template: `<div slSlider [value]="held()" (valueChangeRequest)="seen.push($event)"></div>`,
     })
     class ControlledHost {
       readonly held = signal(40);

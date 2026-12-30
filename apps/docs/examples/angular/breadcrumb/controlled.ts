@@ -28,12 +28,7 @@ const LEVELS = ['Northwind', 'Finance', 'Receivables', 'EMEA', 'Germany', 'Invoi
   ],
   template: `
     <div slStack [gap]="4">
-      <nav
-        slBreadcrumb
-        [expanded]="expanded()"
-        [maxItems]="4"
-        (expandedChange)="expanded.set($event.value)"
-      >
+      <nav slBreadcrumb [(expanded)]="expanded" [maxItems]="4">
         <ol slBreadcrumbList>
           @for (level of levels; track level) {
             <li slBreadcrumbItem>

@@ -74,7 +74,7 @@ describe('SlCheckboxGroup', () => {
   it('holds the selection as an array and asks before it moves', () => {
     const fixture = renderTemplate(
       `<div slCheckboxGroup [allValues]="days" [defaultValue]="['tue']"
-            (valueChange)="requests.push($event)">${SET}</div>`,
+            (valueChangeRequest)="requests.push($event)">${SET}</div>`,
     );
 
     expect(boxes(fixture)[1]?.checked).toBe(true);
@@ -96,7 +96,7 @@ describe('SlCheckboxGroup', () => {
   it('keeps the selection in the order the set was declared', () => {
     const fixture = renderTemplate(
       `<div slCheckboxGroup [allValues]="days" [defaultValue]="['wed']"
-            (valueChange)="requests.push($event)">${SET}</div>`,
+            (valueChangeRequest)="requests.push($event)">${SET}</div>`,
     );
 
     click(boxes(fixture)[0] as HTMLInputElement);
@@ -107,7 +107,7 @@ describe('SlCheckboxGroup', () => {
   it('keeps the selection a controlled group was given until the consumer moves it', () => {
     const fixture = renderTemplate(
       `<div slCheckboxGroup [allValues]="days" [value]="[]"
-            (valueChange)="requests.push($event)">${SET}</div>`,
+            (valueChangeRequest)="requests.push($event)">${SET}</div>`,
     );
 
     click(boxes(fixture)[0] as HTMLInputElement);
@@ -118,7 +118,7 @@ describe('SlCheckboxGroup', () => {
 
   it('commits nothing when the request is cancelled', () => {
     const fixture = renderTemplate(
-      `<div slCheckboxGroup [allValues]="days" (valueChange)="$event.cancel()">${SET}</div>`,
+      `<div slCheckboxGroup [allValues]="days" (valueChangeRequest)="$event.cancel()">${SET}</div>`,
     );
 
     click(boxes(fixture)[0] as HTMLInputElement);
@@ -129,7 +129,7 @@ describe('SlCheckboxGroup', () => {
   it('derives the parent box from the set it commands', () => {
     const fixture = renderTemplate(
       `<div slCheckboxGroup [allValues]="days" [defaultValue]="['mon']"
-            (valueChange)="requests.push($event)">
+            (valueChangeRequest)="requests.push($event)">
          <div slCheckbox parent>Todos</div>
          ${SET}
        </div>`,

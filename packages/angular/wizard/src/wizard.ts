@@ -331,7 +331,7 @@ export class SlWizardForm {
             [navigation]="phase() === 'complete' ? 'none' : 'button'"
             [orientation]="resolvedProgress() === 'top' ? 'horizontal' : 'vertical'"
             [step]="finished() ? entries().length : currentIndex()"
-            (stepChange)="onHeader($event)"
+            (stepChangeRequest)="onHeader($event)"
           >
             <ol slStepperList [attr.id]="listId">
               @for (item of steps(); track item.name()) {

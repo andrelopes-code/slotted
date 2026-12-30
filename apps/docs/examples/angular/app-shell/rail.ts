@@ -89,12 +89,7 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
             <h1 slHeading size="md">Reports</h1>
             <p slText tone="muted">Margin by warehouse, updated at 06:00.</p>
           </div>
-          <div
-            slSegmentedControl
-            aria-label="Closed navigation"
-            [value]="collapsedTo()"
-            (valueChange)="setCollapsedTo($event)"
-          >
+          <div slSegmentedControl aria-label="Closed navigation" [(value)]="collapsedTo">
             <label slSegment value="rail">Rail</label><label slSegment value="hidden">Hidden</label>
           </div>
         </div>
@@ -104,8 +99,4 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
 })
 export class AppShellRailExample {
   protected readonly collapsedTo = signal<AppShellCollapsedTo>('rail');
-
-  protected setCollapsedTo(request: { value: string | undefined }) {
-    this.collapsedTo.set(request.value as AppShellCollapsedTo);
-  }
 }

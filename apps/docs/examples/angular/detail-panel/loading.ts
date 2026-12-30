@@ -51,9 +51,7 @@ import { SlText } from '@slotted/angular/typography';
   ],
   template: `
     <div slStack [gap]="5">
-      <span slSwitch [checked]="loading()" (checkedChange)="loading.set($event.value)"
-        >The order is loading</span
-      >
+      <span slSwitch [(checked)]="loading">The order is loading</span>
       <article slDetailPanel [loading]="loading()" recordKey="SO-2026-01842">
         <header slPageHeader [loading]="loading()">
           <div slPageHeaderTitleArea>

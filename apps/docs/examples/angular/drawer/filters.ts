@@ -81,7 +81,7 @@ const matching = (filters: Filters) =>
               <div
                 slCheckboxGroup
                 [value]="draft().statuses"
-                (valueChange)="draft.set({ statuses: $event.value, warehouse: draft().warehouse })"
+                (valueChange)="draft.set({ statuses: $event, warehouse: draft().warehouse })"
               >
                 <div slCheckbox value="processing">Processing</div>
                 <div slCheckbox value="shipped">Shipped</div>
@@ -94,7 +94,7 @@ const matching = (filters: Filters) =>
                 slRadioGroup
                 [value]="draft().warehouse"
                 (valueChange)="
-                  draft.set({ statuses: draft().statuses, warehouse: $event.value ?? 'any' })
+                  draft.set({ statuses: draft().statuses, warehouse: $event ?? 'any' })
                 "
               >
                 <div slRadio value="any">Any warehouse</div>

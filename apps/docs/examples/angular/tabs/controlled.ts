@@ -26,7 +26,7 @@ const VIEWS = [
           Review invoices
         </button>
       </div>
-      <div slTabs [value]="view()" (valueChange)="view.set($event.value ?? view())">
+      <div slTabs [value]="view()" (valueChange)="view.set($event ?? view())">
         <div slTabList aria-label="Account Harbor & Pine">
           @for (item of views; track item.value) {
             <div slTab [value]="item.value">{{ item.label }}</div>

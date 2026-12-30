@@ -360,8 +360,7 @@ export const Reveal: Story = {
         <dd
           slDescriptionListDescription
           [clamp]="2"
-          [revealed]="revealed"
-          (revealedChange)="revealed = $event.value"
+          [(revealed)]="revealed"
         >{{ note }}</dd>
       </div>
     </div>`,

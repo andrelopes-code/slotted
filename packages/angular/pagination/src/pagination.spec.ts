@@ -37,8 +37,8 @@ import { providePaginationDefaults } from './pagination.constants';
     [loading]="loading()"
     [disabled]="disabled()"
     [itemHref]="itemHref()"
-    (pageChange)="onPageChange($event)"
-    (pageSizeChange)="onPageSizeChange($event)"
+    (pageChangeRequest)="onPageChange($event)"
+    (pageSizeChangeRequest)="onPageSizeChange($event)"
   >
     <button slPaginationFirst type="button"></button>
     <button slPaginationPrevious type="button"></button>

@@ -137,7 +137,7 @@ function sameFilter(a: FilterDescriptor | null, b: FilterDescriptor | null) {
             [locale]="locale()"
             [attr.aria-label]="label()"
             [attr.placeholder]="placeholder() ?? label()"
-            (valueChange)="valueChange.emit($event.value)"
+            (valueChange)="valueChange.emit($event)"
             (keydown.enter)="applyRequest.emit()"
           />
         </div>
@@ -150,7 +150,7 @@ function sameFilter(a: FilterDescriptor | null, b: FilterDescriptor | null) {
           [value]="dateValue()"
           [locale]="locale()"
           [attr.aria-label]="label()"
-          (valueChange)="valueChange.emit(isoDay($event.value))"
+          (valueChange)="valueChange.emit(isoDay($event))"
           (keydown.enter)="applyRequest.emit()"
         ></div>
       }
@@ -163,7 +163,7 @@ function sameFilter(a: FilterDescriptor | null, b: FilterDescriptor | null) {
           [value]="timeValue()"
           [locale]="locale()"
           [attr.aria-label]="label()"
-          (valueChange)="valueChange.emit(isoTime($event.value))"
+          (valueChange)="valueChange.emit(isoTime($event))"
           (keydown.enter)="applyRequest.emit()"
         ></div>
       }
@@ -176,7 +176,7 @@ function sameFilter(a: FilterDescriptor | null, b: FilterDescriptor | null) {
           [value]="dateTimeValue()"
           [locale]="locale()"
           [attr.aria-label]="label()"
-          (valueChange)="valueChange.emit(isoDateTime($event.value))"
+          (valueChange)="valueChange.emit(isoDateTime($event))"
           (keydown.enter)="applyRequest.emit()"
         ></div>
       }
@@ -339,8 +339,8 @@ export function isRangeOperand(kind: FilterKind, operator: string) {
           [value]="timeRange()"
           (valueChange)="
             rangeChange.emit({
-              start: isoTime($event.value?.start),
-              end: isoTime($event.value?.end),
+              start: isoTime($event?.start),
+              end: isoTime($event?.end),
             })
           "
         ></div>
@@ -356,8 +356,8 @@ export function isRangeOperand(kind: FilterKind, operator: string) {
           [value]="dateTimeRange()"
           (valueChange)="
             rangeChange.emit({
-              start: isoDateTime($event.value?.start),
-              end: isoDateTime($event.value?.end),
+              start: isoDateTime($event?.start),
+              end: isoDateTime($event?.end),
             })
           "
         ></div>
@@ -372,7 +372,7 @@ export function isRangeOperand(kind: FilterKind, operator: string) {
           [messages]="{ start: t()('filterFrom'), end: t()('filterTo') }"
           [value]="dateRange()"
           (valueChange)="
-            rangeChange.emit({ start: isoDay($event.value?.start), end: isoDay($event.value?.end) })
+            rangeChange.emit({ start: isoDay($event?.start), end: isoDay($event?.end) })
           "
         ></div>
       }
@@ -457,7 +457,7 @@ export class SlDataGridRangeOperand {
                 size="sm"
                 [value]="draft().join"
                 [attr.aria-label]="t()('filterJoin')"
-                (valueChange)="setJoin($event.value ?? 'and')"
+                (valueChange)="setJoin($event ?? 'and')"
               >
                 <label slSegment value="and">{{ joinName('and') }}</label>
                 <label slSegment value="or">{{ joinName('or') }}</label>
@@ -906,16 +906,12 @@ export class SlDataGridFilterRowOperand {
             [locale]="locale()"
             [attr.aria-label]="column().label"
             [attr.title]="message()"
-            (valueChange)="draftChange.emit($event.value)"
+            (valueChange)="draftChange.emit($event)"
           />
         </div>
       }
       @case ('boolean') {
-        <span
-          slCheckbox
-          [checked]="draft() === true"
-          (checkedChange)="draftChange.emit($event.value)"
-        >
+        <span slCheckbox [checked]="draft() === true" (checkedChange)="draftChange.emit($event)">
           <span
             data-ui="visually-hidden"
             data-ui-visually-hidden=""
@@ -934,7 +930,7 @@ export class SlDataGridFilterRowOperand {
           [locale]="locale()"
           [invalid]="invalid() || undefined"
           [attr.aria-label]="column().label"
-          (valueChange)="draftChange.emit(isoDay($event.value))"
+          (valueChange)="draftChange.emit(isoDay($event))"
         ></div>
       }
       @case ('time') {
@@ -946,7 +942,7 @@ export class SlDataGridFilterRowOperand {
           [locale]="locale()"
           [invalid]="invalid() || undefined"
           [attr.aria-label]="column().label"
-          (valueChange)="draftChange.emit(isoTime($event.value))"
+          (valueChange)="draftChange.emit(isoTime($event))"
         ></div>
       }
       @case ('datetime') {
@@ -958,7 +954,7 @@ export class SlDataGridFilterRowOperand {
           [locale]="locale()"
           [invalid]="invalid() || undefined"
           [attr.aria-label]="column().label"
-          (valueChange)="draftChange.emit(isoDateTime($event.value))"
+          (valueChange)="draftChange.emit(isoDateTime($event))"
         ></div>
       }
       @case ('set') {

@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   InjectionToken,
+  linkedSignal,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
@@ -233,6 +234,8 @@ interface PressedSource {
   pressed: Signal<boolean | undefined>;
   defaultPressed: Signal<boolean | undefined>;
   emit: (request: ChangeRequest<boolean>) => void;
+  /** The state of a request nobody refused. */
+  changed: (pressed: boolean) => void;
 }
 
 /**
@@ -242,9 +245,11 @@ interface PressedSource {
  * uncontrolled toggle keeps its own.
  */
 export class PressedState {
-  private readonly own: WritableSignal<boolean | undefined> = signal(undefined);
+  private readonly own: WritableSignal<boolean | undefined>;
 
-  constructor(private readonly source: PressedSource) {}
+  constructor(private readonly source: PressedSource) {
+    this.own = linkedSignal({ source: source.pressed, computation: () => undefined });
+  }
 
   readonly value = () =>
     this.source.pressed() ?? this.own() ?? this.source.defaultPressed() ?? false;
@@ -255,6 +260,7 @@ export class PressedState {
       controlled: this.source.pressed(),
       initial: this.value(),
       onRequest: (request) => this.source.emit(request),
+      onChange: (pressed) => this.source.changed(pressed),
     });
 
     if (state.request(next, activationReason(event), event)) this.own.set(next);

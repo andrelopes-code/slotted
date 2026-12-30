@@ -29,7 +29,7 @@ import { SlText } from '@slotted/angular/typography';
         aria-label="Invoices"
         [count]="count()"
         [page]="page()"
-        (pageChange)="page.set($event.value); reason.set($event.reason)"
+        (pageChangeRequest)="page.set($event.value); reason.set($event.reason)"
       >
         <button slPaginationPrevious type="button"></button>
         <sl-pagination-items />

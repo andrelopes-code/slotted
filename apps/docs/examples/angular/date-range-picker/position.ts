@@ -9,12 +9,7 @@ import { plainDate, toISODate } from '@slotted/core/date';
   template: `
     <div slField>
       <label slFieldLabel>Scissor lift rental</label>
-      <div
-        slDateRangePicker
-        defaultPosition="end"
-        [value]="rental()"
-        (valueChange)="rental.set($event.value)"
-      ></div>
+      <div slDateRangePicker defaultPosition="end" [(value)]="rental"></div>
       <span slFieldDescription>{{ summary() }}</span>
     </div>
   `,

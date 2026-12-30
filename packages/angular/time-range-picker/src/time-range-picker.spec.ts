@@ -325,7 +325,7 @@ function draw(
   wrap: (picker: string) => string = (picker) => picker,
   providers: unknown[] = [],
 ) {
-  const picker = `<div slTimeRangePicker locale="en" [hourCycle]="24" [referenceTime]="now" ${attributes} (valueChange)="onValue($event)" (positionChange)="onPosition($event)">${content}</div>`;
+  const picker = `<div slTimeRangePicker locale="en" [hourCycle]="24" [referenceTime]="now" ${attributes} (valueChangeRequest)="onValue($event)" (positionChangeRequest)="onPosition($event)">${content}</div>`;
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ providers: providers as never[] });
   TestBed.overrideComponent(Host, { set: { template: wrap(picker) } });

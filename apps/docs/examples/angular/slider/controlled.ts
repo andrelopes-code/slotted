@@ -17,7 +17,7 @@ import type { ChangeRequest } from '@slotted/core/state';
           [format]="percent"
           [max]="50"
           [value]="cap()"
-          (valueChange)="change($event)"
+          (valueChangeRequest)="change($event)"
           (valueCommit)="saved.set(+$event)"
         ></div>
         <span slFieldDescription>A cap above 30% needs a manager.</span>

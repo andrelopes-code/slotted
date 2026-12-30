@@ -29,7 +29,7 @@ const HARBOR =
       fullWidth
       [disabled]="cropper.disabled()"
       [value]="level()"
-      (valueChange)="cropper.zoomTo(+$event.value!)"
+      (valueChange)="cropper.zoomTo(+$event!)"
     >
       <label slSegment value="1">1×</label>
       <label slSegment value="2">2×</label>

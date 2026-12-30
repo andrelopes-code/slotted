@@ -7,12 +7,7 @@ import { SlSwitch, SlSwitchDescription } from '@slotted/angular/switch';
   imports: [SlStack, SlSwitch, SlSwitchDescription],
   template: `
     <div slStack [gap]="5">
-      <span
-        slSwitch
-        [checked]="paused()"
-        labelPlacement="start"
-        (checkedChange)="paused.set($event.value)"
-      >
+      <span slSwitch [(checked)]="paused" labelPlacement="start">
         Pause all alerts
         <p slSwitchDescription>Turns off the alerts below until you resume.</p>
       </span>

@@ -321,7 +321,7 @@ describe('the missing half', () => {
 
   it('carries the segments and the missing half on the request', () => {
     const fixture = renderTemplate(
-      `<div slDateTimeField locale="pt-BR" [defaultValue]="tenth" (valueChange)="onRequest($event)"></div>`,
+      `<div slDateTimeField locale="pt-BR" [defaultValue]="tenth" (valueChangeRequest)="onRequest($event)"></div>`,
     );
     const host = fixture.componentInstance as Host;
 

@@ -31,7 +31,7 @@ const words = createDateTimeFormat({ locale: 'en-US' });
     <div slStack [gap]="4">
       <div slField>
         <label slFieldLabel>Call Harbor Freightways</label>
-        <div slDateTimePicker [value]="call()" (valueChange)="call.set($event.value)"></div>
+        <div slDateTimePicker [(value)]="call"></div>
         <span slFieldDescription>{{ summary() }}</span>
       </div>
       <div slInline [gap]="2">

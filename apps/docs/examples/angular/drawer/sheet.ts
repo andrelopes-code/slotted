@@ -58,7 +58,7 @@ const WINDOWS = [
         <div slDrawerBody>
           <fieldset slFieldGroup>
             <legend slFieldGroupLegend>Pickup window</legend>
-            <div slRadioGroup [value]="draft()" (valueChange)="draft.set($event.value ?? draft())">
+            <div slRadioGroup [value]="draft()" (valueChange)="draft.set($event ?? draft())">
               @for (window of windows; track window.value) {
                 <div slRadio [value]="window.value">{{ window.label }}</div>
               }

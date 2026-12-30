@@ -17,7 +17,7 @@ import { plainTime, toISOTime } from '@slotted/core/date';
           [defaultValue]="booking"
           [hourCycle]="24"
           [referenceTime]="now"
-          (valueChange)="confirmed.set($event.value)"
+          (valueChange)="confirmed.set($event)"
         ></div>
         <span slFieldDescription>{{ describe(confirmed()) }}</span>
       </div>
@@ -29,7 +29,7 @@ import { plainTime, toISOTime } from '@slotted/core/date';
           [defaultValue]="booking"
           [hourCycle]="24"
           [referenceTime]="now"
-          (valueChange)="immediate.set($event.value)"
+          (valueChange)="immediate.set($event)"
         ></div>
         <span slFieldDescription>{{ describe(immediate()) }}</span>
       </div>

@@ -159,7 +159,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'color-picker-angular-playground',
       language: 'angular',
       label: 'A panel and its value',
-      source: `<div slColorPicker defaultValue="#2563EB" (valueChange)="color.set($event.value)"></div>`,
+      source: `<div slColorPicker defaultValue="#2563EB" (valueChange)="color.set($event)"></div>`,
     }),
   },
   {
@@ -195,12 +195,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'color-picker-angular-formats',
       language: 'angular',
       label: 'format and onFormatChange',
-      source: `<div
-  slColorPicker
-  defaultValue="#2563EB"
-  [format]="format()"
-  (formatChange)="format.set($event.value)"
-></div>`,
+      source: `<div slColorPicker defaultValue="#2563EB" [(format)]="format"></div>`,
     }),
   },
   {
@@ -277,11 +272,21 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: '(valueChange)',
+    payload: 'string',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest)',
     payload: 'ChangeRequest<string>',
     when: 'Before the color moves, in the current notation: reason "pointer", "keyboard", "select" (a preset, the restore, a notation change) or "programmatic" (the eyedropper). cancel() refuses the move.',
   },
   {
     name: '(formatChange)',
+    payload: 'ColorFormat',
+    when: 'The new notation. Emitted after the request, unless a listener cancelled it. [(format)] binds to it.',
+  },
+  {
+    name: '(formatChangeRequest)',
     payload: 'ChangeRequest<ColorFormat>',
     when: 'Before the notation changes, with reason "select".',
   },

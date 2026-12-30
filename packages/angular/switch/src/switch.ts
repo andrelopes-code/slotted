@@ -13,6 +13,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -199,13 +200,9 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
 
-  /**
-   * One output for one transition, carrying the new state, the state it
-   * replaces, the reason, the originating event and `cancel()`. There is no
-   * `[(checked)]`, because a two-way binding has one slot and can carry none of
-   * those; a form gets the same movement through `ControlValueAccessor`.
-   */
-  readonly checkedChange = output<ChangeRequest<boolean>>();
+  readonly checkedChange = output<boolean>();
+  /** Asked before it is checked or cleared, with the reason and the event. Can be cancelled. */
+  readonly checkedChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly field = inject(SlField, { optional: true });
   private readonly defaults = injectSwitchDefaults();
@@ -217,7 +214,10 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
   private readonly control = viewChild.required<ElementRef<HTMLInputElement>>('control');
   private readonly description = contentChild(SlSwitchDescription, { descendants: true });
 
-  private readonly own = signal(false);
+  private readonly own = linkedSignal({
+    source: this.checkedValue,
+    computation: (): boolean => false,
+  });
   private readonly announced = signal(false);
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   private onChangeFn: (checked: boolean) => void = () => undefined;
@@ -377,9 +377,10 @@ export class SlSwitch implements ControlValueAccessor, OnInit {
       controlled: this.checkedValue(),
       initial: this.checked(),
       onRequest: (request) => {
-        this.checkedChange.emit(request);
+        this.checkedChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.checkedChange.emit(value),
     });
     state.request(next, reason, event);
 

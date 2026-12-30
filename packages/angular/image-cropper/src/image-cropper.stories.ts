@@ -175,7 +175,7 @@ class UploadDemo {
       fullWidth
       [disabled]="cropper.disabled()"
       [value]="level()"
-      (valueChange)="cropper.zoomTo(+$event.value!)"
+      (valueChange)="cropper.zoomTo(+$event!)"
     >
       <label slSegment value="1">1×</label>
       <label slSegment value="2">2×</label>
@@ -261,7 +261,7 @@ export const Ratio: Story = {
   render: () =>
     draw(`<div slImageCropper [aspectRatio]="ratios[format]" [src]="harbor">
     <div slImageCropperStage></div>
-    <div slSegmentedControl aria-label="Format" fullWidth [value]="format" (valueChange)="format = $event.value">
+    <div slSegmentedControl aria-label="Format" fullWidth [(value)]="format">
       <label slSegment value="cover">Cover 16:9</label>
       <label slSegment value="post">Post 1:1</label>
       <label slSegment value="story">Story 9:16</label>

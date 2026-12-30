@@ -66,7 +66,7 @@ const STRATEGIES: Record<string, string> = {
   ],
   template: `
     <div class="slotted-demo-stack">
-      <div slSplitButton remember [value]="strategy()" (valueChange)="strategy.set($event.value)">
+      <div slSplitButton remember [(value)]="strategy">
         <button slSplitButtonPrimary (click)="last.set(labels[strategy()] ?? strategy())">
           {{ labels[strategy()] }}
         </button>

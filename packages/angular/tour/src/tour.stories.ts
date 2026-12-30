@@ -286,7 +286,7 @@ class SpotlightDemo {
       aria-label="Role"
       size="sm"
       [value]="role()"
-      (valueChange)="role.set($event.value ?? 'viewer')"
+      (valueChange)="role.set($event ?? 'viewer')"
     >
       <label slSegment value="viewer">Viewer</label>
       <label slSegment value="owner">Owner</label>
@@ -321,8 +321,7 @@ class AvailabilityDemo {
       slSegmentedControl
       aria-label="When a target is missing"
       size="sm"
-      [value]="policy()"
-      (valueChange)="policy.set($any($event.value) ?? 'center')"
+      [(value)]="policy"
     >
       <label slSegment value="center">center</label>
       <label slSegment value="skip">skip</label>

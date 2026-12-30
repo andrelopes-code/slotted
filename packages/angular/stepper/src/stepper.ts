@@ -11,6 +11,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -98,16 +99,15 @@ export class SlStepper {
   });
   readonly autoComplete = input(false, { transform: booleanAttribute });
 
-  /**
-   * Emitted before the step moves, carrying what it replaces, the reason and
-   * the event. It is not the second half of a two-way binding: one slot can
-   * carry none of those, and cancelling the request is how a consumer refuses
-   * a move.
-   */
-  readonly stepChange = output<ChangeRequest<number>>();
+  readonly stepChange = output<number>();
+  /** Asked before the step moves, with the reason and the event. Can be cancelled. */
+  readonly stepChangeRequest = output<ChangeRequest<number>>();
 
   private readonly defaults = injectStepperDefaults();
-  private readonly own = signal<number | undefined>(undefined);
+  private readonly own = linkedSignal({
+    source: this.stepValue,
+    computation: (): number | undefined => undefined,
+  });
   private readonly steps = signal<readonly SlStepperStep[]>([]);
 
   readonly id = `slotted-stepper-${(counter += 1)}`;
@@ -167,7 +167,8 @@ export class SlStepper {
     const state = createControllable<number>({
       controlled: untracked(() => this.stepValue()),
       initial: untracked(() => this.step()),
-      onRequest: (request) => this.stepChange.emit(request),
+      onRequest: (request) => this.stepChangeRequest.emit(request),
+      onChange: (value) => this.stepChange.emit(value),
     });
     if (state.request(next, reason, source)) this.own.set(next);
   }

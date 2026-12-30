@@ -60,7 +60,7 @@ const ORDERS = [
           <div slDrawerBody>
             <fieldset slFieldGroup>
               <legend slFieldGroupLegend>Status</legend>
-              <div slCheckboxGroup [value]="statuses()" (valueChange)="statuses.set($event.value)">
+              <div slCheckboxGroup [(value)]="statuses">
                 @for (status of options; track status.value) {
                   <div slCheckbox [value]="status.value">{{ status.label }}</div>
                 }

@@ -45,12 +45,10 @@ const DIRECTIVES = [
     <div class="slotted-demo-stack">
       <div
         slColorPicker
-        [value]="value()"
-        [format]="format()"
+        [(value)]="value"
+        [(format)]="format"
         [presets]="presets"
         [contrastWith]="contrastWith()"
-        (valueChange)="value.set($event.value)"
-        (formatChange)="format.set($event.value)"
       ></div>
       <p slFieldDescription>
         {{ format() }}: <code>{{ value() }}</code>

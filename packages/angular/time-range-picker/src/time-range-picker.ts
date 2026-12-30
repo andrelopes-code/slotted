@@ -10,6 +10,7 @@ import {
   ElementRef,
   forwardRef,
   inject,
+  linkedSignal,
   Injector,
   input,
   numberAttribute,
@@ -243,7 +244,7 @@ function optionalNumber(value: unknown): number | undefined {
                   [max]="max()"
                   [readOnly]="!editable()"
                   [value]="draft()?.start ?? null"
-                  (valueChange)="type('start', $event.value, $event.source)"
+                  (valueChangeRequest)="type('start', $event.value, $event.source)"
                 ></div>
               }
             </div>
@@ -282,7 +283,7 @@ function optionalNumber(value: unknown): number | undefined {
                   [max]="max()"
                   [readOnly]="!editable()"
                   [value]="draft()?.end ?? null"
-                  (valueChange)="type('end', $event.value, $event.source)"
+                  (valueChangeRequest)="type('end', $event.value, $event.source)"
                 ></div>
               }
             </div>
@@ -317,7 +318,7 @@ function optionalNumber(value: unknown): number | undefined {
               [step]="resolvedStep()"
               [value]="draft()?.start ?? null"
               (focusin)="enter('start', 'keyboard')"
-              (valueChange)="press('start', $event)"
+              (valueChangeRequest)="press('start', $event)"
             >
               @if (slot(); as slot) {
                 <ng-template slClockSlot let-time let-state="state">
@@ -345,7 +346,7 @@ function optionalNumber(value: unknown): number | undefined {
               [step]="resolvedStep()"
               [value]="draft()?.end ?? null"
               (focusin)="enter('end', 'keyboard')"
-              (valueChange)="press('end', $event)"
+              (valueChangeRequest)="press('end', $event)"
             >
               @if (slot(); as slot) {
                 <ng-template slClockSlot let-time let-state="state">
@@ -486,9 +487,15 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
   readonly startName = input<string | undefined>(undefined);
   readonly endName = input<string | undefined>(undefined);
 
-  readonly valueChange = output<ChangeRequest<TimeRange | null>>();
-  readonly openChange = output<ChangeRequest<boolean>>();
-  readonly positionChange = output<ChangeRequest<TimeRangePickerPosition>>();
+  readonly valueChange = output<TimeRange | null>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<TimeRange | null>>();
+  readonly openChange = output<boolean>();
+  /** Asked before it opens or closes, with the reason and the event. Can be cancelled. */
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
+  readonly positionChange = output<TimeRangePickerPosition>();
+  /** Asked before the end being chosen moves, with the reason and the event. Can be cancelled. */
+  readonly positionChangeRequest = output<ChangeRequest<TimeRangePickerPosition>>();
 
   /** What one whole time of `options` draws. The button around it is the clock's. */
   protected readonly slot = contentChild(SlClockSlot);
@@ -508,7 +515,10 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
 
   private readonly clock = signal<PlainTime>({ hour: 12, minute: 0, second: 0 });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
-  private readonly ownPosition = signal<TimeRangePickerPosition>('start');
+  private readonly ownPosition = linkedSignal({
+    source: this.position,
+    computation: (): TimeRangePickerPosition => 'start',
+  });
 
   private onChangeFn: (value: TimeRange | null) => void = () => undefined;
   /** Whether a form model holds the value, and answers a reset through `writeValue`. */
@@ -565,7 +575,8 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
     }),
     null,
     isSameTimeRange,
-    (request) => this.valueChange.emit(request),
+    (request) => this.valueChangeRequest.emit(request),
+    (value) => this.valueChange.emit(value),
   );
   protected readonly layer = new PickerLayer({
     /* The panel is focused before it is placed, and a focus that scrolled to it
@@ -575,7 +586,8 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
     presentation: computed(() => this.presentation() ?? this.defaults.presentation),
-    requested: (request) => this.openChange.emit(request),
+    requested: (request) => this.openChangeRequest.emit(request),
+    changed: (value) => this.openChange.emit(value),
     root: this.element,
     trigger: () => this.trigger()?.nativeElement,
   });
@@ -850,7 +862,8 @@ export class SlTimeRangePicker implements ControlValueAccessor, Validator, OnIni
     const state = createControllable<TimeRangePickerPosition>({
       controlled: this.position(),
       initial: this.currentPosition(),
-      onRequest: (request) => this.positionChange.emit(request),
+      onRequest: (request) => this.positionChangeRequest.emit(request),
+      onChange: (value) => this.positionChange.emit(value),
     });
     if (state.request(next, reason, source)) this.ownPosition.set(next);
   }

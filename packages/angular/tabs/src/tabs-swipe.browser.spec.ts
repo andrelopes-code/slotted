@@ -22,7 +22,7 @@ const VALUES = ['one', 'two', 'three', 'four'] as const;
         style="width: 360px"
         [defaultValue]="start()"
         [swipeable]="swipeable()"
-        (valueChange)="changed($event)"
+        (valueChangeRequest)="changed($event)"
       >
         <div slTabList aria-label="Sections">
           @for (value of values; track value) {
@@ -82,7 +82,7 @@ class Family {
         swipeable
         [swipeTarget]="region"
         [value]="value()"
-        (valueChange)="changed($event)"
+        (valueChangeRequest)="changed($event)"
       >
         <div slTabList aria-label="Sections">
           @for (tab of values; track tab) {

@@ -31,8 +31,7 @@ const words = createDateTimeFormat({ locale: 'en-US' });
         [min]="now"
         [presets]="presets"
         [referenceDateTime]="now"
-        [value]="publishAt()"
-        (valueChange)="publishAt.set($event.value)"
+        [(value)]="publishAt"
       ></div>
       <span slFieldDescription>{{ summary() }}</span>
     </div>

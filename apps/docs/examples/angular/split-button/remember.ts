@@ -30,7 +30,7 @@ const METHODS = [
   ],
   template: `
     <div slInline align="center" wrap="wrap" [gap]="3">
-      <div slSplitButton remember [value]="method()" (valueChange)="method.set($event.value)">
+      <div slSplitButton remember [(value)]="method">
         <button slSplitButtonPrimary (click)="pay()">{{ current()?.action }}</button>
         <button
           slSplitButtonMenuTrigger

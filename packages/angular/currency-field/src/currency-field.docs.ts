@@ -407,7 +407,12 @@ const scenes: ReferenceSceneMeta[] = [
 
 @Component({
   template: \`<div slCurrencyField>
-    <input slCurrencyFieldInput name="total" [formControl]="total" (valueChange)="charge($event)" />
+    <input
+      slCurrencyFieldInput
+      name="total"
+      [formControl]="total"
+      (valueChangeRequest)="charge($event)"
+    />
   </div>\`,
 })
 export class Checkout {
@@ -448,13 +453,18 @@ export class Checkout {
 const events: EventRow[] = [
   {
     name: '(valueChange)',
+    payload: 'number | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest)',
     payload: 'CurrencyChangeRequest',
     when: 'Before the amount moves. The request carries the new amount in major units, the amount it replaces, the currency, minorUnits — the exact integer a payment API is charged in — the reason ("keyboard" for typing, an arrow, a page key, Home or End; "pointer" for a stepper press or a wheel turn; "blur" for the commit that formats and clamps; "programmatic" for increment()), the originating event, and cancel(), which refuses the move before anything commits. A request for the amount the currency field already holds is not emitted.',
   },
   {
     name: 'ControlValueAccessor',
     payload: 'number | null',
-    when: 'Whenever the amount moves, so [formControl], [(ngModel)] and a template form all receive it. setDisabledState answers a form that disables the control, and the frame paints data-disabled from it. There is no [(value)]: a two-way binding has one slot and can carry neither a reason nor cancel().',
+    when: 'Whenever the amount moves, so [formControl], [(ngModel)] and a template form all receive it. setDisabledState answers a form that disables the control, and the frame paints data-disabled from it.',
   },
   {
     name: 'the element’s own events',

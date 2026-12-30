@@ -16,7 +16,7 @@ import { SlText } from '@slotted/angular/typography';
           slTimeField
           [hourCycle]="24"
           [referenceTime]="lateEvening"
-          (valueChange)="save($event)"
+          (valueChangeRequest)="save($event)"
         ></div>
         <span slFieldDescription>Press + and type 90m, then Enter.</span>
       </div>

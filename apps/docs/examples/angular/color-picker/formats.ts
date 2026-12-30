@@ -9,13 +9,7 @@ import { SlText } from '@slotted/angular/typography';
   imports: [SlColorPicker, SlStack, SlText],
   template: `
     <div slStack [gap]="4">
-      <div
-        slColorPicker
-        [format]="format()"
-        [value]="value()"
-        (formatChange)="format.set($event.value)"
-        (valueChange)="value.set($event.value)"
-      ></div>
+      <div slColorPicker [(format)]="format" [(value)]="value"></div>
       <p slText size="sm" tone="muted">Header background in {{ format() }}: {{ value() }}</p>
     </div>
   `,

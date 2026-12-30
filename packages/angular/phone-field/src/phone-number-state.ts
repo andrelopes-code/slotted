@@ -1,4 +1,4 @@
-import { computed, effect, signal } from '@angular/core';
+import { computed, effect, linkedSignal, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { countryOfLocale, phoneCountries, splitInternational, toE164 } from '@slotted/core/phone';
@@ -13,7 +13,11 @@ export interface PhoneNumberOptions {
   /** The announcement after a pasted number moved the field to its country. */
   readonly detected: (name: string, dial: string) => string;
   readonly emitValue: (request: ChangeRequest<string>) => void;
+  /** The number of a request nobody refused. */
+  readonly valueChanged: (value: string) => void;
   readonly emitCountry: (request: ChangeRequest<CountryCode>) => void;
+  /** The country of a request nobody refused. */
+  readonly countryChanged: (country: CountryCode) => void;
 }
 
 export type PhoneNumberState = ReturnType<typeof createPhoneNumberState>;
@@ -27,7 +31,7 @@ export type PhoneNumberState = ReturnType<typeof createPhoneNumberState>;
  */
 export function createPhoneNumberState(options: PhoneNumberOptions) {
   const { country, value } = options;
-  const ownValue = signal('');
+  const ownValue = linkedSignal({ source: value, computation: () => '' });
   const ownCountry = signal<CountryCode>('US');
   /* The digits as typed: `+551` does not parse yet, and a trunk 0 leaves the E.164 form. */
   const draft = signal('');
@@ -59,6 +63,7 @@ export function createPhoneNumberState(options: PhoneNumberOptions) {
       controlled: value(),
       initial: held(),
       onRequest: options.emitValue,
+      onChange: options.valueChanged,
     });
     if (state.request(next, reason, source)) ownValue.set(next);
   }
@@ -73,6 +78,7 @@ export function createPhoneNumberState(options: PhoneNumberOptions) {
         options.emitCountry(request);
         cancelled = request.cancelled;
       },
+      onChange: options.countryChanged,
     });
     if (state.request(next, reason, source)) ownCountry.set(next);
 

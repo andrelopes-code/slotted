@@ -9,14 +9,12 @@ import { SlText } from '@slotted/angular/typography';
   imports: [SlStack, SlStepper, SlStepperList, SlStepperStep, SlSwitch, SlText],
   template: `
     <div slStack [gap]="5">
-      <span slSwitch [checked]="confirmed()" (checkedChange)="confirmed.set($event.value)">
-        Delivery address confirmed
-      </span>
+      <span slSwitch [(checked)]="confirmed"> Delivery address confirmed </span>
       <div
         slStepper
         [messages]="{ label: 'Delivery' }"
         [step]="step()"
-        (stepChange)="handleStepChange($event)"
+        (stepChangeRequest)="handleStepChange($event)"
       >
         <ol slStepperList>
           <li slStepperStep label="Address"></li>

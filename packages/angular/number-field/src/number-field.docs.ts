@@ -326,7 +326,7 @@ bootstrapApplication(App, {
   {
     id: 'composition',
     title: 'Setting it once, reaching past it, and putting it in a form',
-    note: 'ControlValueAccessor is the two-way binding the ecosystem expects; exportAs hands the template the directive, which carries increment(), decrement() and the native element; name submits the raw number through a hidden input.',
+    note: 'ControlValueAccessor joins the control to a form; exportAs hands the template the directive, which carries increment(), decrement() and the native element; name submits the raw number through a hidden input.',
     snippet: defineSnippet({
       id: 'number-field-angular-composition',
       language: 'angular',
@@ -382,8 +382,13 @@ bootstrapApplication(App, {
 const events: EventRow[] = [
   {
     name: '(valueChange)',
+    payload: 'number | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest)',
     payload: 'ChangeRequest<number | null>',
-    when: 'Before the value changes. value is the new number and previous the number it replaces. reason is keyboard for typing, an arrow, a page key, Home, End or Enter; pointer for a stepper press, a wheel turn or a scrub; blur for the commit that formats, rounds and clamps on blur; programmatic for increment() and decrement(). source is the originating event, and cancel() refuses the change before it is applied. There is no [(value)], because a two-way binding carries only the value, without the reason or cancel().',
+    when: 'Before the value changes. value is the new number and previous the number it replaces. reason is keyboard for typing, an arrow, a page key, Home, End or Enter; pointer for a stepper press, a wheel turn or a scrub; blur for the commit that formats, rounds and clamps on blur; programmatic for increment() and decrement(). source is the originating event, and cancel() refuses the change before it is applied.',
   },
   {
     name: 'ControlValueAccessor',

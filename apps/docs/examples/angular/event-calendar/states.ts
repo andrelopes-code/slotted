@@ -38,12 +38,8 @@ const DATE = plainDate(2026, 10, 14);
   template: `
     <div slStack [gap]="3">
       <div slInline [gap]="4">
-        <span slSwitch [checked]="loading()" (checkedChange)="loading.set($event.value)">
-          Loading
-        </span>
-        <span slSwitch [checked]="failed()" (checkedChange)="failed.set($event.value)">
-          Failed
-        </span>
+        <span slSwitch [(checked)]="loading"> Loading </span>
+        <span slSwitch [(checked)]="failed"> Failed </span>
       </div>
       <div
         slEventCalendar

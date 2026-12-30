@@ -247,7 +247,7 @@ describe('opening', () => {
   });
 
   it('asks before moving the open state the consumer owns', () => {
-    const fixture = render(picker('[open]="false" (openChange)="opens.push($event)"'));
+    const fixture = render(picker('[open]="false" (openChangeRequest)="opens.push($event)"'));
 
     press(fixture, trigger(fixture));
     expect(fixture.componentInstance.opens[0]?.value).toBe(true);
@@ -344,7 +344,7 @@ function render(template: string, providers: unknown[] = []) {
 type Fixture = ReturnType<typeof render>;
 
 function picker(attributes = '', content = '') {
-  return `<div slTimePicker locale="en-US" [hourCycle]="24" [referenceTime]="tenTwenty" ${attributes} (valueChange)="requests.push($event)">${content}</div>`;
+  return `<div slTimePicker locale="en-US" [hourCycle]="24" [referenceTime]="tenTwenty" ${attributes} (valueChangeRequest)="requests.push($event)">${content}</div>`;
 }
 
 function queryAll(fixture: Fixture, selector: string) {

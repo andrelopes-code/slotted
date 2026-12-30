@@ -19,7 +19,7 @@ const words = createDateFormat({ locale: 'en-US' });
         selectionMode="multiple"
         [today]="today"
         [value]="counts()"
-        (valueChange)="set($event.value)"
+        (valueChange)="set($event)"
       ></div>
       <p slText size="sm" tone="muted">{{ summary() }}</p>
       <div slInline [gap]="2">

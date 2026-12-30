@@ -311,13 +311,9 @@ export class SlTimeField implements ControlValueAccessor, Validator, OnInit {
   /** The name a plain form post carries the `HH:mm:ss` string under. */
   readonly name = input<string | undefined>(undefined);
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the segments, whether a duration crossed midnight, the reason, the
-   * originating event and `cancel()`. There is no `[(value)]`, because a
-   * two-way binding has one slot and can carry none of those.
-   */
-  readonly valueChange = output<TimeFieldChangeRequest>();
+  readonly valueChange = output<PlainTime | null>();
+  /** Asked before the value moves, with the segments and whether a duration crossed midnight. */
+  readonly valueChangeRequest = output<TimeFieldChangeRequest>();
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly defaults = injectTimeFieldDefaults();
@@ -902,9 +898,10 @@ export class SlTimeField implements ControlValueAccessor, Validator, OnInit {
       initial: previous,
       equals: isSameTime,
       onRequest: (request) => {
-        this.valueChange.emit({ ...request, crossesMidnight, segments: next });
+        this.valueChangeRequest.emit(Object.assign(request, { crossesMidnight, segments: next }));
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value),
     });
     state.request(nextValue, reason, source);
 

@@ -23,7 +23,7 @@ const words = createDateFormat({ locale: 'en-US' });
     <div slStack [gap]="4">
       <div slField>
         <label slFieldLabel>Follow up with Harbor Freightways</label>
-        <div slDatePicker [value]="followUp()" (valueChange)="set($event.value)"></div>
+        <div slDatePicker [value]="followUp()" (valueChange)="set($event)"></div>
         <span slFieldDescription>{{ summary() }}</span>
       </div>
       <div slInline [gap]="2">

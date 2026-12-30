@@ -62,7 +62,7 @@ type Line = (typeof STOCK)[number];
                     min="0"
                     [attr.aria-label]="'Counted for ' + line.sku"
                     [value]="line.counted"
-                    (valueChange)="update(line.sku, { counted: $event.value ?? 0 })"
+                    (valueChange)="update(line.sku, { counted: $event ?? 0 })"
                   />
                 </div>
               </td>

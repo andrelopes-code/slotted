@@ -9,11 +9,10 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
-  signal,
   ViewEncapsulation,
 } from '@angular/core';
-import type { WritableSignal } from '@angular/core';
 import { SlWrittenAttributes, injectWritten } from '@slotted/angular/host';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeRequest } from '@slotted/core/state';
@@ -105,13 +104,9 @@ export class SlToggle implements AfterViewInit {
   });
   /** The value an uncontrolled toggle starts from, read once. */
   readonly defaultPressed = input(false, { transform: booleanAttribute });
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no
-   * `[(pressed)]` because a two-way binding has one slot and cannot carry any
-   * of those — the reason `SlToggleButton` records for the same choice.
-   */
-  readonly pressedChange = output<ChangeRequest<boolean>>();
+  readonly pressedChange = output<boolean>();
+  /** Asked before it is pressed or released, with the reason and the event. Can be cancelled. */
+  readonly pressedChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly defaults = injectToggleDefaults();
   private readonly element = inject(ElementRef<HTMLButtonElement>).nativeElement;
@@ -124,7 +119,10 @@ export class SlToggle implements AfterViewInit {
   private readonly writtenType = injectWritten('type');
   protected readonly type = computed(() => this.writtenType() ?? 'button');
 
-  private readonly own: WritableSignal<boolean | undefined> = signal(undefined);
+  private readonly own = linkedSignal({
+    source: this.pressed,
+    computation: (): boolean | undefined => undefined,
+  });
 
   readonly isPressed = computed(() => this.pressed() ?? this.own() ?? this.defaultPressed());
   readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
@@ -151,7 +149,8 @@ export class SlToggle implements AfterViewInit {
     const state = createControllable<boolean>({
       controlled: this.pressed(),
       initial: this.isPressed(),
-      onRequest: (request) => this.pressedChange.emit(request),
+      onRequest: (request) => this.pressedChangeRequest.emit(request),
+      onChange: (value) => this.pressedChange.emit(value),
     });
     if (state.request(next, activationReason(event), event)) this.own.set(next);
   }

@@ -17,7 +17,7 @@ const defaults = contract.members.toggleButton.defaults;
     [pressed]="pressed()"
     [defaultPressed]="defaultPressed()"
     (click)="onClick($event)"
-    (pressedChange)="onPressedChange($event)"
+    (pressedChangeRequest)="onPressedChange($event)"
   >
     @if (withIcons()) {
       <span slButtonStart>S</span>

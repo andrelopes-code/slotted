@@ -33,7 +33,7 @@ const FIELDS: FilterBarField[] = [
             slSegmentedControl
             aria-label="Issued"
             [value]="periodOf(value)"
-            (valueChange)="set(issuedSince($event.value))"
+            (valueChange)="set(issuedSince($event))"
           >
             <label slSegment value="week">This week</label>
             <label slSegment value="month">This month</label>

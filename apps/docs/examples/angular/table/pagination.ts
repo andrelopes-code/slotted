@@ -80,13 +80,7 @@ const PAGE_SIZE = 5;
         <span slText size="sm" tone="muted"
           >{{ first() + 1 }}–{{ first() + rows().length }} of {{ invoices.length }}</span
         >
-        <nav
-          slPagination
-          [count]="invoices.length"
-          [page]="page()"
-          [pageSize]="pageSize"
-          (pageChange)="page.set($event.value)"
-        >
+        <nav slPagination [count]="invoices.length" [(page)]="page" [pageSize]="pageSize">
           <button slPaginationPrevious type="button"></button>
           <sl-pagination-items></sl-pagination-items>
           <button slPaginationNext type="button"></button>

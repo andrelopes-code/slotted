@@ -95,8 +95,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'phone-field-angular-brazil',
       language: 'angular',
       label: 'Brazil, mobile and landline',
-      source:
-        '<sl-phone-field [flags]="flags" [value]="phone()" (valueChange)="phone.set($event.value)" />',
+      source: '<sl-phone-field [flags]="flags" [(value)]="phone" />',
     }),
   },
   {
@@ -118,8 +117,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'phone-field-angular-paste',
       language: 'angular',
       label: 'A pasted international number',
-      source:
-        '<sl-phone-field\n  [country]="country()"\n  [flags]="flags"\n  [value]="phone()"\n  (countryChange)="country.set($event.value)"\n  (valueChange)="phone.set($event.value)"\n/>',
+      source: '<sl-phone-field [(country)]="country" [flags]="flags" [(value)]="phone" />',
     }),
   },
   {
@@ -131,7 +129,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Possible versus valid',
       source:
-        '<div slField [invalid]="wrong() || undefined">\n  <sl-phone-field [flags]="flags" [value]="phone()" (valueChange)="phone.set($event.value)" />\n</div>',
+        '<div slField [invalid]="wrong() || undefined">\n  <sl-phone-field [flags]="flags" [(value)]="phone" />\n</div>',
     }),
   },
   {
@@ -209,6 +207,13 @@ export const ANGULAR_PHONE_FIELD_DOCS = {
       ],
       [
         'valueChange',
+        'string',
+        '—',
+        'SlPhoneField',
+        'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+      ],
+      [
+        'valueChangeRequest',
         'ChangeRequest<string>',
         '—',
         'SlPhoneField',
@@ -224,6 +229,13 @@ export const ANGULAR_PHONE_FIELD_DOCS = {
       ],
       [
         'countryChange',
+        'CountryCode',
+        '—',
+        'SlPhoneField',
+        'The new country. Emitted after the request, unless a listener cancelled it. [(country)] binds to it.',
+      ],
+      [
+        'countryChangeRequest',
         'ChangeRequest<CountryCode>',
         '—',
         'SlPhoneField',

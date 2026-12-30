@@ -380,12 +380,7 @@ class Filtering {
     SlTableSelectAll,
     SlTableSort,
   ],
-  template: `<div
-      slSegmentedControl
-      aria-label="Room"
-      [value]="room()"
-      (valueChange)="room.set($any($event.value))"
-    >
+  template: `<div slSegmentedControl aria-label="Room" [(value)]="room">
       <label slSegment value="laptop">Laptop, 900 pixels</label>
       <label slSegment value="phone">Phone, 375 pixels</label>
     </div>

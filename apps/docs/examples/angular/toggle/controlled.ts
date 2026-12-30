@@ -11,7 +11,7 @@ import { SlText } from '@slotted/angular/typography';
   template: `
     <div slStack [gap]="2">
       <div slInline>
-        <button slToggle [pressed]="wrap()" (pressedChange)="wrap.set($event.value)">
+        <button slToggle [(pressed)]="wrap">
           <span slToggleIcon><svg slGlyph name="text-wrap"></svg></span>
           Wrap lines
         </button>

@@ -40,7 +40,7 @@ const ORDERS = [
       <div slField>
         <label slFieldLabel>Search orders</label>
         <div slTextField>
-          <input slTextFieldInput [value]="query()" (valueChange)="query.set($event.value)" />
+          <input slTextFieldInput [(value)]="query" />
         </div>
       </div>
       @if (rows().length === 0) {

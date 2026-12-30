@@ -82,7 +82,7 @@ describe('SlTimer', () => {
 
   it('ends a countdown once, stopping it with the reason timeout', () => {
     const { fixture, timer, value } = renderTimer(
-      `<span slTimer [duration]="3000" (complete)="completed = completed + 1" (runningChange)="changes.push($event)"></span>`,
+      `<span slTimer [duration]="3000" (complete)="completed = completed + 1" (runningChangeRequest)="changes.push($event)"></span>`,
     );
 
     pass(3_000);

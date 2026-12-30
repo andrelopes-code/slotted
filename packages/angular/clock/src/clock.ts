@@ -9,6 +9,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -224,7 +225,9 @@ export class SlClock implements OnInit {
   /** Words laid over the catalog of the language in force, key by key. */
   readonly messages = input<PartialMessages<ClockMessages> | undefined>(undefined);
 
-  readonly valueChange = output<ClockChangeRequest>();
+  readonly valueChange = output<PlainTime | null>();
+  /** Asked before the time moves, with the unit the reader pressed. Can be cancelled. */
+  readonly valueChangeRequest = output<ClockChangeRequest>();
 
   protected readonly slot = contentChild(SlClockSlot);
 
@@ -232,7 +235,10 @@ export class SlClock implements OnInit {
   private readonly appLocale = injectLocale();
   protected readonly t = injectMessages(clockMessages, this.messages);
 
-  private readonly ownValue = signal<PlainTime | null>(null);
+  private readonly ownValue = linkedSignal({
+    source: this.value,
+    computation: (): PlainTime | null => null,
+  });
   private readonly focused = signal<{ unit: ClockUnitName; index: number } | null>(null);
 
   private readonly held = computed(() => {
@@ -319,7 +325,8 @@ export class SlClock implements OnInit {
       initial: this.held(),
       /* A press on the time held is still an answer: the reader is done with it. */
       equals: () => false,
-      onRequest: (asked) => this.valueChange.emit(Object.assign(asked, { unit })),
+      onRequest: (asked) => this.valueChangeRequest.emit(Object.assign(asked, { unit })),
+      onChange: (value) => this.valueChange.emit(value),
     });
     /* A press from a key carries no click count. */
     if (state.request(next, event.detail === 0 ? 'keyboard' : 'pointer', event)) {

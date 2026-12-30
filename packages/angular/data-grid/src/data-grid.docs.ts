@@ -836,8 +836,8 @@ class ShipmentsPage {
     [pageSize]="pageSize()"
     [pageSizeOptions]="[25, 50, 100]"
     [page]="pageIndex() + 1"
-    (pageChange)="query.set(withPageIndex(query(), $event.value - 1).query)"
-    (pageSizeChange)="query.set(withPageSize(query(), $event.value).query)"
+    (pageChange)="query.set(withPageIndex(query(), $event - 1).query)"
+    (pageSizeChange)="query.set(withPageSize(query(), $event).query)"
   >
     <sl-pagination-page-size></sl-pagination-page-size>
     <p slPaginationStatus></p>

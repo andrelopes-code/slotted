@@ -38,12 +38,12 @@ Typical reasons: `pointer`, `keyboard`, `clear`, `remove`, `select`, `dismiss`, 
 
 Change requests can be canceled before the commit. In uncontrolled mode, the component changes the state only after the request is accepted; in controlled mode, it only notifies and waits for the new state from the consumer. The origin event serves inspection/cancellation in the binding and has no common type across frameworks.
 
-| Common concept                  | React binding, by convention | Angular binding, by convention                   |
-| ------------------------------- | ---------------------------- | ------------------------------------------------ |
-| current state + request         | `value` + `onValueChange`    | `[value]` + `(valueChange)` or forms integration |
-| uncontrolled initial value      | `defaultValue`               | initial value input + internal state             |
-| accessible name and description | ARIA props/label             | host attributes, label and ID relations          |
-| origin event                    | optional DOM/SyntheticEvent  | optional DOM Event on the output                 |
+| Common concept                  | React binding, by convention | Angular binding, by convention                 |
+| ------------------------------- | ---------------------------- | ---------------------------------------------- |
+| current state + request         | `value` + `onValueChange`    | `[(value)]` + `(valueChangeRequest)`, or forms |
+| uncontrolled initial value      | `defaultValue`               | initial value input + internal state           |
+| accessible name and description | ARIA props/label             | host attributes, label and ID relations        |
+| origin event                    | optional DOM/SyntheticEvent  | optional DOM Event on the output               |
 
 The names in the last two columns belong to the bindings; they are not requirements of the behavior layer.
 

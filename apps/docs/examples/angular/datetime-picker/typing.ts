@@ -27,7 +27,7 @@ const REASONS: Record<string, string> = {
         slDateTimePicker
         [defaultValue]="received"
         [referenceDateTime]="received"
-        (valueChange)="record($event)"
+        (valueChangeRequest)="record($event)"
       ></div>
       <span slFieldDescription>{{ change() }}</span>
     </div>

@@ -17,12 +17,7 @@ const words = createDateTimeFormat({ locale: 'en-US' });
   template: `
     <div slField>
       <label slFieldLabel>Courier collection</label>
-      <div
-        slDateTimePicker
-        [referenceDateTime]="endOfShift"
-        [value]="collection()"
-        (valueChange)="collection.set($event.value)"
-      ></div>
+      <div slDateTimePicker [referenceDateTime]="endOfShift" [(value)]="collection"></div>
       <span slFieldDescription>{{ summary() }}</span>
     </div>
   `,

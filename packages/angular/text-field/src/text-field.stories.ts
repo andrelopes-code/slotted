@@ -455,7 +455,7 @@ export const Loading: Story = {
              </div>
              <span slFieldDescription>We check whether the name is available as you type.</span>
            </div>
-           <span slSwitch [checked]="checking" (checkedChange)="checking = $event.value">Checking</span>
+           <span slSwitch [(checked)]="checking">Checking</span>
          </div>`,
         'block',
       ) +
@@ -490,7 +490,7 @@ export const Mask: Story = {
         `<div slField [invalid]="cpf.length === 11 && !isValidCpf(cpf)">
            <label slFieldLabel>CPF</label>
            <div slTextField mono>
-             <input slTextFieldInput [mask]="cpfMask" maskGuide [value]="cpf" (valueChange)="cpf = $event.value" />
+             <input slTextFieldInput [mask]="cpfMask" maskGuide [(value)]="cpf" />
            </div>
            <span slFieldDescription>11 digits, as 000.000.000-00. The model holds {{ cpf || 'nothing' }}.</span>
          </div>`,

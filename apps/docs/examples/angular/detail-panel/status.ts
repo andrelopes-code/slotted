@@ -58,12 +58,7 @@ const MESSAGES = {
   ],
   template: `
     <div slStack [gap]="5">
-      <div
-        slSegmentedControl
-        aria-label="Record status"
-        [value]="status()"
-        (valueChange)="change($event)"
-      >
+      <div slSegmentedControl aria-label="Record status" [(value)]="status">
         <label slSegment value="ready">Ready</label>
         <label slSegment value="not-found">Not found</label>
         <label slSegment value="error">Error</label>
@@ -100,8 +95,4 @@ export class DetailPanelStatusExample {
   protected readonly status = signal<'ready' | 'not-found' | 'error'>('not-found');
   protected readonly failure = computed(() => (this.status() === 'error' ? 'error' : 'not-found'));
   protected readonly message = computed(() => MESSAGES[this.failure()]);
-
-  protected change(request: { value: string | undefined }) {
-    this.status.set(request.value as 'ready' | 'not-found' | 'error');
-  }
 }

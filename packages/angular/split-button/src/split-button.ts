@@ -5,11 +5,10 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
-  signal,
   ViewEncapsulation,
 } from '@angular/core';
-import type { WritableSignal } from '@angular/core';
 import { BUTTON_DEFAULTS_TOKEN } from '@slotted/angular/button';
 import type {
   ButtonDefaults,
@@ -97,7 +96,7 @@ function provideHalvesPaint() {
     '[attr.data-loading]': 'loading() ? "" : null',
   },
 })
-export class SlSplitButton {
+export class SlSplitButton<V extends string = string> {
   readonly size = input<ButtonSize | undefined>(undefined);
   readonly tone = input<ButtonTone | undefined>(undefined);
   readonly variant = input<ButtonVariant | undefined>(undefined);
@@ -120,14 +119,12 @@ export class SlSplitButton {
   readonly remember = input(false, { transform: booleanAttribute });
 
   /** The remembered value. Present at all puts it in controlled mode. */
-  readonly value = input<string | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   /** The value an uncontrolled split button remembers first, read once. */
   readonly defaultValue = input<string | undefined>(undefined);
-  /**
-   * One output for one transition, carrying the value, the value it
-   * replaces, the reason, the originating event and `cancel()`.
-   */
-  readonly valueChange = output<ChangeRequest<string>>();
+  readonly valueChange = output<V>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
 
   private readonly defaults = injectSplitButtonDefaults();
   private readonly inherited = inject(BUTTON_DEFAULTS_TOKEN, { skipSelf: true });
@@ -141,7 +138,10 @@ export class SlSplitButton {
     this.writtenRole() === '' ? null : (this.writtenRole() ?? 'group'),
   );
 
-  private readonly own: WritableSignal<string | undefined> = signal(undefined);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): string | undefined => undefined,
+  });
 
   /* Resolution: the input, the family's defaults, `button`'s defaults, then
      the contract's. */
@@ -164,7 +164,8 @@ export class SlSplitButton {
     const state = createControllable<string>({
       controlled: this.value(),
       initial: this.resolvedValue() ?? '',
-      onRequest: (request) => this.valueChange.emit(request),
+      onRequest: (request) => this.valueChangeRequest.emit(request),
+      onChange: (value) => this.valueChange.emit(value as V),
     });
     const accepted = state.request(next, reason, source);
     if (accepted) this.own.set(next);

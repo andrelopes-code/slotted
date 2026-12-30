@@ -1,9 +1,12 @@
-import { computed, linkedSignal, signal } from '@angular/core';
+import { computed, linkedSignal } from '@angular/core';
 import type { Signal, WritableSignal } from '@angular/core';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 
-/** The value of a picker, owned by the consumer or by the picker. */
+/**
+ * The value of a picker, owned by the consumer or by the picker. What the
+ * picker held alone goes when the consumer takes its value back.
+ */
 export class PickerValue<V> {
   private readonly own: WritableSignal<V>;
   private initial: V;
@@ -15,9 +18,11 @@ export class PickerValue<V> {
     empty: V,
     private readonly equals: (a: V, b: V) => boolean,
     private readonly requested: (request: ChangeRequest<V>) => void,
+    /** The value of a request nobody refused. */
+    private readonly changed: (value: V) => void,
   ) {
     this.initial = empty;
-    this.own = signal(empty);
+    this.own = linkedSignal({ source: value, computation: () => empty });
     this.held = computed(() => {
       const value = this.value();
 
@@ -42,6 +47,7 @@ export class PickerValue<V> {
       initial: this.held(),
       equals: this.equals,
       onRequest: (request) => this.requested(request),
+      onChange: (value) => this.changed(value),
     });
     const moved = state.request(next, reason, source);
     if (moved) this.own.set(next);

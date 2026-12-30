@@ -22,11 +22,7 @@ const FIRST: ToastMessage<ToastContent> = {
   template: `
     <div slStack align="start" [gap]="3">
       <div style="block-size: 9rem; inline-size: 100%; position: relative">
-        <sl-toast-region
-          attach="inline"
-          [toasts]="toasts()"
-          (toastsChange)="toasts.set($event.value)"
-        />
+        <sl-toast-region attach="inline" [(toasts)]="toasts" />
       </div>
       <button
         slButton

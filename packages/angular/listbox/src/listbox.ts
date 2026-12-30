@@ -11,6 +11,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -276,11 +277,13 @@ function sameKeys(a: readonly string[], b: readonly string[]) {
     '(scroll)': 'readViewport()',
   },
 })
-export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext, Validator {
+export class SlListbox<V extends ListboxValue = ListboxValue>
+  implements ControlValueAccessor, OnInit, SlListboxContext, Validator
+{
   /* ── Inputs ───────────────────────────────────────────────────────── */
 
   /** Present means the consumer owns the choice, for the life of the component. */
-  readonly value = input<ListboxValue | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   /** What an uncontrolled listbox starts from, read once. */
   readonly defaultValue = input<ListboxValue | undefined>(undefined);
   /** Present means the consumer owns which option the keyboard is on. */
@@ -376,10 +379,12 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
 
   /* ── Outputs ──────────────────────────────────────────────────────── */
 
-  /** Emitted before the selection moves, with the request that carries the reason. */
-  readonly valueChange = output<ListboxChangeRequest>();
-  /** Emitted before the option the keyboard is on moves. */
-  readonly activeKeyChange = output<ListboxActiveRequest>();
+  readonly valueChange = output<V>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ListboxChangeRequest>();
+  readonly activeKeyChange = output<string | null>();
+  /** Asked before the option the keyboard is on moves. Can be cancelled. */
+  readonly activeKeyChangeRequest = output<ListboxActiveRequest>();
   /** Asked when the rendered window reaches the end of what has been loaded. */
   readonly loadMore = output<void>();
 
@@ -403,9 +408,18 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
     read: TemplateRef,
   });
 
-  private readonly ownKeys = signal<readonly string[]>([]);
-  private readonly ownActive = signal<string | null>(null);
-  private readonly formKeys = signal<readonly string[] | null>(null);
+  private readonly ownKeys = linkedSignal({
+    source: this.value,
+    computation: (): readonly string[] => [],
+  });
+  private readonly ownActive = linkedSignal({
+    source: this.activeKey,
+    computation: (): string | null => null,
+  });
+  private readonly formKeys = linkedSignal({
+    source: this.value,
+    computation: (): readonly string[] | null => null,
+  });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   private readonly anchor = signal<string | undefined>(undefined);
   private typeaheadHandle: TypeaheadHandle | null = null;
@@ -728,9 +742,10 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
       ...(controlled === undefined ? {} : { controlled }),
       initial: this.active(),
       onRequest: (request) => {
-        this.activeKeyChange.emit(request);
+        this.activeKeyChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.activeKeyChange.emit(value),
     });
     const moved = state.request(key, reason, source);
     if (cancelled) return;
@@ -774,7 +789,7 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
         /* The request the consumer sees carries the shape the consumer gave:
            one key in single selection, the set in multiple. The reducer works in
            arrays throughout, and this is the one place the two meet. */
-        this.valueChange.emit({
+        this.valueChangeRequest.emit({
           value: outward(request.value),
           previous: outward(request.previous),
           reason: request.reason,
@@ -786,6 +801,7 @@ export class SlListbox implements ControlValueAccessor, OnInit, SlListboxContext
         });
         cancelled = request.cancelled;
       },
+      onChange: (keys) => this.valueChange.emit(outward(keys) as V),
     });
     const moved = state.request(result.selected, reason, source);
     if (cancelled) return;

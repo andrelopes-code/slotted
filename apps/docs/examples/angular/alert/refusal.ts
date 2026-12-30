@@ -8,14 +8,12 @@ import { SlSwitch } from '@slotted/angular/switch';
   imports: [SlAlert, SlAlertContent, SlAlertDescription, SlAlertTitle, SlStack, SlSwitch],
   template: `
     <div slStack [gap]="4">
-      <span slSwitch [checked]="reviewed()" (checkedChange)="reviewed.set($event.value)">
-        I reviewed the 12 price changes
-      </span>
+      <span slSwitch [(checked)]="reviewed"> I reviewed the 12 price changes </span>
       <section
         slAlert
         dismissible
         tone="warning"
-        (openChange)="reviewed() ? null : $event.cancel()"
+        (openChangeRequest)="reviewed() ? null : $event.cancel()"
       >
         <div slAlertContent>
           <div slAlertTitle>12 price changes are waiting for approval</div>

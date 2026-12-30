@@ -48,7 +48,7 @@ import { SlText } from '@slotted/angular/typography';
                 slRadioGroup
                 aria-label="Picker"
                 [value]="picker()"
-                (valueChange)="choose($event.value)"
+                (valueChange)="choose($event)"
               >
                 @for (name of pickers; track name) {
                   <div slRadio [value]="name">{{ name }}</div>

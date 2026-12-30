@@ -11,13 +11,7 @@ import { SlText } from '@slotted/angular/typography';
   template: `
     <div slStack [gap]="2">
       <div slInline align="center" [gap]="2">
-        <button
-          slToggleButton
-          [pressed]="autoRefresh()"
-          (pressedChange)="autoRefresh.set($event.value)"
-        >
-          Auto-refresh
-        </button>
+        <button slToggleButton [(pressed)]="autoRefresh">Auto-refresh</button>
         <button slToggleButton defaultPressed>
           <span slButtonStart><svg slGlyph name="pin"></svg></span>
           Pin to dashboard

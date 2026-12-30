@@ -12,12 +12,7 @@ import { phoneBrMask } from '@slotted/core/mask';
       <div slField>
         <label slFieldLabel>Warehouse phone</label>
         <div slTextField mono>
-          <input
-            slTextFieldInput
-            [mask]="phoneBrMask"
-            [value]="raw()"
-            (valueChange)="raw.set($event.value)"
-          />
+          <input slTextFieldInput [mask]="phoneBrMask" [(value)]="raw" />
         </div>
         <span slFieldDescription>The model holds {{ raw() || 'nothing' }}.</span>
       </div>
@@ -28,8 +23,7 @@ import { phoneBrMask } from '@slotted/core/mask';
             slTextFieldInput
             maskValue="formatted"
             [mask]="phoneBrMask"
-            [value]="formatted()"
-            (valueChange)="formatted.set($event.value)"
+            [(value)]="formatted"
           />
         </div>
         <span slFieldDescription>The model holds {{ formatted() || 'nothing' }}.</span>

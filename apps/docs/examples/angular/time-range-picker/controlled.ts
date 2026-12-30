@@ -26,13 +26,10 @@ import { plainTime, toISOTime } from '@slotted/core/date';
           slTimeRangePicker
           clearable
           [hourCycle]="24"
-          [open]="open()"
-          [position]="position()"
+          [(open)]="open"
+          [(position)]="position"
           [referenceTime]="now"
-          [value]="run()"
-          (openChange)="open.set($event.value)"
-          (positionChange)="position.set($event.value)"
-          (valueChange)="run.set($event.value)"
+          [(value)]="run"
         ></div>
         <span slFieldDescription>{{ describe(run()) }} Editing the {{ position() }}.</span>
       </div>

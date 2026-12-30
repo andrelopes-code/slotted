@@ -107,7 +107,7 @@ describe('SlToggleGroup', () => {
 
   it('says why the value moved, and lets a consumer refuse it', () => {
     const fixture = renderTemplate(
-      `<div slToggleGroup [defaultValue]="['day']" (valueChange)="record($event)">${RANGE}</div>`,
+      `<div slToggleGroup [defaultValue]="['day']" (valueChangeRequest)="record($event)">${RANGE}</div>`,
     );
 
     click(items(fixture)[1] as HTMLElement, 1);
@@ -127,7 +127,7 @@ describe('SlToggleGroup', () => {
 
   it('asks and waits while a consumer owns the value', () => {
     const fixture = renderTemplate(
-      `<div slToggleGroup [value]="['day']" (valueChange)="record($event)">${RANGE}</div>`,
+      `<div slToggleGroup [value]="['day']" (valueChangeRequest)="record($event)">${RANGE}</div>`,
     );
 
     click(items(fixture)[1] as HTMLElement);

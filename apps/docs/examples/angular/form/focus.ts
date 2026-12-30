@@ -25,12 +25,7 @@ import { SlText } from '@slotted/angular/typography';
   ],
   template: `
     <div slStack [gap]="5">
-      <div
-        slSegmentedControl
-        aria-label="Focus after a failed submit"
-        [value]="errorFocus()"
-        (valueChange)="change($event)"
-      >
+      <div slSegmentedControl aria-label="Focus after a failed submit" [(value)]="errorFocus">
         <label slSegment value="summary">summary</label>
         <label slSegment value="control">control</label>
         <label slSegment value="none">none</label>
@@ -57,8 +52,4 @@ import { SlText } from '@slotted/angular/typography';
 export class FormFocus {
   protected readonly errorFocus = signal<FormErrorFocus>('summary');
   protected readonly created = signal(false);
-
-  protected change(request: { value: string | undefined }) {
-    this.errorFocus.set((request.value ?? 'summary') as FormErrorFocus);
-  }
 }

@@ -151,7 +151,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Refusing a move by cancelling the request',
       source:
-        '<div slStepper linear (stepChange)="onStepChange($event)">\n  <ol slStepperList>\n    …\n  </ol>\n</div>',
+        '<div slStepper linear (stepChangeRequest)="onStepChange($event)">\n  <ol slStepperList>\n    …\n  </ol>\n</div>',
     }),
   },
   {
@@ -243,6 +243,11 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'stepChange',
+    payload: 'number',
+    when: 'The new step. Emitted after the request, unless a listener cancelled it. [(step)] binds to it.',
+  },
+  {
+    name: 'stepChangeRequest',
     payload: 'ChangeRequest<number>',
     when: 'Before the step moves. The request carries the value it replaces, the reason — pointer, keyboard or programmatic — and the originating event. Calling request.cancel() commits nothing, which is how a consumer refuses a move and the reason the stepper has no isStepValid and no onStepInvalid.',
   },

@@ -11,6 +11,7 @@ import {
   inject,
   input,
   Injector,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -313,16 +314,16 @@ export class SlDescriptionListDescription {
   /** What an uncontrolled description starts from, read once. */
   readonly defaultRevealed = input(false, { transform: booleanAttribute });
 
-  /**
-   * Emitted before the value is revealed, carrying the value it replaces, the
-   * reason and the event it came from. It is not the second half of a two-way
-   * binding: one slot can carry none of those.
-   */
-  readonly revealedChange = output<ChangeRequest<boolean>>();
+  readonly revealedChange = output<boolean>();
+  /** Asked before the value shows or hides, with the reason and the event. Can be cancelled. */
+  readonly revealedChangeRequest = output<ChangeRequest<boolean>>();
   /** Emitted after a copy, whether or not the platform accepted it. */
   readonly copied$ = output<DescriptionListCopyRequest>({ alias: 'copied' });
 
-  private readonly own = signal(false);
+  private readonly own = linkedSignal({
+    source: this.revealedValue,
+    computation: (): boolean => false,
+  });
   private readonly done = signal(false);
   private readonly overflowing = signal(false);
   private readonly value = viewChild<ElementRef<HTMLElement>>('value');
@@ -398,7 +399,8 @@ export class SlDescriptionListDescription {
     const state = createControllable<boolean>({
       controlled: this.revealedValue(),
       initial: this.revealed(),
-      onRequest: (request) => this.revealedChange.emit(request),
+      onRequest: (request) => this.revealedChangeRequest.emit(request),
+      onChange: (value) => this.revealedChange.emit(value),
     });
     if (state.request(!this.revealed(), reason, event)) this.own.set(!this.own());
   }

@@ -121,7 +121,7 @@ describe('SlRadioGroup', () => {
 
   it('asks before it moves, and says whether the pointer or the keyboard asked', () => {
     const fixture = renderTemplate(
-      `<div slRadioGroup (valueChange)="requests.push($event)">${SET}</div>`,
+      `<div slRadioGroup (valueChangeRequest)="requests.push($event)">${SET}</div>`,
     );
 
     click(items(fixture)[1] as HTMLInputElement, 1);
@@ -144,7 +144,7 @@ describe('SlRadioGroup', () => {
 
   it('keeps the value a controlled group was given until the consumer moves it', () => {
     const fixture = renderTemplate(
-      `<div slRadioGroup value="standard" (valueChange)="requests.push($event)">${SET}</div>`,
+      `<div slRadioGroup value="standard" (valueChangeRequest)="requests.push($event)">${SET}</div>`,
     );
 
     click(items(fixture)[1] as HTMLInputElement);
@@ -156,7 +156,7 @@ describe('SlRadioGroup', () => {
 
   it('commits nothing when the request is cancelled', () => {
     const fixture = renderTemplate(
-      `<div slRadioGroup (valueChange)="$event.cancel()">${SET}</div>`,
+      `<div slRadioGroup (valueChangeRequest)="$event.cancel()">${SET}</div>`,
     );
 
     click(items(fixture)[1] as HTMLInputElement);
@@ -166,7 +166,7 @@ describe('SlRadioGroup', () => {
 
   it('emits nothing when the item asked for is already the chosen one', () => {
     const fixture = renderTemplate(
-      `<div slRadioGroup defaultValue="standard" (valueChange)="requests.push($event)">
+      `<div slRadioGroup defaultValue="standard" (valueChangeRequest)="requests.push($event)">
          ${SET}
        </div>`,
     );
@@ -185,7 +185,7 @@ describe('SlRadioGroup', () => {
 
   it('refuses every change while it is read-only, and stays reachable', () => {
     const fixture = renderTemplate(
-      `<div slRadioGroup readOnly defaultValue="standard" (valueChange)="requests.push($event)">
+      `<div slRadioGroup readOnly defaultValue="standard" (valueChangeRequest)="requests.push($event)">
          ${SET}
        </div>`,
     );
@@ -252,7 +252,7 @@ describe('SlRadioGroup', () => {
     const readOnly = renderTemplate(
       `<fieldset slFieldGroup readOnly>
          <legend slFieldGroupLegend>Envio</legend>
-         <div slRadioGroup defaultValue="standard" (valueChange)="requests.push($event)">${SET}</div>
+         <div slRadioGroup defaultValue="standard" (valueChangeRequest)="requests.push($event)">${SET}</div>
        </fieldset>`,
     );
 

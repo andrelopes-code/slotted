@@ -336,7 +336,7 @@ const pressReason = (event: MouseEvent) => (event.detail === 0 ? 'keyboard' : 'p
               fullWidth
               [attr.aria-label]="t('views')"
               [value]="currentView()"
-              (valueChange)="onViewRequest($event)"
+              (valueChangeRequest)="onViewRequest($event)"
             >
               @for (name of views(); track name) {
                 <label slSegment [value]="name">{{ viewLabel(name) }}</label>

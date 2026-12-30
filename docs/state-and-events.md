@@ -96,9 +96,15 @@ to decide and nothing to cancel.
 | Concept            | React                         | Angular                                   |
 | ------------------ | ----------------------------- | ----------------------------------------- |
 | current value      | `value`                       | `[value]`                                 |
-| requested change   | `onValueChange(value, event)` | `(valueChange)`                           |
+| requested change   | `onValueChange(value, event)` | `(valueChangeRequest)`                    |
+| accepted value     | `onValueChange(value, event)` | `(valueChange)`, and so `[(value)]`       |
 | uncontrolled start | `defaultValue`                | initial input plus internal state         |
 | forms              | native props                  | `ControlValueAccessor` for Reactive Forms |
+
+Angular pairs `[value]` with `(valueChange)` for `[(value)]` and writes what the
+output emits, so `(valueChange)` emits the plain value, after the request and
+only when nobody cancelled it. `specs/angular-two-way.test.mjs` refuses a
+request there.
 
 The names belong to the bindings. The behavior belongs to the contract, and
 the contract is what the tests hold.

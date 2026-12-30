@@ -55,7 +55,7 @@ describe('SlTextField mask', () => {
 
   it('requests the value as it reads under maskValue formatted', async () => {
     const fixture = renderTemplate(
-      `<div slTextField><input slTextFieldInput aria-label="CPF" [mask]="cpfMask" maskValue="formatted" (valueChange)="requests.push($event)" /></div>`,
+      `<div slTextField><input slTextFieldInput aria-label="CPF" [mask]="cpfMask" maskValue="formatted" (valueChangeRequest)="requests.push($event)" /></div>`,
     );
     await fixture.whenStable();
 

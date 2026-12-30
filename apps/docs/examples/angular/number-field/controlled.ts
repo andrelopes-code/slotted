@@ -21,8 +21,7 @@ const USD = new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' 
             step="500"
             stepFrom="5000"
             [format]="{ currency: 'USD', style: 'currency' }"
-            [value]="limit()"
-            (valueChange)="limit.set($event.value)"
+            [(value)]="limit"
           />
         </div>
       </div>

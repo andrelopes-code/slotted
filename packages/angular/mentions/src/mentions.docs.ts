@@ -190,7 +190,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'The value and who it notifies',
       source:
-        '<sl-mentions [sources]="sources" [value]="value()" (valueChange)="value.set($event.value)">\n  <textarea slTextarea rows="3"></textarea>\n</sl-mentions>',
+        '<sl-mentions [sources]="sources" [(value)]="value">\n  <textarea slTextarea rows="3"></textarea>\n</sl-mentions>',
     }),
   },
   {
@@ -254,6 +254,13 @@ export const ANGULAR_MENTIONS_DOCS = {
       ['defaultValue', 'string', '—', 'SlMentions', 'The value an uncontrolled field starts from.'],
       [
         'valueChange',
+        'string',
+        '—',
+        'SlMentions',
+        'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+      ],
+      [
+        'valueChangeRequest',
         'ChangeRequest<string>',
         '—',
         'SlMentions',

@@ -197,7 +197,7 @@ describe('the keyboard the grid pattern lists', () => {
 
   it('selects with Enter', () => {
     const fixture = renderTemplate(
-      `<div slCalendar locale="pt-BR" [defaultFocusedDate]="ninth" (valueChange)="onValue($event)"></div>`,
+      `<div slCalendar locale="pt-BR" [defaultFocusedDate]="ninth" (valueChangeRequest)="onValue($event)"></div>`,
     );
 
     press(fixture, 'Enter');
@@ -227,7 +227,7 @@ describe('what a cell says', () => {
          locale="pt-BR"
          [defaultFocusedDate]="ninth"
          [isDateUnavailable]="refuseTenth"
-         (valueChange)="onValue($event)"
+         (valueChangeRequest)="onValue($event)"
        ></div>`,
     );
 
@@ -249,7 +249,7 @@ describe('what a cell says', () => {
          locale="pt-BR"
          [defaultFocusedDate]="ninth"
          [min]="fifteenth"
-         (valueChange)="onValue($event)"
+         (valueChangeRequest)="onValue($event)"
        ></div>`,
     );
 
@@ -301,7 +301,7 @@ describe('what a cell says', () => {
 describe('the three selection modes', () => {
   it('takes one date', () => {
     const fixture = renderTemplate(
-      `<div slCalendar locale="pt-BR" [defaultFocusedDate]="ninth" (valueChange)="onValue($event)"></div>`,
+      `<div slCalendar locale="pt-BR" [defaultFocusedDate]="ninth" (valueChangeRequest)="onValue($event)"></div>`,
     );
 
     click(fixture, dayFor(fixture, 10));
@@ -319,7 +319,7 @@ describe('the three selection modes', () => {
          locale="pt-BR"
          selectionMode="range"
          [defaultFocusedDate]="ninth"
-         (valueChange)="onValue($event)"
+         (valueChangeRequest)="onValue($event)"
        ></div>`,
     );
 
@@ -431,7 +431,7 @@ describe('the three selection modes', () => {
          locale="pt-BR"
          selectionMode="multiple"
          [defaultFocusedDate]="ninth"
-         (valueChange)="onValue($event)"
+         (valueChangeRequest)="onValue($event)"
        ></div>`,
     );
 
@@ -645,7 +645,7 @@ describe('the composition surface', () => {
          slCalendar
          locale="pt-BR"
          [defaultFocusedDate]="ninth"
-         (focusedDateChange)="onFocused($event)"
+         (focusedDateChangeRequest)="onFocused($event)"
        ></div>`,
     );
 
@@ -672,7 +672,7 @@ describe('the composition surface', () => {
          locale="pt-BR"
          readOnly
          [defaultFocusedDate]="ninth"
-         (valueChange)="onValue($event)"
+         (valueChangeRequest)="onValue($event)"
        ></div>`,
     );
 
@@ -697,7 +697,7 @@ describe('a focused date the consumer owns', () => {
    */
   it('keeps focus on the grid when a key moves it onto another month', async () => {
     const fixture = renderTemplate(
-      `<div slCalendar locale="en-US" [focusedDate]="owned()" (focusedDateChange)="owned.set($event.value)"></div>`,
+      `<div slCalendar locale="en-US" [focusedDate]="owned()" (focusedDateChange)="owned.set($event)"></div>`,
     );
     const start = fixture.nativeElement.querySelector(
       '[data-part="day"][tabindex="0"]',
@@ -816,7 +816,7 @@ describe('a filled month of records', () => {
       [header]="false"
       [isDateInert]="inert"
       [isDateUnavailable]="inert"
-      (valueChange)="chosen.push($event.value)"
+      (valueChange)="chosen.push($event)"
     >
       <ng-template slCalendarDayTooltip let-date>{{ date.day }}</ng-template>
     </div>`,
@@ -962,7 +962,7 @@ describe('a week chosen whole', () => {
 
   it('writes the seven days of a week from its number', () => {
     const fixture = renderTemplate(
-      `<div slCalendar locale="en-US" selectionMode="range" weekNumbers [defaultFocusedDate]="ninth" (valueChange)="onValue($event)"></div>`,
+      `<div slCalendar locale="en-US" selectionMode="range" weekNumbers [defaultFocusedDate]="ninth" (valueChangeRequest)="onValue($event)"></div>`,
     );
 
     click(fixture, week(fixture, 37)!);
@@ -1041,7 +1041,7 @@ describe('periods', () => {
   it('chooses the week a pressed week number names, starting where the locale starts it', () => {
     const fixture = renderTemplate(
       `<div slCalendar aria-label="Week" granularity="week" locale="de-DE"
-         [defaultFocusedDate]="{ year: 2026, month: 12, day: 3 }" (valueChange)="onValue($event)"></div>`,
+         [defaultFocusedDate]="{ year: 2026, month: 12, day: 3 }" (valueChangeRequest)="onValue($event)"></div>`,
     );
 
     click(fixture, button(fixture, /^(Woche|Week) 49/));
@@ -1062,7 +1062,7 @@ describe('periods', () => {
   it('opens on the quarters and chooses one with the keyboard', () => {
     const fixture = renderTemplate(
       `<div slCalendar aria-label="Quarter" granularity="quarter" locale="en-US"
-         [defaultFocusedDate]="{ year: 2026, month: 4, day: 1 }" (valueChange)="onValue($event)"></div>`,
+         [defaultFocusedDate]="{ year: 2026, month: 4, day: 1 }" (valueChangeRequest)="onValue($event)"></div>`,
     );
     const second = button(fixture, /^Q2 2026, Apr – Jun$/);
 
@@ -1086,7 +1086,7 @@ describe('periods', () => {
   it('chooses a year in the years, and goes no lower', () => {
     const fixture = renderTemplate(
       `<div slCalendar aria-label="Year" granularity="year" locale="en-US"
-         [defaultFocusedDate]="{ year: 2026, month: 1, day: 1 }" (valueChange)="onValue($event)"></div>`,
+         [defaultFocusedDate]="{ year: 2026, month: 1, day: 1 }" (valueChangeRequest)="onValue($event)"></div>`,
     );
 
     click(fixture, button(fixture, /^2027$/));
@@ -1098,7 +1098,7 @@ describe('periods', () => {
   it('draws a run of quarters across the turn of the year', () => {
     const fixture = renderTemplate(
       `<div slCalendar aria-label="Quarters" granularity="quarter" locale="en-US" selectionMode="range"
-         [defaultFocusedDate]="{ year: 2026, month: 7, day: 1 }" (valueChange)="onValue($event)"></div>`,
+         [defaultFocusedDate]="{ year: 2026, month: 7, day: 1 }" (valueChangeRequest)="onValue($event)"></div>`,
     );
 
     click(fixture, button(fixture, /^Q3 2026/));
@@ -1115,7 +1115,7 @@ describe('periods', () => {
   it('runs whole weeks from the first press to the second', () => {
     const fixture = renderTemplate(
       `<div slCalendar aria-label="Weeks" granularity="week" locale="en-US" selectionMode="range"
-         [defaultFocusedDate]="{ year: 2026, month: 12, day: 1 }" (valueChange)="onValue($event)"></div>`,
+         [defaultFocusedDate]="{ year: 2026, month: 12, day: 1 }" (valueChangeRequest)="onValue($event)"></div>`,
     );
 
     click(fixture, button(fixture, /^Week 49/));

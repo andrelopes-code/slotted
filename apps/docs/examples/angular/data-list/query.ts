@@ -99,7 +99,7 @@ const EMPTY_QUERY: GridQuery = { sort: [], filter: null, search: '', page: null,
       <div slField>
         <label slFieldLabel>Search accounts</label>
         <div slTextField>
-          <input slTextFieldInput [value]="query().search" (valueChange)="search($event.value)" />
+          <input slTextFieldInput [value]="query().search" (valueChange)="search($event)" />
         </div>
       </div>
       <sl-data-list

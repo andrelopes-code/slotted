@@ -78,7 +78,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button[slPromptComposerDictate]',
     required: false,
     purpose:
-      'The microphone: dictation through the platform’s SpeechRecognition, in the lang input or the nearest lang attribute. Each final phrase is written at the end of the value through (valueChange) with reason "dictation"; the button is aria-pressed while the engine listens, a second press stops it, and “Listening” is announced as it starts. Without a recognition engine the button is hidden.',
+      'The microphone: dictation through the platform’s SpeechRecognition, in the lang input or the nearest lang attribute. Each final phrase is written at the end of the value through (valueChangeRequest) with reason "dictation"; the button is aria-pressed while the engine listens, a second press stops it, and “Listening” is announced as it starts. Without a recognition engine the button is hidden.',
   },
   {
     part: 'submit',
@@ -294,6 +294,11 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: '(valueChange)',
+    payload: 'string',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest)',
     payload: 'ChangeRequest<string>',
     when: 'On slPromptComposerInput, before the value moves: reason "keyboard" for an edit, "dictation" for a phrase slPromptComposerDictate wrote, "submit" for the clearing after an accepted send. cancel() refuses the move.',
   },

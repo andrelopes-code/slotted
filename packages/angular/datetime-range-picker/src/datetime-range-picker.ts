@@ -10,6 +10,7 @@ import {
   ElementRef,
   forwardRef,
   inject,
+  linkedSignal,
   Injector,
   input,
   numberAttribute,
@@ -282,7 +283,7 @@ function optionalNumber(value: unknown): number | undefined {
                   [isTimeUnavailable]="isTimeUnavailable()"
                   [readOnly]="!editable()"
                   [value]="moments().start"
-                  (valueChange)="type('start', $event.value, $event.source)"
+                  (valueChangeRequest)="type('start', $event.value, $event.source)"
                 ></div>
               } @else {
                 <button
@@ -335,7 +336,7 @@ function optionalNumber(value: unknown): number | undefined {
                   [isTimeUnavailable]="isTimeUnavailable()"
                   [readOnly]="!editable()"
                   [value]="moments().end"
-                  (valueChange)="type('end', $event.value, $event.source)"
+                  (valueChangeRequest)="type('end', $event.value, $event.source)"
                 ></div>
               } @else {
                 <button
@@ -377,11 +378,11 @@ function optionalNumber(value: unknown): number | undefined {
               [readOnly]="!editable()"
               [value]="calendarValue()"
               [view]="view()"
-              (focusedDateChange)="focused.set($event.value)"
+              (focusedDateChange)="focused.set($event)"
               (pageChange)="page.set($event)"
               (viewChange)="view.set($event)"
               (previewChange)="preview.set($event)"
-              (valueChange)="takeDays($event)"
+              (valueChangeRequest)="takeDays($event)"
             ></div>
           </div>
 
@@ -403,7 +404,7 @@ function optionalNumber(value: unknown): number | undefined {
               [step]="resolvedStep()"
               [value]="draft().start.time"
               (focusin)="enter('start', 'keyboard')"
-              (valueChange)="takeTime('start', $event)"
+              (valueChangeRequest)="takeTime('start', $event)"
             >
               @if (slot(); as slot) {
                 <ng-template slClockSlot let-time let-state="state">
@@ -436,7 +437,7 @@ function optionalNumber(value: unknown): number | undefined {
               [step]="resolvedStep()"
               [value]="draft().end.time"
               (focusin)="enter('end', 'keyboard')"
-              (valueChange)="takeTime('end', $event)"
+              (valueChangeRequest)="takeTime('end', $event)"
             >
               @if (slot(); as slot) {
                 <ng-template slClockSlot let-time let-state="state">
@@ -614,9 +615,15 @@ export class SlDateTimeRangePicker implements ControlValueAccessor, Validator, O
   readonly startName = input<string | undefined>(undefined);
   readonly endName = input<string | undefined>(undefined);
 
-  readonly valueChange = output<ChangeRequest<DateTimeRange | null>>();
-  readonly openChange = output<ChangeRequest<boolean>>();
-  readonly positionChange = output<ChangeRequest<DateTimeRangePickerPosition>>();
+  readonly valueChange = output<DateTimeRange | null>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<DateTimeRange | null>>();
+  readonly openChange = output<boolean>();
+  /** Asked before it opens or closes, with the reason and the event. Can be cancelled. */
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
+  readonly positionChange = output<DateTimeRangePickerPosition>();
+  /** Asked before the end being chosen moves, with the reason and the event. Can be cancelled. */
+  readonly positionChangeRequest = output<ChangeRequest<DateTimeRangePickerPosition>>();
 
   /** What one whole time of `options` draws. The button around it is the clock's. */
   protected readonly slot = contentChild(SlClockSlot);
@@ -639,7 +646,10 @@ export class SlDateTimeRangePicker implements ControlValueAccessor, Validator, O
     time: { hour: 12, minute: 0, second: 0 },
   });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
-  private readonly ownPosition = signal<DateTimeRangePickerPosition>('start');
+  private readonly ownPosition = linkedSignal({
+    source: this.position,
+    computation: (): DateTimeRangePickerPosition => 'start',
+  });
   protected readonly focused = signal<PlainDate | undefined>(undefined);
   protected readonly page = signal<PlainYearMonth | null>(null);
   protected readonly preview = signal<PlainDate | null>(null);
@@ -705,7 +715,8 @@ export class SlDateTimeRangePicker implements ControlValueAccessor, Validator, O
     }),
     null,
     isSameDateTimeRange,
-    (request) => this.valueChange.emit(request),
+    (request) => this.valueChangeRequest.emit(request),
+    (value) => this.valueChange.emit(value),
   );
   protected readonly layer = new PickerLayer({
     focusPanel: (panel) => this.focusDay(panel),
@@ -717,7 +728,8 @@ export class SlDateTimeRangePicker implements ControlValueAccessor, Validator, O
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
     presentation: computed(() => this.presentation() ?? this.defaults.presentation),
-    requested: (request) => this.openChange.emit(request),
+    requested: (request) => this.openChangeRequest.emit(request),
+    changed: (value) => this.openChange.emit(value),
     root: this.element,
     trigger: () => this.trigger()?.nativeElement,
   });
@@ -1110,7 +1122,8 @@ export class SlDateTimeRangePicker implements ControlValueAccessor, Validator, O
     const state = createControllable<DateTimeRangePickerPosition>({
       controlled: this.position(),
       initial: this.currentPosition(),
-      onRequest: (request) => this.positionChange.emit(request),
+      onRequest: (request) => this.positionChangeRequest.emit(request),
+      onChange: (value) => this.positionChange.emit(value),
     });
     if (state.request(next, reason, source)) this.ownPosition.set(next);
   }

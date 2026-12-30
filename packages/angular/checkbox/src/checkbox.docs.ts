@@ -240,7 +240,7 @@ const scenes: ReferenceSceneMeta[] = [
       source: `<!-- Space and a pointer arrive as one click. A click synthesised by the
      keyboard reports no detail, which is how the reason is told apart
      without a key listener existing anywhere in the family. -->
-<div slCheckbox (checkedChange)="log($event.reason)">Marque com o teclado</div>`,
+<div slCheckbox (checkedChangeRequest)="log($event.reason)">Marque com o teclado</div>`,
     }),
   },
 ];
@@ -248,8 +248,13 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: '(checkedChange)',
+    payload: 'boolean',
+    when: 'The new state. Emitted after the request, unless a listener cancelled it. [(checked)] binds to it.',
+  },
+  {
+    name: '(checkedChangeRequest)',
     payload: 'ChangeRequest<boolean>',
-    when: 'Before the box moves. value is the new state and previous the state it replaces. reason is pointer or keyboard, read from the click’s detail, and source is the originating event. cancel() refuses the change before anything commits, including the platform’s own toggle. There is no [(checked)], because a two-way binding carries only the value.',
+    when: 'Before the box moves. value is the new state and previous the state it replaces. reason is pointer or keyboard, read from the click’s detail, and source is the originating event. cancel() refuses the change before anything commits, including the platform’s own toggle.',
   },
   {
     name: 'ControlValueAccessor',

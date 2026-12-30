@@ -102,7 +102,7 @@ export const Pressed: Story = {
         <button
           slToggleButton
           [pressed]="pinned"
-          (pressedChange)="pinned = $event.value; reason = $event.reason + ' → ' + $event.value"
+          (pressedChangeRequest)="pinned = $event.value; reason = $event.reason + ' → ' + $event.value"
         >${pin}Controlled</button>
       </div>
       <p>Last request: {{ reason }}</p>

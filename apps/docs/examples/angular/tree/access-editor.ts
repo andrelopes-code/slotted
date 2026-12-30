@@ -64,13 +64,7 @@ const SCOPES: Scope[] = [
         <span slTextFieldStart
           ><span slIcon><svg slGlyph name="search"></svg></span
         ></span>
-        <input
-          slTextFieldInput
-          type="search"
-          aria-label="Find a permission"
-          [value]="query()"
-          (valueChange)="query.set($event.value)"
-        />
+        <input slTextFieldInput type="search" aria-label="Find a permission" [(value)]="query" />
       </div>
       <div
         slTree

@@ -36,7 +36,7 @@ import { SlVisuallyHidden } from '@slotted/angular/visually-hidden';
             <span
               slCheckbox
               [checked]="picked().includes(stage.id)"
-              (checkedChange)="pick(stage.id, $event.value)"
+              (checkedChange)="pick(stage.id, $event)"
             >
               <span slVisuallyHidden>Select {{ stage.name }}</span>
             </span>

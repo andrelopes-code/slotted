@@ -286,6 +286,11 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'errorsChange',
+    payload: 'FormErrors',
+    when: 'The new error map. Emitted after the request, unless a listener cancelled it. [(errors)] binds to it.',
+  },
+  {
+    name: 'errorsChangeRequest',
     payload: 'ChangeRequest<FormErrors>',
     when: 'Before the error map moves. The request carries the new map, the map it replaces, the reason — "submit" for validation running, "keyboard" for a field changing and dropping its own error, "clear" for a reset, "programmatic" for validateNow() — the originating event, and cancel(). A request for the map the family already holds is not emitted.',
   },

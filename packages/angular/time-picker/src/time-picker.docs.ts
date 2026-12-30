@@ -305,7 +305,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'time-picker-angular-composition',
       label: 'Composition and escape hatches',
       language: 'angular',
-      source: `<div slTimePicker [value]="time()" (valueChange)="time.set($event.value)">
+      source: `<div slTimePicker [(value)]="time">
   <span slTimePickerFooter>Gate B</span>
 </div>`,
     }),
@@ -496,11 +496,21 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'PlainTime | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<PlainTime | null>',
     when: 'Before the value changes, and cancellable. Fires from a key in the field, from Apply and from Clear.',
   },
   {
     name: 'openChange',
+    payload: 'boolean',
+    when: 'Whether it is open now. Emitted after the request, unless a listener cancelled it. [(open)] binds to it.',
+  },
+  {
+    name: 'openChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the panel opens or closes, with the reason.',
   },

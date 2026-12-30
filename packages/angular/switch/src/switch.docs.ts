@@ -181,7 +181,7 @@ const scenes: ReferenceSceneMeta[] = [
   [checked]="on()"
   [loading]="saving()"
   [messages]="{ loading: 'Saving the preference' }"
-  (checkedChange)="save($event.value)"
+  (checkedChange)="save($event)"
 >
   Automatic sync
 </span>`,
@@ -246,7 +246,7 @@ new FormControl(false, Validators.requiredTrue);`,
       id: 'switch-angular-keyboard',
       language: 'angular',
       label: 'What the request says about how it was made',
-      source: `<span slSwitch (checkedChange)="onRequest($event)">Receive the invoice</span>
+      source: `<span slSwitch (checkedChangeRequest)="onRequest($event)">Receive the invoice</span>
 
 <!-- $event.reason is "pointer", "keyboard" or "programmatic",
      and $event.cancel() refuses the move before it commits. -->`,
@@ -257,8 +257,13 @@ new FormControl(false, Validators.requiredTrue);`,
 const events: EventRow[] = [
   {
     name: 'checkedChange',
+    payload: 'boolean',
+    when: 'The new state. Emitted after the request, unless a listener cancelled it. [(checked)] binds to it.',
+  },
+  {
+    name: 'checkedChangeRequest',
     payload: 'ChangeRequest<boolean>',
-    when: 'Before the switch moves. $event.value is the new state and $event.previous the state it replaces. $event.reason is "pointer" for a press, "keyboard" for Space or "programmatic" for toggle(). $event.source is the originating event, and $event.cancel() refuses the move before anything commits. There is no [(checked)] two-way binding, because it could carry none of these fields.',
+    when: 'Before the switch moves. $event.value is the new state and $event.previous the state it replaces. $event.reason is "pointer" for a press, "keyboard" for Space or "programmatic" for toggle(). $event.source is the originating event, and $event.cancel() refuses the move before anything commits.',
   },
   {
     name: 'ControlValueAccessor',
@@ -405,7 +410,7 @@ export const ANGULAR_SWITCH_DOCS = {
         "'slSwitch'",
         '—',
         'a template',
-        'Reaches the instance: inputElement for focus(), and toggle(), which clicks the control and emits checkedChange with the reason "programmatic".',
+        'Reaches the instance: inputElement for focus(), and toggle(), which clicks the control and emits checkedChangeRequest with the reason "programmatic".',
       ],
       [
         'provideSwitchDefaults()',

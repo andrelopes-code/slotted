@@ -10,7 +10,7 @@ import {
   selector: 'app-pagination-cursor',
   imports: [SlPagination, SlPaginationNext, SlPaginationPrevious, SlPaginationStatus],
   template: `
-    <nav slPagination aria-label="Shipments" [page]="page()" (pageChange)="page.set($event.value)">
+    <nav slPagination aria-label="Shipments" [(page)]="page">
       <button slPaginationPrevious type="button"></button>
       <p slPaginationStatus>Shipments, page {{ page() }}</p>
       <button slPaginationNext type="button"></button>

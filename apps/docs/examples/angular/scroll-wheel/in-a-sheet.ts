@@ -59,7 +59,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
                 loop
                 [options]="hours"
                 [value]="draft().hour"
-                (valueChange)="draft.set({ hour: $event.value, minute: draft().minute })"
+                (valueChange)="draft.set({ hour: $event, minute: draft().minute })"
               ></div>
               <span slScrollWheelSeparator>:</span>
               <div
@@ -68,7 +68,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
                 loop
                 [options]="minutes"
                 [value]="draft().minute"
-                (valueChange)="draft.set({ hour: draft().hour, minute: $event.value })"
+                (valueChange)="draft.set({ hour: draft().hour, minute: $event })"
               ></div>
             </div>
           </div>

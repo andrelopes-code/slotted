@@ -44,9 +44,7 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
         <div slCardHeader><h2 slHeading size="md">Warehouse dock</h2></div>
         <div slCardBody><p slText>Dock 3, 1200 Industrial Way, Reno.</p></div>
       </div>
-      <span slSwitch [checked]="dirty()" (checkedChange)="dirty.set($event.value)"
-        >Unsaved changes</span
-      >
+      <span slSwitch [(checked)]="dirty">Unsaved changes</span>
     </div>
     <footer slPageFooter [open]="dirty()">
       <button slButton variant="ghost" (click)="dirty.set(false)">Discard</button

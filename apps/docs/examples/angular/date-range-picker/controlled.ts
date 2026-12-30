@@ -30,7 +30,7 @@ const shift = (range: DateRange | null, months: number): DateRange => {
     <div slStack [gap]="4">
       <div slField>
         <label slFieldLabel>Statement period</label>
-        <div slDateRangePicker [value]="period()" (valueChange)="period.set($event.value)"></div>
+        <div slDateRangePicker [(value)]="period"></div>
         <span slFieldDescription>{{ summary() }}</span>
       </div>
       <div slInline [gap]="2">

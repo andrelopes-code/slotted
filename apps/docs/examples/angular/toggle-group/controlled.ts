@@ -15,7 +15,7 @@ const LIMIT = 3;
         aria-label="Visible columns"
         multiple
         [value]="columns()"
-        (valueChange)="change($event)"
+        (valueChangeRequest)="change($event)"
       >
         <button slToggleGroupItem value="sku">SKU</button>
         <button slToggleGroupItem value="quantity">Quantity</button>

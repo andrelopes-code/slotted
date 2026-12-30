@@ -15,21 +15,14 @@ const pad = (value: number) => String(value).padStart(2, '0');
   template: `
     <div slStack align="center" [gap]="3">
       <div slScrollWheel aria-label="Departure time">
-        <div
-          slScrollWheelColumn
-          aria-label="Hour"
-          [options]="hours"
-          [value]="hour()"
-          (valueChange)="hour.set($event.value)"
-        ></div>
+        <div slScrollWheelColumn aria-label="Hour" [options]="hours" [(value)]="hour"></div>
         <span slScrollWheelSeparator>:</span>
         <div
           slScrollWheelColumn
           aria-label="Minute"
           loop
           [options]="minutes"
-          [value]="minute()"
-          (valueChange)="minute.set($event.value)"
+          [(value)]="minute"
         ></div>
       </div>
       <span slText size="sm" tone="muted"

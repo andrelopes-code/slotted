@@ -4,8 +4,8 @@ import {
   computed,
   effect,
   input,
+  linkedSignal,
   output,
-  signal,
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
@@ -82,12 +82,16 @@ export class SlSensitive {
   readonly hideAfter = input<number | null | undefined>(undefined);
   readonly messages = input<PartialMessages<SensitiveMessages> | undefined>(undefined);
 
-  /** One output per request, with the reason: `pointer`, `keyboard` or `timeout`. */
-  readonly revealedChange = output<ChangeRequest<boolean>>();
+  readonly revealedChange = output<boolean>();
+  /** Asked before it shows or hides: `pointer`, `keyboard` or `timeout`. */
+  readonly revealedChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly defaults = injectSensitiveDefaults();
   private readonly privacy = injectSensitivePrivacy();
-  private readonly own = signal(false);
+  private readonly own = linkedSignal({
+    source: this.revealedValue,
+    computation: (): boolean => false,
+  });
 
   protected readonly t = injectMessages(sensitiveMessages, this.messages);
 
@@ -160,7 +164,8 @@ export class SlSensitive {
     const state = createControllable<boolean>({
       controlled: this.revealedValue(),
       initial: this.revealed(),
-      onRequest: (change) => this.revealedChange.emit(change),
+      onRequest: (change) => this.revealedChangeRequest.emit(change),
+      onChange: (value) => this.revealedChange.emit(value),
     });
 
     if (state.request(next, reason, source)) this.own.set(next);

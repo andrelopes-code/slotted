@@ -426,7 +426,7 @@ export const Composition: Story = {
       scene(
         'An owned value',
         'The picker asks.',
-        `<div slTimePicker [hourCycle]="24" [referenceTime]="tenTwenty" [value]="time()" (valueChange)="time.set($event.value)"><span slTimePickerFooter>Gate B</span></div>`,
+        `<div slTimePicker [hourCycle]="24" [referenceTime]="tenTwenty" [(value)]="time"><span slTimePickerFooter>Gate B</span></div>`,
       ) +
         scene(
           'A provider',

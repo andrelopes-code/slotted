@@ -236,7 +236,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'date-picker-angular-composition',
       label: 'Composition and escape hatches',
       language: 'angular',
-      source: `<div slDatePicker [value]="date()" (valueChange)="date.set($event.value)">
+      source: `<div slDatePicker [(value)]="date">
   <span slDatePickerFooter>Closed on Sundays</span>
 </div>`,
     }),
@@ -438,11 +438,21 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'CalendarValue',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<CalendarValue>',
     when: 'Before the value moves, and cancellable: from a key in the field, from a press, from Apply, from Clear.',
   },
   {
     name: 'openChange',
+    payload: 'boolean',
+    when: 'Whether it is open now. Emitted after the request, unless a listener cancelled it. [(open)] binds to it.',
+  },
+  {
+    name: 'openChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the panel opens or closes, with the reason.',
   },

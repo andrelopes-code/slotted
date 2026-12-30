@@ -140,13 +140,7 @@ function sortOrders(rows: readonly Order[], sort: TableSortDescriptor | null): r
             Print packing slips
           </button>
         </div>
-        <nav
-          slPagination
-          [count]="matching().length"
-          [page]="page()"
-          [pageSize]="pageSize"
-          (pageChange)="page.set($event.value)"
-        >
+        <nav slPagination [count]="matching().length" [(page)]="page" [pageSize]="pageSize">
           <button slPaginationPrevious type="button"></button>
           <sl-pagination-items></sl-pagination-items>
           <button slPaginationNext type="button"></button>

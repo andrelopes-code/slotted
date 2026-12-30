@@ -15,7 +15,7 @@ const STEPS = [
   imports: [SlStack, SlTab, SlTabList, SlTabPanel, SlTabs, SlText],
   template: `
     <div slStack [gap]="5">
-      <div slTabs defaultValue="picking" (valueChange)="report($event)">
+      <div slTabs defaultValue="picking" (valueChangeRequest)="report($event)">
         <div slTabList aria-label="Outbound shift">
           @for (step of steps; track step.value) {
             <div slTab [value]="step.value">{{ step.label }}</div>

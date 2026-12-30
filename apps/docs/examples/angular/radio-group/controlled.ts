@@ -20,7 +20,7 @@ const TOTALS: Record<string, string> = {
           slRadioGroup
           orientation="horizontal"
           [value]="currency()"
-          (valueChange)="currency.set($event.value ?? 'usd')"
+          (valueChange)="currency.set($event ?? 'usd')"
         >
           <div slRadio value="usd">USD</div>
           <div slRadio value="eur">EUR</div>

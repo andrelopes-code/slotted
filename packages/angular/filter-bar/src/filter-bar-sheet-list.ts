@@ -127,7 +127,7 @@ const PLACEHOLDERS = ['60%', '40%', '60%', '40%', '60%', '40%', '60%'];
                 [value]="query()"
                 [attr.aria-label]="searchLabel()"
                 [attr.placeholder]="searchLabel()"
-                (valueChange)="query.set($event.value)"
+                (valueChange)="query.set($event)"
               />
             </div>
           </div>

@@ -11,7 +11,7 @@ import { SlText } from '@slotted/angular/typography';
   template: `
     <div slStack [gap]="2">
       <div slInline>
-        <button slToggle (pressedChange)="reason.set($event.reason)">
+        <button slToggle (pressedChangeRequest)="reason.set($event.reason)">
           <span slToggleIcon><svg slGlyph name="rotate-cw"></svg></span>
           Auto-refresh
         </button>

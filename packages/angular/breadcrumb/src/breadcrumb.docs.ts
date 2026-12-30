@@ -111,7 +111,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Folding a seven-level trail',
       source:
-        '<nav slBreadcrumb [maxItems]="4" [itemsBeforeCollapse]="1" [itemsAfterCollapse]="2">\n  <ol slBreadcrumbList>\n    ...\n  </ol>\n</nav>\n\n<!-- Or hold the choice yourself, and persist it. -->\n<nav slBreadcrumb [expanded]="open()" (expandedChange)="open.set($event.value)">\n  <ol slBreadcrumbList>\n    ...\n  </ol>\n</nav>',
+        '<nav slBreadcrumb [maxItems]="4" [itemsBeforeCollapse]="1" [itemsAfterCollapse]="2">\n  <ol slBreadcrumbList>\n    ...\n  </ol>\n</nav>\n\n<!-- Or hold the choice yourself, and persist it. -->\n<nav slBreadcrumb [(expanded)]="open">\n  <ol slBreadcrumbList>\n    ...\n  </ol>\n</nav>',
     }),
   },
   {
@@ -214,8 +214,13 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'expandedChange',
+    payload: 'boolean',
+    when: 'Whether the trail is expanded now. Emitted after the request, unless a listener cancelled it. [(expanded)] binds to it.',
+  },
+  {
+    name: 'expandedChangeRequest',
     payload: 'ChangeRequest<boolean>',
-    when: 'Before the trail expands. The request carries the value it replaces, the reason — pointer or keyboard — and the originating event, and cancelling it commits nothing. It is not the second half of [(expanded)]: one slot can carry none of those.',
+    when: 'Before the trail expands. The request carries the value it replaces, the reason — pointer or keyboard — and the originating event, and cancelling it commits nothing.',
   },
 ];
 

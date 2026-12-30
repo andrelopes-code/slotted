@@ -239,7 +239,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'datetime-picker-angular-composition',
       label: 'Composition and escape hatches',
       language: 'angular',
-      source: `<div slDateTimePicker [value]="moment()" (valueChange)="moment.set($event.value)">
+      source: `<div slDateTimePicker [(value)]="moment">
   <span slDateTimePickerFooter>Doors close at 6</span>
 </div>`,
     }),
@@ -462,11 +462,21 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'PlainDateTime | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<PlainDateTime | null>',
     when: 'Before the value moves, and cancellable: from a key in the field, from Apply, from Clear.',
   },
   {
     name: 'openChange',
+    payload: 'boolean',
+    when: 'Whether it is open now. Emitted after the request, unless a listener cancelled it. [(open)] binds to it.',
+  },
+  {
+    name: 'openChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the panel opens or closes, with the reason.',
   },

@@ -44,7 +44,7 @@ import { injectImageCropperParts } from './image-cropper-context';
       [min]="1"
       [step]="0.01"
       [value]="held()"
-      (valueChange)="follow($event)"
+      (valueChangeRequest)="follow($event)"
       (valueCommit)="cropper.controller()?.release({ reason: 'pointer' })"
     ></div>
 

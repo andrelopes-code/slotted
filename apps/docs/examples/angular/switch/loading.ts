@@ -15,7 +15,7 @@ const saveSetting = (on: boolean) =>
       labelPlacement="start"
       [loading]="saving()"
       [messages]="{ loading: 'Saving order sync' }"
-      (checkedChange)="change($event.value)"
+      (checkedChange)="change($event)"
     >
       Order sync
       <p slSwitchDescription>Imports new Shopify orders every five minutes.</p>

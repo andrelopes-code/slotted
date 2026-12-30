@@ -85,13 +85,7 @@ function weightError(value: string): string {
                 <label slFieldLabel>Weight in kilograms</label>
                 <span slFieldDescription>All packages together, as weighed at the dock.</span>
                 <div slTextField>
-                  <input
-                    slTextFieldInput
-                    inputmode="decimal"
-                    name="weight"
-                    [value]="weight()"
-                    (valueChange)="weight.set($event.value)"
-                  />
+                  <input slTextFieldInput inputmode="decimal" name="weight" [(value)]="weight" />
                 </div>
                 <span slFieldError live="polite" reserve>{{ error() }}</span>
               </div>

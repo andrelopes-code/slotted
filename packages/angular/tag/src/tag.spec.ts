@@ -43,7 +43,7 @@ import { SlTagToggle } from './tag-toggle';
         slTagToggle
         id="toggle"
         [selected]="selected()"
-        (selectedChange)="requests.push($event)"
+        (selectedChangeRequest)="requests.push($event)"
       >
         Aberto
       </button>

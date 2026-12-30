@@ -54,8 +54,7 @@ const CUSTOMERS = [
               aria-label="Customer name"
               placeholder="Search by name"
               type="search"
-              [value]="query()"
-              (valueChange)="query.set($event.value)"
+              [(value)]="query"
             />
           </div>
           <div slStack [gap]="2">

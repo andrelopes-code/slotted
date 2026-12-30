@@ -311,13 +311,9 @@ export class SlToastRegion implements OnInit {
   /** The messages the queue starts with, read once. */
   readonly defaultToasts = input<readonly ToastMessage<ToastContent>[]>([]);
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no `[(toasts)]`
-   * because a two-way binding has one slot and cannot carry any of those — the
-   * shape `alert` settled.
-   */
-  readonly toastsChange = output<ChangeRequest<readonly ToastMessage<ToastContent>[]>>();
+  readonly toastsChange = output<readonly ToastMessage<ToastContent>[]>();
+  /** Asked before the list moves, with the reason and the event. Can be cancelled. */
+  readonly toastsChangeRequest = output<ChangeRequest<readonly ToastMessage<ToastContent>[]>>();
 
   readonly defaults = injectToastDefaults();
   /** The family's words in the language in force, with this region's `messages` laid over them. */
@@ -533,7 +529,10 @@ export class SlToastRegion implements OnInit {
     }
 
     const stopSnapshot = this.store.subscribe(() => this.snapshot.set(this.store.snapshot));
-    const stopRequests = this.store.onRequest((request) => this.toastsChange.emit(request));
+    const stopRequests = this.store.onRequest((request) => {
+      this.toastsChangeRequest.emit(request);
+      if (!request.cancelled) this.toastsChange.emit(request.value);
+    });
     this.stop = () => {
       stopSnapshot();
       stopRequests();

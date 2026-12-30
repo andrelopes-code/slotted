@@ -310,8 +310,8 @@ class ProductDemo {
   readonly color = signal('mel');
   private readonly gallery = viewChild.required<SlCarousel>('gallery');
 
-  choose(value: unknown) {
-    this.color.set(String(value));
+  choose(value: string) {
+    this.color.set(value);
     const entry = this.colors.find((candidate) => candidate.value === value);
     if (entry !== undefined) this.gallery().scrollToSlide(entry.slide);
   }

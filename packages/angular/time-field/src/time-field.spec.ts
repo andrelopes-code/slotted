@@ -214,7 +214,7 @@ describe('the keyboard the pattern lists', () => {
 describe('the duration expression', () => {
   const open = (seed = '+') => {
     const fixture = renderTemplate(
-      `<div slTimeField locale="pt-BR" [referenceTime]="noon" (valueChange)="onRequest($event)"></div>`,
+      `<div slTimeField locale="pt-BR" [referenceTime]="noon" (valueChangeRequest)="onRequest($event)"></div>`,
     );
     press(fixture, 'hour', seed);
     return fixture;
@@ -262,7 +262,7 @@ describe('the duration expression', () => {
 
   it('abandons on Escape, and the segments come back as they were', () => {
     const fixture = renderTemplate(
-      `<div slTimeField locale="pt-BR" [referenceTime]="noon" [defaultValue]="control.value" (valueChange)="onRequest($event)"></div>`,
+      `<div slTimeField locale="pt-BR" [referenceTime]="noon" [defaultValue]="control.value" (valueChangeRequest)="onRequest($event)"></div>`,
     );
     press(fixture, 'hour', '+');
     write(fixture, '+40m');
@@ -277,7 +277,7 @@ describe('the duration expression', () => {
 
   it('says when the duration crossed midnight, and carries it in the request', () => {
     const fixture = renderTemplate(
-      `<div slTimeField locale="pt-BR" [referenceTime]="${'{'} hour: 23, minute: 0, second: 0 ${'}'}" (valueChange)="onRequest($event)"></div>`,
+      `<div slTimeField locale="pt-BR" [referenceTime]="${'{'} hour: 23, minute: 0, second: 0 ${'}'}" (valueChangeRequest)="onRequest($event)"></div>`,
     );
     press(fixture, 'hour', '+');
     write(fixture, '+90m');

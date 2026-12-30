@@ -31,7 +31,7 @@ import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
       <div slField>
         <label slFieldLabel>Search suppliers</label>
         <div slTextField clearable>
-          <input slTextFieldInput [value]="query()" (valueChange)="query.set($event.value)" />
+          <input slTextFieldInput [(value)]="query" />
         </div>
       </div>
       <ul slList aria-label="Suppliers" variant="ruled">

@@ -22,7 +22,6 @@ import { SlStack } from '@slotted/angular/stack';
 import { SlText } from '@slotted/angular/typography';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
-import type { ChangeRequest } from '@slotted/core/state';
 
 import {
   SlTableOfContents,
@@ -126,8 +125,8 @@ class ControlledDemo {
 class HistoryDemo {
   readonly items = CUSTOMER_ITEMS;
   readonly history = signal<TableOfContentsHistory>('replace');
-  choose(request: ChangeRequest<string | undefined>) {
-    this.history.set((request.value ?? 'push') as TableOfContentsHistory);
+  choose(value: string) {
+    this.history.set(value as TableOfContentsHistory);
   }
 }
 

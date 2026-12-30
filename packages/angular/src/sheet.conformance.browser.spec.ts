@@ -120,7 +120,7 @@ const FAMILIES: readonly Family[] = [
     foot: 'none',
     grows: false,
     template: () =>
-      `<div slDatePicker aria-label="Due date" [open]="open()" (openChange)="open.set($event.value)"></div>`,
+      `<div slDatePicker aria-label="Due date" [open]="open()" (openChange)="open.set($event)"></div>`,
   },
 ];
 

@@ -1,4 +1,4 @@
-import { Component, PLATFORM_ID } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SlField, SlFieldLabel } from '@slotted/angular/field';
@@ -27,6 +27,7 @@ import { SlSegment, SlSegmentIcon } from './segmented-control-parts';
 class Host {
   readonly control = new FormControl<string | null>(null);
   readonly requests: { value: string | undefined; reason: string }[] = [];
+  readonly range = signal<string | undefined>(undefined);
   cancel = false;
 
   record(request: { value: string | undefined; reason: string; cancel: () => void }) {
@@ -114,7 +115,7 @@ describe('SlSegmentedControl', () => {
 
   it('says why the value moved, and lets a consumer refuse it', () => {
     const fixture = renderTemplate(
-      `<div slSegmentedControl defaultValue="day" (valueChange)="record($event)">${SET}</div>`,
+      `<div slSegmentedControl defaultValue="day" (valueChangeRequest)="record($event)">${SET}</div>`,
     );
 
     click(radios(fixture)[1] as HTMLInputElement, 1);
@@ -136,9 +137,25 @@ describe('SlSegmentedControl', () => {
    * The platform restores only the element that was clicked, so the neighbour
    * the browser had already unchecked is put back by the family.
    */
+  it('writes the value, not the request, into a two-way binding, and clears with it', () => {
+    const fixture = renderTemplate(`<div slSegmentedControl [(value)]="range">${SET}</div>`);
+
+    click(radios(fixture)[1]!);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.range()).toBe('week');
+
+    click(radios(fixture)[2]!);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.range()).toBe('month');
+
+    fixture.componentInstance.range.set(undefined);
+    fixture.detectChanges();
+    expect(radios(fixture).map((radio) => radio.checked)).toEqual([false, false, false]);
+  });
+
   it('puts every element back when a controlled consumer does not move', () => {
     const fixture = renderTemplate(
-      `<div slSegmentedControl value="day" (valueChange)="record($event)">${SET}</div>`,
+      `<div slSegmentedControl value="day" (valueChangeRequest)="record($event)">${SET}</div>`,
     );
 
     click(radios(fixture)[1] as HTMLInputElement);
@@ -150,7 +167,7 @@ describe('SlSegmentedControl', () => {
 
   it('refuses a change while it is read-only, and does not look disabled', () => {
     const fixture = renderTemplate(
-      `<div slSegmentedControl defaultValue="day" readOnly (valueChange)="record($event)">${SET}</div>`,
+      `<div slSegmentedControl defaultValue="day" readOnly (valueChangeRequest)="record($event)">${SET}</div>`,
     );
 
     click(radios(fixture)[1] as HTMLInputElement);

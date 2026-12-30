@@ -264,7 +264,7 @@ export const Composition: Story = {
       scene(
         'An owned value',
         'The clock asks, and the story answers.',
-        `<div slClock aria-label="Departure time" [hourCycle]="24" [value]="time()" (valueChange)="time.set($event.value)"></div>`,
+        `<div slClock aria-label="Departure time" [hourCycle]="24" [(value)]="time"></div>`,
       ),
     ),
   }),

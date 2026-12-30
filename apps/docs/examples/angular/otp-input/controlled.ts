@@ -26,7 +26,7 @@ import { SlText } from '@slotted/angular/typography';
           <input
             slOtpInputControl
             [value]="code()"
-            (valueChange)="edit($event.value)"
+            (valueChange)="edit($event)"
             (complete)="completed.set($event)"
           />
         </div>

@@ -261,7 +261,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'time-range-picker-angular-composition',
       label: 'Composition and escape hatches',
       language: 'angular',
-      source: `<div slTimeRangePicker [value]="run()" (valueChange)="run.set($event.value)">
+      source: `<div slTimeRangePicker [(value)]="run">
   <span slTimeRangePickerFooter>The room closes at 6</span>
 </div>`,
     }),
@@ -496,16 +496,31 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'TimeRange | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<TimeRange | null>',
     when: 'Before the value moves, and cancellable. Fires from Apply, from the clear button of the frame and, while confirm is false, from each press that completes a run.',
   },
   {
     name: 'openChange',
+    payload: 'boolean',
+    when: 'Whether it is open now. Emitted after the request, unless a listener cancelled it. [(open)] binds to it.',
+  },
+  {
+    name: 'openChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the panel opens or closes. The request carries the reason.',
   },
   {
     name: 'positionChange',
+    payload: 'TimeRangePickerPosition',
+    when: 'The end being edited now. Emitted after the request, unless a listener cancelled it. [(position)] binds to it.',
+  },
+  {
+    name: 'positionChangeRequest',
     payload: 'ChangeRequest<TimeRangePickerPosition>',
     when: 'Before the end being edited changes.',
   },

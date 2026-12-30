@@ -117,13 +117,9 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
    */
   readonly webOtp = input(false, { transform: booleanAttribute });
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no `[(value)]`,
-   * because a two-way binding has one slot and can carry none of those; a form
-   * gets the same movement through `ControlValueAccessor`.
-   */
-  readonly valueChange = output<ChangeRequest<string>>();
+  readonly valueChange = output<string>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
   /** The value, the moment it reaches `length` characters. */
   readonly complete = output<string>();
   /** What an edit lost to the filter, before the value moves. */
@@ -211,10 +207,13 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
     this.field?.carry('control', this.writtenId);
 
     /* A consumer's own value writes the element, the way a form's does. */
+    let bound = false;
     effect(() => {
-      const next = this.value();
-      if (next === undefined) return;
-      const clean = this.sanitize(next).value;
+      const value = this.value();
+      bound ||= value !== undefined;
+      if (!bound) return;
+      /* A value the application takes back leaves the slots empty. */
+      const clean = this.sanitize(value ?? '').value;
       if (clean === this.element.value) return;
       this.element.value = clean;
       this.mirror.set(clean);
@@ -427,9 +426,10 @@ export class SlOtpInputControl implements ControlValueAccessor, OnInit, SlOtpInp
       controlled: undefined,
       initial: this.mirror(),
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        this.valueChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value),
     });
     state.request(next, reason, source);
     return !cancelled;

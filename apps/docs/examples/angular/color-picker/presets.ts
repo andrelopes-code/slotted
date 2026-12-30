@@ -8,12 +8,7 @@ import { SlText } from '@slotted/angular/typography';
   imports: [SlColorPicker, SlStack, SlText],
   template: `
     <div slStack [gap]="4">
-      <div
-        slColorPicker
-        [presets]="statusColors"
-        [value]="value()"
-        (valueChange)="value.set($event.value)"
-      ></div>
+      <div slColorPicker [presets]="statusColors" [(value)]="value"></div>
       <p slText size="sm" tone="muted">Label color for the "Delayed" status: {{ value() }}</p>
     </div>
   `,

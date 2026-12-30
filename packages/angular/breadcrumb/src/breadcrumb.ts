@@ -19,6 +19,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -118,14 +119,14 @@ export class SlBreadcrumb {
   /** How many crumbs are folded into the ellipsis, written by the list. */
   readonly collapsedCount = signal(0);
 
-  /**
-   * Emitted before the trail expands, carrying the value it replaces, the
-   * reason and the event it came from. It is not the second half of
-   * `[(expanded)]`: a two-way binding has one slot and can carry none of those.
-   */
-  readonly expandedChange = output<ChangeRequest<boolean>>();
+  readonly expandedChange = output<boolean>();
+  /** Asked before the trail expands, with the reason and the event. Can be cancelled. */
+  readonly expandedChangeRequest = output<ChangeRequest<boolean>>();
 
-  private readonly own = signal<boolean | undefined>(undefined);
+  private readonly own = linkedSignal({
+    source: this.expandedValue,
+    computation: (): boolean | undefined => undefined,
+  });
   readonly expanded = computed(() => this.expandedValue() ?? this.own() ?? this.defaultExpanded());
 
   private readonly defaults = injectBreadcrumbDefaults();
@@ -180,7 +181,8 @@ export class SlBreadcrumb {
     const state = createControllable<boolean>({
       controlled: this.expandedValue(),
       initial: this.expanded(),
-      onRequest: (request) => this.expandedChange.emit(request),
+      onRequest: (request) => this.expandedChangeRequest.emit(request),
+      onChange: (value) => this.expandedChange.emit(value),
     });
     if (state.request(true, reason, source)) this.own.set(true);
     /**

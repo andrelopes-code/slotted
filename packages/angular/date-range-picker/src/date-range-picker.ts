@@ -39,6 +39,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -193,7 +194,7 @@ let sequence = 0;
           [readOnly]="resolvedReadOnly()"
           [required]="resolvedRequired()"
           [value]="start()"
-          (valueChange)="onFieldValue('start', $event)"
+          (valueChangeRequest)="onFieldValue('start', $event)"
         ></div>
       </div>
       <span data-part="separator" data-part-separator="" aria-hidden="true">–</span>
@@ -225,7 +226,7 @@ let sequence = 0;
           [readOnly]="resolvedReadOnly()"
           [required]="resolvedRequired()"
           [value]="end()"
-          (valueChange)="onFieldValue('end', $event)"
+          (valueChangeRequest)="onFieldValue('end', $event)"
         ></div>
       </div>
       @if (clears() && held() !== null) {
@@ -323,11 +324,11 @@ let sequence = 0;
               [readOnly]="!editable()"
               [value]="calendarValue()"
               [view]="view()"
-              (focusedDateChange)="focused.set($event.value)"
+              (focusedDateChange)="focused.set($event)"
               (pageChange)="page.set($event)"
               (viewChange)="view.set($event)"
               (previewChange)="preview.set($event)"
-              (valueChange)="take($event)"
+              (valueChangeRequest)="take($event)"
             ></div>
           </div>
 
@@ -485,9 +486,15 @@ export class SlDateRangePicker<V extends DateRange | PeriodRange = DateRange>
   readonly startName = input<string | undefined>(undefined);
   readonly endName = input<string | undefined>(undefined);
 
-  readonly valueChange = output<ChangeRequest<V | null>>();
-  readonly openChange = output<ChangeRequest<boolean>>();
-  readonly positionChange = output<ChangeRequest<DateRangePickerPosition>>();
+  readonly valueChange = output<V | null>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<V | null>>();
+  readonly openChange = output<boolean>();
+  /** Asked before it opens or closes, with the reason and the event. Can be cancelled. */
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
+  readonly positionChange = output<DateRangePickerPosition>();
+  /** Asked before the end being chosen moves, with the reason and the event. Can be cancelled. */
+  readonly positionChangeRequest = output<ChangeRequest<DateRangePickerPosition>>();
 
   @ViewChild('trigger', { read: ElementRef }) protected triggerRef?: ElementRef<HTMLButtonElement>;
   @ViewChild('startField') protected startField?: SlDateField;
@@ -511,8 +518,14 @@ export class SlDateRangePicker<V extends DateRange | PeriodRange = DateRange>
 
   protected readonly contentId = `sl-date-range-picker-${String((sequence += 1))}`;
 
-  private readonly ownValue = signal<DateRange | null>(null);
-  private readonly ownPosition = signal<DateRangePickerPosition>('start');
+  private readonly ownValue = linkedSignal({
+    source: this.value,
+    computation: (): DateRange | null => null,
+  });
+  private readonly ownPosition = linkedSignal({
+    source: this.position,
+    computation: (): DateRangePickerPosition => 'start',
+  });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   protected readonly view = signal<CalendarView>('day');
   protected readonly focused = signal<PlainDate | undefined>(undefined);
@@ -652,7 +665,8 @@ export class SlDateRangePicker<V extends DateRange | PeriodRange = DateRange>
     open: this.open,
     placement: computed(() => this.placement() ?? this.defaults.placement),
     presentation: computed(() => this.presentation() ?? this.defaults.presentation),
-    requested: (request) => this.openChange.emit(request),
+    requested: (request) => this.openChangeRequest.emit(request),
+    changed: (value) => this.openChange.emit(value),
     root: this.element,
     trigger: () => this.triggerRef?.nativeElement,
   });
@@ -818,7 +832,7 @@ export class SlDateRangePicker<V extends DateRange | PeriodRange = DateRange>
 
     /* A native reset restores the hidden inputs and tells nothing, so the
        picker would keep the last run chosen in a form that had been reset. The
-       value returns to `defaultValue` through `valueChange`, reason
+       value returns to `defaultValue` through `valueChangeRequest`, reason
        `programmatic`. A picker bound to a form model takes the model's reset
        value through `writeValue` instead. */
     const form = this.element.closest('form');
@@ -1043,9 +1057,10 @@ export class SlDateRangePicker<V extends DateRange | PeriodRange = DateRange>
                 previous: { enumerable: true, value: this.outward(request.previous) },
                 value: { enumerable: true, value: this.outward(request.value) },
               }) as ChangeRequest<V | null>);
-        this.valueChange.emit(asked);
+        this.valueChangeRequest.emit(asked);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(this.outward(value)),
     });
     if (!state.request(normalized, reason, source) || cancelled) return;
     if (this.value() === undefined) this.ownValue.set(normalized);
@@ -1077,7 +1092,8 @@ export class SlDateRangePicker<V extends DateRange | PeriodRange = DateRange>
     const state = createControllable<DateRangePickerPosition>({
       controlled: this.position(),
       initial: this.currentPosition(),
-      onRequest: (request) => this.positionChange.emit(request),
+      onRequest: (request) => this.positionChangeRequest.emit(request),
+      onChange: (value) => this.positionChange.emit(value),
     });
     if (state.request(next, reason, source)) this.ownPosition.set(next);
   }

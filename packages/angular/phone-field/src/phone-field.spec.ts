@@ -74,7 +74,7 @@ describe('SlPhoneField', () => {
 
   it('asks for the number in E.164 as the national digits are typed', () => {
     const fixture = renderTemplate(
-      '<sl-phone-field aria-label="Phone" defaultCountry="US" locale="en-US" (valueChange)="recordValue($event)" />',
+      '<sl-phone-field aria-label="Phone" defaultCountry="US" locale="en-US" (valueChangeRequest)="recordValue($event)" />',
     );
 
     type(input(fixture), '2015550123');
@@ -85,7 +85,7 @@ describe('SlPhoneField', () => {
 
   it('moves to the country of a pasted international number, and says so', async () => {
     const fixture = renderTemplate(
-      '<sl-phone-field aria-label="Phone" defaultCountry="BR" locale="en-US" (countryChange)="recordCountry($event)" (valueChange)="recordValue($event)" />',
+      '<sl-phone-field aria-label="Phone" defaultCountry="BR" locale="en-US" (countryChangeRequest)="recordCountry($event)" (valueChangeRequest)="recordValue($event)" />',
     );
 
     paste(input(fixture), '+44 20 7946 0958');

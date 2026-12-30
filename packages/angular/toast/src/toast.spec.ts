@@ -458,7 +458,7 @@ describe('the queue a page owns', () => {
     template: `<sl-toast-region
       attach="inline"
       [toasts]="queue()"
-      (toastsChange)="queue.set($event.value)"
+      (toastsChange)="queue.set($event)"
     />`,
   })
   class OwnedHost {

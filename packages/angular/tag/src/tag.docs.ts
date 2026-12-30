@@ -275,6 +275,13 @@ export const ANGULAR_TAG_DOCS = {
       ],
       [
         '(selectedChange)',
+        'boolean',
+        '—',
+        'button[slTagToggle]',
+        'The new state. Emitted after the request, unless a listener cancelled it. [(selected)] binds to it.',
+      ],
+      [
+        '(selectedChangeRequest)',
         'ChangeRequest<boolean>',
         '—',
         'button[slTagToggle]',
@@ -299,7 +306,7 @@ export const ANGULAR_TAG_DOCS = {
         language: 'angular',
         label: 'A set of filters the application owns',
         source:
-          '<div slTagGroup aria-label="Filters">\n  @for (facet of facets; track facet) {\n    <span slTag tone="accent">\n      <button\n        slTagToggle\n        [selected]="chosen().has(facet)"\n        (selectedChange)="choose(facet, $event.value)"\n      >\n        {{ facet }}\n      </button>\n    </span>\n  }\n</div>',
+          '<div slTagGroup aria-label="Filters">\n  @for (facet of facets; track facet) {\n    <span slTag tone="accent">\n      <button slTagToggle [selected]="chosen().has(facet)" (selectedChange)="choose(facet, $event)">\n        {{ facet }}\n      </button>\n    </span>\n  }\n</div>',
       }),
     ],
   },

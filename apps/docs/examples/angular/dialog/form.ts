@@ -62,25 +62,14 @@ function emailError(value: string): string {
               <div slField required [invalid]="errors()?.name ? true : undefined">
                 <label slFieldLabel>Full name</label>
                 <div slTextField>
-                  <input
-                    slTextFieldInput
-                    autocomplete="name"
-                    [value]="name()"
-                    (valueChange)="name.set($event.value)"
-                  />
+                  <input slTextFieldInput autocomplete="name" [(value)]="name" />
                 </div>
                 <span slFieldError live="polite" reserve>{{ errors()?.name }}</span>
               </div>
               <div slField required [invalid]="errors()?.email ? true : undefined">
                 <label slFieldLabel>Email</label>
                 <div slTextField>
-                  <input
-                    slTextFieldInput
-                    autocomplete="email"
-                    type="email"
-                    [value]="email()"
-                    (valueChange)="email.set($event.value)"
-                  />
+                  <input slTextFieldInput autocomplete="email" type="email" [(value)]="email" />
                 </div>
                 <span slFieldError live="polite" reserve>{{ errors()?.email }}</span>
               </div>

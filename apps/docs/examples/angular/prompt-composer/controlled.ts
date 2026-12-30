@@ -32,7 +32,7 @@ const template = 'Order 48213 is delayed. Please confirm the new delivery date.'
           aria-label="Message"
           placeholder="Write to the customer"
           [value]="value()"
-          (valueChange)="value.set($event.value); reason.set($event.reason)"
+          (valueChangeRequest)="value.set($event.value); reason.set($event.reason)"
         ></textarea>
         <div slPromptComposerFooter>
           <button slPromptComposerSubmit></button>

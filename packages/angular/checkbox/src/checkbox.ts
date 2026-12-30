@@ -13,6 +13,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
@@ -180,13 +181,9 @@ export class SlCheckbox implements ControlValueAccessor, OnInit {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
 
-  /**
-   * One output for one transition, carrying the new state, the state it
-   * replaces, the reason, the originating event and `cancel()`. There is no
-   * `[(checked)]`, because a two-way binding has one slot and can carry none of
-   * those; a form gets the same movement through `ControlValueAccessor`.
-   */
-  readonly checkedChange = output<ChangeRequest<boolean>>();
+  readonly checkedChange = output<boolean>();
+  /** Asked before it is checked or cleared, with the reason and the event. Can be cancelled. */
+  readonly checkedChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly group = inject(SlCheckboxGroup, { optional: true });
   private readonly field = inject(SlField, { optional: true });
@@ -206,7 +203,7 @@ export class SlCheckbox implements ControlValueAccessor, OnInit {
   protected readonly labelHidden = signal(false);
   private readonly description = contentChild(SlCheckboxDescription, { descendants: true });
 
-  private readonly own = signal(false);
+  private readonly own = linkedSignal({ source: this.checked, computation: (): boolean => false });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   /** Whether a form directive owns the value through `ControlValueAccessor`. */
   private readonly formBound = signal(false);
@@ -416,9 +413,10 @@ export class SlCheckbox implements ControlValueAccessor, OnInit {
       controlled: this.checked() ?? (this.group === null ? undefined : this.resolvedChecked()),
       initial: this.resolvedChecked(),
       onRequest: (request) => {
-        this.checkedChange.emit(request);
+        this.checkedChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.checkedChange.emit(value),
     });
     const moved = state.request(next, reason, event);
     if (cancelled) {

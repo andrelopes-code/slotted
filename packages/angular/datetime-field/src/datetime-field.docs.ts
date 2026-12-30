@@ -589,8 +589,13 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'PlainDateTime | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'DateTimeFieldChangeRequest',
-    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the segments, the half that is still missing, the reason and the originating event. It arrives when a run of typed digits ends — never on every keystroke inside one, because typing 23 into an hour passes through 2 on the way. There is no two-way binding on value: one slot could carry none of that, and a form gets the same movement through ControlValueAccessor.',
+    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the segments, the half that is still missing, the reason and the originating event. It arrives when a run of typed digits ends — never on every keystroke inside one, because typing 23 into an hour passes through 2 on the way.',
   },
 ];
 

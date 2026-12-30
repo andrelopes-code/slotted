@@ -32,7 +32,9 @@ interface Charge {
             currency="USD"
             min="0"
             [value]="charge().value"
-            (valueChange)="charge.set({ minorUnits: $event.minorUnits, value: $event.value })"
+            (valueChangeRequest)="
+              charge.set({ minorUnits: $event.minorUnits, value: $event.value })
+            "
           />
         </div>
       </div>

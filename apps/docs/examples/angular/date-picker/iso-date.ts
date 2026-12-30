@@ -10,7 +10,7 @@ import { isPlainDate, parseISODate, toISODate } from '@slotted/core/date';
   template: `
     <div slField>
       <label slFieldLabel>Statement date</label>
-      <div slDatePicker [value]="date()" (valueChange)="set($event.value)"></div>
+      <div slDatePicker [value]="date()" (valueChange)="set($event)"></div>
       <span slFieldDescription>{{ summary() }}</span>
     </div>
   `,

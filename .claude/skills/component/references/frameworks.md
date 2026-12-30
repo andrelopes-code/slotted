@@ -50,7 +50,7 @@ Answer every line below in writing, for both bindings, before implementing eithe
 
 | Question                                                                           | Answered by                                                                                      |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Does a two-way value use the signal form the ecosystem expects?                    | `model()`, and `output()` for a request that carries a reason                                    |
+| Does a two-way value use the signal form the ecosystem expects?                    | `model()`, or `input()` with a plain `xChange`; a request goes out as `xChangeRequest`           |
 | Does a control that belongs in a form work with Reactive Forms and template forms? | `ControlValueAccessor`, plus `Validator` where the family owns validity                          |
 | Can an application set this family's defaults once, rather than per instance?      | an injection token and a `provideX()` function                                                   |
 | Can a template reach the instance?                                                 | `exportAs`                                                                                       |

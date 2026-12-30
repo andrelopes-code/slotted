@@ -108,7 +108,7 @@ const ROWS = shipments(24);
           aria-label="Search shipments"
           placeholder="Search shipments"
           [value]="query().search"
-          (valueChange)="search($event.value)"
+          (valueChange)="search($event)"
         />
       </div>
       <sl-data-grid

@@ -11,7 +11,7 @@ import { SlText } from '@slotted/angular/typography';
   providers: [SlToastService],
   template: `
     <div slStack align="start" [gap]="3">
-      <sl-toast-region (toastsChange)="note($event.reason)" />
+      <sl-toast-region (toastsChangeRequest)="note($event.reason)" />
       <button slButton type="button" (click)="save()">Save draft</button>
       <span slText role="status" size="sm" tone="muted">Last departure: {{ reason() }}</span>
     </div>

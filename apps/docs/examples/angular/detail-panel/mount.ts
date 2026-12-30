@@ -46,12 +46,7 @@ import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
   ],
   template: `
     <div slStack [gap]="5">
-      <div
-        slSegmentedControl
-        aria-label="Mount policy"
-        [value]="mount()"
-        (valueChange)="change($event)"
-      >
+      <div slSegmentedControl aria-label="Mount policy" [(value)]="mount">
         <label slSegment value="active">Active</label>
         <label slSegment value="lazy">Lazy</label>
         <label slSegment value="eager">Eager</label>
@@ -95,8 +90,4 @@ import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
 })
 export class DetailPanelMountExample {
   protected readonly mount = signal<'active' | 'lazy' | 'eager'>('active');
-
-  protected change(request: { value: string | undefined }) {
-    this.mount.set(request.value as 'active' | 'lazy' | 'eager');
-  }
 }

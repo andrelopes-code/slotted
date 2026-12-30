@@ -82,7 +82,7 @@ describe('SlColorPicker', () => {
 
   it('moves the hue with the slider keys and answers in the same notation', () => {
     const fixture = renderTemplate(
-      `<div slColorPicker defaultValue="hsl(200 50% 50%)" (valueChange)="changes.push($event)"></div>`,
+      `<div slColorPicker defaultValue="hsl(200 50% 50%)" (valueChangeRequest)="changes.push($event)"></div>`,
     );
     key(slider(fixture, 'Hue'), { key: 'ArrowRight' });
     const [change] = fixture.componentInstance.changes;
@@ -92,7 +92,7 @@ describe('SlColorPicker', () => {
 
   it('takes alpha to nothing with Home', () => {
     const fixture = renderTemplate(
-      `<div slColorPicker defaultValue="#2563EB" format="rgb" (valueChange)="changes.push($event)"></div>`,
+      `<div slColorPicker defaultValue="#2563EB" format="rgb" (valueChangeRequest)="changes.push($event)"></div>`,
     );
     key(slider(fixture, 'Opacity'), { key: 'Home' });
     expect(fixture.componentInstance.changes[0]!.value).toBe('rgb(37 99 235 / 0%)');
@@ -100,7 +100,7 @@ describe('SlColorPicker', () => {
 
   it('commits typed text in the current notation and keeps a half-written one invalid', () => {
     const fixture = renderTemplate(
-      `<div slColorPicker defaultValue="#2563EB" (valueChange)="changes.push($event)"></div>`,
+      `<div slColorPicker defaultValue="#2563EB" (valueChangeRequest)="changes.push($event)"></div>`,
     );
     const input = fixture.nativeElement.querySelector(
       'input[aria-label="Color"]',
@@ -128,7 +128,7 @@ describe('SlColorPicker', () => {
 
   it('chooses a preset with the reason select', () => {
     const fixture = renderTemplate(
-      `<div slColorPicker defaultValue="#2563EB" [presets]="presets" (valueChange)="changes.push($event)"></div>`,
+      `<div slColorPicker defaultValue="#2563EB" [presets]="presets" (valueChangeRequest)="changes.push($event)"></div>`,
     );
     (
       fixture.nativeElement.querySelector('[role="radio"][aria-label="#DC2626"]') as HTMLElement

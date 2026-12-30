@@ -226,7 +226,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Every departure, and the word for it',
       source:
-        '<sl-toast-region (toastsChange)="onToastsChange($event)" />\n\n<!-- onToastsChange(request: ChangeRequest<readonly ToastMessage[]>) {\n       if (request.reason === \'timeout\') return;\n       this.remember(request.reason);\n     } -->',
+        '<sl-toast-region (toastsChangeRequest)="onToastsChange($event)" />\n\n<!-- onToastsChange(request: ChangeRequest<readonly ToastMessage[]>) {\n       if (request.reason === \'timeout\') return;\n       this.remember(request.reason);\n     } -->',
     }),
   },
   {
@@ -268,8 +268,13 @@ const scenes: ReferenceSceneMeta[] = [
 
 const events: EventRow[] = [
   {
-    name: 'onToastsChange',
-    payload: '(toasts, request)',
+    name: 'toastsChange',
+    payload: 'readonly ToastMessage<ToastContent>[]',
+    when: 'The new queue. Emitted after the request, unless a listener cancelled it. [(toasts)] binds to it.',
+  },
+  {
+    name: 'toastsChangeRequest',
+    payload: 'ChangeRequest<readonly ToastMessage<ToastContent>[]>',
     when: 'Before the queue changes. The request carries the previous queue, the reason (programmatic, dismiss, escape, keyboard, pointer, timeout or clear), the originating event and cancel().',
   },
   {

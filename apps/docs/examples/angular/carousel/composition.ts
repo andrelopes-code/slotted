@@ -83,8 +83,8 @@ export class CarouselCompositionExample {
   protected readonly finish = computed(() => FINISHES[this.page()]?.value);
   private readonly gallery = viewChild.required(SlCarousel);
 
-  protected changeFinish(request: { value: string | undefined }) {
-    this.gallery().scrollToSlide(FINISHES.findIndex((item) => item.value === request.value));
+  protected changeFinish(value: string) {
+    this.gallery().scrollToSlide(FINISHES.findIndex((item) => item.value === value));
   }
 }
 

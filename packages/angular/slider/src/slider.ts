@@ -9,6 +9,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -175,13 +176,15 @@ const toArray = (value: number | readonly number[]): number[] =>
     '[attr.data-readonly]': "resolvedReadOnly() === true ? '' : null",
   },
 })
-export class SlSlider implements ControlValueAccessor {
+export class SlSlider<
+  V extends number | readonly number[] = number | number[],
+> implements ControlValueAccessor {
   /**
    * Present means the consumer owns the value, for the life of the component.
    * An array makes a range; a number makes one thumb, and the shape handed in
    * is the shape every request carries back.
    */
-  readonly value = input<number | readonly number[] | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   /** The value an uncontrolled slider starts from, read once. */
   readonly defaultValue = input<number | readonly number[]>(0);
 
@@ -226,13 +229,9 @@ export class SlSlider implements ControlValueAccessor {
     transform: (raw) => (raw === undefined ? undefined : booleanAttribute(raw)),
   });
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no `[(value)]`,
-   * because a two-way binding has one slot and can carry none of those; a form
-   * gets the same movement through `ControlValueAccessor`.
-   */
-  readonly valueChange = output<ChangeRequest<number | number[]>>();
+  readonly valueChange = output<V>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<number | number[]>>();
   /**
    * The end of a drag, or a key that settled the value. A drag emits a hundred
    * changes and one commit; this is the commit.
@@ -254,8 +253,14 @@ export class SlSlider implements ControlValueAccessor {
   private readonly writtenRequired = injectForwarded('aria-required');
 
   /** What the family holds when nobody else owns it. */
-  private readonly own = signal<number[] | null>(null);
-  private readonly formValue = signal<number[] | null>(null);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): number[] | null => null,
+  });
+  private readonly formValue = linkedSignal({
+    source: this.value,
+    computation: (): number[] | null => null,
+  });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   protected readonly dragging = signal<number | null>(null);
   private onChangeFn: (value: number | number[]) => void = () => undefined;
@@ -600,9 +605,10 @@ export class SlSlider implements ControlValueAccessor {
       initial: this.shape(current),
       equals: (a, b) => (Array.isArray(a) && Array.isArray(b) ? sameValues(a, b) : Object.is(a, b)),
       onRequest: (pending) => {
-        this.valueChange.emit(pending);
+        this.valueChangeRequest.emit(pending);
         cancelled = pending.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value as V),
     });
     state.request(this.shape(next), reason, source);
     if (cancelled) return;

@@ -17,7 +17,7 @@ import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
   ],
   template: `
     <div slStack [gap]="4">
-      <div slCheckbox [checked]="sameAddress()" (checkedChange)="sameAddress.set($event.value)">
+      <div slCheckbox [(checked)]="sameAddress">
         Bill to the shipping address
         <p slCheckboxDescription>Ships to 12 Orchestra Terrace, Walla Walla, WA 99362.</p>
       </div>

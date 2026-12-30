@@ -128,7 +128,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'split-button-angular-remember',
       language: 'angular',
       label: 'A remembered merge strategy',
-      source: `<div slSplitButton remember [value]="strategy()" (valueChange)="strategy.set($event.value)">
+      source: `<div slSplitButton remember [(value)]="strategy">
   <button slSplitButtonPrimary (click)="merge(strategy())">{{ labels[strategy()] }}</button>
   <button
     slSplitButtonMenuTrigger
@@ -268,6 +268,11 @@ const events: EventRow[] = [
   },
   {
     name: '(valueChange), on slSplitButton',
+    payload: 'string',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: '(valueChangeRequest), on slSplitButton',
     payload: 'ChangeRequest<string>',
     when: 'Under remember, before the remembered value moves. The request carries the new value, the one it replaces, the reason — pointer or keyboard — the originating event, and cancel(). Nothing is emitted for a value equal to the one held.',
   },

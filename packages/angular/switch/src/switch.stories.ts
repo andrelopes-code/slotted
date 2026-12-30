@@ -280,7 +280,7 @@ export const Loading: Story = {
              [checked]="on()"
              [loading]="saving()"
              [messages]="{ loading: 'Saving the preference' }"
-             (checkedChange)="save($event.value)"
+             (checkedChange)="save($event)"
            >
              Automatic sync
            </span>`,

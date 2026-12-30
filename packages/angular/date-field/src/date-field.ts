@@ -299,13 +299,9 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
    */
   readonly groupId = input<string | undefined>(undefined);
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the segments, the reason, the originating event and `cancel()`. There is no
-   * `[(value)]`, because a two-way binding has one slot and can carry none of
-   * those; a form gets the same movement through `ControlValueAccessor`.
-   */
-  readonly valueChange = output<DateFieldChangeRequest>();
+  readonly valueChange = output<PlainDate | null>();
+  /** Asked before the value moves, with the segments as they stand. Can be cancelled. */
+  readonly valueChangeRequest = output<DateFieldChangeRequest>();
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly defaults = injectDateFieldDefaults();
@@ -871,9 +867,10 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
       initial: previous,
       equals: isSameDate,
       onRequest: (request) => {
-        this.valueChange.emit({ ...request, segments: next });
+        this.valueChangeRequest.emit(Object.assign(request, { segments: next }));
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value),
     });
     state.request(nextValue, reason, source);
 

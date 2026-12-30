@@ -8,6 +8,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -228,13 +229,9 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
     transform: (raw) => (raw === undefined ? undefined : booleanAttribute(raw)),
   });
 
-  /**
-   * One output for one transition, carrying the amount, the amount it replaces,
-   * the currency, the exact integer of minor units, the reason, the originating
-   * event and `cancel()`. There is no `[(value)]`, because a two-way binding has
-   * one slot and can carry none of those.
-   */
-  readonly valueChange = output<CurrencyChangeRequest>();
+  readonly valueChange = output<number | null>();
+  /** Asked before the amount moves, with its currency and its exact minor units. Can be cancelled. */
+  readonly valueChangeRequest = output<CurrencyChangeRequest>();
 
   private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   /**
@@ -258,7 +255,10 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
   private readonly writtenReadonly = injectWritten('readonly');
 
   /** What the family holds when nobody else owns it. */
-  private readonly own = signal<number | null>(null);
+  private readonly own = linkedSignal({
+    source: this.valueInUnit,
+    computation: (): number | null => null,
+  });
   /** What the element is showing. Never a second copy of the amount. */
   private readonly text = signal('');
   private readonly formDisabled = signal<boolean | undefined>(undefined);
@@ -818,14 +818,14 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
       controlled: undefined,
       initial: current,
       onRequest: (pending) => {
-        this.valueChange.emit(
-          requestInUnit(
-            withAmount(pending, formatter.currency, minorUnits ?? formatter.toMinorUnits(next)),
-            this.resolvedUnit(),
-            formatter,
-          ),
+        const asked = requestInUnit(
+          withAmount(pending, formatter.currency, minorUnits ?? formatter.toMinorUnits(next)),
+          this.resolvedUnit(),
+          formatter,
         );
+        this.valueChangeRequest.emit(asked);
         cancelled = pending.cancelled;
+        if (!cancelled) this.valueChange.emit(asked.value);
       },
     });
     state.request(next, reason, source);

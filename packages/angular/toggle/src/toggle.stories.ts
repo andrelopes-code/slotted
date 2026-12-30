@@ -51,7 +51,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
   imports: [NgIcon, SlText, SlToggle, SlToggleIcon],
   template: `
     <div class="slotted-demo-stack">
-      <button slToggle [pressed]="wrap()" (pressedChange)="wrap.set($event.value)">
+      <button slToggle [(pressed)]="wrap">
         <ng-icon slToggleIcon name="lucideWrapText" />
         Quebrar linhas
       </button>
@@ -72,7 +72,7 @@ class ControlledDemo {
   imports: [NgIcon, SlText, SlToggle, SlToggleIcon],
   template: `
     <div class="slotted-demo-stack">
-      <button slToggle (pressedChange)="seen.set($event.reason)">
+      <button slToggle (pressedChangeRequest)="seen.set($event.reason)">
         <ng-icon slToggleIcon name="lucideWrapText" />
         Wrap lines
       </button>
@@ -94,7 +94,7 @@ class ReasonDemo {
       slToggleButton
       [loading]="following()"
       [pressed]="followed()"
-      (pressedChange)="follow($event)"
+      (pressedChangeRequest)="follow($event)"
     >
       Seguir
     </button>

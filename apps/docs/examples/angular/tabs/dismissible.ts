@@ -24,7 +24,7 @@ const OPEN = [
       <div
         slTabs
         [value]="active()"
-        (valueChange)="active.set($event.value ?? active())"
+        (valueChange)="active.set($event ?? active())"
         (tabDismiss)="close($event.value)"
       >
         <div slTabList aria-label="Open orders">

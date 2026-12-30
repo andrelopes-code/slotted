@@ -181,7 +181,7 @@ export const Async: Story = {
             <textarea slTextarea rows="3"></textarea>
           </sl-mentions>
         </div>
-        <span slSwitch [checked]="offline()" (checkedChange)="offline.set($event.value)">
+        <span slSwitch [(checked)]="offline">
           Directory offline
         </span>
       </div>`,
@@ -226,7 +226,7 @@ export const Value: Story = {
       `<div slStack [gap]="3">
         <div slField>
           <label slFieldLabel>Reply</label>
-          <sl-mentions [sources]="people" [value]="value()" (valueChange)="value.set($event.value)">
+          <sl-mentions [sources]="people" [(value)]="value">
             <textarea slTextarea rows="3"></textarea>
           </sl-mentions>
         </div>

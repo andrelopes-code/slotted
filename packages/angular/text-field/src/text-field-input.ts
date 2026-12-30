@@ -14,6 +14,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -140,14 +141,12 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
    */
   readonly maskValue = input<'raw' | 'formatted'>('raw');
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no `[(value)]`,
-   * because a two-way binding has one slot and can carry none of those; a form
-   * gets the same movement through `ControlValueAccessor`.
-   */
-  readonly valueChange = output<ChangeRequest<string>>();
-  readonly revealedChange = output<ChangeRequest<boolean>>();
+  readonly valueChange = output<string>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<string>>();
+  readonly revealedChange = output<boolean>();
+  /** Asked before the value shows or hides, with the reason and the event. Can be cancelled. */
+  readonly revealedChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
@@ -173,7 +172,10 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
 
   /** What the element is showing. Never a second copy of the value. */
   private readonly mirror = signal('');
-  private readonly ownRevealed = signal(false);
+  private readonly ownRevealed = linkedSignal({
+    source: this.revealedValue,
+    computation: (): boolean => false,
+  });
   private readonly formDisabled = signal<boolean | undefined>(undefined);
   private onChangeFn: (value: string) => void = () => undefined;
   private onTouchedFn: () => void = () => undefined;
@@ -245,10 +247,13 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
     this.field?.carry('control', this.writtenId);
 
     /* A consumer's own value writes the element, the way a form's does. */
+    let bound = false;
     effect(() => {
       const value = this.value();
-      if (value === undefined) return;
-      const next = this.shown(value);
+      bound ||= value !== undefined;
+      if (!bound) return;
+      /* A value the application takes back leaves the text empty. */
+      const next = this.shown(value ?? '');
       if (next === this.element.value) return;
       this.element.value = next;
       this.mirror.set(next);
@@ -334,9 +339,10 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
       controlled: this.revealedValue(),
       initial: this.revealed(),
       onRequest: (request) => {
-        this.revealedChange.emit(request);
+        this.revealedChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.revealedChange.emit(value),
     });
     state.request(next, activationReason(source), source);
     if (cancelled) return;
@@ -397,9 +403,10 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
       controlled: undefined,
       initial: held,
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        this.valueChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value),
     });
     state.request(next, reason, source);
     return !cancelled;

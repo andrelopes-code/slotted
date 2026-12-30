@@ -4,6 +4,7 @@ import {
   DestroyRef,
   effect,
   inject,
+  linkedSignal,
   Injector,
   signal,
   untracked,
@@ -36,6 +37,8 @@ export interface PickerLayerOptions {
   /** `auto` is a bottom sheet on a phone; `popover` stays anchored there too. */
   readonly presentation: Signal<'auto' | 'popover'>;
   readonly requested: (request: ChangeRequest<boolean>) => void;
+  /** Where a request nobody refused leaves the panel. */
+  readonly changed: (open: boolean) => void;
   /** The root of the picker, which holds the control the panel hangs from. */
   readonly root: HTMLElement;
   readonly trigger: () => HTMLElement | undefined;
@@ -52,7 +55,10 @@ export class PickerLayer {
   private readonly phone = mediaSignal(SHEET_QUERY);
   readonly sheet = computed(() => this.phone() && this.options.presentation() === 'auto');
 
-  private readonly own = signal(false);
+  private readonly own = linkedSignal({
+    source: () => this.options.open(),
+    computation: () => false,
+  });
   readonly isOpen = computed(() => this.options.open() ?? this.own());
 
   private readonly status = signal<PresenceStatus>('unmounted');
@@ -119,6 +125,7 @@ export class PickerLayer {
       controlled: this.options.open(),
       initial: this.isOpen(),
       onRequest: (request) => this.options.requested(request),
+      onChange: (open) => this.options.changed(open),
     });
     if (state.request(next, reason, source)) this.own.set(next);
   }

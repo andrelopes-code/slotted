@@ -42,8 +42,7 @@ const trucksLeft = (time: PlainTime, date: PlainDate) =>
         [min]="earliest"
         [options]="windows"
         [referenceDateTime]="reference"
-        [value]="pickup()"
-        (valueChange)="pickup.set($event.value)"
+        [(value)]="pickup"
       >
         <ng-template slClockSlot let-time let-date="date" let-state="state">
           {{ slot(time, date, state.label) }}

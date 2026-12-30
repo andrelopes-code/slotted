@@ -294,8 +294,13 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'number | number[]',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<number | number[]>',
-    when: 'Before the value moves, once per step and once per pointer sample. The request carries the new value, the value it replaces, the reason — "pointer", "keyboard" or "programmatic" — the originating event, and cancel(), which refuses the move before anything commits. There is no [(value)]: a two-way binding has one slot and can carry none of those, and a form gets the same movement through ControlValueAccessor.',
+    when: 'Before the value moves, once per step and once per pointer sample. The request carries the new value, the value it replaces, the reason — "pointer", "keyboard" or "programmatic" — the originating event, and cancel(), which refuses the move before anything commits.',
   },
   {
     name: 'valueCommit',

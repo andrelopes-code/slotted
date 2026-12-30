@@ -472,7 +472,7 @@ export abstract class SlTableFilterBase {
                   size="sm"
                   [attr.aria-label]="owner().t('filterJoin')"
                   [value]="owner().draft().join"
-                  (valueChange)="owner().setJoin($event.value ?? 'and')"
+                  (valueChange)="owner().setJoin($event ?? 'and')"
                 >
                   <div slRadio value="and">{{ owner().joinName('and') }}</div>
                   <div slRadio value="or">{{ owner().joinName('or') }}</div>
@@ -609,7 +609,7 @@ export class SlTableTextFilter extends SlTableFilterBase {
             [locale]="locale()"
             [attr.aria-label]="context.label(slot)"
             [attr.placeholder]="context.label(slot)"
-            (valueChange)="context.set(slot, $event.value)"
+            (valueChange)="context.set(slot, $event)"
             (keydown.enter)="context.apply()"
           />
         </div>
@@ -663,7 +663,7 @@ export class SlTableNumberFilter extends SlTableFilterBase {
           [messages]="{ start: context.label(0), end: context.label(1) }"
           [presets]="presets()"
           [value]="range(context.condition)"
-          (valueChange)="context.setBoth(iso($event.value?.start), iso($event.value?.end))"
+          (valueChange)="context.setBoth(iso($event?.start), iso($event?.end))"
           (keydown.enter)="context.apply()"
         ></div>
       } @else {
@@ -673,7 +673,7 @@ export class SlTableNumberFilter extends SlTableFilterBase {
           [locale]="locale()"
           [value]="day(context.condition.value)"
           [attr.aria-label]="context.label(0)"
-          (valueChange)="context.set(0, iso($event.value))"
+          (valueChange)="context.set(0, iso($event))"
           (keydown.enter)="context.apply()"
         ></div>
       }
@@ -772,7 +772,7 @@ function dateTimeOf(text: unknown): PlainDateTime | null {
           [messages]="{ start: context.label(0), end: context.label(1) }"
           [presets]="presets()"
           [value]="range(context.condition)"
-          (valueChange)="context.setBoth(iso($event.value?.start), iso($event.value?.end))"
+          (valueChange)="context.setBoth(iso($event?.start), iso($event?.end))"
         ></div>
       } @else {
         <div
@@ -788,7 +788,7 @@ function dateTimeOf(text: unknown): PlainDateTime | null {
           [max]="timeOf(max())"
           [value]="timeOf(context.condition.value)"
           [attr.aria-label]="context.label(0)"
-          (valueChange)="context.set(0, iso($event.value))"
+          (valueChange)="context.set(0, iso($event))"
           (keydown.enter)="context.apply()"
         ></div>
       }
@@ -881,7 +881,7 @@ export class SlTableTimeFilter extends SlTableFilterBase {
           [messages]="{ start: context.label(0), end: context.label(1) }"
           [presets]="presets()"
           [value]="range(context.condition)"
-          (valueChange)="context.setBoth(iso($event.value?.start), iso($event.value?.end))"
+          (valueChange)="context.setBoth(iso($event?.start), iso($event?.end))"
         ></div>
       } @else {
         <div
@@ -897,7 +897,7 @@ export class SlTableTimeFilter extends SlTableFilterBase {
           [max]="dateTimeOf(max())"
           [value]="dateTimeOf(context.condition.value)"
           [attr.aria-label]="context.label(0)"
-          (valueChange)="context.set(0, iso($event.value))"
+          (valueChange)="context.set(0, iso($event))"
           (keydown.enter)="context.apply()"
         ></div>
       }
@@ -975,7 +975,7 @@ export class SlTableDateTimeFilter extends SlTableFilterBase {
         size="sm"
         [attr.aria-label]="context.label(0)"
         [value]="answer(context.condition.value)"
-        (valueChange)="context.set(0, $event.value === 'true')"
+        (valueChange)="context.set(0, $event === 'true')"
       >
         <div slRadio value="true">{{ t('true') }}</div>
         <div slRadio value="false">{{ t('false') }}</div>
@@ -1093,7 +1093,7 @@ export class SlTableBooleanFilter extends SlTableFilterBase {
                 <span
                   slCheckbox
                   [checked]="chosen(context).includes(option.value)"
-                  (checkedChange)="hold(context, option.value, $event.value)"
+                  (checkedChange)="hold(context, option.value, $event)"
                 >
                   {{ option.label ?? option.value }}
                 </span>

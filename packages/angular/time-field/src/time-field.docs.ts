@@ -189,7 +189,7 @@ const scenes: ReferenceSceneMeta[] = [
   locale="pt-BR"
   [messages]="{ nextDay: '{time} the day after' }"
   [referenceTime]="late"
-  (valueChange)="save($event.value, $event.crossesMidnight)"
+  (valueChangeRequest)="save($event.value, $event.crossesMidnight)"
 ></div>`,
     }),
   },
@@ -493,8 +493,13 @@ const api: ApiRow[] = apiRows([
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'PlainTime | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'TimeFieldChangeRequest',
-    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the segments, whether a duration crossed midnight, the reason and the originating event. It arrives when a run of typed digits ends — never on every keystroke inside one, because typing 23 into an hour passes through 2 on the way. There is no two-way [(value)], because one binding cannot carry the request. A form receives the same movement through ControlValueAccessor.',
+    when: 'Before the value moves, and cancellable. The request carries the new value, the value it replaces, the segments, whether a duration crossed midnight, the reason and the originating event. It arrives when a run of typed digits ends — never on every keystroke inside one, because typing 23 into an hour passes through 2 on the way.',
   },
 ];
 

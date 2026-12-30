@@ -20,7 +20,7 @@ import { SlForm, SlFormSummary } from './form';
     [errorFocus]="errorFocus"
     [summary]="summary"
     (formSubmit)="submits.push($event)"
-    (errorsChange)="requests.push($event)"
+    (errorsChangeRequest)="requests.push($event)"
   >
     <label for="name">Nome</label>
     <input id="name" name="name" required />

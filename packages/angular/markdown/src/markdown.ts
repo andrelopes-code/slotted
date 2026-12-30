@@ -378,7 +378,7 @@ const KINDS = new Set<string>([
                     slCheckbox
                     [checked]="element.checked"
                     [readOnly]="!editableTasks() || undefined"
-                    (checkedChange)="onTask(element, $event)"
+                    (checkedChangeRequest)="onTask(element, $event)"
                   >
                     <span slVisuallyHidden>{{ element.label }}</span>
                   </div>

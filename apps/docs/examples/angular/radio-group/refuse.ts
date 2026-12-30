@@ -25,7 +25,7 @@ const SEATS_IN_USE = 8;
       <legend slFieldGroupLegend>Plan</legend>
       <span slFieldGroupDescription>This workspace has {{ seatsInUse }} seats in use.</span>
       <span slFieldGroupError tone="warning" live="polite" reserve>{{ notice() }}</span>
-      <div slRadioGroup defaultValue="team" (valueChange)="request($event)">
+      <div slRadioGroup defaultValue="team" (valueChangeRequest)="request($event)">
         <div slRadio value="starter">Starter, one seat</div>
         <div slRadio value="team">Team, ten seats</div>
         <div slRadio value="business">Business, unlimited seats</div>

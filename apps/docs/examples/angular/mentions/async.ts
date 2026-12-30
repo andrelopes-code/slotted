@@ -32,9 +32,7 @@ const directory: MentionItem[] = first.flatMap((given, row) =>
           >Each query asks the company directory, which answers in 700 ms.</span
         >
       </div>
-      <span slSwitch [checked]="offline()" (checkedChange)="offline.set($event.value)">
-        Directory offline
-      </span>
+      <span slSwitch [(checked)]="offline"> Directory offline </span>
     </div>
   `,
 })

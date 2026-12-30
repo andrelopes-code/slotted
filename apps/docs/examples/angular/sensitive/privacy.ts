@@ -23,7 +23,7 @@ const KEY = 'northwind.privacy';
         slSwitch
         [checked]="privacy.hidden()"
         labelPlacement="start"
-        (checkedChange)="setHidden($event.value)"
+        (checkedChange)="setHidden($event)"
       >
         Hide balances
       </span>

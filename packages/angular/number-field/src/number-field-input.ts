@@ -8,6 +8,7 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -143,13 +144,9 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
     transform: (raw) => (raw === undefined ? undefined : booleanAttribute(raw)),
   });
 
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no `[(value)]`,
-   * because a two-way binding has one slot and can carry none of those; a form
-   * gets the same movement through `ControlValueAccessor`.
-   */
-  readonly valueChange = output<ChangeRequest<number | null>>();
+  readonly valueChange = output<number | null>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<number | null>>();
 
   private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   /**
@@ -172,7 +169,10 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
   private readonly writtenReadonly = injectWritten('readonly');
 
   /** What the family holds when nobody else owns it. */
-  private readonly own = signal<number | null>(null);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): number | null => null,
+  });
   /** What the element is showing. Never a second copy of the number. */
   private readonly text = signal('');
   private readonly formDisabled = signal<boolean | undefined>(undefined);
@@ -546,9 +546,10 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
       controlled: undefined,
       initial: current,
       onRequest: (pending) => {
-        this.valueChange.emit(pending);
+        this.valueChangeRequest.emit(pending);
         cancelled = pending.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value),
     });
     state.request(next, reason, source);
     if (cancelled) return false;

@@ -22,7 +22,7 @@ const words = createDateFormat({ locale: 'en-US' });
     <div slStack [gap]="4">
       <div slField>
         <label slFieldLabel>Payment due</label>
-        <div slDateField locale="en-US" [value]="due()" (valueChange)="change($event)"></div>
+        <div slDateField locale="en-US" [value]="due()" (valueChangeRequest)="change($event)"></div>
         <span slFieldDescription>{{ summary() }}</span>
       </div>
       <div slInline [gap]="2">

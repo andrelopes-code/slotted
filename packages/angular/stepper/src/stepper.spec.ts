@@ -19,7 +19,7 @@ import { provideStepperDefaults } from './stepper.constants';
     [autoComplete]="autoComplete()"
     [navigation]="navigation()"
     [orientation]="orientation()"
-    (stepChange)="onStepChange($event)"
+    (stepChangeRequest)="onStepChange($event)"
   >
     <ol slStepperList>
       @for (name of names(); track name; let i = $index) {

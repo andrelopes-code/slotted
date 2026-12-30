@@ -143,7 +143,7 @@ describe('choosing', () => {
 
   it('cancels when the consumer refuses the request', () => {
     const fixture = render(
-      `<div slClock locale="en-US" [hourCycle]="24" (valueChange)="$event.cancel()"></div>`,
+      `<div slClock locale="en-US" [hourCycle]="24" (valueChangeRequest)="$event.cancel()"></div>`,
     );
 
     press(fixture, hour(fixture, 9));
@@ -238,7 +238,7 @@ function render(template: string, providers: unknown[] = []) {
 type Fixture = ReturnType<typeof render>;
 
 function clock(attributes = '') {
-  return `<div slClock locale="en-US" [hourCycle]="24" ${attributes} (valueChange)="requests.push($event)"></div>`;
+  return `<div slClock locale="en-US" [hourCycle]="24" ${attributes} (valueChangeRequest)="requests.push($event)"></div>`;
 }
 
 function queryAll(fixture: Fixture, selector: string) {

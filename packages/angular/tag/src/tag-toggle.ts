@@ -11,8 +11,8 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
-  signal,
   ViewEncapsulation,
 } from '@angular/core';
 import type { Signal, WritableSignal } from '@angular/core';
@@ -38,15 +38,19 @@ function activationReason(event: Event): ChangeReason {
  * uncontrolled chip keeps its own.
  */
 class SelectionState {
-  private readonly own: WritableSignal<boolean | undefined> = signal(undefined);
+  private readonly own: WritableSignal<boolean | undefined>;
 
   constructor(
     private readonly source: {
       selected: Signal<boolean | undefined>;
       defaultSelected: Signal<boolean>;
       emit: (request: ChangeRequest<boolean>) => void;
+      /** The state of a request nobody refused. */
+      changed: (selected: boolean) => void;
     },
-  ) {}
+  ) {
+    this.own = linkedSignal({ source: source.selected, computation: () => undefined });
+  }
 
   readonly value = () => this.source.selected() ?? this.own() ?? this.source.defaultSelected();
 
@@ -56,6 +60,7 @@ class SelectionState {
       controlled: this.source.selected(),
       initial: this.value(),
       onRequest: (request) => this.source.emit(request),
+      onChange: (selected) => this.source.changed(selected),
     });
 
     if (state.request(next, activationReason(event), event)) this.own.set(next);
@@ -108,21 +113,17 @@ export class SlTagToggle implements AfterViewInit {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
   readonly defaultSelected = input(false, { transform: booleanAttribute });
-  /**
-   * One output for one transition, carrying the value, the value it replaces,
-   * the reason, the originating event and `cancel()`. There is no
-   * `[(selected)]` because a two-way binding has one slot and cannot carry any
-   * of those, and a second output for the same transition would be the same
-   * failure stated twice.
-   */
-  readonly selectedChange = output<ChangeRequest<boolean>>();
+  readonly selectedChange = output<boolean>();
+  /** Asked before it is selected or cleared, with the reason and the event. Can be cancelled. */
+  readonly selectedChangeRequest = output<ChangeRequest<boolean>>();
 
   protected readonly tag = inject(SlTag);
 
   private readonly state = new SelectionState({
     selected: this.selected,
     defaultSelected: this.defaultSelected,
-    emit: (request) => this.selectedChange.emit(request),
+    emit: (request) => this.selectedChangeRequest.emit(request),
+    changed: (value) => this.selectedChange.emit(value),
   });
 
   protected readonly isSelected = computed(() => this.state.value());

@@ -161,7 +161,7 @@ describe('SlNumberField', () => {
            slNumberFieldInput
            locale="pt-BR"
            [format]="{ style: 'currency', currency: 'BRL' }"
-           (valueChange)="record($event)"
+           (valueChangeRequest)="record($event)"
          />
        </div>`,
     );
@@ -265,7 +265,7 @@ describe('SlNumberField', () => {
     it('never moves a value the consumer owns', () => {
       const fixture = renderTemplate(
         `<div slNumberField>
-           <input slNumberFieldInput [value]="4" (valueChange)="seen.set([$event])" />
+           <input slNumberFieldInput [value]="4" (valueChangeRequest)="seen.set([$event])" />
          </div>`,
       );
 
@@ -278,7 +278,7 @@ describe('SlNumberField', () => {
     it('takes the consumer’s new value back into the text', () => {
       const fixture = renderTemplate(
         `<div slNumberField>
-           <input slNumberFieldInput [value]="value()" (valueChange)="record($event)" />
+           <input slNumberFieldInput [value]="value()" (valueChangeRequest)="record($event)" />
          </div>`,
       );
       fixture.componentInstance.value.set(4);
@@ -292,7 +292,7 @@ describe('SlNumberField', () => {
     it('commits nothing when the request is refused', () => {
       const fixture = renderTemplate(
         `<div slNumberField>
-           <input slNumberFieldInput defaultValue="4" (valueChange)="refuse($event)" />
+           <input slNumberFieldInput defaultValue="4" (valueChangeRequest)="refuse($event)" />
          </div>`,
       );
 
@@ -304,7 +304,7 @@ describe('SlNumberField', () => {
     it('emits only the reasons the contract declares', () => {
       const fixture = renderTemplate(
         `<div slNumberField>
-           <input slNumberFieldInput defaultValue="4" max="10" (valueChange)="record($event)" />
+           <input slNumberFieldInput defaultValue="4" max="10" (valueChangeRequest)="record($event)" />
          </div>`,
       );
 
@@ -793,7 +793,7 @@ describe('slNumberFieldScrub', () => {
   const scrubTemplate = (attributes = '', sensitivity = '') =>
     `<div slNumberField>
        <span slNumberFieldStart><span slNumberFieldScrub ${sensitivity}>L</span></span>
-       <input slNumberFieldInput aria-label="Largura" ${attributes} (valueChange)="record($event)" />
+       <input slNumberFieldInput aria-label="Largura" ${attributes} (valueChangeRequest)="record($event)" />
      </div>`;
   const pointer = (type: string, init: PointerEventInit = {}) =>
     new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: 1, ...init });

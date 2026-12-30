@@ -68,23 +68,14 @@ import { SlText } from '@slotted/angular/typography';
                 <div slField>
                   <label slFieldLabel>Counted quantity</label>
                   <div slNumberField>
-                    <input
-                      slNumberFieldInput
-                      min="0"
-                      [value]="count()"
-                      (valueChange)="count.set($event.value)"
-                    />
+                    <input slNumberFieldInput min="0" [(value)]="count" />
                     <span slNumberFieldEnd>units</span>
                   </div>
                 </div>
                 <div slField>
                   <label slFieldLabel>Reason</label>
                   <div slTextField>
-                    <input
-                      slTextFieldInput
-                      [value]="note()"
-                      (valueChange)="note.set($event.value)"
-                    />
+                    <input slTextFieldInput [(value)]="note" />
                   </div>
                 </div>
               </div>

@@ -52,12 +52,7 @@ import { SlText } from '@slotted/angular/typography';
   ],
   template: `
     <div slStack [gap]="5">
-      <div
-        slSegmentedControl
-        aria-label="Aside position"
-        [value]="side()"
-        (valueChange)="change($event)"
-      >
+      <div slSegmentedControl aria-label="Aside position" [(value)]="side">
         <label slSegment value="end">End</label>
         <label slSegment value="start">Start</label>
         <label slSegment value="none">None</label>
@@ -122,8 +117,4 @@ export class DetailPanelAsideExample {
     { term: 'VC-40 control valve', value: '4 × $392.00' },
     { term: 'Calibration kit', value: '1 × $504.00' },
   ];
-
-  protected change(request: { value: string | undefined }) {
-    this.side.set(request.value as 'end' | 'start' | 'none');
-  }
 }

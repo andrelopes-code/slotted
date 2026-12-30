@@ -280,7 +280,7 @@ describe('the value the segments make', () => {
          locale="pt-BR"
          aria-label="Data"
          [defaultValue]="{ year: 2026, month: 9, day: 9 }"
-         (valueChange)="onRequest($event)"
+         (valueChangeRequest)="onRequest($event)"
        ></div>`,
     );
 
@@ -299,7 +299,7 @@ describe('the value the segments make', () => {
          locale="pt-BR"
          aria-label="Data"
          [defaultValue]="{ year: 2026, month: 9, day: 9 }"
-         (valueChange)="$event.cancel()"
+         (valueChangeRequest)="$event.cancel()"
          [formControl]="control"
        ></div>`,
     );
@@ -315,7 +315,7 @@ describe('the value the segments make', () => {
          slDateField
          locale="pt-BR"
          aria-label="Data"
-         (valueChange)="onRequest($event)"
+         (valueChangeRequest)="onRequest($event)"
        ></div>`,
     );
 
@@ -520,7 +520,7 @@ describe('the composition surface', () => {
          locale="pt-BR"
          aria-label="Data"
          [defaultValue]="{ year: 2026, month: 9, day: 9 }"
-         (valueChange)="onRequest($event)"
+         (valueChangeRequest)="onRequest($event)"
        ></div>`,
     );
 
@@ -595,7 +595,7 @@ describe('periods', () => {
   it('types a quarter and asks for its first day', () => {
     const fixture = renderTemplate(
       `<div slDateField aria-label="Report" granularity="quarter" locale="en-US"
-         [defaultValue]="{ year: 2026, month: 1, day: 1 }" (valueChange)="onRequest($event)"></div>`,
+         [defaultValue]="{ year: 2026, month: 1, day: 1 }" (valueChangeRequest)="onRequest($event)"></div>`,
     );
 
     press(fixture, segmentFor(fixture, 'quarter'), '4');
@@ -606,7 +606,7 @@ describe('periods', () => {
   it('writes a quarter in the reader’s language and reads a pasted one', () => {
     const fixture = renderTemplate(
       `<div slDateField aria-label="Trimestre" granularity="quarter" name="q"
-         (valueChange)="onRequest($event)"></div>`,
+         (valueChangeRequest)="onRequest($event)"></div>`,
       [provideSlotted({ locale: 'pt-BR', catalogs: { 'pt-BR': PT_BR } })],
     );
     const paste = new Event('paste', { bubbles: true, cancelable: true });

@@ -20,7 +20,7 @@ function summary(taxable: boolean | 'mixed'): string {
         slCheckbox
         [checked]="taxable() === true"
         [indeterminate]="taxable() === 'mixed'"
-        (checkedChange)="taxable.set($event.value)"
+        (checkedChange)="taxable.set($event)"
       >
         Taxable
         <p slCheckboxDescription>{{ summary() }}</p>

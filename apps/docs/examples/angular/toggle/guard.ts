@@ -11,7 +11,7 @@ import { SlText } from '@slotted/angular/typography';
   template: `
     <div slStack [gap]="2">
       <div slInline>
-        <button slToggle (pressedChange)="lock($event)">
+        <button slToggle (pressedChangeRequest)="lock($event)">
           <span slToggleIcon><svg slGlyph name="lock"></svg></span>
           Lock period
         </button>

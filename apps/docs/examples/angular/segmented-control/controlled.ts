@@ -12,7 +12,7 @@ import { SlText } from '@slotted/angular/typography';
         slSegmentedControl
         aria-label="Order SO-10482 status"
         [value]="status()"
-        (valueChange)="change($event)"
+        (valueChangeRequest)="change($event)"
       >
         <label slSegment value="packed">Packed</label>
         <label slSegment value="shipped">Shipped</label>

@@ -52,7 +52,7 @@ const LATEST = addBusinessDays(ORDERED, 40);
         [max]="latest"
         [min]="earliest"
         [value]="date()"
-        (valueChange)="set($event.value)"
+        (valueChange)="set($event)"
       ></div>
       <span slFieldDescription>{{ summary() }}</span>
     </div>

@@ -35,7 +35,7 @@ const words = createDateFormat({ locale: 'en-US' });
     <div slStack [gap]="5">
       <div slField required>
         <label slFieldLabel>Invoice date</label>
-        <div slDatePicker [value]="issued()" (valueChange)="setIssued($event.value)"></div>
+        <div slDatePicker [value]="issued()" (valueChange)="setIssued($event)"></div>
       </div>
       <div slField>
         <label slFieldLabel>Payment terms</label>

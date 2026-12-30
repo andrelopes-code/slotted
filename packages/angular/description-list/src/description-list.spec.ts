@@ -217,7 +217,7 @@ describe('SlDescriptionList', () => {
           slDescriptionListDescription
           [clamp]="clamp()"
           [revealed]="revealed()"
-          (revealedChange)="requests.push($event)"
+          (revealedChangeRequest)="requests.push($event)"
         >
           Rotated the reconciliation credentials.
         </dd>

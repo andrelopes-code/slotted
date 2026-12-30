@@ -14,7 +14,7 @@ import { SlText } from '@slotted/angular/typography';
             <button
               slTagToggle
               [selected]="chosen().includes(facet)"
-              (selectedChange)="select(facet, $event.value)"
+              (selectedChange)="select(facet, $event)"
             >
               {{ facet }}
             </button>

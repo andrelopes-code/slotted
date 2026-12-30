@@ -45,7 +45,7 @@ import { SlTextarea } from '@slotted/angular/textarea';
       <div slDrawerBody>
         <div slField>
           <label slFieldLabel>Instructions for the carrier</label>
-          <textarea slTextarea [value]="draft()" (valueChange)="edit($event.value)"></textarea>
+          <textarea slTextarea [value]="draft()" (valueChange)="edit($event)"></textarea>
         </div>
       </div>
       <footer slDrawerFooter>

@@ -230,6 +230,11 @@ export const ANGULAR_SENSITIVE_DOCS = {
     events: [
       {
         name: 'revealedChange',
+        payload: 'boolean',
+        when: 'Whether the value shows now. Emitted after the request, unless a listener cancelled it. [(revealed)] binds to it.',
+      },
+      {
+        name: 'revealedChangeRequest',
         payload: 'ChangeRequest<boolean>',
         when: 'Before the value is shown or hidden. $event.value is the new state and $event.reason is pointer, keyboard or timeout; $event.cancel() refuses the change. Under a bound revealed input the value changes only when the application writes it.',
       },

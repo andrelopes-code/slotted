@@ -13,6 +13,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   ViewEncapsulation,
@@ -86,9 +87,9 @@ const ITEM_SELECTOR = '[data-part="item"]';
     '[attr.aria-labelledby]': 'labelledBy()',
   },
 })
-export class SlToggleGroup implements OnInit {
+export class SlToggleGroup<V extends readonly string[] = readonly string[]> implements OnInit {
   /** Present means the consumer owns the set. */
-  readonly value = input<readonly string[] | undefined>(undefined);
+  readonly value = input<V | undefined>(undefined);
   /** The value an uncontrolled group starts from, read once. */
   readonly defaultValue = input<readonly string[] | undefined>(undefined);
   /** Whether more than one item may be on at a time. */
@@ -122,8 +123,9 @@ export class SlToggleGroup implements OnInit {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
 
-  /** One output for one transition, carrying the reason and the event. */
-  readonly valueChange = output<ChangeRequest<readonly string[]>>();
+  readonly valueChange = output<V>();
+  /** Asked before the value moves, with the reason and the event. Can be cancelled. */
+  readonly valueChangeRequest = output<ChangeRequest<readonly string[]>>();
 
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly defaults = injectToggleGroupDefaults();
@@ -140,7 +142,10 @@ export class SlToggleGroup implements OnInit {
   );
   private readonly writtenOrientation = injectWritten('aria-orientation');
 
-  private readonly own = signal<readonly string[]>([]);
+  private readonly own = linkedSignal({
+    source: this.value,
+    computation: (): readonly string[] => [],
+  });
   private readonly insideToolbar = signal(false);
   private handle: RovingTabindexHandle | undefined;
 
@@ -238,9 +243,10 @@ export class SlToggleGroup implements OnInit {
       equals: (a, b) => a.length === b.length && a.every((entry, at) => entry === b[at]),
       initial: current,
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        this.valueChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
+      onChange: (value) => this.valueChange.emit(value as V),
     });
     const moved = state.request(next, reason, source);
     if (!cancelled && moved) this.own.set(next);

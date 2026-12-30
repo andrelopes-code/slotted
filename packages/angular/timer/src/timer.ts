@@ -6,6 +6,7 @@ import {
   computed,
   effect,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -89,15 +90,19 @@ export class SlTimer {
   readonly label = input<string | undefined>(undefined);
   readonly messages = input<PartialMessages<TimerMessages> | undefined>(undefined);
 
-  /** Every request to run or stop: `timeout` when a countdown ends. */
-  readonly runningChange = output<ChangeRequest<boolean>>();
+  readonly runningChange = output<boolean>();
+  /** Asked before it runs or stops: `timeout` when a countdown ends. */
+  readonly runningChangeRequest = output<ChangeRequest<boolean>>();
   /** Once, when a countdown reaches zero while on screen. */
   readonly complete = output<void>();
 
   private readonly defaults = injectTimerDefaults();
   private readonly locale = injectLocale();
   private readonly t = injectMessages(timerMessages, this.messages);
-  private readonly own = signal(true);
+  private readonly own = linkedSignal({
+    source: this.runningValue,
+    computation: (): boolean => true,
+  });
   private readonly span = signal<TimerSpan>(TIMER_STOPPED);
   private readonly clock = signal<number | null>(null);
 
@@ -234,7 +239,8 @@ export class SlTimer {
     const state = createControllable<boolean>({
       controlled: this.runningValue(),
       initial: this.running(),
-      onRequest: (change) => this.runningChange.emit(change),
+      onRequest: (change) => this.runningChangeRequest.emit(change),
+      onChange: (value) => this.runningChange.emit(value),
     });
 
     if (state.request(next, reason)) this.own.set(next);

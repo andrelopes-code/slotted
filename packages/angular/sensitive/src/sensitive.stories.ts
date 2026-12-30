@@ -40,7 +40,7 @@ class SensitiveInPortuguese {}
     slSwitch
     [checked]="privacy.hidden()"
     labelPlacement="start"
-    (checkedChange)="privacy.setHidden($event.value)"
+    (checkedChange)="privacy.setHidden($event)"
     >Hide balances</span
   >`,
 })

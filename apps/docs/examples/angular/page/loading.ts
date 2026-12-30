@@ -57,9 +57,7 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
           }
         </div>
       </div>
-      <span slSwitch [checked]="loading()" (checkedChange)="loading.set($event.value)"
-        >Loading</span
-      >
+      <span slSwitch [(checked)]="loading">Loading</span>
     </div>
   </div>`,
 })

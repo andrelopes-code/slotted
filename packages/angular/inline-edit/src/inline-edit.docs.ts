@@ -105,7 +105,7 @@ const anatomy: AnatomyRow[] = [
 ];
 
 const EDITOR =
-  '<ng-template slInlineEditEditor let-field>\n    <div slTextField [size]="field.size">\n      <input\n        slTextFieldInput\n        [attr.aria-label]="field.label"\n        [attr.aria-describedby]="field.describedBy"\n        [invalid]="field.invalid"\n        [value]="field.value"\n        (valueChange)="field.setValue($event.value)"\n      />\n    </div>\n  </ng-template>';
+  '<ng-template slInlineEditEditor let-field>\n    <div slTextField [size]="field.size">\n      <input\n        slTextFieldInput\n        [attr.aria-label]="field.label"\n        [attr.aria-describedby]="field.describedBy"\n        [invalid]="field.invalid"\n        [value]="field.value"\n        (valueChange)="field.setValue($event)"\n      />\n    </div>\n  </ng-template>';
 
 const scenes: ReferenceSceneMeta[] = [
   {
@@ -128,7 +128,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Values in a description list',
       source:
-        '<sl-inline-edit #pallets label="Pallets" [value]="initialPallets">\n  <ng-template slInlineEditEditor [slInlineEditEditorOf]="pallets" let-field>\n    <div slNumberField [size]="field.size">\n      <input\n        slNumberFieldInput\n        min="1"\n        [attr.aria-label]="field.label"\n        [invalid]="field.invalid"\n        [value]="field.value"\n        (valueChange)="field.setValue($event.value)"\n      />\n    </div>\n  </ng-template>\n</sl-inline-edit>',
+        '<sl-inline-edit #pallets label="Pallets" [value]="initialPallets">\n  <ng-template slInlineEditEditor [slInlineEditEditorOf]="pallets" let-field>\n    <div slNumberField [size]="field.size">\n      <input\n        slNumberFieldInput\n        min="1"\n        [attr.aria-label]="field.label"\n        [invalid]="field.invalid"\n        [value]="field.value"\n        (valueChange)="field.setValue($event)"\n      />\n    </div>\n  </ng-template>\n</sl-inline-edit>',
     }),
   },
   {
@@ -151,7 +151,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Several lines in a textarea',
       source:
-        '<sl-inline-edit label="Delivery instructions" multiline [value]="instructions">\n  <ng-template slInlineEditEditor let-field>\n    <textarea\n      slTextarea\n      rows="3"\n      [attr.aria-label]="field.label"\n      [invalid]="field.invalid"\n      [size]="field.size"\n      [value]="field.value"\n      (valueChange)="field.setValue($event.value)"\n    ></textarea>\n  </ng-template>\n</sl-inline-edit>',
+        '<sl-inline-edit label="Delivery instructions" multiline [value]="instructions">\n  <ng-template slInlineEditEditor let-field>\n    <textarea\n      slTextarea\n      rows="3"\n      [attr.aria-label]="field.label"\n      [invalid]="field.invalid"\n      [size]="field.size"\n      [value]="field.value"\n      (valueChange)="field.setValue($event)"\n    ></textarea>\n  </ng-template>\n</sl-inline-edit>',
     }),
   },
   {

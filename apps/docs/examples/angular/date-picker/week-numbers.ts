@@ -15,7 +15,7 @@ import { isPlainDate, isoWeekNumber, plainDate, type PlainDate } from '@slotted/
         weekNumbers
         [firstDayOfWeek]="1"
         [value]="date()"
-        (valueChange)="set($event.value)"
+        (valueChange)="set($event)"
       ></div>
       <span slFieldDescription>{{ summary() }}</span>
     </div>

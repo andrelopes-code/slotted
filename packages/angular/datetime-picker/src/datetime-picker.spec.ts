@@ -118,7 +118,7 @@ describe('keyboard', () => {
 describe('the contract with the consumer', () => {
   it('owns the open state when the consumer states it', () => {
     const fixture = renderTemplate(
-      `<div slDateTimePicker locale="pt-BR" [open]="false" [defaultValue]="tenth" (openChange)="onOpen($event)"></div>`,
+      `<div slDateTimePicker locale="pt-BR" [open]="false" [defaultValue]="tenth" (openChangeRequest)="onOpen($event)"></div>`,
     );
     const host = fixture.componentInstance as Host;
     click(fixture, trigger(fixture));
@@ -200,7 +200,7 @@ describe('where focus goes when it opens', () => {
    */
   it('reports the handle’s open and close with a reason its contract lists', () => {
     const fixture = renderTemplate(
-      `<div slDateTimePicker locale="pt-BR" (openChange)="onOpen($event)"></div>`,
+      `<div slDateTimePicker locale="pt-BR" (openChangeRequest)="onOpen($event)"></div>`,
     );
     const picker = fixture.debugElement
       .query(By.directive(SlDateTimePicker))
@@ -257,7 +257,7 @@ describe('in an Angular form', () => {
   it('returns to its default value when its form is reset', () => {
     const fixture = renderTemplate(
       `<form>
-         <div slDateTimePicker defaultOpen locale="pt-BR" name="quando" [step]="3600" [referenceDateTime]="reference" [defaultValue]="tenth" (valueChange)="onValue($event)"></div>
+         <div slDateTimePicker defaultOpen locale="pt-BR" name="quando" [step]="3600" [referenceDateTime]="reference" [defaultValue]="tenth" (valueChangeRequest)="onValue($event)"></div>
        </form>`,
     );
 
@@ -519,7 +519,7 @@ describe('one part at a time', () => {
 });
 
 function picker(attributes: string, content = '') {
-  return `<div slDateTimePicker locale="en-US" [referenceDateTime]="reference" ${attributes} (valueChange)="onValue($event)">${content}</div>`;
+  return `<div slDateTimePicker locale="en-US" [referenceDateTime]="reference" ${attributes} (valueChangeRequest)="onValue($event)">${content}</div>`;
 }
 
 function written(fixture: Fixture) {

@@ -95,7 +95,7 @@ class Host {
       remember
       [value]="value()"
       [defaultValue]="defaultValue"
-      (valueChange)="record($event)"
+      (valueChangeRequest)="record($event)"
     >
       <button slSplitButtonPrimary>{{ labels[value() ?? held ?? 'merge'] }}</button>
       <button slSplitButtonMenuTrigger [slMenuTriggerFor]="more" aria-label="More merge options">

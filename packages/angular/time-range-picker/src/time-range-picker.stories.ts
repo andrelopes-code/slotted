@@ -405,7 +405,7 @@ export const Composition: Story = {
       scene(
         'An owned value',
         'The picker asks.',
-        `<div slTimeRangePicker [value]="run()" (valueChange)="run.set($event.value)"><span slTimeRangePickerFooter>The room closes at 6</span></div>`,
+        `<div slTimeRangePicker [(value)]="run"><span slTimeRangePickerFooter>The room closes at 6</span></div>`,
       ) +
         scene(
           'A provider',

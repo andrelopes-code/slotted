@@ -28,7 +28,7 @@ import {
     [orientation]="orientation()"
     [mount]="mount()"
     [disabled]="disabled()"
-    (valueChange)="requests.push($event); onChange($event)"
+    (valueChangeRequest)="requests.push($event); onChange($event)"
     (tabDismiss)="dismissals.push($event); onDismiss($event)"
   >
     <div slTabList aria-label="Order">

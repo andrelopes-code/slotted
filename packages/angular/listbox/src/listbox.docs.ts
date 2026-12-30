@@ -385,13 +385,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'listbox-angular-keyboard',
       language: 'angular',
       label: 'Watching where the keyboard is, without owning the selection',
-      source: `<div
-  slListbox
-  aria-label="Regions"
-  loop
-  [activeKey]="activeKey()"
-  (activeKeyChange)="activeKey.set($event.value)"
->
+      source: `<div slListbox aria-label="Regions" loop [(activeKey)]="activeKey">
   <ng-content />
 </div>`,
     }),
@@ -414,11 +408,21 @@ const scenes: ReferenceSceneMeta[] = [
 const events: EventRow[] = [
   {
     name: 'valueChange',
+    payload: 'string | readonly string[] | null',
+    when: 'The new value. Emitted after the request, unless a listener cancelled it. [(value)] binds to it.',
+  },
+  {
+    name: 'valueChangeRequest',
     payload: 'ChangeRequest<string | readonly string[] | null>',
     when: 'Before the selection moves. The value is one key in single and none, and the set in multiple. The request carries the previous value as previous, the reason — pointer, keyboard, select, clear or programmatic — the originating event, and cancel().',
   },
   {
     name: 'activeKeyChange',
+    payload: 'string | null',
+    when: 'The option the keyboard is on now. Emitted after the request, unless a listener cancelled it. [(activeKey)] binds to it.',
+  },
+  {
+    name: 'activeKeyChangeRequest',
     payload: 'ChangeRequest<string | null>',
     when: 'Before the option the keyboard is on moves. Reasons: pointer, keyboard, programmatic. It is a value of its own, because the pattern makes focus and selection two things.',
   },
@@ -767,7 +771,7 @@ export const ANGULAR_LISTBOX_DOCS = {
         id: 'listbox-angular-controlled',
         language: 'angular',
         label: 'Owning the value, and reading the reason it moved',
-        source: `<div slListbox aria-label="Region" [value]="region()" (valueChange)="onRegion($event)">
+        source: `<div slListbox aria-label="Region" [value]="region()" (valueChangeRequest)="onRegion($event)">
   <ng-content />
 </div>`,
       }),
