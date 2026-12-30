@@ -315,7 +315,7 @@ const events: EventRow[] = [
   {
     name: 'onSubmit',
     payload: '(values, request) => void | FormErrorInput | Promise<void | FormErrorInput>',
-    when: 'When the form submits and nothing is wrong with it. The values are read from FormData in document order. Returning an error map publishes those errors and moves focus; returning a promise holds the form in its busy state until it settles.',
+    when: 'When the form submits and nothing is wrong with it. The values are read from FormData in document order. Returning an error map publishes those errors and moves focus; returning a promise holds the form in its busy state until it settles. The button that submits shows the wait with its own loading, which the form does not set.',
   },
 ];
 
@@ -468,7 +468,7 @@ export const REACT_FORM_DOCS = {
       'The region is role="alert" with tabindex="-1" and is labelled by its own heading, so it announces when it appears and can be reached afterwards. A link inside it moves focus to the control rather than following the fragment: a page that never navigated should not gain a history entry or write a control’s identifier into the address bar.',
       'novalidate is written by default. The browser would otherwise draw its own bubble beside a control whose error the field is already showing, and the two would say the same thing twice in two places. Constraint validation still runs: checkValidity() is called explicitly, and validationMessage is the platform’s own string, localized by the operating system in a way no library can better.',
       'An error naming a control the form does not hold keeps its place in the list and loses its link. A server may answer about a field the page no longer renders, and a message a reader cannot reach is still a message they have to be given.',
-      'A submit while one is pending is refused, and aria-busy says so. The form does not dim or disable itself while it saves: what a reader is waiting on is the values, and a form that hid them would take away the only thing they can check.',
+      'A submit while one is pending is refused, and aria-busy says so; the button that submits says it to the eye, with its own loading. The form does not dim or disable itself while it saves: what a reader is waiting on is the values, and a form that hid them would take away the only thing they can check.',
     ],
     snippets: [
       defineSnippet({
