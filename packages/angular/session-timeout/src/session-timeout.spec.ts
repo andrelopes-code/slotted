@@ -37,7 +37,7 @@ const T0 = Date.UTC(2026, 11, 5, 9);
     SlSessionTimeoutTitle,
     SlSessionWatch,
   ],
-  template: `<sl-session-timeout [idleTimeout]="10000"></sl-session-timeout>`,
+  template: `<sl-session-timeout [idleTimeout]="10000" [channel]="null"></sl-session-timeout>`,
 })
 class Host {
   readonly ends: SessionEndReason[] = [];

@@ -23,9 +23,9 @@
     "sessionTimeout": {
       "nativeElement": "div",
       "defaults": {
-        "warningDuration": 60000,
-        "channel": "slotted-session"
+        "warningDuration": 60000
       },
+      "required": ["idleTimeout", "channel"],
       "capabilities": ["live", "content"],
       "states": ["default", "loading"],
       "parts": ["root", "dial", "caption", "error"]

@@ -114,13 +114,13 @@ function Scene({ label, note, onSignIn, ...props }: SceneProps) {
 }
 
 export const Playground: Story = {
-  args: { idleTimeout: 10 * SECOND },
+  args: { channel: null, idleTimeout: 10 * SECOND },
   parameters: scenario('playground'),
   render: () => <Scene label="Ten seconds idle" note="The warning lasts 20 seconds." />,
 };
 
 export const Idle: Story = {
-  args: { idleTimeout: 10 * SECOND },
+  args: { channel: null, idleTimeout: 10 * SECOND },
   parameters: scenario('idle'),
   render: () => (
     <Scene label="Activity starts again" note="Move the pointer before the warning to restart." />
@@ -128,19 +128,19 @@ export const Idle: Story = {
 };
 
 export const Deadline: Story = {
-  args: { idleTimeout: 10 * SECOND },
+  args: { channel: null, idleTimeout: 10 * SECOND },
   parameters: scenario('deadline'),
   render: () => <DeadlineScene />,
 };
 
 export const Renew: Story = {
-  args: { idleTimeout: 10 * SECOND },
+  args: { channel: null, idleTimeout: 10 * SECOND },
   parameters: scenario('renew'),
   render: () => <RenewScene />,
 };
 
 export const Tabs: Story = {
-  args: { idleTimeout: 10 * SECOND },
+  args: { channel: null, idleTimeout: 10 * SECOND },
   parameters: scenario('tabs'),
   render: () => (
     <Scene
@@ -152,7 +152,7 @@ export const Tabs: Story = {
 };
 
 export const Locale: Story = {
-  args: { idleTimeout: 10 * SECOND },
+  args: { channel: null, idleTimeout: 10 * SECOND },
   parameters: scenario('locale'),
   render: () => (
     <SlottedProvider catalogs={{ 'pt-BR': PT_BR }} locale="pt-BR">
@@ -162,7 +162,7 @@ export const Locale: Story = {
 };
 
 export const Custom: Story = {
-  args: { idleTimeout: 10 * SECOND },
+  args: { channel: null, idleTimeout: 10 * SECOND },
   parameters: scenario('custom'),
   render: () => (
     <Scene label="An own look" note="A header, the ring in a row, its own words.">
@@ -172,7 +172,7 @@ export const Custom: Story = {
 };
 
 export const Accessibility: Story = {
-  args: { idleTimeout: 10 * SECOND },
+  args: { channel: null, idleTimeout: 10 * SECOND },
   parameters: scenario('accessibility'),
   render: () => (
     <Scene

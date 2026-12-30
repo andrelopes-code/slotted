@@ -31,7 +31,7 @@ While the renewal runs, "Stay signed in" shows that it is loading, "Sign out" wa
 
 ## Across tabs
 
-Tabs of one origin share the session on a broadcast channel, `slotted-session` by default. Activity in one tab counts in all of them, a renewal in one renews all, and signing out in one ends all, with `elsewhere` as the reason in the others. `channel={null}` keeps the session to one tab. Open this page in a second tab, sign in to the example in both, and leave one alone.
+The tabs of the application share the session on the broadcast channel `channel` names. The name is required and is the application's own: two applications of one origin on the same channel end each other's sessions. Activity in one tab counts in all of them, a renewal in one renews all, and signing out in one ends all, with `elsewhere` as the reason in the others. `channel={null}` keeps the session to one tab. Open this page in a second tab, sign in to the example in both, and leave one alone.
 
 <Example name="tabs" wide />
 

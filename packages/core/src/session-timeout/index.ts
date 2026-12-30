@@ -8,7 +8,6 @@ export {
 export type { SessionDialTick } from './session-dial';
 export {
   createSessionWatch,
-  SESSION_DEFAULT_CHANNEL,
   SESSION_DEFAULT_WARNING,
   SESSION_MIN_WARNING,
 } from './session-timeout';

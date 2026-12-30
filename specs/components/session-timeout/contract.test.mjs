@@ -35,9 +35,14 @@ test('demonstrates a composition of its own', () => {
 });
 
 /** WCAG 2.2.1 asks for at least 20 seconds to answer; a minute is the default. */
-test('warns a minute ahead and shares the session across tabs by default', () => {
+test('warns a minute ahead by default', () => {
   assert.equal(member.defaults.warningDuration, 60000);
-  assert.equal(member.defaults.channel, 'slotted-session');
+});
+
+/** Two applications of one origin on one channel end each other's sessions. */
+test('has the application name the channel its tabs share', () => {
+  assert.ok(member.required.includes('channel'));
+  assert.equal(member.defaults.channel, undefined);
 });
 
 /** While the application renews the session, the countdown is marked loading. */

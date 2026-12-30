@@ -20,8 +20,11 @@ export interface UseSessionTimeoutOptions {
   warningDuration?: number | undefined;
   /** The server's own end of the session; the session never outlives it. */
   expiresAt?: SessionInstant | null | undefined;
-  /** The channel the tabs of one origin share the session on; `null` keeps it to this tab. */
-  channel?: string | null | undefined;
+  /**
+   * The channel the tabs of the application share the session on, named by the
+   * application; `null` keeps the session to this tab.
+   */
+  channel: string | null;
   /** Renews the session on the server. A rejection keeps the warning and shows the error. */
   onExtend?: (() => Promise<SessionExtendResult> | SessionExtendResult) | undefined;
   /** Called once when the session ends, with why. */

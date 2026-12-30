@@ -24,8 +24,12 @@ export interface SessionWatchOptions {
   warningDuration?: number | undefined;
   /** The server's own end of the session; the session never outlives it. */
   expiresAt?: number | null | undefined;
-  /** The channel the tabs of one origin share the session on; `null` keeps it to this tab. */
-  channel?: string | null | undefined;
+  /**
+   * The channel the tabs of one application share the session on; `null` keeps
+   * it to this tab. Two applications of one origin that name the same channel end
+   * each other's sessions, so the name is the application's.
+   */
+  channel: string | null;
 }
 
 export interface SessionWatchEvents {
@@ -52,8 +56,6 @@ export const SESSION_MIN_WARNING = 20_000;
  * nothing states it: 60000.
  */
 export const SESSION_DEFAULT_WARNING = 60_000;
-/** The name of the channel that keeps a session's tabs in step when `channel` is not stated. */
-export const SESSION_DEFAULT_CHANNEL = 'slotted-session';
 
 /** Activity is recorded at most once a second, and told to other tabs at most once every five. */
 const ACTIVITY_THROTTLE = 1_000;
@@ -82,6 +84,7 @@ export function createSessionWatch(
   let told = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let channel = openChannel(initial.channel);
+  let destroyed = false;
 
   const snapshot = (): SessionSnapshot => {
     const warning = Math.max(
@@ -94,8 +97,10 @@ export function createSessionWatch(
     return { phase, endsAt, warnsAt: endsAt - warning };
   };
 
+  const over = () => destroyed || phase === 'expired';
+
   const end = (reason: SessionEndReason) => {
-    if (phase === 'expired') return;
+    if (over()) return;
 
     phase = 'expired';
     clearTimeout(timer);
@@ -104,7 +109,7 @@ export function createSessionWatch(
   };
 
   const evaluate = () => {
-    if (phase === 'expired') return;
+    if (over()) return;
 
     const now = Date.now();
     const current = snapshot();
@@ -143,6 +148,8 @@ export function createSessionWatch(
     const now = Date.now();
 
     if (phase !== 'active' || now - lastActivity < ACTIVITY_THROTTLE) return;
+    /* A machine that slept ran no timer: what comes after the end starts nothing again. */
+    if (now >= snapshot().endsAt) return evaluate();
 
     lastActivity = now;
 
@@ -157,8 +164,9 @@ export function createSessionWatch(
   const onMessage = (event: MessageEvent<Message>) => {
     const message = event.data;
 
-    if (phase === 'expired') return;
+    if (over()) return;
     if (message.type === 'signOut') return end('elsewhere');
+    if (message.at >= snapshot().endsAt) return evaluate();
     if (message.type === 'extend') return restart(message.at, message.expiresAt);
     if (phase === 'active') {
       lastActivity = Math.max(lastActivity, message.at);
@@ -182,9 +190,10 @@ export function createSessionWatch(
     snapshot,
     activity: onActivity,
     extend(nextExpiresAt) {
-      if (phase === 'expired') return;
-
       const now = Date.now();
+
+      if (now >= snapshot().endsAt) evaluate();
+      if (over()) return;
 
       post({ type: 'extend', at: now, expiresAt: nextExpiresAt ?? expiresAt });
       restart(now, nextExpiresAt);
@@ -194,17 +203,22 @@ export function createSessionWatch(
       end('signOut');
     },
     update(next) {
+      if (destroyed) return;
+
       if (next.channel !== options.channel) {
         channel?.close();
         channel = openChannel(next.channel);
         channel?.addEventListener('message', onMessage);
       }
 
+      /* What ended under the old limits stays ended under the new ones. */
+      evaluate();
       if (next.expiresAt !== options.expiresAt) expiresAt = next.expiresAt ?? null;
       options = next;
       evaluate();
     },
     destroy() {
+      destroyed = true;
       clearTimeout(timer);
 
       for (const type of ACTIVITY_EVENTS) {
@@ -218,10 +232,8 @@ export function createSessionWatch(
   };
 }
 
-function openChannel(name: string | null | undefined): BroadcastChannel | null {
-  const resolved = name === undefined ? SESSION_DEFAULT_CHANNEL : name;
+function openChannel(name: string | null): BroadcastChannel | null {
+  if (name === null || typeof BroadcastChannel === 'undefined') return null;
 
-  if (resolved === null || typeof BroadcastChannel === 'undefined') return null;
-
-  return new BroadcastChannel(resolved);
+  return new BroadcastChannel(name);
 }

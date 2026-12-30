@@ -59,8 +59,11 @@ export class SlSessionWatch {
   readonly warningDuration = input<number | undefined>(undefined);
   /** The server's own end of the session; the session never outlives it. */
   readonly expiresAt = input<SessionInstant | null | undefined>(undefined);
-  /** The channel the tabs of one origin share the session on; `null` keeps it to this tab. */
-  readonly channel = input<string | null | undefined>(undefined);
+  /**
+   * The channel the tabs of the application share the session on, named by the
+   * application; `null` keeps the session to this tab.
+   */
+  readonly channel = input.required<string | null>();
   /** Renews the session on the server. A rejection keeps the warning and sets `failed`. */
   readonly extendSession = input<
     (() => Promise<SessionExtendResult> | SessionExtendResult) | undefined

@@ -78,7 +78,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'Playground',
       source:
-        '<SessionTimeout idleTimeout={10_000} warningDuration={20_000} onExpire={signOut} />;',
+        '<SessionTimeout\n  idleTimeout={10_000}\n  channel="northwind-session"\n  warningDuration={20_000}\n  onExpire={signOut}\n/>;',
     }),
   },
   {
@@ -89,7 +89,8 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'session-timeout-react-idle',
       language: 'tsx',
       label: 'After inactivity',
-      source: '<SessionTimeout idleTimeout={15 * MINUTE} onExpire={signOut} />;',
+      source:
+        '<SessionTimeout idleTimeout={15 * MINUTE} channel="northwind-session" onExpire={signOut} />;',
     }),
   },
   {
@@ -101,7 +102,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'A server deadline',
       source:
-        '<SessionTimeout idleTimeout={15 * MINUTE} expiresAt={token.expiresAt} onExtend={refreshToken} />;',
+        '<SessionTimeout\n  idleTimeout={15 * MINUTE}\n  channel="northwind-session"\n  expiresAt={token.expiresAt}\n  onExtend={refreshToken}\n/>;',
     }),
   },
   {
@@ -112,13 +113,14 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'session-timeout-react-renew',
       language: 'tsx',
       label: 'A renewal that fails',
-      source: '<SessionTimeout idleTimeout={15 * MINUTE} onExtend={renewSession} />;',
+      source:
+        '<SessionTimeout idleTimeout={15 * MINUTE} channel="northwind-session" onExtend={renewSession} />;',
     }),
   },
   {
     id: 'tabs',
     title: 'Across tabs',
-    note: 'The tabs of one origin share a channel: activity in one counts in all, and signing out in one ends all. A null channel keeps the session to one tab.',
+    note: 'The tabs of one application share the channel it names: activity in one counts in all, and signing out in one ends all. A null channel keeps the session to one tab.',
     snippet: defineSnippet({
       id: 'session-timeout-react-tabs',
       language: 'tsx',
@@ -135,7 +137,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'The locale writes the words',
       source:
-        '<SlottedProvider locale="pt-BR" catalogs={{ \'pt-BR\': PT_BR }}>\n  <SessionTimeout idleTimeout={15 * MINUTE} />\n</SlottedProvider>;',
+        '<SlottedProvider locale="pt-BR" catalogs={{ \'pt-BR\': PT_BR }}>\n  <SessionTimeout idleTimeout={15 * MINUTE} channel="northwind-session" />\n</SlottedProvider>;',
     }),
   },
   {
@@ -147,7 +149,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'tsx',
       label: 'An own look',
       source:
-        '<SessionTimeout idleTimeout={15 * MINUTE} onExtend={renew}>\n  <DialogHeader>\n    <SessionTimeoutTitle>Still working on the March close?</SessionTimeoutTitle>\n    <SessionTimeoutDescription />\n  </DialogHeader>\n  <DialogBody>\n    <SessionTimeoutTimer>\n      <TimerRing />\n    </SessionTimeoutTimer>\n    <SessionTimeoutError />\n  </DialogBody>\n  <DialogFooter>\n    <SessionTimeoutSignOut variant="ghost">Sign out now</SessionTimeoutSignOut>\n    <SessionTimeoutStay>Keep working</SessionTimeoutStay>\n  </DialogFooter>\n</SessionTimeout>;',
+        '<SessionTimeout idleTimeout={15 * MINUTE} channel="northwind-session" onExtend={renew}>\n  <DialogHeader>\n    <SessionTimeoutTitle>Still working on the March close?</SessionTimeoutTitle>\n    <SessionTimeoutDescription />\n  </DialogHeader>\n  <DialogBody>\n    <SessionTimeoutTimer>\n      <TimerRing />\n    </SessionTimeoutTimer>\n    <SessionTimeoutError />\n  </DialogBody>\n  <DialogFooter>\n    <SessionTimeoutSignOut variant="ghost">Sign out now</SessionTimeoutSignOut>\n    <SessionTimeoutStay>Keep working</SessionTimeoutStay>\n  </DialogFooter>\n</SessionTimeout>;',
     }),
   },
   {
@@ -158,7 +160,8 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'session-timeout-react-accessibility',
       language: 'tsx',
       label: 'What a reader hears',
-      source: '<SessionTimeout idleTimeout={15 * MINUTE} warningDuration={MINUTE} />;',
+      source:
+        '<SessionTimeout idleTimeout={15 * MINUTE} channel="northwind-session" warningDuration={MINUTE} />;',
     }),
   },
 ];
@@ -193,9 +196,9 @@ export const REACT_SESSION_TIMEOUT_DOCS = {
       [
         'channel',
         'string | null',
-        'slotted-session',
+        '—',
         'SessionTimeout',
-        'The channel the tabs of one origin share the session on; null keeps it to this tab.',
+        'Required. The channel the tabs of the application share the session on, named by the application; null keeps the session to this tab.',
       ],
       [
         'onExtend',

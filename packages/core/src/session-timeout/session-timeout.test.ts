@@ -58,6 +58,65 @@ describe('createSessionWatch', () => {
     expect(ends).toEqual(['timeout']);
   });
 
+  /* A machine that slept runs no timer: the first key after it is read before the clock is. */
+  it.each([
+    ['activity', (session: SessionWatch) => session.activity()],
+    ['a request for more time', (session: SessionWatch) => session.extend()],
+  ])('ends, rather than starts again, on %s after its end', (_, act) => {
+    const { session, ends } = watch({
+      idleTimeout: 60_000,
+      warningDuration: 30_000,
+      channel: null,
+    });
+
+    vi.setSystemTime(T0 + 8 * 3_600_000);
+    act(session);
+
+    expect(session.snapshot().phase).toBe('expired');
+    expect(ends).toEqual(['timeout']);
+  });
+
+  it('stays ended when a longer limit arrives after the end', () => {
+    const { session, ends } = watch({ idleTimeout: 60_000, channel: null });
+
+    vi.setSystemTime(T0 + 3_600_000);
+    session.update({ idleTimeout: 24 * 3_600_000, channel: null });
+
+    expect(session.snapshot().phase).toBe('expired');
+    expect(ends).toEqual(['timeout']);
+  });
+
+  it('takes from another tab only the activity of a session that had not ended', async () => {
+    const channel = `test-${Math.random()}`;
+    const { session, ends } = watch({ idleTimeout: 60_000, warningDuration: 30_000, channel });
+    const other = new BroadcastChannel(channel);
+
+    vi.setSystemTime(T0 + 95_000);
+    other.postMessage({ type: 'activity', at: T0 + 50_000 });
+    await delivered();
+    expect(session.snapshot()).toMatchObject({ phase: 'active', endsAt: T0 + 140_000 });
+
+    vi.setSystemTime(T0 + 8 * 3_600_000);
+    other.postMessage({ type: 'extend', at: T0 + 8 * 3_600_000, expiresAt: null });
+    await delivered();
+    other.close();
+
+    expect(session.snapshot().phase).toBe('expired');
+    expect(ends).toEqual(['timeout']);
+  });
+
+  it('says nothing after it is destroyed, whatever arrives', () => {
+    const { session, phases, ends } = watch({ idleTimeout: 60_000, channel: null });
+
+    session.destroy();
+    session.extend(T0 + 1_000);
+    session.update({ idleTimeout: 1, channel: null });
+    session.signOut();
+    vi.advanceTimersByTime(3_600_000);
+
+    expect([phases, ends]).toEqual([[], []]);
+  });
+
   it('never warns for less than 20 seconds', () => {
     const { session } = watch({ idleTimeout: 10_000, warningDuration: 5_000, channel: null });
 

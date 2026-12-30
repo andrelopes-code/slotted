@@ -80,7 +80,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Playground',
       source:
-        '<sl-session-timeout\n  [idleTimeout]="10000"\n  [warningDuration]="20000"\n  (expire)="signOut($event)"\n></sl-session-timeout>',
+        '<sl-session-timeout\n  [idleTimeout]="10000"\n  channel="northwind-session"\n  [warningDuration]="20000"\n  (expire)="signOut($event)"\n></sl-session-timeout>',
     }),
   },
   {
@@ -92,7 +92,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'After inactivity',
       source:
-        '<sl-session-timeout [idleTimeout]="15 * minute" (expire)="signOut($event)"></sl-session-timeout>',
+        '<sl-session-timeout\n  [idleTimeout]="15 * minute"\n  channel="northwind-session"\n  (expire)="signOut($event)"\n></sl-session-timeout>',
     }),
   },
   {
@@ -104,7 +104,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A server deadline',
       source:
-        '<sl-session-timeout\n  [idleTimeout]="15 * minute"\n  [expiresAt]="token().expiresAt"\n  [extendSession]="refreshToken"\n></sl-session-timeout>',
+        '<sl-session-timeout\n  [idleTimeout]="15 * minute"\n  channel="northwind-session"\n  [expiresAt]="token().expiresAt"\n  [extendSession]="refreshToken"\n></sl-session-timeout>',
     }),
   },
   {
@@ -116,13 +116,13 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A renewal that fails',
       source:
-        '<sl-session-timeout [idleTimeout]="15 * minute" [extendSession]="renewSession"></sl-session-timeout>',
+        '<sl-session-timeout\n  [idleTimeout]="15 * minute"\n  channel="northwind-session"\n  [extendSession]="renewSession"\n></sl-session-timeout>',
     }),
   },
   {
     id: 'tabs',
     title: 'Across tabs',
-    note: 'The tabs of one origin share a channel: activity in one counts in all, and signing out in one ends all. A null channel keeps the session to one tab.',
+    note: 'The tabs of one application share the channel it names: activity in one counts in all, and signing out in one ends all. A null channel keeps the session to one tab.',
     snippet: defineSnippet({
       id: 'session-timeout-angular-tabs',
       language: 'angular',
@@ -151,7 +151,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'An own look',
       source:
-        '<sl-alert-dialog slSessionWatch #session="slSessionWatch" [idleTimeout]="15 * minute">\n  <header slDialogHeader>\n    <h2 slSessionTimeoutTitle>Still working on the March close?</h2>\n    <p slSessionTimeoutDescription></p>\n  </header>\n  <div slDialogBody>\n    <sl-session-timeout-timer figure="ring"></sl-session-timeout-timer>\n    <span slSessionTimeoutError></span>\n  </div>\n  <footer slDialogFooter>\n    <button slButton slAlertDialogCancel [loading]="session.extending()">Keep working</button>\n  </footer>\n</sl-alert-dialog>',
+        '<sl-alert-dialog\n  slSessionWatch\n  #session="slSessionWatch"\n  [idleTimeout]="15 * minute"\n  channel="northwind-session"\n>\n  <header slDialogHeader>\n    <h2 slSessionTimeoutTitle>Still working on the March close?</h2>\n    <p slSessionTimeoutDescription></p>\n  </header>\n  <div slDialogBody>\n    <sl-session-timeout-timer figure="ring"></sl-session-timeout-timer>\n    <span slSessionTimeoutError></span>\n  </div>\n  <footer slDialogFooter>\n    <button slButton slAlertDialogCancel [loading]="session.extending()">Keep working</button>\n  </footer>\n</sl-alert-dialog>',
     }),
   },
   {
@@ -163,7 +163,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'What a reader hears',
       source:
-        '<sl-session-timeout [idleTimeout]="15 * minute" [warningDuration]="minute"></sl-session-timeout>',
+        '<sl-session-timeout\n  [idleTimeout]="15 * minute"\n  channel="northwind-session"\n  [warningDuration]="minute"\n></sl-session-timeout>',
     }),
   },
 ];
@@ -198,9 +198,9 @@ export const ANGULAR_SESSION_TIMEOUT_DOCS = {
       [
         'channel',
         'string | null',
-        'slotted-session',
+        '—',
         'sl-session-timeout',
-        'The channel the tabs of one origin share the session on; null keeps it to this tab.',
+        'Required. The channel the tabs of the application share the session on, named by the application; null keeps the session to this tab.',
       ],
       [
         'extendSession',
