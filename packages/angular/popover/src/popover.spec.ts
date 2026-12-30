@@ -30,6 +30,7 @@ vi.mock('@slotted/core/positioner', async (actual) => {
 import contract from '../../../../specs/components/popover/contract.json';
 import { SlPopover } from './popover';
 import { POPOVER_DEFAULTS, providePopoverDefaults } from './popover-defaults';
+import type { PopoverOutsidePress } from './popover-defaults';
 import {
   SlPopoverActions,
   SlPopoverArrow,
@@ -67,6 +68,7 @@ import {
       [disabled]="disabled()"
       [size]="size()"
       [autoFocus]="autoFocus()"
+      [closeOnOutsidePress]="closeOnOutsidePress()"
       [initialFocus]="initialFocus()"
       (openChangeRequest)="reasons.push($event.reason)"
     >
@@ -92,6 +94,7 @@ class Host {
   readonly disabled = signal(false);
   readonly size = signal<'sm' | 'md' | 'lg'>('md');
   readonly autoFocus = signal(true);
+  readonly closeOnOutsidePress = signal<PopoverOutsidePress | undefined>(undefined);
   readonly initialFocus = signal<string | undefined>(undefined);
   readonly reasons: string[] = [];
 }
@@ -286,6 +289,24 @@ describe('SlPopover', () => {
 
     expect(fixture.componentInstance.reasons).toContain('dismiss');
     expect(fixture.componentInstance.open()).toBe(false);
+  });
+
+  it('asks a predicate which presses outside close it', async () => {
+    const host = fixture.componentInstance;
+    const toast = document.createElement('button');
+    document.body.append(toast);
+    host.closeOnOutsidePress.set((target) => target !== toast);
+    host.open.set(true);
+    await settle(fixture);
+
+    toast.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await settle(fixture);
+    expect(host.open()).toBe(true);
+
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await settle(fixture);
+    expect(host.open()).toBe(false);
+    toast.remove();
   });
 
   it('closes on a press outside and not on one inside', async () => {

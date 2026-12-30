@@ -198,10 +198,10 @@ const api = apiRows([
   ],
   [
     'closeOnOutsidePress',
-    'boolean',
+    'boolean | (target, event) => boolean',
     'true',
     'slPopover',
-    'Whether a press outside the panel closes the popover.',
+    'Whether a press outside the panel closes the popover. A function decides per press, for a panel that has to stay open when the reader presses a toast beside it.',
   ],
   [
     'flip',

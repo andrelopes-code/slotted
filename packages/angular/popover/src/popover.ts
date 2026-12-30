@@ -22,6 +22,7 @@ import type {
   PopoverAlign,
   PopoverChangeRequest,
   PopoverFocusTarget,
+  PopoverOutsidePress,
   PopoverMount,
   PopoverOpenReason,
   PopoverPresentation,
@@ -37,6 +38,7 @@ export type {
   PopoverChangeRequest,
   PopoverDefaults,
   PopoverFocusTarget,
+  PopoverOutsidePress,
   PopoverMount,
   PopoverOpenReason,
   PopoverPresentation,
@@ -111,10 +113,13 @@ export class SlPopover implements OnInit {
   readonly closeOnEscape = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
   });
-  readonly closeOnOutsidePress = input<boolean | undefined, boolean | string | undefined>(
-    undefined,
-    { transform: optionalBoolean },
-  );
+  /** `false`, or a function deciding which presses outside count. */
+  readonly closeOnOutsidePress = input<
+    PopoverOutsidePress | undefined,
+    PopoverOutsidePress | string | undefined
+  >(undefined, {
+    transform: (state) => (typeof state === 'function' ? state : optionalBoolean(state)),
+  });
   readonly flip = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
   });
@@ -193,8 +198,8 @@ export class SlPopover implements OnInit {
   readonly resolvedCloseOnEscape = computed(
     () => (this.closeOnEscape() ?? this.defaults.closeOnEscape) === true,
   );
-  readonly resolvedCloseOnOutsidePress = computed(
-    () => (this.closeOnOutsidePress() ?? this.defaults.closeOnOutsidePress) === true,
+  readonly resolvedCloseOnOutsidePress = computed<PopoverOutsidePress>(
+    () => this.closeOnOutsidePress() ?? this.defaults.closeOnOutsidePress,
   );
   readonly resolvedFlip = computed(() => (this.flip() ?? this.defaults.flip) === true);
   readonly resolvedShift = computed(() => (this.shift() ?? this.defaults.shift) === true);

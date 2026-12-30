@@ -4,6 +4,7 @@ export type {
   PopoverChangeRequest,
   PopoverDefaults,
   PopoverFocusTarget,
+  PopoverOutsidePress,
   PopoverMount,
   PopoverOpenReason,
   PopoverPresentation,

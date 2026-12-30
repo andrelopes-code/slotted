@@ -53,6 +53,9 @@ export type PopoverChangeRequest = ChangeRequest<boolean>;
 /** Somewhere to put the focus: an element, or a selector read inside the panel. */
 export type PopoverFocusTarget = Element | string;
 
+/** Whether a press outside the panel closes it, or a function that decides per press. */
+export type PopoverOutsidePress = boolean | ((target: EventTarget | null, event: Event) => boolean);
+
 /** What an application sets once for every popover under it. */
 export interface PopoverDefaults {
   align: PopoverAlign;
