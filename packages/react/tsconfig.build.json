@@ -10,5 +10,12 @@
     "types": ["react", "react-dom", "vite/client"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
-  "exclude": ["src/**/*.test.*", "src/**/*.stories.*", "src/**/*.docs.*", "src/test/**"]
+  "exclude": [
+    "src/**/*.test.*",
+    "src/**/*.stories.*",
+    "src/**/*.docs.*",
+    "src/**/*-demo.*",
+    "src/**/*-demo/**",
+    "src/test/**"
+  ]
 }

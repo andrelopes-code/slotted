@@ -42,6 +42,8 @@ export default defineConfig({
       external: [/^@slotted\/core/, /^@slotted\/theme(\/|$)/, /^react(\/|$)/, /^react-dom(\/|$)/],
       output: {
         entryFileNames: '[name].js',
+        /* A Server Component may import an entry and render what it exports. */
+        banner: (chunk) => (chunk.isEntry ? "'use client';" : ''),
       },
     },
   },

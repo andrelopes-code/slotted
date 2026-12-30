@@ -107,6 +107,34 @@ if (undeclaredImports.length > 0) {
 }
 
 /**
+ * Every component holds state or reads a context, which a Server Component
+ * cannot: an entry without the directive fails as a server file imports it.
+ */
+const serverEntries = Object.values(manifest.exports)
+  .map((entry) => entry.import)
+  .filter((path) => path?.endsWith('.js'))
+  .filter(
+    (path) => !/^(['"])use client\1;/.test(readFileSync(join(packageDirectory, path), 'utf8')),
+  );
+
+if (serverEntries.length > 0) {
+  console.error("Entries of @slotted/react do not open with 'use client':");
+  for (const path of serverEntries) console.error(`- ${path}`);
+  process.exitCode = 1;
+}
+
+/** The demos of the stories are source a consumer has no use for. */
+const demos = readdirSync(distDirectory, { recursive: true, encoding: 'utf8' }).filter((path) =>
+  /-demo\b/.test(path),
+);
+
+if (demos.length > 0) {
+  console.error('The demos of the stories leaked into @slotted/react artifacts:');
+  for (const path of demos) console.error(`- ${path}`);
+  process.exitCode = 1;
+}
+
+/**
  * A CommonJS module bundled into the library reaches its own dependencies
  * through a `require` shim, and a browser has no `require`: the copy of
  * `react-dom` the build once bundled threw "Calling `require` for "react"" in
