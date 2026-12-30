@@ -1212,7 +1212,7 @@ export const Narrow: Story = {
       1,
       scene(
         'The same header in a 360-pixel column',
-        'Below 600 pixels the breadcrumbs go and the way back stays, the title steps down a size, the toolbar folds its actions and the arrows take the row under the title. Scroll inside the column: the bar is still one line.',
+        'Below 600 pixels the breadcrumbs go and the way back stays, the toolbar folds its actions and the arrows take the row under the title. Scroll inside the column: the bar is still one line.',
         `<div class="slotted-demo-measure">${screen(HEADER('', { figure: true }), { compact: true })}</div>`,
       ),
     ),

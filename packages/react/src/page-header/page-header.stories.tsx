@@ -763,7 +763,7 @@ export const Narrow: Story = {
     <Grid columns={1}>
       <Scene
         label="The same header in a 360-pixel column"
-        note="Below 600 pixels the breadcrumbs go and the way back stays, the title steps down a size, the toolbar folds its actions and the arrows take the row under the title. Scroll inside the column: the bar is still one line."
+        note="Below 600 pixels the breadcrumbs go and the way back stays, the toolbar folds its actions and the arrows take the row under the title. Scroll inside the column: the bar is still one line."
       >
         <Measure>
           <Viewport>

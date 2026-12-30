@@ -1418,8 +1418,8 @@
 
   /**
    * Below 600 pixels of the family's own width: the breadcrumbs go and the
-   * way back stays; the title steps down; the visual, the title and the
-   * actions share one row, the title taking what the other two leave. The
+   * way back stays; the visual, the title at its own size and the actions
+   * share one row, the title taking what the other two leave. The
    * heading and the subheading keep one line each, cut with an ellipsis and
    * whole in `title`, and the marks are not drawn, so the header is as tall
    * at every phone width. A labelled action that does not fit belongs in the
@@ -1427,18 +1427,6 @@
    * under a rich title, where it shows what fits.
    */
   @container page-header (width < 600px) {
-    [data-ui-page-header] {
-      --_heading-size: var(
-        --slotted-page-header-heading-size-sm,
-        var(--slotted-font-size-xl, 1.125rem)
-      );
-      --_heading-line-height: var(--slotted-line-height-xl, 1.45);
-      --_snapped-heading-size: var(
-        --slotted-page-header-snapped-heading-size-sm,
-        var(--slotted-font-size-md, 0.875rem)
-      );
-      --_snapped-heading-line-height: var(--slotted-line-height-md, 1.5);
-    }
     [data-ui-page-header]
       > *
       > [data-part-title-area]
