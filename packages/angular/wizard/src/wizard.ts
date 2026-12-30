@@ -35,6 +35,7 @@ import type { ChangeRequest } from '@slotted/core/state';
 import {
   assertUniqueSteps,
   clampStep,
+  createDraftKeeper,
   createSnapshot,
   firstIncomplete,
   formValues,
@@ -686,6 +687,7 @@ export class SlWizard implements AfterContentInit {
   /** The step the family itself last wrote, so a router's write can be told apart. */
   private ownWrite: string | undefined;
   private validation: AbortController | undefined;
+  private readonly keeper = createDraftKeeper();
   private jumpTarget: string | undefined;
   private focusNext: 'title' | 'alert' | 'complete' | undefined;
   private initialized = false;
@@ -1103,7 +1105,9 @@ export class SlWizard implements AfterContentInit {
       }
       this.phase.set('complete');
       this.drafts.set(EMPTY);
-      void this.persistence()?.clear();
+      this.draftState.set('idle');
+      this.savedAt.set(undefined);
+      this.keeper.clear(this.persistence());
       this.focusNext = 'complete';
       this.completed.emit(accepted);
     };
@@ -1185,8 +1189,11 @@ export class SlWizard implements AfterContentInit {
     const snapshot = createSnapshot({ drafts, step, value, version: this.version() });
     this.draftState.set('saving');
     try {
-      this.draftSave.emit({ reason, snapshot, source });
-      await persistence?.save(snapshot);
+      const kept = await this.keeper.save(persistence, snapshot, () =>
+        this.draftSave.emit({ reason, snapshot, source }),
+      );
+      if (!kept) return;
+
       this.savedAt.set(new Date(snapshot.savedAt));
       this.draftState.set('saved');
     } catch {
@@ -1351,7 +1358,7 @@ export class SlWizard implements AfterContentInit {
   clearDraft() {
     this.draftState.set('idle');
     this.savedAt.set(undefined);
-    void this.persistence()?.clear();
+    this.keeper.clear(this.persistence());
   }
 
   /** Back to the first step, with no answers, no draft and no error. */
@@ -1374,7 +1381,7 @@ export class SlWizard implements AfterContentInit {
       value: EMPTY,
     });
     if (first !== undefined) this.requestStep(first, 'programmatic', undefined);
-    void this.persistence()?.clear();
+    this.keeper.clear(this.persistence());
   }
 
   focus() {

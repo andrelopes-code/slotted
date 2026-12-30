@@ -323,6 +323,59 @@ export interface SyncWizardPersistence extends WizardPersistence {
   clear(): void;
 }
 
+/** Writes and clears one wizard's draft, so that what was cleared stays cleared. */
+export interface DraftKeeper {
+  /**
+   * Tells the application and saves. Answers whether the draft is kept: one
+   * cleared before the save ended is not, and its failure is nobody's to hear.
+   */
+  save(
+    persistence: WizardPersistence | undefined,
+    snapshot: WizardSnapshot,
+    tell?: () => unknown,
+  ): Promise<boolean>;
+  clear(persistence: WizardPersistence | undefined): void;
+}
+
+/**
+ * A save to a server ends when the server says, which may be after the flow was
+ * submitted or started over. One that lands then is undone: the draft saved
+ * since goes back in its place, or none does.
+ */
+export function createDraftKeeper(): DraftKeeper {
+  let clears = 0;
+  let kept: WizardSnapshot | undefined;
+
+  return {
+    async save(persistence, snapshot, tell) {
+      const before = clears;
+      const cleared = () => clears !== before;
+
+      try {
+        await tell?.();
+        if (cleared()) return false;
+
+        kept = snapshot;
+        await persistence?.save(snapshot);
+      } catch (error) {
+        if (cleared()) return false;
+        throw error;
+      }
+      if (!cleared()) return true;
+
+      await (kept === undefined ? persistence?.clear() : persistence?.save(kept));
+
+      return false;
+    },
+
+    clear(persistence) {
+      clears += 1;
+      kept = undefined;
+      void persistence?.clear();
+    },
+  };
+}
+
 export interface StoragePersistenceInput {
   key: string;
   /** `session` survives a reload, `local` a closed browser. */
@@ -335,7 +388,9 @@ export interface StoragePersistenceInput {
  * paints the restored step on its first render.
  *
  * A `File` or `Blob` is omitted: `Storage` holds strings. A draft of another
- * version, or one that is not JSON, is cleared rather than restored.
+ * version, or one that is not JSON, is cleared rather than restored. A browser
+ * that blocks the storage has no draft; there, `save` throws, so the wizard says
+ * the draft was not kept.
  */
 export function storagePersistence({
   key,
@@ -350,11 +405,21 @@ export function storagePersistence({
 
   return {
     clear() {
-      resolve()?.removeItem(key);
+      try {
+        resolve()?.removeItem(key);
+      } catch {
+        /* A blocked storage holds no draft to clear. */
+      }
     },
     load() {
-      const store = resolve();
-      const text = store?.getItem(key);
+      let store: Storage | undefined;
+      let text: string | null | undefined;
+      try {
+        store = resolve();
+        text = store?.getItem(key);
+      } catch {
+        return undefined;
+      }
       if (store === undefined || text === null || text === undefined) return undefined;
       let parsed: unknown;
       try {

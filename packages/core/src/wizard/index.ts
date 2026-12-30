@@ -1,6 +1,7 @@
 export {
   assertUniqueSteps,
   clampStep,
+  createDraftKeeper,
   createSnapshot,
   firstIncomplete,
   formValues,
@@ -17,6 +18,7 @@ export {
 export type {
   ClampStepInput,
   CreateSnapshotInput,
+  DraftKeeper,
   FirstIncompleteInput,
   NextDestinationInput,
   PreviousStepInput,

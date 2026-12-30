@@ -575,6 +575,38 @@ describe('Wizard', () => {
     expect(persistence.load()?.drafts).toEqual({ account: { email: 'draft@acme.example' } });
   });
 
+  it('leaves no draft behind when a save lands after the flow was submitted', async () => {
+    let held: string | undefined;
+    let land: () => void = () => undefined;
+    const persistence: WizardPersistence = {
+      clear: () => void (held = undefined),
+      load: () => undefined,
+      save: (snapshot) =>
+        new Promise((resolve) => {
+          land = () => {
+            held = snapshot.step;
+            resolve();
+          };
+        }),
+    };
+    render(
+      <Wizard persistence={persistence}>
+        <WizardStep label="Account" name="account">
+          <Text name="email" />
+        </WizardStep>
+        <WizardComplete>Done</WizardComplete>
+      </Wizard>,
+    );
+    type('email', 'draft@acme.example');
+    fireEvent.click(document.querySelector('[data-part="save-draft"]') as HTMLButtonElement);
+    await act(async () => undefined);
+    fireEvent.click(next());
+    await screen.findByText('Done');
+
+    await act(async () => land());
+    expect(held).toBeUndefined();
+  });
+
   it('restores a synchronous draft on the first render', () => {
     const persistence = storagePersistence({ key: 'wz', storage: sessionStorage, version: 2 });
     persistence.save(

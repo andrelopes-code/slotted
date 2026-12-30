@@ -283,6 +283,7 @@ describe('SlWizard', () => {
     const fixture = await mount((flow) => flow.persistence.set(persistence));
     (q('[data-part="save-draft"]') as HTMLButtonElement).click();
     await settle(fixture);
+    await settle(fixture);
     expect(q('[data-part="draft-status"]')?.textContent).toMatch(/Draft saved/);
     fixture.destroy();
 
@@ -293,6 +294,30 @@ describe('SlWizard', () => {
     await mount((flow) => flow.persistence.set(persistence));
     expect(title()?.textContent).toContain('Gift');
     sessionStorage.clear();
+  });
+
+  it('leaves no draft behind when a save lands after it was cleared', async () => {
+    let held: string | undefined;
+    let land: () => void = () => undefined;
+    const persistence: WizardPersistence = {
+      clear: () => void (held = undefined),
+      load: () => undefined,
+      save: (snapshot) =>
+        new Promise((resolve) => {
+          land = () => {
+            held = snapshot.step;
+            resolve();
+          };
+        }),
+    };
+    const fixture = await mount((flow) => flow.persistence.set(persistence));
+    (q('[data-part="save-draft"]') as HTMLButtonElement).click();
+    fixture.componentInstance.wizard().reset();
+
+    land();
+    await settle(fixture);
+    expect(held).toBeUndefined();
+    expect(q('[data-part="draft-status"]')?.textContent ?? '').not.toMatch(/Draft saved/);
   });
 
   it('tells a cancel whether anything is unsubmitted', async () => {

@@ -11,6 +11,7 @@ import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import {
   assertUniqueSteps,
   clampStep,
+  createDraftKeeper,
   createSnapshot,
   firstIncomplete,
   formValues,
@@ -371,6 +372,8 @@ export function Wizard({
 
   /* ── Drafts ──────────────────────────────────────────────────────────── */
 
+  const [keeper] = useState(createDraftKeeper);
+
   /** What was typed on this step and not accepted, kept for when it returns. */
   const stash = (): WizardValue => {
     const form = formRef.current;
@@ -398,8 +401,11 @@ export function Wizard({
     });
     setDraftState('saving');
     try {
-      await onSaveDraft?.(snapshot, { reason, source });
-      await persistence?.save(snapshot);
+      const kept = await keeper.save(persistence, snapshot, () =>
+        onSaveDraft?.(snapshot, { reason, source }),
+      );
+      if (!kept) return;
+
       setSavedAt(new Date(snapshot.savedAt));
       setDraftState('saved');
     } catch {
@@ -442,7 +448,9 @@ export function Wizard({
       }
       setPhase('complete');
       setDrafts(EMPTY);
-      void persistence?.clear();
+      setDraftState('idle');
+      setSavedAt(undefined);
+      keeper.clear(persistence);
       focusNext.current = 'complete';
     };
     let answer: unknown;
@@ -715,14 +723,14 @@ export function Wizard({
       value: EMPTY,
     });
     if (first !== undefined) requestStep(first, 'programmatic');
-    void persistence?.clear();
+    keeper.clear(persistence);
   };
 
   useImperativeHandle(handle, () => ({
     clearDraft: () => {
       setDraftState('idle');
       setSavedAt(undefined);
-      void persistence?.clear();
+      keeper.clear(persistence);
     },
     edit: (name) => edit(name),
     focus: () => titleRef.current?.focus(),

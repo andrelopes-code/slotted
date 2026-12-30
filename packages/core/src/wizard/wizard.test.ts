@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   assertUniqueSteps,
   clampStep,
+  createDraftKeeper,
   createSnapshot,
   firstIncomplete,
   formValues,
@@ -16,7 +17,7 @@ import {
   stepPosition,
   storagePersistence,
 } from './wizard';
-import type { WizardStepEntry, WizardValue } from './wizard';
+import type { WizardSnapshot, WizardStepEntry, WizardValue } from './wizard';
 
 const steps = (...names: string[]): WizardStepEntry[] => names.map((name) => ({ name }));
 const flow = steps('account', 'shipping', 'payment', 'review');
@@ -277,6 +278,92 @@ describe('snapshots', () => {
   });
 });
 
+describe('createDraftKeeper', () => {
+  const draft = (step: string) => createSnapshot({ drafts: {}, step, value: {} });
+  const refusing = {
+    load: () => undefined,
+    save: () => Promise.reject(new Error('500')),
+    clear: () => undefined,
+  };
+
+  /** A store that answers when told to, as a server does. */
+  function slowStore() {
+    const answers: (() => void)[] = [];
+    const store = {
+      held: undefined as string | undefined,
+      load: () => undefined,
+      save: (snapshot: WizardSnapshot) =>
+        new Promise<void>((resolve) => {
+          answers.push(() => {
+            store.held = snapshot.step;
+            resolve();
+          });
+        }),
+      clear: () => void (store.held = undefined),
+    };
+
+    return { store, answers };
+  }
+
+  it('keeps a save that lands after the draft was cleared from bringing it back', async () => {
+    const { store, answers } = slowStore();
+    const keeper = createDraftKeeper();
+    const saved = keeper.save(store, draft('account'));
+    await Promise.resolve();
+
+    keeper.clear(store);
+    answers[0]!();
+
+    expect(await saved).toBe(false);
+    expect(store.held).toBeUndefined();
+  });
+
+  it('puts back the draft saved since, when the one before the clear lands after it', async () => {
+    const { store, answers } = slowStore();
+    const keeper = createDraftKeeper();
+    const before = keeper.save(store, draft('account'));
+    await Promise.resolve();
+    keeper.clear(store);
+    const since = keeper.save(store, draft('shipping'));
+    await Promise.resolve();
+
+    answers[1]!();
+    expect(await since).toBe(true);
+    answers[0]!();
+    await vi.waitFor(() => expect(answers).toHaveLength(3));
+    answers[2]!();
+    await before;
+
+    expect(store.held).toBe('shipping');
+  });
+
+  it('does not save what was cleared while the application was told', async () => {
+    const { store, answers } = slowStore();
+    const keeper = createDraftKeeper();
+    let told: () => void = () => undefined;
+    const waiting = keeper.save(
+      store,
+      draft('account'),
+      () => new Promise<void>((done) => (told = done)),
+    );
+
+    keeper.clear(store);
+    told();
+
+    expect(await waiting).toBe(false);
+    expect(answers).toEqual([]);
+  });
+
+  it('throws what the save threw, unless the draft was cleared meanwhile', async () => {
+    const keeper = createDraftKeeper();
+    await expect(keeper.save(refusing, draft('account'))).rejects.toThrow('500');
+
+    const dropped = keeper.save(refusing, draft('account'));
+    keeper.clear(refusing);
+    expect(await dropped).toBe(false);
+  });
+});
+
 describe('storagePersistence', () => {
   it('saves, loads and clears through the storage it was given', () => {
     const persistence = storagePersistence({ key: 'k', storage: sessionStorage, version: 1 });
@@ -290,6 +377,17 @@ describe('storagePersistence', () => {
     expect(persistence.load()).toEqual(snapshot);
     persistence.clear();
     expect(persistence.load()).toBeUndefined();
+  });
+
+  it('answers no draft, and throws nothing, when the browser blocks the storage', () => {
+    const blocked = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Access is denied', 'SecurityError');
+    });
+    const persistence = storagePersistence({ key: 'k', storage: 'local' });
+
+    expect(persistence.load()).toBeUndefined();
+    expect(() => persistence.clear()).not.toThrow();
+    blocked.mockRestore();
   });
 
   it('omits a File, which Storage cannot hold', () => {
