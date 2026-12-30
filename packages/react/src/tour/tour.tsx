@@ -327,7 +327,8 @@ export function Tour<Step extends TourStep = TourStep>(props: TourProps<Step>) {
     }),
   );
 
-  useEffect(() => () => controller.destroy(), [controller]);
+  /* Reset, not destroyed: StrictMode mounts again on the same controller. */
+  useEffect(() => () => controller.reset(), [controller]);
 
   useEffect(() => {
     if (isOpen) {

@@ -1,6 +1,6 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useRef, useState } from 'react';
+import { StrictMode, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import contract from '../../../../specs/components/tour/contract.json';
@@ -59,6 +59,16 @@ describe('Tour', () => {
     expect(card()).toHaveAttribute('aria-describedby', part('description')?.id);
     expect(part('progress')).toHaveTextContent('1 of 3');
     expect(title()).toBe('Welcome to Reports');
+  });
+
+  it('opens under StrictMode, which rehearses an unmount', async () => {
+    render(
+      <StrictMode>
+        <Page defaultOpen />
+      </StrictMode>,
+    );
+
+    await waitFor(() => expect(title()).toBe('Welcome to Reports'));
   });
 
   it('centers a step with no target and anchors a step with one', async () => {
