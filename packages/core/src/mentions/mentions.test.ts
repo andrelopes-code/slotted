@@ -39,6 +39,20 @@ describe('the markup', () => {
     expect(parseMentionText(serializeMentions(text, TRIGGERS), TRIGGERS).text).toBe('see @\\[x]');
   });
 
+  it('reads a long run of unfinished mentions in one pass', { timeout: 1000 }, () => {
+    const unclosedId = '@[a]('.repeat(40_000);
+    const unclosedLabel = `${'@['.repeat(40_000)}]`;
+
+    expect(parseMentionText(unclosedId, TRIGGERS)).toEqual({ text: unclosedId, mentions: [] });
+    expect(parseMentionText(unclosedLabel, TRIGGERS).mentions).toEqual([]);
+  });
+
+  it('keeps a bracket and an escaped closer inside a label and an id', () => {
+    const [mention] = parseMentionText('@[a @[b \\] c](u\\)1)', TRIGGERS).mentions;
+
+    expect(mention).toMatchObject({ label: 'a @[b ] c', id: 'u)1' });
+  });
+
   it('lists the value as text and mention pieces', () => {
     expect(parseMentions('Hi @[Ana](u1)!', TRIGGERS)).toEqual([
       { kind: 'text', text: 'Hi ' },

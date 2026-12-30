@@ -31,6 +31,7 @@ export type MentionSegment =
 export function parseMentionText(value: string, triggers: readonly string[]): MentionText {
   let text = '';
   const mentions: Mention[] = [];
+  const closing = closers(value);
   let index = 0;
 
   while (index < value.length) {
@@ -41,7 +42,7 @@ export function parseMentionText(value: string, triggers: readonly string[]): Me
       continue;
     }
 
-    const mention = readMention(value, index);
+    const mention = readMention(value, index, closing);
     if (mention !== null) {
       const start = text.length;
       text += char + mention.label;
@@ -107,40 +108,49 @@ export function parseMentions(value: string, triggers: readonly string[]): Menti
 function readMention(
   value: string,
   at: number,
+  closing: ReturnType<typeof closers>,
 ): { label: string; id: string; next: number } | null {
   if (value.charAt(at + 1) !== '[') return null;
 
-  const label = readUntil(value, at + 2, ']');
-  if (label === null || value.charAt(label.next) !== '(') return null;
+  const label = closing(at + 2, ']');
+  if (label === -1 || value.charAt(label + 1) !== '(') return null;
 
-  const id = readUntil(value, label.next + 1, ')');
-  if (id === null) return null;
+  const id = closing(label + 2, ')');
+  if (id === -1) return null;
 
-  return { label: label.text, id: id.text, next: id.next };
+  return {
+    label: unescape(value.slice(at + 2, label)),
+    id: unescape(value.slice(label + 2, id)),
+    next: id + 1,
+  };
 }
 
-function readUntil(
-  value: string,
-  from: number,
-  close: string,
-): { text: string; next: number } | null {
-  let text = '';
+/**
+ * Where the first `close` no backslash escapes stands, on the line of `from`,
+ * or -1. Every start before that answer has the same one, so it is kept: a
+ * value of unfinished mentions is read once and not once per trigger.
+ */
+function closers(value: string): (from: number, close: ']' | ')') => number {
+  const known = { ']': { from: 0, to: -1, at: -1 }, ')': { from: 0, to: -1, at: -1 } };
 
-  for (let index = from; index < value.length; index += 1) {
-    const char = value.charAt(index);
-    if (char === '\\' && index + 1 < value.length) {
-      text += value.charAt(index + 1);
-      index += 1;
-    } else if (char === close) {
-      return { text, next: index + 1 };
-    } else if (char === '\n') {
-      return null;
-    } else {
-      text += char;
+  return (from, close) => {
+    const last = known[close];
+    if (from >= last.from && from <= last.to) return last.at;
+
+    let index = from;
+    while (index < value.length && value.charAt(index) !== close && value.charAt(index) !== '\n') {
+      index += value.charAt(index) === '\\' ? 2 : 1;
     }
-  }
 
-  return null;
+    const at = value.charAt(index) === close ? index : -1;
+    known[close] = { from, to: index, at };
+
+    return at;
+  };
+}
+
+function unescape(part: string): string {
+  return part.replace(/\\([\s\S])/g, '$1');
 }
 
 function escape(part: string, close: string): string {
