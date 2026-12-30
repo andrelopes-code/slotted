@@ -6,6 +6,7 @@ import { parseMentionText, serializeMentions } from './model';
 import type { MentionText } from './model';
 import { findQuery } from './query';
 import type { MentionQuery } from './query';
+import { watchWrites } from './value-writes';
 
 /** A row of the list: what is written in the text, and how the row reads. */
 export interface MentionItem {
@@ -132,6 +133,8 @@ export function createMentions<T extends MentionItem = MentionItem>(
   const resize =
     typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => drawHighlight());
   resize?.observe(textarea);
+  /* After the write, so a framework finishes the update the write is part of. */
+  const unwatch = watchWrites(textarea, () => queueMicrotask(follow));
   drawHighlight();
 
   function onInput(event: Event) {
@@ -250,6 +253,16 @@ export function createMentions<T extends MentionItem = MentionItem>(
 
   function onSelectionChange() {
     if (document.activeElement === textarea && !composing) evaluate();
+  }
+
+  /**
+   * Takes a text the application wrote: a composer that empties itself after a
+   * send, a form that resets. A mention left in the model would keep its tint
+   * over the field and its id in the value.
+   */
+  function follow() {
+    if (composing || pending !== null || textarea.value === model.text) return;
+    commit(applyTextChange(model, textarea.value), 'programmatic');
   }
 
   /** Reads the query the caret is in and opens, moves or closes the list. */
@@ -482,6 +495,7 @@ export function createMentions<T extends MentionItem = MentionItem>(
       close();
       search?.abort();
       resize?.disconnect();
+      unwatch();
       textarea.removeEventListener('input', onInput);
       textarea.removeEventListener('keydown', onKeyDown, true);
       textarea.removeEventListener('compositionstart', onCompositionStart);

@@ -139,6 +139,38 @@ describe('createMentions', () => {
     await vi.waitFor(() => expect(last(states).status).toBe('ready'));
   });
 
+  it('follows a text the application writes: no tint and no id outlive the name', async () => {
+    const { textarea, changes, layer } = setup('Hi @[Ana Lima](u1)');
+
+    textarea.value = '';
+    await Promise.resolve();
+
+    expect(textarea.value).toBe('');
+    expect(layer.querySelector('[data-part="mark"]')).toBeNull();
+    expect(changes).toEqual([['', 'programmatic']]);
+  });
+
+  it('follows the reset of its form', async () => {
+    const { textarea, changes, layer } = setup('Hi @[Ana Lima](u1)');
+    const form = document.createElement('form');
+    document.body.append(form);
+    form.append(textarea);
+
+    form.reset();
+
+    await vi.waitFor(() => expect(layer.querySelector('[data-part="mark"]')).toBeNull());
+    expect(changes).toEqual([['', 'programmatic']]);
+  });
+
+  it('gives the textarea its own value property back when it is destroyed', () => {
+    const { textarea, handle } = setup();
+    expect(Object.hasOwn(textarea, 'value')).toBe(true);
+
+    handle.destroy();
+
+    expect(Object.hasOwn(textarea, 'value')).toBe(false);
+  });
+
   it('does not open in a read-only textarea, and takes a value without a change event', () => {
     const { textarea, states, changes, handle } = setup();
     textarea.readOnly = true;

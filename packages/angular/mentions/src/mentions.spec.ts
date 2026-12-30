@@ -147,6 +147,33 @@ describe('SlMentions', () => {
     expect(textarea.value).toBe('@Bruno Costa ');
     expect(fixture.componentInstance.submitted).toEqual([]);
   });
+
+  it('leaves no tint and no name behind once the composer sends and empties the field', async () => {
+    const fixture = renderTemplate(`
+      <form slPromptComposer>
+        <sl-mentions name="message" [sources]="people">
+          <textarea slPromptComposerInput aria-label="Message"></textarea>
+        </sl-mentions>
+      </form>
+    `);
+    const textarea = await ready(fixture);
+    const tints = () => document.querySelectorAll('sl-mentions [data-part="mark"]').length;
+    const press = () =>
+      textarea.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+      );
+    await type(fixture, textarea, '@bru');
+    press();
+    await settle(fixture);
+    expect(tints()).toBe(1);
+
+    press();
+    await wait(fixture);
+
+    expect(textarea.value).toBe('');
+    expect(tints()).toBe(0);
+    expect(document.querySelector<HTMLInputElement>('input[name="message"]')!.value).toBe('');
+  });
 });
 
 async function ready(fixture: {
