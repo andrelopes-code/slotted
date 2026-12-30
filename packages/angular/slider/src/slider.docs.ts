@@ -456,7 +456,7 @@ export const ANGULAR_SLIDER_DOCS = {
         'The element’s own attribute, passed through and never written by Slider. A field marks necessity with aria-required instead, because the native attribute engages browser constraint validation.',
       ],
       [
-        'name / form / id / aria-label',
+        'name / form / id / aria-label / aria-labelledby',
         'attribute',
         '—',
         'slSlider',

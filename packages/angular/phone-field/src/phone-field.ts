@@ -114,6 +114,8 @@ export class SlPhoneField implements ControlValueAccessor, OnInit {
   });
   /** Names the number when no field label does. */
   readonly ariaLabel = injectForwarded('aria-label');
+  /** The ids of what names the control on the page, forwarded to the control inside. */
+  readonly ariaLabelledBy = injectForwarded('aria-labelledby');
   readonly name = input<string | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
 

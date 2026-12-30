@@ -574,6 +574,7 @@ export function EntityPickerPopup() {
     <div
       aria-busy={search.status === 'loading' ? true : undefined}
       aria-label={picker.props['aria-label']}
+      aria-labelledby={picker.props['aria-labelledby']}
       {...sheetList}
       id={picker.contentId}
       ref={setSurfaceNode}

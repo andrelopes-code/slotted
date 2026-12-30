@@ -574,6 +574,13 @@ const api: ApiRow[] = apiRows([
     'Names the input and the list, for a multi-select outside a field.',
   ],
   [
+    'aria-labelledby',
+    'string',
+    '—',
+    'sl-multi-select',
+    'The ids of the elements that name the control, when the name is a text already on the page.',
+  ],
+  [
     'placeholder',
     'string',
     '\u2014',

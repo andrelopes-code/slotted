@@ -147,6 +147,7 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
       [attr.aria-controls]="isOpen() ? contentId : null"
       [attr.aria-activedescendant]="activeDescendant()"
       [attr.aria-label]="ariaLabel()"
+      [attr.aria-labelledby]="ariaLabelledBy()"
       [attr.aria-describedby]="describedBy()"
       [attr.aria-readonly]="resolvedReadOnly() ? true : null"
       [attr.aria-invalid]="resolvedInvalid() ? true : null"
@@ -236,6 +237,7 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
           role="listbox"
           [id]="contentId"
           [attr.aria-label]="ariaLabel()"
+          [attr.aria-labelledby]="ariaLabelledBy()"
           [attr.aria-busy]="loading() ? true : null"
           [attr.data-loading]="loading() ? '' : null"
         >
@@ -341,6 +343,8 @@ export class SlCombobox implements ControlValueAccessor, OnInit, Validator {
   readonly creatable = input(undefined, { transform: SlCombobox.flag });
 
   readonly ariaLabel = injectForwarded('aria-label');
+  /** The ids of what names the control on the page, forwarded to the control inside. */
+  readonly ariaLabelledBy = injectForwarded('aria-labelledby');
   readonly placeholder = input<string>('');
   readonly name = input<string | undefined>(undefined);
   readonly form = input<string | undefined>(undefined);

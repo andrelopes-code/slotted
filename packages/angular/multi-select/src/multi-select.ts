@@ -280,6 +280,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
             [attr.aria-controls]="isOpen() ? contentId : null"
             [attr.aria-activedescendant]="activeDescendant()"
             [attr.aria-label]="ariaLabel()"
+            [attr.aria-labelledby]="ariaLabelledBy()"
             [attr.aria-describedby]="describedBy()"
             [attr.aria-readonly]="resolvedReadOnly() ? true : null"
             [attr.aria-invalid]="resolvedInvalid() ? true : null"
@@ -552,6 +553,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
             aria-multiselectable="true"
             [id]="contentId"
             [attr.aria-label]="ariaLabel()"
+            [attr.aria-labelledby]="ariaLabelledBy()"
             [attr.aria-activedescendant]="activeDescendant()"
             [attr.aria-busy]="loading() ? true : null"
             [attr.data-loading]="loading() ? '' : null"
@@ -596,6 +598,8 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   readonly loadMore = output<void>();
 
   readonly ariaLabel = injectForwarded('aria-label');
+  /** The ids of what names the control on the page, forwarded to the control inside. */
+  readonly ariaLabelledBy = injectForwarded('aria-labelledby');
   readonly placeholder = input<string>('');
   readonly name = input<string | undefined>(undefined);
   readonly form = input<string | undefined>(undefined);
@@ -808,8 +812,8 @@ export class SlMultiSelect implements ControlValueAccessor, OnInit, Validator {
   readonly gridName = computed((): { label: string | null; labelledBy: string | null } => {
     const written = this.ariaLabel();
     if (written !== null) return { label: `${written}, ${this.gridLabel()}`, labelledBy: null };
-    const field = this.field?.ids().label;
-    if (field !== undefined) return { label: null, labelledBy: `${field} ${this.chosenId()}` };
+    const label = this.ariaLabelledBy() ?? this.field?.ids().label;
+    if (label !== undefined) return { label: null, labelledBy: `${label} ${this.chosenId()}` };
     return { label: this.gridLabel(), labelledBy: null };
   });
 

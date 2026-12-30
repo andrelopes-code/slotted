@@ -410,6 +410,9 @@ export function Slider({
                   }
                   aria-invalid={ariaInvalid ?? (resolvedInvalid === true ? true : undefined)}
                   aria-label={thumbLabels?.[index] ?? (values.length > 1 ? undefined : ariaLabel)}
+                  aria-labelledby={
+                    thumbLabels?.[index] === undefined ? nativeProps['aria-labelledby'] : undefined
+                  }
                   aria-orientation={resolvedOrientation}
                   aria-readonly={resolvedReadOnly === true ? true : undefined}
                   aria-required={ariaRequired ?? (field?.required === true ? true : undefined)}

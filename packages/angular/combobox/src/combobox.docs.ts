@@ -424,6 +424,13 @@ const api = apiRows([
     'sl-combobox',
     'Names the input and the listbox when no field label names them. The host element keeps no name.',
   ],
+  [
+    'aria-labelledby',
+    'string',
+    '—',
+    'sl-combobox',
+    'The ids of the elements that name the control, when the name is a text already on the page.',
+  ],
   ['placeholder', 'string', "''", 'sl-combobox', 'The text the input shows while it is empty.'],
   [
     'filter',

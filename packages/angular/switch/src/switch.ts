@@ -106,6 +106,7 @@ export function activationReason(activation: { detail: number; isTrusted: boolea
       [attr.aria-required]="ariaRequired()"
       [attr.aria-busy]="ariaBusy()"
       [attr.aria-label]="ariaLabel()"
+      [attr.aria-labelledby]="ariaLabelledBy()"
       [attr.disabled]="disabledAttribute()"
       [attr.required]="requiredAttribute()"
       [checked]="checked()"
@@ -147,6 +148,8 @@ export function activationReason(activation: { detail: number; isTrusted: boolea
 export class SlSwitch implements ControlValueAccessor, OnInit {
   /** The name of a switch with no words beside it. It names the control, not the root. */
   readonly ariaLabel = injectForwarded('aria-label');
+  /** The ids of what names the control on the page, forwarded to the control inside. */
+  readonly ariaLabelledBy = injectForwarded('aria-labelledby');
   /** Present means the consumer owns the state, for the life of the component. */
   readonly checkedValue = input<boolean | undefined, boolean | string | undefined>(undefined, {
     alias: 'checked',

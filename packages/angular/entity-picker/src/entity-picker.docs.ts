@@ -736,6 +736,13 @@ export const ANGULAR_ENTITY_PICKER_DOCS = {
       ],
       ['aria-label', 'string', '—', 'sl-entity-picker', 'The name when no field labels it'],
       [
+        'aria-labelledby',
+        'string',
+        '—',
+        'sl-entity-picker',
+        'The ids of the elements that name the control, when the name is a text already on the page.',
+      ],
+      [
         'virtualize',
         'boolean',
         'above 100 options without headings',

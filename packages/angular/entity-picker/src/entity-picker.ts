@@ -265,8 +265,9 @@ const OVERSCAN = 6;
     '[attr.data-loading]': "busy() ? '' : null",
     '[attr.data-complete]': "complete() ? '' : null",
     '[attr.role]': "hasScopes() ? 'group' : null",
-    '[attr.aria-labelledby]': 'hasScopes() ? (field?.ids()?.label ?? null) : null',
-    '[attr.aria-label]': "ariaLabel() && (hasScopes() && !field ? ariaLabel() : '')",
+    '[attr.aria-labelledby]': 'groupLabelledBy()',
+    '[attr.aria-label]':
+      "ariaLabel() && (hasScopes() && groupLabelledBy() === null ? ariaLabel() : '')",
   },
   template: `
     @if (hasScopes()) {
@@ -486,6 +487,7 @@ const OVERSCAN = 6;
         [attr.aria-controls]="isOpen() ? contentId : null"
         [attr.aria-activedescendant]="activeDescendant()"
         [attr.aria-label]="ariaLabel()"
+        [attr.aria-labelledby]="ariaLabelledBy()"
         [attr.aria-describedby]="field?.describedBy() ?? null"
         [attr.aria-readonly]="resolvedReadOnly() ? true : null"
         [attr.aria-invalid]="resolvedInvalid() ? true : null"
@@ -769,6 +771,7 @@ const OVERSCAN = 6;
             role="listbox"
             [id]="contentId"
             [attr.aria-label]="ariaLabel()"
+            [attr.aria-labelledby]="ariaLabelledBy()"
             [attr.aria-multiselectable]="multiple() ? true : null"
             [attr.aria-busy]="search().status === 'loading' ? true : null"
             [attr.data-loading]="refreshing() ? '' : null"
@@ -892,6 +895,8 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   >(undefined);
 
   readonly ariaLabel = injectForwarded('aria-label');
+  /** The ids of what names the control on the page, forwarded to the control inside. */
+  readonly ariaLabelledBy = injectForwarded('aria-labelledby');
   /** What the field shows while it is empty. */
   readonly placeholder = input<string>('');
   /** A picker searches names, which a dictionary underlines; on only when asked for. */
@@ -1041,6 +1046,10 @@ export class SlEntityPicker implements ControlValueAccessor, Validator {
   );
 
   readonly hasScopes = computed(() => this.scopes().length > 0);
+  /** With a scope beside the field the two are a group, named by what names the field. */
+  protected readonly groupLabelledBy = computed(() =>
+    this.hasScopes() ? (this.ariaLabelledBy() ?? this.field?.ids()?.label ?? null) : null,
+  );
   /** The labels the select shows before its options are built. */
   protected readonly scopeItems = computed(() =>
     this.scopes().map((item) => ({ value: item.id, label: item.label })),

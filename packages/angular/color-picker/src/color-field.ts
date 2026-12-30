@@ -93,6 +93,7 @@ function sameColor(a: string, b: string): boolean {
           spellcheck="false"
           autocomplete="off"
           [attr.aria-label]="label()"
+          [attr.aria-labelledby]="labelledBy()"
           [disabled]="resolvedDisabled()"
           [readOnly]="readOnly()"
           [invalid]="invalid() ?? (draftValid() ? undefined : true)"
@@ -167,6 +168,7 @@ export class SlColorField implements ControlValueAccessor {
   readonly t = injectMessages(colorPickerMessages, this.messages);
   /** The consumer's name for the field, moved onto the text it names. */
   protected readonly label = injectForwarded('aria-label');
+  protected readonly labelledBy = injectForwarded('aria-labelledby');
 
   private readonly own = linkedSignal({
     source: this.value,

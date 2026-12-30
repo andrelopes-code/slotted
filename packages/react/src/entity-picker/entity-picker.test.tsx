@@ -51,6 +51,24 @@ const pressInput = () => {
 };
 
 describe('EntityPicker', () => {
+  it('is named by the element written in aria-labelledby, and so are its list and its group', () => {
+    render(
+      <>
+        <span id="owner">Account owner</span>
+        <EntityPicker
+          aria-labelledby="owner"
+          defaultOpen
+          items={PEOPLE}
+          scopes={[{ id: 'people', label: 'People' }]}
+        />
+      </>,
+    );
+
+    expect(screen.getByRole('combobox', { name: 'Account owner' })).toBeInTheDocument();
+    expect(screen.getByRole('listbox', { name: 'Account owner' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Account owner' })).toBeInTheDocument();
+  });
+
   it('leaves the query and the chosen name without a spelling check unless asked', () => {
     const { rerender } = render(<Picker items={PEOPLE} defaultValue="ana" />);
     expect(input()).toHaveAttribute('spellcheck', 'false');

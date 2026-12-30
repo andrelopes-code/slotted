@@ -65,6 +65,18 @@ describe('Slider', () => {
     expect(thumb(1)).toHaveAccessibleName('Maximum');
   });
 
+  it('keeps the name of a thumb when another element names the slider', () => {
+    render(
+      <>
+        <span id="price">Price</span>
+        <Slider aria-labelledby="price" defaultValue={[20, 80]} thumbLabels={['From', 'To']} />
+      </>,
+    );
+
+    expect(thumb(0)).toHaveAccessibleName('From');
+    expect(thumb(1)).toHaveAccessibleName('To');
+  });
+
   /**
    * The APG's multi-thumb pattern requires the dependent sliders' announced
    * range to follow the neighbour's value, and an attribute is how a native

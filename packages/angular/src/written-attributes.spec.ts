@@ -1775,9 +1775,13 @@ function references(): Row[] {
 
   return [
     ['checkbox-group', inField('<div slCheckboxGroup @></div>'), '[slCheckboxGroup]'],
+    ['color-field', '<div slColorField @></div>', '[slColorField] input'],
+    ['combobox', '<sl-combobox [items]="items()" @ />', 'sl-combobox input'],
+    ['combobox-content', '<sl-combobox [items]="items()" [open]="true" @ />', '[role="listbox"]'],
     ['date-field', '<div slDateField @></div>', '[slDateField] [role="group"]'],
     ['datetime-field', '<div slDateTimeField @></div>', '[slDateTimeField] [role="group"]'],
     ['detail-panel', '<article slDetailPanel recordKey="1" @></article>', '[slDetailPanel]'],
+    ['entity-picker', '<sl-entity-picker [items]="[]" @ />', 'sl-entity-picker [role="combobox"]'],
     ['icon', '<span slIcon @></span>', '[slIcon]'],
     [
       'import-export-center',
@@ -1791,16 +1795,24 @@ function references(): Row[] {
     ],
     ['message', '<article slMessage @></article>', '[slMessage]'],
     [
+      'multi-select',
+      '<sl-multi-select [items]="items()" @ />',
+      'sl-multi-select [role="combobox"]',
+    ],
+    [
       'notification-center',
       '<section slNotificationCenter [items]="[]" @></section>',
       '[slNotificationCenter]',
     ],
+    ['phone-field', '<sl-phone-field @ />', 'sl-phone-field input[type="tel"]'],
     ['progress-bar', inField('<div slProgressBar [value]="4" @></div>'), '[slProgressBar]'],
     ['radio-group', inField('<div slRadioGroup @></div>'), '[slRadioGroup]'],
     ['rating', inField('<div slRating @></div>'), '[slRating]'],
     ['segmented-control', inField('<div slSegmentedControl @></div>'), '[slSegmentedControl]'],
     ['select', '<sl-select [items]="items()" @ />', 'sl-select [role="combobox"]'],
+    ['slider', '<div slSlider @></div>', '[slSlider] input'],
     ['stat-card', '<div slStatCard @></div>', '[slStatCard]'],
+    ['switch', '<button slSwitch @></button>', '[slSwitch] input'],
     [
       'table-of-contents',
       '<nav slTableOfContents [items]="entries()" @></nav>',

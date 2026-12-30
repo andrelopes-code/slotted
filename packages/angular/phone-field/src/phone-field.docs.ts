@@ -318,7 +318,7 @@ export const ANGULAR_PHONE_FIELD_DOCS = {
         'Binds the number, in E.164, to a reactive or template-driven form.',
       ],
       [
-        'aria-label, name, placeholder',
+        'aria-label, aria-labelledby, name, placeholder',
         'string',
         '—',
         'SlPhoneField',

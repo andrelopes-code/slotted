@@ -135,6 +135,7 @@ const toArray = (value: number | readonly number[]): number[] =>
               [attr.name]="submissionName()"
               [attr.form]="submissionForm()"
               [attr.aria-label]="thumbLabelAt($index)"
+              [attr.aria-labelledby]="labelledByAt($index)"
               [attr.aria-describedby]="describedBy()"
               [attr.aria-invalid]="ariaInvalid()"
               [attr.aria-required]="ariaRequired()"
@@ -248,6 +249,7 @@ export class SlSlider<
   private readonly writtenName = injectForwarded('name');
   private readonly writtenForm = injectForwarded('form');
   private readonly writtenLabel = injectForwarded('aria-label');
+  private readonly writtenLabelledBy = injectForwarded('aria-labelledby');
   private readonly writtenDescribedBy = injectForwarded('aria-describedby');
   private readonly writtenInvalid = injectForwarded('aria-invalid');
   private readonly writtenRequired = injectForwarded('aria-required');
@@ -422,6 +424,11 @@ export class SlSlider<
     const labels = this.thumbLabels();
     if (labels?.[index] !== undefined) return labels[index];
     return this.values().length > 1 ? null : this.writtenLabel();
+  }
+
+  /** A label of its own names a thumb; what names the slider names the thumbs that have none. */
+  protected labelledByAt(index: number) {
+    return this.thumbLabels()?.[index] === undefined ? this.writtenLabelledBy() : null;
   }
 
   /**

@@ -395,6 +395,8 @@ export function EntityPickerControl() {
   const chosenEntity =
     !multiple && chosen[0] !== undefined ? picker.cache.get(chosen[0]) : undefined;
 
+  const groupLabelledBy = nativeProps['aria-labelledby'] ?? field?.ids.label;
+
   const rootProps: EntityPickerRootProps = {
     'data-overflow': picker.overflow,
     'data-part': 'root',
@@ -415,11 +417,11 @@ export function EntityPickerControl() {
     ...(scopes !== undefined && scopes.length > 0
       ? {
           role: 'group',
-          ...(field?.ids.label === undefined
+          ...(groupLabelledBy === undefined
             ? ariaLabel === undefined
               ? {}
               : { 'aria-label': ariaLabel }
-            : { 'aria-labelledby': field.ids.label }),
+            : { 'aria-labelledby': groupLabelledBy }),
         }
       : {}),
   };

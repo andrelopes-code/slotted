@@ -306,6 +306,13 @@ export const ANGULAR_SWITCH_DOCS = {
         'The name of a switch written without content, such as one at the end of a table row. It can be bound: [aria-label]="name".',
       ],
       [
+        'aria-labelledby',
+        'string',
+        '—',
+        '[slSwitch]',
+        'The ids of the elements that name the control, when the name is a text already on the page.',
+      ],
+      [
         'size',
         "'sm' | 'md' | 'lg'",
         'md',
