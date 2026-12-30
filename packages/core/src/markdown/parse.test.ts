@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { prepareMarkdown } from './markdown';
+import type { MarkdownElement, MarkdownNode } from './markdown';
 import { parseMarkdown } from './parse';
-import type { MarkdownNode } from './markdown';
 
 /** The tree without what a reader of the test does not need. */
 const shape = (node: MarkdownNode): unknown => {
@@ -194,4 +195,130 @@ describe('parseMarkdown', () => {
       expect(tree.children?.[0]?.type).toBe('paragraph');
     });
   });
+
+  /*
+   * Text anyone can post: each source below held the tab for seconds, or for
+   * good, while the reader's page waited for the parser.
+   */
+  describe('a hostile source', () => {
+    it.each([
+      ['emphasis never closed', '**a *b '.repeat(20_000)],
+      ['images never closed', '!['.repeat(60_000)],
+      ['links never closed', '[a]('.repeat(40_000)],
+      ['a link destination of spaces', `[a](${' '.repeat(60_000)}`],
+      [
+        'code spans of many lengths',
+        Array.from({ length: 600 }, (_, n) => '`'.repeat(n + 1)).join(' '),
+      ],
+      ['a paragraph of many lines', 'a line\n'.repeat(60_000)],
+      ['a table of many columns', `|${'a|'.repeat(20_000)}\n|${'-|'.repeat(20_000)}`],
+      [
+        'a table of many columns and rows',
+        `|${'a|'.repeat(5_000)}\n|${'-|'.repeat(5_000)}\n${'a\n'.repeat(5_000)}`,
+      ],
+      ['a fence of spaces', `\`\`\`${' '.repeat(60_000)}\u2028`],
+      ['a fence of backticks', `${'`'.repeat(60_000)}a${'b'.repeat(60_000)}`],
+      ['a heading of spaces', `# a${' '.repeat(60_000)}b`],
+      ['equal headings', '# a\n'.repeat(20_000)],
+    ])('reads %s in one pass', { timeout: 1500 }, (_, source) => {
+      expect(prepareMarkdown(parseMarkdown(source)).empty).toBe(false);
+    });
+
+    it.each([
+      ['quotes', '>'.repeat(5_000) + ' a'],
+      ['lists', '- '.repeat(5_000) + 'a'],
+      ['links', '['.repeat(5_000) + 'a' + '](u)'.repeat(5_000)],
+      ['images', '!['.repeat(5_000) + 'a' + '](u)'.repeat(5_000)],
+      ['emphasis', '*a _b '.repeat(5_000) + 'c_ d* '.repeat(5_000)],
+    ])('keeps the text of %s nested past the limit', (_, source) => {
+      const document = prepareMarkdown(parseMarkdown(source));
+
+      expect(depth(document.children)).toBeLessThan(80);
+      expect(JSON.stringify(document.children)).toContain('a');
+    });
+
+    it('keeps the text of a tree nested past the limit by an adapter', () => {
+      let node: MarkdownNode = { type: 'text', value: 'deep' };
+      for (let level = 0; level < 20_000; level += 1)
+        node = { type: 'blockquote', children: [node] };
+
+      const document = prepareMarkdown({ type: 'root', children: [node] });
+
+      expect(depth(document.children)).toBeLessThan(80);
+      expect(JSON.stringify(document.children)).toContain('deep');
+    });
+  });
+
+  it('closes emphasis outside the link it holds, and links no link inside another', () => {
+    expect(shape(parseMarkdown('*a [b*](u) c*'))).toEqual({
+      type: 'root',
+      children: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'emphasis',
+              children: [
+                text('a '),
+                { type: 'link', url: 'u', children: [text('b*')] },
+                text(' c'),
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(shape(parseMarkdown('[a [b](u)](v)'))).toEqual({
+      type: 'root',
+      children: [
+        {
+          type: 'paragraph',
+          children: [text('[a '), { type: 'link', url: 'u', children: [text('b')] }, text('](v)')],
+        },
+      ],
+    });
+  });
+
+  it('reads the info of a fence, and backticks in it only after tildes', () => {
+    const fence = (source: string) => {
+      const [first] = parseMarkdown(`${source}\nx`).children ?? [];
+      return first?.type === 'code' ? [first.lang, first.meta] : first?.type;
+    };
+
+    expect(fence('```ts {1} title="a"')).toEqual(['ts', '{1} title="a"']);
+    expect(fence('```ts\u00a0{1}')).toEqual(['ts', '{1}']);
+    expect(fence('~~~ts `a`')).toEqual(['ts', '`a`']);
+    expect(fence('~~~`a')).toEqual(['`a', null]);
+    expect(fence('```')).toEqual([null, null]);
+    expect(fence('```ts `a`')).toBe('paragraph');
+    expect(fence('```a```')).toBe('paragraph');
+  });
+
+  it('reads the forms of a link destination', () => {
+    const link = (source: string) => {
+      const [first] = parseMarkdown(source).children?.[0]?.children ?? [];
+      return first?.type === 'link' ? [first.url, first.title] : null;
+    };
+
+    expect(link('[a](<b c>)')).toEqual(['b c', null]);
+    expect(link('[a](b(c)d "t")')).toEqual(['b(c)d', 't']);
+    expect(link("[a]( b\\) 'it\\'s' )")).toEqual(['b)', "it's"]);
+    expect(link('[a]()')).toEqual(['', null]);
+    expect(link('[a](b c)')).toBeNull();
+    expect(link('[a](b "t)')).toBeNull();
+  });
 });
+
+/** How many elements stand inside one another at the deepest place. */
+function depth(elements: readonly MarkdownElement[]): number {
+  let level = 0;
+  let current: readonly MarkdownElement[] = elements;
+  while (current.length > 0) {
+    level += 1;
+    current = current.flatMap((element) =>
+      'children' in element ? (element.children as readonly MarkdownElement[]) : [],
+    );
+  }
+
+  return level;
+}

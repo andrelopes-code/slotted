@@ -12,7 +12,9 @@
  * marked through `fromMarkedTokens` read the whole of CommonMark and GFM.
  */
 
-import { MARKDOWN_TYPES } from './markdown';
+import { inline } from './inline';
+import type { Allowed } from './inline';
+import { MARKDOWN_TYPES, MAX_DEPTH, MAX_EMPTY_CELLS } from './markdown';
 import type { MarkdownNode } from './markdown';
 
 export interface ParseMarkdownOptions {
@@ -20,10 +22,10 @@ export interface ParseMarkdownOptions {
   readonly allow?: readonly string[] | undefined;
 }
 
-type Allowed = (type: string) => boolean;
-
-const FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*([^`\s]*)[ \t]*(.*)$/;
-const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+/* No part of a pattern below can match what the part before it gave up: a line is anyone's text. */
+/* A backtick after a fence of backticks makes the line a code span; after tildes it is info. */
+const FENCE = /^ {0,3}(?!`+[^`\n]+`)(`{3,}|~{3,})[ \t]*([^\n]*)$/;
+const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+([^\n]*))?$/;
 const RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const QUOTE = /^ {0,3}> ?/;
 const ITEM = /^( {0,3})([-*+]|\d{1,9}[.)])(?:([ \t]+)(.*)|$)/;
@@ -33,7 +35,7 @@ const DELIMITER = /^:?-+:?$/;
 export function parseMarkdown(source: string, options: ParseMarkdownOptions = {}): MarkdownNode {
   const allow = new Set(options.allow ?? MARKDOWN_TYPES);
   const allowed: Allowed = (type) => allow.has(type);
-  return { type: 'root', children: blocks(source.replace(/\r\n?/g, '\n').split('\n'), allowed) };
+  return { type: 'root', children: blocks(source.replace(/\r\n?/g, '\n').split('\n'), allowed, 0) };
 }
 
 const blank = (line: string) => line.trim() === '';
@@ -102,7 +104,9 @@ function interrupts(line: string, allowed: Allowed): boolean {
   );
 }
 
-function blocks(lines: readonly string[], allowed: Allowed): MarkdownNode[] {
+/** Reads the blocks of `lines`, which stand `depth` nodes deep; past the limit none nests. */
+function blocks(lines: readonly string[], allowed: Allowed, depth: number): MarkdownNode[] {
+  const nests = depth < MAX_DEPTH;
   const out: MarkdownNode[] = [];
   let index = 0;
   while (index < lines.length) {
@@ -115,6 +119,8 @@ function blocks(lines: readonly string[], allowed: Allowed): MarkdownNode[] {
     const fence = allowed('code') ? FENCE.exec(line) : null;
     if (fence) {
       const mark = fence[1] as string;
+      const info = fence[2] ?? '';
+      const lang = /^\S*/.exec(info)?.[0] ?? '';
       const body: string[] = [];
       index += 1;
       while (index < lines.length) {
@@ -133,8 +139,8 @@ function blocks(lines: readonly string[], allowed: Allowed): MarkdownNode[] {
       }
       out.push({
         type: 'code',
-        lang: fence[2] || null,
-        meta: fence[3] || null,
+        lang: lang || null,
+        meta: info.slice(lang.length).trimStart() || null,
         value: body.join('\n'),
       });
       continue;
@@ -145,7 +151,7 @@ function blocks(lines: readonly string[], allowed: Allowed): MarkdownNode[] {
       out.push({
         type: 'heading',
         depth: (heading[1] as string).length,
-        children: inline(heading[2] ?? '', allowed),
+        children: inline(headingText(heading[2] ?? ''), allowed, depth + 1),
       });
       index += 1;
       continue;
@@ -157,33 +163,40 @@ function blocks(lines: readonly string[], allowed: Allowed): MarkdownNode[] {
       continue;
     }
 
-    if (allowed('blockquote') && QUOTE.test(line)) {
+    if (nests && allowed('blockquote') && QUOTE.test(line)) {
       const body: string[] = [];
       /* shortcut: no lazy continuation — every line of a quote carries its `>`. */
       while (index < lines.length && QUOTE.test(lines[index] as string)) {
         body.push((lines[index] as string).replace(QUOTE, ''));
         index += 1;
       }
-      out.push({ type: 'blockquote', children: blocks(body, allowed) });
+      out.push({ type: 'blockquote', children: blocks(body, allowed, depth + 1) });
       continue;
     }
 
-    const item = allowed('list') ? ITEM.exec(line) : null;
+    const item = nests && allowed('list') ? ITEM.exec(line) : null;
     if (item) {
-      index = list(lines, index, allowed, out);
+      index = list(lines, index, allowed, depth, out);
       continue;
     }
 
     const align = allowed('table') ? tableAt(lines, index) : null;
     if (align) {
-      /* GFM: a short row takes empty cells, and a long one drops the excess. */
-      const row = (source: string): MarkdownNode => ({
-        type: 'tableRow',
-        children: align.map((_, column) => ({
-          type: 'tableCell',
-          children: inline(cells(source)[column] ?? '', allowed),
-        })),
-      });
+      let empty = 0;
+      /* GFM: a short row takes empty cells, up to a limit, and a long one drops the excess. */
+      const row = (source: string): MarkdownNode => {
+        const written = cells(source).slice(0, align.length);
+        empty += align.length - written.length;
+        const count = empty > MAX_EMPTY_CELLS ? written.length : align.length;
+
+        return {
+          type: 'tableRow',
+          children: Array.from({ length: count }, (_, column) => ({
+            type: 'tableCell',
+            children: inline(written[column] ?? '', allowed, depth + 3),
+          })),
+        };
+      };
       const rows = [row(line)];
       index += 2;
       while (
@@ -211,10 +224,23 @@ function blocks(lines: readonly string[], allowed: Allowed): MarkdownNode[] {
     }
     out.push({
       type: 'paragraph',
-      children: inline(body.map((part) => part.replace(/^[ \t]+/, '')).join('\n'), allowed),
+      children: inline(
+        body.map((part) => part.replace(/^[ \t]+/, '')).join('\n'),
+        allowed,
+        depth + 1,
+      ),
     });
   }
   return out;
+}
+
+/** The words of a heading, without the run of `#` that may close it. */
+function headingText(text: string): string {
+  const words = text.trimEnd();
+  let end = words.length;
+  while (words[end - 1] === '#') end -= 1;
+
+  return /[ \t]/.test(words[end - 1] ?? '') ? words.slice(0, end).trimEnd() : words;
 }
 
 /** Reads the list that starts at `start` into `out` and returns the index after it. */
@@ -222,6 +248,7 @@ function list(
   lines: readonly string[],
   start: number,
   allowed: Allowed,
+  depth: number,
   out: MarkdownNode[],
 ): number {
   const first = ITEM.exec(lines[start] as string) as RegExpExecArray;
@@ -289,233 +316,8 @@ function list(
       type: 'listItem',
       spread: false,
       checked: null,
-      children: blocks(body, allowed),
+      children: blocks(body, allowed, depth + 2),
     })),
   });
   return index;
-}
-
-const PUNCTUATION = /[!-/:-@[-`{-~]/;
-const SPACE = /\s/;
-const WORD = /[\p{L}\p{N}]/u;
-
-function inline(source: string, allowed: Allowed): MarkdownNode[] {
-  const out: MarkdownNode[] = [];
-  let buffer = '';
-  const flush = () => {
-    if (buffer !== '') out.push({ type: 'text', value: buffer });
-    buffer = '';
-  };
-  const push = (node: MarkdownNode) => {
-    flush();
-    out.push(node);
-  };
-
-  let index = 0;
-  while (index < source.length) {
-    const char = source[index] as string;
-
-    if (char === '\\') {
-      const next = source[index + 1];
-      if (next === '\n' && allowed('break')) {
-        push({ type: 'break' });
-        index += 2;
-        continue;
-      }
-      if (next !== undefined && PUNCTUATION.test(next)) {
-        buffer += next;
-        index += 2;
-        continue;
-      }
-    }
-
-    if (char === '\n') {
-      const trailing = /( {2,})$/.exec(buffer);
-      if (trailing && allowed('break')) {
-        buffer = buffer.slice(0, -trailing[1]!.length);
-        push({ type: 'break' });
-      } else {
-        buffer = buffer.replace(/ +$/, '') + '\n';
-      }
-      index += 1;
-      continue;
-    }
-
-    if (char === '`') {
-      const run = (/^`+/.exec(source.slice(index)) as RegExpExecArray)[0];
-      const close = codeClose(source, index + run.length, run.length);
-      if (close !== -1 && allowed('inlineCode')) {
-        let value = source.slice(index + run.length, close).replace(/\n/g, ' ');
-        if (value.startsWith(' ') && value.endsWith(' ') && value.trim() !== '')
-          value = value.slice(1, -1);
-        push({ type: 'inlineCode', value });
-        index = close + run.length;
-        continue;
-      }
-      /* An unmatched run is literal, and so is everything a matched one would have held. */
-      buffer += close === -1 ? run : source.slice(index, close + run.length);
-      index = close === -1 ? index + run.length : close + run.length;
-      continue;
-    }
-
-    if (char === '!' && source[index + 1] === '[' && allowed('image')) {
-      const image = readLink(source, index + 1);
-      if (image) {
-        push({
-          type: 'image',
-          url: image.url,
-          title: image.title,
-          alt: plainText(inline(image.label, allowed)),
-        });
-        index = image.end;
-        continue;
-      }
-    }
-
-    if (char === '[' && allowed('link')) {
-      const link = readLink(source, index);
-      if (link) {
-        push({
-          type: 'link',
-          url: link.url,
-          title: link.title,
-          children: inline(link.label, allowed),
-        });
-        index = link.end;
-        continue;
-      }
-    }
-
-    if (char === '*' || char === '_') {
-      const run = (new RegExp(`^\\${char}+`).exec(source.slice(index)) as RegExpExecArray)[0];
-      const emphasis = readEmphasis(source, index, run.length, char, allowed);
-      if (emphasis) {
-        push(emphasis.node);
-        index = emphasis.end;
-        continue;
-      }
-      buffer += run;
-      index += run.length;
-      continue;
-    }
-
-    buffer += char;
-    index += 1;
-  }
-  flush();
-  return out;
-}
-
-/** The words of inline nodes, which an image's `alt` is: its label without the markup. */
-function plainText(nodes: readonly MarkdownNode[]): string {
-  return nodes.map((node) => node.value ?? node.alt ?? plainText(node.children ?? [])).join('');
-}
-
-/** Where the backtick run of exactly `length` that closes a code span starts, or -1. */
-function codeClose(source: string, from: number, length: number): number {
-  let index = from;
-  while (index < source.length) {
-    if (source[index] === '`') {
-      const run = (/^`+/.exec(source.slice(index)) as RegExpExecArray)[0];
-      if (run.length === length) return index;
-      index += run.length;
-    } else index += 1;
-  }
-  return -1;
-}
-
-function readLink(
-  source: string,
-  start: number,
-): { label: string; url: string; title: string | null; end: number } | null {
-  let depth = 0;
-  let index = start;
-  for (; index < source.length; index += 1) {
-    const char = source[index];
-    if (char === '\\') index += 1;
-    else if (char === '`') {
-      const run = (/^`+/.exec(source.slice(index)) as RegExpExecArray)[0];
-      const close = codeClose(source, index + run.length, run.length);
-      if (close !== -1) index = close + run.length - 1;
-    } else if (char === '[') depth += 1;
-    else if (char === ']') {
-      depth -= 1;
-      if (depth === 0) break;
-    }
-  }
-  if (depth !== 0 || source[index + 1] !== '(') return null;
-  const label = source.slice(start + 1, index);
-  const rest = source.slice(index + 2);
-  const destination =
-    /^[ \t\n]*(?:<([^<>\n]*)>|((?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*))(?:[ \t\n]+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))?[ \t\n]*\)/.exec(
-      rest,
-    );
-  if (!destination) return null;
-  const url = (destination[1] ?? destination[2] ?? '').replace(/\\([!-/:-@[-`{-~])/g, '$1');
-  const title = destination[3]
-    ? destination[3].slice(1, -1).replace(/\\([!-/:-@[-`{-~])/g, '$1')
-    : null;
-  return { label, url, title, end: index + 2 + destination[0].length };
-}
-
-/**
- * Emphasis and strong by matching runs: an opener run of one, two or three
- * delimiters closes on the next run of the same character and length, read
- * past code spans and escapes. A run is an opener when the character after it
- * is not a space, and a closer when the one before it is not; `_` also
- * refuses to open or close inside a word, so `snake_case` stays text.
- * shortcut: not CommonMark's delimiter stack — runs of unequal length
- * (`**a*`) and the rule of three stay text; upgrade to the stack if a consumer
- * meets one in a real answer.
- */
-function readEmphasis(
-  source: string,
-  start: number,
-  length: number,
-  char: string,
-  allowed: Allowed,
-): { node: MarkdownNode; end: number } | null {
-  if (length > 3) return null;
-  const types = length === 1 ? ['emphasis'] : length === 2 ? ['strong'] : ['emphasis', 'strong'];
-  if (!types.every(allowed)) return null;
-  const after = source[start + length];
-  const before = source[start - 1];
-  if (after === undefined || SPACE.test(after)) return null;
-  if (char === '_' && before !== undefined && WORD.test(before)) return null;
-
-  let index = start + length;
-  while (index < source.length) {
-    const current = source[index];
-    if (current === '\\') {
-      index += 2;
-      continue;
-    }
-    if (current === '`') {
-      const run = (/^`+/.exec(source.slice(index)) as RegExpExecArray)[0];
-      const close = codeClose(source, index + run.length, run.length);
-      index = close === -1 ? index + run.length : close + run.length;
-      continue;
-    }
-    if (current === char) {
-      const run = (new RegExp(`^\\${char}+`).exec(source.slice(index)) as RegExpExecArray)[0];
-      const previous = source[index - 1] as string;
-      const next = source[index + run.length];
-      const closes =
-        run.length === length &&
-        !SPACE.test(previous) &&
-        !(char === '_' && next !== undefined && WORD.test(next));
-      if (closes) {
-        const children = inline(source.slice(start + length, index), allowed);
-        const node: MarkdownNode =
-          length === 3
-            ? { type: 'emphasis', children: [{ type: 'strong', children }] }
-            : { type: types[0] as string, children };
-        return { node, end: index + run.length };
-      }
-      index += run.length;
-      continue;
-    }
-    index += 1;
-  }
-  return null;
 }

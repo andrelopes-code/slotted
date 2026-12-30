@@ -1,7 +1,6 @@
 export { completeMarkdown } from './complete';
 export {
   IMAGE_PROTOCOLS,
-  isExternalUrl,
   LINK_PROTOCOLS,
   MARKDOWN_ALERT_TONES,
   MARKDOWN_KINDS,
@@ -9,7 +8,6 @@ export {
   parseFenceMeta,
   plainText,
   prepareMarkdown,
-  safeUrl,
   slugger,
 } from './markdown';
 export type {
@@ -44,3 +42,4 @@ export { fromMarkedTokens } from './marked';
 export { parseMarkdown } from './parse';
 export type { ParseMarkdownOptions } from './parse';
 export type { MarkedCellLike, MarkedTokenLike } from './marked';
+export { isExternalUrl, safeUrl } from './url';

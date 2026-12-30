@@ -25,8 +25,8 @@ export function completeMarkdown(source: string): string {
   const head = source.slice(0, start);
   let tail = source.slice(start);
 
-  const cut = /(!?)\[([^\]\n]*)\]\([^)\n]*$/.exec(tail);
-  if (cut) tail = tail.slice(0, cut.index) + (cut[1] ? '' : (cut[2] ?? ''));
+  const cut = openLink(tail);
+  if (cut) tail = tail.slice(0, cut.at) + cut.label;
 
   return head + closeInline(tail);
 }
@@ -78,6 +78,26 @@ function columns(line: string): string[] {
   if (parts[0]?.trim() === '') parts.shift();
   if (parts.length > 0 && parts.at(-1)?.trim() === '') parts.pop();
   return parts.map((part) => part.trim());
+}
+
+/** The first link or image whose destination is still open at the end of `text`; an image has no label. */
+function openLink(text: string): { at: number; label: string } | null {
+  const closed = Math.max(text.lastIndexOf(')'), text.lastIndexOf('\n'));
+  let from = Math.max(text.lastIndexOf(']', closed), text.lastIndexOf('\n')) + 1;
+  let start = -1;
+
+  for (let end = text.indexOf(']', from); end !== -1; end = text.indexOf(']', from)) {
+    if (start < from) start = text.indexOf('[', from);
+    if (start === -1) return null;
+    if (start < end && end > closed && text[end + 1] === '(') {
+      return text[start - 1] === '!'
+        ? { at: start - 1, label: '' }
+        : { at: start, label: text.slice(start + 1, end) };
+    }
+    from = end + 1;
+  }
+
+  return null;
 }
 
 /** Where the last paragraph begins: inline markers never span a blank line. */
@@ -150,7 +170,7 @@ function closeInline(text: string): string {
   }
 
   if (open.length === 0) return text;
-  const body = codeOpen === -1 ? text.replace(/\s+$/, '') : text;
+  const body = codeOpen === -1 ? text.trimEnd() : text;
   return (
     body +
     [...open]

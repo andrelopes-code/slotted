@@ -15,6 +15,8 @@
  * GitHub's alerts and parses a fence's info string.
  */
 
+import { isExternalUrl, safeUrl } from './url';
+
 /**
  * A node of the input tree. Built-in types follow the mdast specification
  * (https://github.com/syntax-tree/mdast) for CommonMark and GFM; any other
@@ -69,6 +71,15 @@ export const MARKDOWN_TYPES: readonly string[] = [
   'text',
   'thematicBreak',
 ];
+
+/**
+ * How many nodes deep a document goes. Text is anyone's, and a thousand `>` is
+ * a line: what nests deeper keeps its words and loses its structure, so no walk
+ * of the tree runs out of stack.
+ */
+export const MAX_DEPTH = 64;
+/** How many empty cells the short rows of one table take: a wide header costs one per row. */
+export const MAX_EMPTY_CELLS = 10_000;
 
 /** The URL schemes a link in Markdown can point to. */
 export const LINK_PROTOCOLS: readonly string[] = ['http', 'https', 'mailto', 'tel'];
@@ -279,31 +290,6 @@ export interface MarkdownOptions {
  * ── URLs ─────────────────────────────────────────────────────────────────
  */
 
-/**
- * The URL, or `null` when its scheme is not in the list. A URL with no scheme
- * — a path, a query, a fragment — is relative and always kept.
- *
- * The scheme is read after removing ASCII control characters and whitespace,
- * because a browser removes them too: `java\tscript:` runs as `javascript:`.
- * A colon after the first `/`, `?` or `#` belongs to the path, not a scheme.
- */
-export function safeUrl(url: string, protocols: readonly string[]): string | null {
-  const value = url.trim();
-  // eslint-disable-next-line no-control-regex
-  const probe = value.replace(/[\u0000- \u007f-\u009f]/g, '');
-  const colon = probe.indexOf(':');
-  if (colon === -1) return value;
-  const boundary = probe.search(/[/?#]/);
-  if (boundary !== -1 && boundary < colon) return value;
-  const scheme = probe.slice(0, colon).toLowerCase();
-  return protocols.includes(scheme) ? value : null;
-}
-
-/** An absolute web address, or one relative to the protocol: it leaves the application. */
-export function isExternalUrl(href: string): boolean {
-  return /^(?:https?:)?\/\//i.test(href.trim());
-}
-
 function defaultTransformUrl(url: string, kind: MarkdownUrlKind): string | null {
   return safeUrl(url, kind === 'image' ? IMAGE_PROTOCOLS : LINK_PROTOCOLS);
 }
@@ -321,6 +307,7 @@ function defaultTransformUrl(url: string, kind: MarkdownUrlKind): string | null 
  */
 export function slugger(): (text: string) => string {
   const seen = new Set<string>();
+  const repeats = new Map<string, number>();
   return (text: string) => {
     const base =
       text
@@ -328,7 +315,12 @@ export function slugger(): (text: string) => string {
         .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
         .replace(/ /g, '-') || 'section';
     let slug = base;
-    for (let count = 1; seen.has(slug); count += 1) slug = `${base}-${count}`;
+    let count = repeats.get(base) ?? 0;
+    while (seen.has(slug)) {
+      count += 1;
+      slug = `${base}-${count}`;
+    }
+    repeats.set(base, count);
     seen.add(slug);
     return slug;
   };
@@ -447,19 +439,16 @@ export function prepareMarkdown(
 
   const definitions = new Map<string, Definition>();
   const footnoteDefinitions = new Map<string, MarkdownNode>();
-  const collect = (node: MarkdownNode) => {
-    if (node.type === 'definition' && node.identifier !== undefined) {
-      const id = normalizeIdentifier(node.identifier);
-      if (!definitions.has(id))
-        definitions.set(id, { url: node.url ?? '', title: node.title ?? null });
-    } else if (node.type === 'footnoteDefinition' && node.identifier !== undefined) {
-      const id = normalizeIdentifier(node.identifier);
-      if (!footnoteDefinitions.has(id)) footnoteDefinitions.set(id, node);
-      return;
+  walk(tree, (node) => {
+    if (node.identifier === undefined) return true;
+    const id = normalizeIdentifier(node.identifier);
+    if (node.type === 'definition' && !definitions.has(id)) {
+      definitions.set(id, { url: node.url ?? '', title: node.title ?? null });
     }
-    for (const child of node.children ?? []) collect(child);
-  };
-  if (tree) collect(tree);
+    if (node.type !== 'footnoteDefinition') return true;
+    if (!footnoteDefinitions.has(id)) footnoteDefinitions.set(id, node);
+    return false;
+  });
 
   const slug = slugger();
   const footnoteSlug = slugger();
@@ -469,6 +458,7 @@ export function prepareMarkdown(
     { id: string; number: number; slug: string; references: string[]; node: MarkdownNode }
   >();
   let tasks = 0;
+  let level = 0;
 
   const allowed = (type: string) => custom.has(type) || allow.has(type);
 
@@ -481,10 +471,10 @@ export function prepareMarkdown(
     (nodes ?? []).forEach((node, index) => {
       const key = path ? `${path}.${index}` : `${index}`;
       if (tight && node.type === 'paragraph' && allowed('paragraph')) {
-        out.push(...prepareChildren(node.children, key));
+        for (const element of prepareChildren(node.children, key)) out.push(element);
         return;
       }
-      out.push(...prepareNode(node, key));
+      for (const element of prepareNode(node, key)) out.push(element);
     });
     return out;
   };
@@ -495,6 +485,18 @@ export function prepareMarkdown(
   const text = (key: string, value: string): MarkdownValueElement => ({ key, kind: 'text', value });
 
   const prepareNode = (node: MarkdownNode, key: string): MarkdownElement[] => {
+    if (level >= MAX_DEPTH) {
+      const words = nodeText(node, allowed);
+      return words === '' ? [] : [text(key, words)];
+    }
+
+    level += 1;
+    const elements = prepareByType(node, key);
+    level -= 1;
+    return elements;
+  };
+
+  const prepareByType = (node: MarkdownNode, key: string): MarkdownElement[] => {
     const type = node.type;
 
     if (custom.has(type)) {
@@ -688,7 +690,7 @@ export function prepareMarkdown(
     const children = prepareChildren(node.children, key, !spread);
     const firstBlock = node.children?.[0];
     const labelSource =
-      firstBlock?.type === 'paragraph' ? prepareLabel(firstBlock) : plainText(children);
+      firstBlock?.type === 'paragraph' ? nodeText(firstBlock) : plainText(children);
     return {
       key,
       kind: 'item',
@@ -700,24 +702,19 @@ export function prepareMarkdown(
     };
   };
 
-  /** The label reads the node's text without numbering its footnotes a second time. */
-  const prepareLabel = (paragraph: MarkdownNode): string => {
-    const walk = (node: MarkdownNode): string => {
-      if (node.type === 'text' || node.type === 'inlineCode') return node.value ?? '';
-      if (node.type === 'image') return node.alt ?? '';
-      if (node.type === 'break') return ' ';
-      if (node.type === 'footnoteReference' || node.type === 'html') return '';
-      return (node.children ?? []).map(walk).join('');
-    };
-    return walk(paragraph);
-  };
-
   const prepareTable = (node: MarkdownNode, key: string): MarkdownTableElement => {
     const rows = (node.children ?? []).filter((row) => row.type === 'tableRow');
     const align = (node.align ?? []).map(toAlign);
-    const columns = Math.max(align.length, ...rows.map((row) => row.children?.length ?? 0));
-    const cells = (row: MarkdownNode | undefined, rowKey: string): MarkdownCell[] =>
-      Array.from({ length: columns }, (_, index) => {
+    const columns = rows.reduce(
+      (most, row) => Math.max(most, row.children?.length ?? 0),
+      align.length,
+    );
+    let empty = 0;
+    const cells = (row: MarkdownNode | undefined, rowKey: string): MarkdownCell[] => {
+      const written = row?.children?.length ?? 0;
+      empty += columns - written;
+
+      return Array.from({ length: empty > MAX_EMPTY_CELLS ? written : columns }, (_, index) => {
         const cell = row?.children?.[index];
         const cellKey = `${rowKey}.${index}`;
         return {
@@ -726,6 +723,7 @@ export function prepareMarkdown(
           children: cell ? prepareChildren(cell.children, cellKey) : [],
         };
       });
+    };
     return {
       key,
       kind: 'table',
@@ -743,24 +741,18 @@ export function prepareMarkdown(
 
   /*
    * Footnotes are prepared after the body, in the order they were first
-   * referenced; a footnote that references another numbers it here, which is
-   * why this loop reads the map's size on every turn instead of a copy.
+   * referenced; a footnote that references another numbers it here, and the
+   * loop reads the entries added to the map while it runs.
    */
   const prepared: MarkdownFootnote[] = [];
-  const pending = [...footnotes.values()];
-  for (let index = 0; index < pending.length; index += 1) {
-    const footnote = pending[index];
-    if (!footnote) continue;
-    const before = footnotes.size;
-    const content = prepareChildren(footnote.node.children, `fn.${footnote.slug}`);
+  for (const footnote of footnotes.values()) {
     prepared.push({
       key: `fn.${footnote.slug}`,
       id: footnote.id,
       number: footnote.number,
       references: footnote.references,
-      children: content,
+      children: prepareChildren(footnote.node.children, `fn.${footnote.slug}`),
     });
-    if (footnotes.size > before) pending.push(...[...footnotes.values()].slice(before));
   }
 
   return {
@@ -770,4 +762,30 @@ export function prepareMarkdown(
     footnoteLabelId: `${prefix}footnote-label`,
     empty: children.length === 0 && prepared.length === 0,
   };
+}
+
+/** Visits a tree in document order, with no recursion; `visit` answers whether to go inside. */
+function walk(tree: MarkdownNode | null | undefined, visit: (node: MarkdownNode) => boolean) {
+  const pending = tree ? [tree] : [];
+  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+    if (!visit(node)) continue;
+    const children = node.children ?? [];
+    for (let index = children.length - 1; index >= 0; index -= 1) {
+      pending.push(children[index] as MarkdownNode);
+    }
+  }
+}
+
+/** The words of a node as it was parsed, footnote marks excluded. */
+function nodeText(tree: MarkdownNode, allowed: (type: string) => boolean = () => true): string {
+  const words: string[] = [];
+  walk(tree, (node) => {
+    if (!allowed(node.type) || node.type === 'footnoteReference' || node.type === 'html') {
+      return false;
+    }
+    if (node.type === 'break') words.push(' ');
+    else words.push(node.value ?? node.alt ?? '');
+    return true;
+  });
+  return words.join('');
 }

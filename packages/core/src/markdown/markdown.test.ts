@@ -339,6 +339,14 @@ describe('prepareMarkdown', () => {
 });
 
 describe('completeMarkdown', () => {
+  it('reads a run of closing brackets in one pass', () => {
+    const start = performance.now();
+
+    expect(completeMarkdown(']'.repeat(400_000))).toBe(']'.repeat(400_000));
+    expect(completeMarkdown(`${']'.repeat(400_000)}[`)).toHaveLength(400_001);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
   it('completes a table delimiter row cut before its last column', () => {
     expect(completeMarkdown('Totals:\n| a | b |\n| :-')).toBe('Totals:\n| a | b |\n| :- | --- |');
     expect(completeMarkdown('| a | b |\n|')).toBe('| a | b |\n| --- | --- |');
