@@ -167,7 +167,6 @@ interface HistoryEntry {
 
 /** The key the layer's token stands under, beside whatever the router keeps. */
 const ENTRY_KEY = '__slottedLayer';
-let sequence = 0;
 
 interface DocumentStack {
   layers: Layer[];
@@ -200,33 +199,57 @@ interface DocumentLock {
 interface Traversal {
   /** The layer has called `history.back()`: the next `popstate` is its own, not the reader's. */
   own: boolean;
+  /** Whether it is still on its way, within the wait. */
+  waiting: boolean;
   /** Settles when the traversal lands, or when none is made. */
   landed: Promise<void>;
   /** Ends the wait. */
   end: () => void;
 }
 
-/** Per document, so two copies of the library on one page keep two stacks. */
-const stacks = new WeakMap<Document, DocumentStack>();
+interface SharedLayers {
+  stacks: WeakMap<Document, DocumentStack>;
+  locks: WeakMap<Document, DocumentLock>;
+  /**
+   * The traversal a closed layer's `history.back()` started, per document and
+   * not per stack, until it lands. It is asynchronous, and a layer that pushed
+   * its own entry before it landed — React mounting twice, a sheet closed as
+   * another opens — had the traversal applied under it: the browser took the
+   * page back past the new entry and the new layer read that as the reader's
+   * gesture and closed as it opened. A layer that opens while one is on its
+   * way pushes its entry once it has landed, so there is never an entry for it
+   * to cross. The wait is bounded; the event of a traversal that lands after it is
+   * still the layer's own.
+   */
+  traversals: WeakMap<Document, Traversal>;
+  /** Where each entry was pushed that a layer left in the history when it closed under another. */
+  left: Map<string, string>;
+  /** Numbers the entries, so no two layers hold one token. */
+  sequence: number;
+}
 
 /**
- * The traversal a closed layer's `history.back()` started, per document and
- * not per stack, until it lands. It is asynchronous, and a layer that pushed
- * its own entry before it landed — React mounting twice, a sheet closed as
- * another opens — had the traversal applied under it: the browser took the
- * page back past the new entry and the new layer read that as the reader's
- * gesture and closed as it opened. A layer that opens while one is on its
- * way pushes its entry once it has landed, so there is never an entry for it
- * to cross. The wait is bounded; the event of a traversal that lands after it is
- * still the layer's own.
+ * One record for the page and not for the module: an application that bundles
+ * the library twice, or loads a second one beside it, still has one topmost
+ * layer to answer Escape. The number is the shape's: change it with any of the
+ * interfaces above, so that a copy never reads a record it does not know.
  */
-const traversals = new WeakMap<Document, Traversal>();
+const SHARED = Symbol.for('@slotted/core/layers/1');
+const page = globalThis as { [SHARED]?: SharedLayers };
+const shared = (page[SHARED] ??= {
+  stacks: new WeakMap(),
+  locks: new WeakMap(),
+  traversals: new WeakMap(),
+  left: new Map(),
+  sequence: 0,
+});
+const { stacks, locks, traversals, left } = shared;
+
+/** How long a layer that opens waits for the traversal of one that closed. */
 const TRAVERSAL_WAIT = 500;
 
 /* As the module loads, before a router: `onTraversal` says why. A server has no window. */
 if (typeof window !== 'undefined') window.addEventListener('popstate', onTraversal, true);
-
-const locks = new WeakMap<Document, DocumentLock>();
 
 function documentStack(doc: Document): DocumentStack {
   const existing = stacks.get(doc);
@@ -428,8 +451,8 @@ function pushEntry(doc: Document, layer: Layer) {
   const history = doc.defaultView?.history;
   if (!history || typeof history.pushState !== 'function') return;
   const previous: unknown = history.state;
-  sequence += 1;
-  const token = `slotted-layer-${sequence}`;
+  shared.sequence += 1;
+  const token = `slotted-layer-${shared.sequence}`;
   /* Over the state that was there: a router keeps its own bookkeeping in it. */
   const state = { ...(isRecord(previous) ? previous : {}), [ENTRY_KEY]: token };
   history.pushState(state, '');
@@ -472,34 +495,70 @@ function handlePopState(doc: Document, state: DocumentStack, event: Event) {
  * traversal on its way. A router that pushes later, once a loader is done,
  * pushes over the entry the layer went back to.
  *
+ * An entry that is not the current one stands under another layer's. It is
+ * remembered, and stepped over once the page is back on it. A page that moved
+ * on forgets them all: the state its router carried along names them still.
+ *
  * shortcut: a push between `history.back()` and its landing, a few
  * milliseconds, is undone; wait for the landing in a router's own hook if one is.
  */
 function releaseEntry(doc: Document, layer: Layer) {
   const entry = layer.entry;
   layer.entry = null;
-  const history = doc.defaultView?.history;
-  const current = () => currentToken(doc) === entry?.token && doc.location.href === entry.href;
-  if (entry === null || !history || !current()) return;
+  if (entry === null) return;
+
+  left.set(entry.token, entry.href);
+  /* A traversal on its way steps over this entry too, once it lands on it. */
+  if (traversals.get(doc)?.waiting) return;
+  if (!standsOnLeft(doc)) {
+    if (currentToken(doc) === entry.token) left.clear();
+    return;
+  }
 
   const traversal = awaitTraversal(doc);
   setTimeout(() => {
-    if (!current()) return traversal.end();
+    if (!standsOnLeft(doc)) {
+      left.clear();
+      return traversal.end();
+    }
+
     traversal.own = true;
-    history.back();
+    stepBack(doc);
   }, 0);
+}
+
+/** Whether the page is on an entry a closed layer pushed, at the location it was pushed at. */
+function standsOnLeft(doc: Document): boolean {
+  const token = currentToken(doc);
+
+  return token !== null && left.get(token) === doc.location.href;
+}
+
+function stepBack(doc: Document) {
+  left.delete(currentToken(doc) ?? '');
+  doc.defaultView?.history.back();
 }
 
 /** Starts the wait for a traversal. */
 function awaitTraversal(doc: Document): Traversal {
-  const traversal: Traversal = { own: false, landed: Promise.resolve(), end: () => {} };
+  const traversal: Traversal = {
+    own: false,
+    waiting: true,
+    landed: Promise.resolve(),
+    end: () => {},
+  };
 
   traversal.landed = new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, TRAVERSAL_WAIT);
+    const settle = () => {
+      traversal.waiting = false;
+      resolve();
+    };
+    const timer = setTimeout(settle, TRAVERSAL_WAIT);
+
     traversal.end = () => {
       clearTimeout(timer);
       if (traversals.get(doc) === traversal) traversals.delete(doc);
-      resolve();
+      settle();
     };
   });
   /* The page's window listens already, and the same listener added again keeps its place. */
@@ -530,7 +589,9 @@ function onTraversal(event: Event) {
   if (traversal === undefined) return;
 
   if (traversal.own) event.stopImmediatePropagation();
-  traversal.end();
+  /* Two layers closed at once: the entry under the one left is a closed layer's too. */
+  if (traversal.own && standsOnLeft(view.document)) stepBack(view.document);
+  else traversal.end();
 }
 
 function reindex(state: DocumentStack) {
@@ -598,6 +659,27 @@ function applyInert(state: DocumentStack, node: HTMLElement): Cover {
       for (const element of written) element.removeAttribute('inert');
     },
   };
+}
+
+/**
+ * Covers the page again for the layers that are left. A modal layer that opens
+ * over another finds the page inert already and writes nothing on it, so what
+ * the lower one wrote cannot simply go when it closes first.
+ */
+function coverAgain(state: DocumentStack) {
+  for (const layer of state.layers) layer.cover?.release();
+
+  for (const layer of state.layers) {
+    openReach(layer.node);
+    if (layer.cover !== null) layer.cover = applyInert(state, layer.node);
+  }
+}
+
+/** An `inert` a modal under the layer wrote on its container does not hold it. */
+function openReach(node: Element) {
+  for (let current: Element | null = node; current; current = current.parentElement) {
+    current.removeAttribute('inert');
+  }
 }
 
 /**
@@ -720,10 +802,7 @@ export function createDismissableLayer(
   state.layers.push(layer);
   reindex(state);
 
-  /* A new layer is on top: an `inert` a modal under it wrote on its container does not hold it. */
-  for (let current: Element | null = node; current; current = current.parentElement) {
-    current.removeAttribute('inert');
-  }
+  openReach(node);
 
   if (options.modal === true) layer.cover = applyInert(state, node);
   let destroyed = false;
@@ -777,9 +856,7 @@ export function createDismissableLayer(
       }
 
       node.parentElement?.append(node);
-      for (let current: Element | null = node; current; current = current.parentElement) {
-        current.removeAttribute('inert');
-      }
+      openReach(node);
       if (options.modal === true) {
         layer.cover?.release();
         layer.cover = applyInert(state, node);
@@ -804,6 +881,7 @@ export function createDismissableLayer(
         if (other.parent === layer) other.parent = layer.parent;
       }
       reindex(state);
+      if (layer.cover !== null) coverAgain(state);
 
       if (state.layers.length === 0) state.detach();
     },

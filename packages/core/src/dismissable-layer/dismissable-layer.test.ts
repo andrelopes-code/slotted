@@ -109,6 +109,49 @@ describe('createDismissableLayer', () => {
       expect(log.reasons).toEqual([]);
     });
 
+    it.each([
+      ['the lower one first', [0, 1]],
+      ['the upper one first', [1, 0]],
+    ])('leaves no entry behind when two layers close at once, %s', async (_, order) => {
+      mount('<div id="outer"></div><div id="inner"></div>');
+      const handles = [
+        createDismissableLayer(element('outer'), { ...recorder(), back: true }),
+        createDismissableLayer(element('inner'), { ...recorder(), back: true }),
+      ];
+
+      for (const index of order) handles[index]?.destroy();
+
+      await released();
+    });
+
+    it('steps over the entry of a layer that closed under it, when it is the one left', async () => {
+      mount('<div id="outer"></div><div id="inner"></div>');
+      const outer = createDismissableLayer(element('outer'), { ...recorder(), back: true });
+      const inner = createDismissableLayer(element('inner'), {
+        back: true,
+        onDismiss: () => queueMicrotask(() => inner.destroy()),
+      });
+      outer.destroy();
+
+      history.back();
+
+      await released();
+    });
+
+    it('stays on a page reached by a router that carried the state of a closed layer to it', async () => {
+      const start = location.href;
+      const first = createDismissableLayer(element('layer'), { ...recorder(), back: true });
+      history.pushState(history.state, '', '/elsewhere');
+      first.destroy();
+      history.pushState({ ...history.state, navigationId: 9 }, '', start);
+
+      createDismissableLayer(element('layer'), { ...recorder(), back: true }).destroy();
+      await vi.waitFor(() => expect(history.state).toMatchObject({ navigationId: 9 }));
+      await new Promise((resolve) => setTimeout(resolve, 30));
+
+      expect([location.href, history.state.navigationId]).toEqual([start, 9]);
+    });
+
     it('takes its entry back in silence, and leaves the reader’s Back to the page', async () => {
       const heard = vi.fn();
       window.addEventListener('popstate', heard);
@@ -292,6 +335,22 @@ describe('createDismissableLayer', () => {
       second.destroy();
       first.destroy();
     });
+  });
+
+  it('shares one stack with a second copy of the library on the page', async () => {
+    vi.resetModules();
+    const copy = await import('./dismissable-layer');
+    mount('<div id="outer"></div><div id="inner"></div>');
+    const outer = recorder();
+    const inner = recorder();
+    const first = createDismissableLayer(element('outer'), outer);
+    const second = copy.createDismissableLayer(element('inner'), inner);
+
+    escape();
+
+    expect([outer.reasons, inner.reasons]).toEqual([[], ['escape']]);
+    second.destroy();
+    first.destroy();
   });
 
   describe('escape', () => {
@@ -726,6 +785,24 @@ describe('createDismissableLayer', () => {
       handle.destroy();
       expect(element('page').hasAttribute('inert')).toBe(false);
       expect(element('side').hasAttribute('inert')).toBe(false);
+    });
+
+    it('keeps the page out of reach when the modal under it closes first', () => {
+      mount(
+        '<main id="page"></main><div id="lower"></div><div id="upper"></div><div id="menu"></div>',
+      );
+      const first = createDismissableLayer(element('lower'), { ...recorder(), modal: true });
+      const second = createDismissableLayer(element('upper'), { ...recorder(), modal: true });
+      const third = createDismissableLayer(element('menu'), recorder());
+
+      first.destroy();
+      expect(element('page').hasAttribute('inert')).toBe(true);
+      expect(element('upper').hasAttribute('inert')).toBe(false);
+      expect(element('menu').hasAttribute('inert')).toBe(false);
+
+      third.destroy();
+      second.destroy();
+      expect(document.querySelectorAll('[inert]')).toHaveLength(0);
     });
 
     it('reads a press outside it as its own, and leaves the layers under it open', () => {
