@@ -161,6 +161,20 @@ describe('MediaViewer', () => {
     expect(part('media')?.tagName).toBe('PRE');
   });
 
+  it('loads no frame from an address that runs script in the page', () => {
+    render(
+      <MediaViewer
+        defaultOpen
+        items={[
+          { id: 'x', name: 'invoice.pdf', type: 'application/pdf', src: 'javascript:alert(1)' },
+        ]}
+      />,
+    );
+
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(part('unsupported')).toHaveTextContent('No preview for this file');
+  });
+
   it('offers the file it cannot draw for download, with its extension on the tile', () => {
     render(<MediaViewer defaultOpen defaultValue="c" items={ITEMS} />);
 

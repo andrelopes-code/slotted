@@ -7,6 +7,9 @@
  * never above the picture's own size.
  */
 
+import { mediaType } from '../files/media-type';
+import { safeUrl } from '../markdown/url';
+
 export interface Size {
   readonly width: number;
   readonly height: number;
@@ -149,6 +152,9 @@ const TEXT_TYPES = new Set([
   'application/graphql',
 ]);
 
+/** The schemes a frame can load. A `data:` document has an origin of its own. */
+const FRAME_PROTOCOLS: readonly string[] = ['http', 'https', 'blob', 'data'];
+
 /** Extensions read as text when the type is absent or generic. */
 const TEXT_EXTENSIONS = new Set([
   'txt',
@@ -206,10 +212,18 @@ const TEXT_EXTENSIONS = new Set([
  * How the viewer draws a file: by its MIME type, parameters and case ignored,
  * and by the extension of `name` when the type is absent or the generic
  * `application/octet-stream`. Text — plain, structured or source — is drawn
- * by the viewer itself as text, never executed.
+ * by the viewer itself as text, never executed. A PDF is drawn in a frame,
+ * where a `javascript:` address runs in the page: one whose address is of
+ * another scheme than `FRAME_PROTOCOLS` is a file the viewer cannot draw.
  */
-export function mediaKind(type: string, name = ''): MediaKind {
-  const media = (type.split(';')[0] ?? '').trim().toLowerCase();
+export function mediaKind(type: string, name = '', src = ''): MediaKind {
+  const kind = declaredKind(type, name);
+
+  return kind === 'pdf' && safeUrl(src, FRAME_PROTOCOLS) === null ? 'other' : kind;
+}
+
+function declaredKind(type: string, name: string): MediaKind {
+  const media = mediaType(type);
   if (media === 'application/pdf') return 'pdf';
   if (TEXT_TYPES.has(media) || /\+(json|xml)$/.test(media)) return 'text';
 
@@ -241,7 +255,7 @@ export function readableText(
   text: string;
   truncated: boolean;
 } {
-  const media = (type.split(';')[0] ?? '').trim().toLowerCase();
+  const media = mediaType(type);
   const json = media.endsWith('json') || /\.(json)$/i.test(name);
   let text = content;
   if (json) {

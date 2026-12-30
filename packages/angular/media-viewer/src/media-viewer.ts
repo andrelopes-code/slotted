@@ -69,7 +69,7 @@ export class SlMediaViewerAction {}
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../../../styles/src/media-viewer/media-viewer.css',
   imports: [SlDialog, SlDialogDescription, SlDialogTitle, SlGlyph, SlIcon],
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
   template: `
     <sl-dialog
       (openChangeRequest)="onDialogRequest($event)"
@@ -423,18 +423,20 @@ export class SlMediaViewer {
   protected readonly kind = computed(() => {
     const item = this.item();
 
-    return item === undefined ? 'other' : mediaKind(item.type, item.name);
+    return item === undefined ? 'other' : mediaKind(item.type, item.name, item.src);
   });
   protected readonly name = computed(() => splitName(this.item()?.name ?? ''));
   /*
-   * The PDF frame's address is the consumer's own item, trusted as a resource
-   * the way `upload`'s viewer trusts its object URL. A PDF runs no script, and
-   * text never reaches a frame: the family draws it as text.
+   * Angular trusts no address in a frame by itself. `mediaKind` answers `pdf`
+   * only for one whose scheme runs no script in the page, and no other kind
+   * reaches the frame.
    */
   protected readonly frameUrl = computed(() => {
     const src = this.item()?.src;
 
-    return src === undefined ? null : this.sanitizer.bypassSecurityTrustResourceUrl(src);
+    return this.kind() !== 'pdf' || src === undefined
+      ? null
+      : this.sanitizer.bypassSecurityTrustResourceUrl(src);
   });
   protected readonly percent = computed(() => Math.round(this.zoom() * 100));
   protected readonly extension = computed(() => this.name().extension.slice(1).toUpperCase());

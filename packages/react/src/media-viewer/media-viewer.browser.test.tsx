@@ -19,7 +19,12 @@ const picture = (width: number, height: number) =>
 const ITEMS: MediaViewerItem[] = [
   { id: 'wide', name: 'wide.png', type: 'image/png', src: picture(2000, 1000) },
   { id: 'small', name: 'small.png', type: 'image/png', src: picture(300, 200) },
-  { id: 'contract', name: 'contract.pdf', type: 'application/pdf', src: 'about:blank' },
+  {
+    id: 'contract',
+    name: 'contract.pdf',
+    type: 'application/pdf',
+    src: 'data:text/plain,contract',
+  },
 ];
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));

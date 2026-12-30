@@ -109,6 +109,17 @@ describe('SlMediaViewer', () => {
     expect(part('tile')?.textContent).toContain('XLSX');
   });
 
+  it('loads no frame from an address that runs script in the page', () => {
+    const fixture = setup();
+    fixture.componentInstance.items.set([
+      { id: 'x', name: 'invoice.pdf', type: 'application/pdf', src: 'javascript:alert(1)' },
+    ]);
+    fixture.detectChanges();
+
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(part('unsupported')?.textContent).toContain('No preview for this file');
+  });
+
   it('zooms a loaded picture with the keys and puts the level back on a step', () => {
     const fixture = setup();
     part('media')!.dispatchEvent(new Event('load'));

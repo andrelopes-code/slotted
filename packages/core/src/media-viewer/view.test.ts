@@ -122,6 +122,27 @@ describe('mediaKind by name', () => {
     expect(mediaKind('', 'budget.xlsx')).toBe('other');
     expect(mediaKind('application/vnd.ms-excel', 'notes.txt')).toBe('other');
   });
+
+  it('draws nothing of a file whose type names two, whatever its name says', () => {
+    for (const type of [
+      'application/pdf;,text/html',
+      'text/plain;,text/html',
+      'image/png,text/html',
+    ]) {
+      expect(mediaKind(type, 'b.pdf', 'blob:https://a.test/1'), type).toBe('other');
+    }
+  });
+
+  it('frames a PDF only from an address that runs no script in the page', () => {
+    for (const src of ['b.pdf', '/files/b.pdf', 'https://a.test/b.pdf', 'blob:https://a.test/1']) {
+      expect(mediaKind('application/pdf', 'b.pdf', src), src).toBe('pdf');
+    }
+    expect(mediaKind('application/pdf', 'b.pdf', 'data:application/pdf;base64,JVBE')).toBe('pdf');
+
+    for (const src of ['javascript:alert(1)', ' java\tscript:alert(1)', 'vbscript:x']) {
+      expect(mediaKind('application/pdf', 'b.pdf', src), src).toBe('other');
+    }
+  });
 });
 
 describe('readableText', () => {

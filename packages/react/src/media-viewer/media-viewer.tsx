@@ -49,7 +49,10 @@ export function MediaViewer(props: MediaViewerProps) {
     }),
   );
 
-  const kind = state.item === undefined ? 'other' : mediaKind(state.item.type, state.item.name);
+  const kind =
+    state.item === undefined
+      ? 'other'
+      : mediaKind(state.item.type, state.item.name, state.item.src);
   const scheme = origin?.closest('[data-slotted-scheme]')?.getAttribute('data-slotted-scheme');
   const context: MediaViewerContextValue = {
     ...state,
