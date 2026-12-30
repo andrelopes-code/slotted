@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,6 +10,7 @@ import { buildTheme } from '../cli/build.mjs';
 import { renderTheme } from '../dist/index.js';
 
 const fixture = fileURLToPath(new URL('fixtures/cli/theme.mjs', import.meta.url));
+const command = fileURLToPath(new URL('../cli/build-theme.mjs', import.meta.url));
 
 test('writes the stylesheet, the resolved module and its declaration', async () => {
   const out = await mkdtemp(join(tmpdir(), 'slotted-theme-'));
@@ -27,6 +29,20 @@ test('writes the stylesheet, the resolved module and its declaration', async () 
     );
   } finally {
     await rm(out, { recursive: true, force: true });
+  }
+});
+
+test('the command writes to dist when no --out is given', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'slotted-theme-'));
+  try {
+    const { status, stderr } = spawnSync(process.execPath, [command, fixture], {
+      cwd,
+      encoding: 'utf8',
+    });
+    assert.deepEqual([status, stderr], [0, '']);
+    assert.match(await readFile(join(cwd, 'dist/cli-fixture.css'), 'utf8'), /@layer/);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
   }
 });
 

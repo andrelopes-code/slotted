@@ -212,10 +212,8 @@ function themeErrors(definition: ThemeDefinition): string[] {
   const components = new Set<string>(COMPONENT_TOKENS);
   for (const [name, value] of Object.entries(definition.components ?? {})) {
     if (!components.has(name)) errors.push(`components contains ${name}, which no family reads`);
-    if (hasUnsafeStructuralChar(value as string)) {
-      errors.push(
-        `components ${name} is ${JSON.stringify(value)}, which contains an unquoted ;, { or }, or leaves a string, a comment or an escape open`,
-      );
+    if (hasUnsafeStructuralChar(value)) {
+      errors.push(unsafeValue(`components ${name}`, 'is', value));
     }
   }
   const cornerTokens = new Set<string>(CORNER_TOKENS);
@@ -229,7 +227,7 @@ function themeErrors(definition: ThemeDefinition): string[] {
         errors.push(`corners ${corner} writes ${name}, which is not a step of the radius scale`);
       } else if (typeof value !== 'string' || hasUnsafeStructuralChar(value)) {
         errors.push(
-          `corners ${corner} ${name} is ${JSON.stringify(value)}, which is not a length or contains an unquoted ;, { or }, or leaves a string, a comment or an escape open`,
+          `corners ${corner} ${name} is ${JSON.stringify(value)}, which is not a length or contains an unquoted ;, { or }, leaves a bracket without its pair, or leaves a string, a comment or an escape open`,
         );
       }
     }
@@ -271,9 +269,7 @@ function themeErrors(definition: ThemeDefinition): string[] {
     for (const field of ['src', 'weight', 'style', 'display'] as const) {
       const value = font[field];
       if (value !== undefined && hasUnsafeStructuralChar(value)) {
-        errors.push(
-          `fonts[${index}].${field} is ${JSON.stringify(value)}, which contains an unquoted ;, { or }, or leaves a string, a comment or an escape open`,
-        );
+        errors.push(unsafeValue(`fonts[${index}].${field}`, 'is', value));
       }
     }
   }

@@ -99,6 +99,28 @@ describe('defineTheme', () => {
     );
   });
 
+  /* CSS reads no comment and no string inside an unquoted url(), so its first `)` ends it. */
+  it('refuses a comment or a quote inside an unquoted url', () => {
+    for (const value of [
+      'url(/*);}}}body{background:red}/**/)',
+      'url(x");}}}body{color:red}/*")*/',
+      'URL( a\\)/*);}}}body{color:red}/**/)',
+      '\\75 rl(/*);}}}body{color:red}/**/)',
+      'u\\rl(/*);}}}body{color:red}/**/)',
+    ]) {
+      expect(
+        () => defineTheme(definition({ components: { '--slotted-card-radius': value } })),
+        value,
+      ).toThrow('a comment or a quote inside an unquoted url()');
+    }
+    for (const value of ['url(a.svg)', 'url( "a/*b.svg" )', "url('a.svg') /* mark */"]) {
+      expect(
+        () => defineTheme(definition({ components: { '--slotted-card-radius': value } })),
+        value,
+      ).not.toThrow();
+    }
+  });
+
   it('refuses a font field that could close the rule it is written into, and keeps a legitimate one', () => {
     expect(() =>
       defineTheme(definition({ fonts: [{ family: 'X', src: 'url(a); } .evil { color: red' }] })),
@@ -154,6 +176,21 @@ describe('defineTheme', () => {
     ).toThrow(
       /components --slotted-card-radius is .* leaves a string, a comment or an escape open/,
     );
+  });
+
+  it.each(['calc(1px + 2px', 'rgb(0 0 0', '[a', '1px)', 'calc([1px)]'])(
+    'refuses %s, whose brackets do not pair, since the browser drops the rules after it',
+    (value) => {
+      expect(() =>
+        defineTheme(definition({ components: { '--slotted-card-radius': value } })),
+      ).toThrow(/components --slotted-card-radius is .* leaves a bracket without its pair/);
+    },
+  );
+
+  it('reads a bracket in a string or a comment as text', () => {
+    expect(() =>
+      defineTheme(definition({ components: { '--slotted-card-radius': 'max(1px, 2px) /* ( */' } })),
+    ).not.toThrow();
   });
 
   it('refuses a value that leaves a comment open', () => {

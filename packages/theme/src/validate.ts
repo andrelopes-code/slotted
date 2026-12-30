@@ -120,6 +120,10 @@ function references(value: unknown): string[] {
   return [...String(value).matchAll(REFERENCE)].map(([, name]) => name!);
 }
 
+/** `url(` as CSS reads it, escapes included, with a comment, a quote or a `(` before its end. */
+const UNSAFE_URL =
+  /(?:\\?u|\\0{0,4}[57]5\s?)(?:\\?r|\\0{0,4}[57]2\s?)(?:\\?l|\\0{0,4}[46]c\s?)\((?!\s*["'])(?:\\[^]|[^)\\])*?(?:["'(]|\/\*)/i;
+
 /**
  * A token value, a component value or a font field is interpolated into CSS
  * text verbatim (`render.ts` writes `${name}: ${value};` and the like). An
@@ -128,32 +132,45 @@ function references(value: unknown): string[] {
  * string or comment the value leaves open, or a trailing `\` escaping the
  * character written after it, would do the same to whatever follows it in
  * the stylesheet — so all of them are rejected here, and so is a value that
- * is not a string, which `String()` could turn into any text. `url("a;b.woff2")`
+ * is not a string, which `String()` could turn into any text. A `(` or a `[`
+ * left open takes the declarations after it as its own content, up to the end
+ * of the stylesheet. `url("a;b.woff2")`
  * and `"1px /* comment *\/"` stay legitimate: the scan this shares with
- * `splitTopLevel` skips a structural character inside either.
+ * `splitTopLevel` skips a structural character inside either. An unquoted
+ * `url(` holds neither: CSS ends it at its first `)`, inside what the scan
+ * reads as a comment or a string, so one that writes either is refused.
  */
 export function hasUnsafeStructuralChar(value: unknown): boolean {
-  if (typeof value !== 'string') return true;
+  if (typeof value !== 'string' || UNSAFE_URL.test(value)) return true;
   let unsafe = false;
+  const closing: string[] = [];
   const end = scanCssText(value, {
     onCodeChar(char) {
       if (char === ';' || char === '{' || char === '}') unsafe = true;
+      else if (char === '(') closing.push(')');
+      else if (char === '[') closing.push(']');
+      else if ((char === ')' || char === ']') && closing.pop() !== char) unsafe = true;
     },
   });
-  return unsafe || end.openQuote !== null || end.openCommentAt !== null || end.openEscape;
+
+  return (
+    unsafe ||
+    closing.length > 0 ||
+    end.openQuote !== null ||
+    end.openCommentAt !== null ||
+    end.openEscape
+  );
 }
 
 /** Why a value `hasUnsafeStructuralChar` refuses cannot be written, after the place that states it. */
-export function unsafeValue(label: string, verb: 'is' | 'writes', value: string): string {
-  return `${label} ${verb} ${JSON.stringify(value)}, which contains an unquoted ;, { or }, or leaves a string, a comment or an escape open`;
+export function unsafeValue(label: string, verb: 'is' | 'writes', value: unknown): string {
+  return `${label} ${verb} ${JSON.stringify(value)}, which contains an unquoted ;, { or }, leaves a bracket without its pair, leaves a string, a comment or an escape open, or writes a comment or a quote inside an unquoted url()`;
 }
 
 function checkStructuralSafety(errors: string[], label: string, values: unknown): void {
   for (const [name, value] of Object.entries(asMap(values))) {
     if (hasUnsafeStructuralChar(value)) {
-      errors.push(
-        `${label} ${name} is ${JSON.stringify(value)}, which contains an unquoted ;, { or }, or leaves a string, a comment or an escape open`,
-      );
+      errors.push(unsafeValue(`${label} ${name}`, 'is', value));
     }
   }
 }
