@@ -138,10 +138,9 @@ version. A release is one command on a clean `main` and a workflow:
    release.
 
 The workflow authenticates by npm Trusted Publishing (OIDC): no npm token and no
-one-time password exist. Each package lists `andrelopes-code/slotted`,
-`release.yml` and the environment `npm` as its trusted publisher on npmjs.com.
-The environment is what a workflow edited on a tag cannot leave out: without its
-name npm refuses the publication, and with it GitHub waits for the reviewer. npm configures a trusted
+one-time password exist. Each package lists `andrelopes-code/slotted` and
+`release.yml` as its trusted publisher on npmjs.com. The publishing job runs in
+the environment `npm`, which names no reviewer and is not required by npm. npm configures a trusted
 publisher only on a package that exists, so a package added to `packages/`
 publishes its first version by hand from an interactive terminal, and is
 configured before the next release, from a terminal logged in with
@@ -149,7 +148,7 @@ configured before the next release, from a terminal logged in with
 refused):
 
 ```sh
-npx -y npm@11.21.1 trust github @slotted/<package> --file release.yml --repo andrelopes-code/slotted --env npm --allow-publish -y
+npx -y npm@11.21.1 trust github @slotted/<package> --file release.yml --repo andrelopes-code/slotted --allow-publish -y
 ```
 
 npm older than 11.21 sends no `--allow-publish` permission and the registry
