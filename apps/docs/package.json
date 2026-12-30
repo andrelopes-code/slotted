@@ -51,7 +51,7 @@
     "shiki": "4.8.2"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "2.9.8",
+    "@analogjs/vite-plugin-angular": "3.2.1",
     "@angular/build": "catalog:",
     "@angular/compiler-cli": "catalog:",
     "@astrojs/check": "0.9.12",
