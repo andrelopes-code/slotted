@@ -57,6 +57,10 @@ export const appConfig = {
 
 `docs/AGENTS.snippet.md` is the section an application adds to the instructions its coding agent reads: `AGENTS.md`, or `CLAUDE.md` for Claude Code, directly or through `@AGENTS.md`. It points the agent at the family pages, the guidelines and the skills of the installed version.
 
+## Security and compatibility
+
+The minimum browsers are Chrome 125, Safari 18 and Firefox 146. The components run under a Content Security Policy without `'unsafe-inline'` and `'unsafe-eval'`, with the nonce Angular takes for its styles. [Security and compatibility](https://slotted.andrelops.com.br/foundations/security/) lists the sources some components add, server rendering, and what the library does with text, addresses and files a person supplied.
+
 ## License
 
 MIT

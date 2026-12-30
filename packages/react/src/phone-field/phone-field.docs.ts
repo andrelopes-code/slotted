@@ -246,7 +246,7 @@ export const REACT_PHONE_FIELD_DOCS = {
         'Record<string, string>',
         '—',
         'PhoneField',
-        'An SVG string per ISO code. The ISO code stands in for a missing flag.',
+        'An SVG string per ISO code, inserted as markup: it comes from the product’s own bundle, never from a person. The ISO code stands in for a missing flag.',
       ],
       [
         'locale',

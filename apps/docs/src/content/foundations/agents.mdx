@@ -32,7 +32,7 @@ The skills are linked, one entry per skill, into the directory the agent reads:
 pnpm exec slotted-agent-docs skills link --dir .claude/skills
 ```
 
-`--mode copy` copies the skills instead of linking them, for an agent that does not follow links.
+`--mode copy` copies the skills instead of linking them, for an agent that does not follow links. A directory of the same name the command did not write, or a copy edited since, is left as it is: the command names it and exits with code 2.
 
 The snippet and the skills change with each release. Running the two `write` and `link` commands in a `prepare` script keeps them current after every install, and `instructions check` and `skills check`, with the same arguments, exit with code 1 in CI when the files differ from what the commands would write.
 

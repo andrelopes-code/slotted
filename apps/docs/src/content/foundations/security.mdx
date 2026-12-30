@@ -1,0 +1,104 @@
+---
+title: Security and compatibility
+description: The browsers and the server rendering the components work under, the Content Security Policy they need, and what they do with text, addresses and files a person supplied.
+order: 9
+---
+
+The components run under a Content Security Policy without `'unsafe-inline'` and `'unsafe-eval'`. They treat text, addresses and files as data, with the exceptions this page names.
+
+## Browsers
+
+| Browser | Minimum version |
+| ------- | --------------- |
+| Chrome  | 125             |
+| Safari  | 18              |
+| Firefox | 146             |
+
+The minimum comes from the color functions the themes derive their colors with. Below it, some colors are left unpainted.
+
+## Rendering on the server
+
+### React
+
+Every entry of `@slotted/react` opens with `'use client'`. A Server Component imports a component and passes it values and children. A prop that takes a function is passed from a Client Component. The entries of `@slotted/core` carry no directive and need no `document` to be imported, so a Server Component calls their functions directly.
+
+### Angular
+
+The components render with `@angular/platform-server`. The entries of `@slotted/core` need no `document` to be imported.
+
+## Content Security Policy
+
+This policy is enough for the components, with an application served from its own origin:
+
+```text
+default-src 'none';
+script-src 'self';
+style-src 'self';
+img-src 'self';
+font-src 'self';
+connect-src 'self'
+```
+
+### React
+
+The stylesheets are files, so `style-src 'self'` covers them.
+
+### Angular
+
+Angular writes the stylesheet of each component in a `<style>` element. `style-src` therefore needs a nonce, which the `ngCspNonce` attribute of the root element or the `CSP_NONCE` token hands to Angular.
+
+### Sources by component
+
+Some components need one source more:
+
+| Component                                      | Addition                                                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Upload, when a person opens a file of the list | `img-src blob:`, `media-src blob:`, `frame-src blob:`                                                   |
+| Image cropper, with a `File` as its source     | `img-src blob:`                                                                                         |
+| Media viewer                                   | The origin of the files in `img-src`, `media-src` and `frame-src`, and in `connect-src` for a text file |
+| Any page rendered on the server                | `style-src-attr 'unsafe-inline'`                                                                        |
+
+HTML rendered on the server carries positions and sizes in `style` attributes, which a browser refuses without the last row. Once the page is running, the components set them through the DOM and need no permission.
+
+`applyTheme` adds its theme as a constructed stylesheet, which `style-src` does not refuse. [Theming](/foundations/theming/) describes its `nonce` option.
+
+### Trusted Types
+
+Under `require-trusted-types-for 'script'`, two families write a string of HTML: [Chart](/react/components/chart/), whose engine empties its container with an empty string, and [Phone field](/react/components/phone-field/), which inserts the `flags` the application passes. A page that uses one of them adds a default policy before the first render:
+
+```ts
+window.trustedTypes?.createPolicy('default', {
+  createHTML: (html) => {
+    if (html === '' || html.startsWith('<svg')) return html;
+
+    throw new TypeError('This page writes no HTML');
+  },
+});
+```
+
+## Values a person supplied
+
+| Value                         | What the library does                                                                                                                 | What is left to the application                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Text, in any prop             | Writes it as text, never as HTML                                                                                                      | Nothing                                                                             |
+| Markdown                      | Builds elements from it and writes no HTML. A link keeps `http`, `https`, `mailto` and `tel`; an image keeps `http` and `https`       | An image loads from the address in the text, which tells that server who is reading |
+| An address in `href` or `src` | Passes it to the framework, which disarms `javascript:`                                                                               | Checking where the address leads                                                    |
+| A file in Upload              | Checks the declared type, the size and the count. An HTML, an XML or an SVG file is never opened in a tab of the application's origin | Checking the content on the server: the browser takes the type from the file's name |
+| Cells of a CSV export         | Puts an apostrophe before a text a spreadsheet would run as a formula, and quotes a text that holds a separator                       | Excel can drop the apostrophe when a person saves the file and opens it again       |
+| A color for a theme           | `seeds` accept `#rrggbb` or `oklch(L C H)` and refuse anything else                                                                   | Nothing                                                                             |
+
+Three values are code. They come from the application's own bundle, never from a person:
+
+- The SVG strings in `flags` of Phone field, which are inserted as markup.
+- The rules, the fonts and the token values of a theme, which are CSS and can load an address.
+- HTML placed in Prose, which styles it and sanitizes nothing.
+
+## What stays in the browser
+
+- A saved view, a dashboard layout and a wizard draft are stored as plain text in `localStorage` or `sessionStorage`, where every script of the origin reads them. A wizard with a secret among its fields is given a `persistence` of the application's own, which leaves that field out.
+- [Sensitive](/react/components/sensitive/) hides a value from a person beside the screen. The value is in the document.
+- [Session timeout](/react/components/session-timeout/) warns the person and calls the application. The server ends the session.
+
+## Reporting a vulnerability
+
+A vulnerability is reported in private, through [Report a vulnerability](https://github.com/andrelopes-code/slotted/security/advisories/new).

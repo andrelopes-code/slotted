@@ -31,6 +31,10 @@ describe('renderUtilities', () => {
         },
       ],
     ],
+    [
+      '@slotted/core/state',
+      [{ name: 'hold', signature: 'hold(): void', summary: '', isType: false, props: [] }],
+    ],
   ]);
   const catalog = {
     groups: [
@@ -39,6 +43,11 @@ describe('renderUtilities', () => {
         modules: { '@slotted/core/count': 'Writes a count.', '@slotted/angular/i18n': 'Words.' },
       },
       { title: 'Theme', modules: { '@slotted/angular/theme': 'Themes a region.' } },
+      {
+        title: 'Machinery',
+        note: 'Written for the components.',
+        modules: { '@slotted/core/state': 'Holds a value.' },
+      },
     ],
   };
   const files = renderUtilities(catalog, surface);
@@ -64,6 +73,16 @@ describe('renderUtilities', () => {
         '',
       ].join('\n'),
     );
+  });
+
+  it('says on the index and on the page which modules are written for the components', () => {
+    const note = 'Written for the components.';
+
+    expect(files.get('index.md')).toContain(
+      `## Machinery\n\n${note}\n\n- [@slotted/core/state](./core-state.md): Holds a value.\n`,
+    );
+    expect(files.get('core-state.md')).toContain(`Holds a value.\n\n${note}\n`);
+    expect(files.get('core-count.md')).not.toContain(note);
   });
 
   it('moves the types of a module that exceeds the budget to a page of their own', () => {

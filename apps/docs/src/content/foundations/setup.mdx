@@ -82,6 +82,62 @@ import { SlButton } from '@slotted/angular/button';
 export class Actions {}
 ```
 
+## Load a heavy component with its screen
+
+A data grid, a chart or an event calendar weighs more than the rest of a page. Import it from the file of the screen that shows it, and load that file on demand. A router that splits the application by route does this without the code below. The [skeleton](/react/components/skeleton/) keeps the space the screen takes, so nothing moves when it arrives.
+
+### React
+
+`lazy` loads the screen, which is the default export of its file, and `Suspense` draws what stands in its place:
+
+```tsx
+import { lazy, Suspense } from 'react';
+
+import { OrdersSkeleton } from './orders-skeleton';
+
+const Orders = lazy(() => import('./orders'));
+
+export function OrdersPage() {
+  return (
+    <Suspense fallback={<OrdersSkeleton />}>
+      <Orders />
+    </Suspense>
+  );
+}
+```
+
+A page that already uses buttons, menus, selects and dialogs downloads 70 KB of JavaScript first instead of 170 KB, compressed with gzip, when its data grid loads this way.
+
+A file can fail to arrive, on a lost connection or after a deploy that replaced it. React then throws to the nearest error boundary, so put one around the `Suspense`.
+
+### Angular
+
+`@defer` loads every component that only the block uses, with its styles:
+
+```ts
+import { Component } from '@angular/core';
+
+import { Orders } from './orders';
+import { OrdersSkeleton } from './orders-skeleton';
+
+@Component({
+  selector: 'app-orders-page',
+  imports: [Orders, OrdersSkeleton],
+  template: `
+    @defer (on immediate) {
+      <app-orders />
+    } @placeholder {
+      <app-orders-skeleton />
+    } @error {
+      <p>The orders did not load. Reload the page.</p>
+    }
+  `,
+})
+export class OrdersPage {}
+```
+
+A file can fail to arrive, on a lost connection or after a deploy that replaced it. The `@error` block is what the reader sees then.
+
 ## Fonts
 
 The default theme sets text in `Geist Variable` and code in `Geist Mono Variable`, and falls back to the system's sans-serif and monospace fonts. The library does not ship the font files. To render the intended faces, load them from the Fontsource packages:

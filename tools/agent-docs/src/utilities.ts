@@ -7,9 +7,17 @@ import { fence } from './markdown.ts';
 import type { PackageExport, Surface } from './surface.ts';
 import { BUDGETS, type Binding } from './types.ts';
 
-/** `content/utilities.json`: what each module that is no family is for, grouped by task. */
+/**
+ * `content/utilities.json`: what each module that is no family is for, grouped
+ * by task. `note` says what an application may expect of a group written for the
+ * components first.
+ */
 export interface Utilities {
-  groups: readonly { title: string; modules: Readonly<Record<string, string>> }[];
+  groups: readonly {
+    title: string;
+    note?: string;
+    modules: Readonly<Record<string, string>>;
+  }[];
 }
 
 export function loadUtilities(root: string): Utilities {
@@ -38,15 +46,20 @@ export function renderUtilities(catalog: Utilities, surface: Surface): Map<strin
     '',
   ];
 
-  for (const { title, modules } of catalog.groups) {
+  for (const { title, note, modules } of catalog.groups) {
     const present = Object.entries(modules).filter(([specifier]) => surface.has(specifier));
     if (present.length === 0) continue;
 
-    index.push(`## ${title}`, '');
+    index.push(`## ${title}`, '', ...(note === undefined ? [] : [note, '']));
     for (const [specifier, purpose] of present) {
       const page = specifier.slice('@slotted/'.length).replaceAll('/', '-');
       index.push(`- [${specifier}](./${page}.md): ${purpose}`);
-      for (const [file, text] of modulePages(page, specifier, purpose, surface.get(specifier)!))
+      for (const [file, text] of modulePages(
+        page,
+        specifier,
+        note === undefined ? purpose : `${purpose}\n\n${note}`,
+        surface.get(specifier)!,
+      ))
         files.set(file, text);
     }
     index.push('');

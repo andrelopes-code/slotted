@@ -81,7 +81,7 @@ layer defines, use `revert-layer`:
 
 ```css
 @layer app {
-  .slotted-card {
+  [data-ui='card'] {
     box-shadow: revert-layer;
   }
 }

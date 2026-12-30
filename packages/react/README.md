@@ -68,9 +68,15 @@ slotted-agent-docs instructions write --file AGENTS.md --theme brand --theme-css
 slotted-agent-docs skills link --dir .agents/skills [--mode copy]
 ```
 
+`skills link` replaces only what it wrote: a skill directory written by hand, or a copy edited since, stays, and the command names it and exits 2.
+
 `instructions check` and `skills check` take the same arguments, print what differs, and exit 1 when the file or the directory is not what the matching write would produce: a `prepare` script runs the writes, CI runs the checks.
 
 Skill directories known to agents, as documentation only: `.agents/skills`, `.claude/skills`, `.github/skills`. Instruction files: `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `GEMINI.md`.
+
+## Security and compatibility
+
+The minimum browsers are Chrome 125, Safari 18 and Firefox 146. The components run under a Content Security Policy without `'unsafe-inline'` and `'unsafe-eval'`. [Security and compatibility](https://slotted.andrelops.com.br/foundations/security/) lists the sources some components add, server rendering, and what the library does with text, addresses and files a person supplied.
 
 ## License
 

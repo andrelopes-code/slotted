@@ -98,11 +98,14 @@
         "@slotted/core/measure": "Clamps and rounds numbers, names a size class, and follows an element's width or the on-screen keyboard.",
         "@slotted/core/ticker": "Calls a function once at an instant, with one timer for the page.",
         "@slotted/core/tree-branches": "Draws the branch lines of rows that carry a level.",
-        "@slotted/core/loading": "Delays a loading indicator, holds it for a minimum time and varies placeholder widths."
+        "@slotted/core/loading": "Delays a loading indicator, holds it for a minimum time and varies placeholder widths.",
+        "@slotted/angular/host": "Reads the name or the description an application writes on a component of yours that has a default one.",
+        "@slotted/core/state": "`ChangeRequest`, what a component asks before a state changes: its value, its reason and `preventDefault()`. Also a value that is controlled or uncontrolled, for a component of yours."
       }
     },
     {
       "title": "The logic of one family",
+      "note": "Written for the components of their family, and changed whenever the family changes. An application imports one to draw the same thing with elements of its own; where the component serves, the component is the stable choice.",
       "modules": {
         "@slotted/core/chart": "The series, the scales and the spoken summary of `chart`.",
         "@slotted/core/event-calendar": "The occurrences and the layout of `event-calendar`.",
@@ -138,11 +141,10 @@
     },
     {
       "title": "Machinery of the components",
+      "note": "Internal: published because the packages import each other, and changed in any release without a line in the documentation. An application uses the component, or a module of another group.",
       "modules": {
         "@slotted/react/press-selection": "The press and drag selection the list families share.",
-        "@slotted/angular/host": "Reads the name or the description an application writes on a component of yours that has a default one.",
         "@slotted/angular/picker-panel": "The panel the date and time pickers draw.",
-        "@slotted/core/state": "A value that is controlled or uncontrolled, and the reason it changed.",
         "@slotted/core/selector-key": "The attributes a component writes for its stylesheet.",
         "@slotted/core/caret-rect": "The place of the caret in a textarea.",
         "@slotted/core/pointer-intent": "Whether a pointer is heading to a submenu.",
