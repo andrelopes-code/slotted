@@ -44,6 +44,11 @@ export function familyDefaults(): FamilyDefaults[] {
     .filter((entry): entry is FamilyDefaults => entry !== undefined);
 }
 
+/** The reader an Angular component calls, or the token itself for a family that exports no reader. */
+export function angularReader(entry: FamilyDefaults): string {
+  return entry.angular.reader ? `${entry.angular.reader}()` : `inject(${entry.angular.token})`;
+}
+
 function readFamily(family: string): FamilyDefaults | undefined {
   const angular = sources(resolve(repoRoot, 'packages/angular', family, 'src'));
   const provider = findProvider(angular);

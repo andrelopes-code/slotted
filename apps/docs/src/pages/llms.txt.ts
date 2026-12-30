@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 
 import {
   AGENT_BINDING_LABELS,
@@ -11,12 +11,31 @@ import {
 } from '../lib/agent-docs';
 import { SITE_NAME, sitePath } from '../lib/site';
 
-/** The index an agent reads first (llmstxt.org): one line per family, token page, guideline page, skill and the skills index, per binding. */
+/**
+ * The index an agent reads first (llmstxt.org): one line per foundation page,
+ * then, per binding, one line per family, token page, guideline page, skill
+ * and the skills index.
+ */
 export const GET: APIRoute = async () => {
   const introduction = await getEntry('foundations', 'introduction');
   if (introduction === undefined) throw new Error('the introduction foundation page is missing');
 
-  const lines = [`# ${SITE_NAME}`, '', `> ${introduction.data.description}`, ''];
+  const foundations = (await getCollection('foundations')).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+
+  const lines = [
+    `# ${SITE_NAME}`,
+    '',
+    `> ${introduction.data.description}`,
+    '',
+    '## Foundations',
+    '',
+  ];
+  for (const page of foundations) {
+    lines.push(`${link(page.data.title, `/foundations/${page.id}.md`)}: ${page.data.description}`);
+  }
+  lines.push('');
   for (const binding of AGENT_BINDINGS) {
     lines.push(`## ${AGENT_BINDING_LABELS[binding]} components`, '');
     for (const family of agentFamilies(binding)) {

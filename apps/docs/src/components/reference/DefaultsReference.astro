@@ -1,13 +1,9 @@
 ---
-import { familyDefaults, type FamilyDefaults } from '../../lib/defaults';
+import { angularReader, familyDefaults } from '../../lib/defaults';
 import { sitePath } from '../../lib/site';
 import Table from './Table.astro';
 
 const families = familyDefaults();
-
-/* The reader, or the token itself for a family that exports no reader. */
-const angularReader = (entry: FamilyDefaults) =>
-  entry.angular.reader ? `${entry.angular.reader}()` : `inject(${entry.angular.token})`;
 ---
 
 <div class="docs-defaults">

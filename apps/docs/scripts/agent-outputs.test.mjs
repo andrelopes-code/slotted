@@ -19,6 +19,9 @@ const packageDocs = {
   angular: new URL('../../../packages/angular/dist/docs/', import.meta.url).pathname,
 };
 const specs = new URL('../../../specs/components/', import.meta.url);
+const foundations = readdirSync(new URL('../src/content/foundations/', import.meta.url))
+  .filter((file) => file.endsWith('.mdx'))
+  .map((file) => file.slice(0, -'.mdx'.length));
 const families = readdirSync(specs, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -108,7 +111,34 @@ test('tokens.md is served per binding, as the package ships it', () => {
     );
 });
 
-test('llms.txt links only routes that exist, every family, guideline page, skill and the skills index once per binding', () => {
+test('every foundation page is served as Markdown, with no MDX left outside its code fences', () => {
+  for (const page of foundations) {
+    const markdown = readFileSync(`${dist}foundations/${page}.md`, 'utf8');
+    const lines = markdown.split('\n');
+    assert.equal(lines[0], `<!-- index: ${base}/llms.txt -->`, page);
+    assert.match(lines[1], /^# \S/, page);
+
+    let fenced = false;
+    for (const line of lines) {
+      if (/^\s*(`{3,}|~{3,})/.test(line)) fenced = !fenced;
+      if (fenced) continue;
+      assert.doesNotMatch(line, /^import\s|^\s*<[A-Z]|^\s*\{/, `${page}: ${line}`);
+      for (const [, href] of line.matchAll(/\]\((\/[^)#\s]*)[^)]*\)/g))
+        assert.ok(existsSync(builtFile(href)), `${page}: ${href}`);
+    }
+  }
+});
+
+test('a foundation page declares its Markdown', () => {
+  const html = readFileSync(`${dist}foundations/setup/index.html`, 'utf8');
+  assert.ok(
+    html.includes(
+      `<link rel="alternate" type="text/markdown" href="${base}/foundations/setup.md">`,
+    ),
+  );
+});
+
+test('llms.txt links only routes that exist, every foundation page once, every family, guideline page, skill and the skills index once per binding', () => {
   const llms = readFileSync(`${dist}llms.txt`, 'utf8');
   assert.match(llms, /^# Slotted\n\n> /);
   const hrefs = [...llms.matchAll(/\]\((\/[^)]+)\)/g)].map((match) => match[1]);
@@ -116,9 +146,11 @@ test('llms.txt links only routes that exist, every family, guideline page, skill
   const expected = ['react', 'angular'].reduce(
     (sum, binding) =>
       sum + families.length + guidelinePages(binding).length + skillNames(binding).length + 3,
-    0,
+    foundations.length,
   );
   assert.equal(hrefs.length, expected);
+  for (const page of foundations)
+    assert.ok(hrefs.includes(`${base}/foundations/${page}.md`), `foundations/${page}.md`);
   for (const binding of ['react', 'angular'])
     assert.ok(hrefs.includes(`${base}/${binding}/skills/index.md`), `${binding}/skills/index.md`);
 });
