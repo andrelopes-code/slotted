@@ -183,8 +183,12 @@ describe.each(Object.entries(CASES))('the clamped text of %s', (_, probe) => {
 
     it('draws nothing of the line after the cut', () => {
       const { label } = draw(probe, font, LINES.length);
+      /* An engine that knows the unprefixed `line-clamp`, as WebKit 27 does, makes no box for that line. */
+      const unmade = CSS.supports('line-clamp', '3') ? Infinity : Number.NaN;
 
-      expect(lineTops(label)[probe.lines]).toBeGreaterThanOrEqual(innerBottom(label) - 0.5);
+      expect(lineTops(label)[probe.lines] ?? unmade).toBeGreaterThanOrEqual(
+        innerBottom(label) - 0.5,
+      );
     });
 
     it.runIf(probe.mark)('stands its first capitals on the middle of the mark', () => {
