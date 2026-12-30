@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createTranslator, sparklineMessages } from '../i18n';
 import { PT_BR } from '../i18n/locales/pt-BR';
 
+import { linearScale } from './scale';
 import {
   describeSparkline,
   layoutSparkline,
@@ -49,6 +50,13 @@ describe('summarizeSparkline', () => {
 
   it('calls a series that ends where it began flat', () => {
     expect(summarizeSparkline([2, 5, 2]).trend).toBe('flat');
+  });
+
+  it('reads more points than a call takes arguments', () => {
+    const data = Array.from({ length: 200_000 }, (_, index) => index);
+
+    expect(summarizeSparkline(data)).toMatchObject({ min: 0, max: 199_999 });
+    expect(linearScale({ values: data })).toMatchObject({ low: 0, high: 199_999 });
   });
 });
 

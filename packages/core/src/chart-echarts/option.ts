@@ -218,8 +218,8 @@ function plotFraction(model: ChartModel, placed: number | undefined, banded: boo
   const xs = model.categories
     .map((category) => annotationX(model, category.x as number | string))
     .filter((x): x is number => typeof x === 'number' && !Number.isNaN(x));
-  const low = Math.min(...xs);
-  const high = Math.max(...xs);
+  const low = xs.reduce((least, x) => Math.min(least, x), Infinity);
+  const high = xs.reduce((most, x) => Math.max(most, x), -Infinity);
   return high === low ? 0.5 : (placed - low) / (high - low);
 }
 
@@ -233,8 +233,8 @@ function inwardAlign(model: ChartModel, placed: number): 'left' | 'center' | 'ri
     const xs = model.categories
       .map((category) => annotationX(model, category.x as number | string))
       .filter((x): x is number => typeof x === 'number' && !Number.isNaN(x));
-    const low = Math.min(...xs);
-    const high = Math.max(...xs);
+    const low = xs.reduce((least, x) => Math.min(least, x), Infinity);
+    const high = xs.reduce((most, x) => Math.max(most, x), -Infinity);
     fraction = high === low ? 0.5 : (placed - low) / (high - low);
   }
   return fraction > 2 / 3 ? 'right' : fraction < 1 / 3 ? 'left' : 'center';
@@ -348,9 +348,8 @@ export function buildChartOption(view: ChartEngineView, width = 0): ChartOptionR
       .flatMap((series) => [...series.plotted, ...series.top]);
     const longestValue =
       axis.labelWidth ??
-      Math.max(
-        0,
-        ...[axis.min, axis.max, ...extremes].map((value) =>
+      greatest(
+        [axis.min, axis.max, ...extremes].map((value) =>
           value === null || value === undefined ? 0 : estimate(axis.format(value)),
         ),
       );
@@ -366,10 +365,7 @@ export function buildChartOption(view: ChartEngineView, width = 0): ChartOptionR
   const band =
     Math.max(0, width - theme.inset * 2 - valueLabelRoom - endLabelRoom) /
     Math.max(1, model.categories.length);
-  const longestCategory = Math.max(
-    0,
-    ...model.categories.map((category) => estimate(category.label)),
-  );
+  const longestCategory = greatest(model.categories.map((category) => estimate(category.label)));
 
   const { secondary } = model.x;
   const secondaryLine = Math.round(theme.labelSize * 1.4);
@@ -636,7 +632,7 @@ export function buildChartOption(view: ChartEngineView, width = 0): ChartOptionR
 
       if (series.kind === 'scatter') {
         const sizes = series.sizes?.filter((size): size is number => size !== null) ?? [];
-        const largest = sizes.length ? Math.max(...sizes.map(Math.abs)) : 0;
+        const largest = greatest(sizes.map(Math.abs));
         return {
           ...common,
           type: 'scatter',
@@ -864,9 +860,8 @@ export function buildChartOption(view: ChartEngineView, width = 0): ChartOptionR
      digits and the currency signs a value is written with. */
   const named = !horizontal && model.axes.some((axis) => axis.label);
   const labelled = visible.filter((series) => series.labels && series.kind === 'bar');
-  const longest = Math.max(
-    0,
-    ...labelled.flatMap((series) =>
+  const longest = greatest(
+    labelled.flatMap((series) =>
       series.values.map((value) => (value === null ? 0 : series.format(value).length)),
     ),
   );
@@ -939,3 +934,8 @@ export function buildChartOption(view: ChartEngineView, width = 0): ChartOptionR
 }
 
 export type { ChartModelSeries };
+
+/** The greatest of any number of lengths, or nought: a call takes some hundred thousand arguments. */
+function greatest(lengths: readonly number[]): number {
+  return lengths.reduce((most, length) => Math.max(most, length), 0);
+}

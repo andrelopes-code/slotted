@@ -127,8 +127,8 @@ export function summarizeSparkline(data: readonly SparklineDatum[]): SparklineSu
     count: real.length,
     first,
     last,
-    min: Math.min(...real),
-    max: Math.max(...real),
+    min: real.reduce((least, value) => Math.min(least, value)),
+    max: real.reduce((most, value) => Math.max(most, value)),
     delta,
     trend: delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat',
   };

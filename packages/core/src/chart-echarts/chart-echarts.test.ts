@@ -263,6 +263,19 @@ describe('the engine draws the option', () => {
     expect(marks.map((mark) => mark.label.align)).toEqual(['left', 'center', 'right']);
   });
 
+  it('places a mark and sizes bubbles over more points than a call takes arguments', () => {
+    const data = Array.from({ length: 200_000 }, (_, x) => ({ x, a: x, size: x }));
+    const annotations = [{ kind: 'line', axis: 'x', value: 0, label: 'Start' }] as const;
+    const draw = (series: ChartSpec['series']) => () =>
+      buildChartOption({
+        model: createChartModel({ x: { field: 'x', type: 'value' }, data, series, annotations }),
+        theme,
+      });
+
+    expect(draw([{ kind: 'line', field: 'a' }])).not.toThrow();
+    expect(draw([{ kind: 'scatter', field: 'a', sizeField: 'size' }])).not.toThrow();
+  });
+
   it('draws every slice of a pie in its own slot', async () => {
     const model = createChartModel({
       x: { field: 'k' },

@@ -47,8 +47,8 @@ export function linearScale({
     ...(max === undefined ? [] : [max]),
     ...(includeZero ? [0] : []),
   ];
-  const low = points.length > 0 ? Math.min(...points) : 0;
-  const high = points.length > 0 ? Math.max(...points) : 0;
+  const low = points.length > 0 ? points.reduce((least, point) => Math.min(least, point)) : 0;
+  const high = points.length > 0 ? points.reduce((most, point) => Math.max(most, point)) : 0;
   const at = (value: number) => (high === low ? 0.5 : (value - low) / (high - low));
 
   return {
