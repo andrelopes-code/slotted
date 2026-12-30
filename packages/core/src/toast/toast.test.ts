@@ -48,6 +48,36 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('the messages a store is given when it is created', () => {
+  const given: ToastMessage<Payload> = {
+    id: 'saved',
+    duration: 1000,
+    priority: 'polite',
+    announcement: 'Saved',
+    loading: false,
+    action: false,
+    data: { title: 'Saved' },
+    status: 'visible',
+    revision: 1,
+  };
+
+  it.each(['toasts', 'defaultToasts'] as const)(
+    'are said and start to count when a region first draws them: %s',
+    (option) => {
+      const { handle, spoken, reasons } = store({ [option]: [given] }, { drawn: false });
+      vi.advanceTimersByTime(5000);
+      expect([spoken.said, reasons]).toEqual([[], []]);
+
+      handle.subscribe(() => undefined);
+      handle.subscribe(() => undefined);
+      expect(spoken.said).toEqual([{ message: 'Saved', politeness: 'polite' }]);
+
+      vi.advanceTimersByTime(1000);
+      expect(reasons).toEqual(['timeout']);
+    },
+  );
+});
+
 describe('the queue', () => {
   it('puts the newest message first, which is where the reader is looking', () => {
     const { handle } = store();

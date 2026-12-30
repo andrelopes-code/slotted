@@ -539,6 +539,9 @@ export function createToastStore<Data = unknown>(
     },
     subscribe(listener) {
       listeners.add(listener);
+      /* The messages a store is created with are first shown here: their clocks
+         start, and they are said, once however many regions listen. */
+      settle();
       return () => {
         listeners.delete(listener);
         settleUnobserved();
