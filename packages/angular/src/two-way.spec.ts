@@ -46,6 +46,7 @@ import * as toggle from '@slotted/angular/toggle';
 import * as toggleGroup from '@slotted/angular/toggle-group';
 import type { ChangeRequest } from '@slotted/core/state';
 import { plainDate, plainDateTime, plainTime } from '@slotted/core/date';
+import type { ToastMessage } from '@slotted/core/toast';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Act = (root: HTMLElement) => void;
@@ -101,6 +102,17 @@ const DAY = plainDate(2026, 9, 9);
 const NOON = plainTime(12, 0);
 const RUN = { start: DAY, end: plainDate(2026, 9, 12) };
 const SEGMENT = '[role="spinbutton"]';
+const SAVED: ToastMessage<{ title: string }> = {
+  id: 'saved',
+  duration: 0,
+  priority: 'polite',
+  announcement: 'Saved',
+  loading: false,
+  action: false,
+  data: { title: 'Saved' },
+  status: 'visible',
+  revision: 1,
+};
 const SHOWN = [
   'aria-checked',
   'aria-current',
@@ -351,13 +363,7 @@ const ROWS: readonly Row[] = [
     click('button'),
   ],
   ['textarea', 'value', '<textarea slTextarea @></textarea>', type('Ana', 'textarea')],
-  [
-    'toast region',
-    'toasts',
-    '<sl-toast-region attach="inline" @ />',
-    click('button'),
-    [{ data: { title: 'Saved' }, duration: 0, id: 'saved', priority: 'normal', status: 'visible' }],
-  ],
+  ['toast region', 'toasts', '<sl-toast-region attach="inline" @ />', click('button'), [SAVED]],
   [
     'toggle group',
     'value',
