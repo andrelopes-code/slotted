@@ -16,6 +16,7 @@ const EDITOR = `
         [attr.aria-label]="field.label"
         [attr.aria-describedby]="field.describedBy"
         [invalid]="field.invalid"
+        [readonly]="field.readOnly"
         [value]="field.value"
         (valueChange)="field.setValue($event)"
       />
@@ -30,6 +31,7 @@ const EDITOR = `
 })
 class Host {
   readonly requests: { value: unknown; reason: string }[] = [];
+  readonly errors: unknown[] = [];
   commit = vi.fn();
 }
 
@@ -123,6 +125,57 @@ describe('SlInlineEdit', () => {
       'Contoso',
       expect.objectContaining({}),
     );
+  });
+
+  it('makes the field read-only while it saves, and takes no value meanwhile', async () => {
+    const fixture = await renderTemplate(`
+      <sl-inline-edit
+        label="Company"
+        value="Northwind"
+        [commit]="commit"
+        (valueChangeRequest)="requests.push($event)"
+      >
+        ${EDITOR}
+      </sl-inline-edit>
+    `);
+    let accept: () => void = () => undefined;
+    fixture.componentInstance.commit.mockReturnValue(
+      new Promise<void>((resolve) => (accept = resolve)),
+    );
+    previewOf(fixture).click();
+    await settle(fixture);
+    const input = inputOf(fixture);
+    await type(fixture, input, 'Contoso');
+    buttonNamed(fixture, 'Save').click();
+    fixture.detectChanges();
+
+    expect(input.readOnly).toBe(true);
+    await type(fixture, input, 'Contoso and more');
+    accept();
+    await wait(fixture);
+    expect(fixture.componentInstance.requests.at(-1)?.value).toBe('Contoso');
+    expect(describedText(previewOf(fixture))).toBe('Contoso');
+  });
+
+  it('hands the error of a save that threw to the application', async () => {
+    const fixture = await renderTemplate(`
+      <sl-inline-edit
+        label="Company"
+        value="Northwind"
+        [commit]="commit"
+        (commitError)="errors.push($event)"
+      >
+        ${EDITOR}
+      </sl-inline-edit>
+    `);
+    const error = new Error('offline');
+    fixture.componentInstance.commit.mockRejectedValue(error);
+    previewOf(fixture).click();
+    await settle(fixture);
+    buttonNamed(fixture, 'Save').click();
+    await wait(fixture);
+
+    expect(fixture.componentInstance.errors).toEqual([error]);
   });
 
   it('shows the catalog failure when the save rejects', async () => {

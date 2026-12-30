@@ -63,6 +63,7 @@ const editor = (variant = '') => `<ng-template slInlineEditEditor let-field>
       [attr.aria-label]="field.label"
       [attr.aria-describedby]="field.describedBy"
       [invalid]="field.invalid"
+      [readonly]="field.readOnly"
       [value]="field.value"
       (valueChange)="field.setValue($event)"
     />
@@ -180,6 +181,7 @@ export const Details: Story = {
                   [attr.aria-label]="field.label"
                   [attr.aria-describedby]="field.describedBy"
                   [invalid]="field.invalid"
+                  [readonly]="field.readOnly"
                   [value]="field.value"
                   (valueChange)="field.setValue($event)"
                 />
@@ -210,6 +212,7 @@ export const Multiline: Story = {
           [attr.aria-label]="field.label"
           [attr.aria-describedby]="field.describedBy"
           [invalid]="field.invalid"
+          [readonly]="field.readOnly"
           [size]="field.size"
           [value]="field.value"
           (valueChange)="field.setValue($event)"
@@ -230,6 +233,7 @@ export const SelectChoice: Story = {
         <sl-select
           [aria-label]="field.label"
           [invalid]="field.invalid"
+          [readOnly]="field.readOnly"
           [items]="carriers"
           [size]="field.size"
           [value]="field.value"

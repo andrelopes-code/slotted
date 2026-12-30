@@ -141,24 +141,38 @@ describe('runSave', () => {
   const failed = 'Could not save.';
 
   it('answers null when there is nothing to call, or the call settles with nothing', async () => {
-    const signal = new AbortController().signal;
+    const context = { signal: new AbortController().signal, failed, onError: vi.fn() };
 
-    expect(await runSave(undefined, 'a', signal, failed)).toBeNull();
-    expect(await runSave(async () => {}, 'a', signal, failed)).toBeNull();
+    expect(await runSave(undefined, 'a', context)).toBeNull();
+    expect(await runSave(async () => {}, 'a', context)).toBeNull();
   });
 
   it('answers the refusal the call returns, and the failure message when it throws', async () => {
-    const signal = new AbortController().signal;
+    const context = { signal: new AbortController().signal, failed, onError: vi.fn() };
 
-    expect(await runSave(() => 'Name is taken.', 'a', signal, failed)).toBe('Name is taken.');
-    expect(await runSave(() => Promise.reject(new Error('500')), 'a', signal, failed)).toBe(failed);
+    expect(await runSave(() => 'Name is taken.', 'a', context)).toBe('Name is taken.');
+    expect(await runSave(() => Promise.reject(new Error('500')), 'a', context)).toBe(failed);
+  });
+
+  it('hands over what the save threw, unless the editor had already dropped it', async () => {
+    const controller = new AbortController();
+    const onError = vi.fn();
+    const context = { signal: controller.signal, failed, onError };
+    const error = new Error('offline');
+
+    await runSave(() => Promise.reject(error), 'a', context);
+    expect(onError.mock.calls).toEqual([[error]]);
+
+    controller.abort();
+    await runSave(() => Promise.reject(error), 'a', context);
+    expect(onError).toHaveBeenCalledOnce();
   });
 
   it('hands the value and the signal to the call', async () => {
     const save = vi.fn();
     const controller = new AbortController();
 
-    await runSave(save, 42, controller.signal, failed);
+    await runSave(save, 42, { signal: controller.signal, failed, onError: vi.fn() });
 
     expect(save).toHaveBeenCalledWith(42, { signal: controller.signal });
   });

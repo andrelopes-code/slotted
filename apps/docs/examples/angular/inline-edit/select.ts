@@ -20,6 +20,7 @@ const CARRIERS = [
         <sl-select
           [aria-label]="field.label"
           [invalid]="field.invalid"
+          [readOnly]="field.readOnly"
           [items]="carriers"
           [size]="field.size"
           [value]="field.value"

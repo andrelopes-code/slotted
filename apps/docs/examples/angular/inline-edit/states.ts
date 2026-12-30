@@ -16,6 +16,7 @@ import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
               [attr.aria-label]="field.label"
               [attr.aria-describedby]="field.describedBy"
               [invalid]="field.invalid"
+              [readonly]="field.readOnly"
               [value]="field.value"
               (valueChange)="field.setValue($event)"
             />
@@ -30,6 +31,7 @@ import { SlTextField, SlTextFieldInput } from '@slotted/angular/text-field';
               [attr.aria-label]="field.label"
               [attr.aria-describedby]="field.describedBy"
               [invalid]="field.invalid"
+              [readonly]="field.readOnly"
               [value]="field.value"
               (valueChange)="field.setValue($event)"
             />

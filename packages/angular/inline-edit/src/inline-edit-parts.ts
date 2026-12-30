@@ -15,6 +15,8 @@ export interface InlineEditField<T = string> {
   readonly setValue: (value: T) => void;
   readonly size: InlineEditSize;
   readonly invalid: boolean;
+  /** While a save runs. */
+  readonly readOnly: boolean;
   readonly label: string;
   readonly describedBy: string | null;
 }

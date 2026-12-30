@@ -132,6 +132,14 @@ export function focusEditor(editor: HTMLElement): void {
   }
 }
 
+export interface InlineEditSaveContext {
+  signal: AbortSignal;
+  /** The message a save that throws or rejects leaves in the editor. */
+  failed: string;
+  /** Takes what the save threw: the editor shows a message and not the cause. */
+  onError: (error: unknown) => void;
+}
+
 /**
  * Runs the consumer's save. Answers `null` when it settles with nothing, its
  * message when it refuses, and `failed` when it throws or rejects.
@@ -139,8 +147,7 @@ export function focusEditor(editor: HTMLElement): void {
 export async function runSave<T>(
   commit: InlineEditCommit<T> | undefined,
   value: T,
-  signal: AbortSignal,
-  failed: string,
+  { signal, failed, onError }: InlineEditSaveContext,
 ): Promise<string | null> {
   if (!commit) return null;
 
@@ -148,7 +155,9 @@ export async function runSave<T>(
     const answer = await commit(value, { signal });
 
     return typeof answer === 'string' && answer !== '' ? answer : null;
-  } catch {
+  } catch (error) {
+    if (!signal.aborted) onError(error);
+
     return failed;
   }
 }

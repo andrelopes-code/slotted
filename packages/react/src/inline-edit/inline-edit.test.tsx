@@ -89,6 +89,53 @@ describe('InlineEdit', () => {
     expect(onCommit).toHaveBeenLastCalledWith('Contoso', expect.objectContaining({}));
   });
 
+  it('takes no typing while it saves, and keeps the focus in the field', async () => {
+    let accept: () => void = () => undefined;
+    const onValueChange = vi.fn();
+    render(
+      <InlineEdit
+        defaultValue="Northwind"
+        label="Company"
+        onCommit={() => new Promise<void>((resolve) => (accept = resolve))}
+        onValueChange={onValueChange}
+      >
+        {(field) => <TextField {...field} />}
+      </InlineEdit>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Company' }));
+    const input = screen.getByRole<HTMLInputElement>('textbox');
+    fireEvent.change(input, { target: { value: 'Contoso' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(input.readOnly).toBe(true);
+    expect(document.activeElement).toBe(input);
+    fireEvent.change(input, { target: { value: 'Contoso and more' } });
+    expect(input.value).toBe('Contoso');
+
+    await act(async () => accept());
+    expect(onValueChange).toHaveBeenCalledWith('Contoso', expect.anything());
+  });
+
+  it('hands the error of a save that threw to the application', async () => {
+    const error = new Error('offline');
+    const onCommitError = vi.fn();
+    render(
+      <InlineEdit
+        defaultValue="Northwind"
+        label="Company"
+        onCommit={() => Promise.reject(error)}
+        onCommitError={onCommitError}
+      >
+        {(field) => <TextField {...field} />}
+      </InlineEdit>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Company' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await screen.findByRole('alert');
+    expect(onCommitError.mock.calls).toEqual([[error]]);
+  });
+
   it('shows the catalog failure when the save rejects', async () => {
     render(
       <InlineEdit

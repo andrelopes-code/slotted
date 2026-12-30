@@ -261,6 +261,13 @@ export const REACT_INLINE_EDIT_DOCS = {
         'Saves the draft. Nothing accepts it, a message refuses it with that reason, and a rejection shows the catalog’s failure.',
       ],
       [
+        'onCommitError',
+        '(error: unknown) => void',
+        '—',
+        'InlineEdit',
+        'Told what onCommit threw or rejected with, for the application’s log; the reader sees the catalog’s failure message.',
+      ],
+      [
         'renderValue',
         '(value) => ReactNode',
         'the value as text',

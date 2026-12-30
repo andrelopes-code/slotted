@@ -105,7 +105,7 @@ const anatomy: AnatomyRow[] = [
 ];
 
 const EDITOR =
-  '<ng-template slInlineEditEditor let-field>\n    <div slTextField [size]="field.size">\n      <input\n        slTextFieldInput\n        [attr.aria-label]="field.label"\n        [attr.aria-describedby]="field.describedBy"\n        [invalid]="field.invalid"\n        [value]="field.value"\n        (valueChange)="field.setValue($event)"\n      />\n    </div>\n  </ng-template>';
+  '<ng-template slInlineEditEditor let-field>\n    <div slTextField [size]="field.size">\n      <input\n        slTextFieldInput\n        [attr.aria-label]="field.label"\n        [attr.aria-describedby]="field.describedBy"\n        [invalid]="field.invalid"\n        [readonly]="field.readOnly"\n        [value]="field.value"\n        (valueChange)="field.setValue($event)"\n      />\n    </div>\n  </ng-template>';
 
 const scenes: ReferenceSceneMeta[] = [
   {
@@ -128,7 +128,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Values in a description list',
       source:
-        '<sl-inline-edit #pallets label="Pallets" [value]="initialPallets">\n  <ng-template slInlineEditEditor [slInlineEditEditorOf]="pallets" let-field>\n    <div slNumberField [size]="field.size">\n      <input\n        slNumberFieldInput\n        min="1"\n        [attr.aria-label]="field.label"\n        [invalid]="field.invalid"\n        [value]="field.value"\n        (valueChange)="field.setValue($event)"\n      />\n    </div>\n  </ng-template>\n</sl-inline-edit>',
+        '<sl-inline-edit #pallets label="Pallets" [value]="initialPallets">\n  <ng-template slInlineEditEditor [slInlineEditEditorOf]="pallets" let-field>\n    <div slNumberField [size]="field.size">\n      <input\n        slNumberFieldInput\n        min="1"\n        [attr.aria-label]="field.label"\n        [invalid]="field.invalid"\n        [readonly]="field.readOnly"\n        [value]="field.value"\n        (valueChange)="field.setValue($event)"\n      />\n    </div>\n  </ng-template>\n</sl-inline-edit>',
     }),
   },
   {
@@ -151,7 +151,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'Several lines in a textarea',
       source:
-        '<sl-inline-edit label="Delivery instructions" multiline [value]="instructions">\n  <ng-template slInlineEditEditor let-field>\n    <textarea\n      slTextarea\n      rows="3"\n      [attr.aria-label]="field.label"\n      [invalid]="field.invalid"\n      [size]="field.size"\n      [value]="field.value"\n      (valueChange)="field.setValue($event)"\n    ></textarea>\n  </ng-template>\n</sl-inline-edit>',
+        '<sl-inline-edit label="Delivery instructions" multiline [value]="instructions">\n  <ng-template slInlineEditEditor let-field>\n    <textarea\n      slTextarea\n      rows="3"\n      [attr.aria-label]="field.label"\n      [invalid]="field.invalid"\n      [readonly]="field.readOnly"\n      [size]="field.size"\n      [value]="field.value"\n      (valueChange)="field.setValue($event)"\n    ></textarea>\n  </ng-template>\n</sl-inline-edit>',
     }),
   },
   {
@@ -163,7 +163,7 @@ const scenes: ReferenceSceneMeta[] = [
       language: 'angular',
       label: 'A choice from a list',
       source:
-        '<sl-inline-edit #carrier label="Carrier" [value]="initial">\n  <ng-template slInlineEditValue [slInlineEditValueOf]="carrier" let-value>\n    {{ carrierName(value) }}\n  </ng-template>\n  <ng-template slInlineEditEditor [slInlineEditEditorOf]="carrier" let-field>\n    <sl-select\n      [aria-label]="field.label"\n      [invalid]="field.invalid"\n      [items]="carriers"\n      [size]="field.size"\n      [value]="field.value"\n      (valueChange)="field.setValue($event)"\n    />\n  </ng-template>\n</sl-inline-edit>',
+        '<sl-inline-edit #carrier label="Carrier" [value]="initial">\n  <ng-template slInlineEditValue [slInlineEditValueOf]="carrier" let-value>\n    {{ carrierName(value) }}\n  </ng-template>\n  <ng-template slInlineEditEditor [slInlineEditEditorOf]="carrier" let-field>\n    <sl-select\n      [aria-label]="field.label"\n      [invalid]="field.invalid"\n      [readOnly]="field.readOnly"\n      [items]="carriers"\n      [size]="field.size"\n      [value]="field.value"\n      (valueChange)="field.setValue($event)"\n    />\n  </ng-template>\n</sl-inline-edit>',
     }),
   },
   {
@@ -232,6 +232,11 @@ const events: EventRow[] = [
     name: 'editingChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the editor opens or closes, with the reason: keyboard, pointer, escape or blur. cancel() refuses the move.',
+  },
+  {
+    name: 'commitError',
+    payload: 'unknown',
+    when: 'A save threw or rejected, with what it threw, for the application’s log; the reader sees the catalog’s failure message.',
   },
 ];
 

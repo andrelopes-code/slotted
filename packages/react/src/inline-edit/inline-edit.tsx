@@ -22,6 +22,7 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>) {
     messages,
     multiline = false,
     onCommit,
+    onCommitError,
     onEditingChange,
     onValueChange,
     placeholder,
@@ -46,6 +47,7 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>) {
     defaultEditing,
     onEditingChange,
     onCommit,
+    onCommitError,
     commitOnBlur,
     failed: t('failed'),
   });
@@ -53,9 +55,10 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>) {
   const open = state.editing && !disabled && !readOnly;
   const field: InlineEditField<T> = {
     value: state.draft,
-    onValueChange: state.setDraft,
+    onValueChange: state.edit,
     size,
     invalid: state.error !== null,
+    readOnly: state.busy,
     'aria-label': label,
     'aria-describedby': state.error === null ? undefined : errorId,
   };

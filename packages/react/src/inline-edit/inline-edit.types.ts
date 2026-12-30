@@ -17,6 +17,8 @@ export interface InlineEditField<T = string> {
   readonly onValueChange: (value: T) => void;
   readonly size: InlineEditSize;
   readonly invalid: boolean;
+  /** While a save runs. */
+  readonly readOnly: boolean;
   readonly 'aria-label': string;
   readonly 'aria-describedby'?: string | undefined;
 }
@@ -42,6 +44,8 @@ export interface InlineEditProps<T = string> extends Omit<
    * failure message. The draft stays in the editor until it is accepted.
    */
   onCommit?: InlineEditCommit<T> | undefined;
+  /** Told what `onCommit` threw or rejected with, for the application's log. */
+  onCommitError?: ((error: unknown) => void) | undefined;
   /** The preview's content for a value. Defaults to the value as text. */
   renderValue?: ((value: T) => ReactNode) | undefined;
   /** The preview's text while the value is empty. Defaults to the catalog's. */

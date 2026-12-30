@@ -33,7 +33,7 @@ A select works as the editor too. Choosing an option keeps the editor open, so t
 
 ## Saving and refusals
 
-`onCommit` in React and `commit` in Angular receive the draft and an `AbortSignal`. Returning nothing accepts the draft, and returning a message refuses it with that reason. A promise of either works too. While the save runs, the save button shows its own spinner and cancel is unavailable. A refusal keeps the draft, marks the field invalid and shows the reason under it, and a rejected promise shows the catalog's failure message. Type "Chai" to see a refusal, or turn the catalog offline to see a failure.
+`onCommit` in React and `commit` in Angular receive the draft and an `AbortSignal`. Returning nothing accepts the draft, and returning a message refuses it with that reason. A promise of either works too. While the save runs, the save button shows its own spinner, cancel is unavailable and the `readOnly` the editor receives is on, so a control bound to it takes no typing. A refusal keeps the draft, marks the field invalid and shows the reason under it, and a rejected promise shows the catalog's failure message. Type "Chai" to see a refusal, or turn the catalog offline to see a failure. What a rejected promise carries goes to `onCommitError` in React and `commitError` in Angular, for the application’s log.
 
 <Example name="failure" />
 

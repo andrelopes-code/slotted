@@ -73,8 +73,8 @@
   "inlineEdit": {
     "box": "the preview and the editor occupy the same box: opening the editor moves no text and changes no height",
     "editor": "any control that takes value and onValueChange; the family hands it the draft and the request that changes it",
-    "save": "onCommit(value, { signal }) may return nothing, a refusal message, or a promise of either; while it runs the editor is busy and keeps the draft",
-    "error": "a refusal shows its message under the editor; a rejected promise shows the catalog’s failure message; the draft stays and the field is described by the message",
+    "save": "onCommit(value, { signal }) may return nothing, a refusal message, or a promise of either; while it runs the editor is busy, the field is read-only and the draft takes no change",
+    "error": "a refusal shows its message under the editor; a rejected promise shows the catalog’s failure message; the draft stays and the field is described by the message; what the promise rejected with goes to the application",
     "blur": "focus leaving the root saves, unless it moves into a popup an element of the editor controls",
     "focus": "opening moves focus into the editor; saving or dropping returns it to the preview",
     "preview": "a button named by the edit message and the label, described by the value"

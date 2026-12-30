@@ -160,6 +160,8 @@ export class SlInlineEdit<T = string> {
   /** One output for one transition, carrying the reason and the event. */
   readonly valueChangeRequest = output<ChangeRequest<T | undefined>>();
   readonly editingChangeRequest = output<ChangeRequest<boolean>>();
+  /** What `commit` threw or rejected with, for the application's log. */
+  readonly commitError = output<unknown>();
 
   protected readonly t = injectMessages(inlineEditMessages, this.messages);
   protected readonly id = `sl-inline-edit-${(nextId += 1)}`;
@@ -178,9 +180,13 @@ export class SlInlineEdit<T = string> {
   );
   protected readonly field = computed<InlineEditField<T>>(() => ({
     value: this.draft() as T,
-    setValue: (next) => this.draft.set(next),
+    /* What is being saved is what the editor shows, so nothing changes it meanwhile. */
+    setValue: (next) => {
+      if (!this.busy()) this.draft.set(next);
+    },
     size: this.size(),
     invalid: this.error() !== null,
+    readOnly: this.busy(),
     label: this.label(),
     describedBy: this.error() === null ? null : `${this.id}-error`,
   }));
@@ -230,7 +236,11 @@ export class SlInlineEdit<T = string> {
     this.pending = controller;
     this.busy.set(true);
     this.error.set(null);
-    const refusal = await runSave(this.commit(), draft, controller.signal, this.t('failed'));
+    const refusal = await runSave(this.commit(), draft, {
+      signal: controller.signal,
+      failed: this.t('failed'),
+      onError: (error) => this.commitError.emit(error),
+    });
     if (controller.signal.aborted) return;
 
     this.pending = null;

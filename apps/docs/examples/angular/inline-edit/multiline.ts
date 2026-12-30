@@ -14,6 +14,7 @@ import { SlTextarea } from '@slotted/angular/textarea';
           [attr.aria-label]="field.label"
           [attr.aria-describedby]="field.describedBy"
           [invalid]="field.invalid"
+          [readonly]="field.readOnly"
           [size]="field.size"
           [value]="field.value"
           (valueChange)="field.setValue($event)"

@@ -18,6 +18,7 @@ interface UseInlineEditOptions<T> {
   defaultEditing: boolean | undefined;
   onEditingChange: ((editing: boolean, request: ChangeRequest<boolean>) => void) | undefined;
   onCommit: InlineEditCommit<T> | undefined;
+  onCommitError: ((error: unknown) => void) | undefined;
   commitOnBlur: boolean;
   failed: string;
 }
@@ -63,6 +64,11 @@ export function useInlineEdit<T>(options: UseInlineEditOptions<T>) {
     requestEditing(false, reason, source);
   }
 
+  /** What is being saved is what the editor shows, so nothing changes it meanwhile. */
+  function edit(next: T) {
+    if (pending.current === null) setDraft(next);
+  }
+
   async function save(reason: Reason, source?: unknown) {
     if (busy) return;
 
@@ -70,7 +76,11 @@ export function useInlineEdit<T>(options: UseInlineEditOptions<T>) {
     pending.current = controller;
     setBusy(true);
     setError(null);
-    const refusal = await runSave(options.onCommit, draft as T, controller.signal, options.failed);
+    const refusal = await runSave(options.onCommit, draft as T, {
+      signal: controller.signal,
+      failed: options.failed,
+      onError: (thrown) => options.onCommitError?.(thrown),
+    });
     if (controller.signal.aborted) return;
 
     pending.current = null;
@@ -103,5 +113,5 @@ export function useInlineEdit<T>(options: UseInlineEditOptions<T>) {
     onDrop: (reason) => close(reason),
   });
 
-  return { value, editing, draft: draft as T, setDraft, busy, error, open, close, save };
+  return { value, editing, draft: draft as T, edit, busy, error, open, close, save };
 }
