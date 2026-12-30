@@ -110,7 +110,7 @@ const reveal = (item: HTMLElement) => {
     '../../../styles/src/sheet/sheet.css',
   ],
   hostDirectives: [SlWrittenAttributes],
-  host: { style: 'display: none' },
+  host: { '[style.display]': '"none"' },
   template: `
     <ng-template #layer>
       <div

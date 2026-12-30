@@ -141,7 +141,7 @@ function directionOf(node: Element): 'ltr' | 'rtl' {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
   template: `<div
     data-ui="tour"
     data-ui-tour=""

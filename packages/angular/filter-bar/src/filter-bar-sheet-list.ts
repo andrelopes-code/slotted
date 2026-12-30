@@ -62,7 +62,7 @@ const PLACEHOLDERS = ['60%', '40%', '60%', '40%', '60%', '40%', '60%'];
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
   template: `
     <ng-template
       #option

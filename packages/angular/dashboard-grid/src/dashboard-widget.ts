@@ -116,7 +116,7 @@ export class SlDashboardPart implements AfterViewInit {
   exportAs: 'slDashboardWidget',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: none' },
+  host: { '[style.display]': '"none"' },
   template: `
     <ng-template #body><ng-content /></ng-template>
     <ng-template #actions><ng-content select="[slDashboardWidgetActions]" /></ng-template>

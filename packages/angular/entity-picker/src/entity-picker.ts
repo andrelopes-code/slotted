@@ -524,7 +524,7 @@ const OVERSCAN = 6;
             @if (windowing()) {
               <div
                 aria-hidden="true"
-                style="grid-column: 1 / -1"
+                [style.grid-column]="'1 / -1'"
                 [style.block-size.px]="spacerBefore()"
               ></div>
             }
@@ -537,7 +537,7 @@ const OVERSCAN = 6;
             @if (windowing()) {
               <div
                 aria-hidden="true"
-                style="grid-column: 1 / -1"
+                [style.grid-column]="'1 / -1'"
                 [style.block-size.px]="spacerAfter()"
               ></div>
             }

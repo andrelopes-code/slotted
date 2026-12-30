@@ -64,7 +64,7 @@ import type { ActionBarOverflowLabel } from './action-bar';
   imports: [NgTemplateOutlet, SlGlyph, SlIcon, SlMenu, SlMenuSeparator, SlMenuTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
   template: `
     <button
       #trigger

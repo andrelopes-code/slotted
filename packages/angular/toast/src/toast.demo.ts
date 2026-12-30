@@ -49,7 +49,7 @@ import type {
     <div class="slotted-demo-row"><ng-content /></div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlToastDemo {
   readonly seed = input<readonly ToastInput[]>([]);

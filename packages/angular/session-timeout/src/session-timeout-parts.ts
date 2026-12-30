@@ -37,7 +37,7 @@ export type SessionTimeoutFigure = 'dial' | 'ring' | 'none';
     }
   </span>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlSessionTimeoutTimer {
   /** What is drawn beside the digits. Default `dial`. */

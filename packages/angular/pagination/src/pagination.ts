@@ -449,7 +449,7 @@ export class SlPaginationLast extends SlPaginationTrigger {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slPaginationItems',
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlPaginationItems {
   readonly pagination = inject(SlPagination);
@@ -518,7 +518,7 @@ export class SlPaginationStatus {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   exportAs: 'slPaginationPageSize',
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlPaginationPageSize {
   readonly pagination = inject(SlPagination);

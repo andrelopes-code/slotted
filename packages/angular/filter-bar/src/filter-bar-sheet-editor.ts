@@ -76,7 +76,7 @@ export interface FilterBarSheetWrite {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
   template: `
     <sl-drawer
       side="bottom"

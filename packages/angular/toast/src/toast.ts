@@ -276,7 +276,7 @@ export class SlToastItem {
   styleUrl: '../../../styles/src/toast/toast.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlToastRegion implements OnInit {
   /** Defaults to the token, then to `bottom-end`. */

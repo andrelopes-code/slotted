@@ -298,16 +298,16 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
         [multiple]="resolvedMultiple()"
         [disabled]="resolvedDisabled()"
         [required]="resolvedRequired()"
-        style="
-          position: absolute;
-          inline-size: 1px;
-          block-size: 1px;
-          padding: 0;
-          border: 0;
-          overflow: hidden;
-          clip-path: inset(50%);
-          white-space: nowrap;
-        "
+        [style]="{
+          position: 'absolute',
+          'inline-size': '1px',
+          'block-size': '1px',
+          padding: '0',
+          border: '0',
+          overflow: 'hidden',
+          'clip-path': 'inset(50%)',
+          'white-space': 'nowrap',
+        }"
       >
         <option value=""></option>
         @for (held of selection(); track $index) {

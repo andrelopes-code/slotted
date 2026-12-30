@@ -353,16 +353,16 @@ const same = (a: readonly string[], b: readonly string[]) =>
           [name]="submissionName"
           [attr.form]="form() ?? null"
           [value]="held"
-          style="
-            position: absolute;
-            inline-size: 1px;
-            block-size: 1px;
-            padding: 0;
-            border: 0;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-          "
+          [style]="{
+            position: 'absolute',
+            'inline-size': '1px',
+            'block-size': '1px',
+            padding: '0',
+            border: '0',
+            overflow: 'hidden',
+            'clip-path': 'inset(50%)',
+            'white-space': 'nowrap',
+          }"
         />
       }
     }

@@ -54,7 +54,7 @@ export class SlCascaderNode<T = unknown> {
   imports: [NgTemplateOutlet, SlButton, SlGlyph, SlHighlight, SlIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
   template: `
     @let view = engine().view();
     @if (view.crumbs.length > 0) {

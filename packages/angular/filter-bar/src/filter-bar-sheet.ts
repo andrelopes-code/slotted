@@ -81,7 +81,7 @@ export interface FilterBarSheetOpenRequest {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
   template: `
     <sl-drawer
       side="bottom"

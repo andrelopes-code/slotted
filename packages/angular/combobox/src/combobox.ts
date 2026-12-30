@@ -206,16 +206,16 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
         [attr.form]="form() ?? null"
         [value]="value() ?? ''"
         [required]="resolvedRequired()"
-        style="
-          position: absolute;
-          inline-size: 1px;
-          block-size: 1px;
-          padding: 0;
-          border: 0;
-          overflow: hidden;
-          clip-path: inset(50%);
-          white-space: nowrap;
-        "
+        [style]="{
+          position: 'absolute',
+          'inline-size': '1px',
+          'block-size': '1px',
+          padding: '0',
+          border: '0',
+          overflow: 'hidden',
+          'clip-path': 'inset(50%)',
+          'white-space': 'nowrap',
+        }"
       />
     }
 

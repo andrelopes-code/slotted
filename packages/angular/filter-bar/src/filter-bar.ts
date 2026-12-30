@@ -530,7 +530,7 @@ export interface FilterBarEnvironment {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlFilterBarCondition {
   /** The field the condition is on. */

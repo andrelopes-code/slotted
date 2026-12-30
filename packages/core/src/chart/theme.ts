@@ -338,7 +338,8 @@ function themedDeclarations(document: Document, text: string | null) {
     scratch = document.createElement('div');
     scratches.set(document, scratch);
   }
-  scratch.setAttribute('style', text ?? '');
+  /* Through the CSSOM: a `style-src` without `'unsafe-inline'` refuses the attribute. */
+  scratch.style.cssText = text ?? '';
   const declarations = new Map<string, string>();
   for (const name of Array.from(scratch.style)) {
     if (!GEOMETRY.test(name) && !name.startsWith('--_')) {
