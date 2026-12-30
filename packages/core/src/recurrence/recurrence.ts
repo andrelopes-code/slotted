@@ -397,7 +397,10 @@ export function occurrenceDates(
   if (skip === 0 && !take(start)) return dates;
 
   for (let index = skip; index < skip + MAX_PERIODS; index += 1) {
-    const candidates = periodDates(rule, start, index);
+    /* In order, so two parts of the rule that name one date name neighbours. */
+    const candidates = periodDates(rule, start, index).filter(
+      (date, at, dates) => at === 0 || !isSameDate(date, dates[at - 1] as PlainDate),
+    );
     for (const date of candidates) {
       if (compareDate(date, start) <= 0) continue;
       if (compareDate(date, to) > 0) return dates;

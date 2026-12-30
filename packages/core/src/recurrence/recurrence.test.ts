@@ -85,6 +85,20 @@ describe('occurrenceDates', () => {
     ]);
   });
 
+  it('gives a date once when two parts of the rule name it', () => {
+    const window = [d('2026-01-01'), d('2026-01-01'), d('2026-03-31')] as const;
+    const months = parseRRule('FREQ=YEARLY;BYMONTH=1,1;BYMONTHDAY=5')!;
+    const last = parseRRule('FREQ=MONTHLY;BYMONTHDAY=31,-1;COUNT=4')!;
+
+    expect(iso(occurrenceDates(months, ...window))).toEqual(['2026-01-01', '2026-01-05']);
+    expect(iso(occurrenceDates(last, ...window))).toEqual([
+      '2026-01-01',
+      '2026-01-31',
+      '2026-02-28',
+      '2026-03-31',
+    ]);
+  });
+
   it('repeats weekly on the weekdays named, from the week of the start', () => {
     const rule: RecurrenceRule = { frequency: 'weekly', interval: 2, byWeekday: [1, 4] };
     /* 2026-09-01 is a Tuesday; its week (from Monday) holds Thursday 3. */
