@@ -1,6 +1,8 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/prompt-composer/contract.json';
@@ -83,6 +85,23 @@ describe('PromptComposerDictate', () => {
       </div>
     );
   }
+
+  it('hydrates what a server drew, and draws the button once it knows the platform', async () => {
+    const host = document.createElement('div');
+    host.innerHTML = renderToString(<Host />);
+    document.body.append(host);
+    expect(host.querySelector('[data-part="dictate"]')).toBeNull();
+
+    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition);
+    const onRecoverableError = vi.fn();
+    const hydrated = await act(async () => hydrateRoot(host, <Host />, { onRecoverableError }));
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(host.querySelector('[data-part="dictate"]')).not.toBeNull();
+    act(() => hydrated.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  });
 
   it('writes each final phrase into the value and is pressed until the engine ends', () => {
     vi.stubGlobal('webkitSpeechRecognition', FakeRecognition);

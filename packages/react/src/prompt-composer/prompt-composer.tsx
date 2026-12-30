@@ -501,7 +501,9 @@ export function PromptComposerDictate({
   latest.current = composer;
   const session = useRef<Dictation | null>(null);
   const [listening, setListening] = useState(false);
-  const [supported] = useState(() => dictationSupported());
+  /* Asked once mounted: a server does not know, and what it drew is hydrated first. */
+  const [supported, setSupported] = useState(false);
+  useEffect(() => setSupported(dictationSupported()), []);
   useEffect(() => () => session.current?.destroy(), []);
   if (!supported) return null;
   const off = disabled ?? (composer.disabled === true || composer.readOnly === true);
