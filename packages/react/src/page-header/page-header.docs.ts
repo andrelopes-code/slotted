@@ -708,7 +708,7 @@ export const REACT_PAGE_HEADER_DOCS = {
       'The toggle carries aria-expanded and aria-controls naming the header area; the header area is a region named by the headerArea message; the pin carries aria-pressed. Their names say which way they move — Collapse header, Expand header, Pin header, Unpin header — and an aria-label written on the control wins over them.',
       'Collapsed by the control, the area is inert and aria-hidden, because a 0fr row leaves its controls in the DOM and out of sight. Scrolled past, it is neither: a control inside it that receives focus is scrolled back into view by the browser, and the header re-opens with the reason scroll, which is the right thing for the reader who pressed Tab.',
       'A snapped heading written with data-when is display: none in the other state, so the accessibility tree holds one heading at a time and a screen reader’s heading list never shows the title twice.',
-      'The reason on every request is what lets a product tell the reader’s own move from the scroll’s: pointer and keyboard are the reader, programmatic is the application, and scroll is the page. The Angular binding emits the same request on expandedRequest and pinnedRequest.',
+      'The reason on every request is what lets a product tell the reader’s own move from the scroll’s: pointer and keyboard are the reader, programmatic is the application, and scroll is the page. The Angular binding emits the same request on expandedChangeRequest and pinnedChangeRequest.',
     ],
     snippets: [
       defineSnippet({

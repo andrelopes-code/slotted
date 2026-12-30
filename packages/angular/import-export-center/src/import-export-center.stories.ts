@@ -254,7 +254,7 @@ class JobsDemo {
     [now]="now"
     [views]="views"
     [(view)]="view"
-    (viewRequest)="refuseArchived($event)"
+    (viewChangeRequest)="refuseArchived($event)"
   ></section>`,
 })
 class ViewsDemo {
@@ -693,7 +693,7 @@ export const Views: Story = {
       ) +
         scene(
           'The consumer’s views, two-way',
-          'Minhas is the consumer’s query; Arquivados is refused in viewRequest, so the strip stays where it was.',
+          'Minhas is the consumer’s query; Arquivados is refused in viewChangeRequest, so the strip stays where it was.',
           '<sl-iec-views></sl-iec-views>',
         ),
     ),

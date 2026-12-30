@@ -53,8 +53,8 @@ const NOTICES = [
         [autoplay]="4000"
         [page]="page()"
         [playing]="playing()"
-        (pageRequest)="changePage($event)"
-        (playingRequest)="changePlaying($event)"
+        (pageChangeRequest)="changePage($event)"
+        (playingChangeRequest)="changePlaying($event)"
       >
         <div slCarouselViewport>
           @for (notice of notices; track notice.title) {

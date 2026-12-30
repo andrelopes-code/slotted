@@ -423,7 +423,7 @@ describe('SlTimeline in feed mode', () => {
           label="Today"
           [collapsible]="collapsible()"
           [(open)]="open"
-          (openRequest)="onOpenRequest($event)"
+          (openChangeRequest)="onOpenRequest($event)"
         >
           <div slTimelineGroupList>
             <article slTimelineItem title="Paid in full"></article>
@@ -443,7 +443,7 @@ describe('SlTimeline in feed mode', () => {
           label="Today"
           [collapsible]="collapsible()"
           [(open)]="open"
-          (openRequest)="onOpenRequest($event)"
+          (openChangeRequest)="onOpenRequest($event)"
         >
           <ol slTimelineGroupList>
             <li slTimelineItem title="Paid in full"></li>

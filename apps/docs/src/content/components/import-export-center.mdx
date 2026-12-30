@@ -37,7 +37,7 @@ A file is `available`, `expires`, `expired`, `denied` or `none`. `expiresAt` is 
 
 ## Views
 
-`views` replaces the strip's entries. A view other than `all`, `import` and `export` filters nothing: the application chooses the `jobs` for it. In React, `view` and `onViewChange` own the view, and `request.cancel()` refuses a move. In Angular, `[(view)]` owns it and the `viewRequest` output carries the request. The example refuses Archived.
+`views` replaces the strip's entries. A view other than `all`, `import` and `export` filters nothing: the application chooses the `jobs` for it. In React, `view` and `onViewChange` own the view, and `request.cancel()` refuses a move. In Angular, `[(view)]` owns it and the `viewChangeRequest` output carries the request. The example refuses Archived.
 
 <Example name="views" wide />
 

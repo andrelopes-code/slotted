@@ -447,7 +447,7 @@ export class SlTimelineList {
  * heading a disclosure — a `button` with `aria-expanded` and `aria-controls`
  * — and the list takes `hidden` when it is closed rather than leaving the
  * DOM. `open` is the family's one mutable value: `[(open)]` for the value,
- * `(openRequest)` for the request that carries the reason and can be
+ * `(openChangeRequest)` for the request that carries the reason and can be
  * cancelled.
  */
 @Component({
@@ -533,7 +533,7 @@ export class SlTimelineGroup {
   /** Where an uncontrolled group starts, read once. */
   readonly defaultOpen = input(true, { transform: booleanAttribute });
   /** Emitted before the group moves, with the request that carries the reason. */
-  readonly openRequest = output<ChangeRequest<boolean>>();
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly own = signal<boolean | undefined>(undefined);
   readonly listId = `${this.timeline.id}-group-${(counter += 1)}`;
@@ -552,7 +552,7 @@ export class SlTimelineGroup {
     const state = createControllable<boolean>({
       controlled: untracked(() => this.open()),
       initial: untracked(() => this.isOpen()),
-      onRequest: (request) => this.openRequest.emit(request),
+      onRequest: (request) => this.openChangeRequest.emit(request),
     });
     if (state.request(next, reason, source)) {
       this.own.set(next);

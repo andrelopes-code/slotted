@@ -223,7 +223,7 @@ const PROPS = {
       slCarousel
       aria-label="Controlled collection"
       [(page)]="page"
-      (pageRequest)="record($event)"
+      (pageChangeRequest)="record($event)"
     >
       <div slCarouselViewport>
         @for (piece of five; track piece.name) {

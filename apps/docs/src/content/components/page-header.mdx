@@ -33,7 +33,7 @@ With `collapse="scroll"`, the default, the header area folds when it scrolls out
 
 ## Controlled state
 
-`expanded` and `pinned` own the state: React takes `onExpandedChange` and `onPinnedChange`, Angular binds `[(expanded)]` and `[(pinned)]`. Each change request carries a `reason`: `pointer`, `keyboard`, `scroll` or `programmatic`. Pointer and keyboard are the reader, programmatic is the application, and scroll is the page. In Angular the requests arrive on `expandedRequest` and `pinnedRequest`. Press the toggle, then the buttons under the header, and read the reason of the last request.
+`expanded` and `pinned` own the state: React takes `onExpandedChange` and `onPinnedChange`, Angular binds `[(expanded)]` and `[(pinned)]`. Each change request carries a `reason`: `pointer`, `keyboard`, `scroll` or `programmatic`. Pointer and keyboard are the reader, programmatic is the application, and scroll is the page. In Angular the requests arrive on `expandedChangeRequest` and `pinnedChangeRequest`. Press the toggle, then the buttons under the header, and read the reason of the last request.
 
 <Example name="controlled" wide />
 

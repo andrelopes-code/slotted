@@ -291,7 +291,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'page-header-angular-collapse',
       language: 'angular',
       label: 'Reading the reason off the request',
-      source: `<header slPageHeader (expandedRequest)="remember($event)">…</header>`,
+      source: `<header slPageHeader (expandedChangeRequest)="remember($event)">…</header>`,
     }),
   },
   {
@@ -302,7 +302,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'page-header-angular-pin',
       language: 'angular',
       label: 'A pin the template binds',
-      source: `<header slPageHeader [(pinned)]="pinned" (pinnedRequest)="onPin($event)">…</header>`,
+      source: `<header slPageHeader [(pinned)]="pinned" (pinnedChangeRequest)="onPin($event)">…</header>`,
     }),
   },
   {
@@ -476,24 +476,24 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'page-header-angular-accessibility',
       language: 'angular',
       label: 'Which device asked',
-      source: `<header slPageHeader (expandedRequest)="reasons.unshift($event.reason)">…</header>`,
+      source: `<header slPageHeader (expandedChangeRequest)="reasons.unshift($event.reason)">…</header>`,
     }),
   },
 ];
 
 const events: EventRow[] = [
   {
-    name: 'expandedRequest',
+    name: 'expandedChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the header area moves. The request carries the new value, the value it replaces, the reason — pointer, keyboard, scroll or programmatic — the originating event, and cancel(), which refuses the move before anything commits. A cancelled scroll leaves the area where the scroll left it.',
   },
   {
     name: 'expandedChange',
     payload: 'boolean',
-    when: 'After the area moved, from the model. Bind [(expanded)] to follow it, or [expanded] and (expandedRequest) to own it.',
+    when: 'After the area moved, from the model. Bind [(expanded)] to follow it, or [expanded] and (expandedChangeRequest) to own it.',
   },
   {
-    name: 'pinnedRequest',
+    name: 'pinnedChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the pin moves, with the reason pointer, keyboard or programmatic. Pinning a collapsed header also asks the area to open, with the reason programmatic; collapsing by the toggle while pinned asks the pin to let go first.',
   },

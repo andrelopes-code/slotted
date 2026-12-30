@@ -230,7 +230,7 @@ const scenes: ReferenceSceneMeta[] = [
   layout="tabs"
   mount="lazy"
   [section]="section()"
-  (sectionRequest)="onRequest($event)"
+  (sectionChangeRequest)="onRequest($event)"
   [recordKey]="order.id"
 >
   …
@@ -403,14 +403,14 @@ export class OrdersPage {}`,
 
 const events: EventRow[] = [
   {
-    name: 'sectionRequest',
+    name: 'sectionChangeRequest',
     payload: 'ChangeRequest<string | undefined>',
     when: 'Before the current section moves. The request carries the new value, the value it replaces, the reason — pointer or keyboard from the strip, programmatic from scrollToSection() or select() — the originating event, and cancel(), which refuses the move before anything commits. Under stacked the value arrives only as programmatic.',
   },
   {
     name: 'sectionChange',
     payload: 'string | undefined',
-    when: 'After the section moved, from the model. Bind [(section)] to follow it, or [section] and (sectionRequest) to own it.',
+    when: 'After the section moved, from the model. Bind [(section)] to follow it, or [section] and (sectionChangeRequest) to own it.',
   },
   {
     name: '(click), (focus), (keydown) on any part',
@@ -574,7 +574,7 @@ export const ANGULAR_DETAIL_PANEL_DOCS = {
         'method',
         '—',
         'slDetailPanel',
-        'Asks to move the current section with a reason; the request reaches (sectionRequest) first.',
+        'Asks to move the current section with a reason; the request reaches (sectionChangeRequest) first.',
       ],
       [
         'scrollToSection(name) / focus()',

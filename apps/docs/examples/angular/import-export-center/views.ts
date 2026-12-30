@@ -132,7 +132,7 @@ const MINE = ALL.filter((job) => job.actor === 'Marina Duarte');
       [jobs]="view() === 'mine' ? mine : all"
       [now]="now"
       [views]="views"
-      (viewRequest)="refuseArchived($event)"
+      (viewChangeRequest)="refuseArchived($event)"
     ></section>
   `,
 })

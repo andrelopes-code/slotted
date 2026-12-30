@@ -80,8 +80,8 @@ const ROOTS: Entry[] = [
     [(expandedKeys)]="expanded"
     [(value)]="value"
     [(activeKey)]="activeKey"
-    (valueRequest)="requests.push($event)"
-    (expandedKeysRequest)="expansions.push($event)"
+    (valueChangeRequest)="requests.push($event)"
+    (expandedKeysChangeRequest)="expansions.push($event)"
   ></div>`,
 })
 class Host {

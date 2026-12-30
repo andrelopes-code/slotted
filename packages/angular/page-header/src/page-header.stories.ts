@@ -882,7 +882,7 @@ export const Collapse: Story = {
         'collapse="scroll", the default',
         'Scroll down: the area slides under the title and the request says scroll. Press the chevron while scrolled: the area comes back in place, revealed, until the next scroll. Scroll to the top: it returns on its own.',
         `<div slStack [gap]="4">
-          ${screen(HEADER("(expandedRequest)=\"reasons.unshift($event.reason + ' → ' + ($event.value ? 'open' : 'closed'))\""))}
+          ${screen(HEADER("(expandedChangeRequest)=\"reasons.unshift($event.reason + ' → ' + ($event.value ? 'open' : 'closed'))\""))}
           <p slText size="sm" tone="muted">{{ reasons.length === 0 ? 'No request yet.' : 'Reasons: ' + reasons.slice(0, 6).join(' · ') }}</p>
         </div>`,
       ) +
@@ -1303,7 +1303,7 @@ export const Accessibility: Story = {
         'Tab through it, then read the reasons',
         'Tab walks the way back, the breadcrumbs, the actions, the arrows, the chevron, the pin, then the buttons inside the area. Press Enter on the chevron and read keyboard; click it and read pointer; scroll and read scroll. Collapse it, then Tab into the section below and back up: the area was inert.',
         `<div slStack [gap]="4">
-          ${screen(HEADER('(expandedRequest)="reasons.unshift($event.reason)" (pinnedRequest)="reasons.unshift(\'pin \' + $event.reason)"'))}
+          ${screen(HEADER('(expandedChangeRequest)="reasons.unshift($event.reason)" (pinnedChangeRequest)="reasons.unshift(\'pin \' + $event.reason)"'))}
           <p slText size="sm" tone="muted">{{ reasons.length === 0 ? 'No request yet.' : 'Reasons: ' + reasons.slice(0, 8).join(' · ') }}</p>
         </div>`,
       ),

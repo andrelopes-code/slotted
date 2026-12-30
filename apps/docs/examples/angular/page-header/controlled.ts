@@ -44,7 +44,7 @@ import { SlText } from '@slotted/angular/typography';
         slPageHeader
         [(expanded)]="expanded"
         [(pinned)]="pinned"
-        (expandedRequest)="reason.set($event.reason)"
+        (expandedChangeRequest)="reason.set($event.reason)"
       >
         <div slPageHeaderTitleArea>
           <div slPageHeaderTitleRow>

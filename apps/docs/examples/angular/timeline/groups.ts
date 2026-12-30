@@ -40,7 +40,7 @@ import {
             collapsible
             label="Last week"
             [open]="lastWeekOpen()"
-            (openRequest)="lastWeekOpen.set($event.value)"
+            (openChangeRequest)="lastWeekOpen.set($event.value)"
           >
             <ol slTimelineGroupList>
               <li slTimelineItem time="2026-09-10T16:40:00" title="Left the Reno warehouse"></li>

@@ -74,7 +74,7 @@ const views = [
           [now]="now"
           [views]="views"
           [(view)]="view"
-          (viewRequest)="handleViewRequest($event)"
+          (viewChangeRequest)="handleViewRequest($event)"
         ></section>
       </div>
     </div>

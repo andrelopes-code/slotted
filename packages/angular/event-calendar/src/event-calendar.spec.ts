@@ -214,7 +214,7 @@ describe('SlEventCalendar', () => {
 
   it('asks to move a period, with the reason of the gesture', () => {
     const fixture = renderTemplate(
-      `<div slEventCalendar [events]="[]" [defaultDate]="twentyFourth" locale="en-US" timeZone="UTC" (dateRequest)="onDate($event)" (rangeChange)="ranges.push($event)"></div>`,
+      `<div slEventCalendar [events]="[]" [defaultDate]="twentyFourth" locale="en-US" timeZone="UTC" (dateChangeRequest)="onDate($event)" (rangeChange)="ranges.push($event)"></div>`,
     );
     const host = fixture.componentInstance;
     query(fixture, "[data-part='next']").dispatchEvent(
@@ -228,7 +228,7 @@ describe('SlEventCalendar', () => {
 
   it('moves the day with the arrows, and goes in and out of a day', () => {
     const fixture = renderTemplate(
-      `<div slEventCalendar [calendars]="calendars" [events]="events" [defaultDate]="twentyThird" locale="en-US" timeZone="UTC" (dateRequest)="onDate($event)"></div>`,
+      `<div slEventCalendar [calendars]="calendars" [events]="events" [defaultDate]="twentyThird" locale="en-US" timeZone="UTC" (dateChangeRequest)="onDate($event)"></div>`,
     );
     const start = cell(fixture, '2026-09-23');
     start.focus();
@@ -271,7 +271,7 @@ describe('SlEventCalendar', () => {
 
   it('chooses days with Space and Shift, clears with Escape, and honors a cancel', () => {
     const fixture = renderTemplate(
-      `<div slEventCalendar [events]="[]" [defaultDate]="twentyFourth" selectionMode="range" timeZone="UTC" (selectionRequest)="onSelection($event)"></div>`,
+      `<div slEventCalendar [events]="[]" [defaultDate]="twentyFourth" selectionMode="range" timeZone="UTC" (selectionChangeRequest)="onSelection($event)"></div>`,
     );
     const host = fixture.componentInstance;
     const start = cell(fixture, '2026-09-24');
@@ -287,7 +287,7 @@ describe('SlEventCalendar', () => {
 
   it('asks to open an event, and hosts its detail when a template is given', async () => {
     const fixture = renderTemplate(
-      `<div slEventCalendar [calendars]="calendars" [events]="events" [defaultDate]="twentyFourth" locale="en-US" timeZone="UTC" (openEventRequest)="onOpen($event)">
+      `<div slEventCalendar [calendars]="calendars" [events]="events" [defaultDate]="twentyFourth" locale="en-US" timeZone="UTC" (openEventChangeRequest)="onOpen($event)">
          <ng-template slEventCalendarDetail let-occurrence><p>Detail of {{ occurrence.event.title }}</p></ng-template>
        </div>`,
     );

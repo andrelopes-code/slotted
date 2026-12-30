@@ -67,7 +67,7 @@ const PARTS = [
     [loading]="loading()"
     [recordKey]="recordKey()"
     [(section)]="section"
-    (sectionRequest)="requests.push($event)"
+    (sectionChangeRequest)="requests.push($event)"
   >
     <header slPageHeader [level]="headerLevel()">
       <div slPageHeaderTitleArea>

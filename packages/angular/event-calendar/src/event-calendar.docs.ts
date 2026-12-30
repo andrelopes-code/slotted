@@ -544,7 +544,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'detail',
     title: 'Opening an event',
-    note: 'With an ng-template carrying slEventCalendarDetail the calendar opens a popover anchored to the event and gives it back focus on close. Without one, (openEventRequest) asks and the application opens its own drawer; the open event keeps aria-expanded either way.',
+    note: 'With an ng-template carrying slEventCalendarDetail the calendar opens a popover anchored to the event and gives it back focus on close. Without one, (openEventChangeRequest) asks and the application opens its own drawer; the open event keeps aria-expanded either way.',
     snippet: defineSnippet({
       id: 'event-calendar-angular-detail',
       language: 'angular',
@@ -590,7 +590,7 @@ const scenes: ReferenceSceneMeta[] = [
   [events]="events"
   selectionMode="range"
   [(selection)]="selection"
-  (selectionRequest)="create($event)"
+  (selectionChangeRequest)="create($event)"
 ></div>`,
     }),
   },
@@ -721,27 +721,27 @@ const scenes: ReferenceSceneMeta[] = [
 
 const events: EventRow[] = [
   {
-    name: 'dateRequest',
+    name: 'dateChangeRequest',
     payload: 'ChangeRequest<PlainDate>',
     when: 'Before the day moves: Previous, Next, Today, a day number (pointer, keyboard), an arrow or Page key (keyboard), focusDate (programmatic). cancel() refuses it; [(date)] then stays.',
   },
   {
-    name: 'viewRequest',
+    name: 'viewChangeRequest',
     payload: 'ChangeRequest<EventCalendarView>',
     when: 'Before the view moves: the switcher, or a day number drilling into the day.',
   },
   {
-    name: 'visibleCalendarsRequest',
+    name: 'visibleCalendarsChangeRequest',
     payload: 'ChangeRequest<readonly string[]>',
     when: 'Before a calendar is shown or hidden from the filter menu (pointer, keyboard).',
   },
   {
-    name: 'selectionRequest',
+    name: 'selectionChangeRequest',
     payload: 'ChangeRequest<EventCalendarSelection | null>',
     when: 'Before the chosen stretch moves: a drag (pointer), Space or Shift and the arrows (keyboard), Escape (escape).',
   },
   {
-    name: 'openEventRequest',
+    name: 'openEventChangeRequest',
     payload: 'ChangeRequest<string | null>',
     when: 'Before an event opens or closes: a press (pointer, keyboard), the close button (dismiss), Escape (escape), a press outside (outsidePress), close() (programmatic).',
   },

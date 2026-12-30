@@ -49,7 +49,7 @@ The calendar draws wall-clock time. The application converts its instants once w
 
 ## Controlled state
 
-`date`, `view`, `selection`, `visibleCalendars` and `openEvent` are each controlled by passing the value and answering its change. React passes `onDateChange`, `onViewChange` and `onSelectionChange`. Angular binds `[(date)]`, `[(view)]` and `[(selection)]`, and emits `dateRequest`, `viewRequest` and `selectionRequest` before the change for a handler that needs to cancel it. `selectionMode="range"` lets the reader choose empty time: drag across days or hours, or press Space on a day and extend with Shift and the arrow keys. The text under the calendar reads the three values back.
+`date`, `view`, `selection`, `visibleCalendars` and `openEvent` are each controlled by passing the value and answering its change. React passes `onDateChange`, `onViewChange` and `onSelectionChange`. Angular binds `[(date)]`, `[(view)]` and `[(selection)]`, and emits `dateChangeRequest`, `viewChangeRequest` and `selectionChangeRequest` before the change for a handler that needs to cancel it. `selectionMode="range"` lets the reader choose empty time: drag across days or hours, or press Space on a day and extend with Shift and the arrow keys. The text under the calendar reads the three values back.
 
 <Example name="controlled" wide />
 
@@ -61,7 +61,7 @@ The calendar draws wall-clock time. The application converts its instants once w
 
 ## Detail and commands
 
-`renderEventDetail` in React and `slEventCalendarDetail` in Angular give the calendar a popover to open on the pressed event and close with `close`. Without one, `onOpenEventChange` or `openEventRequest` asks and the application opens its own surface. `renderContextMenu` and `slEventCalendarContextMenu` open a context menu on a secondary click, a long press, or Shift+F10 on a focused event or cell. The target is `{ kind: 'event', occurrence }` on an event and `{ kind: 'slot', slot }` on empty time. A target without items keeps the browser's own menu.
+`renderEventDetail` in React and `slEventCalendarDetail` in Angular give the calendar a popover to open on the pressed event and close with `close`. Without one, `onOpenEventChange` or `openEventChangeRequest` asks and the application opens its own surface. `renderContextMenu` and `slEventCalendarContextMenu` open a context menu on a secondary click, a long press, or Shift+F10 on a focused event or cell. The target is `{ kind: 'event', occurrence }` on an event and `{ kind: 'slot', slot }` on empty time. A target without items keeps the browser's own menu.
 
 <Example name="detail" wide />
 

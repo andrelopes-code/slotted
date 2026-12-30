@@ -104,8 +104,8 @@ const PARTS = [
       [level]="level()"
       [collapse]="collapse()"
       [loading]="loading()"
-      (expandedRequest)="expandedRequests.push($event)"
-      (pinnedRequest)="pinnedRequests.push($event)"
+      (expandedChangeRequest)="expandedRequests.push($event)"
+      (pinnedChangeRequest)="pinnedRequests.push($event)"
     >
       <div slPageHeaderTitleArea>
         <div slPageHeaderNav>
@@ -334,7 +334,7 @@ describe('SlPageHeader', () => {
   it('lets a request be refused before anything commits', () => {
     host.expandedRequests.length = 0;
     const handle = host.header();
-    const stop = handle.expandedRequest.subscribe((request) => request.cancel());
+    const stop = handle.expandedChangeRequest.subscribe((request) => request.cancel());
     click(toggle());
     expect(host.expanded()).toBe(true);
     stop.unsubscribe();
@@ -491,7 +491,7 @@ describe('SlPageHeader in a page that fills', () => {
       SlPageHeaderToggle,
     ],
     template: `<main slPage scroll="self" [fill]="fill()">
-      <header slPageHeader [(expanded)]="expanded" (expandedRequest)="requests.push($event)">
+      <header slPageHeader [(expanded)]="expanded" (expandedChangeRequest)="requests.push($event)">
         <div slPageHeaderArea></div>
         <div slPageHeaderControls><button slPageHeaderToggle></button></div>
       </header>

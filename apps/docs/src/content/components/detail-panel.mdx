@@ -31,7 +31,7 @@ A detail panel is an `article` that holds one record. Its first child is the pag
 
 ## Current section
 
-The current section is a value, and every change to it is a request with a reason: `pointer` or `keyboard` from the strip, and `programmatic` from `scrollToSection()`. In React, `section` is controlled and `onSectionChange(section, request)` receives the request. In Angular, `section` is a model, `(sectionRequest)` emits the request, and the panel's `exportAs` reaches `scrollToSection()`. `request.cancel()` refuses the move before anything commits. Here a move to History by keyboard is refused: select Payments, then press ArrowRight on the strip. Under `stacked` the value arrives only as `programmatic`, scrolls the named section under the header, and marks it with `data-current`.
+The current section is a value, and every change to it is a request with a reason: `pointer` or `keyboard` from the strip, and `programmatic` from `scrollToSection()`. In React, `section` is controlled and `onSectionChange(section, request)` receives the request. In Angular, `section` is a model, `(sectionChangeRequest)` emits the request, and the panel's `exportAs` reaches `scrollToSection()`. `request.cancel()` refuses the move before anything commits. Here a move to History by keyboard is refused: select Payments, then press ArrowRight on the strip. Under `stacked` the value arrives only as `programmatic`, scrolls the named section under the header, and marks it with `data-current`.
 
 <Example name="sections" wide />
 

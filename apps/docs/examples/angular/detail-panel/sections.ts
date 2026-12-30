@@ -49,7 +49,7 @@ import { SlText } from '@slotted/angular/typography';
         recordKey="SO-2026-01842"
         #panel="slDetailPanel"
         [section]="section()"
-        (sectionRequest)="request($event)"
+        (sectionChangeRequest)="request($event)"
       >
         <header slPageHeader>
           <div slPageHeaderTitleArea>

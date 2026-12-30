@@ -379,7 +379,7 @@ const scenes: ReferenceSceneMeta[] = [
   [jobs]="view() === 'mine' ? mine : jobs"
   [views]="views"
   [(view)]="view"
-  (viewRequest)="refuseArchived($event)"
+  (viewChangeRequest)="refuseArchived($event)"
 ></section>`,
     }),
   },
@@ -519,7 +519,7 @@ const scenes: ReferenceSceneMeta[] = [
 
 const events: EventRow[] = [
   {
-    name: 'viewRequest',
+    name: 'viewChangeRequest',
     payload: 'ChangeRequest<string | undefined>',
     when: 'Before the view moves: a tab (pointer, keyboard) or reveal() of a job the view hides (programmatic). cancel() refuses the move; accepted, the view model is written.',
   },
@@ -529,7 +529,7 @@ const events: EventRow[] = [
     when: 'The model’s own output after an accepted move: what [(view)] binds.',
   },
   {
-    name: 'expandedRequest',
+    name: 'expandedChangeRequest',
     payload: 'ChangeRequest<readonly string[] | undefined>',
     when: 'Before a job’s details show or hide: the toggle (pointer, keyboard) or reveal() (programmatic).',
   },

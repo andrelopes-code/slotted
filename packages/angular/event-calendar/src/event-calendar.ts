@@ -1146,11 +1146,11 @@ export class SlEventCalendar implements OnInit {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
 
-  readonly dateRequest = output<ChangeRequest<PlainDate>>();
-  readonly viewRequest = output<ChangeRequest<EventCalendarView>>();
-  readonly visibleCalendarsRequest = output<ChangeRequest<readonly string[]>>();
-  readonly selectionRequest = output<ChangeRequest<EventCalendarSelection | null>>();
-  readonly openEventRequest = output<ChangeRequest<string | null>>();
+  readonly dateChangeRequest = output<ChangeRequest<PlainDate>>();
+  readonly viewChangeRequest = output<ChangeRequest<EventCalendarView>>();
+  readonly visibleCalendarsChangeRequest = output<ChangeRequest<readonly string[]>>();
+  readonly selectionChangeRequest = output<ChangeRequest<EventCalendarSelection | null>>();
+  readonly openEventChangeRequest = output<ChangeRequest<string | null>>();
   /**
    * Before an event moves or its end does. Not a model: the family holds no
    * event, and the application answers by changing `events`.
@@ -1608,7 +1608,7 @@ export class SlEventCalendar implements OnInit {
 
   requestDate(next: PlainDate, reason: ChangeReason, source?: unknown): boolean {
     const accepted = ask(this.currentDate(), next, isSameDate, reason, source, (request) =>
-      this.dateRequest.emit(request),
+      this.dateChangeRequest.emit(request),
     );
     if (accepted) this.date.set(next);
     return accepted;
@@ -1616,7 +1616,7 @@ export class SlEventCalendar implements OnInit {
 
   requestView(next: EventCalendarView, reason: ChangeReason, source?: unknown): boolean {
     const accepted = ask(this.currentView(), next, Object.is, reason, source, (request) =>
-      this.viewRequest.emit(request),
+      this.viewChangeRequest.emit(request),
     );
     if (accepted) this.view.set(next);
     return accepted;
@@ -1624,7 +1624,7 @@ export class SlEventCalendar implements OnInit {
 
   private requestVisible(next: readonly string[], reason: ChangeReason, source?: unknown) {
     const accepted = ask(this.shown(), next, sameKeys, reason, source, (request) =>
-      this.visibleCalendarsRequest.emit(request),
+      this.visibleCalendarsChangeRequest.emit(request),
     );
     if (accepted) this.visibleCalendars.set(next);
     return accepted;
@@ -1632,7 +1632,7 @@ export class SlEventCalendar implements OnInit {
 
   requestSelection(next: EventCalendarSelection | null, reason: ChangeReason, source?: unknown) {
     const accepted = ask(this.currentSelection(), next, sameSelection, reason, source, (request) =>
-      this.selectionRequest.emit(request),
+      this.selectionChangeRequest.emit(request),
     );
     if (accepted) this.selection.set(next);
     return accepted;
@@ -1640,7 +1640,7 @@ export class SlEventCalendar implements OnInit {
 
   requestOpen(next: string | null, reason: ChangeReason, source?: unknown) {
     const accepted = ask(this.currentOpen(), next, Object.is, reason, source, (request) =>
-      this.openEventRequest.emit(request),
+      this.openEventChangeRequest.emit(request),
     );
     if (accepted) this.openEvent.set(next);
     return accepted;

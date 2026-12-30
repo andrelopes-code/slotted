@@ -89,8 +89,8 @@ function layout() {
     [page]="page()"
     [loop]="loop()"
     [autoplay]="autoplay()"
-    (pageRequest)="requests.push($event); onRequest($event)"
-    (playingRequest)="playing.push($event)"
+    (pageChangeRequest)="requests.push($event); onRequest($event)"
+    (playingChangeRequest)="playing.push($event)"
   >
     <div slCarouselViewport>
       @for (name of names; track name) {

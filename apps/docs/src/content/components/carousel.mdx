@@ -63,7 +63,7 @@ In Angular, the parts are the attributes `slCarousel` on a `section`, `slCarouse
 
 ## Controlled
 
-`page` and `onPageChange` in React, `page` and `pageRequest` in Angular, make the page the application's, counted from 0. `playing` and `onPlayingChange`, or `playing` and `playingRequest`, do the same for the rotation. A request carries the reason: `pointer`, `keyboard`, `scroll`, `timeout`, `resize` or `programmatic`. The request moves nothing until the application passes the new value back, and `cancel()` refuses it. In Angular, `[(page)]` and `[(playing)]` bind both ways when the application has nothing to decide. Here the buttons below the carousel move the page through the same state, and the line under them shows the last request.
+`page` and `onPageChange` in React, `page` and `pageChangeRequest` in Angular, make the page the application's, counted from 0. `playing` and `onPlayingChange`, or `playing` and `playingChangeRequest`, do the same for the rotation. A request carries the reason: `pointer`, `keyboard`, `scroll`, `timeout`, `resize` or `programmatic`. The request moves nothing until the application passes the new value back, and `cancel()` refuses it. In Angular, `[(page)]` and `[(playing)]` bind both ways when the application has nothing to decide. Here the buttons below the carousel move the page through the same state, and the line under them shows the last request.
 
 <Example name="controlled" />
 

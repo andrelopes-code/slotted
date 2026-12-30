@@ -68,8 +68,8 @@ const optionalBoolean = (given: boolean | string | undefined) =>
  *
  * **Two values a template may bind.** `expanded` moves by the toggle, by the
  * pin, by the application and by the scroll; `pinned` by the pin and the
- * application. Each move is first a request on `expandedRequest` or
- * `pinnedRequest`, carrying the reason — `scroll` is a reason of its own — and
+ * application. Each move is first a request on `expandedChangeRequest` or
+ * `pinnedChangeRequest`, carrying the reason — `scroll` is a reason of its own — and
  * `cancel()`.
  */
 @Component({
@@ -143,9 +143,9 @@ export class SlPageHeader {
   readonly messages = input<PartialMessages<PageHeaderMessages> | undefined>(undefined);
 
   /** One output for one transition of the header area, carrying the reason and the event. */
-  readonly expandedRequest = output<ChangeRequest<boolean>>();
+  readonly expandedChangeRequest = output<ChangeRequest<boolean>>();
   /** One output for one transition of the pin, carrying the reason and the event. */
-  readonly pinnedRequest = output<ChangeRequest<boolean>>();
+  readonly pinnedChangeRequest = output<ChangeRequest<boolean>>();
 
   private readonly defaults = injectPageHeaderDefaults();
   private readonly page = inject(SlPage, { optional: true });
@@ -270,7 +270,7 @@ export class SlPageHeader {
     const state = createControllable<boolean>({
       initial: this.expanded(),
       onRequest: (request) => {
-        this.expandedRequest.emit(request);
+        this.expandedChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });
@@ -286,7 +286,7 @@ export class SlPageHeader {
     const state = createControllable<boolean>({
       initial: this.pinned(),
       onRequest: (request) => {
-        this.pinnedRequest.emit(request);
+        this.pinnedChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });

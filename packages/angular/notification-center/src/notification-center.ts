@@ -180,7 +180,7 @@ export class SlNotificationActions {
  * opening, revealing and loading are outputs with a reason, and the store
  * answers by changing the array.
  *
- * **One value moves: the view.** `[(view)]` for the value, `(viewRequest)`
+ * **One value moves: the view.** `[(view)]` for the value, `(viewChangeRequest)`
  * for the request that carries the reason and can be cancelled; the
  * built-in `all` and `unread` when the consumer states no views. The strip
  * is `tabs` holding its list alone; the feed is its one panel.
@@ -504,7 +504,7 @@ export class SlNotificationCenter {
   readonly view = model<string | undefined>(undefined);
 
   /** One output for one move of the view, carrying the reason; cancellable. */
-  readonly viewRequest = output<ChangeRequest<string | undefined>>();
+  readonly viewChangeRequest = output<ChangeRequest<string | undefined>>();
   /** The keys and the value the family asks for. The store answers by changing `items`. */
   readonly readRequest = output<NotificationCenterReadRequest>();
   /** Asked before an item is removed. The family removes nothing. */
@@ -725,7 +725,7 @@ export class SlNotificationCenter {
     const state = createControllable<string | undefined>({
       initial: this.currentView(),
       onRequest: (request) => {
-        this.viewRequest.emit(request);
+        this.viewChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });

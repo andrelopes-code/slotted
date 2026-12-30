@@ -287,12 +287,17 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'controlled',
     title: 'A page the application owns',
-    note: '[(page)] and (pageRequest) make the page the application’s; the request carries the reason — pointer, keyboard, scroll, timeout, resize, programmatic. The buttons outside the carousel move it through the same state, and the log shows each request.',
+    note: '[(page)] and (pageChangeRequest) make the page the application’s; the request carries the reason — pointer, keyboard, scroll, timeout, resize, programmatic. The buttons outside the carousel move it through the same state, and the log shows each request.',
     snippet: defineSnippet({
       id: 'carousel-angular-controlled',
       language: 'angular',
       label: 'Controlled page, requests logged',
-      source: `<section slCarousel aria-label="Collection" [(page)]="page" (pageRequest)="log($event.reason)">
+      source: `<section
+  slCarousel
+  aria-label="Collection"
+  [(page)]="page"
+  (pageChangeRequest)="log($event.reason)"
+>
   …
 </section>`,
     }),
@@ -378,7 +383,7 @@ const scenes: ReferenceSceneMeta[] = [
 
 const events: EventRow[] = [
   {
-    name: 'pageRequest',
+    name: 'pageChangeRequest',
     payload: 'ChangeRequest<number> — value, previous, reason, source, cancel()',
     when: 'Before the page moves: a control or an indicator ("pointer" or "keyboard"), a key in the viewport ("keyboard"), a swipe, a trackpad or a wheel that came to rest ("scroll"), a mouse drag ("pointer"), the rotation ("timeout"), a page that stopped existing ("resize"), scrollTo or scrollToSlide ("programmatic"). cancel() keeps the page; a refused request brings the viewport back.',
   },
@@ -388,7 +393,7 @@ const events: EventRow[] = [
     when: 'After a request nobody cancelled, for [(page)].',
   },
   {
-    name: 'playingRequest',
+    name: 'playingChangeRequest',
     payload: 'ChangeRequest<boolean>',
     when: 'Before the rotation starts or stops: the rotation control ("pointer" or "keyboard"), keyboard focus entering ("keyboard"), the reader moving the page by hand ("pointer", "keyboard", "scroll"), the last page reached without a loop ("timeout").',
   },

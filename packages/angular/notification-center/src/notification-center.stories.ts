@@ -393,7 +393,7 @@ class LiveDemo {
     [now]="now"
     [views]="views()"
     [(view)]="view"
-    (viewRequest)="$event.value === 'archived' ? $event.cancel() : null"
+    (viewChangeRequest)="$event.value === 'archived' ? $event.cancel() : null"
     (readRequest)="store.read($event)"
     (removeRequest)="store.remove($event)"
   ></section>`,
@@ -761,7 +761,7 @@ export const Views: Story = {
       ) +
         scene(
           'The consumer’s views, two-way',
-          'Mentions shows the items the consumer gives for it; Archived is refused in viewRequest, so the strip stays where it was. The view is the consumer’s model.',
+          'Mentions shows the items the consumer gives for it; Archived is refused in viewChangeRequest, so the strip stays where it was. The view is the consumer’s model.',
           '<sl-nc-views></sl-nc-views>',
         ),
     ),

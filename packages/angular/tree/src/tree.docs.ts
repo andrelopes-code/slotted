@@ -301,7 +301,7 @@ const scenes: ReferenceSceneMeta[] = [
   [getChildrenCount]="count"
   [isNodeLoading]="pending"
   [expandedKeys]="open()"
-  (expandedKeysRequest)="fetch($event)"
+  (expandedKeysChangeRequest)="fetch($event)"
 ></div>`,
     }),
   },
@@ -386,7 +386,7 @@ const scenes: ReferenceSceneMeta[] = [
       id: 'tree-angular-keyboard',
       language: 'angular',
       label: 'Reading where the keyboard is',
-      source: `<div slTree aria-label="Files" [(activeKey)]="active" (activeKeyRequest)="announce($event)">
+      source: `<div slTree aria-label="Files" [(activeKey)]="active" (activeKeyChangeRequest)="announce($event)">
   <ng-container [ngTemplateOutlet]="nodes" />
 </div>`,
     }),
@@ -745,17 +745,17 @@ const events: EventRow[] = [
     when: 'After the selection changes. The value is one key, or the set in multiple.',
   },
   {
-    name: 'valueRequest',
+    name: 'valueChangeRequest',
     payload: '(request: ChangeRequest)',
     when: 'Before the selection changes. The request carries the next and the previous value, the reason (pointer, keyboard, select, clear or programmatic), the originating event and cancel().',
   },
   {
-    name: 'expandedKeysRequest',
+    name: 'expandedKeysChangeRequest',
     payload: '(request: ChangeRequest)',
     when: 'Before a branch opens or closes. The reasons are pointer, keyboard and programmatic. A query holds branches open without this event.',
   },
   {
-    name: 'activeKeyRequest',
+    name: 'activeKeyChangeRequest',
     payload: '(request: ChangeRequest)',
     when: 'Before the keyboard moves to another node. Closing a branch that holds the active node emits this event first.',
   },
@@ -842,7 +842,7 @@ export const ANGULAR_TREE_DOCS = {
   [(value)]="chosen"
   [(expandedKeys)]="open"
   [(activeKey)]="active"
-  (expandedKeysRequest)="fetch($event)"
+  (expandedKeysChangeRequest)="fetch($event)"
 >
   <ng-container [ngTemplateOutlet]="nodes" />
 </div>`,

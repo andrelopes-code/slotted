@@ -277,9 +277,9 @@ export class SlTree implements SlTreeContext, ControlValueAccessor, Validator {
   readonly activeKey = model<string | null>(null);
 
   /** The request behind each move, carrying the reason a boolean cannot say. */
-  readonly valueRequest = output<TreeChangeRequest>();
-  readonly expandedKeysRequest = output<TreeExpansionRequest>();
-  readonly activeKeyRequest = output<TreeActiveRequest>();
+  readonly valueChangeRequest = output<TreeChangeRequest>();
+  readonly expandedKeysChangeRequest = output<TreeExpansionRequest>();
+  readonly activeKeyChangeRequest = output<TreeActiveRequest>();
   /** A node was activated: pressed, or `Enter` on the keyboard. */
   readonly nodeActivate = output<{ key: string; reason: 'pointer' | 'keyboard' }>();
 
@@ -786,7 +786,7 @@ export class SlTree implements SlTreeContext, ControlValueAccessor, Validator {
           },
           cancel: () => request.cancel(),
         };
-        this.valueRequest.emit(outwardRequest);
+        this.valueChangeRequest.emit(outwardRequest);
         cancelled = request.cancelled;
       },
     });
@@ -807,7 +807,7 @@ export class SlTree implements SlTreeContext, ControlValueAccessor, Validator {
       initial: this.expandedKeys(),
       equals: same,
       onRequest: (request) => {
-        this.expandedKeysRequest.emit(request);
+        this.expandedKeysChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });
@@ -821,7 +821,7 @@ export class SlTree implements SlTreeContext, ControlValueAccessor, Validator {
     const state = createControllable<string | null>({
       initial: this.activeKey(),
       onRequest: (request) => {
-        this.activeKeyRequest.emit(request);
+        this.activeKeyChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });

@@ -849,8 +849,8 @@ export class SlImportExportCenter {
   /** The keys whose details are shown. Two-way. */
   readonly expanded = model<readonly string[] | undefined>(undefined);
 
-  readonly viewRequest = output<ChangeRequest<string | undefined>>();
-  readonly expandedRequest = output<ChangeRequest<readonly string[] | undefined>>();
+  readonly viewChangeRequest = output<ChangeRequest<string | undefined>>();
+  readonly expandedChangeRequest = output<ChangeRequest<readonly string[] | undefined>>();
   readonly cancelRequest = output<ImportExportJobRequest>();
   readonly retryRequest = output<ImportExportJobRequest>();
   readonly removeRequest = output<ImportExportRemoveRequest>();
@@ -1187,7 +1187,7 @@ export class SlImportExportCenter {
     const state = createControllable<string | undefined>({
       initial: this.currentView(),
       onRequest: (request) => {
-        this.viewRequest.emit(request);
+        this.viewChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });
@@ -1204,7 +1204,7 @@ export class SlImportExportCenter {
       equals: (a, b) => sameKeys(a ?? [], b ?? []),
       initial: this.currentExpanded(),
       onRequest: (request) => {
-        this.expandedRequest.emit(request);
+        this.expandedChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });

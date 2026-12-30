@@ -35,6 +35,24 @@ test('an output paired with an input emits the value, never the request', () => 
   assert.deepEqual(wrong, []);
 });
 
+test('the request of a state a consumer holds is named after its change', () => {
+  const wrong = sources.flatMap((file) =>
+    classes(readFileSync(join(root, file), 'utf8')).flatMap(({ name, body }) => {
+      const states = new Set(
+        [...body.matchAll(/readonly (?:(\w+)Change = output|(\w+) = model)\b/g)].map(
+          ([, paired, model]) => paired ?? model,
+        ),
+      );
+
+      return [...body.matchAll(/readonly (\w+)Request = output</g)]
+        .filter(([, field]) => states.has(field))
+        .map(([, field]) => `${name}.${field}Request in ${file}`);
+    }),
+  );
+
+  assert.deepEqual(wrong, []);
+});
+
 function classes(source) {
   return source
     .split(/^(?=export (?:abstract )?class |class )/m)

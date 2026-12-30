@@ -13,7 +13,7 @@ description: Lists notifications with read state, views, groups, held arrivals a
 
 ## Views
 
-The strip holds `all` and `unread` unless `views` states others, and the unread tab carries the unread count. `defaultView` sets the view an uncontrolled center starts on. Pass `view` to own the view: React asks `onViewChange(next, request)` and Angular emits `viewRequest` and writes `[(view)]`. `request.cancel()` refuses the move, as the second center does for Archived. For any other view, the center shows the array the application passes. A `views` array with one entry draws no strip.
+The strip holds `all` and `unread` unless `views` states others, and the unread tab carries the unread count. `defaultView` sets the view an uncontrolled center starts on. Pass `view` to own the view: React asks `onViewChange(next, request)` and Angular emits `viewChangeRequest` and writes `[(view)]`. `request.cancel()` refuses the move, as the second center does for Archived. For any other view, the center shows the array the application passes. A `views` array with one entry draws no strip.
 
 <Example name="views" />
 

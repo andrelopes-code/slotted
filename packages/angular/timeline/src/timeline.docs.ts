@@ -363,7 +363,7 @@ const scenes: ReferenceSceneMeta[] = [
 
 const events: EventRow[] = [
   {
-    name: '(openRequest)',
+    name: '(openChangeRequest)',
     payload: 'ChangeRequest<boolean>',
     when: 'On slTimelineGroup, before the group opens or closes; [(open)] is the other half, the value. The request carries the previous value, the reason — pointer, keyboard or programmatic — and the source event; cancelling it moves nothing.',
   },

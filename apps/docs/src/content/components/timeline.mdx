@@ -43,7 +43,7 @@ An event is pending, current, complete or loading, and each one has its own shap
 
 ## Groups by period
 
-The consumer decides the period and groups the events: a `TimelineGroup` in React, an `li[slTimelineGroup]` with an `ol[slTimelineGroupList]` in Angular. A group is a heading with its own list, and the line breaks at it. The heading level comes from `level` on the group, then on the timeline, then from the defaults; here `TimelineDefaultsProvider` in React and `provideTimelineDefaults` in Angular set it to 4 once. `collapsible` turns the heading into a button with `aria-expanded`, and a closed group keeps its events in the DOM with `hidden`. `defaultOpen` sets where an uncontrolled group starts. `open` makes a group controlled: React calls `onOpenChange(open, request)` and Angular emits `openRequest` with the request, whose `value` is the asked state. The button under the timeline controls Last week.
+The consumer decides the period and groups the events: a `TimelineGroup` in React, an `li[slTimelineGroup]` with an `ol[slTimelineGroupList]` in Angular. A group is a heading with its own list, and the line breaks at it. The heading level comes from `level` on the group, then on the timeline, then from the defaults; here `TimelineDefaultsProvider` in React and `provideTimelineDefaults` in Angular set it to 4 once. `collapsible` turns the heading into a button with `aria-expanded`, and a closed group keeps its events in the DOM with `hidden`. `defaultOpen` sets where an uncontrolled group starts. `open` makes a group controlled: React calls `onOpenChange(open, request)` and Angular emits `openChangeRequest` with the request, whose `value` is the asked state. The button under the timeline controls Last week.
 
 <Example name="groups" wide />
 

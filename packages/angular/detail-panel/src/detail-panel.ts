@@ -103,7 +103,7 @@ export class SlDetailPanelSection {
  * one that does still wins.
  *
  * **One value moves: the current section.** `section` is a model; every move
- * is first a request on `sectionRequest`, carrying the reason and `cancel()`.
+ * is first a request on `sectionChangeRequest`, carrying the reason and `cancel()`.
  * Under `layout="tabs"` the strip (`[slDetailPanelTabs]`, placed in the
  * header's tabs slot) asks with `pointer` or `keyboard`; under `stacked` the
  * value arrives as `programmatic` and the named section is scrolled under the
@@ -193,7 +193,7 @@ export class SlDetailPanel {
   readonly section = model<string | undefined>(undefined);
 
   /** One output for one move of the current section, carrying the reason and the event. */
-  readonly sectionRequest = output<ChangeRequest<string | undefined>>();
+  readonly sectionChangeRequest = output<ChangeRequest<string | undefined>>();
 
   private readonly defaults = injectDetailPanelDefaults();
   private readonly native: HTMLElement = inject(ElementRef).nativeElement;
@@ -299,7 +299,7 @@ export class SlDetailPanel {
     const state = createControllable<string | undefined>({
       initial: this.current(),
       onRequest: (request) => {
-        this.sectionRequest.emit(request);
+        this.sectionChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });

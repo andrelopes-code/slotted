@@ -552,7 +552,7 @@ class RecordsDemo {
     ${room(
       PANEL({
         attributes:
-          'layout="tabs" mount="lazy" [section]="section()" (sectionRequest)="onRequest($event)" #panel="slDetailPanel"',
+          'layout="tabs" mount="lazy" [section]="section()" (sectionChangeRequest)="onRequest($event)" #panel="slDetailPanel"',
       }),
     )}
     <div slInline [gap]="3">

@@ -261,7 +261,7 @@ const scenes: ReferenceSceneMeta[] = [
   [items]="view() === 'mentions' ? mentions() : items()"
   [views]="views()"
   [(view)]="view"
-  (viewRequest)="$event.value === 'archived' ? $event.cancel() : null"
+  (viewChangeRequest)="$event.value === 'archived' ? $event.cancel() : null"
 ></section>`,
     }),
   },
@@ -480,7 +480,7 @@ const scenes: ReferenceSceneMeta[] = [
 
 const events: EventRow[] = [
   {
-    name: 'viewRequest',
+    name: 'viewChangeRequest',
     payload: 'ChangeRequest<string | undefined>',
     when: 'Before the view moves. The request carries the new value, the value it replaces, the reason — pointer or keyboard from the strip, programmatic from selectView() — the originating event as source, and cancel(), which refuses the move before the model is written.',
   },

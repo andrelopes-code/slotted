@@ -156,11 +156,11 @@ export class SlCarousel {
   /** The page after it moved, for `[(page)]`. */
   readonly pageChange = output<number>();
   /** Asked before the page moves, with the reason; `cancel()` keeps the page. */
-  readonly pageRequest = output<CarouselPageRequest>();
+  readonly pageChangeRequest = output<CarouselPageRequest>();
   /** Whether the rotation runs, after it changed, for `[(playing)]`. */
   readonly playingChange = output<boolean>();
   /** Asked before the rotation starts or stops, with the reason. */
-  readonly playingRequest = output<CarouselPlayingRequest>();
+  readonly playingChangeRequest = output<CarouselPlayingRequest>();
 
   private readonly defaults = injectCarouselDefaults();
   private readonly destroyRef = inject(DestroyRef);
@@ -370,7 +370,7 @@ export class SlCarousel {
       controlled: this.page(),
       initial: current,
       onRequest: (request) => {
-        this.pageRequest.emit(request);
+        this.pageChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });
@@ -396,7 +396,7 @@ export class SlCarousel {
       controlled: this.playing(),
       initial: this.isPlaying(),
       onRequest: (request) => {
-        this.playingRequest.emit(request);
+        this.playingChangeRequest.emit(request);
         cancelled = request.cancelled;
       },
     });

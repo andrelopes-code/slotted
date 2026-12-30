@@ -118,12 +118,12 @@ class EventSummary {
       timeZone="America/Sao_Paulo"
       [workingHours]="hours"
       (eventChangeRequest)="change($event)"
-      (dateRequest)="log.set('date → ' + iso($event.value) + ' (' + $event.reason + ')')"
-      (viewRequest)="log.set('view → ' + $event.value + ' (' + $event.reason + ')')"
-      (openEventRequest)="
+      (dateChangeRequest)="log.set('date → ' + iso($event.value) + ' (' + $event.reason + ')')"
+      (viewChangeRequest)="log.set('view → ' + $event.value + ' (' + $event.reason + ')')"
+      (openEventChangeRequest)="
         log.set('open → ' + ($event.value ?? 'none') + ' (' + $event.reason + ')')
       "
-      (selectionRequest)="
+      (selectionChangeRequest)="
         log.set('selection → ' + describe($event.value) + ' (' + $event.reason + ')')
       "
     >
