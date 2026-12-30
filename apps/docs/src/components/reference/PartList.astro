@@ -1,0 +1,34 @@
+---
+import type { AnatomyRow } from '../../lib/reference';
+
+interface Props {
+  label: string;
+  rows: readonly AnatomyRow[];
+}
+
+const { label, rows } = Astro.props;
+---
+
+{/* A list for the reason `ApiTable` gives: the purpose is a paragraph. */}
+<dl class="docs-props" aria-label={label}>
+  {
+    rows.map((row) => (
+      <div class="docs-prop">
+        <dt class="docs-prop-head">
+          <code class="docs-prop-name">{row.part}</code>
+          <span class="docs-prop-note">
+            {row.element}
+            {row.parent !== undefined && (
+              <>
+                {' '}
+                in <code>{row.parent}</code>
+              </>
+            )}
+          </span>
+          <span class="docs-prop-note docs-prop-end">{row.required ? 'Required' : 'Optional'}</span>
+        </dt>
+        <dd class="docs-prop-body">{row.purpose}</dd>
+      </div>
+    ))
+  }
+</dl>

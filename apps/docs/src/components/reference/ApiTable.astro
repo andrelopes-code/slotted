@@ -36,7 +36,7 @@ const isCode = (value: string) => value !== '—' && !/\s/.test(value);
             ))}
           </code>
           {row.defaultValue !== '—' && (
-            <span class="docs-prop-default">
+            <span class="docs-prop-note docs-prop-end">
               Default{' '}
               {isCode(row.defaultValue) ? <code>{row.defaultValue}</code> : row.defaultValue}
             </span>

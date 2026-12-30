@@ -15,6 +15,8 @@
     --docs-header-h: calc(var(--slotted-space-12) - var(--slotted-space-4));
     --docs-nav-w: 18rem;
     --docs-rail-w: var(--slotted-space-10);
+    /* The page's column, and the measure a paragraph keeps inside it. */
+    --docs-column-w: 64rem;
     --docs-prose-w: 48rem;
     --docs-toc-w: 13rem;
     --docs-gutter: var(--slotted-space-6);
@@ -525,7 +527,7 @@
 
   .docs-page {
     box-sizing: border-box;
-    max-inline-size: calc(var(--docs-prose-w) + 2 * var(--docs-gutter));
+    max-inline-size: calc(var(--docs-column-w) + 2 * var(--docs-gutter));
     margin-inline: auto;
     padding: var(--slotted-space-10) var(--docs-gutter) calc(var(--slotted-space-12) * 2);
   }
@@ -539,10 +541,10 @@
   @media (min-width: 90rem) {
     .docs-page {
       display: grid;
-      grid-template-columns: minmax(0, var(--docs-prose-w)) var(--docs-toc-w);
+      grid-template-columns: minmax(0, var(--docs-column-w)) var(--docs-toc-w);
       column-gap: var(--slotted-space-12);
       max-inline-size: calc(
-        var(--docs-prose-w) + var(--docs-toc-w) + var(--slotted-space-12) + 2 * var(--docs-gutter)
+        var(--docs-column-w) + var(--docs-toc-w) + var(--slotted-space-12) + 2 * var(--docs-gutter)
       );
     }
 
@@ -625,13 +627,20 @@
   }
 
   .docs-prose > :is(p, ul, ol) {
+    max-inline-size: var(--docs-prose-w);
     margin: 0 0 var(--slotted-space-7);
+    overflow-wrap: break-word;
     color: var(--docs-ink-2);
     text-wrap: pretty;
   }
 
   .docs-prose > :is(ul, ol) {
+    box-sizing: border-box;
     padding-inline-start: var(--slotted-space-7);
+  }
+
+  .docs-prose > :is(ul, ol) > li + li {
+    margin-block-start: var(--slotted-space-4);
   }
 
   /* The site's links, never a family's inside a running example. */
@@ -648,15 +657,17 @@
     text-decoration-color: var(--slotted-text);
   }
 
-  .docs-prose > :is(p, ul, ol, table) code,
+  .docs-prose > :is(p, ul, ol) code,
   .docs-table code {
     padding: var(--slotted-space-1) var(--slotted-space-3);
     border-radius: var(--slotted-radius-sm);
     background: color-mix(in oklab, var(--slotted-text) 5%, transparent);
     color: var(--slotted-text);
     font-family: var(--slotted-font-family-mono);
-    font-size: 0.8125em;
+    font-size: 0.875em;
     font-weight: var(--slotted-font-weight-medium);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .docs-prose > h4 {
@@ -679,41 +690,47 @@
     outline-offset: var(--slotted-focus-ring-offset);
   }
 
-  .docs-prose > table,
+  /* The size of the page's text: `rem` is 14px here, and a smaller step fell to 11. */
   .docs-table table {
     inline-size: 100%;
     border-collapse: collapse;
-    font-size: var(--slotted-font-size-md);
-    line-height: var(--slotted-line-height-md);
+    font-size: var(--slotted-font-size-lg);
+    line-height: var(--slotted-line-height-lg);
   }
 
-  .docs-prose > table {
-    margin: 0 0 var(--slotted-space-8);
+  /*
+   * Columns with a stated share keep it whatever a cell holds: sized by content,
+   * one long key took the width of the effect beside it. Narrower than the
+   * minimum, the region scrolls rather than the columns crushing.
+   */
+  .docs-table table:has(> colgroup) {
+    table-layout: fixed;
+    min-inline-size: 44rem;
+    overflow-wrap: anywhere;
   }
 
-  /* Narrower than this, the region scrolls rather than the columns crushing. */
-  .docs-table table {
-    min-inline-size: 36rem;
-  }
-
-  :is(.docs-prose > table, .docs-table) :is(th, td) {
+  .docs-table :is(th, td) {
     padding: var(--slotted-space-4) var(--slotted-space-6) var(--slotted-space-4) 0;
     border-block-end: 1px solid var(--docs-line);
     text-align: start;
     vertical-align: top;
   }
 
-  :is(.docs-prose > table, .docs-table) th {
+  .docs-table :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+
+  .docs-table th {
     color: var(--slotted-text);
     font-weight: var(--slotted-font-weight-semibold);
   }
 
-  :is(.docs-prose > table, .docs-table) td {
+  .docs-table td {
     color: var(--docs-ink-2);
     text-wrap: pretty;
   }
 
-  /* Props and composition: a signature line over a description at full measure. */
+  /* Props, events, parts and composition: a signature line over its description. */
   .docs-props {
     margin: 0 0 var(--slotted-space-9);
     border-block-start: 1px solid var(--docs-line);
@@ -736,8 +753,8 @@
     border-radius: var(--slotted-radius-sm);
     background: color-mix(in oklab, var(--slotted-text) 5%, transparent);
     font-family: var(--slotted-font-family-mono);
-    font-size: var(--slotted-font-size-sm);
-    line-height: var(--slotted-line-height-sm);
+    font-size: var(--slotted-font-size-md);
+    line-height: var(--slotted-line-height-md);
   }
 
   .docs-prop-name {
@@ -753,35 +770,28 @@
     overflow-wrap: anywhere;
   }
 
-  .docs-prop-default {
-    margin-inline-start: auto;
+  .docs-prop-note {
     color: var(--slotted-text-muted);
-    font-size: var(--slotted-font-size-sm);
-    line-height: var(--slotted-line-height-sm);
+    font-size: var(--slotted-font-size-md);
+    line-height: var(--slotted-line-height-md);
+  }
+
+  .docs-prop-end {
+    margin-inline-start: auto;
   }
 
   .docs-prop-body {
+    max-inline-size: var(--docs-prose-w);
     margin: var(--slotted-space-3) 0 0;
     color: var(--docs-ink-2);
-    font-size: var(--slotted-font-size-md);
-    line-height: var(--slotted-line-height-md);
+    font-size: var(--slotted-font-size-lg);
+    line-height: var(--slotted-line-height-lg);
     text-wrap: pretty;
   }
 
   .docs-prop-body .docs-ref-applies {
     display: block;
     margin-block-end: var(--slotted-space-1);
-  }
-
-  /* Reference tables: the name never breaks, the type takes a bounded column,
-     and the description takes what is left. */
-  .docs-table td:first-child {
-    white-space: nowrap;
-  }
-
-  .docs-table td.docs-ref-type {
-    inline-size: 13rem;
-    min-inline-size: 10rem;
   }
 
   /* ── Family defaults: one closed row per family, its axes below when opened ── */
@@ -806,31 +816,22 @@
     font-weight: var(--slotted-font-weight-regular);
   }
 
-  .docs-defaults-family .docs-table td {
-    white-space: nowrap;
-  }
-
   .docs-defaults-only {
     margin-inline-start: var(--slotted-space-2);
     color: var(--slotted-text-muted);
   }
 
-  .docs-table td {
-    font-size: var(--slotted-font-size-sm);
-    line-height: var(--slotted-line-height-sm);
-  }
-
-  /* A union type breaks between its members, never inside one. */
+  /* A value breaks between its words; inside one only when it is wider than the column. */
   .docs-ref-type span {
-    white-space: nowrap;
+    display: inline-block;
   }
 
   /* The parts a row applies to, when they are not the member itself. */
   .docs-ref-applies {
     display: block;
     color: var(--slotted-text-muted);
-    font-size: var(--slotted-font-size-sm);
-    line-height: var(--slotted-line-height-sm);
+    font-size: var(--slotted-font-size-md);
+    line-height: var(--slotted-line-height-md);
   }
 
   .docs-table kbd {
@@ -840,8 +841,7 @@
     box-shadow: inset 0 0 0 1px var(--docs-line);
     color: var(--slotted-text);
     font-family: var(--slotted-font-family-mono);
-    font-size: 0.8125em;
-    white-space: nowrap;
+    font-size: 0.875em;
   }
 
   /*

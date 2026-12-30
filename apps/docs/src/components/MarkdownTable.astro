@@ -1,0 +1,15 @@
+---
+/**
+ * A Markdown table of an MDX page, in the region the reference tables use: on a
+ * narrow screen the table scrolls inside it and the page does not. The column
+ * headings name the region.
+ */
+const html = await Astro.slots.render('default');
+const label = [...html.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)]
+  .map((match) => match[1]!.replace(/<[^>]*>/g, '').trim())
+  .join(', ');
+---
+
+<div class="docs-table" role="region" aria-label={label} tabindex="0">
+  <table set:html={html} />
+</div>

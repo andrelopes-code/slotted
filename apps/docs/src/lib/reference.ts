@@ -171,7 +171,11 @@ function stylesheetFallback(css: string, token: string): string | undefined {
     const char = css[index];
     if (char === '(') depth += 1;
     if (char === ')') depth -= 1;
-    if (depth === 0) return css.slice(start, index).replace(/\s+/g, ' ').trim();
+    if (depth === 0) {
+      const value = css.slice(start, index).replace(/\s+/g, ' ').trim();
+
+      return value.replace(/\( /g, '(').replace(/ \)/g, ')');
+    }
   }
   return undefined;
 }
@@ -200,7 +204,9 @@ function tokens(family: string): Pick<FamilyReference, 'familyTokens' | 'themeTo
     ).families[family] ?? [];
   const css = [family, ...shared]
     .map((sheet) => read(`packages/styles/src/${sheet}/${sheet}.css`))
-    .join('\n');
+    .join('\n')
+    /* A comment inside a `var()` printed as the token's default. */
+    .replace(/\/\*[\s\S]*?\*\//g, '');
   const rows = names.map((name) => ({ name, defaultValue: tokenDefault(name, css) }));
   const own = `--slotted-${family}-`;
   return {

@@ -128,14 +128,23 @@ for (const family of families) {
       const document = page(framework, family);
       const names = new Set(
         section(document, 'api').flatMap((element) =>
-          [...element.querySelectorAll('.docs-prop-name, td:first-child code')].map(
-            (code) => code.textContent,
-          ),
+          [...element.querySelectorAll('.docs-prop-name')].map((code) => code.textContent),
         ),
       );
       const expected = await apiNames(framework, family);
       assert.ok(expected.length > 0, 'docs.ts has API rows');
       for (const name of expected) assert.ok(names.has(name), `API row ${name}`);
+    });
+
+    test(`${label}: a token's default is its value, without the stylesheet's comments`, () => {
+      const document = page(framework, family);
+      const defaults = section(document, 'theming').flatMap((element) =>
+        [...element.querySelectorAll('.docs-ref-type')].map((cell) => cell.textContent),
+      );
+      assert.deepEqual(
+        defaults.filter((value) => value.includes('/*')),
+        [],
+      );
     });
 
     test(`${label}: every example frame has a Preview and a Code tab`, () => {

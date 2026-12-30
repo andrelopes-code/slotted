@@ -17,10 +17,12 @@ const families = familyDefaults();
 
         <Table
           label={`${entry.title} providers`}
-          columns={['Binding', 'Provider', 'Reader', 'Token', 'Page']}
+          columns={['Binding', 'Provider', 'Reader', 'Token']}
         >
           <tr>
-            <td>React</td>
+            <td>
+              <a href={sitePath(`/react/components/${entry.family}/`)}>React</a>
+            </td>
             <td>
               <code>{entry.react.provider ?? '—'}</code>
             </td>
@@ -28,12 +30,11 @@ const families = familyDefaults();
               <code>{entry.react.reader ? `${entry.react.reader}()` : '—'}</code>
             </td>
             <td>—</td>
-            <td>
-              <a href={sitePath(`/react/components/${entry.family}/`)}>{entry.title}</a>
-            </td>
           </tr>
           <tr>
-            <td>Angular</td>
+            <td>
+              <a href={sitePath(`/angular/components/${entry.family}/`)}>Angular</a>
+            </td>
             <td>
               <code>{`${entry.angular.provider}()`}</code>
             </td>
@@ -42,9 +43,6 @@ const families = familyDefaults();
             </td>
             <td>
               <code>{entry.angular.token}</code>
-            </td>
-            <td>
-              <a href={sitePath(`/angular/components/${entry.family}/`)}>{entry.title}</a>
             </td>
           </tr>
         </Table>

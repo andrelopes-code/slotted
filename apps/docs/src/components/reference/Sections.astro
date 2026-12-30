@@ -3,6 +3,7 @@ import type { FamilyReference, TokenRow } from '../../lib/reference';
 import type { Framework } from '../../runtime/frameworks';
 import Code from '../Code.astro';
 import ApiTable from './ApiTable.astro';
+import PartList from './PartList.astro';
 import Table from './Table.astro';
 
 interface Props {
@@ -27,7 +28,11 @@ const tokenTables: { heading: string; label: string; rows: TokenRow[] }[] = [
 <h2 id="accessibility">Accessibility</h2>
 {
   keyboard.length > 0 && (
-    <Table label={`${title} keyboard`} columns={['Key', 'Effect', 'Focus']}>
+    <Table
+      label={`${title} keyboard`}
+      columns={['Key', 'Effect', 'Focus']}
+      widths={['24%', '48%', '28%']}
+    >
       {keyboard.map((row) => (
         <tr>
           <td>
@@ -86,19 +91,17 @@ const tokenTables: { heading: string; label: string; rows: TokenRow[] }[] = [
       {member.events && member.events.length > 0 && (
         <>
           <h4>Events</h4>
-          <Table label={`${member.name} events`} columns={['Name', 'Payload', 'When']}>
-            {member.events.map((row) => (
-              <tr>
-                <td>
-                  <code>{row.name}</code>
-                </td>
-                <td class="docs-ref-type">
-                  <code>{row.payload}</code>
-                </td>
-                <td>{row.when}</td>
-              </tr>
-            ))}
-          </Table>
+          <ApiTable
+            label={`${member.name} events`}
+            rows={member.events.map(({ name, payload, when }) => ({
+              name,
+              type: payload,
+              defaultValue: '—',
+              appliesTo: member.key,
+              description: when,
+            }))}
+            member={member}
+          />
         </>
       )}
       {member.composition && member.composition.length > 0 && (
@@ -114,28 +117,7 @@ const tokenTables: { heading: string; label: string; rows: TokenRow[] }[] = [
       {member.anatomy && member.anatomy.length > 0 && (
         <>
           <h4>Parts</h4>
-          <Table
-            label={`${member.name} parts`}
-            columns={
-              member.anatomy.some((row) => row.parent !== undefined)
-                ? ['Part', 'Parent', 'Element', 'Required', 'Purpose']
-                : ['Part', 'Element', 'Required', 'Purpose']
-            }
-          >
-            {member.anatomy.map((row) => (
-              <tr>
-                <td>
-                  <code>{row.part}</code>
-                </td>
-                {member.anatomy!.some((other) => other.parent !== undefined) && (
-                  <td>{row.parent === undefined ? '—' : <code>{row.parent}</code>}</td>
-                )}
-                <td>{row.element}</td>
-                <td>{row.required ? 'Yes' : 'No'}</td>
-                <td>{row.purpose}</td>
-              </tr>
-            ))}
-          </Table>
+          <PartList label={`${member.name} parts`} rows={member.anatomy} />
         </>
       )}
     </>
@@ -152,14 +134,23 @@ const tokenTables: { heading: string; label: string; rows: TokenRow[] }[] = [
   tokenTables.map((table) => (
     <>
       <h3>{table.heading}</h3>
-      <Table label={table.label} columns={['Token', 'Default']}>
+      <Table label={table.label} columns={['Token', 'Default']} widths={['50%', '50%']}>
         {table.rows.map((row) => (
           <tr>
             <td>
               <code>{row.name}</code>
             </td>
             <td class="docs-ref-type">
-              {row.defaultValue.kind === 'value' && <code>{row.defaultValue.value}</code>}
+              {row.defaultValue.kind === 'value' && (
+                <code>
+                  {row.defaultValue.value.split(' ').map((word, index) => (
+                    <>
+                      {index > 0 && ' '}
+                      <span>{word}</span>
+                    </>
+                  ))}
+                </code>
+              )}
               {row.defaultValue.kind === 'density' &&
                 row.defaultValue.values.map(({ density, value }, index) => (
                   <>
