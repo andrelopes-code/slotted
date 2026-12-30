@@ -1730,12 +1730,14 @@ async function measured(read: () => Promise<number>): Promise<number> {
  * control's own ground. The line box of the word reaches past a filled
  * control in a face with a deep descent, and its corner is then the page
  * rather than the ground the ink is painted on. A word with no part of its
- * own (a link) is read from its line box.
+ * own (a link) is read from its line box. The live region is passed over: it
+ * holds the title of a toast for seconds after the case that showed it.
  */
 function wordBox(container: HTMLElement): DOMRect {
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (node.textContent?.includes(WORD)) {
+    const announced = node.parentElement?.closest('[data-slotted-live-announcer]');
+    if (node.textContent?.includes(WORD) && !announced) {
       const part = node.parentElement?.closest('[data-part-label], [data-part-text]');
       if (part) return part.getBoundingClientRect();
 
