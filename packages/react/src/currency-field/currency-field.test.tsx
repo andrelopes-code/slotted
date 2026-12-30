@@ -401,10 +401,9 @@ describe('cents-first entry', () => {
   });
 
   /**
-   * Both shapes the item names, each read by the locale it is pasted into. In
-   * a locale that groups with a full stop, `1234.56` is one hundred and
-   * twenty-three thousand — the group separator is what a full stop is there,
-   * and a field that guessed otherwise would read `1.234` as one and a bit.
+   * An amount is read by the locale it is pasted into. In a locale that groups
+   * with a full stop, `1234.56` is no amount: read without its sign it is a
+   * hundred times what was copied, so the paste is refused.
    */
   it('parses a pasted amount by the locale it is pasted into', () => {
     const { unmount } = render(<CurrencyField currency="BRL" locale="pt-BR" />);
@@ -414,11 +413,9 @@ describe('cents-first entry', () => {
     });
     expect(control()).toHaveAttribute('aria-valuenow', '1234.56');
 
-    fireEvent.input(control(), {
-      target: { value: '1234.56' },
-      inputType: 'insertFromPaste',
-    });
-    expect(control()).toHaveAttribute('aria-valuenow', '123456');
+    expect(beforeInput('1234.56', 'insertFromPaste').defaultPrevented).toBe(true);
+    expect(beforeInput('10.50', 'insertFromPaste').defaultPrevented).toBe(true);
+    expect(control()).toHaveAttribute('aria-valuenow', '1234.56');
     unmount();
 
     render(<CurrencyField currency="USD" locale="en-US" />);
@@ -427,6 +424,14 @@ describe('cents-first entry', () => {
       inputType: 'insertFromPaste',
     });
     expect(control()).toHaveAttribute('aria-valuenow', '1234.56');
+  });
+
+  it('refuses a keyboard suggestion grouped as another locale groups', () => {
+    render(<CurrencyField currency="BRL" entry="natural" locale="pt-BR" />);
+    control().select();
+
+    expect(beforeInput('1234.56', 'insertReplacementText').defaultPrevented).toBe(true);
+    expect(beforeInput('1.234,56', 'insertReplacementText').defaultPrevented).toBe(false);
   });
 
   it('reads an accounting negative back as a negative when it is pasted', () => {

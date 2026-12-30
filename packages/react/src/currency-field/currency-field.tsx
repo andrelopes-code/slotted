@@ -451,8 +451,12 @@ export function CurrencyField({
       if (event.isComposing) return;
       if (event.inputType.startsWith('delete')) return;
       /* A paste is parsed rather than filtered: it is the reader's own amount,
-         and `editFromText` reads it whole. */
-      if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') return;
+         and `editFromText` reads it whole. One grouped as another locale groups
+         is refused, because it reads as another amount. */
+      if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') {
+        if (!formatter.isWellGrouped(event.data ?? '')) event.preventDefault();
+        return;
+      }
 
       const selectionStart = element.selectionStart ?? element.value.length;
       const selectionEnd = element.selectionEnd ?? element.value.length;
@@ -461,7 +465,7 @@ export function CurrencyField({
         element.value.slice(0, selectionStart) + inserted + element.value.slice(selectionEnd);
 
       if (!cents) {
-        if (!formatter.isPartial(next)) {
+        if (!formatter.isPartial(next) || !formatter.isWellGrouped(inserted)) {
           event.preventDefault();
           return;
         }

@@ -327,9 +327,10 @@ export function NumberField({
 
       const start = element.selectionStart ?? element.value.length;
       const finish = element.selectionEnd ?? element.value.length;
-      const next = element.value.slice(0, start) + (event.data ?? '') + element.value.slice(finish);
+      const inserted = event.data ?? '';
+      const next = element.value.slice(0, start) + inserted + element.value.slice(finish);
 
-      if (!formatter.isPartial(next)) {
+      if (!formatter.isPartial(next) || !formatter.isWellGrouped(inserted)) {
         event.preventDefault();
         return;
       }

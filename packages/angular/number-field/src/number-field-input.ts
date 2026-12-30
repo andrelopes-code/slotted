@@ -404,11 +404,11 @@ export class SlNumberFieldInput implements ControlValueAccessor, OnInit, SlNumbe
 
     const start = this.element.selectionStart ?? this.element.value.length;
     const finish = this.element.selectionEnd ?? this.element.value.length;
-    const next =
-      this.element.value.slice(0, start) + (event.data ?? '') + this.element.value.slice(finish);
+    const inserted = event.data ?? '';
+    const next = this.element.value.slice(0, start) + inserted + this.element.value.slice(finish);
 
     const formatter = this.formatter();
-    if (!formatter.isPartial(next)) {
+    if (!formatter.isPartial(next) || !formatter.isWellGrouped(inserted)) {
       event.preventDefault();
       return;
     }

@@ -43,6 +43,13 @@ export interface NumberFormat {
   /** Whether the text is on its way to a number, which is what a keystroke filter asks. */
   isPartial(text: string): boolean;
   /**
+   * Whether every grouping sign of the text stands where the locale writes one.
+   * Asked of what an edit brings, typed or pasted: `10.50` read in `pt-BR` is
+   * 1050, so it is refused rather than read. The text already in the field is
+   * not asked, because an edit displaces the signs the family wrote.
+   */
+  isWellGrouped(text: string): boolean;
+  /**
    * The reader's own text, given the locale's shape, without taking away
    * anything still being typed — and the caret put back on the character it
    * was on rather than at the index it was at.
@@ -228,6 +235,31 @@ export function createNumberFormat({ locale, options }: NumberFormatRequest = {}
     normalized = normalized.split(minus).join('-').split('−').join('-');
     /* Every remaining space, including the narrow ones French grouping uses. */
     return normalized.replace(/\s+/gu, '');
+  };
+
+  /*
+   * How many digits the locale puts between two grouping signs, counted from
+   * the end: three and three, or three and two where a lakh is written.
+   */
+  const runs = new Intl.NumberFormat(resolved.locale, { maximumFractionDigits: 0 })
+    .formatToParts(1234567890)
+    .filter((part) => part.type === 'integer')
+    .map((part) => part.value.length);
+  const lastRun = runs.at(-1) ?? 3;
+  const innerRun = runs.at(-2) ?? lastRun;
+  const grouped = new RegExp(
+    `^\\D*\\d{1,${innerRun}}(?:,\\d{${innerRun}})*,\\d{${lastRun}}(?:\\.\\d*)?\\D*$`,
+  );
+
+  const isWellGrouped = (text: string) => {
+    if (group === '' || !text.includes(group)) return true;
+
+    return grouped.test(
+      text
+        .split(group)
+        .map((run) => normalize(run))
+        .join(','),
+    );
   };
 
   /**
@@ -438,6 +470,8 @@ export function createNumberFormat({ locale, options }: NumberFormatRequest = {}
     isPartial(text) {
       return partial.test(normalize(text));
     },
+
+    isWellGrouped,
   };
 }
 

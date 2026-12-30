@@ -95,6 +95,34 @@ describe('createNumberFormat', () => {
     expect(format.isPartial('--1')).toBe(false);
   });
 
+  /*
+   * `10.50` read in `pt-BR` with the grouping sign dropped is 1050. A sign of
+   * the text the reader brings has to stand where the locale groups; one the
+   * family wrote, which an edit may have displaced, is still read.
+   */
+  it('refuses inserted text whose grouping sign is not where the locale groups', () => {
+    const brazil = createNumberFormat({ locale: 'pt-BR' });
+    const states = createNumberFormat({ locale: 'en-US' });
+    const india = createNumberFormat({ locale: 'en-IN' });
+    const real = createNumberFormat({
+      locale: 'pt-BR',
+      options: { style: 'currency', currency: 'BRL' },
+    });
+
+    for (const text of ['10.50', '1.2345', '1.234.56', '.5', '1.', '.']) {
+      expect(brazil.isWellGrouped(text), text).toBe(false);
+    }
+    for (const text of ['1.234', '-12.345,6', '1.234.567', '10,50', '1050']) {
+      expect(brazil.isWellGrouped(text), text).toBe(true);
+    }
+    expect(states.isWellGrouped('1,5')).toBe(false);
+    expect(states.isWellGrouped('1,234,567.8')).toBe(true);
+    expect(india.isWellGrouped('12,34,567')).toBe(true);
+    expect(real.isWellGrouped('R$ 1.234,56')).toBe(true);
+    expect(real.isWellGrouped('6')).toBe(true);
+    expect(brazil.isWellGrouped('5')).toBe(true);
+  });
+
   it('refuses a fraction the format cannot write', () => {
     const integers = createNumberFormat({
       locale: 'en-US',

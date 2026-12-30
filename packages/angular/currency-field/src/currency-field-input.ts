@@ -614,10 +614,14 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
        make a full-width `１２３` untypeable. */
     if (event.isComposing) return;
     if (event.inputType.startsWith('delete')) return;
-    /* A paste is parsed rather than filtered: it is the reader's own amount. */
-    if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') return;
-
     const formatter = this.formatter();
+    /* A paste is parsed rather than filtered: it is the reader's own amount. One
+       grouped as another locale groups is refused, because it reads as another. */
+    if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') {
+      if (!formatter.isWellGrouped(event.data ?? '')) event.preventDefault();
+      return;
+    }
+
     const start = this.element.selectionStart ?? this.element.value.length;
     const finish = this.element.selectionEnd ?? this.element.value.length;
     const inserted = event.data ?? '';
@@ -626,7 +630,7 @@ export class SlCurrencyFieldInput implements ControlValueAccessor, OnInit, SlCur
     const max = this.max();
 
     if (this.resolvedEntry() !== 'cents') {
-      if (!formatter.isPartial(next)) {
+      if (!formatter.isPartial(next) || !formatter.isWellGrouped(inserted)) {
         event.preventDefault();
         return;
       }

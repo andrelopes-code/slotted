@@ -101,6 +101,26 @@ function press(button: HTMLButtonElement) {
 }
 
 describe('SlNumberField', () => {
+  /** `10.50` with the grouping sign of `pt-BR` dropped is 1050, a hundred times what was copied. */
+  it('refuses a grouping sign the reader brings where the locale writes none', () => {
+    const fixture = renderTemplate(`
+      <div slNumberField>
+        <input slNumberFieldInput [defaultValue]="1234" locale="pt-BR" />
+      </div>`);
+    const element = input(fixture);
+    const refused = (data: string, inputType: string) =>
+      !element.dispatchEvent(
+        new InputEvent('beforeinput', { bubbles: true, cancelable: true, data, inputType }),
+      );
+
+    element.setSelectionRange(0, element.value.length);
+    expect(refused('10.50', 'insertFromPaste')).toBe(true);
+    expect(refused('.', 'insertText')).toBe(true);
+    expect(refused('1.234,5', 'insertFromPaste')).toBe(false);
+    element.setSelectionRange(element.value.length, element.value.length);
+    expect(refused('5', 'insertText')).toBe(false);
+  });
+
   it('is selected in public by the family identifier and its parts', () => {
     const fixture = renderTemplate(
       `<div slNumberField>

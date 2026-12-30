@@ -342,9 +342,9 @@ describe('cents-first entry', () => {
   });
 
   /**
-   * Both shapes the item names, each read by the locale it is pasted into. In
-   * a locale that groups with a full stop, `1234.56` is one hundred and
-   * twenty-three thousand — the group separator is what a full stop is there.
+   * An amount is read by the locale it is pasted into. In a locale that groups
+   * with a full stop, `1234.56` is no amount: read without its sign it is a
+   * hundred times what was copied, so the paste is refused.
    */
   it('parses a pasted amount by the locale it is pasted into', () => {
     const brazil = renderTemplate(`
@@ -356,9 +356,9 @@ describe('cents-first entry', () => {
     brazil.detectChanges();
     expect(input(brazil).getAttribute('aria-valuenow')).toBe('1234.56');
 
-    type(input(brazil), '1234.56', 'insertFromPaste');
-    brazil.detectChanges();
-    expect(input(brazil).getAttribute('aria-valuenow')).toBe('123456');
+    expect(beforeInput(input(brazil), '1234.56', 'insertFromPaste').defaultPrevented).toBe(true);
+    expect(beforeInput(input(brazil), '10.50', 'insertFromPaste').defaultPrevented).toBe(true);
+    expect(input(brazil).getAttribute('aria-valuenow')).toBe('1234.56');
 
     const states = renderTemplate(`
       <div slCurrencyField>
@@ -367,6 +367,21 @@ describe('cents-first entry', () => {
     type(input(states), '1234.56', 'insertFromPaste');
     states.detectChanges();
     expect(input(states).getAttribute('aria-valuenow')).toBe('1234.56');
+  });
+
+  it('refuses a keyboard suggestion grouped as another locale groups', () => {
+    const brazil = renderTemplate(`
+      <div slCurrencyField>
+        <input slCurrencyFieldInput currency="BRL" locale="pt-BR" entry="natural" />
+      </div>`);
+    input(brazil).select();
+
+    expect(beforeInput(input(brazil), '1234.56', 'insertReplacementText').defaultPrevented).toBe(
+      true,
+    );
+    expect(beforeInput(input(brazil), '1.234,56', 'insertReplacementText').defaultPrevented).toBe(
+      false,
+    );
   });
 
   /**
