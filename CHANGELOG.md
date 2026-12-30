@@ -2,6 +2,87 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.52 — 2026-12-30
+
+- test(description-list): the ink of a word is not read from the live region
+- test(event-calendar): an engine that makes no box after the cut passes
+- docs(evals): the agent material since beta 51
+- docs(form): the button shows the wait of a submit, not the form
+- fix(mentions): a sent message leaves no tint over the empty field
+- fix(angular): aria-labelledby on a control names the element that takes focus
+- fix(page-header): no rule for a narrow header that never applied
+- fix(tabs): the marker follows a page whose direction flips
+- fix(list-item): the ring of a row follows the corners of a framed list
+- fix(angular)!: a two-way binding writes the value, not the request
+- feat(state): createControllable tells the value nobody refused
+- docs(agent-docs): which family takes, cuts and shows a picture or a file
+- docs(image-cropper): fourteen examples in both frameworks and the page
+- feat(angular): slImageCropper, with its zoom, its ruler, its previews and the file it saves
+- feat(react): ImageCropper, with its zoom, its ruler, its previews and the file it saves
+- feat(image-cropper): the sheet, its tokens and the glyph of a mirror
+- feat(image-cropper): the contract, the catalog words and the engine of a crop
+- fix(agent-docs): the design system's sheet leaves out the scheme no artboard states
+- build(deps): one catalog of versions, brought up to date
+- ci(release): the job that publishes runs no dependency code
+- fix(angular): the manifest names every package the bundle imports
+- fix(angular): what the application writes on a host is kept, static or bound
+- fix(react)!: a disabled written on a part turns that part off
+- fix(react): the id written on a part is the one the others point at
+- fix(angular): a bound or translated name reaches the reader in every family
+- feat(angular): what the application writes on a host, told from what a component writes
+- fix(tree): the name goes to the tree alone in React
+- fix(react)!: the root entry loads without the optional peers
+- docs(process): a public change lists everything it brings, and its checks take seconds
+- test(agent-docs): the suite reads the docs the package build wrote
+- docs(agent-docs): where the action of a screen goes
+- docs(fab): twenty-six examples in both frameworks and the page
+- feat(angular): slFab, with its actions, its group and the way back to the top
+- feat(react): Fab, with its actions, its group and the way back to the top
+- feat(fab): the sheet
+- feat(fab): the contract, the catalog words and the engine of a floating button
+- fix(agent-docs): the design system's sheet leaves out the fallbacks its schemes make dead
+- fix(toast): a bottom region stands above the application's tab bar
+- fix(list-item): the controls beside an inset row end on the edge of its text
+- test(styles): the sheets of switch and message as their last fixes left them
+- fix(list-item): its rule no longer empties the rule of other families
+- fix(switch, radio-group): a control with no text keeps no gap beside it
+- docs(agent-docs): every export and every prop says what it is for
+- fix(angular): entity-picker submits under its name, and tree reads its typeahead timeout
+- fix(switch): the Angular switch takes a bound aria-label
+- fix(tooltip): the trigger keeps the name and the description its page wrote
+- fix(progress-indicator): Firefox draws the strokes and Safari draws the whole wave
+- docs(agent-surface): a public change is done when the shipped docs name it and say when to use it
+- feat(agent-docs): the shipped docs name every public capability
+- docs(agent-docs): a swipe repeats the row's menu, and a phone's destinations are a tab bar
+- fix(agent-docs): the design system's sheet leaves out the fallbacks its theme makes dead
+- docs(list-item): six swipe examples in both frameworks and their sections
+- feat(angular): slListItemSwipe and slListItemSwipeAction
+- feat(react): ListItemSwipe and ListItemSwipeAction
+- feat(styles): the swipe actions of a list item
+- feat(list-item): the contract and the engine of a swipe on a row
+- docs(triage): a verdict comes before any design or fix of an issue
+- fix(stat-card): a panel lead without a value draws no trend
+- docs(tab-bar): fourteen examples in both frameworks and the page
+- feat(angular): slTabBar, with its last item and the sheet it opens
+- feat(react): TabBar, with its last item and the sheet it opens
+- feat(tab-bar): the sheet, a row for it in the app shell and a dot size for the badge
+- feat(tab-bar): the contract, the catalog words and the engine of a bottom bar
+- fix(drawer): an eager Angular drawer renders on the server without a portal
+- fix(page-header): an elastic header stands on whole pixels of the screen
+- fix(page-header): the area's overflow turns on the motion scale's instant step
+- fix(theme): the hook index names the parts of the elastic page header
+- fix(page-header): file the elastic header's measured values as runtime properties
+- docs(page-header): a header that steps aside, as a list and as a record
+- feat(angular): slPageHeader takes elastic, and an slPageHeaderSearch row
+- feat(react): PageHeader takes elastic, and a PageHeaderSearch row
+- feat(page-header): the contract and the sheet of an elastic header
+- feat(core): the sticky header slides away with the scroll and folds in one motion
+- feat(core): scroll-direction, one reading of which way a scroller moves
+
+### Guidelines
+
+- Added: LP-18, SC-08
+
 ## 0.1.0-beta.51 — 2026-12-28
 
 - fix(typography): a text cut to two lines or more wraps under nowrap
