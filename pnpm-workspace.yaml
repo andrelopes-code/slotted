@@ -50,3 +50,10 @@ allowBuilds:
   esbuild: true
   lmdb: true
   msgpackr-extract: true
+# A fixed version of a build dependency whose parent pins or keeps an older one.
+# An entry goes when the parent asks for the fixed version itself.
+overrides:
+  # `@compodoc/compodoc` pins 26.3.3.
+  i18next@26.3.3: 26.3.4
+  # `less` admits it; an update alone keeps the version in the lockfile.
+  probe-image-size@7: 7.5.0
