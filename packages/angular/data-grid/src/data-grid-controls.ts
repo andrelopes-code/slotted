@@ -236,7 +236,7 @@ function sameFilter(a: FilterDescriptor | null, b: FilterDescriptor | null) {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlDataGridOperand {
   /** The kind of value the filter compares, which picks the field. */
@@ -380,7 +380,7 @@ export function isRangeOperand(kind: FilterKind, operator: string) {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlDataGridRangeOperand {
   /** The kind of value at each end, which picks the field. */
@@ -527,7 +527,7 @@ export class SlDataGridRangeOperand {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlDataGridFilterPanel {
   /** The column the filter is on. */
@@ -749,7 +749,7 @@ export class SlDataGridFilterPanel {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlDataGridFilterRowOperand {
   /** The column the filter is on. */
@@ -991,7 +991,7 @@ export class SlDataGridFilterRowOperand {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlDataGridEditor {
   /** The column of the cell, whose kind picks the field. */

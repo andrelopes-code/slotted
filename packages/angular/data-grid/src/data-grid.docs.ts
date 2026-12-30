@@ -703,7 +703,7 @@ class ShipmentsPage {
   {
     id: 'column-state',
     title: 'Saving a view',
-    note: 'A view is the column state, the query and the density as one line of text: serializeGridView writes it, parseGridView reads it back and drops a column the model no longer has. persistedGridView keeps that line under a key in localStorage (or any store with getItem, setItem and removeItem; null keeps it in memory), reads it once, writes it after every change through an effect, and resets to the defaults by removing the entry. query and columnState take the two-way bindings and density the density input. Selection, cursor and expansion are session state and are not kept.',
+    note: 'A view is the column state, the query and the density as one line of text: serializeGridView writes it, parseGridView reads it back and drops a column the model no longer has. persistedGridView keeps that line under a key in localStorage (or any store with getItem, setItem and removeItem; null keeps it in memory), reads it at creation, writes it after every change through an effect, and resets to the defaults by removing the entry. The columns and the density another tab saves arrive in this one; the query stays this page’s own. An entry in a newer format than this release reads is left as it is. query and columnState take the two-way bindings and density the density input. Selection, cursor and expansion are session state and are not kept.',
     snippet: defineSnippet({
       id: 'data-grid-angular-column-state',
       language: 'ts',
@@ -1337,7 +1337,7 @@ const api = apiRows([
     '{ getRows(query, { signal }), cacheSize? }',
     '—',
     'sl-data-grid',
-    'The grid asks for its own rows per query, aborting the request before, keeping answers by query; server mode with its own loading and error.',
+    'The grid asks for its own rows per query, aborting the request before, keeping answers by query; server mode with its own loading and error. Another object is another set of rows and drops the answers kept, so the object is created once, in a field of the class.',
   ],
   [
     'pinnedRows',

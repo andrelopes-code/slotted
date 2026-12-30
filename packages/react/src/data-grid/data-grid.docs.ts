@@ -673,7 +673,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'column-state',
     title: 'Saving a view',
-    note: 'A view is the column state, the query and the density as one line of text: serializeGridView writes it, parseGridView reads it back and drops a column the model no longer has. usePersistedGridView keeps that line under a key in localStorage (or any store with getItem, setItem and removeItem; null keeps it in memory), reads it once on mount, writes it after every change, and resets to the defaults by removing the entry. Hand reset, onDensityChange and setView — which replaces the whole view in one write, as applying a saved view does — to the controls that call them, and spread the rest on the grid. Selection, cursor and expansion are session state and are not kept.',
+    note: 'A view is the column state, the query and the density as one line of text: serializeGridView writes it, parseGridView reads it back and drops a column the model no longer has. usePersistedGridView keeps that line under a key in localStorage (or any store with getItem, setItem and removeItem; null keeps it in memory), reads it on mount and when the key changes, writes it after every change, and resets to the defaults by removing the entry. The columns and the density another tab saves arrive in this one; the query stays this page’s own. An entry in a newer format than this release reads is left as it is. Hand reset, onDensityChange and setView — which replaces the whole view in one write, as applying a saved view does — to the controls that call them, and spread the rest on the grid. Selection, cursor and expansion are session state and are not kept.',
     snippet: defineSnippet({
       id: 'data-grid-react-column-state',
       language: 'tsx',
@@ -1385,7 +1385,7 @@ const api = apiRows([
     '{ getRows(query, { signal }), cacheSize? }',
     '—',
     'DataGrid',
-    'The grid asks for its own rows per query, aborting the request before, keeping answers by query; server mode with its own loading and error.',
+    'The grid asks for its own rows per query, aborting the request before, keeping answers by query; server mode with its own loading and error. Another object is another set of rows and drops the answers kept, so the object is created once, outside the render or in a memo.',
   ],
   [
     'pinnedRows',

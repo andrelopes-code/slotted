@@ -22,61 +22,73 @@ const EMPTY: readonly never[] = [];
 /**
  * The grid asking for its own rows: one request per query, the one before
  * it aborted, the answer kept by the query's text so a page the reader comes
- * back to is on screen at once. A rejection that is not an abort is the
- * error state, with the message the source threw.
+ * back to is on screen at once. Another `source` object is another set of rows:
+ * what the one before answered is dropped, kept pages included. A rejection
+ * that is not an abort is the error state, with the message the source threw.
  */
 export function useDataSource<Row>(
   source: DataGridDataSource<Row> | undefined,
   query: GridQuery,
 ): SourcedRows<Row> {
-  const [state, setState] = useState<{
-    key: string | null;
+  const [held, setHeld] = useState<{
+    source: DataGridDataSource<Row> | undefined;
     result: DataGridDataSourceResult<Row> | null;
     loading: boolean;
     error: string | null;
-  }>({ key: null, result: null, loading: source !== undefined, error: null });
-  const cache = useRef(new Map<string, DataGridDataSourceResult<Row>>());
-  const controller = useRef<AbortController | null>(null);
+  }>({ source, result: null, loading: source !== undefined, error: null });
+  const cache = useRef({ source, answers: new Map<string, DataGridDataSourceResult<Row>>() });
   const [attempt, setAttempt] = useState(0);
   const key = source ? serializeQuery(query) : null;
 
   useEffect(() => {
     if (!source || key === null) return;
-    const cached = cache.current.get(key);
+    if (cache.current.source !== source) cache.current = { source, answers: new Map() };
+
+    const answers = cache.current.answers;
+    const cached = answers.get(key);
     if (cached) {
-      setState({ key, result: cached, loading: false, error: null });
+      setHeld({ source, result: cached, loading: false, error: null });
       return;
     }
-    controller.current?.abort();
+
     const own = new AbortController();
-    controller.current = own;
-    setState((current) => ({ ...current, loading: true, error: null }));
+    setHeld((current) => ({
+      source,
+      result: current.source === source ? current.result : null,
+      loading: true,
+      error: null,
+    }));
     source.getRows(query, { signal: own.signal }).then(
       (result) => {
         if (own.signal.aborted) return;
         const size = source.cacheSize ?? DEFAULT_CACHE_SIZE;
         if (size > 0) {
-          cache.current.set(key, result);
-          while (cache.current.size > size) {
-            const oldest = cache.current.keys().next().value;
+          answers.set(key, result);
+          while (answers.size > size) {
+            const oldest = answers.keys().next().value;
             if (oldest === undefined) break;
-            cache.current.delete(oldest);
+            answers.delete(oldest);
           }
         }
-        setState({ key, result, loading: false, error: null });
+        setHeld({ source, result, loading: false, error: null });
       },
       (reason: unknown) => {
         if (own.signal.aborted) return;
         const message = reason instanceof Error ? reason.message : String(reason);
-        setState((current) => ({ ...current, loading: false, error: message }));
+        setHeld((current) => ({ ...current, loading: false, error: message }));
       },
     );
+
     return () => own.abort();
   }, [source, key, attempt]);
 
+  /* The render that brings another source already draws none of the rows before it. */
+  const state =
+    held.source === source ? held : { result: null, loading: source !== undefined, error: null };
+
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
   const reload = useCallback(() => {
-    cache.current.clear();
+    cache.current.answers.clear();
     setAttempt((count) => count + 1);
   }, []);
 

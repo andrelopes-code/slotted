@@ -1604,7 +1604,7 @@ describe('SlDataGrid with a data source', () => {
         aria-label="Shipments"
         rowKey="id"
         [columns]="columns"
-        [dataSource]="source"
+        [dataSource]="source()"
         [(query)]="query"
       />
     `,
@@ -1613,7 +1613,9 @@ describe('SlDataGrid with a data source', () => {
     readonly grid = viewChild.required(SlDataGrid);
     readonly columns = COLUMNS;
     readonly query = signal<GridQuery>(emptyQuery({ index: 0, size: 2 }));
-    source: DataGridDataSource<Shipment> = { getRows: () => Promise.resolve({ rows: [] }) };
+    readonly source = signal<DataGridDataSource<Shipment>>({
+      getRows: () => Promise.resolve({ rows: [] }),
+    });
   }
 
   const settle = async (fixture: { detectChanges(): void }) => {
@@ -1632,7 +1634,7 @@ describe('SlDataGrid with a data source', () => {
     }));
     await TestBed.configureTestingModule({ imports: [SourcedHost] }).compileComponents();
     const fixture = TestBed.createComponent(SourcedHost);
-    fixture.componentInstance.source = shipments;
+    fixture.componentInstance.source.set(shipments);
     fixture.detectChanges();
     const root = fixture.nativeElement.querySelector('[role="grid"]') as HTMLElement;
     const bodyKeys = () =>
@@ -1657,6 +1659,62 @@ describe('SlDataGrid with a data source', () => {
     expect(shipments.calls).toHaveLength(2);
   });
 
+  it('drops the rows of the source before when another one takes its place', async () => {
+    const first = source(() => ({ rows: [ROWS[0]!, ROWS[1]!], total: 2 }));
+    const second = source(() => ({ rows: [ROWS[2]!], total: 1 }));
+    await TestBed.configureTestingModule({ imports: [SourcedHost] }).compileComponents();
+    const fixture = TestBed.createComponent(SourcedHost);
+    const rows = () =>
+      [
+        ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+          '[data-part="body"] > [data-part="row"]',
+        ),
+      ].map((row) => row.dataset['row']);
+    fixture.componentInstance.source.set(first);
+    fixture.detectChanges();
+    await settle(fixture);
+    expect(rows()).toEqual(['S1', 'S2']);
+
+    fixture.componentInstance.source.set(second);
+    fixture.detectChanges();
+    expect(rows()).toEqual([]);
+
+    await settle(fixture);
+    expect(rows()).toEqual(['S3']);
+  });
+
+  it('aborts the page in flight when the reader goes back to one that was kept', async () => {
+    const answers: (() => void)[] = [];
+    const signals: AbortSignal[] = [];
+    await TestBed.configureTestingModule({ imports: [SourcedHost] }).compileComponents();
+    const fixture = TestBed.createComponent(SourcedHost);
+    fixture.componentInstance.source.set({
+      getRows: (query, { signal }) => {
+        signals.push(signal);
+        const page = query.page && 'index' in query.page ? query.page.index : 0;
+        return new Promise((resolve) =>
+          answers.push(() => resolve({ rows: [ROWS[page]!], total: 4 })),
+        );
+      },
+    });
+    fixture.detectChanges();
+    answers[0]!();
+    await settle(fixture);
+
+    fixture.componentInstance.query.update((query) => withPageIndex(query, 1).query);
+    fixture.detectChanges();
+    fixture.componentInstance.query.update((query) => withPageIndex(query, 0).query);
+    fixture.detectChanges();
+    answers[1]!();
+    await settle(fixture);
+
+    const row = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '[data-part="body"] > [data-part="row"]',
+    );
+    expect(signals[1]?.aborted).toBe(true);
+    expect(row?.dataset['row']).toBe('S1');
+  });
+
   it('draws the error the source threw, retries from it, and reloads past the cache', async () => {
     let failing = true;
     const shipments = source(() =>
@@ -1664,7 +1722,7 @@ describe('SlDataGrid with a data source', () => {
     );
     await TestBed.configureTestingModule({ imports: [SourcedHost] }).compileComponents();
     const fixture = TestBed.createComponent(SourcedHost);
-    fixture.componentInstance.source = shipments;
+    fixture.componentInstance.source.set(shipments);
     fixture.detectChanges();
     await settle(fixture);
     const root = fixture.nativeElement.querySelector('[role="grid"]') as HTMLElement;

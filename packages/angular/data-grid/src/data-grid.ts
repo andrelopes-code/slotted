@@ -3746,6 +3746,7 @@ export class SlDataGrid<Row = unknown> implements ControlValueAccessor {
 
   /* ── The data source ───────────────────────────────────────────────── */
   private readonly sourceCache = new Map<string, DataGridDataSourceResult<Row>>();
+  private cachedSource: DataGridDataSource<Row> | null = null;
   private sourceController: AbortController | null = null;
   private readonly sourceAttempt = signal(0);
   /** The same query again, after a failure; with a source, else `retry` is emitted. */
@@ -3759,13 +3760,19 @@ export class SlDataGrid<Row = unknown> implements ControlValueAccessor {
     this.sourceAttempt.update((count) => count + 1);
   }
   private fetchFromSource(source: DataGridDataSource<Row>, query: GridQuery) {
+    this.sourceController?.abort();
+    /* Another object is another set of rows: nothing of the one before stays. */
+    if (this.cachedSource !== source) {
+      this.cachedSource = source;
+      this.sourceCache.clear();
+      this.sourced.set({ result: null, loading: true, error: null });
+    }
     const key = serializeQuery(query);
     const cached = this.sourceCache.get(key);
     if (cached) {
       this.sourced.set({ result: cached, loading: false, error: null });
       return;
     }
-    this.sourceController?.abort();
     const own = new AbortController();
     this.sourceController = own;
     this.sourced.update((current) => ({ ...current, loading: true, error: null }));

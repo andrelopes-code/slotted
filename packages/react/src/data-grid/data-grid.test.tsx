@@ -1413,6 +1413,18 @@ describe('DataGrid, the rest', () => {
       expect(shipments.getRows).toHaveBeenCalledTimes(2);
     });
 
+    it('drops the rows of the source before when another one takes its place', async () => {
+      const first = source(() => ({ rows: [ROWS[0]!, ROWS[1]!], total: 2 }));
+      const second = source(() => ({ rows: [ROWS[2]!], total: 1 }));
+      const { rerender } = render(<Shipments dataSource={first} rows={undefined} />);
+      await waitFor(() => expect(bodyKeys()).toEqual(['S1', 'S2']));
+
+      rerender(<Shipments dataSource={second} rows={undefined} />);
+      expect(bodyKeys()).toEqual([]);
+      await waitFor(() => expect(bodyKeys()).toEqual(['S3']));
+      expect(second.getRows).toHaveBeenCalledOnce();
+    });
+
     it('aborts the request a newer query replaces', async () => {
       const shipments = source(() => ({ rows: [ROWS[0]!], total: 1 }), 50);
       function Sourced() {
