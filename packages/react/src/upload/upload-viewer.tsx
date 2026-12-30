@@ -1,6 +1,6 @@
 import type { FamilyTranslator, UploadMessages } from '@slotted/core/i18n';
 import { createPortalRoot } from '@slotted/core/portal';
-import { isViewable } from '@slotted/core/upload';
+import { isViewable, opensInTab, viewerStage } from '@slotted/core/upload';
 import type { FileKind, UploadFile } from '@slotted/core/upload';
 import { useEffect, useState } from 'react';
 
@@ -174,7 +174,7 @@ export function UploadViewer({
                 </span>
               </div>
               <span data-part="viewerActions" data-part-vieweractions="">
-                {url === undefined ? null : (
+                {url === undefined || !opensInTab(current) ? null : (
                   <button
                     aria-label={t('viewerExternal')}
                     data-part="viewerExternal"
@@ -250,15 +250,15 @@ function UploadStage({
   t: FamilyTranslator<UploadMessages>;
   url: string | undefined;
 }) {
-  const type = current.type.split(';')[0] ?? '';
+  const stage = viewerStage(current);
 
-  if (url !== undefined && type.startsWith('image/')) {
+  if (url !== undefined && stage === 'image') {
     return <img alt={current.name} src={url} />;
   }
-  if (url !== undefined && type.startsWith('video/')) {
+  if (url !== undefined && stage === 'video') {
     return <video controls src={url} />;
   }
-  if (url !== undefined && type.startsWith('audio/')) {
+  if (url !== undefined && stage === 'audio') {
     return <audio controls src={url} />;
   }
   /*
@@ -276,10 +276,10 @@ function UploadStage({
    * way. Text keeps the sandbox, with neither `allow-scripts` nor
    * `allow-same-origin`, because an object URL inherits this document's origin.
    */
-  if (url !== undefined && type === 'application/pdf') {
+  if (url !== undefined && stage === 'pdf') {
     return <iframe src={url} title={current.name} />;
   }
-  if (url !== undefined && type.startsWith('text/')) {
+  if (url !== undefined && stage === 'text') {
     return <iframe sandbox="" src={url} title={current.name} />;
   }
 

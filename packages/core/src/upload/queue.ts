@@ -55,6 +55,13 @@ export interface UploadRunner {
   cancel(key: string): void;
   /** Aborts the run and forgets the file. */
   remove(key: string): void;
+  /**
+   * Takes new options for what starts next. What runs keeps the adapter it was
+   * sent with: an application that renders again has not cancelled an upload.
+   */
+  update(options: UploadRunnerOptions): void;
+  /** Stops every file whose key is not named: what left the list is not sent. */
+  retain(keys: Iterable<string>): void;
   /** Whether the running adapter says it honors the pause handshake. */
   readonly pausable: boolean;
   /** Aborts everything. Called when the family goes away. */
@@ -75,15 +82,9 @@ interface Task {
 }
 
 /** Runs a queue of uploads: a few at a time, with retries and a check for ones that stall. */
-export function createUploadRunner({
-  adapter,
-  concurrency = 3,
-  retries = 0,
-  retryDelay = 1000,
-  stallAfter = 10000,
-  onPatch,
-}: UploadRunnerOptions): UploadRunner {
-  const resolved = toAdapter(adapter);
+export function createUploadRunner(initial: UploadRunnerOptions): UploadRunner {
+  let options = initial;
+  const onPatch: UploadRunnerOptions['onPatch'] = (key, patch) => options.onPatch(key, patch);
   const tasks = new Map<string, Task>();
   const waiting: string[] = [];
   let destroyed = false;
@@ -95,9 +96,12 @@ export function createUploadRunner({
     task.retryTimer = null;
   }
 
+  /** Stops the run of a file and drops it; a run that settles afterwards says nothing. */
   function forget(key: string) {
     const task = tasks.get(key);
     if (task !== undefined) {
+      task.running = false;
+      task.controller.abort();
       clearTimers(task);
       task.release?.();
       tasks.delete(key);
@@ -112,7 +116,7 @@ export function createUploadRunner({
 
   function pump() {
     if (destroyed) return;
-    while (running() < concurrency && waiting.length > 0) {
+    while (running() < (options.concurrency ?? 3) && waiting.length > 0) {
       const key = waiting.shift();
       if (key === undefined) return;
       const task = tasks.get(key);
@@ -125,7 +129,7 @@ export function createUploadRunner({
     if (task.stallTimer !== null) clearTimeout(task.stallTimer);
     task.stallTimer = setTimeout(() => {
       if (task.running && !task.paused) onPatch(task.key, { status: 'stalled' });
-    }, stallAfter);
+    }, options.stallAfter ?? 10000);
   }
 
   async function run(task: Task) {
@@ -165,19 +169,19 @@ export function createUploadRunner({
     };
 
     try {
-      const response = await resolved.send(task.file, context);
-      if (!tasks.has(task.key)) return;
+      const response = await toAdapter(options.adapter).send(task.file, context);
+      if (tasks.get(task.key) !== task) return;
       clearTimers(task);
       task.running = false;
       onPatch(task.key, { status: 'success', loaded: task.file.size, response });
     } catch (error) {
-      if (!tasks.has(task.key)) return;
+      if (tasks.get(task.key) !== task) return;
       clearTimers(task);
       task.running = false;
 
       if (task.controller.signal.aborted) {
         onPatch(task.key, { status: 'canceled' });
-      } else if (task.attempts <= retries) {
+      } else if (task.attempts <= (options.retries ?? 0)) {
         /*
          * Backoff doubles per attempt. The row stays `queued` while it waits,
          * because it is waiting for a slot in time rather than in the queue and
@@ -188,9 +192,9 @@ export function createUploadRunner({
         task.retryTimer = setTimeout(
           () => {
             task.retryTimer = null;
-            if (tasks.has(task.key)) void run(task);
+            if (tasks.get(task.key) === task) void run(task);
           },
-          retryDelay * 2 ** (task.attempts - 1),
+          (options.retryDelay ?? 1000) * 2 ** (task.attempts - 1),
         );
         return;
       } else {
@@ -221,7 +225,20 @@ export function createUploadRunner({
   }
 
   return {
-    pausable: resolved.pausable === true,
+    get pausable() {
+      return toAdapter(options.adapter).pausable === true;
+    },
+
+    update(next) {
+      options = next;
+      pump();
+    },
+
+    retain(keys) {
+      const live = new Set(keys);
+      for (const key of [...tasks.keys()]) if (!live.has(key)) forget(key);
+      pump();
+    },
 
     enqueue: admit,
     start: admit,
@@ -245,34 +262,21 @@ export function createUploadRunner({
     },
 
     cancel(key) {
-      const task = tasks.get(key);
-      if (task === undefined) return;
-      clearTimers(task);
-      task.release?.();
-      task.running = false;
-      task.controller.abort();
+      if (!tasks.has(key)) return;
       forget(key);
       onPatch(key, { status: 'canceled' });
       pump();
     },
 
     remove(key) {
-      const task = tasks.get(key);
-      if (task === undefined) return;
-      task.controller.abort();
+      if (!tasks.has(key)) return;
       forget(key);
       pump();
     },
 
     destroy() {
       destroyed = true;
-      for (const task of [...tasks.values()]) {
-        task.controller.abort();
-        clearTimers(task);
-        task.release?.();
-      }
-      tasks.clear();
-      waiting.length = 0;
+      for (const key of [...tasks.keys()]) forget(key);
     },
   };
 }

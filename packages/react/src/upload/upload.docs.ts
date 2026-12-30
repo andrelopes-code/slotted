@@ -245,7 +245,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button',
     required: false,
     purpose:
-      'Opens the file in a new tab, for a reader who wants the browser’s own full window — which is where a PDF is best read.',
+      'Opens the file in a new tab, for a reader who wants the browser’s own full window — which is where a PDF is best read. An HTML, an XML or an SVG file has no such button: opened there, it would run its script with the application’s origin.',
   },
   {
     part: 'viewerClose',

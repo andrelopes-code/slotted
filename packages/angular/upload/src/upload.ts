@@ -16,6 +16,7 @@ import type {
   UploadPatch,
   UploadRejectionReason,
   UploadRunner,
+  UploadRunnerOptions,
 } from '@slotted/core/upload';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
@@ -240,7 +241,7 @@ import { KIND_GLYPH, SlUploadViewer } from './upload-viewer';
     <ng-content />
 
     <div
-      (viewingRequest)="setViewing($event.key, $event.reason, $event.source)"
+      (viewingChangeRequest)="setViewing($event.key, $event.reason, $event.source)"
       [files]="files()"
       [locale]="resolvedLocale()"
       [messages]="messages()"
@@ -299,7 +300,7 @@ export class SlUpload implements ControlValueAccessor, Validator {
   readonly viewing = model<string | null>(null);
 
   readonly filesChange2 = output<ChangeRequest<readonly UploadFile[]>>({ alias: 'filesRequest' });
-  readonly viewingRequest = output<ChangeRequest<string | null>>();
+  readonly viewingChangeRequest = output<ChangeRequest<string | null>>();
   readonly reject = output<readonly UploadFile[]>();
 
   readonly accept = input<string | undefined>(undefined);
@@ -476,27 +477,38 @@ export class SlUpload implements ControlValueAccessor, Validator {
   constructor() {
     this.field?.carry('control', this.writtenId);
 
-    /* The runner is rebuilt when the adapter or its policy changes, and torn
-       down with the component: an aborted transfer is what a page navigating
-       away owes the reader. */
-    effect((onCleanup) => {
+    /*
+     * One runner for as long as there is an adapter: a new adapter or policy is
+     * for what starts next, and what runs is not cancelled by it. It is torn down
+     * with the component: an aborted transfer is what a page navigating away owes
+     * the reader.
+     */
+    effect(() => {
       const adapter = this.adapter() ?? this.defaults.adapter;
       if (adapter === undefined) {
+        this.runner?.destroy();
         this.runner = null;
         this.pausable.set(false);
         return;
       }
-      const runner = createUploadRunner({
+
+      const options: UploadRunnerOptions = {
         adapter,
         concurrency: this.concurrency() ?? this.defaults.concurrency,
         retries: this.retries() ?? this.defaults.retries,
         retryDelay: this.retryDelay() ?? this.defaults.retryDelay,
         stallAfter: this.stallAfter() ?? this.defaults.stallAfter,
         onPatch: (key, patch) => this.patch(key, patch),
-      });
-      this.runner = runner;
-      this.pausable.set(runner.pausable);
-      onCleanup(() => runner.destroy());
+      };
+      const runner = this.runner;
+      if (runner === null) this.runner = createUploadRunner(options);
+      else untracked(() => runner.update(options));
+      this.pausable.set(this.runner?.pausable === true);
+    });
+
+    effect(() => {
+      const keys = this.files().map((file) => file.key);
+      untracked(() => this.runner?.retain(keys));
     });
 
     /*
@@ -987,7 +999,7 @@ export class SlUpload implements ControlValueAccessor, Validator {
     const state = createControllable<string | null>({
       controlled: undefined,
       initial: this.viewing(),
-      onRequest: (change) => this.viewingRequest.emit(change),
+      onRequest: (change) => this.viewingChangeRequest.emit(change),
     });
     state.request(key, reason as ChangeReason, source);
     this.viewing.set(key);

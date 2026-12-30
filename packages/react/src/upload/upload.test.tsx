@@ -1,7 +1,7 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { getLiveAnnouncer } from '@slotted/core/live-announcer';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/upload/contract.json';
@@ -227,6 +227,79 @@ describe('Upload', () => {
       expect(send).toHaveBeenCalledOnce();
     });
 
+    it('keeps a transfer running while the application holds the list and renders again', async () => {
+      const signals: AbortSignal[] = [];
+      let finish: () => void = () => undefined;
+
+      function Page() {
+        const [files, setFiles] = useState<readonly UploadFile[]>([]);
+
+        return (
+          <Upload
+            adapter={(_, { signal, progress }) => {
+              signals.push(signal);
+              progress(10);
+              return new Promise<void>((resolve) => (finish = resolve));
+            }}
+            files={files}
+            multiple
+            onFilesChange={(next) => setFiles(next)}
+          />
+        );
+      }
+
+      const { rerender } = render(<Page />);
+      choose([makeFile('a.png', { type: 'image/png' })]);
+      await waitFor(() => expect(part('item')).toHaveAttribute('data-status', 'uploading'));
+      rerender(<Page />);
+
+      expect(signals.map((signal) => signal.aborted)).toEqual([false]);
+      finish();
+      await waitFor(() => expect(part('item')).toHaveAttribute('data-status', 'success'));
+    });
+
+    it('stops the transfer of the file a single upload replaces', async () => {
+      const signals = new Map<string, AbortSignal>();
+      render(
+        <Upload
+          adapter={(file, { signal }) => {
+            signals.set(file.name, signal);
+            return new Promise(() => undefined);
+          }}
+        />,
+      );
+
+      choose([makeFile('a.png', { type: 'image/png' })]);
+      await waitFor(() => expect(signals.has('a.png')).toBe(true));
+      choose([makeFile('b.png', { type: 'image/png' })]);
+      await waitFor(() => expect(signals.has('b.png')).toBe(true));
+
+      expect(signals.get('a.png')?.aborted).toBe(true);
+      expect(signals.get('b.png')?.aborted).toBe(false);
+    });
+
+    it('removes a refused duplicate and leaves the file it repeats', async () => {
+      const signals: AbortSignal[] = [];
+      render(
+        <Upload
+          adapter={(_, { signal }) => {
+            signals.push(signal);
+            return new Promise(() => undefined);
+          }}
+          multiple
+        />,
+      );
+      choose([makeFile('a.png', { type: 'image/png' })]);
+      await waitFor(() => expect(signals).toHaveLength(1));
+      choose([makeFile('a.png', { type: 'image/png' })]);
+      await waitFor(() => expect(parts('item')).toHaveLength(2));
+
+      fireEvent.click(parts('item')[1]?.querySelector('[data-part="remove"]') as HTMLElement);
+
+      expect(parts('item').map((item) => item.getAttribute('data-status'))).toEqual(['uploading']);
+      expect(signals[0]?.aborted).toBe(false);
+    });
+
     it('leaves a file waiting when the reader starts it themselves', async () => {
       render(<Upload adapter={async () => undefined} autoUpload={false} />);
       choose([makeFile('a.png', { type: 'image/png' })]);
@@ -388,6 +461,41 @@ describe('Upload', () => {
     ).not.toBeNull();
     fireEvent.click(document.querySelector('[data-part="viewerClose"]') as HTMLElement);
     await waitFor(() => expect(document.querySelector('[data-part="viewer"]')).toBeNull());
+  });
+
+  /**
+   * An object URL inherits the origin of the page: an HTML or an SVG file opened
+   * in a tab reads the storage and the session of the application.
+   */
+  it('opens in a tab only a file whose document runs no script', async () => {
+    render(<Upload multiple />);
+    choose([
+      makeFile('a.png', { type: 'image/png' }),
+      makeFile('b.html', { type: 'text/html' }),
+      makeFile('c.svg', { type: 'image/svg+xml' }),
+    ]);
+
+    fireEvent.click(parts('filename')[0] as HTMLElement);
+    await waitFor(() => expect(document.querySelector('[data-part="viewer"]')).not.toBeNull());
+    const external = () => document.querySelector('[data-part="viewerExternal"]');
+    expect(external()).not.toBeNull();
+
+    for (const name of ['b.html', 'c.svg']) {
+      fireEvent.keyDown(document, { key: 'ArrowRight' });
+      expect(document.querySelector('[data-part="viewerTitle"]')).toHaveTextContent(name);
+      expect(external(), name).toBeNull();
+    }
+  });
+
+  /** A browser reads the last of two types, so this one would run as HTML in the page. */
+  it('frames no file whose type names two', async () => {
+    render(<Upload multiple />);
+    choose([
+      makeFile('a.pdf', { type: 'application/pdf' }),
+      makeFile('b.pdf', { type: 'application/pdf;,text/html' }),
+    ]);
+
+    expect(parts('filename').map((name) => name.tagName)).toEqual(['BUTTON', 'SPAN']);
   });
 
   /** A browser draws neither a spreadsheet nor an archive. */

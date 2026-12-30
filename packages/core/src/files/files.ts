@@ -15,14 +15,11 @@
  * is usable against anything that reports a name and a type.
  */
 
+import { mediaType } from './media-type';
+
 export interface AcceptableFile {
   name: string;
   type: string;
-}
-
-/** The media type without the parameters it may carry, folded to lower case. */
-function mediaType(type: string) {
-  return (type.split(';')[0] ?? '').trim().toLowerCase();
 }
 
 function matchesToken(file: AcceptableFile, token: string) {

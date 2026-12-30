@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatBytes, formatDuration } from './format';
-import { fileKind, isViewable, splitName } from './kinds';
+import { fileKind, isViewable, opensInTab, splitName, viewerStage } from './kinds';
 import { createUploadRunner } from './queue';
 import { fileKey, selectFiles } from './selection';
 import { estimateRemaining, uploadSummary } from './summary';
 import { filesOf, isPending, toAdapter } from './types';
+import { createXhrUpload } from './xhr';
 import type { UploadFile, UploadPatch } from './index';
 
 function makeFile(name: string, { size = 100, type = '', lastModified = 1 } = {}): File {
@@ -43,6 +44,30 @@ describe('fileKind', () => {
   });
 });
 
+describe('opensInTab', () => {
+  it('answers yes for a type whose document runs no script', () => {
+    for (const type of ['application/pdf', 'image/png', 'video/mp4', 'audio/mpeg', 'text/plain']) {
+      expect(opensInTab({ type }), type).toBe(true);
+    }
+  });
+
+  it('answers no for a document that would run its script in the origin of the application', () => {
+    for (const type of [
+      'text/html',
+      'TEXT/HTML; charset=utf-8',
+      'image/svg+xml',
+      'text/xml',
+      'application/xhtml+xml',
+      'application/pdf;,text/html',
+      'text/plain;,text/html',
+      'image/png,text/html',
+      '',
+    ]) {
+      expect(opensInTab({ type }), type).toBe(false);
+    }
+  });
+});
+
 describe('isViewable', () => {
   it('names the five the browser renders on its own', () => {
     for (const type of ['image/png', 'application/pdf', 'text/plain', 'video/mp4', 'audio/mpeg']) {
@@ -55,6 +80,26 @@ describe('isViewable', () => {
     expect(isViewable({ type: 'application/vnd.ms-excel' })).toBe(false);
     expect(isViewable({ type: 'application/zip' })).toBe(false);
     expect(isViewable({ type: '' })).toBe(false);
+  });
+});
+
+describe('viewerStage', () => {
+  it('names what the viewer draws the file in, parameters and case ignored', () => {
+    expect(viewerStage({ type: 'Image/PNG' })).toBe('image');
+    expect(viewerStage({ type: 'application/pdf ; version=1.7' })).toBe('pdf');
+    expect(viewerStage({ type: 'text/html; charset=utf-8' })).toBe('text');
+    expect(viewerStage({ type: 'application/zip' })).toBeNull();
+  });
+
+  /* A browser reads the last of two types: the first would frame an HTML document as a PDF. */
+  it('draws nothing of a file whose type names two', () => {
+    for (const type of [
+      'application/pdf;,text/html',
+      'text/plain;,text/html',
+      'image/png,text/html',
+    ]) {
+      expect(viewerStage({ type }), type).toBeNull();
+    }
   });
 });
 
@@ -133,6 +178,29 @@ describe('selectFiles', () => {
     const folder = makeFile('invoices', { size: 0 });
     expect(selectFiles([folder], [], {}).files[0]?.reason).toBe('directory');
     expect(selectFiles([folder], [], { directory: true }).files[0]?.status).toBe('ready');
+  });
+
+  describe('the key of a row', () => {
+    it('is its own for a refused file, and leaves the plain one to the file that is taken', () => {
+      const rules = { maxSize: 50, multiple: true };
+      const big = makeFile('a.png');
+      const first = selectFiles([big, big], [], rules);
+      expect(new Set(first.files.map((file) => file.key)).size).toBe(2);
+
+      const taken = selectFiles([big], first.files, { multiple: true });
+      const again = selectFiles([big], taken.files, { multiple: true });
+      expect(again.rejected.map((file) => file.reason)).toEqual(['duplicate']);
+      expect(new Set(again.files.map((file) => file.key)).size).toBe(4);
+    });
+
+    it('is free after a row between two copies was removed', () => {
+      const file = makeFile('a.png');
+      const rules = { multiple: true, duplicates: 'allow' } as const;
+      const three = selectFiles([file, file, file], [], rules).files;
+      const next = selectFiles([file], [three[0]!, three[2]!], rules).files;
+
+      expect(new Set(next.map((entry) => entry.key)).size).toBe(3);
+    });
   });
 
   describe('duplicates', () => {
@@ -521,5 +589,92 @@ describe('createUploadRunner', () => {
     runner.destroy();
 
     expect(seen?.aborted).toBe(true);
+  });
+
+  it('keeps the answer of a stopped run away from the run that replaced it', async () => {
+    const settle: Array<(way: 'resolve' | 'reject') => void> = [];
+    const runner = createUploadRunner({
+      adapter: () =>
+        new Promise((resolve, reject) => {
+          settle.push((way) => (way === 'resolve' ? resolve('late') : reject(new Error('late'))));
+        }),
+      onPatch,
+    });
+
+    runner.enqueue('a', makeFile('a.png'));
+    runner.cancel('a');
+    runner.start('a', makeFile('a.png'));
+    settle[0]?.('reject');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(statuses('a')).toEqual(['queued', 'uploading', 'canceled', 'queued', 'uploading']);
+    settle[1]?.('resolve');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(statuses('a').at(-1)).toBe('success');
+    runner.destroy();
+  });
+
+  it('takes new options without stopping what runs, and stops what left the list', async () => {
+    const signals = new Map<string, AbortSignal>();
+    const adapter = (file: File, { signal }: { signal: AbortSignal }) => {
+      signals.set(file.name, signal);
+      return new Promise(() => undefined);
+    };
+    const runner = createUploadRunner({ adapter, concurrency: 1, onPatch });
+
+    runner.enqueue('a', makeFile('a.png'));
+    runner.enqueue('b', makeFile('b.png'));
+    runner.enqueue('c', makeFile('c.png'));
+    expect([...signals.keys()]).toEqual(['a.png']);
+
+    runner.update({ adapter: { send: adapter, pausable: true }, concurrency: 2, onPatch });
+    expect([...signals.keys()]).toEqual(['a.png', 'b.png']);
+    expect(runner.pausable).toBe(true);
+    expect(signals.get('a.png')?.aborted).toBe(false);
+
+    runner.retain(['b', 'c']);
+    expect(signals.get('a.png')?.aborted).toBe(true);
+    expect([...signals.keys()]).toEqual(['a.png', 'b.png', 'c.png']);
+    runner.destroy();
+  });
+
+  it('stops a run that is started again before it ended', () => {
+    const signals: AbortSignal[] = [];
+    const runner = createUploadRunner({
+      adapter: (_, { signal }) => {
+        signals.push(signal);
+        return new Promise(() => undefined);
+      },
+      onPatch,
+    });
+
+    runner.enqueue('a', makeFile('a.png'));
+    runner.start('a', makeFile('a.png'));
+
+    expect(signals.map((signal) => signal.aborted)).toEqual([true, false]);
+    runner.destroy();
+  });
+});
+
+describe('createXhrUpload', () => {
+  it('sends nothing when the reader cancels while the address is being asked for', async () => {
+    const send = vi.spyOn(XMLHttpRequest.prototype, 'send').mockImplementation(() => undefined);
+    const controller = new AbortController();
+    const adapter = createXhrUpload({
+      url: async () => {
+        controller.abort();
+        return 'https://upload.test/signed';
+      },
+    });
+
+    await expect(
+      toAdapter(adapter).send(makeFile('a.png'), {
+        signal: controller.signal,
+        progress: () => undefined,
+        whenResumed: () => Promise.resolve(),
+      }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(send).not.toHaveBeenCalled();
+    send.mockRestore();
   });
 });

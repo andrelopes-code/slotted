@@ -73,6 +73,7 @@ export function createXhrUpload(options: XhrUploadOptions): UploadAdapter {
 
     async send(file: File, context: UploadContext): Promise<unknown> {
       const url = typeof options.url === 'function' ? await options.url(file) : options.url;
+      context.signal.throwIfAborted();
       const headers = typeof options.headers === 'function' ? options.headers() : options.headers;
       const extra = typeof options.data === 'function' ? options.data(file) : options.data;
 

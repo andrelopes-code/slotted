@@ -247,7 +247,7 @@ const anatomy: AnatomyRow[] = [
     element: 'button',
     required: false,
     purpose:
-      'Opens the file in a new tab, for a reader who wants the browser’s own full window — which is where a PDF is best read.',
+      'Opens the file in a new tab, for a reader who wants the browser’s own full window — which is where a PDF is best read. An HTML, an XML or an SVG file has no such button: opened there, it would run its script with the application’s origin.',
   },
   {
     part: 'viewerClose',
@@ -610,7 +610,7 @@ const events: EventRow[] = [
     when: 'Before the selection moves, carrying the new value, the value it replaces, the reason — select, pointer, keyboard, remove, clear or programmatic — the originating event and cancel(). A two-way binding has one slot and can carry none of those.',
   },
   {
-    name: 'viewingChange, viewingRequest',
+    name: 'viewingChange, viewingChangeRequest',
     payload: 'string | null, ChangeRequest<string | null>',
     when: 'When the reader opens a file, moves to another, or closes the viewer. The reason says which: pointer, keyboard, escape, outsidePress, dismiss or programmatic.',
   },

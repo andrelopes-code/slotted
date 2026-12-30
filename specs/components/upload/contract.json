@@ -391,7 +391,7 @@
     "viewerExternal": {
       "element": "button",
       "purpose": "opens the file in a new tab, for a reader who wants the browser's own full window",
-      "presentWhen": "with the viewer"
+      "presentWhen": "with the viewer, for a PDF, an image, a video, an audio or a plain text file: an object URL has the origin of the page, so an HTML, an XML or an SVG file opened there would run its script inside the application"
     },
     "viewerClose": {
       "element": "button",

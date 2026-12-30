@@ -1,3 +1,5 @@
+import { mediaType } from '../files/media-type';
+
 import type { FileKind } from './types';
 
 /**
@@ -62,11 +64,6 @@ const BY_TYPE: ReadonlyArray<readonly [FileKind, (type: string) => boolean]> = [
   ],
 ];
 
-/** The media type without the parameters it may carry, folded to lower case. */
-function mediaType(type: string) {
-  return (type.split(';')[0] ?? '').trim().toLowerCase();
-}
-
 /** The kind of a file, from its media type or else its extension, to pick an icon. */
 export function fileKind(file: { name: string; type: string }): FileKind {
   const type = mediaType(file.type);
@@ -82,19 +79,44 @@ export function fileKind(file: { name: string; type: string }): FileKind {
   return 'other';
 }
 
+/** The five things the viewer renders on its own. */
+export type ViewerStage = 'image' | 'video' | 'audio' | 'pdf' | 'text';
+
+const STAGES = ['image', 'video', 'audio', 'text'] as const;
+
 /**
- * The five types the viewer renders on its own. Everything else gets the tile,
- * the sentence, and one press to the file.
+ * What the upload's viewer draws a file in, or `null` for a file it cannot
+ * draw, which gets the tile, the sentence, and one press to the file.
  *
  * A `.docx` is not here and cannot be: a browser does not draw one, and drawing
  * one needs a server or a megabyte of engine.
  */
-export function isViewable(file: { type: string }): boolean {
+export function viewerStage(file: { type: string }): ViewerStage | null {
   const type = mediaType(file.type);
+  if (type === 'application/pdf') return 'pdf';
+
+  return STAGES.find((stage) => type.startsWith(`${stage}/`)) ?? null;
+}
+
+/** Whether the upload's viewer draws the file on its own. */
+export function isViewable(file: { type: string }): boolean {
+  return viewerStage(file) !== null;
+}
+
+/**
+ * Whether the file can open in a tab of its own. An object URL inherits the
+ * origin of the document that made it, so an HTML, an XML or an SVG file opened
+ * there runs its script inside the application. A type is named here because
+ * its document runs none.
+ */
+export function opensInTab(file: { type: string }): boolean {
+  const type = mediaType(file.type);
+  if (type.endsWith('xml')) return false;
+
   return (
     type === 'application/pdf' ||
+    type === 'text/plain' ||
     type.startsWith('image/') ||
-    type.startsWith('text/') ||
     type.startsWith('video/') ||
     type.startsWith('audio/')
   );

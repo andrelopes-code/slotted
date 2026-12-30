@@ -1,6 +1,6 @@
 import { SlDialog, SlDialogTitle } from '@slotted/angular/dialog';
 import type { DialogChangeRequest } from '@slotted/angular/dialog';
-import { formatBytes, isViewable } from '@slotted/core/upload';
+import { formatBytes, isViewable, opensInTab, viewerStage } from '@slotted/core/upload';
 import type { FileKind, UploadFile } from '@slotted/core/upload';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
@@ -106,7 +106,7 @@ export interface UploadViewingRequest {
               <span data-part="viewerMeta" data-part-viewermeta="">{{ metaText() }}</span>
             </div>
             <span data-part="viewerActions" data-part-vieweractions="">
-              @if (url()) {
+              @if (url() && opensInTab(file)) {
                 <button
                   (click)="openExternally()"
                   [attr.aria-label]="t('viewerExternal')"
@@ -202,7 +202,7 @@ export class SlUploadViewer {
   /** The family's size, restated on the layer: it is portalled out of the root. */
   readonly size = input<UploadSize>('md');
 
-  readonly viewingRequest = output<UploadViewingRequest>();
+  readonly viewingChangeRequest = output<UploadViewingRequest>();
 
   protected readonly kindGlyph = KIND_GLYPH;
   private readonly contextLocale = injectLocale();
@@ -241,31 +241,26 @@ export class SlUploadViewer {
     return url === undefined ? null : this.sanitizer.bypassSecurityTrustResourceUrl(url);
   });
 
+  /*
+   * A PDF is framed without `sandbox` and everything else with it, and the
+   * asymmetry is measured rather than assumed. Chrome's PDF viewer is blocked in
+   * a sandboxed frame — with `sandbox=""` and with `sandbox="allow-scripts"`
+   * alike, both photographed against a one-page document — so the sandbox that
+   * protects a dropped `text/html` file is also what made every PDF preview a
+   * grey box, which is how a reader met it.
+   *
+   * What makes the exception safe is the type: the object URL carries the file's
+   * own media type, Chrome dispatches `application/pdf` to the PDF viewer by
+   * that type and does not sniff HTML out of it — an HTML document served as
+   * `application/pdf` in an unsandboxed frame ran no script, measured the same
+   * way. Text keeps the sandbox, with neither `allow-scripts` nor
+   * `allow-same-origin`, because an object URL inherits this document's origin.
+   */
   readonly stage = computed(() => {
     const file = this.current();
     if (file === undefined || this.url() === undefined) return 'unsupported';
-    const type = file.type.split(';')[0] ?? '';
-    if (type.startsWith('image/')) return 'image';
-    if (type.startsWith('video/')) return 'video';
-    if (type.startsWith('audio/')) return 'audio';
-    /*
-     * A PDF is framed without `sandbox` and everything else with it, and the
-     * asymmetry is measured rather than assumed. Chrome's PDF viewer is blocked in
-     * a sandboxed frame — with `sandbox=""` and with `sandbox="allow-scripts"`
-     * alike, both photographed against a one-page document — so the sandbox that
-     * protects a dropped `text/html` file is also what made every PDF preview a
-     * grey box, which is how a reader met it.
-     *
-     * What makes the exception safe is the type: the object URL carries the file's
-     * own media type, Chrome dispatches `application/pdf` to the PDF viewer by
-     * that type and does not sniff HTML out of it — an HTML document served as
-     * `application/pdf` in an unsandboxed frame ran no script, measured the same
-     * way. Text keeps the sandbox, with neither `allow-scripts` nor
-     * `allow-same-origin`, because an object URL inherits this document's origin.
-     */
-    if (type === 'application/pdf') return 'pdf';
-    if (type.startsWith('text/')) return 'text';
-    return 'unsupported';
+
+    return viewerStage(file) ?? 'unsupported';
   });
 
   readonly metaText = computed(() => {
@@ -288,6 +283,8 @@ export class SlUploadViewer {
     const dot = name.lastIndexOf('.');
     return dot <= 0 ? this.t('noExtension') : name.slice(dot + 1).toUpperCase();
   });
+
+  protected readonly opensInTab = opensInTab;
 
   constructor() {
     /* A server has no document to listen on, and no reader at the keys. */
@@ -342,6 +339,6 @@ export class SlUploadViewer {
   }
 
   private emit(key: string | null, reason: UploadViewingReason, source: unknown) {
-    this.viewingRequest.emit({ key, reason, source });
+    this.viewingChangeRequest.emit({ key, reason, source });
   }
 }

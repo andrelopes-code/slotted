@@ -1,4 +1,5 @@
-export { fileKind, isViewable, splitName } from './kinds';
+export { fileKind, isViewable, opensInTab, splitName, viewerStage } from './kinds';
+export type { ViewerStage } from './kinds';
 export { fileKey, selectFiles } from './selection';
 export type { DuplicatePolicy, SelectionOutcome, SelectionRules } from './selection';
 export { formatBytes, formatDuration } from './format';

@@ -259,6 +259,44 @@ describe('SlUpload', () => {
   });
 
   describe('the transfer', () => {
+    /** An adapter that never settles, and the signal each file was sent with. */
+    function pending() {
+      const signals = new Map<string, AbortSignal>();
+      const adapter: UploadAdapterLike = (file, { signal }) => {
+        signals.set(file.name, signal);
+        return new Promise(() => undefined);
+      };
+
+      return { signals, adapter };
+    }
+
+    it('keeps a transfer running when the adapter is replaced', async () => {
+      const first = pending();
+      fixture.componentInstance.adapter.set(first.adapter);
+      fixture.detectChanges();
+      choose([makeFile('a.png', { type: 'image/png' })]);
+      await settle();
+
+      fixture.componentInstance.adapter.set(pending().adapter);
+      fixture.detectChanges();
+      await settle();
+
+      expect(first.signals.get('a.png')?.aborted).toBe(false);
+    });
+
+    it('stops the transfer of the file a single upload replaces', async () => {
+      const { signals, adapter } = pending();
+      fixture.componentInstance.adapter.set(adapter);
+      fixture.detectChanges();
+      choose([makeFile('a.png', { type: 'image/png' })]);
+      await settle();
+      choose([makeFile('b.png', { type: 'image/png' })]);
+      await settle();
+
+      expect(signals.get('a.png')?.aborted).toBe(true);
+      expect(signals.get('b.png')?.aborted).toBe(false);
+    });
+
     it('sends every accepted file and reports what the adapter resolved with', async () => {
       const send = vi.fn(async () => ({ id: 1 }));
       fixture.componentInstance.adapter.set(send);
@@ -392,6 +430,45 @@ describe('SlUpload', () => {
 
     const title = layerPart('viewerTitle') as HTMLElement;
     expect(panel?.getAttribute('aria-labelledby')).toBe(title.id);
+  });
+
+  /**
+   * An object URL inherits the origin of the page: an HTML or an SVG file opened
+   * in a tab reads the storage and the session of the application.
+   */
+  it('opens in a tab only a file whose document runs no script', async () => {
+    fixture.componentInstance.multiple.set(true);
+    fixture.detectChanges();
+    choose([
+      makeFile('a.png', { type: 'image/png' }),
+      makeFile('b.html', { type: 'text/html' }),
+      makeFile('c.svg', { type: 'image/svg+xml' }),
+    ]);
+    await settle();
+
+    (parts('filename')[0] as HTMLElement).click();
+    fixture.detectChanges();
+    expect(layerPart('viewerExternal')).not.toBeNull();
+
+    for (const name of ['b.html', 'c.svg']) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      fixture.detectChanges();
+      expect(layerPart('viewerTitle')?.textContent).toBe(name);
+      expect(layerPart('viewerExternal'), name).toBeNull();
+    }
+  });
+
+  /** A browser reads the last of two types, so this one would run as HTML in the page. */
+  it('frames no file whose type names two', async () => {
+    fixture.componentInstance.multiple.set(true);
+    fixture.detectChanges();
+    choose([
+      makeFile('a.pdf', { type: 'application/pdf' }),
+      makeFile('b.pdf', { type: 'application/pdf;,text/html' }),
+    ]);
+    await settle();
+
+    expect(parts('filename').map((name) => name.tagName)).toEqual(['BUTTON', 'SPAN']);
   });
 
   /** A browser draws neither a spreadsheet nor an archive. */

@@ -107,6 +107,18 @@ function firstFailure(
 }
 
 /**
+ * A key no row of the list holds: the file's own with a number after it. A
+ * refused file never takes the plain key, which is how the file that is taken
+ * later is known again.
+ */
+function freeKey(rows: readonly UploadFile[], key: string): string {
+  let count = rows.length;
+  while (rows.some((row) => row.key === `${key}#${count}`)) count += 1;
+
+  return `${key}#${count}`;
+}
+
+/**
  * The list after a selection, and what it refused.
  *
  * A multiple upload appends what it receives; a single upload replaces. That is
@@ -138,7 +150,7 @@ export function selectFiles(
 
     if (seen !== -1) {
       if (duplicates === 'reject') {
-        const entry = refused(file, key, 'duplicate');
+        const entry = refused(file, freeKey(kept, key), 'duplicate');
         kept.push(entry);
         rejected.push(entry);
         continue;
@@ -151,15 +163,16 @@ export function selectFiles(
 
     const failure = firstFailure(file, rules, alive().length, totalOf());
     if (failure !== null) {
-      /* `allow` still needs a key nothing else holds, or the list has two rows
-         the family cannot tell apart. */
-      const entry = refused(file, seen === -1 ? key : `${key}#${kept.length}`, failure);
+      const entry = refused(file, freeKey(kept, key), failure);
       kept.push(entry);
       rejected.push(entry);
       continue;
     }
 
-    kept.push(entryOf(file, seen === -1 ? key : `${key}#${kept.length}`, autoUploadReady));
+    /* `allow` still needs a key nothing else holds, or the list has two rows
+       the family cannot tell apart. */
+    const own = kept.some((entry) => entry.key === key) ? freeKey(kept, key) : key;
+    kept.push(entryOf(file, own, autoUploadReady));
   }
 
   return { files: kept, rejected };

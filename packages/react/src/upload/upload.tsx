@@ -11,9 +11,15 @@ import {
   isViewable,
   selectFiles,
   splitName,
+  toAdapter,
   uploadSummary,
 } from '@slotted/core/upload';
-import type { UploadFile, UploadPatch, UploadRunner } from '@slotted/core/upload';
+import type {
+  UploadFile,
+  UploadPatch,
+  UploadRunner,
+  UploadRunnerOptions,
+} from '@slotted/core/upload';
 import {
   useCallback,
   useEffect,
@@ -159,18 +165,22 @@ export function Upload({
   const listRef = useRef(current);
   listRef.current = current;
 
+  /* A transfer outlives the render that started it, so it reads the props of the last one. */
+  const latest = useRef({ files, onFilesChange });
+  latest.current = { files, onFilesChange };
+
   const request = useCallback(
     (next: readonly UploadFile[], reason: UploadFilesReason, source: unknown) => {
       const state = createControllable<readonly UploadFile[]>({
-        controlled: files,
+        controlled: latest.current.files,
         initial: listRef.current,
-        onRequest: (change) => onFilesChange?.(change.value, change),
+        onRequest: (change) => latest.current.onFilesChange?.(change.value, change),
         equals: (a, b) => a === b,
       });
       if (state.request(next, reason as ChangeReason, source)) setOwn(next);
       listRef.current = next;
     },
-    [files, onFilesChange],
+    [],
   );
 
   const patch = useCallback(
@@ -186,39 +196,41 @@ export function Upload({
   /* ── The transfer ──────────────────────────────────────────────────── */
 
   const runnerRef = useRef<UploadRunner | null>(null);
-  const [pausable, setPausable] = useState(false);
+  const latestOptions = useRef<UploadRunnerOptions | null>(null);
+  latestOptions.current =
+    adapter === undefined
+      ? null
+      : {
+          adapter,
+          concurrency: concurrencyProp ?? defaults.concurrency,
+          retries: retriesProp ?? defaults.retries,
+          retryDelay: retryDelayProp ?? defaults.retryDelay,
+          stallAfter: stallAfterProp ?? defaults.stallAfter,
+          onPatch: patch,
+        };
+  const pausable = adapter !== undefined && toAdapter(adapter).pausable === true;
+  const sends = adapter !== undefined;
+
   useEffect(() => {
-    if (adapter === undefined) {
-      runnerRef.current = null;
-      setPausable(false);
-      return;
-    }
-    const runner = createUploadRunner({
-      adapter,
-      concurrency: concurrencyProp ?? defaults.concurrency,
-      retries: retriesProp ?? defaults.retries,
-      retryDelay: retryDelayProp ?? defaults.retryDelay,
-      stallAfter: stallAfterProp ?? defaults.stallAfter,
-      onPatch: patch,
-    });
+    const options = latestOptions.current;
+    if (!sends || options === null) return;
+
+    const runner = createUploadRunner(options);
     runnerRef.current = runner;
-    setPausable(runner.pausable);
+
     return () => {
       runner.destroy();
       runnerRef.current = null;
     };
-  }, [
-    adapter,
-    concurrencyProp,
-    defaults.concurrency,
-    defaults.retries,
-    defaults.retryDelay,
-    defaults.stallAfter,
-    patch,
-    retriesProp,
-    retryDelayProp,
-    stallAfterProp,
-  ]);
+  }, [sends]);
+
+  useEffect(() => {
+    if (latestOptions.current !== null) runnerRef.current?.update(latestOptions.current);
+  });
+
+  useEffect(() => {
+    runnerRef.current?.retain(current.map((file) => file.key));
+  }, [current]);
 
   /* ── Object URLs ───────────────────────────────────────────────────── */
 
