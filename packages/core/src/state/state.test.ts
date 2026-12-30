@@ -87,6 +87,33 @@ describe('createControllable', () => {
     expect(seen).toEqual([true]);
   });
 
+  it('gives the value of a request nobody refused, after the request', () => {
+    const calls: string[] = [];
+    const options = {
+      initial: 'a',
+      onRequest: () => calls.push('request'),
+      onChange: (value: string) => calls.push(value),
+    };
+
+    createControllable(options).request('b', 'pointer');
+    createControllable({ ...options, controlled: 'a' }).request('c', 'pointer');
+
+    expect(calls).toEqual(['request', 'b', 'request', 'c']);
+  });
+
+  it('gives no value when the request is cancelled', () => {
+    const onChange = vi.fn();
+    const state = createControllable({
+      initial: 'a',
+      onRequest: (request) => request.cancel(),
+      onChange,
+    });
+
+    state.request('b', 'pointer');
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('says nothing when the value would not change', () => {
     const onRequest = vi.fn();
     const state = createControllable({ initial: 'a', onRequest });

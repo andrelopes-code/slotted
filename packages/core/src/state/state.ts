@@ -94,6 +94,8 @@ export interface ControllableOptions<T> {
   initial: T;
   /** Called before a request commits, and able to cancel it. */
   onRequest?: (request: ChangeRequest<T>) => void;
+  /** Called with the value of a request nobody refused, whoever owns the state. */
+  onChange?: (value: T) => void;
   /** Value equality. Defaults to `Object.is`, which suits primitives. */
   equals?: (a: T, b: T) => boolean;
 }
@@ -124,6 +126,7 @@ export function createControllable<T>({
   controlled,
   initial,
   onRequest,
+  onChange,
   equals = Object.is,
 }: ControllableOptions<T>): Controllable<T> {
   /**
@@ -159,10 +162,10 @@ export function createControllable<T>({
 
       onRequest?.(request);
       if (cancelled) return false;
-      if (isControlledMode) return false;
+      if (!isControlledMode) current = next;
+      onChange?.(next);
 
-      current = next;
-      return true;
+      return !isControlledMode;
     },
     sync(next) {
       if (!isControlledMode || next === undefined) return;
