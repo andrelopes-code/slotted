@@ -7,7 +7,7 @@ import { version } from '../../../../packages/react/package.json';
 import Bindings from '../home/Bindings.astro';
 import Base from '../layouts/Base.astro';
 import { familyTitle, specifiedFamilies } from '../lib/catalog';
-import { GITHUB_URL, NPM_URL, SITE_NAME, sitePath } from '../lib/site';
+import { DEMO_URL, GITHUB_URL, NPM_URL, SITE_NAME, sitePath } from '../lib/site';
 import '../styles/home.css';
 
 const description =
@@ -105,6 +105,12 @@ const documented = new Set((await getCollection('components')).map((entry) => en
           <dt>Source</dt>
           <dd>
             <a class="home-link" href={GITHUB_URL}>github.com/andrelopes-code/slotted</a>
+          </dd>
+        </div>
+        <div class="home-axis-row">
+          <dt>Demo</dt>
+          <dd>
+            <a class="home-link" href={DEMO_URL}>equori.andrelops.com.br</a>
           </dd>
         </div>
         <div class="home-axis-row">

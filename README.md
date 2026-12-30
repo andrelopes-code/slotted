@@ -23,6 +23,10 @@ The packages are a `0.x` public beta on npm. The public API changes between beta
 
 Each release publishes the three sites from the released commit.
 
+## Demo
+
+[Equori](https://equori.andrelops.com.br/) is a public React application built with `@slotted/react`. Its source lives outside this repository, and a Slotted release does not deploy it.
+
 ## Packages
 
 | Package                                | Content                                                                             |
