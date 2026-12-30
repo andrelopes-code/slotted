@@ -811,7 +811,7 @@ export class SlTagsInput implements ControlValueAccessor, OnInit, Validator {
       invalidValues: this.resolvedInvalidValues(),
       normalize,
       judge: (text) => this.judge(text),
-      equals: this.collator().equals,
+      compare: this.collator().compare,
       ...(replacing === undefined ? {} : { replacing }),
     });
 

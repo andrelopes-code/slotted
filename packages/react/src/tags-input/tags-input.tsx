@@ -368,7 +368,7 @@ export function TagsInput({
         invalidValues: resolved.invalidValues,
         normalize: normalizeText,
         judge,
-        equals: collator.equals,
+        compare: collator.compare,
         ...(replacing === undefined ? {} : { replacing }),
       });
 

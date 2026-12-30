@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { admitValues, constraintVerdict, joinValues, judgeValue, splitValues } from './index';
 
-const same = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' }) === 0;
+const { compare } = new Intl.Collator('en', { sensitivity: 'base' });
 
 const admit = (overrides: Partial<Parameters<typeof admitValues>[0]>) =>
   admitValues({
@@ -13,7 +13,7 @@ const admit = (overrides: Partial<Parameters<typeof admitValues>[0]>) =>
     invalidValues: 'keep',
     normalize: (text) => text.trim(),
     judge: () => ({ valid: true }),
-    equals: same,
+    compare,
     ...overrides,
   });
 
@@ -154,5 +154,16 @@ describe('admitValues', () => {
   it('places an edit that typed a delimiter as two values where the one was', () => {
     const result = admit({ values: ['a', 'b', 'c'], candidates: ['x', 'y'], replacing: 1 });
     expect(result.next).toEqual(['a', 'x', 'y', 'c']);
+  });
+});
+
+describe('a long paste', () => {
+  it('admits ten thousand values in one pass', { timeout: 1000 }, () => {
+    const candidates = Array.from({ length: 10_000 }, (_, index) => `tag ${index}`);
+    const result = admit({ values: ['TAG 7'], candidates });
+
+    expect(result.next).toHaveLength(10_000);
+    expect(result.refused.duplicate).toEqual(['tag 7']);
+    expect(result.existing).toEqual(['TAG 7']);
   });
 });

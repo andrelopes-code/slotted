@@ -39,6 +39,8 @@ export interface Filter {
   startsWith: (label: string, query: string) => boolean;
   /** Whether the two are the same word to this locale. */
   equals: (label: string, query: string) => boolean;
+  /** The order of the locale; two labels that are the same word compare as 0. */
+  compare: (a: string, b: string) => number;
 }
 
 /**
@@ -61,6 +63,7 @@ export function createFilter({ locale, sensitivity = 'base' }: FilterOptions = {
     contains: (label, query) => query === '' || scan(collator, label, query, false) !== null,
     startsWith: (label, query) => query === '' || scan(collator, label, query, true) !== null,
     equals: (label, query) => collator.compare(label, query) === 0,
+    compare: collator.compare,
   };
 }
 

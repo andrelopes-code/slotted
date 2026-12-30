@@ -107,8 +107,8 @@ export interface AdmitOptions {
   invalidValues: 'keep' | 'refuse';
   normalize: (text: string) => string;
   judge: (text: string) => TagsVerdict;
-  /** Locale-sensitive equality, for the duplicate rule. */
-  equals: (a: string, b: string) => boolean;
+  /** The order of the locale, where two texts that are one value compare as 0. */
+  compare: (a: string, b: string) => number;
   /**
    * The index of a value being replaced by an edit, excluded from the
    * duplicate check — or every edit would be a duplicate of itself.
@@ -144,6 +144,8 @@ export function admitValues(options: AdmitOptions): AdmitResult {
       ? [...options.values]
       : options.values.filter((_, index) => index !== options.replacing);
   const next = [...base];
+  /* The same values in the order of the locale, so a duplicate is found by halves. */
+  const sorted = options.allowDuplicates ? [] : [...base].sort(options.compare);
   const added: string[] = [];
   const existing: string[] = [];
   const refused: Record<TagsRefuseCause, string[]> = { duplicate: [], limit: [], invalid: [] };
@@ -158,8 +160,8 @@ export function admitValues(options: AdmitOptions): AdmitResult {
     }
 
     if (!options.allowDuplicates) {
-      const match = next.find((value) => options.equals(value, text));
-      if (match !== undefined) {
+      const match = sorted[placeOf(sorted, text, options.compare)];
+      if (match !== undefined && options.compare(match, text) === 0) {
         refused.duplicate.push(text);
         existing.push(match);
         continue;
@@ -182,7 +184,21 @@ export function admitValues(options: AdmitOptions): AdmitResult {
       next.push(text);
     }
     added.push(text);
+    if (!options.allowDuplicates) sorted.splice(placeOf(sorted, text, options.compare), 0, text);
   }
 
   return { next, added, refused, existing };
+}
+
+/** The index of the first value that does not come before `text`. */
+function placeOf(sorted: readonly string[], text: string, compare: AdmitOptions['compare']) {
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (compare(sorted[middle] as string, text) < 0) low = middle + 1;
+    else high = middle;
+  }
+
+  return low;
 }
