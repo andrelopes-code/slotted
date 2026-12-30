@@ -239,7 +239,7 @@ const grid = persistedGridView({
   {
     id: 'persistence',
     title: 'Kept across visits',
-    note: 'persistedSavedViews reads the store once with parseSavedViews — total, so a malformed entry is no views — and writes serializeSavedViews after each change from an effect. The field shows the entry as it is written. A store that throws leaves the views in memory.',
+    note: 'persistedSavedViews reads the store once with parseSavedViews — total, so a malformed entry is no views — and writes serializeSavedViews after each change from an effect. The field shows the entry as it is written. A store that throws leaves the views in memory. Views another tab saves arrive in this one, and an entry in a newer format than this release reads is left as it is.',
     snippet: defineSnippet({
       id: 'saved-views-angular-persistence',
       language: 'angular',

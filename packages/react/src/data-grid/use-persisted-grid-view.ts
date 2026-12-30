@@ -1,5 +1,6 @@
 import {
   emptyGridView,
+  GRID_VIEW_VERSION,
   normalizeColumnState,
   parseGridView,
   serializeGridView,
@@ -11,6 +12,7 @@ import {
   type GridViewOptions,
   type GridViewStorage,
 } from '@slotted/core/grid';
+import { storedText } from '@slotted/core/state';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DataGridColumnStateRequest, DataGridQueryRequest } from './data-grid.types';
@@ -49,21 +51,15 @@ export interface PersistedGridView {
   readonly reset: () => void;
 }
 
-function defaultStorage(): GridViewStorage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The reader's view of a grid, kept across visits: the column state, the
- * query and the density, read once from the store and written after every
- * change. Pass `reset` and `onDensityChange` to the controls that call them and
- * spread the rest on the grid. The store is reached inside `try` both ways — a private
- * window that refuses, a quota that is full and a server that has no window
- * all leave the view in memory.
+ * query and the density, read from the store when the hook mounts and when
+ * `key` changes, and written on every change. Pass `reset` and
+ * `onDensityChange` to the controls that call them and spread the rest on the
+ * grid. The columns and the density another tab saved are taken as they are
+ * written; the query stays this page's, so a filter set in one tab does not
+ * move the rows of another. A private window that refuses, a quota that is full
+ * and a server that has no window all leave the view in memory.
  */
 export function usePersistedGridView<Row>({
   key,
@@ -74,24 +70,22 @@ export function usePersistedGridView<Row>({
   defaultDensity,
   ...options
 }: UsePersistedGridViewOptions<Row>): PersistedGridView {
-  const store = useMemo(() => (storage === undefined ? defaultStorage() : storage), [storage]);
+  const entry = useMemo(() => storedText(storage, key, GRID_VIEW_VERSION), [storage, key]);
   const defaults = useMemo<GridView>(
     () => ({
       columns: normalizeColumnState(defaultColumnState ?? null, columns),
       query: defaultQuery ?? emptyGridView(options.defaultPageSize).query,
       density: defaultDensity ?? null,
     }),
-    [],
+    [key],
   );
-  const [view, setView] = useState<GridView>(() => {
-    let text: string | null;
-    try {
-      text = store?.getItem(key) ?? null;
-    } catch {
-      text = null;
-    }
+
+  const read = (): GridView => {
+    const text = entry.read();
     if (text === null || text === '') return defaults;
+
     const saved = parseGridView(text, columns, options);
+
     return {
       columns: saved.columns,
       /* A saved query with no page keeps the default's page: the page size is
@@ -100,52 +94,52 @@ export function usePersistedGridView<Row>({
         saved.query.page === null ? { ...saved.query, page: defaults.query.page } : saved.query,
       density: saved.density ?? defaults.density,
     };
-  });
-  const latest = useRef({ key, columns, options, store, defaults });
-  latest.current = { key, columns, options, store, defaults };
+  };
+  const [held, setHeld] = useState(() => ({ key, view: read() }));
+  /* Another reader's entry: what was held is not theirs, and is not drawn once more. */
+  if (held.key !== key) setHeld({ key, view: read() });
+  const view = held.view;
 
-  /* One write per commit, after the render that showed the change. */
-  const dirty = useRef(false);
-  useEffect(() => {
-    if (!dirty.current) return;
-    dirty.current = false;
-    const { key: name, columns: model, options: opts, store: target } = latest.current;
-    if (!target) return;
-    try {
-      const text = serializeGridView(view, model, opts);
-      if (text === '') target.removeItem(name);
-      else target.setItem(name, text);
-    } catch {
-      /* The store refused; the view stays in memory. */
-    }
-  }, [view]);
+  const latest = useRef({ key, columns, options, entry, defaults, read, view });
+  latest.current = { key, columns, options, entry, defaults, read, view };
 
-  const onQueryChange = useCallback((query: GridQuery) => {
-    dirty.current = true;
-    setView((current) => ({ ...current, query }));
+  useEffect(
+    () =>
+      entry.watch(() => {
+        const stored = latest.current.read();
+        setHeld((current) => ({
+          ...current,
+          view: { ...stored, query: current.view.query },
+        }));
+      }),
+    [entry],
+  );
+
+  /* Two changes in one event each start from the other, before any render. */
+  const change = useCallback((changes: Partial<GridView>) => {
+    const now = latest.current;
+    const next = { ...now.view, ...changes };
+    now.view = next;
+    setHeld({ key: now.key, view: next });
+    now.entry.write(serializeGridView(next, now.columns, now.options));
   }, []);
-  const onColumnStateChange = useCallback((state: GridColumnState) => {
-    dirty.current = true;
-    setView((current) => ({ ...current, columns: state }));
-  }, []);
-  const onDensityChange = useCallback((density: GridDensity | null) => {
-    dirty.current = true;
-    setView((current) => ({ ...current, density }));
-  }, []);
-  const replaceView = useCallback((next: GridView) => {
-    dirty.current = true;
-    setView(next);
-  }, []);
+
+  const onQueryChange = useCallback((query: GridQuery) => change({ query }), [change]);
+  const onColumnStateChange = useCallback(
+    (state: GridColumnState) => change({ columns: state }),
+    [change],
+  );
+  const onDensityChange = useCallback(
+    (density: GridDensity | null) => change({ density }),
+    [change],
+  );
   /* The defaults are what an empty store means, so the entry goes rather
      than being rewritten as the defaults. */
   const reset = useCallback(() => {
-    dirty.current = false;
-    setView(latest.current.defaults);
-    try {
-      latest.current.store?.removeItem(latest.current.key);
-    } catch {
-      /* The store refused; nothing was kept in it either way. */
-    }
+    const now = latest.current;
+    now.view = now.defaults;
+    setHeld({ key: now.key, view: now.defaults });
+    now.entry.remove();
   }, []);
 
   return {
@@ -155,7 +149,7 @@ export function usePersistedGridView<Row>({
     onColumnStateChange,
     density: view.density,
     onDensityChange,
-    setView: replaceView,
+    setView: change,
     reset,
   };
 }

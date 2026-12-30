@@ -734,6 +734,21 @@ describe('persistedDashboardLayout', () => {
     expect(persisted.layout()).toEqual([]);
   });
 
+  it('takes the layout another tab stored', () => {
+    const persisted = TestBed.runInInjectionContext(() =>
+      persistedDashboardLayout({ key: 'sales' }),
+    );
+    expect(persisted.layout()).toEqual([]);
+
+    window.localStorage.setItem('sales', '{"v":2,"items":[["trend",0,0,12,3]]}');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'sales', storageArea: window.localStorage }),
+    );
+
+    expect(persisted.layout().map((item) => item.key)).toEqual(['trend']);
+    window.localStorage.clear();
+  });
+
   it('hands back the default, for the grid’s Reset to ask for', () => {
     const defaultLayout = [{ key: 'trend', x: 0, y: 0, w: 8, h: 4 }];
     const storage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };

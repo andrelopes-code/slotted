@@ -1,5 +1,5 @@
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { createRef, useEffect, useState } from 'react';
 import { DASHBOARD_SUBROWS } from '@slotted/core/dashboard-grid';
 import { describe, expect, it, vi } from 'vitest';
@@ -805,6 +805,43 @@ describe('usePersistedDashboardLayout', () => {
     fireEvent.keyDown(handle('orders'), { key: 'ArrowRight', altKey: true });
     const stored = JSON.parse(store.get('sales')!).items as unknown[][];
     expect(stored.find((item) => item[0] === 'orders')).toEqual(['orders', 4, 3, 3, 2]);
+  });
+
+  it('reads again when the key changes, and leaves the other key alone', () => {
+    const ana = '{"v":2,"items":[["trend",0,0,12,3]]}';
+    const store = new Map<string, string>([['ana', ana]]);
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+    };
+    const { result, rerender } = renderHook(
+      ({ name }) => usePersistedDashboardLayout({ key: name, storage }),
+      { initialProps: { name: 'ana' } },
+    );
+    expect(result.current.layout).toHaveLength(1);
+
+    rerender({ name: 'rui' });
+    expect(result.current.layout).toEqual([]);
+
+    act(() => result.current.onLayoutChange([{ key: 'orders', x: 0, y: 0, w: 3, h: 2 }]));
+    expect(store.get('rui')).toBe('{"v":2,"items":[["orders",0,0,3,2]]}');
+    expect(store.get('ana')).toBe(ana);
+  });
+
+  it('draws the layout another tab stored', () => {
+    const { result } = renderHook(() => usePersistedDashboardLayout({ key: 'sales' }));
+    expect(result.current.layout).toEqual([]);
+
+    window.localStorage.setItem('sales', '{"v":2,"items":[["trend",0,0,12,3]]}');
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: 'sales', storageArea: window.localStorage }),
+      );
+    });
+
+    expect(result.current.layout.map((item) => item.key)).toEqual(['trend']);
+    window.localStorage.clear();
   });
 
   it('hands the grid its default, which Reset asks for', () => {

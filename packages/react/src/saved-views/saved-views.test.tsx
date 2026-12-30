@@ -3,6 +3,7 @@ import {
   parseSavedViews,
   serializeGridView,
   serializeSavedViews,
+  withViewCreated,
   type GridView,
   type GridViewStorage,
   type SavedViewsState,
@@ -372,6 +373,40 @@ describe('usePersistedSavedViews', () => {
     expect(result.current.openedDefault).toBeNull();
     act(() => result.current.onStateChange({ ...STATE, defaultId: 'region' }));
     expect(parseSavedViews(store.data['orders']).defaultId).toBe('region');
+  });
+
+  it('reads again when the key changes, and writes under the key in force', () => {
+    const mine = { ...STATE, activeId: null };
+    const store = memory({ ana: serializeSavedViews(mine) });
+    const { result, rerender } = renderHook(
+      ({ name }) => usePersistedSavedViews({ key: name, storage: store }),
+      { initialProps: { name: 'ana' } },
+    );
+    expect(result.current.state.views).toHaveLength(3);
+
+    rerender({ name: 'rui' });
+    expect(result.current.state.views).toEqual([]);
+
+    act(() => result.current.onStateChange({ ...STATE, defaultId: 'region' }));
+    expect(parseSavedViews(store.data['rui']).defaultId).toBe('region');
+    expect(parseSavedViews(store.data['ana'])).toEqual(mine);
+  });
+
+  it('takes the views another tab saved, and keeps the view in use here', () => {
+    window.localStorage.setItem('orders', serializeSavedViews(STATE));
+    const { result } = renderHook(() => usePersistedSavedViews({ key: 'orders' }));
+
+    const there = withViewCreated(STATE, 'Theirs', 'q=x', 'theirs');
+    window.localStorage.setItem('orders', serializeSavedViews(there));
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: 'orders', storageArea: window.localStorage }),
+      );
+    });
+
+    expect(result.current.state.views.map((view) => view.id)).toContain('theirs');
+    expect(result.current.state.activeId).toBe('late');
+    window.localStorage.clear();
   });
 
   it('opens the visit on the default view when none is in use', () => {

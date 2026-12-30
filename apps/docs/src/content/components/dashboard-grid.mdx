@@ -67,7 +67,7 @@ The grid reads its own inline size, not the viewport's. From 1024 pixels, the ex
 
 ## Persisting the layout
 
-The grid emits the layout and never stores it. `usePersistedDashboardLayout` in React and `persistedDashboardLayout` in Angular read a store at creation, write each change and offer `clear()`. The store is `localStorage` unless `storage` names another, and a store that throws reads as empty. Spread the result on the grid: `layout`, `defaultLayout` and `onLayoutChange` in React; `[(layout)]` and `[defaultLayout]` in Angular. Its `defaultLayout` is what Reset asks for. Move a widget, reload the page, then press Forget layout.
+The grid emits the layout and never stores it. `usePersistedDashboardLayout` in React and `persistedDashboardLayout` in Angular read a store at creation, write each change and offer `clear()`. The store is `localStorage` unless `storage` names another, and a store that throws reads as empty. A layout another tab saves arrives in this one, and an entry in a newer format than the installed release reads is left as it is. Spread the result on the grid: `layout`, `defaultLayout` and `onLayoutChange` in React; `[(layout)]` and `[defaultLayout]` in Angular. Its `defaultLayout` is what Reset asks for. Move a widget, reload the page, then press Forget layout.
 
 <Example name="persistence" wide />
 

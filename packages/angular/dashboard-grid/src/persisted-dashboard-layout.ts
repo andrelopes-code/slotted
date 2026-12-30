@@ -3,15 +3,16 @@ import {
   effect,
   inject,
   signal,
-  untracked,
   type Injector,
   type WritableSignal,
 } from '@angular/core';
 import {
+  DASHBOARD_LAYOUT_VERSION,
   parseDashboardLayout,
   serializeDashboardLayout,
   type DashboardLayout,
 } from '@slotted/core/dashboard-grid';
+import { storedText } from '@slotted/core/state';
 
 export interface DashboardLayoutStorage {
   getItem(key: string): string | null;
@@ -47,28 +48,11 @@ export interface PersistedDashboardLayout {
   clear(): void;
 }
 
-/** What the store holds under the key; a store that throws holds nothing. */
-function readStored(store: DashboardLayoutStorage | null, key: string): string | null {
-  try {
-    return store?.getItem(key) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function defaultStorage(): DashboardLayoutStorage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /**
- * The reader's layout, kept across visits. The store is reached inside `try`
- * both ways — a private window, a full quota or a blocked origin reads as
- * nothing stored and writes nothing. The component itself never writes; the
- * store and its key are the application's to name.
+ * The reader's layout, kept across visits, and read again when another tab
+ * wrote it. A private window, a full quota or a blocked origin reads as nothing
+ * stored and writes nothing. The component itself never writes; the store and
+ * its key are the application's to name.
  */
 export function persistedDashboardLayout({
   key,
@@ -77,49 +61,42 @@ export function persistedDashboardLayout({
   injector,
   subscribe,
 }: PersistedDashboardLayoutOptions): PersistedDashboardLayout {
-  const store = storage === undefined ? defaultStorage() : storage;
-  const text = readStored(store, key);
-  const layout = signal<DashboardLayout>(
-    (text === null ? null : parseDashboardLayout(text)) ?? defaultLayout,
-  );
+  const entry = storedText(storage, key, DASHBOARD_LAYOUT_VERSION);
+  const read = () => {
+    const text = entry.read();
+
+    return (text === null ? null : parseDashboardLayout(text)) ?? defaultLayout;
+  };
+
   /* What the store already holds: the value just read is not written back,
      so a reader who never changed anything stores nothing. An effect's first
      run is deferred, so this compares values rather than counting runs. */
-  let held: DashboardLayout = layout();
+  let held: DashboardLayout = read();
+  const layout = signal<DashboardLayout>(held);
   effect(
     () => {
       const next = layout();
-      untracked(() => {
-        if (next === held) return;
-        held = next;
-        try {
-          store?.setItem(key, serializeDashboardLayout(next));
-        } catch {
-          /* Nothing stored: the next visit starts from the default. */
-        }
-      });
+      if (next === held) return;
+
+      held = next;
+      entry.write(serializeDashboardLayout(next));
     },
     injector === undefined ? {} : { injector },
   );
 
-  if (subscribe !== undefined) {
-    const unsubscribe = subscribe(() => {
-      const stored = readStored(store, key);
-      held = (stored === null ? null : parseDashboardLayout(stored)) ?? defaultLayout;
-      layout.set(held);
-    });
-    (injector?.get(DestroyRef) ?? inject(DestroyRef)).onDestroy(unsubscribe);
-  }
+  const readAgain = () => {
+    held = read();
+    layout.set(held);
+  };
+  const destroyRef = injector?.get(DestroyRef) ?? inject(DestroyRef);
+  destroyRef.onDestroy(entry.watch(readAgain));
+  if (subscribe !== undefined) destroyRef.onDestroy(subscribe(readAgain));
 
   return {
     layout,
     defaultLayout,
     clear() {
-      try {
-        store?.removeItem(key);
-      } catch {
-        /* Nothing to forget. */
-      }
+      entry.remove();
       held = defaultLayout;
       layout.set(defaultLayout);
     },

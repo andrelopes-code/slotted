@@ -1,7 +1,15 @@
-import { effect, signal, untracked, type Injector, type WritableSignal } from '@angular/core';
+import {
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  type Injector,
+  type WritableSignal,
+} from '@angular/core';
 import {
   parseGridView,
   parseSavedViews,
+  SAVED_VIEWS_VERSION,
   serializeSavedViews,
   withActiveView,
   type GridColumn,
@@ -9,6 +17,7 @@ import {
   type GridViewStorage,
   type SavedViewsState,
 } from '@slotted/core/grid';
+import { storedText } from '@slotted/core/state';
 
 export interface PersistedSavedViewsOptions {
   /** The entry the views are kept under. */
@@ -32,20 +41,13 @@ export interface PersistedSavedViews {
   readonly openedDefault: GridView | null;
 }
 
-function defaultStorage(): GridViewStorage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * A reader's saved views, kept across visits: read once from the store with
  * `parseSavedViews` — which is total, so a malformed entry is no views — and
  * written with `serializeSavedViews` after every change. A store that holds
- * no view in use and a default opens the visit on the default. The store is
- * reached inside `try` both ways, as `persistedGridView` reaches it.
+ * no view in use and a default opens the visit on the default. Views another
+ * tab saved are taken as they are written, and the view in use here stays in
+ * use.
  */
 export function persistedSavedViews({
   key,
@@ -53,42 +55,33 @@ export function persistedSavedViews({
   columns,
   injector,
 }: PersistedSavedViewsOptions): PersistedSavedViews {
-  const store = storage === undefined ? defaultStorage() : storage;
-  let text: string | null;
-  try {
-    text = store?.getItem(key) ?? null;
-  } catch {
-    text = null;
-  }
-  let initial = parseSavedViews(text);
+  const entry = storedText(storage, key, SAVED_VIEWS_VERSION);
+  let held = parseSavedViews(entry.read());
   let openedDefault: GridView | null = null;
-  if (initial.activeId === null && initial.defaultId !== null) {
-    const opened = initial.views.find((view) => view.id === initial.defaultId);
-    initial = withActiveView(initial, initial.defaultId);
+  if (held.activeId === null && held.defaultId !== null) {
+    const opened = held.views.find((view) => view.id === held.defaultId);
+    held = withActiveView(held, held.defaultId);
     openedDefault = opened ? parseGridView(opened.view, columns) : null;
   }
-  const state = signal<SavedViewsState>(initial);
+  const state = signal<SavedViewsState>(held);
 
-  /* The first run is the read; every run after is a change to write. */
-  let settled = false;
+  /* What was read, here or after another tab wrote, is not written back. */
   effect(
     () => {
       const current = state();
-      if (!settled) {
-        settled = true;
-        return;
-      }
-      untracked(() => {
-        if (!store) return;
-        try {
-          store.setItem(key, serializeSavedViews(current));
-        } catch {
-          /* The store refused; the views stay in memory. */
-        }
-      });
+      if (current === held) return;
+
+      held = current;
+      entry.write(serializeSavedViews(current));
     },
     injector ? { injector } : undefined,
   );
+
+  const unwatch = entry.watch(() => {
+    held = withActiveView(parseSavedViews(entry.read()), state().activeId);
+    state.set(held);
+  });
+  (injector?.get(DestroyRef) ?? inject(DestroyRef)).onDestroy(unwatch);
 
   return { state, openedDefault };
 }

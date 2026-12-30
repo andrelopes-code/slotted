@@ -1,76 +1,69 @@
 import {
   parseGridView,
   parseSavedViews,
+  SAVED_VIEWS_VERSION,
   serializeSavedViews,
   withActiveView,
   type GridView,
-  type GridViewStorage,
   type SavedViewsState,
 } from '@slotted/core/grid';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { storedText } from '@slotted/core/state';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { PersistedSavedViews, UsePersistedSavedViewsOptions } from './saved-views.types';
 
-function defaultStorage(): GridViewStorage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /**
- * A reader's saved views, kept across visits: read once from the store with
- * `parseSavedViews` — which is total, so a malformed entry is no views — and
- * written with `serializeSavedViews` after every change. A store that holds
- * no view in use and a default opens the visit on the default. The store is
- * reached inside `try` both ways, as `usePersistedGridView` reaches it.
+ * A reader's saved views, kept across visits: read from the store when the
+ * hook mounts and when `key` changes, with `parseSavedViews` — which is total,
+ * so a malformed entry is no views — and written with `serializeSavedViews` on
+ * every change. A store that holds no view in use and a default opens the visit
+ * on the default. Views another tab saved are taken as they are written, and
+ * the view in use here stays in use.
  */
 export function usePersistedSavedViews({
   key,
   storage,
   columns,
 }: UsePersistedSavedViewsOptions): PersistedSavedViews {
-  const store = useMemo(() => (storage === undefined ? defaultStorage() : storage), [storage]);
-  const [initial] = useState(() => {
-    let text: string | null;
-    try {
-      text = store?.getItem(key) ?? null;
-    } catch {
-      text = null;
-    }
-    const read = parseSavedViews(text);
+  const entry = useMemo(() => storedText(storage, key, SAVED_VIEWS_VERSION), [storage, key]);
+
+  const open = (): { key: string; state: SavedViewsState; openedDefault: GridView | null } => {
+    const read = parseSavedViews(entry.read());
     if (read.activeId !== null || read.defaultId === null) {
-      return { state: read, openedDefault: null as GridView | null };
+      return { key, state: read, openedDefault: null };
     }
+
     const opened = read.views.find((view) => view.id === read.defaultId);
+
     return {
+      key,
       state: withActiveView(read, read.defaultId),
       openedDefault: opened ? parseGridView(opened.view, columns) : null,
     };
-  });
-  const [state, setState] = useState<SavedViewsState>(initial.state);
-  const latest = useRef({ key, store });
-  latest.current = { key, store };
+  };
+  const [held, setHeld] = useState(open);
+  /* Another reader's entry: what was held is not theirs, and is not drawn once more. */
+  if (held.key !== key) setHeld(open());
 
-  /* One write per commit, after the render that showed the change. */
-  const dirty = useRef(false);
-  useEffect(() => {
-    if (!dirty.current) return;
-    dirty.current = false;
-    const { key: name, store: target } = latest.current;
-    if (!target) return;
-    try {
-      target.setItem(name, serializeSavedViews(state));
-    } catch {
-      /* The store refused; the views stay in memory. */
-    }
-  }, [state]);
+  useEffect(
+    () =>
+      entry.watch(() => {
+        const stored = parseSavedViews(entry.read());
+        setHeld((current) => ({
+          ...current,
+          state: withActiveView(stored, current.state.activeId),
+        }));
+      }),
+    [entry],
+  );
 
-  const onStateChange = useCallback((next: SavedViewsState) => {
-    dirty.current = true;
-    setState(next);
-  }, []);
+  const onStateChange = useCallback(
+    (state: SavedViewsState) => {
+      setHeld((current) => ({ ...current, state }));
+      entry.write(serializeSavedViews(state));
+    },
+    [entry],
+  );
 
-  return { state, onStateChange, openedDefault: initial.openedDefault };
+  return { state: held.state, onStateChange, openedDefault: held.openedDefault };
 }

@@ -233,7 +233,7 @@ const grid = usePersistedGridView({
   {
     id: 'persistence',
     title: 'Kept across visits',
-    note: 'usePersistedSavedViews reads the store once with parseSavedViews — total, so a malformed entry is no views — and writes serializeSavedViews after each change. The line shows the entry as it is written. A store that throws leaves the views in memory.',
+    note: 'usePersistedSavedViews reads the store at mount and when the key changes with parseSavedViews — total, so a malformed entry is no views — and writes serializeSavedViews after each change. The line shows the entry as it is written. A store that throws leaves the views in memory. Views another tab saves arrive in this one, and an entry in a newer format than this release reads is left as it is.',
     snippet: defineSnippet({
       id: 'saved-views-react-persistence',
       language: 'tsx',

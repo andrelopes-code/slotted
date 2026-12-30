@@ -80,6 +80,27 @@ async function mount(storage: GridViewStorage | null, defaultDensity: GridDensit
 }
 
 describe('persistedGridView', () => {
+  it('takes the columns and the density another tab saved, and keeps its own query', async () => {
+    window.localStorage.setItem('items', 'q=bolt&v=1');
+    const view = TestBed.runInInjectionContext(() =>
+      persistedGridView({ key: 'items', columns: COLUMNS }),
+    );
+    TestBed.tick();
+
+    const theirs = 'q=crate&columns=h%3Dsize&density=dense&v=1';
+    window.localStorage.setItem('items', theirs);
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'items', storageArea: window.localStorage }),
+    );
+    TestBed.tick();
+
+    expect(view.columnState().hidden).toEqual(['size']);
+    expect(view.density()).toBe('dense');
+    expect(view.query().search).toBe('bolt');
+    expect(window.localStorage.getItem('items')).toBe(theirs);
+    window.localStorage.clear();
+  });
+
   it('writes the view after a change, and reads it back on the next mount', async () => {
     const storage = memoryStorage();
     const first = await mount(storage);

@@ -63,7 +63,7 @@ In React, `ref` gives a handle with `element`, `focus()`, `open()`, `close()` an
 
 ## Kept across visits
 
-`usePersistedSavedViews` in React and `persistedSavedViews` in Angular keep the views in `localStorage` under a `key`. The entry is read once with `parseSavedViews`, which is total, so a malformed entry is no views. It is written after every change. A store that throws leaves the views in memory, and `storage: null` keeps them there on purpose. `storage` takes any object with `getItem`, `setItem` and `removeItem`. In React the hook returns `state` and `onStateChange` for `SavedViews`; in Angular it returns `state`, a writable signal bound with `[(state)]`. This example passes a store in memory, so the field shows the entry as it is written.
+`usePersistedSavedViews` in React and `persistedSavedViews` in Angular keep the views in `localStorage` under a `key`. The entry is read with `parseSavedViews`, which is total, so a malformed entry is no views. It is written after every change, and views another tab saves arrive in this one. An entry in a newer format than the installed release reads is left as it is. A store that throws leaves the views in memory, and `storage: null` keeps them there on purpose. `storage` takes any object with `getItem`, `setItem` and `removeItem`. In React the hook returns `state` and `onStateChange` for `SavedViews`; in Angular it returns `state`, a writable signal bound with `[(state)]`. This example passes a store in memory, so the field shows the entry as it is written.
 
 <Example name="persistence" wide />
 

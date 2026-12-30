@@ -1,5 +1,10 @@
-import type { GridColumn, GridDensity } from '@slotted/core/grid';
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  emptyGridView,
+  type GridColumn,
+  type GridDensity,
+  type GridQuery,
+} from '@slotted/core/grid';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { DataGrid } from './data-grid';
@@ -68,12 +73,49 @@ function Items({
   );
 }
 
+const searching = (search: string): GridQuery => ({ ...emptyGridView().query, search });
+
 const header = (column: string) =>
   screen
     .getByRole('grid')
     .querySelector<HTMLElement>(`[data-part="column-header"][data-column="${column}"]`)!;
 
 describe('usePersistedGridView', () => {
+  it('reads again when the key changes, and writes under the key in force', () => {
+    const storage = memoryStorage({ ana: 'density=dense&v=1' });
+    const { result, rerender } = renderHook(
+      ({ name }) => usePersistedGridView({ key: name, columns: COLUMNS, storage }),
+      { initialProps: { name: 'ana' } },
+    );
+    expect(result.current.density).toBe('dense');
+
+    rerender({ name: 'rui' });
+    expect(result.current.density).toBeNull();
+
+    act(() => result.current.onDensityChange('compact'));
+    expect(Object.fromEntries(storage.entries)).toEqual({
+      ana: 'density=dense&v=1',
+      rui: 'density=compact&v=1',
+    });
+  });
+
+  it('takes the columns and the density another tab saved, and keeps its own query', () => {
+    const { result } = renderHook(() => usePersistedGridView({ key: 'items', columns: COLUMNS }));
+    act(() => result.current.setView({ ...emptyGridView(), query: searching('bolt') }));
+
+    window.localStorage.setItem('items', 'q=crate&columns=h%3Dsize&density=dense&v=1');
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: 'items', storageArea: window.localStorage }),
+      );
+    });
+
+    expect(result.current.columnState.hidden).toEqual(['size']);
+    expect(result.current.density).toBe('dense');
+    expect(result.current.query.search).toBe('bolt');
+    window.localStorage.clear();
+  });
+
   it('writes the view after a change, and reads it back on the next mount', () => {
     const storage = memoryStorage();
     const { unmount } = render(<Items storage={storage} />);

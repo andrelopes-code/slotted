@@ -1,6 +1,14 @@
-import { effect, signal, untracked, type Injector, type WritableSignal } from '@angular/core';
+import {
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  type Injector,
+  type WritableSignal,
+} from '@angular/core';
 import {
   emptyGridView,
+  GRID_VIEW_VERSION,
   normalizeColumnState,
   parseGridView,
   serializeGridView,
@@ -12,6 +20,7 @@ import {
   type GridViewOptions,
   type GridViewStorage,
 } from '@slotted/core/grid';
+import { storedText } from '@slotted/core/state';
 
 export type { GridViewStorage } from '@slotted/core/grid';
 
@@ -42,20 +51,14 @@ export interface PersistedGridView {
   reset(): void;
 }
 
-function defaultStorage(): GridViewStorage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The reader's view of a grid, kept across visits: the column state, the
- * query and the density, read once from the store and written after every change. Three
- * writable signals for the grid's bindings. The store is reached
- * inside `try` both ways — a private window that refuses, a quota that is
- * full and a server that has no window all leave the view in memory.
+ * query and the density, read once from the store and written after every
+ * change. Three writable signals for the grid's bindings. The columns and the
+ * density another tab saved are taken as they are written; the query stays this
+ * page's, so a filter set in one tab does not move the rows of another. A
+ * private window that refuses, a quota that is full and a server that has no
+ * window all leave the view in memory.
  */
 export function persistedGridView<Row>({
   key,
@@ -67,22 +70,20 @@ export function persistedGridView<Row>({
   injector,
   ...options
 }: PersistedGridViewOptions<Row>): PersistedGridView {
-  const store = storage === undefined ? defaultStorage() : storage;
+  const entry = storedText(storage, key, GRID_VIEW_VERSION);
   const defaults: GridView = {
     columns: normalizeColumnState(defaultColumnState ?? null, columns),
     query: defaultQuery ?? emptyGridView(options.defaultPageSize).query,
     density: defaultDensity ?? null,
   };
-  let text: string | null;
-  try {
-    text = store?.getItem(key) ?? null;
-  } catch {
-    text = null;
-  }
-  let initial = defaults;
-  if (text !== null && text !== '') {
+
+  const read = (): GridView => {
+    const text = entry.read();
+    if (text === null || text === '') return defaults;
+
     const saved = parseGridView(text, columns, options);
-    initial = {
+
+    return {
       columns: saved.columns,
       /* A saved query with no page keeps the default's page: the page size is
          the application's, and an older entry may predate paging. */
@@ -90,36 +91,39 @@ export function persistedGridView<Row>({
         saved.query.page === null ? { ...saved.query, page: defaults.query.page } : saved.query,
       density: saved.density ?? defaults.density,
     };
-  }
-  const query = signal<GridQuery>(initial.query);
-  const columnState = signal<GridColumnState>(initial.columns);
-  const density = signal<GridDensity | null>(initial.density);
+  };
 
-  /* The first run is the read; every run after is a change to write, except
-     the one a reset causes. */
-  let settled = false;
-  let skip = false;
+  /* What was read, or put back by a reset, is not written back. */
+  let held = read();
+  const query = signal<GridQuery>(held.query);
+  const columnState = signal<GridColumnState>(held.columns);
+  const density = signal<GridDensity | null>(held.density);
+  const hold = (view: GridView) => {
+    held = view;
+    query.set(view.query);
+    columnState.set(view.columns);
+    density.set(view.density);
+  };
+
   effect(
     () => {
       const view: GridView = { query: query(), columns: columnState(), density: density() };
-      if (!settled || skip) {
-        settled = true;
-        skip = false;
+      if (
+        view.query === held.query &&
+        view.columns === held.columns &&
+        view.density === held.density
+      ) {
         return;
       }
-      untracked(() => {
-        if (!store) return;
-        try {
-          const next = serializeGridView(view, columns, options);
-          if (next === '') store.removeItem(key);
-          else store.setItem(key, next);
-        } catch {
-          /* The store refused; the view stays in memory. */
-        }
-      });
+
+      held = view;
+      entry.write(serializeGridView(view, columns, options));
     },
     injector ? { injector } : undefined,
   );
+
+  const unwatch = entry.watch(() => hold({ ...read(), query: query() }));
+  (injector?.get(DestroyRef) ?? inject(DestroyRef)).onDestroy(unwatch);
 
   return {
     query,
@@ -128,20 +132,8 @@ export function persistedGridView<Row>({
     /* The defaults are what an empty store means, so the entry goes rather
        than being rewritten as the defaults. */
     reset: () => {
-      /* A signal set to the object it holds notifies nothing, so the skip is
-         armed only when the effect will run. */
-      skip =
-        query() !== defaults.query ||
-        columnState() !== defaults.columns ||
-        density() !== defaults.density;
-      query.set(defaults.query);
-      columnState.set(defaults.columns);
-      density.set(defaults.density);
-      try {
-        store?.removeItem(key);
-      } catch {
-        /* The store refused; nothing was kept in it either way. */
-      }
+      hold(defaults);
+      entry.remove();
     },
   };
 }

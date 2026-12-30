@@ -7,6 +7,8 @@ import {
   parseSavedViews,
   serializeGridView,
   serializeSavedViews,
+  withActiveView,
+  withViewCreated,
   type GridView,
   type GridViewStorage,
   type SavedViewsState,
@@ -376,6 +378,24 @@ describe('persistedSavedViews', () => {
     views.state.set({ ...STATE, defaultId: 'region' });
     TestBed.tick();
     expect(parseSavedViews(data['orders']).defaultId).toBe('region');
+  });
+
+  it('takes the views another tab saved, keeps the view in use here, and writes nothing', () => {
+    window.localStorage.setItem('orders', serializeSavedViews(STATE));
+    const views = persistedSavedViews({ key: 'orders', injector: TestBed.inject(Injector) });
+    TestBed.tick();
+
+    const there = withActiveView(withViewCreated(STATE, 'Theirs', 'q=x', 'theirs'), 'high');
+    window.localStorage.setItem('orders', serializeSavedViews(there));
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'orders', storageArea: window.localStorage }),
+    );
+    TestBed.tick();
+
+    expect(views.state().views.map((view) => view.id)).toContain('theirs');
+    expect(views.state().activeId).toBe('late');
+    expect(window.localStorage.getItem('orders')).toBe(serializeSavedViews(there));
+    window.localStorage.clear();
   });
 
   it('opens the visit on the default view when none is in use', () => {
