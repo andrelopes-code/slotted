@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  aggregate,
   applyQuery,
   groupInOrder,
   type GridNode,
@@ -8,6 +9,7 @@ import {
   columnRange,
   columnTemplate,
   compareValues,
+  csvField,
   emptyColumnState,
   emptyQuery,
   fromGridParams,
@@ -270,6 +272,73 @@ describe('toCsv', () => {
     );
   });
 
+  it('writes text a spreadsheet would run as a formula as text', () => {
+    const texts = ['=1+1', '@SUM(A1)', '+cmd|x', '-2+A1', '\t=1', '=HYPERLINK("http://x","y")'];
+    const csv = toCsv(
+      texts.map((name) => ({ name })),
+      [{ id: 'name', label: '=Name' }],
+      { booleans },
+    );
+
+    expect(csv).toBe(
+      [
+        "'=Name",
+        "'=1+1",
+        "'@SUM(A1)",
+        "'+cmd|x",
+        "'-2+A1",
+        '"\'\t=1"',
+        '"\'=HYPERLINK(""http://x"",""y"")"',
+        '',
+      ].join('\r\n'),
+    );
+  });
+
+  it('quotes what another separator would split, so no part of a text begins a cell', () => {
+    expect(csvField("a;=cmd|' /C calc'!A0", ',')).toBe('"a;=cmd|\' /C calc\'!A0"');
+    expect(csvField('a\t=1+1', ',')).toBe('"a\t=1+1"');
+    expect(csvField('a,=1+1', ';')).toBe('"a,=1+1"');
+  });
+
+  it('writes as text what begins with a line feed or a full-width sign', () => {
+    expect(csvField('\n=1+1', ',')).toBe('"\'\n=1+1"');
+    for (const text of ['＝1+1', '＋1', '－1+A1', '＠SUM(A1)']) {
+      expect(csvField(text, ','), text).toBe(`'${text}`);
+    }
+  });
+
+  it('leaves a signed amount, a lone sign and a unit as they are', () => {
+    for (const text of ['-', '-5%', '-1.234', '-R$ 5', '-$5.00', '+3 kg', '-40 km/h', '-5 €']) {
+      expect(csvField(text, ','), text).toBe(text);
+    }
+    for (const text of ['-A1', '-5+A1', '-5(A1)', "-5|cmd'!A1", '-$A$1:B2']) {
+      expect(csvField(text, ','), text).toBe(`'${text}`);
+    }
+  });
+
+  it('writes as text a formula the format of a number carries', () => {
+    const csv = toCsv(
+      [{ n: 1, name: '=HYPERLINK(A1)' }],
+      [{ id: 'n', label: 'N', kind: 'number', format: (_, row) => row.name }],
+      { booleans },
+    );
+
+    expect(csv).toBe("N\r\n'=HYPERLINK(A1)\r\n");
+  });
+
+  it('leaves a signed number and a phone number as they are', () => {
+    const csv = toCsv(
+      [{ n: -5.5, phone: '+55 (11) 99999-9999' }],
+      [
+        { id: 'n', label: 'N', kind: 'number' },
+        { id: 'phone', label: 'Phone' },
+      ],
+      { header: false, booleans },
+    );
+
+    expect(csv).toBe('-5.5,+55 (11) 99999-9999\r\n');
+  });
+
   it('takes a delimiter, drops the header and leads with a mark on request', () => {
     const csv = toCsv(
       [{ id: 'a', n: 1.5 }],
@@ -279,7 +348,7 @@ describe('toCsv', () => {
       ],
       { delimiter: ';', header: false, bom: true, locale: 'de-DE', booleans },
     );
-    expect(csv).toBe('﻿a;1,5\r\n');
+    expect(csv).toBe('﻿a;"1,5"\r\n');
     expect(toCsv([], [], { booleans })).toBe('');
   });
 });
@@ -398,6 +467,35 @@ describe('applyQuery', () => {
     expect(result.aggregates).toEqual({ weight: 212.4 });
   });
 
+  it('sorts a number that is none and a date that is none as empty', () => {
+    interface Reading {
+      id: string;
+      n: number;
+      at: Date;
+    }
+    const day = (date: number) => new Date(Date.UTC(2026, 0, date));
+    const readings: Reading[] = [
+      { id: 'c', n: 3, at: day(3) },
+      { id: 'x', n: Number.NaN, at: new Date('x') },
+      { id: 'a', n: 0, at: day(1) },
+      { id: 'b', n: 1, at: day(2) },
+    ];
+    const order = (column: string, direction: 'ascending' | 'descending') =>
+      applyQuery(
+        readings,
+        [
+          { id: 'n', label: 'N', kind: 'number' },
+          { id: 'at', label: 'At', kind: 'date' },
+        ],
+        { ...emptyQuery(), sort: [{ column, direction }] },
+        { rowKey: (row) => row.id, booleans },
+      ).rows.map((row) => row.id);
+
+    expect(order('n', 'ascending')).toEqual(['a', 'b', 'c', 'x']);
+    expect(order('n', 'descending')).toEqual(['c', 'b', 'a', 'x']);
+    expect(order('at', 'ascending')).toEqual(['a', 'b', 'c', 'x']);
+  });
+
   it('sorts by the kind: empty last, text through the collator, numbers as numbers', () => {
     const asc = applyQuery(
       rows,
@@ -512,6 +610,24 @@ describe('applyQuery with a tree', () => {
     result.nodes.map((node) =>
       node.kind === 'row' ? `${'  '.repeat(node.level - 1)}${node.key}` : `#${node.key}`,
     );
+
+  it('walks a chain of any depth', () => {
+    const chain: Site[] = Array.from({ length: 20_000 }, (_, index) => ({
+      id: String(index),
+      parent: index === 0 ? null : String(index - 1),
+      name: 'Zone',
+      stock: 1,
+    }));
+    const result = applyQuery(chain, siteColumns, emptyQuery(), {
+      rowKey: (row) => row.id,
+      booleans,
+      tree,
+      expanded: chain.map((row) => row.id),
+    });
+
+    expect(result.rows).toHaveLength(20_000);
+    expect(result.nodes.at(-1)).toMatchObject({ key: '19999', level: 20_000 });
+  });
 
   it('flattens the open branches in order, roots first, an orphan as a root', () => {
     const closed = applyQuery(sites, siteColumns, emptyQuery(), {
@@ -804,5 +920,14 @@ describe('the actions column', () => {
     );
     expect(parseGridView(text, model).columns.pinned.end).toEqual([]);
     expect(parseGridView('', model).columns.pinned.end).toEqual(['actions']);
+  });
+});
+
+describe('aggregate', () => {
+  it('reads the least and the greatest of more rows than a call takes arguments', () => {
+    const values = Array.from({ length: 200_000 }, (_, index) => index);
+
+    expect(aggregate('min', values)).toBe(0);
+    expect(aggregate('max', values)).toBe(199_999);
   });
 });

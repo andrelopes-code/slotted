@@ -138,9 +138,14 @@ function collator(locale: string | undefined): Intl.Collator {
   return instance;
 }
 
-/** Whether a value counts as absent, which sorts last whichever way the column goes. */
+/**
+ * Whether a value counts as absent, which sorts last whichever way the column
+ * goes. A number that is none and a date that is none are absent.
+ */
 export function isEmptyValue(value: unknown): boolean {
-  return value === null || value === undefined || value === '';
+  if (value instanceof Date) return Number.isNaN(value.getTime());
+
+  return value === null || value === undefined || value === '' || Number.isNaN(value);
 }
 
 /** The comparator a kind implies, ascending, over two present values. */
@@ -225,9 +230,9 @@ export function aggregate(
         ? null
         : numbers.reduce((total, value) => total + value, 0) / numbers.length;
     case 'min':
-      return numbers.length === 0 ? null : Math.min(...numbers);
+      return numbers.length === 0 ? null : numbers.reduce((low, value) => Math.min(low, value));
     case 'max':
-      return numbers.length === 0 ? null : Math.max(...numbers);
+      return numbers.length === 0 ? null : numbers.reduce((high, value) => Math.max(high, value));
     default:
       return null;
   }
@@ -514,47 +519,58 @@ function applyTree<Row>(
   }
   if (comparator) for (const list of children.values()) list.sort(comparator);
 
+  /*
+   * Parents before children, siblings in order. The list stands in for the call
+   * stack: a chain of parents is as deep as the data makes it.
+   */
+  const ordered: { row: Row; key: string; level: number; parent: string | null }[] = [];
+  const pending = [{ list: children.get(null) ?? [], at: 0, parent: null as string | null }];
+  for (let top = pending.at(-1); top !== undefined; top = pending.at(-1)) {
+    const row = top.list[top.at];
+    if (row === undefined) {
+      pending.pop();
+      continue;
+    }
+    top.at += 1;
+    const key = keyOf(row);
+    ordered.push({ row, key, level: pending.length, parent: top.parent });
+    pending.push({ list: children.get(key) ?? [], at: 0, parent: key });
+  }
+
   /* A branch survives when it or anything under it does. */
   const kept = new Set<string>();
-  const survives = (row: Row): boolean => {
-    const key = keyOf(row);
-    let alive = keep(row);
-    for (const child of children.get(key) ?? []) if (survives(child)) alive = true;
-    if (alive) kept.add(key);
-    return alive;
-  };
-  for (const root of children.get(null) ?? []) survives(root);
+  for (const { row, key, parent } of [...ordered].reverse()) {
+    if (!kept.has(key) && !keep(row)) continue;
+    kept.add(key);
+    if (parent !== null) kept.add(parent);
+  }
 
   const open = new Set(options.expanded ?? []);
   const flat: GridNode<Row>[] = [];
   const keptRows: Row[] = [];
-  /* Every kept row is walked, in tree order, so `rows` holds what the query
-     kept whatever is open; only the rows under open branches become nodes. */
-  const walk = (list: readonly Row[], level: number, parent: string | null, visible: boolean) => {
-    for (const row of list) {
-      const key = keyOf(row);
-      if (!kept.has(key)) continue;
-      keptRows.push(row);
-      const under = (children.get(key) ?? []).filter((child) => kept.has(keyOf(child)));
-      const branch = under.length > 0 || tree.hasChildren?.(row) === true;
-      const shown = branch && open.has(key);
-      if (visible) {
-        flat.push({
-          kind: 'row',
-          key,
-          row,
-          index: flat.length,
-          groups: [],
-          level,
-          parent,
-          childCount: under.length,
-          open: shown,
-        });
-      }
-      walk(under, level + 1, key, visible && shown);
-    }
-  };
-  walk(children.get(null) ?? [], 1, null, true);
+  /* The branches whose children are on screen: every kept row is walked, so `rows`
+     holds what the query kept whatever is open. */
+  const shown = new Set<string>();
+  for (const { row, key, level, parent } of ordered) {
+    if (!kept.has(key)) continue;
+    keptRows.push(row);
+    if (parent !== null && !shown.has(parent)) continue;
+    const childCount = (children.get(key) ?? []).filter((child) => kept.has(keyOf(child))).length;
+    const branch = childCount > 0 || tree.hasChildren?.(row) === true;
+    const isOpen = branch && open.has(key);
+    if (isOpen) shown.add(key);
+    flat.push({
+      kind: 'row',
+      key,
+      row,
+      index: flat.length,
+      groups: [],
+      level,
+      parent,
+      childCount,
+      open: isOpen,
+    });
+  }
 
   const total = flat.length;
   let nodes: GridNode<Row>[] = flat;

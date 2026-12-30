@@ -1,3 +1,5 @@
+import { csvField } from '../grid/export';
+
 import type { ChartTranslator } from './describe';
 import type { ChartModel } from './model';
 
@@ -93,17 +95,6 @@ export function chartTable(
 }
 
 /**
- * A field a spreadsheet would read as a formula is written as text. A
- * category named `=HYPERLINK(...)` is data, and a CSV that turned it into a
- * formula would run the consumer's data as code on the reader's machine —
- * OWASP's "CSV Injection" entry names the four leading characters.
- */
-function csvField(value: string) {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
-
-/**
  * Every row, with numbers as the consumer wrote them rather than formatted,
  * because a CSV is read by a program as often as by a person.
  */
@@ -126,5 +117,7 @@ export function chartToCsv(model: ChartModel, t: ChartTranslator): string {
         : [text(series.values[category.index])],
     ),
   ]);
-  return [header, ...lines].map((line) => line.map(csvField).join(',')).join('\r\n');
+  return [header, ...lines]
+    .map((line) => line.map((field) => csvField(field, ',')).join(','))
+    .join('\r\n');
 }

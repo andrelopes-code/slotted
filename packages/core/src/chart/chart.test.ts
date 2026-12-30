@@ -504,6 +504,18 @@ describe('table and CSV', () => {
     );
     expect(csv).toBe('Category,"a,b"\r\n"\'=HYPERLINK(""http://x"")",1');
   });
+
+  it('writes a negative number as a number', () => {
+    const csv = chartToCsv(
+      createChartModel({
+        x: { field: 'x' },
+        data: [{ x: 'Jan', v: -12.5 }],
+        series: [{ kind: 'bar', field: 'v', label: 'v' }],
+      }),
+      t,
+    );
+    expect(csv).toBe('Category,v\r\nJan,-12.5');
+  });
 });
 
 describe('chartTime', () => {

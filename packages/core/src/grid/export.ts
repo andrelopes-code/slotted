@@ -4,7 +4,7 @@
  * delimiter, a double quote or a line break wrapped in double quotes with
  * every double quote inside it doubled. The text of each cell is the grid's
  * own — the column's `format`, else the kind's — so what the reader saw is
- * what the file says.
+ * what the file says, but for text a spreadsheet would run as a formula.
  */
 
 import { cellText, type FormatOptions } from './apply';
@@ -23,13 +23,32 @@ export interface CsvOptions extends FormatOptions {
   readonly bom?: boolean | undefined;
 }
 
-const NEEDS_QUOTES = /["\r\n]/;
+/** The separators beside the file's own: a spreadsheet may split on another one. */
+const NEEDS_QUOTES = /["\r\n,;\t]/;
 
-/** Quotes a CSV field that holds the delimiter, a quote or a line break. */
+/** The leading characters OWASP's "CSV Injection" entry names. */
+const FORMULA = /^[=+\-@＝＋－＠\t\r\n]/;
+const PHONE = /^\+[\d\s().-]*$/;
+
+/** A sign, a currency, a number and its unit: no character a formula calls or refers with. */
+const AMOUNT = /^[+-]\s*(?:\p{Lu}{0,3}\p{Sc}\s*)?\p{Nd}[\p{L}\p{N}\p{Sc}\s.,'’%°/]*$/u;
+
+/**
+ * A field of a CSV file: text a spreadsheet would run as a formula takes an
+ * apostrophe before it, and a field that holds a separator, a quote or a line
+ * break is quoted. A signed amount, a phone number and a lone sign run nothing.
+ */
 export function csvField(text: string, delimiter: string): string {
-  return NEEDS_QUOTES.test(text) || text.includes(delimiter)
-    ? `"${text.replace(/"/g, '""')}"`
-    : text;
+  const runs = FORMULA.test(text) && !isPlain(text);
+  const written = runs ? `'${text}` : text;
+
+  return NEEDS_QUOTES.test(written) || written.includes(delimiter)
+    ? `"${written.replace(/"/g, '""')}"`
+    : written;
+}
+
+function isPlain(text: string): boolean {
+  return text === '-' || AMOUNT.test(text) || PHONE.test(text) || !Number.isNaN(Number(text));
 }
 
 /** Writes rows as CSV with the columns of a grid, for a download. */
