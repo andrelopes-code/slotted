@@ -31,20 +31,20 @@ catalogs:
       specifier: 22.3.4
       version: 22.3.4
     '@fontsource-variable/geist':
-      specifier: 5.3.1
-      version: 5.3.1
+      specifier: 6.0.0
+      version: 6.0.0
     '@fontsource-variable/geist-mono':
-      specifier: 5.3.1
-      version: 5.3.1
+      specifier: 6.0.0
+      version: 6.0.0
     '@fontsource-variable/inter':
-      specifier: 5.3.2
-      version: 5.3.2
+      specifier: 6.0.0
+      version: 6.0.0
     '@fontsource-variable/nunito':
-      specifier: 5.3.1
-      version: 5.3.1
+      specifier: 6.0.0
+      version: 6.0.0
     '@fontsource-variable/source-sans-3':
-      specifier: 5.3.2
-      version: 5.3.2
+      specifier: 6.0.0
+      version: 6.0.0
     '@storybook/addon-a11y':
       specifier: 10.6.11
       version: 10.6.11
@@ -213,29 +213,29 @@ importers:
         specifier: 7.1.11
         version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.3(@types/node@24.19.5)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))
       '@fontsource-variable/eb-garamond':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource-variable/geist':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/geist-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/inter':
         specifier: 'catalog:'
-        version: 5.3.2
+        version: 6.0.0
       '@fontsource-variable/nunito':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/source-sans-3':
         specifier: 'catalog:'
-        version: 5.3.2
+        version: 6.0.0
       '@fontsource-variable/source-serif-4':
-        specifier: 5.3.2
-        version: 5.3.2
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/barlow':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@slotted/angular':
         specifier: workspace:*
         version: link:../../packages/angular/dist
@@ -458,19 +458,19 @@ importers:
         version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/animations@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@fontsource-variable/geist':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/geist-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/inter':
         specifier: 'catalog:'
-        version: 5.3.2
+        version: 6.0.0
       '@fontsource-variable/nunito':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/source-sans-3':
         specifier: 'catalog:'
-        version: 5.3.2
+        version: 6.0.0
       '@ng-icons/core':
         specifier: 35.1.0
         version: 35.1.0(@angular-devkit/schematics@22.3.2(chokidar@6.0.1))(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@schematics/angular@22.3.2(chokidar@6.0.1))(rxjs@7.8.2)
@@ -553,19 +553,19 @@ importers:
     devDependencies:
       '@fontsource-variable/geist':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/geist-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/inter':
         specifier: 'catalog:'
-        version: 5.3.2
+        version: 6.0.0
       '@fontsource-variable/nunito':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/source-sans-3':
         specifier: 'catalog:'
-        version: 5.3.2
+        version: 6.0.0
       '@slotted/agent-docs':
         specifier: workspace:*
         version: link:../../tools/agent-docs
@@ -716,10 +716,10 @@ importers:
     dependencies:
       '@fontsource-variable/geist':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@fontsource-variable/geist-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@storybook/addon-docs':
         specifier: 'catalog:'
         version: 10.6.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
@@ -1671,29 +1671,29 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/eb-garamond@5.3.1':
-    resolution: {integrity: sha512-OY6UVQUBqX74jfIQaqS2uIYBEd7Qu1nubjHhh8nuZsXrYDNZYwd3yrXCue2t/0P79RgEDZkPGHLYjOmeaU2BRA==}
+  '@fontsource-variable/eb-garamond@6.0.0':
+    resolution: {integrity: sha512-LrUI1ByfMVH3iswgyj54seBR2LDfcsiTjVLn5y+/wHBUa1Kjxk+cxO2JDPLggs3DP0crkM4EZbIAk28DK2JmNA==}
 
-  '@fontsource-variable/geist-mono@5.3.1':
-    resolution: {integrity: sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw==}
+  '@fontsource-variable/geist-mono@6.0.0':
+    resolution: {integrity: sha512-xdi6aauEbw+BpLHJbgjR3Q1nV1cuCeXMmYW+UWIGYGjFFPd4/dRkLJsQrRS5i2Oz/8wpGs+He7+KM2KcvAWMQw==}
 
-  '@fontsource-variable/geist@5.3.1':
-    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+  '@fontsource-variable/geist@6.0.0':
+    resolution: {integrity: sha512-c4kbxQHB3wrKnYqGk1TiaSLDe6UifVRBAEGjAYRHBBqNdTQDjC2CMbC7YWqkvpXh04NjxXfNAV1/8SoQZ0gQQg==}
 
-  '@fontsource-variable/inter@5.3.2':
-    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
+  '@fontsource-variable/inter@6.0.0':
+    resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
 
-  '@fontsource-variable/nunito@5.3.1':
-    resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
+  '@fontsource-variable/nunito@6.0.0':
+    resolution: {integrity: sha512-qByJzvwLcMfSxFI0w32xCHpchUTwcvzn2eKBpR7zz33fpDF6VX828xUqrl7JS0dA+IOEKbXHlmZM9Rszb5kpkg==}
 
-  '@fontsource-variable/source-sans-3@5.3.2':
-    resolution: {integrity: sha512-G1t3yt64PlbNXspYNxXe3chh/cv6K1gTOmV36MCaDkmfTyNOaUB7Aqhs/ceUlOxIDvn1rOpwV2eViE/ke+F+Gw==}
+  '@fontsource-variable/source-sans-3@6.0.0':
+    resolution: {integrity: sha512-yosOYKXRU1O37PiODtJIF1hOcuLR5xPsU9V8ZUhxTWM34D99Z2FT9jI9ntpnJGiJtCOCIsnsJxOu3+n8e/OOrg==}
 
-  '@fontsource-variable/source-serif-4@5.3.2':
-    resolution: {integrity: sha512-Ln8jJcT7PsLnzDs2t3VdebJxi6VLGaRdHSpeuKq5rAj3i4hBLloJtC66t087eMi3SolETmmXKEh8XsmdmLopAg==}
+  '@fontsource-variable/source-serif-4@6.0.0':
+    resolution: {integrity: sha512-i6JxhZAlKfcba3twICp/GYWIBB5Yg+0CipG0hugNdfsvAdSJe17LDbo8HGSpqJKQeV9MiGxlt7W6DvQq70OaBg==}
 
-  '@fontsource/barlow@5.3.1':
-    resolution: {integrity: sha512-DCT5hgbBgsoRyDKOyUfEppybRNfS8VNpyUSt6VhHmkqR1ZcFu4Iq+XJmXY+tnBnnRSDuACs0makE/TT04WMoaA==}
+  '@fontsource/barlow@6.0.0':
+    resolution: {integrity: sha512-0zU7Q9otRAMJXmXuCzHE76c5kQwQGXW/NGvJYt85t4t7hWj9W3DP19/o+bILyAhe3NJWmh+fxY54YNBWGDPUnA==}
 
   '@harperfast/extended-iterable@1.0.7':
     resolution: {integrity: sha512-e2q9txmNwrRWx1Ftatl5HJrayT/EmMISTHVN2kYnNjvc3Yg8ckl+bW5Y5gKTUGTmL6lzVQ2z/jKwXB0E2ZYNnw==}
@@ -8133,21 +8133,21 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/eb-garamond@5.3.1': {}
+  '@fontsource-variable/eb-garamond@6.0.0': {}
 
-  '@fontsource-variable/geist-mono@5.3.1': {}
+  '@fontsource-variable/geist-mono@6.0.0': {}
 
-  '@fontsource-variable/geist@5.3.1': {}
+  '@fontsource-variable/geist@6.0.0': {}
 
-  '@fontsource-variable/inter@5.3.2': {}
+  '@fontsource-variable/inter@6.0.0': {}
 
-  '@fontsource-variable/nunito@5.3.1': {}
+  '@fontsource-variable/nunito@6.0.0': {}
 
-  '@fontsource-variable/source-sans-3@5.3.2': {}
+  '@fontsource-variable/source-sans-3@6.0.0': {}
 
-  '@fontsource-variable/source-serif-4@5.3.2': {}
+  '@fontsource-variable/source-serif-4@6.0.0': {}
 
-  '@fontsource/barlow@5.3.1': {}
+  '@fontsource/barlow@6.0.0': {}
 
   '@harperfast/extended-iterable@1.0.7':
     optional: true
