@@ -1,6 +1,6 @@
 ---
 title: Mentions
-description: Lets a reader name people, orders or files at the caret of a textarea, draws each mention over the text, and keeps its id in the value.
+description: Lets a reader name people, orders or files at the caret of a textarea, or run a command behind a slash; draws each mention over the text and keeps its id in the value.
 ---
 
 <Example name="comment" />
@@ -36,6 +36,14 @@ A query nothing matches says so in one row as tall as an option. Enter then writ
 The family wraps `PromptComposerInput` the same way. While the list is open Enter accepts the row and the message stays in the composer; with the list closed Enter sends, as the composer does on its own.
 
 <Example name="prompt" />
+
+## Commands behind a slash
+
+A chat takes commands at the start of the text: `/` lists them, and picking one runs an action. `at: 'start'` opens the list only when the trigger is the first character, so `3 / 4` opens nothing. `onSelect` receives the picked item and a request before the text changes; `request.cancel()` closes the list and writes nothing, and the application clears the field and runs the command. Names behind `@` keep working beside it.
+
+<Example name="commands" />
+
+A pick that is not cancelled writes the name as usual, which makes `onSelect` the place to record who was named. `sources` can follow the text or the permissions of the reader: a list that is open closes when its source goes, and one that appears at the caret opens without another key.
 
 ## The value
 

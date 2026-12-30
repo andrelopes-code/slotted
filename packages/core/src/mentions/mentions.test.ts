@@ -108,6 +108,15 @@ describe('the query', () => {
     expect(at('Hi @')?.query).toBe('');
   });
 
+  it('opens a trigger of the start only as the first character of the text', () => {
+    const commands = [{ trigger: '/', at: 'start' as const }];
+    const from = (text: string) => findQuery({ text, mentions: [] }, text.length, commands);
+
+    expect(from('/as')).toEqual({ trigger: '/', query: 'as', start: 0, end: 3 });
+    expect(from('3 /')).toBeNull();
+    expect(from('Hello\n/as')).toBeNull();
+  });
+
   it('does not open inside a word, such as an email address', () => {
     expect(at('ana@example')).toBeNull();
   });

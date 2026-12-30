@@ -11,6 +11,7 @@ export interface MentionQuery {
 /** What a trigger needs to know to read its query. */
 export interface QueryRule {
   readonly trigger: string;
+  readonly at?: 'anywhere' | 'start' | undefined;
   readonly allowSpaces?: boolean | undefined;
 }
 
@@ -18,10 +19,11 @@ const LONGEST_QUERY = 64;
 const OPENS = /[\s([{"'“‘«]/;
 
 /**
- * Finds the query the caret is in. A trigger opens one at the start of the
- * text or after a space or an opening bracket; the query stops at a line
- * break, at a space unless the trigger allows spaces, and never starts inside
- * a mention already written.
+ * Finds the query the caret is in. A trigger opens one at the start of the text
+ * or after a space or an opening bracket; a trigger with `at: 'start'` opens one
+ * only as the first character of the text. The query stops at a line break, at a
+ * space unless the trigger allows spaces, and never starts inside a mention
+ * already written.
  */
 export function findQuery(
   current: MentionText,
@@ -38,7 +40,7 @@ export function findQuery(
 
     const rule = rules.find((item) => item.trigger === char);
     if (rule === undefined) continue;
-    if (index > 0 && !OPENS.test(text.charAt(index - 1))) continue;
+    if (index > 0 && (rule.at === 'start' || !OPENS.test(text.charAt(index - 1)))) continue;
 
     const query = text.slice(index + 1, caret);
     if (/^\s/.test(query)) return null;

@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { MentionSource } from '@slotted/core/mentions';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SlPromptComposer, SlPromptComposerInput } from '@slotted/angular/prompt-composer';
@@ -25,6 +26,20 @@ class Host {
   readonly submitted: string[] = [];
   search = vi.fn();
   readonly value = signal<string | undefined>('');
+  readonly draft = signal('');
+  readonly ran: string[] = [];
+  readonly commands: MentionSource[] = [
+    {
+      trigger: '/',
+      at: 'start',
+      items: [{ id: 'assign', label: 'assign' }],
+      onSelect: (item, request) => {
+        request.cancel();
+        this.draft.set('');
+        this.ran.push(item.id);
+      },
+    },
+  ];
 
   get searched() {
     return [{ trigger: '#', search: this.search }];
@@ -173,6 +188,31 @@ describe('SlMentions', () => {
     expect(textarea.value).toBe('');
     expect(tints()).toBe(0);
     expect(document.querySelector<HTMLInputElement>('input[name="message"]')!.value).toBe('');
+  });
+
+  it('runs a command behind a slash, writes no name, and empties the field', async () => {
+    const fixture = renderTemplate(`
+      <form slPromptComposer>
+        <sl-mentions [sources]="commands">
+          <textarea slPromptComposerInput [(value)]="draft" aria-label="Message"></textarea>
+        </sl-mentions>
+      </form>
+    `);
+    const textarea = await ready(fixture);
+
+    await type(fixture, textarea, '3 /as');
+    expect(document.querySelector('[role="option"]')).toBeNull();
+
+    await type(fixture, textarea, '/as');
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(1);
+    textarea.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
+    await wait(fixture);
+
+    expect(fixture.componentInstance.ran).toEqual(['assign']);
+    expect(textarea.value).toBe('');
+    expect(document.querySelector('[role="option"]')).toBeNull();
   });
 });
 

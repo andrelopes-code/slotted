@@ -183,6 +183,121 @@ describe('createMentions', () => {
     expect(textarea.value).toBe('Re: @Ana Lima');
     expect(changes).toHaveLength(before);
   });
+
+  describe('a source of commands', () => {
+    const COMMANDS: MentionItem[] = [
+      { id: 'assign', label: 'assign' },
+      { id: 'close', label: 'close' },
+    ];
+
+    it('runs the pick and writes nothing when the pick is refused', () => {
+      const picked: string[] = [];
+      const onSelect: MentionSource['onSelect'] = (item, request) => {
+        picked.push(item.id);
+        request.cancel();
+      };
+      const { textarea, states, changes } = setup(undefined, [
+        { trigger: '/', at: 'start', items: COMMANDS, onSelect },
+      ]);
+      type(textarea, '/as');
+      const inputs = vi.fn();
+      textarea.addEventListener('input', inputs);
+      const before = changes.length;
+
+      expect(key(textarea, 'Enter').defaultPrevented).toBe(true);
+
+      expect(picked).toEqual(['assign']);
+      expect(textarea.value).toBe('/as');
+      expect(inputs).not.toHaveBeenCalled();
+      expect(changes).toHaveLength(before);
+      expect(last(states).open).toBe(false);
+      expect(document.activeElement).toBe(textarea);
+    });
+
+    it('stays closed over the text of a command that ran, and opens for the next one', () => {
+      const onSelect: MentionSource['onSelect'] = (_item, request) => request.cancel();
+      const { textarea, states } = setup(undefined, [
+        { trigger: '/', at: 'start', items: COMMANDS, onSelect },
+      ]);
+      type(textarea, '/as');
+      key(textarea, 'Enter');
+
+      document.dispatchEvent(new Event('selectionchange'));
+      expect(last(states).open).toBe(false);
+
+      textarea.value = '';
+      for (const text of ['/', '/a', '/as']) type(textarea, text);
+      expect(last(states)).toMatchObject({ open: true, query: 'as' });
+    });
+
+    it('writes the label when the pick is not refused', () => {
+      const onSelect = vi.fn();
+      const { textarea } = setup(undefined, [{ trigger: '@', items: PEOPLE, onSelect }]);
+      type(textarea, '@an');
+
+      key(textarea, 'Enter');
+
+      expect(onSelect).toHaveBeenCalledOnce();
+      expect(textarea.value).toBe('@Ana Lima ');
+    });
+  });
+
+  describe('sources that change', () => {
+    it('open at the caret without another key, and close when they go', () => {
+      const { textarea, states, handle } = setup(undefined, []);
+      type(textarea, '/');
+      expect(states.some((state) => state.open)).toBe(false);
+
+      handle.setSources([{ trigger: '/', items: PEOPLE }]);
+      expect(last(states)).toMatchObject({ open: true, trigger: '/', query: '' });
+
+      handle.setSources([]);
+      expect(last(states).open).toBe(false);
+    });
+
+    it('bring their new rows to a list that is open', () => {
+      const { textarea, states, handle } = setup(undefined, [{ trigger: '@', items: [] }]);
+      type(textarea, '@an');
+      expect(last(states).items).toEqual([]);
+
+      handle.setSources([{ trigger: '@', items: PEOPLE }]);
+
+      expect(last(states).items.map((item) => item.id)).toEqual(['u1', 'u2', 'u3']);
+    });
+
+    it('leave a list closed by Escape or by the loss of focus closed', () => {
+      const { textarea, states, handle } = setup();
+      type(textarea, '@an');
+      textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+      handle.setSources([{ trigger: '@', items: [...PEOPLE] }]);
+      expect(last(states).open).toBe(false);
+
+      type(textarea, '@ana');
+      expect(last(states).open).toBe(true);
+      textarea.blur();
+      handle.setSources([{ trigger: '@', items: [...PEOPLE] }]);
+      expect(last(states).open).toBe(false);
+    });
+
+    it('do not search again, or draw again, when only their object is new', () => {
+      const search = vi.fn(() => new Promise<MentionItem[]>(() => {}));
+      const { textarea, states, handle } = setup(undefined, [{ trigger: '@', search }], {
+        delay: 200,
+        minDuration: 400,
+      });
+      type(textarea, '@an');
+
+      handle.setSources([{ trigger: '@', search }]);
+      expect(search).toHaveBeenCalledOnce();
+
+      type(textarea, '');
+      handle.setSources([{ trigger: '@', items: PEOPLE }]);
+      type(textarea, '@an');
+      const drawn = states.length;
+      handle.setSources([{ trigger: '@', items: PEOPLE.map((item) => ({ ...item })) }]);
+      expect(states).toHaveLength(drawn);
+    });
+  });
 });
 
 function setup(

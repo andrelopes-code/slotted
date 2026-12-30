@@ -1,6 +1,7 @@
 export { createMentions } from './controller';
 export type {
   MentionItem,
+  MentionSelectRequest,
   MentionSource,
   MentionsHandle,
   MentionsOptions,

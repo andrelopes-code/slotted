@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { filterMentions, parseMentions } from '@slotted/core/mentions';
-import type { MentionItem } from '@slotted/core/mentions';
+import type { MentionItem, MentionSource } from '@slotted/core/mentions';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
 import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -42,6 +42,12 @@ const orders: MentionItem[] = [
   { id: 'order:1051', label: 'NW-1051', description: 'Rattlesnake Canyon · $2,145.00' },
 ];
 
+const commands: MentionItem[] = [
+  { id: 'assign', label: 'assign', description: 'Take this conversation' },
+  { id: 'snooze', label: 'snooze', description: 'Bring it back tomorrow at 9:00' },
+  { id: 'close', label: 'close', description: 'Mark it as answered' },
+];
+
 const warehouses: MentionItem[] = Array.from({ length: 200 }, (_, index) => ({
   id: `site:${String(index + 1)}`,
   label:
@@ -72,6 +78,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     async: Async,
     empty: Empty,
     prompt: Prompt,
+    commands: Commands,
     value: Value,
     long: Long,
     states: States,
@@ -105,7 +112,7 @@ const meta: Meta = {
     docs: {
       page: createReferencePage({
         title: 'Mentions',
-        description: 'Names picked at the caret of a textarea.',
+        description: 'Names and slash commands in a textarea.',
         framework: 'Angular',
         ...ANGULAR_MENTIONS_DOCS.mentions,
         tokens: ANGULAR_MENTIONS_TOKENS,
@@ -213,6 +220,42 @@ export const Prompt: Story = {
         <button slPromptComposerSubmit></button>
       </div>
     </form>`),
+};
+
+export const Commands: Story = {
+  parameters: scenario('commands'),
+  render: () => {
+    const value = signal('');
+    const ran = signal('nothing yet');
+    const sources: MentionSource[] = [
+      {
+        trigger: '/',
+        at: 'start',
+        items: commands,
+        onSelect: (item, request) => {
+          request.cancel();
+          value.set('');
+          ran.set(item.label);
+        },
+      },
+      { trigger: '@', items: team },
+    ];
+
+    return story(
+      `<div slStack [gap]="3">
+        <form slPromptComposer>
+          <sl-mentions [sources]="sources">
+            <textarea slPromptComposerInput [(value)]="value" aria-label="Reply" placeholder="Reply, or type / for a command"></textarea>
+          </sl-mentions>
+          <div slPromptComposerFooter>
+            <button slPromptComposerSubmit></button>
+          </div>
+        </form>
+        <p slText role="status" size="sm" tone="muted">Last command: {{ ran() }}</p>
+      </div>`,
+      { value, ran, sources },
+    );
+  },
 };
 
 export const Value: Story = {

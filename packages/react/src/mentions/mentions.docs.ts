@@ -181,6 +181,35 @@ const scenes: ReferenceSceneMeta[] = [
     }),
   },
   {
+    id: 'commands',
+    title: 'Commands behind a slash',
+    note: 'A source with at: "start" lists commands behind a slash; its onSelect cancels the pick, clears the field and runs the action.',
+    snippet: defineSnippet({
+      id: 'mentions-react-commands',
+      language: 'tsx',
+      label: 'Commands behind a slash',
+      source: `<PromptComposer value={value} onValueChange={setValue}>
+  <Mentions
+    sources={[
+      {
+        trigger: '/',
+        at: 'start',
+        items: commands,
+        onSelect: (item, request) => {
+          request.cancel();
+          setValue('');
+          run(item.id);
+        },
+      },
+      { trigger: '@', items: team },
+    ]}
+  >
+    <PromptComposerInput aria-label="Message" />
+  </Mentions>
+</PromptComposer>;`,
+    }),
+  },
+  {
     id: 'value',
     title: 'The value and who it notifies',
     note: 'The value keeps each mention as @[label](id); parseMentions lists the ids to notify.',
@@ -315,6 +344,20 @@ export const REACT_MENTIONS_DOCS = {
         '—',
         'Mentions',
         'Asks for the items of a query; the signal aborts a search a newer query replaced.',
+      ],
+      [
+        'MentionSource.at',
+        "'anywhere' | 'start'",
+        "'anywhere'",
+        'Mentions',
+        'Where the trigger opens the list. "start" opens it only as the first character of the text, so "3 / 4" opens nothing.',
+      ],
+      [
+        'MentionSource.onSelect',
+        '(item, request) => void',
+        '—',
+        'Mentions',
+        'Runs when a row is picked, before the text changes. request.cancel() keeps the name out of the text and closes the list: call it to run a command, then clear the field.',
       ],
       [
         'MentionSource.allowSpaces',

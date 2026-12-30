@@ -40,6 +40,12 @@ const orders: MentionItem[] = [
   { id: 'order:1051', label: 'NW-1051', description: 'Rattlesnake Canyon · $2,145.00' },
 ];
 
+const commands: MentionItem[] = [
+  { id: 'assign', label: 'assign', description: 'Take this conversation' },
+  { id: 'snooze', label: 'snooze', description: 'Bring it back tomorrow at 9:00' },
+  { id: 'close', label: 'close', description: 'Mark it as answered' },
+];
+
 const warehouses: MentionItem[] = Array.from({ length: 200 }, (_, index) => ({
   id: `site:${String(index + 1)}`,
   label:
@@ -57,6 +63,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     async: Async,
     empty: Empty,
     prompt: Prompt,
+    commands: Commands,
     value: Value,
     long: Long,
     states: States,
@@ -71,7 +78,7 @@ const meta = {
     docs: {
       page: createReferencePage({
         title: 'Mentions',
-        description: 'Names picked at the caret of a textarea.',
+        description: 'Names and slash commands in a textarea.',
         framework: 'React',
         ...REACT_MENTIONS_DOCS.mentions,
         tokens: REACT_MENTIONS_TOKENS,
@@ -195,6 +202,44 @@ export const Prompt: Story = {
       </PromptComposerFooter>
     </PromptComposer>
   ),
+};
+
+export const Commands: Story = {
+  parameters: scenario('commands'),
+  render: function Render() {
+    const [value, setValue] = useState('');
+    const [ran, setRan] = useState('nothing yet');
+
+    return (
+      <Stack gap={3}>
+        <PromptComposer value={value} onValueChange={setValue}>
+          <Mentions
+            sources={[
+              {
+                trigger: '/',
+                at: 'start',
+                items: commands,
+                onSelect: (item, request) => {
+                  request.cancel();
+                  setValue('');
+                  setRan(item.label);
+                },
+              },
+              { trigger: '@', items: team },
+            ]}
+          >
+            <PromptComposerInput aria-label="Reply" placeholder="Reply, or type / for a command" />
+          </Mentions>
+          <PromptComposerFooter>
+            <PromptComposerSubmit />
+          </PromptComposerFooter>
+        </PromptComposer>
+        <Text role="status" size="sm" tone="muted">
+          Last command: {ran}
+        </Text>
+      </Stack>
+    );
+  },
 };
 
 export const Value: Story = {

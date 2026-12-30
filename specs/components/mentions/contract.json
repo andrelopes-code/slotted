@@ -4,7 +4,7 @@
   "ui": "mentions",
   "catalog": {
     "group": "Forms",
-    "summary": "Names picked at the caret of a textarea."
+    "summary": "Names and slash commands in a textarea."
   },
   "composes": {
     "input": ["textarea", "prompt-composer"]
@@ -25,7 +25,7 @@
     },
     {
       "key": "Enter",
-      "effect": "open, replaces the trigger and the query with the active row’s mention and a space, and closes; after a failed search, retries; closed or composing, the textarea’s own Enter",
+      "effect": "open, replaces the trigger and the query with the active row’s mention and a space, and closes; when the source’s onSelect cancels, writes nothing and closes; after a failed search, retries; closed or composing, the textarea’s own Enter",
       "focus": "the textarea, caret after the inserted space",
       "source": "pattern"
     },
@@ -71,8 +71,10 @@
     "layer": "textarea + mirror",
     "markup": "<trigger>[<label>](<id>)",
     "text": "the textarea shows the trigger and the label; the markup is the family's value and posts under `name`",
-    "sources": "one source per trigger: a list filtered on the client, or search(query, { signal }) returning items or a promise; a newer query aborts the older one",
-    "query": "a trigger at the start of the text or after a space or an opening bracket opens the list; the query runs to the caret and stops at a space unless the source allows spaces",
+    "sources": "one source per trigger: a list filtered on the client, or search(query, { signal }) returning items or a promise; a newer query aborts the older one; sources that change are read again at the caret, so the list opens, changes its rows or closes without another key",
+    "select": "a source’s onSelect runs before the text changes; request.cancel() writes nothing and fires no input event, which is how a source of commands runs an action",
+    "write": "a text the application writes, such as the empty field after a send, reaches the value with the reason programmatic",
+    "query": "a trigger at the start of the text or after a space or an opening bracket opens the list, and with at: start only as the first character of the text; the query runs to the caret and stops at a space unless the source allows spaces",
     "edit": "an edit inside a mention turns it back into text; Backspace right after a mention removes it whole",
     "aria": ["aria-autocomplete", "aria-controls", "aria-activedescendant"],
     "announce": "the number of results, politely, once a search settles",
@@ -108,6 +110,7 @@
       "async",
       "empty",
       "prompt",
+      "commands",
       "value",
       "long",
       "states",

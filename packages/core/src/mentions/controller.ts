@@ -17,9 +17,22 @@ export interface MentionItem {
   readonly disabled?: boolean | undefined;
 }
 
+/** A pick on its way into the text. */
+export interface MentionSelectRequest {
+  readonly cancelled: boolean;
+  /** Keeps the text as it is: no name is written, no `input` event fires, and the list closes. */
+  cancel(): void;
+}
+
 /** Where one trigger's rows come from. */
 export interface MentionSource<T extends MentionItem = MentionItem> {
   readonly trigger: string;
+  /**
+   * Where the trigger opens the list: `anywhere`, the default, after a space or
+   * an opening bracket too; `start`, only as the first character of the text,
+   * which is where a chat takes its commands.
+   */
+  readonly at?: 'anywhere' | 'start' | undefined;
   /** Rows filtered on the client by label, accents and case aside. */
   readonly items?: readonly T[] | undefined;
   /** Rows answered for a query; a newer query aborts `signal`. */
@@ -28,6 +41,11 @@ export interface MentionSource<T extends MentionItem = MentionItem> {
     | undefined;
   /** The query runs past one space, to two in a row. */
   readonly allowSpaces?: boolean | undefined;
+  /**
+   * Runs when a row is picked, before the text changes. A source of commands
+   * calls `request.cancel()` and runs the action instead of writing the name.
+   */
+  readonly onSelect?: ((item: T, request: MentionSelectRequest) => void) | undefined;
 }
 
 export type MentionsStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -65,6 +83,7 @@ export interface MentionsOptions<T extends MentionItem = MentionItem> {
 export interface MentionsHandle<T extends MentionItem = MentionItem> {
   /** Takes a value the consumer owns; no change event follows. */
   setValue(value: string): void;
+  /** Takes new sources and reads the caret again: the list opens, closes or changes its rows. */
   setSources(sources: readonly MentionSource<T>[]): void;
   /** Accepts the row at `index`. */
   select(index: number): void;
@@ -282,14 +301,33 @@ export function createMentions<T extends MentionItem = MentionItem>(
       return;
     }
 
-    if (query !== null && keyOf(query) === keyOf(found) && state.open) return;
+    const waiting = state.open || search !== null;
+    if (query !== null && keyOf(query) === keyOf(found) && waiting) return;
 
+    dismissed = null;
     query = found;
     run(found);
   }
 
+  /** The rows of an open list after its source changed; the active row stays when it is still there. */
+  function refresh() {
+    const source = sourceOf(query);
+    if (!state.open || query === null || source === undefined || source.search !== undefined)
+      return;
+
+    const items = filterMentions(source.items ?? [], query.query);
+    if (sameRows(items, state.items)) return;
+
+    const held = items.findIndex((item) => item.id === state.items[state.active]?.id);
+    update({ items, active: held >= 0 ? held : firstEnabled(items) });
+  }
+
+  function sourceOf(found: MentionQuery | null): MentionSource<T> | undefined {
+    return sources.find((item) => item.trigger === found?.trigger);
+  }
+
   function run(found: MentionQuery) {
-    const source = sources.find((item) => item.trigger === found.trigger);
+    const source = sourceOf(found);
     if (source === undefined) return;
 
     search?.abort();
@@ -353,7 +391,7 @@ export function createMentions<T extends MentionItem = MentionItem>(
     const active =
       next.status === 'loading' && state.active >= 0 && state.active < next.items.length
         ? state.active
-        : next.items.findIndex((item) => item.disabled !== true);
+        : firstEnabled(next.items);
     update({ ...next, active });
   }
 
@@ -386,15 +424,22 @@ export function createMentions<T extends MentionItem = MentionItem>(
 
   function select(index: number) {
     const item = state.items[index];
-    if (query === null || item === undefined || item.disabled === true) return;
+    const range = query;
+    if (range === null || item === undefined || item.disabled === true) return;
 
-    const inserted = insertMention(model, query, {
-      trigger: query.trigger,
+    if (refused(item, sourceOf(range))) {
+      dismissed = keyOf(range);
+      close();
+
+      return;
+    }
+
+    const inserted = insertMention(model, range, {
+      trigger: range.trigger,
       label: item.label,
       id: item.id,
     });
-    const written = inserted.text.text.slice(query.start, inserted.caret);
-    const range = query;
+    const written = inserted.text.text.slice(range.start, inserted.caret);
     close();
     replace(range.start, range.end, written, { text: inserted.text, reason: 'select' });
   }
@@ -483,6 +528,9 @@ export function createMentions<T extends MentionItem = MentionItem>(
     setSources(next) {
       sources = next;
       triggers = next.map((source) => source.trigger);
+      if (composing) return;
+      evaluate();
+      refresh();
     },
     select,
     setActive,
@@ -510,6 +558,44 @@ export function createMentions<T extends MentionItem = MentionItem>(
       textarea.removeAttribute('aria-activedescendant');
     },
   };
+}
+
+/** Offers the pick to its source, which may keep it out of the text. */
+function refused<T extends MentionItem>(item: T, source: MentionSource<T> | undefined): boolean {
+  let cancelled = false;
+  source?.onSelect?.(item, {
+    get cancelled() {
+      return cancelled;
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+
+  return cancelled;
+}
+
+function firstEnabled(items: readonly MentionItem[]): number {
+  return items.findIndex((item) => item.disabled !== true);
+}
+
+/** Whether two lists draw the same rows. A list written inline is a new array on every render. */
+function sameRows(next: readonly MentionItem[], held: readonly MentionItem[]): boolean {
+  return (
+    next.length === held.length &&
+    next.every((item, index) => {
+      const other = held[index];
+
+      return (
+        item === other ||
+        (item.id === other?.id &&
+          item.label === other.label &&
+          item.description === other.description &&
+          item.avatar === other.avatar &&
+          item.disabled === other.disabled)
+      );
+    })
+  );
 }
 
 function consume(event: KeyboardEvent) {

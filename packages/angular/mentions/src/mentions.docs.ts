@@ -182,6 +182,43 @@ const scenes: ReferenceSceneMeta[] = [
     }),
   },
   {
+    id: 'commands',
+    title: 'Commands behind a slash',
+    note: 'A source with at: "start" lists commands behind a slash; its onSelect cancels the pick, clears the field and runs the action.',
+    snippet: defineSnippet({
+      id: 'mentions-angular-commands',
+      language: 'ts',
+      label: 'Commands behind a slash',
+      source: `@Component({
+  selector: 'app-reply',
+  imports: [SlMentions, SlPromptComposer, SlPromptComposerInput],
+  template: \`
+    <form slPromptComposer>
+      <sl-mentions [sources]="sources">
+        <textarea slPromptComposerInput [(value)]="value" aria-label="Message"></textarea>
+      </sl-mentions>
+    </form>
+  \`,
+})
+export class Reply {
+  readonly value = signal('');
+  readonly sources: MentionSource[] = [
+    {
+      trigger: '/',
+      at: 'start',
+      items: commands,
+      onSelect: (item, request) => {
+        request.cancel();
+        this.value.set('');
+        this.run(item.id);
+      },
+    },
+    { trigger: '@', items: team },
+  ];
+}`,
+    }),
+  },
+  {
     id: 'value',
     title: 'The value and who it notifies',
     note: 'The value keeps each mention as &#64;[label](id); parseMentions lists the ids to notify.',
@@ -323,6 +360,20 @@ export const ANGULAR_MENTIONS_DOCS = {
         '—',
         'SlMentions',
         'Asks for the items of a query; the signal aborts a search a newer query replaced.',
+      ],
+      [
+        'MentionSource.at',
+        "'anywhere' | 'start'",
+        "'anywhere'",
+        'SlMentions',
+        'Where the trigger opens the list. "start" opens it only as the first character of the text, so "3 / 4" opens nothing.',
+      ],
+      [
+        'MentionSource.onSelect',
+        '(item, request) => void',
+        '—',
+        'SlMentions',
+        'Runs when a row is picked, before the text changes. request.cancel() keeps the name out of the text and closes the list: call it to run a command, then clear the field.',
       ],
       [
         'MentionSource.allowSpaces',

@@ -55,6 +55,9 @@ test('holds the text with its mentions serialized, owned by the family or by the
 test('reads several triggers, each from its own source, synchronous or not', () => {
   assert.equal(contract.mentions.module, '@slotted/core/mentions');
   assert.match(contract.mentions.sources, /signal/);
+  assert.match(contract.mentions.sources, /read again at the caret/);
+  assert.match(contract.mentions.query, /at: start only as the first character/);
+  assert.match(contract.mentions.select, /cancel\(\) writes nothing/);
   assert.ok(mentions.capabilities.includes('loading'));
 });
 
@@ -101,6 +104,7 @@ test('declares one scenario per demonstration the reference page owes', () => {
     'async',
     'empty',
     'prompt',
+    'commands',
     'value',
     'long',
     'states',
