@@ -151,6 +151,23 @@ describe('parseFilter', () => {
 });
 
 describe('toFilterParams and fromFilterParams', () => {
+  it('writes half of a surrogate pair as the replacement character', () => {
+    const filter = {
+      kind: 'text',
+      join: 'and',
+      conditions: [{ operator: 'contains', value: 'a\ud83d' }],
+    } as const;
+
+    expect(parseFilter(serializeFilter(filter))?.conditions[0]?.value).toBe('a\ufffd');
+  });
+
+  it('reads a column named as a property of every object', () => {
+    const read = fromFilterParams('f.__proto__=text~and~contains:a');
+
+    expect(Object.getPrototypeOf(read)).toBe(Object.prototype);
+    expect(Object.keys(read)).toEqual(['__proto__']);
+  });
+
   it('names each column once, under a prefix a consumer can change', () => {
     const params = toFilterParams({
       status: setFilter(['paid']),

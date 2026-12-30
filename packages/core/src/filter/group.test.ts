@@ -257,3 +257,25 @@ describe('the URL form', () => {
     });
   });
 });
+
+describe('a hostile group', () => {
+  const nested = (depth: number) =>
+    `${'and('.repeat(depth)}a~text~and~contains:b${')'.repeat(depth)}`;
+
+  it('is no filter when it nests past the limit', () => {
+    expect(parseFilterGroup(nested(20))).not.toBeNull();
+    expect(parseFilterGroup(nested(4_000))).toBeNull();
+    expect(parseFilterGroup('and('.repeat(4_000))).toBeNull();
+  });
+
+  it('writes a field that holds half of a surrogate pair', () => {
+    const rule: FilterDescriptor = {
+      kind: 'text',
+      join: 'and',
+      conditions: [{ operator: 'contains', value: 'b' }],
+    };
+    const text = serializeFilterGroup({ join: 'and', rules: [{ field: 'a\ud83d', filter: rule }] });
+
+    expect(fieldsOf(parseFilterGroup(text))).toEqual(['a\ufffd']);
+  });
+});

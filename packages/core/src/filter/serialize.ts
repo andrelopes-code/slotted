@@ -33,15 +33,18 @@ const FIELD = '~';
 const OPERAND = ':';
 const ITEM = ',';
 
+const LONE_SURROGATE = /\p{Surrogate}/gu;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const JOINS: readonly FilterJoin[] = ['and', 'or'];
 
 /**
  * `encodeURIComponent` leaves `~` alone — it is unreserved in RFC 3986 — and
- * that is the one character this format cannot afford to see unescaped.
+ * that is the one character this format cannot afford to see unescaped. It
+ * throws on half of a surrogate pair, which a text cut in the middle of an emoji
+ * ends with: that half is written as the replacement character.
  */
-function encode(value: string) {
-  return encodeURIComponent(value).replace(/~/g, '%7E');
+export function encodeText(value: string) {
+  return encodeURIComponent(value.replace(LONE_SURROGATE, '\ufffd')).replace(/~/g, '%7E');
 }
 
 function decode(value: string) {
@@ -54,9 +57,9 @@ function decode(value: string) {
 
 function writeOperand(kind: FilterKind, value: unknown): string {
   if (kind === 'set') {
-    return ((value as readonly string[]) ?? []).map((item) => encode(item)).join(ITEM);
+    return ((value as readonly string[]) ?? []).map((item) => encodeText(item)).join(ITEM);
   }
-  return encode(String(value));
+  return encodeText(String(value));
 }
 
 function readOperand(kind: FilterKind, text: string): unknown {
@@ -171,14 +174,15 @@ export function fromFilterParams(
   { prefix = DEFAULT_PREFIX }: FilterParamOptions = {},
 ): Record<string, FilterDescriptor> {
   const params = typeof input === 'string' ? new URLSearchParams(input) : input;
-  const filters: Record<string, FilterDescriptor> = {};
+  const filters = new Map<string, FilterDescriptor>();
 
   for (const [key, value] of params) {
     if (!key.startsWith(prefix)) continue;
     const column = key.slice(prefix.length);
     const filter = parseFilter(value);
-    if (column !== '' && filter) filters[column] = filter;
+    if (column !== '' && filter) filters.set(column, filter);
   }
 
-  return filters;
+  /* `fromEntries` defines each key, so a column named `__proto__` is a column. */
+  return Object.fromEntries(filters);
 }

@@ -23,7 +23,7 @@ import { createFilter } from '../collection/filter';
 import { describeFilter, type FilterDescriptionFormat } from './describe';
 import { normalizeFilter, type FilterDescriptor, type FilterJoin } from './descriptor';
 import { createFilterPredicate, type FilterMatchOptions } from './predicate';
-import { parseFilter, serializeFilter } from './serialize';
+import { encodeText, parseFilter, serializeFilter } from './serialize';
 
 export interface FilterRule {
   readonly field: string;
@@ -304,13 +304,15 @@ const CLOSE = ')';
 const SEPARATOR = '|';
 const FIELD = '~';
 const JOINS: readonly FilterJoin[] = ['and', 'or'];
+/** How deep a group read from text nests. The text is anyone's: a link carries it. */
+const MAX_DEPTH = 32;
 
 function shield(text: string): string {
   return text.replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/\|/g, '%7C');
 }
 
 function encodeField(field: string): string {
-  return shield(encodeURIComponent(field).replace(/~/g, '%7E'));
+  return shield(encodeText(field));
 }
 
 function decodeField(text: string): string | null {
@@ -338,14 +340,16 @@ export function serializeFilterGroup(group: FilterGroup | null | undefined): str
 
 /**
  * Total, as `parseFilter` is: an unbalanced bracket, an unknown join, an empty
- * group, a rule `parseFilter` refuses — all give `null`, so a bookmark from an
- * older application degrades to no filter rather than to an error.
+ * group, a group nested past `MAX_DEPTH`, a rule `parseFilter` refuses — all
+ * give `null`, so a bookmark from an older application degrades to no filter
+ * rather than to an error.
  */
 export function parseFilterGroup(text: string | null | undefined): FilterGroup | null {
   if (!text) return null;
   let at = 0;
 
-  const readGroup = (): FilterGroup | null => {
+  const readGroup = (depth: number): FilterGroup | null => {
+    if (depth > MAX_DEPTH) return null;
     const open = text.indexOf(OPEN, at);
     if (open === -1) return null;
     const join = text.slice(at, open);
@@ -355,7 +359,7 @@ export function parseFilterGroup(text: string | null | undefined): FilterGroup |
     const rules: FilterNode[] = [];
     for (;;) {
       if (at >= text.length) return null;
-      const node = readNode();
+      const node = readNode(depth);
       if (!node) return null;
       rules.push(node);
       const next = text[at];
@@ -372,10 +376,8 @@ export function parseFilterGroup(text: string | null | undefined): FilterGroup |
     return rules.length === 0 ? null : { join: join as FilterJoin, rules };
   };
 
-  const readNode = (): FilterNode | null => {
-    const rest = text.slice(at);
-    const group = /^(and|or)\(/.exec(rest);
-    if (group) return readGroup();
+  const readNode = (depth: number): FilterNode | null => {
+    if (JOINS.some((join) => text.startsWith(join + OPEN, at))) return readGroup(depth + 1);
 
     let end = at;
     while (end < text.length && text[end] !== SEPARATOR && text[end] !== CLOSE) end += 1;
@@ -390,7 +392,7 @@ export function parseFilterGroup(text: string | null | undefined): FilterGroup |
     return { field, filter };
   };
 
-  const group = readGroup();
+  const group = readGroup(1);
   return group && at === text.length ? group : null;
 }
 
