@@ -273,25 +273,37 @@ export type LineRanges = string | readonly number[];
  * `'1,4-6'` or `[1, 4, 5, 6]` as a set of one-based line numbers. Whitespace
  * is ignored, a reversed range is ordered, and anything that is not a number
  * is skipped rather than thrown, because a mark is decoration and a typo in
- * one is not worth a broken page.
+ * one is not worth a broken page. Nothing past `count`, the lines of the code,
+ * is kept: a fence's ranges are its writer's, and one may name any number.
  */
-export function parseLineRanges(ranges: LineRanges | null | undefined): ReadonlySet<number> {
+export function parseLineRanges(
+  ranges: LineRanges | null | undefined,
+  count: number,
+): ReadonlySet<number> {
   const lines = new Set<number>();
+  const spans: [number, number][] = [];
   if (ranges === null || ranges === undefined) return lines;
   if (typeof ranges !== 'string') {
-    for (const line of ranges) if (Number.isInteger(line) && line > 0) lines.add(line);
+    for (const line of ranges)
+      if (Number.isInteger(line) && line > 0 && line <= count) lines.add(line);
     return lines;
   }
   for (const part of ranges.split(',')) {
     const [from, to] = part.split('-').map((piece) => Number.parseInt(piece.trim(), 10));
     if (from === undefined || Number.isNaN(from)) continue;
     if (to === undefined || Number.isNaN(to)) {
-      if (from > 0) lines.add(from);
+      if (from > 0 && from <= count) lines.add(from);
       continue;
     }
-    const [start, end] = from <= to ? [from, to] : [to, from];
-    for (let line = Math.max(start, 1); line <= end; line += 1) lines.add(line);
+    spans.push(from <= to ? [from, to] : [to, from]);
   }
+
+  /* In order, so a line that many ranges name is written once. */
+  let next = 1;
+  for (const [start, end] of spans.sort(([a], [b]) => a - b)) {
+    for (next = Math.max(start, next); next <= Math.min(end, count); next += 1) lines.add(next);
+  }
+
   return lines;
 }
 
@@ -324,8 +336,8 @@ export interface LineMark {
 /** One resolved mark per line, by one-based number, for `count` lines. */
 export function lineMarks(marks: CodeMarks | null | undefined, count: number): LineMark[] {
   const sets = new Map<CodeMark, ReadonlySet<number>>();
-  for (const mark of CODE_MARK_PRECEDENCE) sets.set(mark, parseLineRanges(marks?.[mark]));
-  const focus = parseLineRanges(marks?.focus);
+  for (const mark of CODE_MARK_PRECEDENCE) sets.set(mark, parseLineRanges(marks?.[mark], count));
+  const focus = parseLineRanges(marks?.focus, count);
 
   const resolved: LineMark[] = [];
   for (let line = 1; line <= count; line += 1) {
@@ -347,11 +359,10 @@ export function copyText(
   { includeRemoved = false }: CopyTextOptions = {},
 ): string {
   if (includeRemoved) return code;
-  const removed = parseLineRanges(marks?.remove);
+  const lines = splitLines(code);
+  const removed = parseLineRanges(marks?.remove, lines.length);
   if (removed.size === 0) return code;
-  return splitLines(code)
-    .filter((_, index) => !removed.has(index + 1))
-    .join('\n');
+  return lines.filter((_, index) => !removed.has(index + 1)).join('\n');
 }
 
 /**

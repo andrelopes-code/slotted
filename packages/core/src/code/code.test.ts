@@ -100,9 +100,25 @@ describe('fromShikiTokens', () => {
 
 describe('marks', () => {
   it('parses ranges, orders a reversed one and skips what is not a number', () => {
-    expect([...parseLineRanges('1, 4-6,x, 9-8')]).toEqual([1, 4, 5, 6, 8, 9]);
-    expect([...parseLineRanges([3, 0, 2.5, 1])]).toEqual([3, 1]);
-    expect(parseLineRanges(undefined).size).toBe(0);
+    expect([...parseLineRanges('1, 4-6,x, 9-8', 20)]).toEqual([1, 4, 5, 6, 8, 9]);
+    expect([...parseLineRanges([3, 0, 2.5, 1], 20)]).toEqual([3, 1]);
+    expect(parseLineRanges(undefined, 20).size).toBe(0);
+  });
+
+  it('stops at the last line, whatever number the range names', () => {
+    expect([...parseLineRanges('2-1000000', 3)]).toEqual([2, 3]);
+    expect([...parseLineRanges('5-9,7', 3)]).toEqual([]);
+    expect([...parseLineRanges([2, 9], 3)]).toEqual([2]);
+    expect(parseLineRanges('99999999999999999999-99999999999999999999', 3).size).toBe(0);
+  });
+
+  it('reads thousands of ranges over the same lines in one pass', () => {
+    const count = 30_000;
+    const ranges = Array.from({ length: 5_000 }, () => `1-${count}`).join(',');
+    const start = performance.now();
+
+    expect(parseLineRanges(ranges, count).size).toBe(count);
+    expect(performance.now() - start).toBeLessThan(500);
   });
 
   it('resolves one mark per line in precedence order and dims outside the focus', () => {
