@@ -38,6 +38,10 @@ export type CalendarDayAlign = 'center' | 'start';
 /** How the `fill` layout marks today. */
 export type CalendarTodayMark = 'dot' | 'disc';
 
+/** What a mark says: a tone, or a slot of the data palette. */
+export type CalendarDayMarkTone =
+  'accent' | 'info' | 'success' | 'warning' | 'danger' | `data-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`;
+
 /** What falls on a day. */
 export interface CalendarMark {
   count?: number;

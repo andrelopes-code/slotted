@@ -396,6 +396,13 @@ export const ANGULAR_COLOR_PICKER_DOCS = {
         'Whether the panel is open; [(open)] binds it both ways',
       ],
       [
+        'openChangeRequest',
+        'output<ChangeRequest<boolean>>',
+        '—',
+        'slColorField',
+        'Emitted before the panel opens or closes, with the reason; preventDefault() keeps it as it is',
+      ],
+      [
         'messages',
         'Partial<ColorPickerMessages>',
         '—',

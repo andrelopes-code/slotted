@@ -119,7 +119,8 @@ test('marks today apart from the selection', () => {
  */
 test('separates the date chosen from the date the reader is on', () => {
   assert.deepEqual(Object.keys(contract.stateModel).sort(), ['current', 'value']);
-  assert.equal(contract.stateModel.current.controlled, 'focusedDate');
+  assert.equal(contract.stateModel.current.date.controlled, 'focusedDate');
+  assert.equal(contract.stateModel.current.view.request, 'onViewChange');
   assert.ok(member.capabilities.includes('current'));
 });
 

@@ -616,8 +616,8 @@ const events: EventRow[] = [
   },
   {
     name: 'onViewChange',
-    payload: '(view: CalendarView)',
-    when: 'When the heading walks up a view or Escape walks down one.',
+    payload: '(view: CalendarView, request: ChangeRequest<CalendarView>)',
+    when: 'When the heading walks up a view or Escape walks down one. The reason of the request is pointer or escape; request.preventDefault() keeps the view.',
   },
   {
     name: 'onPageChange',

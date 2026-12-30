@@ -7,6 +7,8 @@ import {
 import type { FloatingPlace } from '@slotted/core/floating-panel';
 import { floatingPanelMessages } from '@slotted/core/i18n';
 import { keyedProps } from '@slotted/core/selector-key';
+import { createControllable } from '@slotted/core/state';
+import type { ChangeReason } from '@slotted/core/state';
 import '@slotted/styles/floating-panel/floating-panel.css';
 
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from 'react';
@@ -71,9 +73,19 @@ export function FloatingPanel({
     onPlaceChange?.(next);
   }
 
-  function close() {
-    onOpenChange(false);
-    opener.current?.focus();
+  function close(reason: ChangeReason, source: unknown) {
+    let refused = false;
+    const state = createControllable<boolean>({
+      controlled: open,
+      initial: open,
+      onRequest: (request) => {
+        onOpenChange(request.value, request);
+        refused = request.cancelled;
+      },
+    });
+
+    state.request(false, reason, source);
+    if (!refused) opener.current?.focus();
   }
 
   function startDrag(event: PointerEvent<HTMLElement>) {
@@ -123,7 +135,7 @@ export function FloatingPanel({
     onKeyDown?.(event);
     if (event.defaultPrevented || event.key !== 'Escape') return;
     event.stopPropagation();
-    close();
+    close('escape', event);
   }
 
   if (!open) return null;

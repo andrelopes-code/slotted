@@ -17,7 +17,7 @@ import {
   SlCalendarDayValue,
 } from './calendar';
 import { provideCalendarDefaults } from './calendar-defaults';
-import type { CalendarValue, DateRange } from './calendar-defaults';
+import type { CalendarValue, CalendarView, DateRange } from './calendar-defaults';
 
 const NINTH = plainDate(2026, 9, 9);
 
@@ -48,12 +48,19 @@ class Host {
     this.previews.push(date);
   });
   readonly focusRequests: ChangeRequest<PlainDate>[] = [];
+  readonly views: CalendarView[] = [];
+  readonly viewRequests: unknown[] = [];
   readonly onValue = vi.fn((request: ChangeRequest<CalendarValue>) => {
     this.values.push(request.value);
   });
   readonly onFocused = vi.fn((request: ChangeRequest<PlainDate>) => {
     this.focusRequests.push(request);
   });
+
+  onViewRequest(request: ChangeRequest<CalendarView>) {
+    this.viewRequests.push([request.value, request.previous, request.reason]);
+    if (request.value === 'year') request.cancel();
+  }
 }
 
 function renderTemplate(template: string, providers: unknown[] = []) {
@@ -494,6 +501,29 @@ describe('the three views', () => {
 
     press(fixture, 'Escape');
     expect(root(fixture).getAttribute('data-view')).toBe('day');
+  });
+
+  it('asks before the view moves, with the reason, and stays when the request is refused', () => {
+    const fixture = renderTemplate(
+      `<div slCalendar locale="en-US" [defaultFocusedDate]="ninth"
+        (viewChangeRequest)="onViewRequest($event)" (viewChange)="views.push($event)"></div>`,
+    );
+    const heading = () => root(fixture).querySelector('[data-part="heading"]') as HTMLElement;
+
+    heading().click();
+    fixture.detectChanges();
+    heading().click();
+    fixture.detectChanges();
+    expect(root(fixture).getAttribute('data-view')).toBe('month');
+
+    press(fixture, 'Escape');
+    expect(root(fixture).getAttribute('data-view')).toBe('day');
+    expect(fixture.componentInstance.views).toEqual(['month', 'day']);
+    expect(fixture.componentInstance.viewRequests).toEqual([
+      ['month', 'day', 'pointer'],
+      ['year', 'month', 'pointer'],
+      ['day', 'month', 'escape'],
+    ]);
   });
 
   it('leaves Escape alone in the day view, so a surface above it may close', () => {

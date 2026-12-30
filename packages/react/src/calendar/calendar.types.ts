@@ -194,7 +194,7 @@ export interface CalendarProps extends Omit<
   months?: number | undefined;
   view?: CalendarView | undefined;
   defaultView?: CalendarView | undefined;
-  onViewChange?: ((view: CalendarView) => void) | undefined;
+  onViewChange?: ((view: CalendarView, request: ChangeRequest<CalendarView>) => void) | undefined;
   /** What a choice is: a day, or a month of a year. Defaults to `day`. */
   granularity?: CalendarGranularity | undefined;
   /**

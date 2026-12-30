@@ -25,7 +25,7 @@ Pass `value` to own the selection. A press calls `onValueChange` in React and em
 
 ## Views
 
-The heading is a button that walks up from the day grid to a grid of months and then to a grid of years, so a distant date takes a few presses rather than hundreds of presses on the previous month button. Escape walks one view down. `defaultView` sets the starting view, `view` controls it, and `onViewChange` in React and `viewChange` in Angular report each change.
+The heading is a button that walks up from the day grid to a grid of months and then to a grid of years, so a distant date takes a few presses rather than hundreds of presses on the previous month button. Escape walks one view down. `defaultView` sets the starting view, `view` controls it, and `onViewChange` in React and `viewChange` in Angular report each change. `preventDefault()` on the request keeps the view: the request is the second argument of `onViewChange`, and the payload of `viewChangeRequest` in Angular.
 
 <Example name="views" />
 

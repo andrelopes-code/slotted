@@ -64,7 +64,7 @@ export function FloatingPanelClose({ children, onClick, ...nativeProps }: Floati
       data-part-close=""
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) panel.close();
+        if (!event.defaultPrevented) panel.close('dismiss', event);
       }}
       type="button"
     >

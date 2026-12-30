@@ -631,6 +631,11 @@ const events: EventRow[] = [
     when: 'When the heading walks up a view or Escape walks down one.',
   },
   {
+    name: 'viewChangeRequest',
+    payload: 'ChangeRequest<CalendarView>',
+    when: 'Before the view changes, with the reason pointer or escape. preventDefault() keeps the view.',
+  },
+  {
     name: 'pageChange',
     payload: 'PlainYearMonth',
     when: 'When the first month on screen changes, for a month control beside the calendar.',

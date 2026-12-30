@@ -28,6 +28,8 @@ import {
   type FloatingPanelMessages,
   type PartialMessages,
 } from '@slotted/core/i18n';
+import { createControllable } from '@slotted/core/state';
+import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 
 export type { FloatingCorner, FloatingPlace } from '@slotted/core/floating-panel';
 
@@ -82,8 +84,13 @@ export class SlFloatingPanel {
   readonly largeStep = input(FLOATING_LARGE_STEP, { transform: numberAttribute });
   readonly messages = input<PartialMessages<FloatingPanelMessages> | undefined>(undefined);
 
-  /** Asked with `false` on Escape inside the panel and on its close control. */
+  /** `false` once a request to close was not refused, for `[(open)]`. */
   readonly openChange = output<boolean>();
+  /**
+   * Asked with `false` on Escape inside the panel (`escape`) and on its close
+   * control (`dismiss`), before `openChange`. `cancel()` keeps the panel open.
+   */
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
   /** Fired once at the end of a move, by pointer or by key, for the application to store. */
   readonly placeChange = output<FloatingPlace>();
 
@@ -112,10 +119,19 @@ export class SlFloatingPanel {
     });
   }
 
-  /** Closes the panel and returns focus to the element that held it. */
-  close() {
-    this.openChange.emit(false);
-    this.opener?.focus();
+  /** Asks to close, and returns focus to the element that held it unless the request is refused. */
+  close(reason: ChangeReason = 'programmatic', source?: Event) {
+    const state = createControllable<boolean>({
+      controlled: this.open(),
+      initial: this.open(),
+      onRequest: (request) => this.openChangeRequest.emit(request),
+      onChange: (open) => {
+        this.openChange.emit(open);
+        this.opener?.focus();
+      },
+    });
+
+    state.request(false, reason, source);
   }
 
   /** Moves the panel one step for an arrow key, a larger one with Shift. */
@@ -163,7 +179,7 @@ export class SlFloatingPanel {
   protected onKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented || event.key !== 'Escape') return;
     event.stopPropagation();
-    this.close();
+    this.close('escape', event);
   }
 
   private commit(next: FloatingPlace) {
@@ -252,7 +268,7 @@ export class SlFloatingPanelTitle {
     'data-part': 'close',
     'data-part-close': '',
     '[attr.aria-label]': "writtenLabel() ?? panel.t('close')",
-    '(click)': 'panel.close()',
+    '(click)': "panel.close('dismiss', $event)",
   },
 })
 export class SlFloatingPanelClose {

@@ -343,12 +343,16 @@ export function Calendar({
     setPage((held) => pageFor(focused, held));
   }, [focused, pageFor]);
 
-  const changeView = useCallback(
-    (next: CalendarView) => {
-      if (view === undefined) setOwnView(next);
-      onViewChange?.(next);
+  const requestView = useCallback(
+    (next: CalendarView, reason: 'pointer' | 'escape', source: unknown) => {
+      const state = createControllable<CalendarView>({
+        controlled: view,
+        initial: currentView,
+        onRequest: (request) => onViewChange?.(request.value, request),
+      });
+      if (state.request(next, reason, source)) setOwnView(next);
     },
-    [onViewChange, view],
+    [currentView, onViewChange, view],
   );
 
   /**
@@ -620,7 +624,7 @@ export function Calendar({
            calendar may still close on it. */
         if (currentView === lowest) return;
         consume();
-        changeView(currentView === 'year' ? viewWithin('month', lowest) : lowest);
+        requestView(currentView === 'year' ? viewWithin('month', lowest) : lowest, 'escape', event);
         return;
       default:
         return;
@@ -666,7 +670,9 @@ export function Calendar({
         headingId={`${headingId}-${String(index)}`}
         nextName={index === count - 1 ? nextName : undefined}
         onTurn={turnPage}
-        onWalkUp={() => changeView(currentView === 'day' ? 'month' : 'year')}
+        onWalkUp={(event) =>
+          requestView(currentView === 'day' ? 'month' : 'year', 'pointer', event)
+        }
         previousName={index === 0 ? previousName : undefined}
         view={currentView}
       />
@@ -729,7 +735,7 @@ export function Calendar({
           onChoose={(date, event) => selectPeriod(date, 'pointer', event)}
           onWalkDown={(date, next, event) => {
             requestFocused(date, 'pointer', event);
-            changeView(next);
+            requestView(next, 'pointer', event);
           }}
           refused={periodUnavailable}
           stateOf={periodState}

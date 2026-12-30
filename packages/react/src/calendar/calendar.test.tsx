@@ -436,6 +436,34 @@ describe('the three views', () => {
     expect(root).toHaveAttribute('data-view', 'day');
   });
 
+  it('asks before the view moves, with the reason, and stays when the request is refused', () => {
+    const asked: unknown[] = [];
+    const { container } = render(
+      <Calendar
+        defaultFocusedDate={NINTH}
+        locale="en-US"
+        onViewChange={(view, request) => {
+          asked.push([view, request.previous, request.reason]);
+          if (view === 'year') request.cancel();
+        }}
+      />,
+    );
+    const root = container.querySelector('[data-ui="calendar"]') as HTMLElement;
+    const heading = () => root.querySelector('[data-part="heading"]') as HTMLElement;
+
+    fireEvent.click(heading());
+    fireEvent.click(heading());
+    expect(root).toHaveAttribute('data-view', 'month');
+
+    fireEvent.keyDown(root, { key: 'Escape' });
+    expect(root).toHaveAttribute('data-view', 'day');
+    expect(asked).toEqual([
+      ['month', 'day', 'pointer'],
+      ['year', 'month', 'pointer'],
+      ['day', 'month', 'escape'],
+    ]);
+  });
+
   it('leaves Escape alone in the day view, so a surface above it may close', () => {
     const onKeyDown = vi.fn();
     const { container } = render(

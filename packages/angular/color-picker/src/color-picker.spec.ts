@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideSlotted } from '@slotted/angular/i18n';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
+import type { ChangeRequest } from '@slotted/core/state';
 import { describe, expect, it } from 'vitest';
 
 import { SlColorField } from './color-field';
@@ -19,6 +20,13 @@ class Host {
   readonly control = new FormControl('#2563EB');
   readonly format = signal<'hex' | 'rgb' | 'hsl' | 'oklch' | undefined>(undefined);
   readonly changes: { value: string; reason: string }[] = [];
+  readonly openRequests: unknown[] = [];
+  refuseOpen = false;
+
+  onOpenRequest(request: ChangeRequest<boolean>) {
+    this.openRequests.push([request.value, request.reason]);
+    if (this.refuseOpen) request.cancel();
+  }
 }
 
 function renderTemplate(template: string, providers: unknown[] = []) {
@@ -230,5 +238,28 @@ describe('SlColorField', () => {
     /* The text field's own sheet is there: the page does carry the parts' stylesheets. */
     expect(sheets.some((css) => /\[data-ui-text-field\]/.test(css ?? ''))).toBe(true);
     expect(sheets.some((css) => swatch.test(css ?? ''))).toBe(true);
+  });
+
+  it('asks before its panel opens, and stays closed when the request is refused', () => {
+    const fixture = renderTemplate(
+      `<div slColorField aria-label="Primary" value="#dc2626"
+        (openChangeRequest)="onOpenRequest($event)"></div>`,
+    );
+    const host = fixture.componentInstance;
+    const trigger = fixture.nativeElement.querySelector('[data-part="trigger"]') as HTMLElement;
+
+    host.refuseOpen = true;
+    trigger.click();
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    host.refuseOpen = false;
+    trigger.click();
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(host.openRequests).toEqual([
+      [true, 'keyboard'],
+      [true, 'keyboard'],
+    ]);
   });
 });

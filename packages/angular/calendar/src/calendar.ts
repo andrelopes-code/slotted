@@ -68,6 +68,7 @@ import { injectCalendarDefaults } from './calendar-defaults';
 import type {
   CalendarCalendar,
   CalendarDayAlign,
+  CalendarDayMarkTone,
   CalendarGranularity,
   CalendarMark,
   CalendarOutsideDays,
@@ -150,7 +151,7 @@ export class SlCalendarDayMarks {}
 })
 export class SlCalendarDayMark {
   /** A tone or a data palette slot (`data-1` to `data-8`). Defaults to `accent`. */
-  readonly tone = input<string | undefined>(undefined);
+  readonly tone = input<CalendarDayMarkTone | undefined>(undefined);
   /** Draws the mark as a ring, for a record that is still open. */
   readonly hollow = input(false, { transform: booleanAttribute });
 }
@@ -501,7 +502,7 @@ export class SlCalendarDayValue {}
           aria-live="polite"
           [attr.id]="id"
           [disabled]="!editable() || currentView() === 'year'"
-          (click)="walkUp()"
+          (click)="walkUp($event)"
         >@for (part of heading; track $index) {@if (part.type === 'rest') {<span data-part="heading-rest" data-part-heading-rest="">{{ part.value }}</span>} @else {{{ part.value }}}}</button>
         @if (last) {
           <button
@@ -702,6 +703,8 @@ export class SlCalendar<V extends CalendarValue = CalendarValue> implements OnIn
   /** Asked before the date the keyboard is on moves, with the reason and the event. Can be cancelled. */
   readonly focusedDateChangeRequest = output<ChangeRequest<PlainDate>>();
   readonly viewChange = output<CalendarView>();
+  /** Asked before the view moves, with the reason and the event. Can be cancelled. */
+  readonly viewChangeRequest = output<ChangeRequest<CalendarView>>();
   /**
    * The pending end of an open run: the day under the pointer, or the focused
    * day when no pointer is over the grid, and `null` while no run is open. A
@@ -1155,19 +1158,19 @@ export class SlCalendar<V extends CalendarValue = CalendarValue> implements OnIn
     this.requestFocused(stepYear(focused, step).date, 'pointer', source);
   }
 
-  protected walkUp() {
-    this.setView(this.currentView() === 'day' ? 'month' : 'year');
+  protected walkUp(source: Event) {
+    this.requestView(this.currentView() === 'day' ? 'month' : 'year', 'pointer', source);
   }
 
   protected pickMonth(month: number, source: Event) {
     this.requestFocused({ ...this.focused(), month, day: 1 }, 'pointer', source);
-    this.setView('day');
+    this.requestView('day', 'pointer', source);
   }
 
   /** A year walks down to its months, or to its quarters where a quarter is the choice. */
   protected pickYear(year: number, source: Event) {
     this.requestFocused({ ...this.focused(), year, day: 1 }, 'pointer', source);
-    this.setView(WALKS_TO[this.period()] ?? 'year');
+    this.requestView(WALKS_TO[this.period()] ?? 'year', 'pointer', source);
   }
 
   protected onKeyDown(event: KeyboardEvent) {
@@ -1281,7 +1284,11 @@ export class SlCalendar<V extends CalendarValue = CalendarValue> implements OnIn
            calendar may still close on it. */
         if (view === this.lowest()) return;
         consume();
-        this.setView(view === 'year' ? viewWithin('month', this.lowest()) : this.lowest());
+        this.requestView(
+          view === 'year' ? viewWithin('month', this.lowest()) : this.lowest(),
+          'escape',
+          event,
+        );
         return;
       default:
         return;
@@ -1310,9 +1317,14 @@ export class SlCalendar<V extends CalendarValue = CalendarValue> implements OnIn
     return clampDate(this.currentToday() ?? plainDate(2026, 1, 1), this.min(), this.max());
   }
 
-  private setView(next: CalendarView) {
-    if (this.view() === undefined) this.ownView.set(next);
-    this.viewChange.emit(next);
+  private requestView(next: CalendarView, reason: 'pointer' | 'escape', source: Event) {
+    const state = createControllable<CalendarView>({
+      controlled: this.view(),
+      initial: this.currentView(),
+      onRequest: (request) => this.viewChangeRequest.emit(request),
+      onChange: (view) => this.viewChange.emit(view),
+    });
+    if (state.request(next, reason, source)) this.ownView.set(next);
   }
 
   private requestValue(next: CalendarValue, reason: ChangeReason, source: Event | undefined) {

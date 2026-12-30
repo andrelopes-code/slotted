@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { ChangeRequest } from '@slotted/core/state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import contract from '../../../../specs/components/floating-panel/contract.json';
@@ -28,6 +29,7 @@ import {
       [place]="place()"
       [step]="16"
       [largeStep]="64"
+      (openChangeRequest)="onRequest($event)"
       (openChange)="open.set($event)"
       (placeChange)="moves.push($event)"
     >
@@ -42,6 +44,13 @@ class Host {
   readonly open = signal(false);
   readonly place = signal<FloatingPlace | undefined>({ x: 40, y: 40 });
   readonly moves: FloatingPlace[] = [];
+  readonly asked: unknown[] = [];
+  refused: string | null = null;
+
+  onRequest(request: ChangeRequest<boolean>) {
+    this.asked.push([request.value, request.previous, request.reason]);
+    if (request.reason === this.refused) request.cancel();
+  }
 }
 
 describe('SlFloatingPanel', () => {
@@ -147,6 +156,24 @@ describe('SlFloatingPanel', () => {
 
     expect(fixture.componentInstance.open()).toBe(false);
     expect(focus).toHaveBeenCalled();
+  });
+
+  it('asks to close with the reason, and stays when the request is refused', () => {
+    const { fixture, root } = setup();
+    const host = fixture.componentInstance;
+    host.open.set(true);
+    host.refused = 'escape';
+    fixture.detectChanges();
+
+    root.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
+    expect(host.open()).toBe(true);
+
+    root.querySelector<HTMLElement>('[data-part="close"]')!.click();
+    expect(host.open()).toBe(false);
+    expect(host.asked).toEqual([
+      [false, true, 'escape'],
+      [false, true, 'dismiss'],
+    ]);
   });
 });
 

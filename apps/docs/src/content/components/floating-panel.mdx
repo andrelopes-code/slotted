@@ -9,7 +9,7 @@ description: A tool that stays over the page while the page stays usable, moved 
 
 ## A tool beside the work
 
-A floating panel is a named region, not a dialog. It draws no scrim, traps no focus and makes nothing inert, so the page under it stays usable and the shortcuts an application holds back while a dialog is open keep working. A press outside the panel does nothing to it. Escape inside the panel and the close control ask `onOpenChange(false)` in React and emit `openChange` with `false` in Angular, and focus returns to the element that held it before the panel opened. Open the pick list, then press Pick one case while the panel stays open: the count in the panel goes up.
+A floating panel is a named region, not a dialog. It draws no scrim, traps no focus and makes nothing inert, so the page under it stays usable and the shortcuts an application holds back while a dialog is open keep working. A press outside the panel does nothing to it. Escape inside the panel and the close control ask `onOpenChange(false)` in React and emit `openChange` with `false` in Angular, and focus returns to the element that held it before the panel opened. A tool with unsaved input refuses the close with `preventDefault()` on the request: the second argument of `onOpenChange` in React, and `(openChangeRequest)` in Angular. Open the pick list, then press Pick one case while the panel stays open: the count in the panel goes up.
 
 <Example name="non-modal" />
 

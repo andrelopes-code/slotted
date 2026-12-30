@@ -15,6 +15,7 @@ export {
 export type {
   CalendarCalendar,
   CalendarDayAlign,
+  CalendarDayMarkTone,
   CalendarDefaults,
   CalendarMark,
   CalendarOutsideDays,

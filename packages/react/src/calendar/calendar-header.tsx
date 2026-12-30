@@ -12,7 +12,7 @@ interface CalendarHeaderProps {
   /** Absent on a month that is not the last of the page. */
   readonly nextName: string | undefined;
   readonly onTurn: (direction: 1 | -1) => (event: MouseEvent<HTMLButtonElement>) => void;
-  readonly onWalkUp: () => void;
+  readonly onWalkUp: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Absent on a month that is not the first of the page. */
   readonly previousName: string | undefined;
   readonly view: CalendarView;

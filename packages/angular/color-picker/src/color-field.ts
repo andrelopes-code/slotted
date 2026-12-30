@@ -72,7 +72,14 @@ function sameColor(a: string, b: string): boolean {
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlColorField), multi: true },
   ],
   template: `
-    <ng-container slPopover side="bottom" align="start" presentation="auto" [(open)]="open">
+    <ng-container
+      slPopover
+      side="bottom"
+      align="start"
+      presentation="auto"
+      [(open)]="open"
+      (openChangeRequest)="openChangeRequest.emit($event)"
+    >
       <div slTextField slPopoverAnchor mono [size]="size()" [variant]="variant()">
         <span slTextFieldStart>
           <button
@@ -155,6 +162,8 @@ export class SlColorField implements ControlValueAccessor {
   readonly messages = input<PartialMessages<ColorPickerMessages> | undefined>(undefined);
   /** Whether the panel is open. */
   readonly open = model(false);
+  /** Asked before the panel opens or closes, with the reason and the event. Can be cancelled. */
+  readonly openChangeRequest = output<ChangeRequest<boolean>>();
 
   readonly valueChange = output<string>();
   /** Asked before the color moves, with the reason and the event. Can be cancelled. */

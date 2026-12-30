@@ -125,6 +125,13 @@ export const ANGULAR_FLOATING_PANEL_DOCS = {
         'Asked with false on Escape inside the panel and on its close control',
       ],
       [
+        'openChangeRequest',
+        'output<ChangeRequest<boolean>>',
+        '—',
+        'slFloatingPanel',
+        'Emitted before openChange, with the reason escape or dismiss; preventDefault() keeps the panel open and focus where it is',
+      ],
+      [
         'defaultPlace',
         "'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'",
         'bottom-end',

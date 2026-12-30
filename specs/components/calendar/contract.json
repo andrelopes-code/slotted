@@ -221,7 +221,7 @@
   "preview": {
     "pendingEnd": "in range mode, while the run has one end: the day under the pointer, or the focused day when no pointer is over the grid",
     "reportedBy": "onPreviewChange",
-    "notAModel": "a fact the grid states, like onViewChange; the consumer does not own it"
+    "notAModel": "a fact the grid states; the consumer does not own it"
   },
   "stateModel": {
     "value": {
@@ -232,11 +232,20 @@
       "carries": ["value", "previous", "reason", "event"]
     },
     "current": {
-      "controlled": "focusedDate",
-      "uncontrolled": "defaultFocusedDate",
-      "request": "onFocusedDateChange",
-      "reasons": ["pointer", "keyboard", "programmatic"],
-      "carries": ["value", "previous", "reason", "event"]
+      "date": {
+        "controlled": "focusedDate",
+        "uncontrolled": "defaultFocusedDate",
+        "request": "onFocusedDateChange",
+        "reasons": ["pointer", "keyboard", "programmatic"],
+        "carries": ["value", "previous", "reason", "event"]
+      },
+      "view": {
+        "controlled": "view",
+        "uncontrolled": "defaultView",
+        "request": "onViewChange",
+        "reasons": ["pointer", "escape"],
+        "carries": ["value", "previous", "reason", "event"]
+      }
     }
   },
   "literals": {

@@ -67,7 +67,7 @@ A color field inside a field takes the field's states on its text: `invalid` and
 
 ## Controlled panel
 
-Pass `open` to own whether the popover is open. `onOpenChange` in React and `openChange` in Angular report each request. In Angular, `[(open)]` binds a signal in both directions. Press the button to open the panel from outside the field.
+Pass `open` to own whether the popover is open. `onOpenChange` in React and `openChange` in Angular report each request. `preventDefault()` on the request refuses it: the request is the second argument of `onOpenChange`, and the payload of `openChangeRequest` in Angular. In Angular, `[(open)]` binds a signal in both directions. Press the button to open the panel from outside the field.
 
 <Example name="open" />
 

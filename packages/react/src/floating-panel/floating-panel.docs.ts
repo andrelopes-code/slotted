@@ -117,10 +117,10 @@ export const REACT_FLOATING_PANEL_DOCS = {
       ['open', 'boolean', '—', 'FloatingPanel', 'Whether the panel is drawn'],
       [
         'onOpenChange',
-        '(open: boolean) => void',
+        '(open: boolean, request: ChangeRequest<boolean>) => void',
         '—',
         'FloatingPanel',
-        'Asked with false on Escape inside the panel and on its close control',
+        'Asked with false on Escape inside the panel and on its close control. The reason of the request is escape or dismiss; request.preventDefault() keeps the panel open and focus where it is',
       ],
       [
         'defaultPlace',
