@@ -2,6 +2,43 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.54 — 2026-12-30
+
+- test(toast): the two-way binding starts from a complete message
+- docs: security and compatibility, and what loads a heavy component with its screen
+- build(deps): fixed versions of the build tools that have one
+- ci(release): a tarball is held against the repository before npm receives it
+- fix(agent-docs): skills link and instructions write replace only what they wrote
+- fix(theme): a value that would end its own rule is refused
+- feat(react)!: every entry is a client module, and the package ships no demo
+- fix(angular): the components write no style attribute, so a strict policy refuses nothing
+- feat(angular)!: every request of a controllable state is named after it, as openChangeRequest
+- feat(angular)!: closeOnOutsidePress of a popover takes a function, as in React
+- feat(calendar)!: the view, the open panel and the open field ask before they change
+- fix(prompt-composer): the microphone causes no hydration error
+- fix(tour): the tour is drawn under StrictMode
+- fix(toast): a list present at mount is announced and expires
+- fix(presence): a server reports no transition as complete
+- fix(dismissable-layer): the page stays inert while one modal is open, whatever closes first
+- fix(tags-input)!: ten thousand pasted tags are read in one pass
+- fix(recurrence): a month written twice repeats no date
+- fix(filter): a broken character, a deep group and a prototype name are read safely
+- fix(inline-edit)!: the field waits for its save, and a failed save reaches the application
+- fix(wizard): a late save never brings back a draft that was submitted
+- fix(number-field): a group separator out of place is refused
+- fix(form): every control counts as changed when a person changes it
+- fix(session-timeout)!: an expired session stays expired, on a channel the application names
+- fix(data-grid): rows of one source are never shown under another
+- fix(state): a saved view follows its key, another tab and a newer version
+- fix(chart): marks, bubbles and sparklines read any number of points
+- fix(grid): a cell of a CSV file never begins a formula
+- fix(mentions): text full of unclosed mentions is read in one pass
+- fix(code): the line ranges of a fence cost no more than its lines
+- fix(markdown): hostile text is read in linear time, and nesting has a limit
+- fix(media-viewer): a PDF is framed only from an address that runs no script
+- fix(upload): a file whose document runs a script never opens in the page's origin
+- fix(docs): reference tables keep a readable column and text size
+
 ## 0.1.0-beta.53 — 2026-12-30
 
 - docs: the README and the home page link the public demo
