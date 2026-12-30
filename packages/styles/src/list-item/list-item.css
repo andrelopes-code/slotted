@@ -482,11 +482,35 @@
    * surface — round it, which is what a selected row in a sidebar looks like
    * everywhere it is done well.
    *
-   * `framed` clips its own corners at the set, so the first and last rows are
-   * rounded by the box rather than by themselves.
+   * `framed` clips its corners at the set, and a clip cuts the ring of a selected
+   * row where the frame turns. So the row that touches the frame takes the inner
+   * curve of it: the first row at the start, the last at the end, and in a
+   * grouped list the last row of the last group. A group starts with its
+   * heading, so none of its rows reaches the start of the frame.
    */
   [data-ui-list-item]:is([data-variant='ruled'], [data-variant='framed']) {
     border-radius: 0;
+  }
+
+  [data-ui-list-item][data-variant='framed'] {
+    --_frame-corner: max(
+      0px,
+      calc(
+        var(--slotted-list-radius, var(--slotted-radius-md, 6px)) -
+          var(--slotted-list-border-width, var(--slotted-border-width-thin, 1px))
+      )
+    );
+  }
+
+  [data-variant='framed'] > [data-ui-list-item]:first-child {
+    border-start-start-radius: var(--_frame-corner);
+    border-start-end-radius: var(--_frame-corner);
+  }
+
+  [data-variant='framed'] > [data-ui-list-item]:last-child,
+  [data-variant='framed'] > :last-child > :last-child > [data-ui-list-item]:last-child {
+    border-end-start-radius: var(--_frame-corner);
+    border-end-end-radius: var(--_frame-corner);
   }
 
   /* A row whose whole box resolves somewhere, or runs a command, is a target

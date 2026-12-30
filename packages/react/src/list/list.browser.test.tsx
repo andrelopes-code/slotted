@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Glyph, Icon } from '../icon';
@@ -192,5 +192,75 @@ describe('a list with the inset fill in a page container', () => {
     const { box, text } = mount({ variant: 'framed' });
 
     expect(box('[data-ui="list"]').left).toBeCloseTo(text.left, 1);
+  });
+});
+
+/** The frame cut the ring of a selected row at the corners: the row was square, and the frame is not. */
+describe('the corners of a framed list', () => {
+  const FRAME = {
+    '--slotted-list-border-width': '2px',
+    '--slotted-list-radius': '12px',
+  } as CSSProperties;
+
+  /** Start-start, start-end, end-end and end-start of every row. */
+  const corners = (list: ReactElement) =>
+    [...render(list).container.querySelectorAll('[data-ui="list-item"]')].map((row) => {
+      const style = getComputedStyle(row);
+
+      return [
+        style.borderStartStartRadius,
+        style.borderStartEndRadius,
+        style.borderEndEndRadius,
+        style.borderEndStartRadius,
+      ].join(' ');
+    });
+
+  it('gives the first and the last row the inner corners of the frame', () => {
+    const rows = corners(
+      <List style={FRAME} variant="framed">
+        <ListItem current selected>
+          First
+        </ListItem>
+        <ListItem>Second</ListItem>
+        <ListItem selected>Third</ListItem>
+      </List>,
+    );
+
+    expect(rows).toEqual(['10px 10px 0px 0px', '0px 0px 0px 0px', '0px 0px 10px 10px']);
+  });
+
+  it('rounds the four corners of a row that is alone', () => {
+    const rows = corners(
+      <List style={FRAME} variant="framed">
+        <ListItem selected>Only</ListItem>
+      </List>,
+    );
+
+    expect(rows).toEqual(['10px 10px 10px 10px']);
+  });
+
+  it('rounds only the end of the last group: each one starts with its heading', () => {
+    const rows = corners(
+      <List style={FRAME} variant="framed">
+        <ListSection label="Today">
+          <ListItem selected>One</ListItem>
+        </ListSection>
+        <ListSection label="Yesterday">
+          <ListItem selected>Two</ListItem>
+        </ListSection>
+      </List>,
+    );
+
+    expect(rows).toEqual(['0px 0px 0px 0px', '0px 0px 10px 10px']);
+  });
+
+  it('leaves the rows of a ruled list square', () => {
+    const rows = corners(
+      <List style={FRAME} variant="ruled">
+        <ListItem selected>Only</ListItem>
+      </List>,
+    );
+
+    expect(rows).toEqual(['0px 0px 0px 0px']);
   });
 });
