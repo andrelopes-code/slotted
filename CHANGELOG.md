@@ -2,6 +2,132 @@
 
 Every release of the six `@slotted/*` packages, newest first, at one shared version. `pnpm release` writes each entry from the commit subjects since the previous `v*` tag. The `0.x` line changes its public API between beta releases without deprecation.
 
+## 0.1.0-beta.51 — 2026-12-28
+
+- fix(typography): a text cut to two lines or more wraps under nowrap
+- fix(lists): the arrows pass through a mouse that rests on the list
+- test(sheet): a test waits for the state of an animation, not for its promise
+- ci: the agent docs are verified after the Angular package is built
+- test(tour): the opening is told by its order, not by a clock
+- fix(toast): a message is announced when its words are those of the last one
+- fix(theme): the hook index names the text part
+- test(drawer): the loading route outlasts a traversal on a busy machine
+- docs(evals): the theme's own tokens and the hidden state, evaluated
+- docs(drawer): a sheet under scrimFrom may not follow the finger on iOS
+- fix(agent-docs): the design system's sheet is within the 2 MiB of its type
+- fix(dialog): a message over a modal layer is in WebKit's accessibility tree
+- fix(dismissable-layer): a router in Chrome 125 does not hear a layer's own traversal
+- fix(sheet): the layer of a sheet that dims the page takes the touches
+- fix(select): a clamped text is as tall as its lines in every engine
+- fix(angular): mentions, phone-field and scroll-wheel carry their styles
+- fix(docs): Angular examples export the component they draw
+- fix(rolling-number): the package builds its declarations again
+- fix(toast): a message over a modal layer is pressed, reached and announced
+- fix(dismissable-layer): the page does not hear a layer give its entry back
+- feat(theme): tokens of the product's own, by scheme
+- feat(theme): a rule selects [hidden] on a part that leaves
+- fix(sheet): what the keys reach stands between the header and the footer
+- fix(sheet): content that fits the screen again puts the sheet back on its foot
+- fix(sheet): a content sheet counts the margins of its parts
+- fix(positioner): alignOffset is inward from the edge the layer lands on
+- feat(stat-card): tokens state a figure in attention in ink alone
+- fix(typography): one truncated line keeps its text box and its letters
+- fix(text-field): a button that leaves the field fades where it stands
+- fix(data-grid): the ring of a corner cell follows the frame
+- fix(table): the name of an end-aligned column ends where its values end
+- fix(badge): a count of one figure is a circle at every size and density
+- fix(badge): the anchor places the badge and never its host
+- chore(theme): regenerate the contract and the hooks for the families added since beta.50
+- docs(inline-edit): page, sections and examples in both frameworks
+- feat(angular): sl-inline-edit with an slInlineEditEditor template
+- feat(react): InlineEdit over the consumer's own control
+- feat(styles): inline-edit preview, editor and tray
+- feat(core): inline-edit keys, focus and save wiring, and catalog words
+- feat(contracts): inline-edit contract, parts and scenarios
+- fix(styles): keep the prompt composer input rules addressable beside the mentions-wrapped input
+- fix(mentions): write example names, queries and fixtures in en-US
+- docs(mentions): page, sections and examples in both frameworks
+- feat(angular): sl-mentions over slTextarea and slPromptComposerInput
+- feat(react): Mentions over Textarea and PromptComposerInput
+- feat(styles): mentions highlight layer, caret list, rows, wait and status
+- fix(styles): prompt composer input rules reach an input wrapped by mentions
+- feat(core): caret-rect and the mentions controller with value markup, query, filter and messages
+- feat(contracts): mentions contract, parts and scenarios
+- chore(contracts): shorten five catalog summaries to keep the agent index under 8 KB
+- docs(phone-field): page, sections and examples in both frameworks
+- feat(angular): sl-phone-field with country select, paste detection and E.164 value
+- feat(react): PhoneField with country select, paste detection and E.164 value
+- feat(styles): phone-field country segment, flags and list rows
+- feat(contracts): phone-field contract, parts and scenarios
+- feat(core): phone numbers in E.164 with country detection and phone-field messages
+- docs(text-field): mask sections and examples in both frameworks
+- feat(angular): text-field mask, guide and raw or formatted value
+- feat(react): text-field mask, guide and raw or formatted value
+- feat(styles): text-field mask guide
+- feat(contracts): text-field mask capability, guide part and scenario
+- feat(core): mask engine on Maskito, Brazilian and card presets, check digits, guide
+- fix(agent-docs): name the example behind an error in its type-check shim
+- docs(scroll-wheel): page and examples in both frameworks
+- feat(angular): scroll wheel binding, reference page and tests
+- feat(react): scroll wheel binding, reference page and tests
+- feat(styles): scroll-wheel stylesheet, drum, touch rules and harness
+- feat(contracts): scroll-wheel contract and test
+- feat(core): scroll wheel arithmetic, settle and column controller
+- docs(date-picker): a set of dates and a limit on the set, in both frameworks
+- feat(angular): date picker sets as chips, typed dates, limit and announcements
+- feat(react): date picker sets as chips, typed dates, limit and announcements
+- feat(styles): chip lane in the date picker field, with harness scene
+- feat(contracts): multiple scenario, tags part and set rules for date picker
+- feat(date): chip day words, set changes and limit for a set of dates, with catalog words
+- feat(react): week, quarter and year granularity in calendar, date field, date picker and date range picker
+- docs(date-picker): week, quarter and fiscal-year examples, and runs of weeks and quarters, in both frameworks
+- feat(angular): week, quarter and year granularity in calendar, date field, date picker and date range picker
+- feat(styles): quarter grid, period states and period field prefixes, with harness scenes
+- feat(contracts): granularity axis and periods scenario for calendar, date field, date picker and date range picker
+- feat(date): week, quarter and year periods in core: values, week rules, period fields, range counts and panel words
+- docs(form): unsaved changes section with leave examples in both frameworks
+- feat(form): Angular leave dialog and canLeaveForm route guard
+- feat(form): React leave dialog, router blocker and onDirtyChange
+- feat(form): leave dialog stylesheet, tokens and harness scenes
+- feat(form): leave guard in core, change list and leave catalog
+- docs(session-timeout): documentation page and examples in both frameworks
+- feat(session-timeout): Angular binding, session directive, parts and reference page
+- feat(session-timeout): React binding, parts, hook and reference page
+- feat(session-timeout): dial stylesheet, tokens and harness fragment
+- feat(session-timeout): contract, core session watch, dial geometry and catalog
+- docs(timer): documentation page and examples in both frameworks
+- feat(timer): Angular binding and reference page
+- feat(timer): React binding, reference page and alignment test
+- feat(timer): stylesheet, tokens and harness fragment
+- feat(timer): contract, core reading and catalog
+- fix(tracker): write the locale examples' own text from Intl, not by hand
+- docs(tracker): documentation page and examples in both frameworks
+- feat(tracker): Angular binding and reference page
+- feat(tracker): React binding, reference page and alignment test
+- feat(tracker): stylesheet, tokens and harness fragment
+- feat(tracker): contract, grouping core and catalog words
+- docs(sensitive): documentation page and examples in both frameworks
+- feat(sensitive): Angular binding and reference page
+- feat(sensitive): React binding, reference page and baseline alignment test
+- feat(sensitive): mosaic stylesheet, tokens and harness fragment
+- feat(sensitive): contract, mosaic offset and catalog words
+- docs(rolling-number): documentation page and examples in both frameworks
+- feat(rolling-number): Angular binding and reference page
+- feat(rolling-number): React binding, reference page and baseline alignment test
+- feat(rolling-number): stylesheet, tokens and harness fragment
+- feat(rolling-number): contract and core columns and roll
+- test(relative-time): mark the expectations written in pt-BR
+- docs(relative-time): documentation page and examples in both frameworks
+- feat(relative-time): Angular binding and reference page
+- feat(relative-time): React binding, reference page and baseline alignment test
+- feat(relative-time): stylesheet, tokens and harness fragment
+- feat(relative-time): contract, core formatting and the page's shared clock
+- docs(amount): documentation page and examples in both frameworks
+- feat(amount): Angular binding and reference page
+- feat(amount): React binding, reference page and baseline alignment test
+- feat(amount): stylesheet, tokens and harness fragment
+- feat(amount): contract and core formatting of a sum of money
+
 ## 0.1.0-beta.50 — 2026-12-04
 
 - fix(entity-picker): an option two answers show keeps its node
