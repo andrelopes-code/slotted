@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { CanDeactivateFn } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SlForm } from './form';
@@ -44,7 +45,7 @@ const button = (name: string) =>
   )!;
 
 function leaveRoute(): boolean | Promise<boolean> {
-  return TestBed.runInInjectionContext(() => (canLeaveForm as () => boolean | Promise<boolean>)());
+  return TestBed.runInInjectionContext(() => (canLeaveForm satisfies CanDeactivateFn<unknown>)());
 }
 
 describe('SlForm leave guard', () => {

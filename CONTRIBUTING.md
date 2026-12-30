@@ -79,6 +79,25 @@ docs/       the law at the root; decisions/, product/, process/, history/, archi
 `docs/decisions/0002-repository-layout.md` records the rule; `docs/README.md`
 indexes every document.
 
+## Dependencies
+
+- `pnpm-workspace.yaml` holds one version for every dependency that two or more
+  manifests name, under `catalog:`. A manifest writes `catalog:`; a dependency
+  of one manifest keeps its exact version there.
+- A published package declares `dependencies` as `^` ranges, and the framework it
+  binds as a peer range. It declares every package its build output imports.
+- `lucide` and `lucide-react` move together. `pnpm generate:glyphs` runs in the
+  same change, and its diff is a change of drawings.
+- `.github/dependabot.yml` opens the updates every Monday, one pull request per
+  group. A version it ignores states the reason beside it.
+- pnpm refuses a version published less than a day ago. An exception is named in
+  `minimumReleaseAgeExclude` with its exact version, and removed once the version
+  is a day old.
+
+`pnpm test:release` checks the ranges, the workflows' permissions and that each
+action is named by commit. `pnpm --filter @slotted/angular test:bundle` and
+`@slotted/react`'s build check the imports.
+
 ## The beta channel
 
 `.registry/` holds one tarball per published package and an `index.json`. It
@@ -105,12 +124,14 @@ version. A release is one command on a clean `main` and a workflow:
    writes the version into the six manifests and the entry into
    `CHANGELOG.md`, commits `chore(release): v<version>`, tags `v<version>` and
    pushes both.
-3. The tag starts `.github/workflows/release.yml`, which builds and runs
-   `node scripts/release.mjs --publish`. It does not validate again: the commit
-   it releases passed CI, and the release commit changes only the versions and
-   `CHANGELOG.md`, which is also why CI does not run on it. The step
-   publishes in dependency order and skips a version already on the registry,
-   so re-running a failed workflow finishes the release.
+3. The tag starts `.github/workflows/release.yml`. One job builds the packages
+   and packs them; a second job, which installs nothing, publishes the tarballs.
+   Only the second can ask for the npm credential. The workflow does not
+   validate again: the commit it releases passed CI, and the release commit
+   changes only the versions and `CHANGELOG.md`, which is also why CI does not
+   run on it. The second job publishes in dependency order and skips a version
+   already on the registry, so re-running a failed workflow finishes the
+   release.
 
 The workflow authenticates by npm Trusted Publishing (OIDC): no npm token and no
 one-time password exist. Each package lists `andrelopes-code/slotted` and

@@ -172,8 +172,8 @@ export interface DateTimeFieldChangeRequest extends ChangeRequest<PlainDateTime 
       >
         <span slIcon directional><svg slGlyph name="chevron-right"></svg></span>
         @if (rollsDay()) {
-          <span data-part="preview-date" data-part-preview-date="">{{ previewDate() }}</span
-          >, {{ previewTime() }}
+          <span data-part="preview-date" data-part-preview-date="">{{ previewDate() }}</span>,
+          {{ previewTime() }}
         } @else {
           {{ previewTime() }}
         }

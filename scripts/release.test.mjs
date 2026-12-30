@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import {
@@ -140,3 +140,38 @@ test('an entry carries the guideline block when there is one', () => {
     ].join('\n'),
   );
 });
+
+/**
+ * `id-token: write` lets every process of a job ask for the credential npm
+ * trusts. A job that installs or builds runs the code of every dependency, so
+ * the credential lives in jobs that do neither.
+ */
+test('no job that runs dependency code can publish', () => {
+  const [head, jobs] = workflow('release.yml')
+    .replace(/^ *#.*$/gm, '')
+    .split(/^jobs:$/m);
+  const exposed = jobs
+    .split(/^(?= {2}[\w-]+:$)/m)
+    .filter((job) => job.includes('id-token: write') && /\bpnpm\b/.test(job))
+    .map((job) => job.trim().split(':')[0]);
+
+  assert.doesNotMatch(head, /id-token: write/);
+  assert.deepEqual(exposed, []);
+});
+
+test('every workflow names an action by commit, with its version beside it', () => {
+  const loose = readdirSync(workflows).flatMap((file) =>
+    [...workflow(file).matchAll(/uses: (.+)$/gm)]
+      .map(([, action]) => action)
+      .filter((action) => !/^[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/.test(action))
+      .map((action) => `${file}: ${action}`),
+  );
+
+  assert.deepEqual(loose, []);
+});
+
+const workflows = new URL('../.github/workflows/', import.meta.url);
+
+function workflow(file) {
+  return readFileSync(new URL(file, workflows), 'utf8');
+}

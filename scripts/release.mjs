@@ -1,7 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { currentRegistry, registryAt } from '../tools/agent-docs/src/registry.ts';
@@ -16,9 +15,11 @@ import { isPublishable, readPackageDirectories, tarballName } from './pack-beta.
  * every published manifest and a `CHANGELOG.md` entry from the commit subjects
  * since the last `v*` tag, commits, tags `v<version>` and pushes both.
  *
- * `node scripts/release.mjs --publish` runs only in `.github/workflows/release.yml`,
- * on that tag. npm Trusted Publishing authenticates the workflow by OIDC, so no
- * token and no one-time password exist anywhere. A version already on the
+ * `.github/workflows/release.yml` runs the other two commands on that tag, each
+ * in a job of its own. `--pack <directory>` writes the tarballs after the build.
+ * `--publish <directory>` sends them to npm from a job that installs nothing,
+ * because npm Trusted Publishing authenticates that job by OIDC and a
+ * dependency running beside it could publish too. A version already on the
  * registry is skipped, which makes a re-run after a partial failure finish the
  * release instead of failing on the packages that went out.
  */
@@ -236,7 +237,13 @@ function prepare(requested, dryRun) {
   console.log(`\n${tag} pushed. The Release workflow publishes it: gh run watch`);
 }
 
-function publish() {
+function pack(directory) {
+  for (const { directory: source } of publishedPackages()) {
+    step('pnpm', ['pack', '--pack-destination', directory], source);
+  }
+}
+
+function publish(directory) {
   if (process.env.GITHUB_ACTIONS !== 'true') {
     refuse('--publish runs only in the Release workflow, which npm trusts by OIDC');
   }
@@ -252,10 +259,9 @@ function publish() {
     refuse(`${tag} points at a commit that is not on main`);
   }
 
-  const destination = mkdtempSync(join(tmpdir(), 'slotted-release-'));
   const byName = new Map(packages.map((entry) => [entry.manifest.name, entry]));
   for (const name of publishOrder(packages.map(({ manifest }) => manifest))) {
-    const { directory, manifest } = byName.get(name);
+    const { manifest } = byName.get(name);
     const existing = spawnSync('npm', ['view', `${name}@${version}`, 'version'], {
       encoding: 'utf8',
     });
@@ -263,10 +269,9 @@ function publish() {
       console.log(`${name}@${version} is already on the registry; skipped`);
       continue;
     }
-    step('pnpm', ['pack', '--pack-destination', destination], directory);
     step('npm', [
       'publish',
-      join(destination, tarballName(manifest)),
+      join(directory, tarballName(manifest)),
       '--access',
       'public',
       '--tag',
@@ -278,8 +283,12 @@ function publish() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.includes('--publish')) publish();
-  else {
+  const [command, directory] = args;
+  if (command === '--pack' || command === '--publish') {
+    if (directory === undefined) refuse(`${command} takes the directory of the tarballs`);
+    if (command === '--pack') pack(resolve(directory));
+    else publish(resolve(directory));
+  } else {
     prepare(
       args.find((arg) => !arg.startsWith('--')),
       args.includes('--dry-run'),

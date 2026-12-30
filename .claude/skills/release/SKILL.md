@@ -8,7 +8,7 @@ description: Use when asked to release, publish or ship the Slotted packages to 
 A release moves the six `@slotted/*` packages to one shared version and publishes them from
 `.github/workflows/release.yml`. The session never publishes: npm trusts that workflow by
 OIDC, and no npm token or one-time password exists for a session to use.
-`node scripts/release.mjs --publish` refuses to run outside GitHub Actions.
+`node scripts/release.mjs --publish <directory>` refuses to run outside GitHub Actions.
 
 `CONTRIBUTING.md` › "Publishing to npm" is the rule; this skill is the order of work.
 

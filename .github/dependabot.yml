@@ -1,0 +1,84 @@
+version: 2
+
+# Packages that release together, or that a peer range ties together, arrive in
+# one pull request, so CI judges the set that works and not one half of it.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Leaves the ranges of the published packages alone while they admit the new version.
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      angular:
+        patterns:
+          - '@angular/*'
+          - '@analogjs/*'
+          - ng-packagr
+      react:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+      storybook:
+        patterns:
+          - storybook
+          - '@storybook/*'
+          - '@compodoc/*'
+      vite:
+        patterns:
+          - vite
+          - vitest
+          - '@vitest/*'
+          - '@vitejs/*'
+      # A new version can redraw a glyph: `pnpm generate:glyphs` runs in the same pull request.
+      icons:
+        patterns:
+          - lucide
+          - lucide-react
+          - '@ng-icons/*'
+      fonts:
+        patterns:
+          - '@fontsource/*'
+          - '@fontsource-variable/*'
+      playwright:
+        patterns:
+          - playwright
+          - playwright-core
+      other:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Angular 22 and typescript-eslint 8 accept no TypeScript above 6.0.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      # Vitest 4 breaks on jsdom 30.1 and later; both move with Vitest 5.
+      - dependency-name: jsdom
+      # The types follow the Node.js in `.node-version`.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+      # The last release that carries WebKit 18.5 (`tools/harness/engines.mjs`).
+      - dependency-name: playwright-core-webkit18
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns:
+          - '*'

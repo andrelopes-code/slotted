@@ -31,6 +31,7 @@
           "options": {
             "tsConfig": "packages/angular/tsconfig.spec.json",
             "isolate": true,
+            "splitting": false,
             "setupFiles": ["packages/angular/src/test-setup.ts"],
             "exclude": ["**/*.browser.spec.ts"]
           }
@@ -44,6 +45,7 @@
             "headless": true,
             "browserViewport": "412x915",
             "isolate": true,
+            "splitting": false,
             "setupFiles": ["packages/angular/src/test-setup.ts"]
           }
         }

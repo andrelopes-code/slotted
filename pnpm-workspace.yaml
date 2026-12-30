@@ -2,11 +2,51 @@ packages:
   - apps/*
   - packages/*
   - tools/*
+# One version for every dependency that two or more manifests name; a manifest
+# writes `catalog:`. `lucide` and `lucide-react` stay out: the glyph generator
+# reads their version from the manifests (`scripts/generate-icon-glyphs.mjs`).
+catalog:
+  '@angular/build': 22.3.2
+  '@angular/common': 22.3.4
+  '@angular/compiler': 22.3.4
+  '@angular/compiler-cli': 22.3.4
+  '@angular/core': 22.3.4
+  '@angular/forms': 22.3.4
+  '@angular/platform-browser': 22.3.4
+  '@angular/router': 22.3.4
+  '@fontsource-variable/geist': 5.3.1
+  '@fontsource-variable/geist-mono': 5.3.1
+  '@fontsource-variable/inter': 5.3.2
+  '@fontsource-variable/nunito': 5.3.1
+  '@fontsource-variable/source-sans-3': 5.3.2
+  '@storybook/addon-a11y': 10.6.11
+  '@storybook/addon-docs': 10.6.11
+  '@storybook/angular-vite': 10.6.11
+  '@storybook/react-vite': 10.6.11
+  '@testing-library/jest-dom': 7.0.1
+  '@testing-library/react': 16.3.3
+  '@types/node': 24.19.5
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
+  '@vitejs/plugin-react': 6.4.0
+  '@vitest/browser-playwright': 4.1.12
+  country-flag-icons: 1.6.20
+  echarts: 6.1.0
+  # Vitest 4.1.12 breaks `URL.createObjectURL` on jsdom 30.1 (vitest-dev/vitest#11336).
+  jsdom: 30.0.1
+  libphonenumber-js: 1.13.19
+  marked: 18.4.4
+  playwright: 1.66.1
+  prettier: 3.10.3
+  react: 19.3.1
+  react-dom: 19.3.1
+  rxjs: 7.8.2
+  storybook: 10.6.11
+  typescript: 6.0.3
+  vite: 8.4.6
+  vitest: 4.1.12
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
   lmdb: true
   msgpackr-extract: true
-minimumReleaseAgeExclude:
-  - '@testing-library/react@16.3.3'
-  - '@vitejs/plugin-react@6.1.1'

@@ -126,8 +126,7 @@ import { SlHeading, SlText } from '@slotted/angular/typography';
     </main>
     <aside slAppShellAside>
       <div slAppShellAsideHeader>
-        <span>{{ selected() }}</span
-        ><button slAppShellAsideToggle></button>
+        <span>{{ selected() }}</span><button slAppShellAsideToggle></button>
       </div>
       <div slAppShellAsideBody>
         <p slText>{{ detail() }}</p>

@@ -41,7 +41,7 @@ const exportedClasses = (source) =>
     .filter((name) => /^Sl[A-Z]/.test(name ?? ''));
 
 const declaredClasses = (source) =>
-  [...source.matchAll(/^class (Sl[A-Za-z0-9_]*)/gm)].map(([, name]) => name);
+  [...source.matchAll(/^var (Sl\w*) = class\b/gm)].map(([, name]) => name);
 
 test('finds every published entry point', () => {
   assert.ok(entryPoints().length >= 4);
@@ -53,6 +53,11 @@ test('never compiles a second copy of another entry point’s class', () => {
   for (const { name, source } of points) {
     for (const exported of exportedClasses(source)) owner.set(exported, name);
   }
+
+  assert.ok(
+    points.some(({ source }) => declaredClasses(source).length > 0),
+    'the packager writes a class in a form `declaredClasses` does not read',
+  );
 
   const violations = [];
   for (const { name, source } of points) {
@@ -72,7 +77,7 @@ test('never compiles a second copy of another entry point’s class', () => {
 });
 
 test('reaches another entry point by its published path', () => {
-  const crossing = entryPoints().filter(({ source }) => source.includes("from '@slotted/angular/"));
+  const crossing = entryPoints().filter(({ source }) => source.includes('from "@slotted/angular/'));
   assert.ok(
     crossing.length > 0,
     'Input injects the Field; if nothing crosses an entry point any more, delete this test',
@@ -80,8 +85,50 @@ test('reaches another entry point by its published path', () => {
 
   for (const { name, source } of entryPoints()) {
     assert.ok(
-      !/from '\.\.\/[^']*\/src\//.test(source),
+      !/from "\.\.\/[^"]*\/src\//.test(source),
       `${name} reaches into another entry point's source`,
     );
   }
 });
+
+/**
+ * The consumer's package manager installs what the published manifest names and
+ * nothing else. A package that only the workspace installs resolves here and is
+ * missing there: a bundler stops at the import, and the compiler at a
+ * declaration that names it unless `skipLibCheck` hides it.
+ */
+test('imports only packages the published manifest installs', () => {
+  const manifest = JSON.parse(readFileSync(new URL('dist/package.json', packageRoot), 'utf8'));
+  const installed = new Set([
+    manifest.name,
+    ...Object.keys(manifest.dependencies ?? {}),
+    ...Object.keys(manifest.peerDependencies ?? {}),
+  ]);
+
+  const undeclared = ['fesm2022', 'types'].flatMap((directory) =>
+    readdirSync(new URL(`dist/${directory}`, packageRoot))
+      .filter((file) => /\.(?:mjs|d\.ts)$/.test(file))
+      .flatMap((file) =>
+        importedPackages(readFileSync(new URL(`dist/${directory}/${file}`, packageRoot), 'utf8'))
+          .filter((name) => !installed.has(name))
+          .map((name) => `${directory}/${file}: ${name}`),
+      ),
+  );
+
+  assert.deepEqual(undeclared, []);
+});
+
+const importedPackages = (source) =>
+  [
+    ...source.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm),
+    ...source.matchAll(/^\s*(?:import|export|\})[^'"\n]*\bfrom\s+['"]([^'"]+)['"]/gm),
+    ...source.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g),
+  ]
+    .map(([, specifier]) => specifier)
+    .filter((specifier) => !specifier.startsWith('.'))
+    .map((specifier) =>
+      specifier
+        .split('/')
+        .slice(0, specifier.startsWith('@') ? 2 : 1)
+        .join('/'),
+    );

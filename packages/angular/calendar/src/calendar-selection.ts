@@ -12,6 +12,7 @@ import type { PlainDate } from '@slotted/core/date';
 
 import type { CalendarSelectionMode, CalendarValue, DateRange } from './calendar-defaults';
 
+/** Whether a calendar value is a range, rather than one date, several or none. */
 export function isRange(value: CalendarValue): value is DateRange {
   return value !== null && !Array.isArray(value) && 'start' in value;
 }

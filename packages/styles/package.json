@@ -326,8 +326,8 @@
     "verify": "pnpm test && pnpm typecheck"
   },
   "devDependencies": {
-    "@bramus/specificity": "2.4.2",
-    "jsdom": "30.0.1",
+    "@bramus/specificity": "2.4.7",
+    "jsdom": "catalog:",
     "lightningcss": "1.33.0"
   }
 }
