@@ -170,7 +170,8 @@ export function createPresence(options: PresenceOptions = {}): PresenceHandle {
   /* A layer that skipped its entrance has entered once it has a node. */
   let enteredWithoutNode = status === 'open';
 
-  if (status === 'entering') enter();
+  /* A server draws the closed style and is done: nothing enters there. */
+  if (status === 'entering' && typeof window !== 'undefined') enter();
 
   function reducedMotion(): boolean {
     if (options.reducedMotion) return options.reducedMotion();

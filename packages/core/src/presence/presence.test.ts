@@ -32,6 +32,21 @@ describe('createPresence', () => {
     vi.useRealTimers();
   });
 
+  it('schedules nothing on a server, where no entrance is ever drawn', () => {
+    const onEnterComplete = vi.fn();
+    vi.stubGlobal('window', undefined);
+    const presence = createPresence({
+      initialPresent: true,
+      skipInitialAnimation: false,
+      onEnterComplete,
+    });
+    vi.runAllTimers();
+    vi.unstubAllGlobals();
+
+    expect(presence.status).toBe('entering');
+    expect(onEnterComplete).not.toHaveBeenCalled();
+  });
+
   it('starts unmounted when nothing is present', () => {
     const presence = createPresence();
 
