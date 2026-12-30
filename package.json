@@ -52,7 +52,7 @@
     "eslint": "10.17.0",
     "globals": "17.15.1",
     "jsdom": "catalog:",
-    "lucide": "1.24.0",
+    "lucide": "1.96.0",
     "ng-packagr": "22.3.0",
     "prettier": "catalog:",
     "rxjs": "catalog:",
