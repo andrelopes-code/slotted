@@ -117,7 +117,7 @@ export class SlFormLeaveChange {
     </div>
   </sl-alert-dialog>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class SlFormLeaveDialog {
   /** The navigation being held, with what would be lost and the ways to answer. */

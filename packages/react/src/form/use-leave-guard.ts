@@ -1,4 +1,4 @@
-import { createLeaveGuard, formChanges, isDirty } from '@slotted/core/form';
+import { createLeaveGuard, formChanges, isDirty, trackForm } from '@slotted/core/form';
 import type { FormChange, LeaveAttempt } from '@slotted/core/form';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
@@ -46,13 +46,21 @@ export function useLeaveGuard({
   const [changes, setChanges] = useState<readonly FormChange[]>([]);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const latest = useRef({ submitting, onDirtyChange });
   const enabled = guard !== false;
+  const latest = useRef({ submitting, enabled, onDirtyChange });
   const blocker = typeof guard === 'object' ? guard : null;
 
-  latest.current = { submitting, onDirtyChange };
+  latest.current = { submitting, enabled, onDirtyChange };
 
-  useDirtyReports(formRef, enabled, latest);
+  /* Without a guard too: a wizard asks what was typed on the step it leaves. */
+  useEffect(() => {
+    const form = formRef.current;
+    if (form === null) return;
+
+    return trackForm(form, (dirty) => {
+      if (latest.current.enabled) latest.current.onDirtyChange?.(dirty);
+    });
+  }, []);
 
   function hold(next: Pending) {
     const form = formRef.current;
@@ -121,40 +129,4 @@ export function useLeaveGuard({
     discard: () => answer('proceed'),
     save: () => void saveThenLeave(),
   };
-}
-
-/** Tells the application when the form turns edited and back, on every edit and reset. */
-function useDirtyReports(
-  formRef: RefObject<HTMLFormElement | null>,
-  enabled: boolean,
-  latest: RefObject<{ onDirtyChange: ((dirty: boolean) => void) | undefined }>,
-) {
-  useEffect(() => {
-    const form = formRef.current;
-
-    if (!enabled || form === null) return;
-
-    let last = isDirty(form);
-
-    const report = () => {
-      const now = isDirty(form);
-
-      if (now === last) return;
-
-      last = now;
-      latest.current.onDirtyChange?.(now);
-    };
-    /* A reset restores the values after its event, so it is read a task later. */
-    const onReset = () => setTimeout(report);
-
-    form.addEventListener('input', report);
-    form.addEventListener('change', report);
-    form.addEventListener('reset', onReset);
-
-    return () => {
-      form.removeEventListener('input', report);
-      form.removeEventListener('change', report);
-      form.removeEventListener('reset', onReset);
-    };
-  }, [enabled]);
 }

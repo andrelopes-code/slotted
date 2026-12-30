@@ -120,7 +120,9 @@ export interface FormProps extends Omit<ComponentPropsWithRef<'form'>, 'onSubmit
   /** Where focus goes after a failed submit. Defaults to the provider, then `summary`. */
   errorFocus?: FormErrorFocus | undefined;
   /**
-   * Asks before the reader leaves while anything in the form has been edited.
+   * Asks before the reader leaves while anything in the form has been edited
+   * since it was drawn or last saved. The form is saved when the promise
+   * `onSubmit` returned resolves without errors.
    * `true` holds closing the tab, and the links and back button the reader
    * uses (through the Navigation API), in a dialog that lists the changes. A
    * router's blocker (`useBlocker` of React Router or TanStack Router) hands

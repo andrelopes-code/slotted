@@ -1,6 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useEffect, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { NumberField } from '../number-field';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
+import { TextField } from '../text-field';
 import { Form } from './form';
 import type { FormLeaveBlocker } from './form.types';
 
@@ -56,6 +60,81 @@ describe('Form leave guard', () => {
     expect(blocker.reset).toHaveBeenCalledTimes(1);
     expect(blocker.proceed).not.toHaveBeenCalled();
     expect(isOpen()).toBe(false);
+  });
+
+  it('sees an edit of a controlled field, and lets go once the save is accepted', async () => {
+    const onDirtyChange = vi.fn();
+    const onSubmit = vi.fn(() => Promise.resolve());
+
+    function Controlled() {
+      const [name, setName] = useState('');
+      const [limit, setLimit] = useState<number | null>(null);
+
+      useEffect(() => {
+        setName('Northwind Traders');
+        setLimit(5000);
+      }, []);
+
+      return (
+        <Form guardUnsaved onDirtyChange={onDirtyChange} onSubmit={onSubmit}>
+          <TextField
+            aria-label="Customer name"
+            name="customer"
+            onValueChange={setName}
+            value={name}
+          />
+          <NumberField
+            aria-label="Credit limit"
+            name="limit"
+            onValueChange={setLimit}
+            value={limit}
+          />
+          <button type="submit">Save</button>
+        </Form>
+      );
+    }
+    render(<Controlled />);
+    const leaving = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+
+      return event.defaultPrevented;
+    };
+    fireEvent.pointerDown(screen.getByLabelText('Customer name'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+    expect(leaving()).toBe(false);
+
+    fireEvent.change(screen.getByLabelText('Customer name'), { target: { value: 'Contoso' } });
+    expect(screen.getByLabelText('Customer name')).toHaveValue('Contoso');
+    expect(leaving()).toBe(true);
+    expect(onDirtyChange.mock.calls).toEqual([[true]]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onDirtyChange.mock.calls).toEqual([[true], [false]]));
+    expect(leaving()).toBe(false);
+  });
+
+  it('sees a choice made in a list drawn outside the form', async () => {
+    const onDirtyChange = vi.fn();
+    render(
+      <Form guardUnsaved onDirtyChange={onDirtyChange}>
+        <Select defaultValue="north" name="region">
+          <SelectTrigger aria-label="Region">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="north">North</SelectItem>
+            <SelectItem value="south">South</SelectItem>
+          </SelectContent>
+        </Select>
+      </Form>,
+    );
+    fireEvent.click(screen.getByRole('combobox', { name: 'Region' }));
+    const option = await screen.findByRole('option', { name: 'South' });
+    fireEvent.pointerDown(option);
+    fireEvent.click(option);
+
+    await waitFor(() => expect(onDirtyChange.mock.calls).toEqual([[true]]));
   });
 
   it('discards and goes on', () => {

@@ -178,28 +178,3 @@ export function collectValidity(form: HTMLFormElement): FormErrors {
 
   return errors;
 }
-
-/** Whether anything inside this form has been edited since it was last reset. */
-export function isDirty(form: HTMLFormElement): boolean {
-  for (const element of Array.from(form.elements)) {
-    if (element instanceof HTMLInputElement) {
-      if (element.type === 'checkbox' || element.type === 'radio') {
-        if (element.checked !== element.defaultChecked) return true;
-        continue;
-      }
-      if (element.value !== element.defaultValue) return true;
-      continue;
-    }
-    if (element instanceof HTMLTextAreaElement && element.value !== element.defaultValue) {
-      return true;
-    }
-    if (element instanceof HTMLSelectElement) {
-      const chosen = Array.from(element.options).some(
-        (option) => option.selected !== option.defaultSelected,
-      );
-      if (chosen) return true;
-    }
-  }
-
-  return false;
-}

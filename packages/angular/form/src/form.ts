@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -21,6 +22,7 @@ import type { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import { injectWritten, SlWrittenAttributes } from '@slotted/angular/host';
 import { injectMessages } from '@slotted/angular/i18n';
 import {
+  checkpointForm,
   collectValidity,
   createLeaveGuard,
   hasErrors,
@@ -29,6 +31,7 @@ import {
   namedControls,
   normalizeErrors,
   orderErrors,
+  trackForm,
   withoutError,
 } from '@slotted/core/form';
 import type { FormErrorInput, FormErrors } from '@slotted/core/form';
@@ -406,6 +409,7 @@ export class SlForm implements SlFormOwner, OnInit {
       values[key] = all.length > 1 ? all : (all[0] as FormDataEntryValue);
     }
 
+    const accept = checkpointForm(this.element);
     let waiting = false;
 
     this.formSubmit.emit({
@@ -424,6 +428,7 @@ export class SlForm implements SlFormOwner, OnInit {
               settled === undefined || settled === null ? {} : normalizeErrors(settled);
 
             if (settled !== undefined && settled !== null) this.publish(answered, 'submit', event);
+            if (!hasErrors(answered)) accept();
             this.reportSave(hasErrors(answered) ? 'invalid' : 'saved');
           })
           .catch((error: unknown) => {
@@ -591,7 +596,12 @@ export class SlForm implements SlFormOwner, OnInit {
 
     const removeLeave = inject(SlFormLeaves).add(this.leave);
 
+    /* Once the bindings wrote the values the form is shown with. */
+    let stop: (() => void) | undefined;
+    afterNextRender(() => (stop = trackForm(this.element)));
+
     inject(DestroyRef).onDestroy(() => {
+      stop?.();
       this.leaveGuard?.destroy();
       removeLeave();
     });

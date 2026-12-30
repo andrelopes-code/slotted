@@ -69,7 +69,7 @@ Some actions cannot be a prop. React exposes `validate()`, `submit()`, `reset()`
 
 ## Unsaved changes
 
-`guardUnsaved` asks before a reader loses work. Closing or reloading the tab gets the browser's own prompt. A link or the back button the reader uses is held through the Navigation API and answered in an alert dialog that lists each change: the field, what it was and what it is. Three exits follow: Keep editing (focused, and the answer to Escape), Discard changes, and Save and leave. The guard is inactive while a submit is pending, and off by default: a page that refuses to close after one character is a trap. Edit two fields, then follow the link.
+`guardUnsaved` asks before a reader loses work. Closing or reloading the tab gets the browser's own prompt. A link or the back button the reader uses is held through the Navigation API and answered in an alert dialog that lists each change: the field, what it was and what it is. Three exits follow: Keep editing (focused, and the answer to Escape), Discard changes, and Save and leave. A field the application controls counts as an edit, as does one that writes its value to a hidden input. The form is clean again when the promise from `onSubmit` in React, or the one given to `pending()` in Angular, resolves without errors, and what was edited while it ran is still unsaved. The guard is inactive while a submit is pending, and off by default: a page that refuses to close after one character is a trap. Edit two fields, then follow the link.
 
 <Example name="leave" />
 

@@ -4,7 +4,6 @@ import {
   collectValidity,
   errorCount,
   hasErrors,
-  isDirty,
   mergeErrors,
   namedControls,
   normalizeErrors,
@@ -144,36 +143,5 @@ describe('collectValidity', () => {
     const form = formOf('<input name="hidden" type="hidden"><input name="off" required disabled>');
 
     expect(collectValidity(form)).toEqual({});
-  });
-});
-
-describe('isDirty', () => {
-  it('is false for a form nobody has touched', () => {
-    expect(isDirty(formOf('<input name="a" value="x"><textarea name="b">y</textarea>'))).toBe(
-      false,
-    );
-  });
-
-  it('notices a changed text value', () => {
-    const form = formOf('<input name="a" value="x">');
-    (form.elements.namedItem('a') as HTMLInputElement).value = 'z';
-
-    expect(isDirty(form)).toBe(true);
-  });
-
-  it('notices a toggled checkbox rather than reading its value', () => {
-    const form = formOf('<input name="a" type="checkbox">');
-    (form.elements.namedItem('a') as HTMLInputElement).checked = true;
-
-    expect(isDirty(form)).toBe(true);
-  });
-
-  it('notices a changed selection', () => {
-    const form = formOf(
-      '<select name="a"><option selected>one</option><option>two</option></select>',
-    );
-    (form.elements.namedItem('a') as HTMLSelectElement).value = 'two';
-
-    expect(isDirty(form)).toBe(true);
   });
 });

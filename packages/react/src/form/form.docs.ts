@@ -264,7 +264,7 @@ const form = useFormState();
   {
     id: 'leave',
     title: 'Leaving with unsaved changes',
-    note: 'guardUnsaved asks before a reader loses work. Closing or reloading the tab gets the browser’s own prompt. A link or the back button the reader uses is held through the Navigation API and answered in an alert dialog that lists each change, with three exits: Keep editing (focused, and Escape), Discard changes, and Save and leave, which submits the form and leaves only when the save succeeds. A navigation the application starts in code is left to its router: hand the router’s blocker to guardUnsaved, and the router’s own navigations open the same dialog.',
+    note: 'guardUnsaved asks before a reader loses work. Closing or reloading the tab gets the browser’s own prompt. A link or the back button the reader uses is held through the Navigation API and answered in an alert dialog that lists each change, with three exits: Keep editing (focused, and Escape), Discard changes, and Save and leave, which submits the form and leaves only when the save succeeds. A field the application controls and a field that writes its value to a hidden input count as edits too. A save makes the form clean once the promise onSubmit returned resolves without errors; what was edited while it ran is still unsaved. A navigation the application starts in code is left to its router: hand the router’s blocker to guardUnsaved, and the router’s own navigations open the same dialog.',
     snippet: defineSnippet({
       id: 'form-react-leave',
       language: 'tsx',
@@ -401,7 +401,7 @@ export const REACT_FORM_DOCS = {
         'boolean | FormLeaveBlocker',
         'false',
         'Form',
-        'Asks before the reader leaves while anything in the form has been edited: the browser’s prompt on closing the tab, and a dialog listing the changes for a link or the back button. A router’s blocker (useBlocker of React Router or TanStack Router) hands the router’s navigations to the same dialog. Off by default: a page that refuses to close after one character is a trap.',
+        'Asks before the reader leaves while anything in the form has been edited since it was drawn or last saved: the browser’s prompt on closing the tab, and a dialog listing the changes for a link or the back button. The form is saved when the promise onSubmit returned resolves without errors. A router’s blocker (useBlocker of React Router or TanStack Router) hands the router’s navigations to the same dialog. Off by default: a page that refuses to close after one character is a trap.',
       ],
       [
         'loading',

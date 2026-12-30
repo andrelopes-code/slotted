@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { CanDeactivateFn } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { SlNumberField, SlNumberFieldInput } from '@slotted/angular/number-field';
 
 import { SlForm } from './form';
 import { canLeaveForm } from './form-leave';
@@ -20,6 +22,21 @@ class Host {
   submit(event: { pending: (work: Promise<void>) => void }) {
     event.pending(this.save());
   }
+}
+
+@Component({
+  standalone: true,
+  imports: [SlForm, SlNumberField, SlNumberFieldInput],
+  template: `<form slForm guardUnsaved>
+    <label>Customer name <input name="customer" [value]="customer()" /></label>
+    <div slNumberField>
+      <input slNumberFieldInput aria-label="Credit limit" name="limit" [(value)]="limit" />
+    </div>
+  </form>`,
+})
+class Bound {
+  readonly customer = signal('');
+  readonly limit = signal<number | null>(null);
 }
 
 /* The layer is `entering` for one real frame before it reads as open. */
@@ -56,6 +73,39 @@ describe('SlForm leave guard', () => {
   it('lets a route go when nothing changed', () => {
     TestBed.createComponent(Host);
     TestBed.tick();
+
+    expect(leaveRoute()).toBe(true);
+  });
+
+  it('lets a route go with bound values nobody edited, and asks once one was', async () => {
+    const fixture = TestBed.createComponent(Bound);
+    TestBed.tick();
+    fixture.componentInstance.customer.set('Northwind Traders');
+    fixture.componentInstance.limit.set(5000);
+    TestBed.tick();
+    const limit = fixture.nativeElement.querySelector('[aria-label="Credit limit"]') as HTMLElement;
+    limit.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(leaveRoute()).toBe(true);
+
+    edit(fixture, 'customer', 'Contoso');
+    const answer = leaveRoute();
+    expect(answer).not.toBe(true);
+    await settle();
+    expect(
+      dialog()?.querySelector('[aria-label="Customer name: Northwind Traders to Contoso"]'),
+    ).not.toBeNull();
+    button('Discard changes').click();
+    await answer;
+  });
+
+  it('counts a form as unedited once its save was accepted', async () => {
+    const fixture = TestBed.createComponent(Host);
+    TestBed.tick();
+    edit(fixture, 'limit', '7500');
+
+    (fixture.nativeElement as HTMLElement).querySelector('form')!.requestSubmit();
+    await settle();
 
     expect(leaveRoute()).toBe(true);
   });

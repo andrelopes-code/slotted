@@ -254,7 +254,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'leave',
     title: 'Leaving with unsaved changes',
-    note: 'guardUnsaved asks before a reader loses work. Closing or reloading the tab gets the browser’s own prompt. A link or the back button the reader uses is held through the Navigation API, and a route left under canDeactivate: [canLeaveForm] waits the same way; both are answered in an alert dialog that lists each change, with three exits: Keep editing (focused, and Escape), Discard changes, and Save and leave, which submits the form and leaves only when the save succeeds. Save and leave reads the outcome from pending(): a rejected promise keeps the dialog open and says so.',
+    note: 'guardUnsaved asks before a reader loses work. Closing or reloading the tab gets the browser’s own prompt. A link or the back button the reader uses is held through the Navigation API, and a route left under canDeactivate: [canLeaveForm] waits the same way; both are answered in an alert dialog that lists each change, with three exits: Keep editing (focused, and Escape), Discard changes, and Save and leave, which submits the form and leaves only when the save succeeds. Save and leave reads the outcome from pending(): a rejected promise keeps the dialog open and says so. A field the application controls and a field that writes its value to a hidden input count as edits too. A save makes the form clean once the promise given to pending() resolves without errors; what was edited while it ran is still unsaved.',
     snippet: defineSnippet({
       id: 'form-angular-leave',
       language: 'angular',
@@ -376,7 +376,7 @@ export const ANGULAR_FORM_DOCS = {
         'boolean',
         'false',
         'slForm',
-        'Asks before the reader leaves while anything in the form has been edited: the browser’s prompt on closing the tab, and a dialog listing the changes for a link, the back button, or a route left under canDeactivate: [canLeaveForm]. Off by default: a page that refuses to close after one character is a trap.',
+        'Asks before the reader leaves while anything in the form has been edited since it was drawn or last saved: the browser’s prompt on closing the tab, and a dialog listing the changes for a link, the back button, or a route left under canDeactivate: [canLeaveForm]. The form is saved when the promise given to pending() resolves without errors. Off by default: a page that refuses to close after one character is a trap.',
       ],
       [
         'loading',

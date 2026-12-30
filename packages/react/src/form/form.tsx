@@ -2,6 +2,7 @@ import { keyedProps } from '@slotted/core/selector-key';
 import '@slotted/styles/form/form.css';
 
 import {
+  checkpointForm,
   collectValidity,
   hasErrors,
   mergeErrors,
@@ -217,7 +218,10 @@ export function Form({
       }
 
       publish({}, 'submit', event);
+      const accept = checkpointForm(form);
       if (onSubmit === undefined) {
+        /* The browser sends it and leaves the page: nothing is lost by that. */
+        accept();
         report('saved');
         return;
       }
@@ -240,8 +244,10 @@ export function Form({
       setOwnSubmitting(true);
       try {
         const settled = await answer;
+        const refused = settled !== undefined && hasErrors(normalizeErrors(settled));
         if (settled !== undefined) publish(normalizeErrors(settled), 'submit', event);
-        report(settled !== undefined && hasErrors(normalizeErrors(settled)) ? 'invalid' : 'saved');
+        if (!refused) accept();
+        report(refused ? 'invalid' : 'saved');
       } catch (error) {
         /* A save the leave dialog asked for says it failed; any other rejection is the application's. */
         if (saveOutcome.current === null) throw error;

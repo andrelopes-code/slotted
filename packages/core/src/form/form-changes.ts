@@ -1,7 +1,11 @@
 /**
- * What a reader changed in a form since it was last reset, one entry per
+ * What a reader changed in a form, one entry per
  * field, in document order, for the dialog that asks before leaving.
  */
+
+import { editableControls, includesOption, stateOf } from './control-state';
+import type { Control } from './control-state';
+import { changedHidden, initialStateOf, isDirty } from './form-tracker';
 
 export type FormChangeKind = 'text' | 'toggle' | 'choice' | 'secret';
 
@@ -12,119 +16,78 @@ export interface FormChange {
   readonly label: string;
   /**
    * `text`: before and after are the values; `toggle`: `'true'` or `'false'`;
-   * `choice`: the labels of the options chosen; `secret`: a password, whose
-   * values are never given.
+   * `choice`: the labels of the options chosen; `secret`: a password, or a
+   * control that submits keys and not its words: the values are never given.
    */
   readonly kind: FormChangeKind;
   readonly before: string;
   readonly after: string;
 }
 
-type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+/** A control a hidden input speaks for, by the name the reader knows it by. */
+const NAMED = [
+  'input:not([type="hidden"]), select, textarea',
+  '[role="combobox"], [role="listbox"], button',
+];
 
-/** The fields edited since the last reset, as the reader sees them. */
+/** The fields edited since the form was shown, reset or saved, as the reader sees them. */
 export function formChanges(form: HTMLFormElement): FormChange[] {
   const changes: FormChange[] = [];
   const seen = new Set<string>();
+  const listed: Control[] = [];
 
-  for (const element of Array.from(form.elements)) {
-    if (!isControl(element)) continue;
+  /* The hidden inputs are compared here too, before they are asked for below. */
+  if (!isDirty(form)) return changes;
 
+  for (const element of editableControls(form)) {
     const key = element.name || element.id;
-
     if (key === '' || seen.has(key)) continue;
 
     const change = changeOf(form, element, key);
-
     if (change === null) continue;
 
     seen.add(key);
+    listed.push(element);
     changes.push(change);
+  }
+
+  for (const { name, owner } of changedHidden(form)) {
+    /* A number field writes both what is typed and what is submitted. */
+    if (seen.has(name) || listed.some((element) => owner.contains(element))) continue;
+
+    changes.push({
+      key: name,
+      label: ownerLabel(owner, name),
+      kind: 'secret',
+      before: '',
+      after: '',
+    });
   }
 
   return changes;
 }
 
 function changeOf(form: HTMLFormElement, element: Control, key: string): FormChange | null {
-  if (element instanceof HTMLSelectElement) return selectChange(element, key);
-  if (element instanceof HTMLTextAreaElement) return textChange(element, key);
+  if (element.type === 'radio') return groupChange(form, element as HTMLInputElement, key);
+  if (element.type === 'checkbox') return checkboxChange(form, element as HTMLInputElement, key);
 
-  switch (element.type) {
-    case 'hidden':
-    case 'submit':
-    case 'button':
-    case 'reset':
-    case 'image':
-      return null;
-    case 'radio':
-      return radioChange(form, element, key);
-    case 'checkbox':
-      return checkboxChange(form, element, key);
-    case 'file':
-      return fileChange(element, key);
-    case 'password':
-      return element.value === element.defaultValue
-        ? null
-        : { key, label: labelOf(element), kind: 'secret', before: '', after: '' };
-    default:
-      return textChange(element, key);
+  const before = initialStateOf(form, element);
+  const after = stateOf(element);
+  if (before === after) return null;
+
+  const label = labelOf(element);
+  if (element instanceof HTMLSelectElement) {
+    const texts = (state: string) =>
+      Array.from(element.options)
+        .filter((option) => includesOption(state, option))
+        .map((option) => option.text.trim())
+        .join(', ');
+
+    return { key, label, kind: 'choice', before: texts(before), after: texts(after) };
   }
-}
+  if (element.type === 'password') return { key, label, kind: 'secret', before: '', after: '' };
 
-function textChange(
-  element: HTMLInputElement | HTMLTextAreaElement,
-  key: string,
-): FormChange | null {
-  if (element.value === element.defaultValue) return null;
-
-  return {
-    key,
-    label: labelOf(element),
-    kind: 'text',
-    before: element.defaultValue,
-    after: element.value,
-  };
-}
-
-function selectChange(element: HTMLSelectElement, key: string): FormChange | null {
-  const options = Array.from(element.options);
-
-  if (options.every((option) => option.selected === option.defaultSelected)) return null;
-
-  const texts = (pick: (option: HTMLOptionElement) => boolean) =>
-    options
-      .filter(pick)
-      .map((option) => option.text.trim())
-      .join(', ');
-
-  return {
-    key,
-    label: labelOf(element),
-    kind: 'choice',
-    before: texts((option) => option.defaultSelected),
-    after: texts((option) => option.selected),
-  };
-}
-
-function radioChange(
-  form: HTMLFormElement,
-  element: HTMLInputElement,
-  key: string,
-): FormChange | null {
-  const group = sameName(form, element);
-
-  if (group.every((radio) => radio.checked === radio.defaultChecked)) return null;
-
-  const chosen = (pick: (radio: HTMLInputElement) => boolean) =>
-    group.filter(pick).map(labelOf).join(', ');
-
-  return {
-    key,
-    label: groupLabel(element),
-    kind: 'choice',
-    before: chosen((radio) => radio.defaultChecked),
-    after: chosen((radio) => radio.checked),
-  };
+  return { key, label, kind: 'text', before, after };
 }
 
 /* One checkbox is a toggle; several under one name are a choice among them. */
@@ -133,43 +96,37 @@ function checkboxChange(
   element: HTMLInputElement,
   key: string,
 ): FormChange | null {
-  const group = element.name === '' ? [element] : sameName(form, element);
-
-  if (group.every((box) => box.checked === box.defaultChecked)) return null;
-
-  if (group.length === 1) {
-    return {
-      key,
-      label: labelOf(element),
-      kind: 'toggle',
-      before: String(element.defaultChecked),
-      after: String(element.checked),
-    };
+  if (element.name !== '' && sameName(form, element).length > 1) {
+    return groupChange(form, element, key);
   }
 
-  const chosen = (pick: (box: HTMLInputElement) => boolean) =>
-    group.filter(pick).map(labelOf).join(', ');
+  const before = initialStateOf(form, element);
+  const after = stateOf(element);
+  if (before === after) return null;
+
+  return { key, label: labelOf(element), kind: 'toggle', before, after };
+}
+
+function groupChange(
+  form: HTMLFormElement,
+  element: HTMLInputElement,
+  key: string,
+): FormChange | null {
+  const group = element.name === '' ? [element] : sameName(form, element);
+  if (group.every((box) => stateOf(box) === initialStateOf(form, box))) return null;
+
+  const chosen = (state: (box: HTMLInputElement) => string) =>
+    group
+      .filter((box) => state(box) === 'true')
+      .map(labelOf)
+      .join(', ');
 
   return {
     key,
     label: groupLabel(element),
     kind: 'choice',
-    before: chosen((box) => box.defaultChecked),
-    after: chosen((box) => box.checked),
-  };
-}
-
-function fileChange(element: HTMLInputElement, key: string): FormChange | null {
-  const files = Array.from(element.files ?? []);
-
-  if (files.length === 0) return null;
-
-  return {
-    key,
-    label: labelOf(element),
-    kind: 'text',
-    before: '',
-    after: files.map((file) => file.name).join(', '),
+    before: chosen((box) => initialStateOf(form, box)),
+    after: chosen(stateOf),
   };
 }
 
@@ -182,9 +139,26 @@ function sameName(form: HTMLFormElement, element: HTMLInputElement): HTMLInputEl
   );
 }
 
-/** The label of a control, without the text of a control nested inside it. */
+/** The name of a control that submits through hidden inputs: its own, or its field's. */
+function ownerLabel(owner: Element, name: string): string {
+  const own = namedBy(owner);
+  if (own !== null) return own;
+
+  for (const selector of NAMED) {
+    const element = owner.querySelector<HTMLElement>(selector);
+    if (element !== null) return labelText(element) ?? namedBy(element) ?? name;
+  }
+
+  return name;
+}
+
 function labelOf(element: Control): string {
-  const label = element.labels?.[0];
+  return labelText(element) ?? namedBy(element) ?? element.name ?? element.id;
+}
+
+/** The text of an element's label, without the text of a control nested inside it. */
+function labelText(element: HTMLElement): string | null {
+  const label = (element as { labels?: NodeListOf<HTMLLabelElement> | null }).labels?.[0];
 
   if (label !== undefined) {
     const copy = label.cloneNode(true) as HTMLElement;
@@ -196,7 +170,7 @@ function labelOf(element: Control): string {
     if (text !== '') return text;
   }
 
-  return namedBy(element) ?? element.name ?? element.id;
+  return null;
 }
 
 /* A group is named by its fieldset's legend or its radiogroup's name. */
@@ -225,14 +199,6 @@ function namedBy(element: Element): string | null {
     .join(' ');
 
   return clean(text) || null;
-}
-
-function isControl(element: Element): element is Control {
-  return (
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement ||
-    element instanceof HTMLSelectElement
-  );
 }
 
 function clean(text: string | null): string {

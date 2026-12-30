@@ -2,7 +2,6 @@ export {
   collectValidity,
   errorCount,
   hasErrors,
-  isDirty,
   mergeErrors,
   namedControls,
   normalizeErrors,
@@ -10,6 +9,7 @@ export {
   withoutError,
 } from './form';
 export type { FormErrorEntry, FormErrorInput, FormErrors } from './form';
+export { checkpointForm, isDirty, trackForm } from './form-tracker';
 export { formChanges } from './form-changes';
 export type { FormChange, FormChangeKind } from './form-changes';
 export { createLeaveGuard } from './leave-guard';
