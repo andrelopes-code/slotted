@@ -57,6 +57,38 @@ describe('the marker of a tab list', () => {
  * tab's last pixels. The bar sat directly on the track. The contained variant
  * keeps its own geometry.
  */
+/** The same tabs, mirrored: nothing in the list is resized, added or selected. */
+describe('the marker when the direction of the page flips', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir');
+  });
+
+  it('stands under its tab again, without a slide', async () => {
+    render(
+      <Tabs defaultValue="a">
+        <TabList aria-label="Sections">
+          <Tab value="a">Overview</Tab>
+          <Tab value="b">A much longer section</Tab>
+        </TabList>
+      </Tabs>,
+    );
+    for (let index = 0; index < 3; index += 1) await frame();
+    const marker = document.querySelector('[data-part="marker"]')!;
+    const tab = document.querySelector('[role="tab"]')!;
+    const middle = (element: Element) => {
+      const { left, width } = element.getBoundingClientRect();
+
+      return left + width / 2;
+    };
+
+    document.documentElement.dir = 'rtl';
+    await frame();
+
+    expect(middle(marker)).toBeCloseTo(middle(tab), 0);
+    expect(marker.getAnimations()).toEqual([]);
+  });
+});
+
 describe('the marker over the track', () => {
   function geometry(orientation: 'horizontal' | 'vertical', variant: 'line' | 'contained') {
     render(

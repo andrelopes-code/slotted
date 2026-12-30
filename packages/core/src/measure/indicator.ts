@@ -23,8 +23,9 @@ import { writeSelectorKey } from '../selector-key/selector-key';
  * was the defect.
  *
  * It measures when the target can have moved: an item selected, added or
- * removed (a mutation under the container), and the container or the target
- * resized. A scroll moves nothing, because the mark scrolls with the items.
+ * removed (a mutation under the container), the container or the target
+ * resized, and a `dir` changed on the page, which mirrors the row and resizes
+ * nothing. A scroll moves nothing, because the mark scrolls with the items.
  * Nothing here knows about React or Angular, so the two bindings cannot
  * disagree about where the mark is.
  */
@@ -146,6 +147,12 @@ export function createIndicator(
     subtree: true,
   });
   resize?.observe(container);
+  const directions = new MutationObserver(update);
+  directions.observe(doc.documentElement, {
+    attributeFilter: ['dir'],
+    attributes: true,
+    subtree: true,
+  });
   update();
 
   return {
@@ -154,6 +161,7 @@ export function createIndicator(
     destroy: () => {
       destroyed = true;
       mutations.disconnect();
+      directions.disconnect();
       resize?.disconnect();
       element.remove();
     },
