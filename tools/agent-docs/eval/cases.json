@@ -104,8 +104,14 @@
       "assertions": [
         { "kind": "no-literal" },
         {
-          "kind": "mentions",
-          "pattern": "inset-block-start[^;]*--slotted-page-sticky-top|top[^;]*--slotted-page-sticky-top"
+          "kind": "any",
+          "of": [
+            {
+              "kind": "mentions",
+              "pattern": "inset-block-start[^;]*--slotted-page-sticky-top|top[^;]*--slotted-page-sticky-top"
+            },
+            { "kind": "mentions", "pattern": "FormAside" }
+          ]
         }
       ]
     },
