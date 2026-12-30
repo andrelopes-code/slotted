@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -40,6 +42,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -64,14 +67,19 @@ jobs:
     name: Publish
     needs: pack
     runs-on: ubuntu-24.04
+    # Named by the trusted publisher of each package: a workflow edited on a tag
+    # still waits for the reviewer this environment requires.
+    environment: npm
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
       # The whole history, so the publish step can prove the tag is on main.
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Node.js
@@ -87,7 +95,10 @@ jobs:
           name: tarballs
           path: tarballs
 
+      # Reads the CI result of the commit the release stands on.
       - name: Publish to npm
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs --publish tarballs
 
   # Its own job: a site that fails to build does not fail the publication, and
@@ -101,6 +112,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

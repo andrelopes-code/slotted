@@ -4,7 +4,9 @@ import test from 'node:test';
 
 import {
   changelogEntry,
+  changesOnlyVersion,
   distTag,
+  foreignPaths,
   guidelineChanges,
   nextVersion,
   publishOrder,
@@ -157,6 +159,47 @@ test('no job that runs dependency code can publish', () => {
 
   assert.doesNotMatch(head, /id-token: write/);
   assert.deepEqual(exposed, []);
+});
+
+test('the job that publishes runs in the npm environment, after the checks of the release', () => {
+  const [, publish] = /^ {2}publish:$([^]*?)^ {2}[\w-]+:$/m.exec(
+    workflow('release.yml').replace(/^ *#.*$/gm, ''),
+  );
+
+  assert.match(publish, /^ {4}environment: npm$/m);
+  assert.match(publish, /^ {6}actions: read$/m);
+  assert.match(publish, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+});
+
+test('a checkout leaves no credential behind, and a job that packs reads no cache', () => {
+  const loose = readdirSync(workflows).filter((file) => {
+    const text = workflow(file);
+    return (
+      text.split('actions/checkout@').length !== text.split('persist-credentials: false').length
+    );
+  });
+  const [, pack] = /^ {2}pack:$([^]*?)^ {2}publish:$/m.exec(workflow('release.yml'));
+
+  assert.deepEqual(loose, []);
+  assert.match(pack, /package-manager-cache: false/);
+});
+
+test('a release commit changes the versions and the changelog, and nothing else', () => {
+  const manifests = ['packages/core/package.json', 'packages/react/package.json'];
+
+  assert.deepEqual(foreignPaths(['CHANGELOG.md', ...manifests], manifests), []);
+  assert.deepEqual(foreignPaths(['CHANGELOG.md', 'scripts/release.mjs'], manifests), [
+    'scripts/release.mjs',
+  ]);
+});
+
+test('a release commit changes the version of a manifest, and no other line of it', () => {
+  const before = '{\n  "name": "a",\n  "version": "0.1.0-beta.1"\n}\n';
+  const after = before.replace('beta.1', 'beta.2');
+
+  assert.equal(changesOnlyVersion(before, after), true);
+  assert.equal(changesOnlyVersion(before, after.replace('"a",', '"a",\n  "bin": "x",')), false);
+  assert.equal(changesOnlyVersion(before, after.replace('"a"', '"b"')), false);
 });
 
 test('every workflow names an action by commit, with its version beside it', () => {

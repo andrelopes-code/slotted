@@ -129,13 +129,19 @@ version. A release is one command on a clean `main` and a workflow:
    Only the second can ask for the npm credential. The workflow does not
    validate again: the commit it releases passed CI, and the release commit
    changes only the versions and `CHANGELOG.md`, which is also why CI does not
-   run on it. The second job publishes in dependency order and skips a version
+   run on it. The second job waits for a reviewer when the `npm` environment names one. It
+   refuses a release commit that changes anything else, a commit under it that
+   CI did not pass, and a tarball whose manifest or files are not the ones of
+   the repository (`scripts/verify-tarballs.mjs`). It publishes in dependency
+   order and skips a version
    already on the registry, so re-running a failed workflow finishes the
    release.
 
 The workflow authenticates by npm Trusted Publishing (OIDC): no npm token and no
-one-time password exist. Each package lists `andrelopes-code/slotted` and
-`release.yml` as its trusted publisher on npmjs.com. npm configures a trusted
+one-time password exist. Each package lists `andrelopes-code/slotted`,
+`release.yml` and the environment `npm` as its trusted publisher on npmjs.com.
+The environment is what a workflow edited on a tag cannot leave out: without its
+name npm refuses the publication, and with it GitHub waits for the reviewer. npm configures a trusted
 publisher only on a package that exists, so a package added to `packages/`
 publishes its first version by hand from an interactive terminal, and is
 configured before the next release, from a terminal logged in with
@@ -143,7 +149,7 @@ configured before the next release, from a terminal logged in with
 refused):
 
 ```sh
-npx -y npm@11.21.1 trust github @slotted/<package> --file release.yml --repo andrelopes-code/slotted --allow-publish -y
+npx -y npm@11.21.1 trust github @slotted/<package> --file release.yml --repo andrelopes-code/slotted --env npm --allow-publish -y
 ```
 
 npm older than 11.21 sends no `--allow-publish` permission and the registry

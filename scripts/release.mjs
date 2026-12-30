@@ -1,10 +1,11 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { currentRegistry, registryAt } from '../tools/agent-docs/src/registry.ts';
 import { isPublishable, readPackageDirectories, tarballName } from './pack-beta.mjs';
+import { verifyTarball } from './verify-tarballs.mjs';
 
 /**
  * One release moves the six published packages to one shared version, in two
@@ -19,7 +20,10 @@ import { isPublishable, readPackageDirectories, tarballName } from './pack-beta.
  * in a job of its own. `--pack <directory>` writes the tarballs after the build.
  * `--publish <directory>` sends them to npm from a job that installs nothing,
  * because npm Trusted Publishing authenticates that job by OIDC and a
- * dependency running beside it could publish too. A version already on the
+ * dependency running beside it could publish too. It refuses a tag whose commit
+ * changes more than the versions and the changelog, or stands on a commit CI did
+ * not pass, and a tarball the repository does not describe
+ * (`verify-tarballs.mjs`). A version already on the
  * registry is skipped, which makes a re-run after a partial failure finish the
  * release instead of failing on the packages that went out.
  */
@@ -177,19 +181,7 @@ function prepare(requested, dryRun) {
   const head = output('git', ['rev-parse', 'HEAD']);
   if (head !== output('git', ['rev-parse', 'origin/main'])) refuse('main is not origin/main');
 
-  const runs = JSON.parse(
-    output('gh', [
-      'run',
-      'list',
-      '--commit',
-      head,
-      '--workflow',
-      'ci.yml',
-      '--json',
-      'status,conclusion',
-    ]),
-  );
-  if (!runs.some(({ status, conclusion }) => status === 'completed' && conclusion === 'success')) {
+  if (!hasPassedCi(head)) {
     refuse(`CI has not passed on ${head.slice(0, 8)}; wait for it or fix it first`);
   }
 
@@ -237,6 +229,13 @@ function prepare(requested, dryRun) {
   console.log(`\n${tag} pushed. The Release workflow publishes it: gh run watch`);
 }
 
+function hasPassedCi(commit) {
+  const fields = ['--workflow', 'ci.yml', '--json', 'status,conclusion'];
+  const runs = JSON.parse(output('gh', ['run', 'list', '--commit', commit, ...fields]));
+
+  return runs.some(({ status, conclusion }) => status === 'completed' && conclusion === 'success');
+}
+
 function pack(directory) {
   for (const { directory: source } of publishedPackages()) {
     step('pnpm', ['pack', '--pack-destination', directory], source);
@@ -258,6 +257,8 @@ function publish(directory) {
   if (spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', 'origin/main']).status !== 0) {
     refuse(`${tag} points at a commit that is not on main`);
   }
+  refuseUnreviewed(packages);
+  refuseUnknownTarballs(packages, directory);
 
   const byName = new Map(packages.map((entry) => [entry.manifest.name, entry]));
   for (const name of publishOrder(packages.map(({ manifest }) => manifest))) {
@@ -279,6 +280,40 @@ function publish(directory) {
       '--provenance',
     ]);
   }
+}
+
+/** The release commit itself starts no CI: what it stands on passed, and it adds only versions. */
+function refuseUnreviewed(packages) {
+  const parent = output('git', ['rev-parse', 'HEAD^']);
+  const changed = output('git', ['diff', '--name-only', parent, 'HEAD']).split('\n');
+  const manifests = packages.map(({ path }) => relative(repositoryRoot, path));
+  const foreign = foreignPaths(changed, manifests);
+  if (foreign.length > 0) refuse(`the release commit also changes ${foreign.join(', ')}`);
+  for (const path of manifests) {
+    const [before, after] = [parent, 'HEAD'].map((at) => output('git', ['show', `${at}:${path}`]));
+    if (!changesOnlyVersion(before, after)) refuse(`${path} changes more than its version`);
+  }
+
+  if (!hasPassedCi(parent)) refuse(`CI has not passed on ${parent.slice(0, 8)}`);
+}
+
+export function foreignPaths(changed, manifests) {
+  return changed.filter((path) => path !== 'CHANGELOG.md' && !manifests.includes(path));
+}
+
+export function changesOnlyVersion(before, after) {
+  return setManifestVersion(before, JSON.parse(after).version) === after;
+}
+
+/** All six are read before the first is sent: a release goes out whole or not at all. */
+function refuseUnknownTarballs(packages, directory) {
+  const problems = packages.flatMap(({ directory: source, manifest }) => {
+    const tarball = tarballName(manifest);
+    return verifyTarball(join(directory, tarball), source, repositoryRoot).map(
+      (problem) => `  ${tarball}: ${problem}`,
+    );
+  });
+  if (problems.length > 0) refuse(`nothing was published\n${problems.join('\n')}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

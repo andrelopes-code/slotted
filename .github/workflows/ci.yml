@@ -17,8 +17,12 @@ jobs:
   validate:
     name: ${{ matrix.name }}
     # The release commit changes only the versions and CHANGELOG.md of a commit
-    # CI already passed; `pnpm release` refuses to cut one from anything else.
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
+    # CI already passed; `pnpm release` refuses to cut one from anything else, and
+    # the publish job refuses one that changes more. It is pushed alone: a push
+    # that brings other commits under that title runs.
+    if: >-
+      ${{ !(startsWith(github.event.head_commit.message, 'chore(release): v')
+      && github.event.commits[1] == null) }}
     runs-on: ubuntu-24.04
     # `pnpm check:full`, split so its slowest parts run on runners of their own:
     # the gates, React's three suites, Angular, the docs site, the docs checks that
@@ -60,6 +64,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

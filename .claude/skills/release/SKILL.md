@@ -49,7 +49,8 @@ gh run list --workflow release.yml --limit 1
 gh run watch <id>
 ```
 
-The workflow runs `pnpm build` and the publish step: about 5 minutes. It does not validate again; CI on the
+When the `npm` environment names a reviewer, the publish job waits: the user approves it on the run's
+page. The workflow runs `pnpm build` and the publish step: about 5 minutes. It does not validate again; CI on the
 released commit is the one validation, and CI skips the `chore(release)` commit. Two more jobs then
 build the documentation site and both Storybooks and deploy them to GitHub Pages
 (`CONTRIBUTING.md` › "Publishing to npm").
@@ -72,6 +73,7 @@ versions and the result of the "Deploy site" job.
 | `pnpm release` refuses                         | The message names the guard. Fix the state it names; never bypass a guard.                                                                                                                                                                                                                       |
 | `pnpm build` fails in the workflow             | A defect on `main` that CI did not reach. Fix it with a test on `main` through CI, then `pnpm release` again: the next version. The failed tag stays; its version was never published.                                                                                                           |
 | Publish step: `E404`, `E403` or `ENEEDAUTH`    | The package has no trusted publisher for `andrelopes-code/slotted` › `release.yml`. The user configures it on npmjs.com; then `gh run rerun <id> --failed`.                                                                                                                                      |
+| Publish step: `nothing was published`          | The tarballs are not what the repository describes: the list names each manifest field or file. Nothing went out. Find what wrote it before another release; a build dependency is the first suspect.                                                                                            |
 | Some packages published, the step failed after | `gh run rerun <id> --failed`. The step skips every version already on the registry.                                                                                                                                                                                                              |
 | Job "Build site" or "Deploy site" fails        | The packages are published. `gh run rerun <id> --failed`; a defect in the site is fixed on `main` and reaches Pages with the next release. A deployment refused by the environment's protection rules means `github-pages` has no `v*` tag rule, which the user adds in the repository settings. |
 | A package new to `packages/`                   | npm configures a trusted publisher only on an existing package: the user publishes its first version by hand, then runs the `npm trust github` command in CONTRIBUTING.md › Publishing to npm, and the next release includes it.                                                                 |
