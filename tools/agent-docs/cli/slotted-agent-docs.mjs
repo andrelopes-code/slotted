@@ -11,11 +11,14 @@
  * named file, between `<!-- slotted:begin version=… -->` and
  * `<!-- slotted:end -->`; text outside the markers is never touched. `skills`
  * makes `<dir>/<skill>` for each skill the package ships, as a relative link
- * or as a copy. Both `check` subcommands exit 1 when the file or the directory
+ * or as a copy, and replaces only what it wrote itself: a directory of the
+ * application's with a skill's name, or a copy edited since, stops it before
+ * anything is written. Both `check` subcommands exit 1 when the file or the directory
  * differs from what the matching write would produce.
  *
  * The file and the directory are arguments: the command names no agent.
  */
+import { createHash } from 'node:crypto';
 import {
   cpSync,
   existsSync,
@@ -34,8 +37,12 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const BEGIN = /<!-- slotted:begin version=\S* -->/;
+/* A marker is a whole line: a sentence that names one is text. */
+const BEGIN = /^<!-- slotted:begin version=\S* -->[ \t]*$/gm;
+const END_LINE = /^<!-- slotted:end -->/gm;
 const END = '<!-- slotted:end -->';
+/** What a copied skill carries: the digest of the files the command wrote. */
+const COPY_MARK = '.slotted-copy';
 const BASE_SENTENCE = 'Paths below are relative to the directory that holds node_modules.';
 
 /** The package that ships this file: the nearest `package.json` named `@slotted/…` above it. */
@@ -84,11 +91,12 @@ function renderBlock(pkg, { appRoot, theme, themeCss }) {
 
 /** The file with the block in place: replaced where it stands, or appended. */
 function withBlock(current, block) {
-  const begin = BEGIN.exec(current);
-  if (begin !== null) {
-    const end = current.indexOf(END, begin.index);
-    if (end === -1) fail('a begin marker without an end marker');
-    return current.slice(0, begin.index) + block + current.slice(end + END.length);
+  const [begin, ...others] = current.matchAll(BEGIN);
+  if (others.length > 0) fail(`${others.length + 1} begin markers: leave one block in the file`);
+  if (begin !== undefined) {
+    const end = [...current.matchAll(END_LINE)].find(({ index }) => index > begin.index);
+    if (end === undefined) fail('a begin marker without an end marker');
+    return current.slice(0, begin.index) + block + current.slice(end.index + END.length);
   }
   if (current === '') return `${block}\n`;
   return `${current}${current.endsWith('\n') ? '' : '\n'}\n${block}\n`;
@@ -191,46 +199,82 @@ function installedSkills(pkg) {
 
 /** A link this command wrote: one that names the package's skills directory. */
 function isOwnLink(path, pkg) {
-  return readlinkSync(path).split(/[\\/]/).join('/').includes(`${pkg.name}/`);
+  return readlinkSync(path).split(/[\\/]/).join('/').includes(`node_modules/${pkg.name}/`);
 }
 
-function sameTree(a, b) {
-  const list = (dir) => readdirSync(dir, { recursive: true, encoding: 'utf8' }).sort();
-  const left = list(a);
-  const right = list(b);
-  if (left.join('\n') !== right.join('\n')) return false;
-  return left.every((file) => {
-    const x = join(a, file);
-    const y = join(b, file);
-    if (statSync(x).isDirectory() || statSync(y).isDirectory())
-      return statSync(x).isDirectory() === statSync(y).isDirectory();
-    return readFileSync(x).equals(readFileSync(y));
-  });
+/** Every file of a skill with its content, without the mark a copy carries. */
+function digest(dir) {
+  const hash = createHash('sha256');
+  const files = readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file !== COPY_MARK && !statSync(join(dir, file)).isDirectory())
+    .map((file) => [file.split(sep).join('/'), readFileSync(join(dir, file))])
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  for (const [file, content] of files) hash.update(`${file}\0${content.length}\0`).update(content);
+
+  return hash.digest('hex');
+}
+
+/** Whether the command may replace what stands at `entry`: it wrote it, and nobody edited it since. */
+function isReplaceable(entry, source, pkg) {
+  if (isLink(entry)) return isOwnLink(entry, pkg);
+  if (!lstatSync(entry).isDirectory()) return false;
+
+  const found = digest(entry);
+  const mark = join(entry, COPY_MARK);
+  return found === digest(source) || (existsSync(mark) && readFileSync(mark, 'utf8') === found);
 }
 
 function skillsLink(written, mode, pkg) {
   const dir = resolve(written);
   const skills = installedSkills(pkg);
   if (skills.size === 0) fail(`${pkg.name} ships no skills`);
+  const [first] = skills.values();
+  if (existsSync(dir) && realpathSync(dir) === realpathSync(dirname(first)))
+    fail(`--dir is where ${pkg.name} keeps its own skills`);
+
+  const stale = [...skills].filter(([name, source]) => !isCurrent(join(dir, name), source, mode));
+  const foreign = stale
+    .map(([name, source]) => [join(dir, name), source])
+    .filter(([entry, source]) => isPresent(entry) && !isReplaceable(entry, source, pkg))
+    .map(([entry]) => `  ${entry.split(sep).join('/')}`)
+    .sort();
+  if (foreign.length > 0) {
+    fail(
+      `nothing was written. The command did not write these, or they were edited since; move them away and run it again:\n${foreign.join('\n')}`,
+    );
+  }
+
   mkdirSync(dir, { recursive: true });
-  for (const [name, source] of skills) {
+  for (const [name, source] of stale) {
     const entry = join(dir, name);
-    const target = relative(dir, source);
-    const stat = existsSync(entry) || isLink(entry) ? lstatSync(entry) : null;
-    if (stat !== null) {
-      if (mode === 'link' && stat.isSymbolicLink() && readlinkSync(entry) === target) continue;
-      if (mode === 'copy' && stat.isDirectory() && sameTree(entry, source)) continue;
-      rmSync(entry, { recursive: true, force: true });
+    rmSync(entry, { recursive: true, force: true });
+    if (mode === 'link') symlinkSync(relative(dir, source), entry, 'dir');
+    else {
+      cpSync(source, entry, { recursive: true });
+      writeFileSync(join(entry, COPY_MARK), digest(source));
     }
-    if (mode === 'link') symlinkSync(target, entry, 'dir');
-    else cpSync(source, entry, { recursive: true });
   }
   /* A link to a skill the package no longer ships. */
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
     if (!skills.has(entry) && isLink(path) && isOwnLink(path, pkg)) rmSync(path);
   }
+
   return 0;
+}
+
+/** Whether `entry` is already what this mode would write. */
+function isCurrent(entry, source, mode) {
+  if (!isPresent(entry)) return false;
+  if (mode === 'link')
+    return isLink(entry) && readlinkSync(entry) === relative(dirname(entry), source);
+
+  return !isLink(entry) && lstatSync(entry).isDirectory() && digest(entry) === digest(source);
+}
+
+/** A dangling link is present too. */
+function isPresent(path) {
+  return existsSync(path) || isLink(path);
 }
 
 function isLink(path) {
@@ -251,7 +295,7 @@ function skillsCheck(dir, pkg) {
       else if (realpathSync(entry) !== realpathSync(source))
         problems.push(`${entry}: links to ${readlinkSync(entry)}, not the installed version`);
     } else if (!existsSync(entry)) problems.push(`${entry}: missing`);
-    else if (!sameTree(entry, source))
+    else if (!lstatSync(entry).isDirectory() || digest(entry) !== digest(source))
       problems.push(`${entry}: differs from the installed version`);
   }
   if (existsSync(dir)) {
